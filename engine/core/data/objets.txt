@@ -560,6 +560,7 @@ egg_golem_minerai | Œuf : Golem de minerai | oeufs | 0.1 | 64 | Clic droit sur 
 egg_champion | Œuf : Champion de l'arène | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Champion de l'arène. Pour essayer les créatures en créatif. |
 egg_gardien_chacal | Œuf : Gardien chacal | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Gardien chacal. Pour essayer les créatures en créatif. |
 egg_archimage | Œuf : Archimage | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : l'Archimage. Pour essayer les créatures en créatif. |
+egg_ombre | Œuf : l'Ombre | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : l'Ombre, le Dévoreur de lumière. Pour essayer les créatures en créatif. |
 egg_rodeuse | Œuf : bête rôdeuse | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : bête rôdeuse. Pour essayer les créatures en créatif. |
 egg_rampant | Œuf : rampant nocturne | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : rampant nocturne. Pour essayer les créatures en créatif. |
 egg_deer | Œuf : cerf | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : cerf. Pour essayer les créatures en créatif. |
