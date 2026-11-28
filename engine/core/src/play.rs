@@ -736,6 +736,7 @@ impl Session {
                 Some("carte") => { let v: Vec<&str> = a.collect(); self.map.load(&v); }
                 Some(k @ ("rep" | "known" | "met" | "marked" | "fortune" | "empty" | "walled")) => { let v: Vec<&str> = a.collect(); self.town_load(k, &v); }
                 Some("factions") => { let v: Vec<&str> = a.collect(); self.factions_load(&v); }
+                Some("histoire") => { let v: Vec<&str> = a.collect(); self.story_load(&v); }
                 Some("politique") => { let v: Vec<&str> = a.collect(); self.politics.load(&v); }
                 Some(k @ ("quete" | "quete_faite")) => { let v: Vec<&str> = a.collect(); self.quests_load(k, &v); }
                 Some("camp") => { let v: Vec<&str> = a.collect(); self.camps_load(&v); }

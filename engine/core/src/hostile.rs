@@ -1230,7 +1230,7 @@ impl Session {
         let mut horde = std::mem::replace(&mut self.horde, Horde::new(0));
         { let gen = &self.gen; let protect = |x: f64, z: f64| gen.villages_near(x, z, 120.0).iter().any(|v| ((v.c[0] as f64 - x).hypot(v.c[2] as f64 - z)) < v.r as f64 + 10.0);
         let me: &Session = self; let light = |x: i32, y: i32, z: i32| me.light_at(x, y, z);
-        let ctx = Ctx { eye: self.player.eye(), feet: self.player.p, look: self.look, noise, lit, crouch: self.player.crouch, alive: self.dead.is_none() && !self.creative, night, danger: self.danger.total, can_spawn, light: &light, protect: &protect, main_biome: self.danger.region.2 as usize, cave: self.cave, under: self.under_kind.map(|k| k.key()) };
+        let ctx = Ctx { eye: self.player.eye(), feet: self.player.p, look: self.look, noise, lit, crouch: self.player.crouch, alive: self.dead.is_none() && !self.creative, night, danger: self.danger.total + if night > 0.5 { self.story.shadow() } else { 0 } /* l'Ombre s'agite (`histoire`) */, can_spawn, light: &light, protect: &protect, main_biome: self.danger.region.2 as usize, cave: self.cave, under: self.under_kind.map(|k| k.key()) };
         horde.update(dt, &self.world, &ctx); }
         self.horde = horde;
         for e in std::mem::take(&mut self.horde.ev) {

@@ -545,7 +545,8 @@ impl Ui {
         let l = s.quest_lines(); if l.is_empty() { return; } let z = 14.0 * k; let pw = l.iter().fold(170.0 * k, |a, (t, p, _)| a.max(Ui::text_width(t, z)).max(Ui::text_width(p, z))) + 28.0 * k;
         let r = [w - pw - 16.0 * k, 232.0 * k, pw, 30.0 * k + l.len() as f32 * 40.0 * k]; self.panel(r, k, [0.06, 0.08, 0.06, 0.78]); self.rect(r[0] + r[2] - 3.0 * k, r[1], 3.0 * k, r[3], GOLD);
         self.text("Tâches", r[0] + 14.0 * k, r[1] + 8.0 * k, 13.5 * k, GOLD);
-        for (i, (t, p, done)) in l.iter().enumerate() { let y = r[1] + 28.0 * k + i as f32 * 40.0 * k; self.text(t, r[0] + 14.0 * k, y, z, INK); self.text(&if *done { format!("{p} · c'est fait : allez rendre la tâche") } else { p.clone() }, r[0] + 14.0 * k, y + 17.0 * k, 13.0 * k, if *done { GOLD } else { DIM }); }
+        let main = s.story_line().is_some(); // la quête principale, en tête, en or
+        for (i, (t, p, done)) in l.iter().enumerate() { let y = r[1] + 28.0 * k + i as f32 * 40.0 * k; self.text(t, r[0] + 14.0 * k, y, z, if main && i == 0 { GOLD } else { INK }); self.text(&if *done { format!("{p} · c'est fait : allez rendre la tâche") } else { p.clone() }, r[0] + 14.0 * k, y + 17.0 * k, 13.0 * k, if *done { GOLD } else { DIM }); }
     }
     /// Le conseil de départ en cours, en haut à gauche.
     fn hint(&mut self, s: &Session, k: f32) {
@@ -695,6 +696,18 @@ impl Ui {
         if links.is_empty() { self.text("Les peuples sont en paix.", fx, yb, z, DIM); }
         for (a, b, bond) in links { let t = format!("{} et {} : {}", a.short(), b.short(), bond.label()); let c = match bond { alw_core::politique::Bond::Guerre => BAD, alw_core::politique::Bond::Allies => GOLD, _ => DIM }; self.text(&t, fx, yb, z, c); fx += Ui::text_width(&t, z) + 18.0 * k; }
         if let Some((_, n)) = s.politics.news.last() { self.text(&format!("Nouvelles : {n}"), x + 18.0 * k, yb + 22.0 * k, z, DIM); }
+        // Le carnet de maître Aldric : le début de l'histoire, puis les pages du secret, une par relique (`histoire`).
+        if s.story.started {
+            let z = 15.0 * k; let mut lines: Vec<(String, C)> = Vec::new();
+            for l in wrap(alw_core::histoire::PROLOGUE, z, pw - 36.0 * k) { lines.push((l, DIM)); }
+            for (i, pg) in s.story.pages().iter().enumerate() { for (j, l) in wrap(pg, z, pw - 52.0 * k).into_iter().enumerate() { lines.push((if j == 0 { format!("{}. {l}", i + 1) } else { format!("    {l}") }, INK)); } }
+            let top = y + ph + 12.0 * k; let room = ((h - top - 56.0 * k) / (20.0 * k)).floor().max(0.0) as usize; if room == 0 { return; }
+            let skip = lines.len().saturating_sub(room); let shown = &lines[skip..]; let ch = 46.0 * k + shown.len() as f32 * 20.0 * k;
+            self.panel([x, top, pw, ch], k, PANEL); self.rect(x, top, 3.0 * k, ch, GOLD);
+            let (n, need) = (s.story.relics.len().min(alw_core::histoire::NEEDED), alw_core::histoire::NEEDED);
+            self.text(&format!("Carnet de maître Aldric · reliques des Anciens {n}/{need}"), x + 18.0 * k, top + 12.0 * k, 17.0 * k, GOLD);
+            for (i, (l, c)) in shown.iter().enumerate() { self.text(l, x + 18.0 * k, top + 40.0 * k + i as f32 * 20.0 * k, z, *c); }
+        }
     }
     /// Repère en haut de l'écran : un losange dans la direction d'un point, avec un nom et la distance.
     fn pin(&mut self, s: &Session, at: [f64; 2], label: &str, c: C, w: f32, k: f32) {
@@ -891,6 +904,7 @@ impl Ui {
         if menu.tips && !menu.open && info.is_empty() && s.dead.is_none() && !s.inv_open && s.town.talk.is_none() && s.map.anim <= 0.0 { u.hint(s, k); }
         if let (Some(v), None) = (s.marked_village(), &s.dead) { let c = [v.c[0] as f64 + 0.5, v.c[2] as f64 + 0.5]; u.pin(s, c, &v.name, [0.55, 0.75, 0.95, 0.9], w, k); }
         if s.dead.is_none() { for (c, name) in s.letter_targets() { u.pin(s, c, &format!("Lettre · {name}"), [0.95, 0.78, 0.36, 0.9], w, k); } }
+        if s.dead.is_none() { if let Some((c, name)) = s.story_pin() { u.pin(s, c, &name, [0.74, 0.56, 0.98, 0.95], w, k); } } // le prochain sanctuaire des Anciens
         if !menu.open && s.dead.is_none() && !s.inv_open && s.map.anim <= 0.0 { u.quests(s, w, k); }
         // Le point de vue aperçu le plus proche qui reste à faire.
         if s.dead.is_none() { let me = s.player.p; if let Some((q, _)) = s.known_views(alw_core::panoramas::VIEW_PIN).into_iter().filter(|v| !v.1).min_by(|a, b| (a.0[0] - me[0]).hypot(a.0[2] - me[2]).total_cmp(&(b.0[0] - me[0]).hypot(b.0[2] - me[2]))) { u.pin(s, [q[0], q[2]], "Point de vue", [0.95, 0.78, 0.3, 0.9], w, k); } }

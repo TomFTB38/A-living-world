@@ -954,6 +954,15 @@ fn capture(a: &[String]) {
     }
     // Le monde qui se charge : on file à 700 blocs de là et on photographie dès que l'horizon s'est recentré, avec les seuls
     // chunks arrivés entre-temps ; le relief lointain doit tenir la place de tous les autres.
+    // L'histoire : la quête principale en tête des tâches, la boussole tournée vers le prochain sanctuaire ; ou le journal et
+    // le carnet de maître Aldric, avec les pages déjà lues.
+    if scene == "histoire" || scene == "histoire_journal" {
+        s.set_creative(false); s.skip_guide(); s.notes.clear(); let n = if scene == "histoire" { 2 } else { 3 };
+        for (key, _) in alw_core::histoire::RELICS.iter().take(n) { s.add_item(key, 1); }
+        let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 { s.tick(0.1, none, Actions::default()); if s.story.relics.len() >= n && s.story.target.is_some() { break; } std::thread::sleep(std::time::Duration::from_millis(50)); }
+        if let Some((at, name)) = s.story_pin() { let p = s.player.p; let f = view::norm([at[0] - p[0], 0.0, at[1] - p[2]]); s.player.yaw = (f[0].atan2(f[2])) + 0.25; println!("histoire : {name} ; {:?}", s.story_line()); }
+        if scene == "histoire_journal" { s.town.journal = true; } s.notes.clear(); s.tick(0.0, none, Actions::default());
+    }
     if scene == "chargement" {
         let w = WorldGen::new(SEED); let (x, z) = (s.player.p[0] + 700.0, s.player.p[2]); let h = w.column(x, z).h.max(w.column(x, z).water);
         s.player.p = [x, h + 30.0, z]; let f = view::norm([1.0, -0.2, 0.35]); s.player.yaw = f[0].atan2(f[2]); s.player.pitch = f[1].asin();
