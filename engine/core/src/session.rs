@@ -344,7 +344,7 @@ impl Session {
         // Flèches en vol ou plantées, dans l'axe de leur trajectoire ; le bouchon de la ligne, qui plonge quand ça mord.
         for a in &self.arrows { let h = a.v[0].hypot(a.v[2]).max(1e-6); o.push(Draw { m: crate::view::trs(a.p[0], a.p[1], a.p[2], a.v[0].atan2(a.v[2]), -(a.v[1] / h).atan(), 1.0), r: md.part("arrow"), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 }); }
         if let Some(l) = self.line { let dip = if self.elapsed >= l.bite && self.elapsed <= l.bite + crate::outdoors::BITE_WINDOW { -0.12 - 0.05 * (self.elapsed * 18.0).sin() } else { 0.02 * (self.elapsed * 2.0).sin() }; o.push(Draw { m: crate::view::trs(l.spot[0], l.spot[1] + dip, l.spot[2], 0.0, 0.0, 1.0), r: md.part("bobber"), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 }); }
-        for (k, s) in self.stashes.iter().enumerate() { o.push(Draw { m: crate::view::trs(s.p[0], s.p[1], s.p[2], k as f64 * 2.4 + 0.6, 0.0, 1.0), r: md.part("stash"), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 }); } if let Some(f) = &self.falling { o.extend(f.draws(md)); } o
+        for (k, s) in self.stashes.iter().enumerate() { o.push(Draw { m: crate::view::trs(s.p[0], s.p[1], s.p[2], k as f64 * 2.4 + 0.6, 0.0, 1.0), r: md.part("stash"), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 }); } if let Some(f) = &self.falling { o.extend(f.draws(md)); } self.story_draws(md, &mut o); o
     }
     /// Où irait le bloc tenu, et serait-il accepté ?
     /// Aperçu de pose : la case, si la pose est possible, et la forme (au plus deux boîtes, relatives à la case).

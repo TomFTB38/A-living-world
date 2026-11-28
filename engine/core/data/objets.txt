@@ -214,6 +214,7 @@ pebbles | Cailloux au sol | plantes | 0.6 | 64 | |
 pearl | Perle | matieres | 0.02 | 64 | Ronde et nacrée, trouvée dans le coffre d'une épave. Les marchands la paient très cher. |
 harpon_englouti | Harpon englouti | outils | 1.7 | 1 | Le trident du colosse qui gardait l'idole : un bronze verdi, plus dur que l'acier, qui frappe de loin. | outil=lance mat=maitre
 idole_engloutie | Idole engloutie | matieres | 0.6 | 1 | Une petite idole de jade aux yeux d'or, gardée au fond du Sanctuaire englouti. Les marchands en offrent une fortune ; les anciens disaient qu'elle porte chance aux explorateurs. |
+coeur_ombre | Cœur de l'Ombre | matieres | 0.4 | 1 | Ce qui reste du Dévoreur de lumière quand le sceau neuf s'est refermé : une pierre noire, tiède, où dort une lueur violette. Le carnet de maître Aldric s'arrête à sa page. |
 couronne_noyee | Couronne du Roi noyé | matieres | 0.8 | 1 | La couronne d'or verdi du roi qui régnait sur le lac noir. Une pièce de musée ; les marchands se la disputent. |
 coeur_glace | Cœur de glace | matieres | 0.5 | 1 | Un cristal de glace éternelle, froid comme l'hiver, que gardait la Reine des glaces. Il ne fond pas, même au creux de la main. |
 coeur_horloge | Cœur d'horloge | matieres | 0.6 | 1 | Le mouvement de laiton qui faisait vivre l'Automate de l'horloger. Il bat encore, très doucement, comme une montre qu'on porte à l'oreille. |

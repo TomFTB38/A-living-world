@@ -270,6 +270,10 @@ jobs:
           shot histoire_prologue -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 histoire_prologue
           shot histoire_relique -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 histoire_relique
           shot histoire_carnet -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 histoire_carnet
+          shot faille_vue -38.5 53 0.5 -20 52 -30 16 4 1280 720 2048 faille_vue
+          shot faille_ombre -38.5 53 0.5 -20 52 -30 16 4 1280 720 2048 faille_ombre
+          shot histoire_fin -38.5 53 0.5 -20 52 -30 16 4 1280 720 2048 histoire_fin
+          shot histoire_generique -38.5 53 0.5 -20 52 -30 16 4 1280 720 2048 histoire_generique
           shot plat_sanctuaire_idole -41 56.62 -40 -41 56.2 -30 10 4 1280 720 2048 plat_sanctuaire_idole
           shot plat_saut_loup -41 56.62 -40 -41 56.2 -30 10 4 1280 720 2048 plat_saut_loup
           shot faune_grotte 0 60 0 0 60 10 12 3 1280 720 2048 faune_grotte

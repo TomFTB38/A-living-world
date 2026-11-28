@@ -86,7 +86,7 @@ impl Reverb {
     fn new(sr: f32, k: f32, fb: f32, st: usize) -> Self { let s = |m: f32| ((m * k * sr / 1000.0) as usize + st).max(8); Reverb { c: [29.7, 37.1, 41.1, 43.7].iter().map(|m| Comb::new(s(*m), fb, 0.3)).collect(), a: [5.0, 1.7].iter().map(|m| All::new(s(*m))).collect() } }
     #[inline] fn run(&mut self, x: f32) -> f32 { let mut o = 0.0; for c in &mut self.c { o += c.run(x); } o *= 0.25; for a in &mut self.a { o = a.run(o); } o }
 }
-#[derive(Clone, Copy, PartialEq, Debug)] pub enum Mood { Calme, Nuit, Construction, Suspense, Danger }
+#[derive(Clone, Copy, PartialEq, Debug)] pub enum Mood { Calme, Nuit, Construction, Suspense, Danger, /** l'histoire : scènes, carnet */ Legende, /** le combat contre l'Ombre */ Ombre, /** la fin et le générique */ Fin }
 /// La situation du joueur décide de l'humeur. Le danger est réservé aux vraies menaces.
 #[derive(Clone, Copy, Default)] pub struct Situation { pub hurt: bool, pub enemy: bool, pub food: f64, pub water: f64, pub underground: bool, pub submerged: bool, pub building: bool, pub night: bool, pub rain: bool }
 pub fn pick_mood(s: Situation) -> Mood {
@@ -99,10 +99,14 @@ fn piece(m: Mood) -> Option<Piece> {
         Mood::Calme => Some(Piece { bpm: 66., root: 62., scale: MAJ, chords: [[0., 4., 7.], [9., 12., 16.], [5., 9., 12.], [7., 11., 14.]], inst: 0, density: 0.38, bars: 8, rest: (16., 38.), arp: false }),
         Mood::Nuit => Some(Piece { bpm: 52., root: 57., scale: MIN, chords: [[0., 3., 7.], [8., 12., 15.], [5., 8., 12.], [7., 10., 14.]], inst: 1, density: 0.26, bars: 6, rest: (12., 30.), arp: false }),
         Mood::Construction => Some(Piece { bpm: 92., root: 67., scale: MAJ, chords: [[0., 4., 7.], [5., 9., 12.], [9., 12., 16.], [7., 11., 14.]], inst: 2, density: 0.6, bars: 8, rest: (5., 12.), arp: true }),
+        // La légende : ré dorien, lent, une harpe de cloches en arpèges sur de longues nappes ; presque sans silence.
+        Mood::Legende => Some(Piece { bpm: 60., root: 62., scale: &[0., 2., 3., 7., 9.], chords: [[0., 3., 7.], [10., 14., 17.], [5., 9., 12.], [7., 10., 14.]], inst: 1, density: 0.42, bars: 8, rest: (1.5, 3.0), arp: true }),
+        // La fin : ré majeur, lumineux, ample, un chant qui monte (I, V, vi, IV) ; elle reprend sans attendre.
+        Mood::Fin => Some(Piece { bpm: 70., root: 62., scale: MAJ, chords: [[0., 4., 7.], [7., 11., 14.], [9., 12., 16.], [5., 9., 12.]], inst: 0, density: 0.55, bars: 8, rest: (1.0, 2.0), arp: true }),
         _ => None,
     }
 }
-fn fade_of(m: Mood) -> f32 { match m { Mood::Danger => 0.8, Mood::Construction | Mood::Suspense => 2.5, _ => 3.5 } }
+fn fade_of(m: Mood) -> f32 { match m { Mood::Danger | Mood::Ombre => 0.8, Mood::Construction | Mood::Suspense | Mood::Legende => 2.5, _ => 3.5 } }
 fn hz(m: f32) -> f32 { 440.0 * 2f32.powf((m - 69.0) / 12.0) }
 pub enum Cmd {
     Play { l: L, k: f32, pan: f32, delay: f32 }, Tone { f: f32, to: f32, dur: f32, vol: f32, pan: f32, delay: f32, saw: bool, lp: f32 },
@@ -154,6 +158,16 @@ impl Mixer {
                 if self.rnd.next() < 0.55 { let o = t + self.rnd.range(b, b * 5.0) as f64; self.tone_m(115.0, 46.0, 0.42, 0.2, o, false, 0.0); self.tone_m(115.0, 46.0, 0.42, 0.13, o + 0.26, false, 0.0); }
                 if self.rnd.next() < 0.7 { let d = [0., 1., 6., 7., 13.][self.rnd.pick(5)]; let o = t + self.rnd.range(b * 2.0, b * 7.0) as f64; self.note(hz(r + 24.0 + d), o, 0.05, 2); }
                 self.bar += 1; self.next = t + (b * 8.0) as f64;
+            }
+            Mood::Ombre => {
+                // L'Ombre : une nappe très grave et une seconde mineure qui grince au-dessus ; un cœur de tambours lents (deux
+                // coups, un silence) ; de temps en temps, un appel de cloches descendant.
+                let b = 60.0 / 72.0f32; let s = self.step % 16; let r = 33.0f32;
+                if s == 0 { self.pad(&[hz(r), hz(r + 7.0), hz(r + 12.0)], t, b * 16.0, 0.06, 420.0); self.pad(&[hz(r + 25.0), hz(r + 26.0)], t + (b * 4.0) as f64, b * 10.0, 0.016, 1600.0); }
+                if [0, 1, 4, 5, 8, 9, 12, 13].contains(&s) { self.tone_m(110.0, 42.0, 0.5, if s % 4 == 0 { 0.32 } else { 0.22 }, t, false, 0.0); }
+                if s == 10 && self.rnd.next() < 0.6 { for (k, d) in [12., 10., 7., 3.].iter().enumerate() { self.note(hz(r + 36.0 + d), t + (k as f32 * b * 0.5) as f64, 0.05, 1); } }
+                if s % 2 == 0 { self.tone_m(hz(r + if s % 8 < 4 { 0.0 } else { 1.0 }), 0.0, b * 0.9, 0.06, t, true, 380.0); }
+                self.step += 1; self.next = t + b as f64;
             }
             Mood::Danger => {
                 let e = 15.0 / 128.0f32; let s = self.step % 32; let r = 38.0f32; const LINE: [f32; 16] = [0., 0., 12., 0., 0., 1., 0., 0., 0., 0., 12., 0., 0., 6., 0., 1.]; let n = LINE[(s % 16) as usize];

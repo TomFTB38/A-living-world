@@ -615,7 +615,7 @@ fn boss_cause(s: &Species, mv: u8) -> &'static str { match (s.id, mv) {
     ("gardien", MV_ECRASE) => "Le poing du gardien de la crypte", ("gardien", MV_CHARGE) => "La ruée du gardien de la crypte", ("gardien", _) => "Les griffes du gardien de la crypte",
     (_, MV_TAILLE) => "La taille d'un chef de guerre brigand", (_, MV_ECRASE) => "La frappe écrasante d'un chef de guerre brigand", (_, MV_CHARGE) => "La ruée d'un chef de guerre brigand", _ => "La grande hache d'un chef de guerre brigand" } }
 /// Ceux qu'appelle le boss à mi-vie.
-fn boss_calls(s: &Species) -> &'static str { match s.id { "gardien" | "gardien_soleil" => "rodeur", "reine_glaces" => "fantome", "automate" => "rodeur", "astronome" => "rodeur", "mere_racine" => "rodeur", "capitaine_fantome" => "brigand", "golem_minerai" => "araignee", "champion" => "brigand", "gardien_chacal" => "rodeur", "archimage" => "rodeur", "capitaine" | "premier_roi" => "archer", "colosse" | "roi_noye" => "noye", _ => "brigand" } }
+fn boss_calls(s: &Species) -> &'static str { match s.id { "gardien" | "gardien_soleil" => "rodeur", "reine_glaces" => "fantome", "automate" => "rodeur", "astronome" => "rodeur", "mere_racine" => "rodeur", "capitaine_fantome" => "brigand", "golem_minerai" => "araignee", "champion" => "brigand", "gardien_chacal" => "rodeur", "archimage" => "rodeur", "capitaine" | "premier_roi" => "archer", "colosse" | "roi_noye" => "noye", "ombre" => "fantome", _ => "brigand" } }
 fn reel(f: &mut Foe, ev: &mut Vec<FoeEv>) { f.broken = REEL_T; f.posture = 0.0; f.wind = 0.0; f.mv = 0; f.combo = 0; f.lunge = 0.0; f.speed = 0.0;
     // le cavalier, garde brisée, vide les étriers : il tombe, sonné, et finit à pied ; son cheval s'enfuit
     if bestiary().species[f.sp].body == Body::Cavalier { if let Some(k) = species("brigand") { let part = f.hp / f.max; let s = &bestiary().species[k]; f.sp = k; f.max = s.hp * if f.vet { 1.25 } else { 1.0 }; f.hp = (f.max * part).max(1.0); f.state = Ai::Combat; f.cd = REEL_T + 0.5; ev.push(FoeEv::Unhorse(f.p, f.yaw)); return; } }
@@ -777,7 +777,7 @@ fn bri_torso(q: &mut VBuf, pal: &BriPal) {
         b(q, [-0.13, 0.6, -0.11, 0.13, 0.68, 0.12], pal.c2);
 }
 pub fn parts() -> Vec<(&'static str, VBuf)> {
-    let mut o: Vec<(&'static str, VBuf)> = crate::monstres::parts(); let mut m = |n: &'static str, f: &dyn Fn(&mut VBuf)| { let mut v = VBuf::new(600); f(&mut v); o.push((n, v)); };
+    let mut o: Vec<(&'static str, VBuf)> = crate::monstres::parts(); o.extend(crate::personnages::parts()); let mut m = |n: &'static str, f: &dyn Fn(&mut VBuf)| { let mut v = VBuf::new(600); f(&mut v); o.push((n, v)); };
     // Rôdeur décharné (planche du bestiaire) : chair décharnée gris-rose, côtes saillantes, sangles de cuir croisées, ceinture
     // à boucle et sacoche, haillons rouge sombre en lanières, deux épaulières de fer rouillé, capuche rouge et visage de crâne
     // aux yeux jaunes, avant-bras bandés de cuir, doigts osseux, bottes de cuir sanglées, couteau rouillé. Membres en deux
@@ -1103,6 +1103,17 @@ impl Horde {
                     put(n("A"), mul(&torso, &mul(&trs(-sh_x, sh_y, 0.0, 0.0, left, 1.0), &roll_z(-0.12 - 0.1 * wind))));
                     for sx in [-1.0f64, 1.0] { put(n("L"), mul(&root, &trs(leg_x * sx, 0.0, 0.0, 0.0, sx * stride, 1.0))); }
                     if pre == "aut" { put("autKey", mul(&torso, &mul(&trs(0.0, 0.4, -0.25, 0.0, 0.0, 1.0), &roll_z(t * 1.6)))); } // la clé qui le remonte tourne dans son dos
+                }
+                Body::Humain if s.skin == "ombre" => {
+                    // L'Ombre : voûtée, elle se balance sans un pas, ses longs bras griffus pendent ; elle les lève quand elle prépare
+                    // un coup, puis les abat ; des éclats d'ombre tournoient autour d'elle (`personnages`).
+                    let t = f.phase; let float = 0.06 * sin(t * 0.7); let lean = 0.25 + 0.15 * run - wind * 0.3 + strike * 0.45 - flinch * 0.4;
+                    let root = mul(&base, &trs(0.0, 1.0 + float, 0.0, 0.0, 0.0, 1.0)); let torso = mul(&root, &trs(0.0, 0.0, 0.0, 0.0, lean, 1.0));
+                    put("ombTorso", torso); put("ombHead", mul(&torso, &trs(0.0, 0.92, 0.12, 0.2 * sin(t * 0.4), -lean * 0.6 + 0.2 * wind, 1.0)));
+                    for sx in [-1.0f64, 1.0] { let arm = -0.2 + 0.08 * sin(t * 0.9 + sx) - 2.4 * wind + 1.9 * strike - sx * sw * 0.3 * run;
+                        put("ombArm", mul(&torso, &mul(&trs(sx * 0.5, 0.78, 0.0, 0.0, arm, 1.0), &roll_z(sx * (0.15 + 0.3 * wind)))));
+                        put("ombLeg", mul(&root, &trs(sx * 0.2, -0.02, 0.0, 0.0, sx * sw * 0.4 * run, 1.0))); }
+                    for i in 0..6 { let a = t * 0.6 + i as f64 * std::f64::consts::TAU / 6.0; let r = 1.3 + 0.2 * sin(t + i as f64); put("ombWisp", mul(&base, &trs(cos(a) * r, 1.2 + 0.5 * sin(t * 0.8 + i as f64 * 1.3), sin(a) * r, a, 0.0, 1.0))); }
                 }
                 Body::Humain if s.skin == "reine" => {
                     // La Reine des glaces glisse sans un pas, la robe ondoyant ; le sceptre dressé dans la main droite ; elle lève la

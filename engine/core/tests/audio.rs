@@ -22,5 +22,5 @@ fn signal_de_chaque_famille() {
     let (o, _) = render(&|s| s.env(0.42, 0.0, false, false, None, None, 0.0), 1.0, None); assert!(stat(&o).1 < 1e-4, "ciel clair : aucun vent");
     let (o, _) = render(&|s| s.env(1.0, 1.0, false, false, None, None, 0.0), 4.0, None); let r = stat(&o[96000..]); println!("pluie {r:?}"); assert!(r.0 > 0.01 && r.1 < 0.8);
     let (o, _) = render(&|s| s.env(0.42, 0.0, false, false, None, Some([6.0, 0.0, 0.0]), 0.0), 4.0, None); let c = stat(&o[96000..]); let (o2, _) = render(&|s| s.env(0.42, 0.0, false, false, Some([6.0, 0.0, 0.0]), None, 0.0), 4.0, None); let f = stat(&o2[96000..]); println!("chute {c:?}, ruisseau {f:?}"); assert!(c.0 > f.0 && f.0 > 0.0005);
-    for m in [Mood::Calme, Mood::Nuit, Mood::Construction, Mood::Suspense, Mood::Danger] { let (o, v) = render(&|_| {}, 14.0, Some(m)); let a = stat(&o); println!("{m:?} {a:?}, {v} voix"); assert!(a.0 > 0.001, "{m:?} sonne"); assert!(a.1 < 0.95, "{m:?} sans saturer"); }
+    for m in [Mood::Calme, Mood::Nuit, Mood::Construction, Mood::Suspense, Mood::Danger, Mood::Legende, Mood::Ombre, Mood::Fin] { let (o, v) = render(&|_| {}, 14.0, Some(m)); let a = stat(&o); println!("{m:?} {a:?}, {v} voix"); assert!(a.0 > 0.001, "{m:?} sonne"); assert!(a.1 < 0.95, "{m:?} sans saturer"); }
 }

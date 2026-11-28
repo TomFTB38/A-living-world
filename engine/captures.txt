@@ -1,2 +1,2 @@
 # Captures prises par la compilation Windows : contrôle (spawn, jeu, creatif) + ce qui vient de changer.
-spawn jeu histoire histoire_prologue histoire_relique histoire_carnet
+spawn jeu histoire_prologue histoire_relique histoire_carnet faille_vue faille_ombre histoire_fin histoire_generique

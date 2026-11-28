@@ -605,6 +605,15 @@ impl Ui {
         let tip = if sc.complete() { "Espace ou clic : continuer · Échap : passer" } else { "Espace : tout afficher · Échap : passer" }; let a = if reduce || !sc.complete() { 0.7 } else { 0.55 + 0.45 * (age * 4.0).sin().abs() };
         let tz = 14.0 * k; self.text(tip, x + bw - Ui::text_width(tip, tz) - 24.0 * k, y + bh - 26.0 * k, tz, [0.85, 0.83, 0.76, a * e]);
     }
+    /// Le générique de fin : l'écran s'assombrit, les lignes montent lentement, le titre en or.
+    fn credits(&mut self, t: f32, w: f32, h: f32) {
+        use alw_core::histoire::{CREDITS, CREDITS_TIME}; let k = scale(h); let f = (t / 1.5).min(1.0);
+        self.rect(0.0, 0.0, w, h, [0.0, 0.0, 0.0, 0.9 * f]); let step = 46.0 * k; let total = h + CREDITS.len() as f32 * step; let y0 = h - t / (CREDITS_TIME as f32 - 2.0) * total;
+        for (i, l) in CREDITS.iter().enumerate() { let y = y0 + i as f32 * step; if y < -step || y > h { continue; } let edge = (y / (h * 0.15)).min((h - y) / (h * 0.15)).clamp(0.0, 1.0);
+            let (z, c) = if i == 0 { (54.0 * k, GOLD) } else if *l == "Fin" { (40.0 * k, GOLD) } else if i % 3 == 1 { (20.0 * k, [0.8, 0.78, 0.72, 1.0]) } else { (24.0 * k, INK) };
+            self.centered(l, [0.0, y, w, z * 1.3], z, [c[0], c[1], c[2], c[3] * edge * f]); }
+        let tip = "Échap ou Espace : passer"; let tz = 14.0 * k; self.text(tip, w - Ui::text_width(tip, tz) - 24.0 * k, h - 34.0 * k, tz, [0.7, 0.7, 0.7, 0.6 * f]);
+    }
     /// Le carnet de maître Aldric (touche L) : un livre ouvert qui monte en fondu ; à gauche les reliques (rapportées, à
     /// trouver) et le prochain sanctuaire, à droite le récit et les pages du secret, qui apparaissent l'une après l'autre.
     fn story_book(&mut self, s: &Session, w: f32, h: f32, reduce: bool) {
@@ -917,6 +926,7 @@ impl Ui {
         let mut u = Ui { data: Vec::with_capacity(12000), w, h }; let k = scale(h); let w1 = [1.0, 1.0, 1.0, 0.9];
         if let Some(t) = &menu.title { u.title(t, w, h, mouse, menu.open); if menu.open { u.menu(menu, w, h, mouse); } if let Some(m) = msg { let z = 20.0 * k; u.text(m, (w - Ui::text_width(m, z)) * 0.5, h * 0.08, z, w1); } return u; }
         // Une scène de l'histoire : rien d'autre à l'écran.
+        if let Some(t) = s.story.credits { u.credits(t as f32, w, h); if menu.open { u.menu(menu, w, h, mouse); } return u; } // le générique de fin
         if let Some(sc) = &s.story.scene { u.story_scene(sc, w, h, menu.reduce); if menu.open { u.menu(menu, w, h, mouse); } return u; }
         // Blessure : l'écran rougit un instant ; à bout de forces, les bords restent rouges et battent.
         let fl = s.flash() as f32; if fl > 0.0 { u.rect(0.0, 0.0, w, h, [0.62, 0.04, 0.03, 0.3 * fl]); }

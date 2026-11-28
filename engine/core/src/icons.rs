@@ -184,6 +184,11 @@ pub fn look(name: &str, x: f64, y: f64) -> Option<(C, f64)> {
             for k in 0..5 { let cx = 0.18 + k as f64 * 0.16; if (x - cx).abs() < 0.05 + (0.55 - y).max(0.0) * 0.0 && y > 0.3 && y <= 0.55 && (x - cx).abs() < 0.05 * (1.0 + (y - 0.3) * 4.0) { return Some((gold(1.15), FAT)); } }
             for cx in [0.34, 0.5, 0.66] { if disc(x, y, cx, 0.66, 0.035, 0.035) < 1.0 { return Some(([0.95, 0.93, 0.88], FAT)); } }
             None }
+        // Cœur de l'Ombre : une pierre noire à facettes, une lueur violette au cœur, deux fissures de lumière.
+        "coeur_ombre" => { let d = disc(x, y, 0.5, 0.54, 0.27, 0.31); if d >= 1.0 { return None; }
+            if disc(x, y, 0.5, 0.54, 0.1, 0.12) < 1.0 { return Some(([0.95, 0.55, 1.0], FAT)); }
+            if ((x - 0.5) * 1.6 + (y - 0.4)).abs() < 0.025 && y < 0.6 || ((x - 0.52) - (y - 0.7) * 0.8).abs() < 0.02 && y > 0.6 { return Some(([0.75, 0.35, 0.95], FAT)); }
+            let k = 0.18 + 0.22 * (1.0 - d) + if x < 0.45 && y < 0.5 { 0.12 } else { 0.0 }; Some(([k * 0.7, k * 0.55, k], FAT)) }
         // Idole engloutie : une figurine de jade trapue, la tête ronde, deux yeux d'or, les bras croisés sur le ventre, un socle sombre.
         "idole_engloutie" => { let jade = |k: f64| -> C { [0.18 * k, 0.55 * k, 0.4 * k] };
             if y > 0.8 && y < 0.88 && (x - 0.5).abs() < 0.22 { return Some(([0.2, 0.18, 0.16], FAT)); }

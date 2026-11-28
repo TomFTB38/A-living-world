@@ -269,6 +269,7 @@ impl ApplicationHandler for App {
                 }
                 if g.menu.title.is_some() { if button == MouseButton::Left && down { if let Some(a) = g.menu.title.as_ref().and_then(|t| hud::title_at(t, w, h, g.mouse)) { g.title_click(a); } } return; }
                 if g.s.dead.is_some() { if button == MouseButton::Left && down && hud::death_at(w, h, g.mouse) { g.s.respawn(); g.grab(true); } return; }
+                if g.s.story.credits.is_some() && !g.menu.open { return; }
                 if g.s.story.scene.is_some() && !g.menu.open { if button == MouseButton::Left && down { g.s.story_next(); } return; } // une scène : le clic continue
                 // La grande carte : on la fait glisser au clic gauche, le clic droit la recentre ; elle se ferme au clavier.
                 if g.s.map.open { if button == MouseButton::Left { g.map_drag = if down { Some(g.mouse) } else { None }; } else if button == MouseButton::Right && down { g.s.center_map(); } return; }
@@ -359,6 +360,7 @@ impl ApplicationHandler for App {
                     g.s.book.page = 0; return;
                 }
                 // Une scène de l'histoire : Espace, Entrée continuent ; Échap la passe ; le reste attend.
+                if g.s.story.credits.is_some() && !g.menu.open { if !event.repeat && matches!(c, KeyCode::Space | KeyCode::Enter | KeyCode::NumpadEnter | KeyCode::Escape) { g.s.story_skip(); } return; }
                 if g.s.story.scene.is_some() && !g.menu.open { if !event.repeat { match c { KeyCode::Space | KeyCode::Enter | KeyCode::NumpadEnter => g.s.story_next(), KeyCode::Escape => g.s.story_skip(), _ => {} } } return; }
                 if !event.repeat { match c {
                     KeyCode::Enter | KeyCode::NumpadEnter if g.s.dead.is_some() && !g.menu.open => { g.s.respawn(); g.grab(true); }
@@ -974,6 +976,27 @@ fn capture(a: &[String]) {
             }
         }
         println!("{scene} : {:?} ; scène {:?}", s.story_line(), s.story.scene.as_ref().map(|c| c.line().0)); s.notes.clear();
+    }
+    // La fin : la Faille vue du bord, l'Ombre au fond, la scène de la fin (Aldric et l'esprit), le générique.
+    if scene.starts_with("faille") || scene == "histoire_fin" || scene == "histoire_generique" {
+        s.set_creative(false); s.skip_guide(); s.tick(0.1, none, Actions::default()); s.story_skip();
+        let w = WorldGen::new(SEED); let (x, z) = (s.player.p[0] + 26.0, s.player.p[2] - 6.0); let c = w.column(x, z); let o = [x.floor() as i32, c.h.ceil() as i32 - 1, z.floor() as i32];
+        s.build_faille(o); s.story.faille = Some(o); s.story.built = true;
+        for (key, _) in alw_core::histoire::RELICS.iter().take(5) { s.story.relics.push(key); }
+        let fl = o[1] - alw_core::faille::DEPTH;
+        if scene == "faille_vue" { s.player.fly = true; s.player.p = [o[0] as f64 - 19.0, o[1] as f64 + 7.0, o[2] as f64 - 13.0]; let f = view::norm([19.0, -9.0, 13.0]); s.player.yaw = f[0].atan2(f[2]); s.player.pitch = f[1].asin(); }
+        if scene == "faille_ombre" {
+            s.player.fly = false; s.player.p = [o[0] as f64 + 0.5, (fl + 1) as f64, o[2] as f64 - 5.5]; s.player.yaw = 0.0; s.player.pitch = 0.12;
+            for _ in 0..30 { s.tick(0.05, none, Actions::default()); } // l'Ombre se lève
+            if let Some(f) = s.horde.foes.iter_mut().find(|f| alw_core::hostile::bestiary().species[f.sp].id == "ombre") { f.p = [o[0] as f64 + 0.5, (fl + 1) as f64, o[2] as f64 + 3.0]; f.yaw = std::f64::consts::PI; }
+            s.player.yaw = 0.0; s.player.pitch = 0.32;
+        }
+        if scene == "histoire_fin" || scene == "histoire_generique" {
+            s.player.fly = false; s.player.p = [o[0] as f64 + 0.5, (fl + 1) as f64, o[2] as f64 - 5.5]; s.player.yaw = 0.0; s.player.pitch = 0.05;
+            s.mech.guards.iter_mut().for_each(|g| g.state = 2); s.tick(0.1, none, Actions::default());
+            if scene == "histoire_fin" { if let Some(sc) = &mut s.story.scene { sc.i = 2; sc.t = 1.4; sc.age = 3.0; } } else { s.story.scene = None; s.story.credits = Some(9.0); }
+        }
+        println!("{scene} : faille en {o:?} ; garde {:?} ; ombre {}", s.faille_guard(), s.horde.foes.iter().any(|f| alw_core::hostile::bestiary().species[f.sp].id == "ombre")); s.notes.clear();
     }
     if scene == "chargement" {
         let w = WorldGen::new(SEED); let (x, z) = (s.player.p[0] + 700.0, s.player.p[2]); let h = w.column(x, z).h.max(w.column(x, z).water);

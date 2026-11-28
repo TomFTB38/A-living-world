@@ -44,7 +44,7 @@ fn chaque_relique_devoile_une_page_et_l_ombre_s_agite() {
         println!("{} : ombre {} · {}", key, s.story.shadow(), s.story_line().unwrap().1);
     }
     assert!(s.prog.xp > xp0, "de l'expérience"); assert_eq!(s.story.shadow(), 2, "les nuits sont plus dangereuses");
-    assert_eq!(s.story.pages().len(), NEEDED); assert!(s.story_line().unwrap().1.contains("Faille")); assert!(s.story_pin().is_none());
+    assert_eq!(s.story.pages().len(), NEEDED); assert!(s.story_line().unwrap().1.contains("Faille")); assert!(s.story_pin().is_none_or(|p| p.1 == "La Faille"), "la boussole passe à la Faille");
     assert!(s.politics.news.iter().any(|n| n.1.contains("ombres")), "les villageois en parlent");
     // Une relique déjà obtenue avant (rangée, vendue) compte aussi ; une même relique ne compte qu'une fois.
     s.add_item(RELICS[0].0, 1); idle(&mut s, 25); assert_eq!(s.story.relics.len(), NEEDED); assert!(s.story.scene.is_none(), "pas de scène pour une relique déjà comptée");
@@ -63,4 +63,43 @@ fn la_boussole_indique_le_prochain_sanctuaire() {
     let mut s = session(); s.skip_guide(); idle(&mut s, 2); s.story_skip(); wait_target(&mut s); assert_eq!(s.story.target.map(|t| t.0), Some(near.0), "la quête l'indique");
     let (at, name) = s.story_pin().unwrap(); println!("{name} en {at:?} · {}", s.story_line().unwrap().1); assert!(name.contains(near.0.name()));
     s.add_item(key, 1); idle(&mut s, 25); s.story_skip(); wait_target(&mut s); assert_eq!(s.story.target.map(|t| t.0), Some(next.0), "puis le suivant");
+}
+
+#[test]
+fn la_faille_se_creuse_et_se_descend() {
+    use alw_core::faille::{carve_plan, mechs, steps, BOSS, DEPTH, PIT};
+    let o = [100, 80, -40]; let p = carve_plan(o); let at = |x: i32, y: i32, z: i32| p.get(&(x, y, z)).copied();
+    let solid = |x: i32, y: i32, z: i32| at(x, y, z).is_some_and(|b| b > 0); let open = |x: i32, y: i32, z: i32| at(x, y, z) == Some(-1);
+    // le gouffre : ouvert du bord jusqu'au fond, un fond plein
+    for y in o[1] - DEPTH + 3..=o[1] + 4 { assert!(open(o[0], y, o[2]), "le gouffre est ouvert à {y}"); } assert!(solid(o[0], o[1] - DEPTH + 1, o[2]), "l'autel au fond"); assert!(solid(o[0] + 2, o[1] - DEPTH, o[2]), "un fond");
+    // l'escalier : chaque marche est pleine, avec de quoi passer au-dessus, et la suivante n'est jamais à plus d'un bloc
+    let st = steps(); let cell = |a: f64| (o[0] + (a.sin() * (PIT - 1.0)).round() as i32, o[2] + (a.cos() * (PIT - 1.0)).round() as i32);
+    for (k, (a, top)) in st.iter().enumerate() { let (x, z) = cell(*a); assert!(solid(x, o[1] + top, z) || solid(x + 1, o[1] + top, z) || solid(x, o[1] + top, z + 1) || solid(x - 1, o[1] + top, z) || solid(x, o[1] + top, z - 1), "marche {k}");
+        assert!((2..=3).all(|h| !solid(x, o[1] + top + h, z)), "on passe au-dessus de la marche {k}");
+        if k > 0 { let (px, pz) = cell(st[k - 1].0); assert!((x - px).abs() + (z - pz).abs() <= 3, "marches {k} et {} voisines", k - 1); } }
+    assert_eq!(st.last().unwrap().1, -(DEPTH - 1), "l'escalier descend jusqu'au fond");
+    // le gardien : l'Ombre, une vraie espèce, boss
+    let m = mechs(o); assert_eq!(m.guards.len(), 1); assert_eq!(m.guards[0].species, BOSS);
+    let sp = alw_core::hostile::species(BOSS).expect("l'Ombre existe"); assert!(alw_core::hostile::bestiary().species[sp].boss);
+    // les personnages ont leurs pièces
+    let md = alw_core::actors::Models::build(); for n in ["aldBody", "aldHead", "aldArm", "aldStaff", "spiBody", "spiHead", "spiArm", "ombTorso", "ombHead", "ombArm", "ombLeg", "ombWisp"] { assert!(md.parts.contains_key(n), "{n}"); }
+}
+
+#[test]
+fn la_fin_puis_le_monde_reste_ouvert() {
+    let mut s = session(); s.skip_guide(); idle(&mut s, 2); s.story_skip();
+    for (key, _) in RELICS.iter().take(NEEDED) { s.add_item(key, 1); idle(&mut s, 25); s.story_skip(); }
+    let o = s.story.faille.expect("les cinq reliques montrent la Faille"); let d = (o[0] as f64 - s.player.p[0]).hypot(o[2] as f64 - s.player.p[2]);
+    println!("la Faille en {o:?}, à {d:.0} m · {:?}", s.story_line()); assert!((300.0..1000.0).contains(&d)); assert_eq!(s.story_pin().unwrap().1, "La Faille");
+    assert!(s.story_line().unwrap().1.starts_with("La Faille ·"));
+    // Elle se creuse (ici sans attendre le monde) ; l'Ombre se lève, puis tombe.
+    s.build_faille(o); s.story.built = true; assert_eq!(s.faille_guard(), Some(0));
+    s.mech.guards.iter_mut().for_each(|g| g.state = 2); idle(&mut s, 2);
+    assert!(s.story.ended, "la fin"); let sc = s.story.scene.clone().expect("la scène de la fin"); assert!(sc.last);
+    assert!(sc.lines.iter().any(|l| l.0 == "Maître Aldric"), "Aldric est là"); let lines = read(&mut s); println!("{}", lines.join("\n"));
+    assert!(s.story.credits.is_some(), "le générique suit"); let c0 = s.story.credits.unwrap(); idle(&mut s, 10); assert!(s.story.credits.unwrap() > c0, "il défile (le monde attend)");
+    s.story_skip(); assert!(s.story.credits.is_none()); assert!(s.notes.iter().any(|n| n.contains("Gardien du sceau")));
+    assert_eq!(s.story.shadow(), 0, "les nuits redeviennent calmes"); assert_eq!(s.story_line().unwrap().0, "Gardien du sceau"); assert!(s.story_pin().is_none());
+    idle(&mut s, 20); assert!(s.story.scene.is_none() && s.story.credits.is_none(), "le jeu continue");
+    let t = s.save_text(); let mut l = session(); l.load_text(&t).unwrap(); assert!(l.story.ended && l.story.built); assert_eq!(l.story.faille, Some(o));
 }
