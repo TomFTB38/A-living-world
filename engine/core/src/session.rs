@@ -181,6 +181,7 @@ impl Session {
     }
     /// Une étape de jeu. Le reste (rendu, son) lit l'état.
     pub fn tick(&mut self, dt: f64, i: Input, a: Actions) {
+        if self.story_scene_tick(dt) { self.elapsed += dt; return; } // une scène de l'histoire : le monde attend
         // Mort, on ne commande plus rien ; essoufflé ou trop chargé, on ne court plus et on ne roule plus.
         let alive = self.dead.is_none(); let i = if alive { self.gate(i) } else { Input::default() };
         // Englué par une morsure ou pris dans une toile : on avance à moins de la moitié de son allure.

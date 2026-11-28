@@ -43,6 +43,46 @@ pub struct Story {
     /// le sanctuaire le plus proche dont on n'a pas la relique : son genre et son centre
     pub target: Option<(Lieu, [i32; 3])>,
     seek: Option<Receiver<Option<(Lieu, [i32; 3])>>>, seek_from: [f64; 2], seek_t: f64, check_t: f64,
+    /// la scène en cours (le monde s'arrête pendant ce temps)
+    pub scene: Option<Scene>,
+    /// le carnet est ouvert (touche L), et depuis quand (`Session::elapsed`, pour son animation)
+    pub book: bool, pub book_at: f64,
+}
+/// Lettres écrites par seconde dans les scènes.
+pub const CPS: f64 = 40.0;
+/// Une scène de l'histoire : des répliques (qui parle, ce qu'il dit) qui s'écrivent lettre à lettre ; une relique à montrer.
+#[derive(Debug, Clone)]
+pub struct Scene { pub title: String, pub lines: Vec<(&'static str, String)>, pub i: usize, /** depuis le début de la réplique */ pub t: f64, /** depuis le début de la scène */ pub age: f64, pub relic: Option<&'static str> }
+impl Scene {
+    /// La réplique en cours.
+    pub fn line(&self) -> &(&'static str, String) { &self.lines[self.i.min(self.lines.len() - 1)] }
+    /// Combien de lettres en sont écrites.
+    pub fn shown(&self) -> usize { (self.t * CPS) as usize }
+    pub fn complete(&self) -> bool { self.shown() >= self.line().1.chars().count() }
+}
+/// La scène du carnet, au début.
+fn prologue() -> Scene {
+    let a = "Maître Aldric";
+    Scene { title: "Le carnet de maître Aldric".into(), i: 0, t: 0.0, age: 0.0, relic: None, lines: vec![
+        (a, "Si tu lis ces lignes, c'est que mon carnet a trouvé meilleur marcheur que moi.".into()),
+        (a, "Les Anciens n'ont pas disparu sans raison. Leurs sanctuaires sont partout : sous les lacs, dans les sables, au cœur des montagnes.".into()),
+        (a, "Chacun garde une relique, et un gardien. Réunis-en cinq, et tu sauras ce qu'ils ont enfermé sous nos pieds.".into()),
+        (a, "Moi, je n'ai pas eu le temps. Ma boussole t'indiquera le sanctuaire le plus proche. Et méfie-toi des nuits.".into()),
+    ] }
+}
+/// La scène d'une relique : l'esprit de l'Ancien qui la gardait parle, puis une page du carnet s'éclaire.
+fn relic_scene(n: usize, key: &'static str, name: &str) -> Scene {
+    let e = "L'esprit de l'Ancien"; let c = "Le carnet";
+    let lines: Vec<(&'static str, String)> = match n {
+        1 => vec![(e, format!("Tu as vaincu le gardien... et tu tiens {name}. Il y a si longtemps que personne n'était venu.")), (e, "Nous bâtissions pour veiller, non pour vivre. Chaque sanctuaire est une serrure ; sa relique en est la clé.".into())],
+        2 => vec![(e, format!("Encore une clé tirée de sa serrure : {name}. Sens-tu ce froid qui monte du sol ?")), (e, "Sous le monde dort l'Ombre, le Dévoreur de lumière. Elle boit le soleil de tout ce qu'elle touche.".into())],
+        3 => vec![(e, "Tu te demandes ce que nous sommes devenus ? Regarde le gardien que tu viens d'abattre.".into()), (e, "Nous avons lié nos âmes à nos reliques pour tenir l'Ombre enfermée. Chaque gardien était l'un de nous.".into())],
+        4 => vec![(e, format!("{name}... Le sceau faiblit à chaque relique que tu prends. L'Ombre s'agite ; ses créatures envahiront tes nuits.")), (e, "Ne t'arrête pas. Seules les reliques réunies pourront forger un sceau nouveau.".into())],
+        5 => vec![(e, "Cinq clés... Elles s'éveillent ensemble, et toutes regardent vers le même lieu.".into()), (e, "La Faille. C'est là que nous avons enfermé l'Ombre. C'est là que tout se jouera.".into())],
+        _ => vec![(e, format!("{name} : une relique de plus. L'Ombre gronde, mais la Faille t'attend."))],
+    };
+    let mut lines = lines; if n <= NEEDED { lines.push((c, PAGES[n - 1].to_string())); }
+    Scene { title: format!("Relique des Anciens · {}/{NEEDED}", n.min(NEEDED)), lines, i: 0, t: 0.0, age: 0.0, relic: Some(key) }
 }
 impl Story {
     /// Ce que l'Ombre ajoute au danger des nuits : rien avant la deuxième relique, puis un cran, puis deux.
@@ -60,7 +100,7 @@ impl Session {
         if !self.story.started {
             if self.guide < crate::guide::STEP_COUNT { return; }
             self.story.started = true; self.dirty = true;
-            self.notes.push("Dans votre sac, un vieux carnet : celui de maître Aldric, le cartographe disparu (J pour le relire)".into());
+            self.notes.push("Dans votre sac, un vieux carnet : celui de maître Aldric, le cartographe disparu (L pour l'ouvrir)".into()); self.story.scene = Some(prologue());
             self.notes.push("Quête principale : les reliques des Anciens".into());
         }
         // Les reliques : tout objet déjà obtenu compte, même rangé ou vendu depuis.
@@ -87,8 +127,24 @@ impl Session {
         if n <= NEEDED { self.notes.push(format!("Le carnet s'éclaire d'une page : {}", PAGES[n - 1])); self.earn(crate::niveaux::XP_PLACE * 2.0, "relique des Anciens"); }
         if n == 2 { self.politics.news.push(((self.hours / 24.0).floor() as i64, "Les villageois parlent d'ombres qui rôdent la nuit, plus nombreuses qu'avant".into())); }
         if n == NEEDED { self.notes.push("Les reliques pointent vers la Faille. (La suite de l'histoire arrive avec la prochaine étape.)".into()); }
+        // La scène (sauf si une autre est en cours : celle-ci attendra la relique suivante... on ne perd que l'animation).
+        if self.story.scene.is_none() { self.story.scene = Some(relic_scene(n, key, name)); }
         self.story.target = None; self.story.seek_t = 0.0;
     }
+    /// Une scène en cours fait avancer son horloge et arrête le monde : rend vrai si c'est le cas.
+    pub(crate) fn story_scene_tick(&mut self, dt: f64) -> bool {
+        let Some(sc) = &mut self.story.scene else { return false }; sc.t += dt; sc.age += dt; true
+    }
+    /// Espace, Entrée ou clic : finit d'écrire la réplique, sinon passe à la suivante (et termine la scène après la dernière).
+    pub fn story_next(&mut self) {
+        let Some(sc) = &mut self.story.scene else { return };
+        if !sc.complete() { sc.t = 1e6; return; }
+        sc.i += 1; sc.t = 0.0; if sc.i >= sc.lines.len() { self.story.scene = None; }
+    }
+    /// Échap : passe la scène.
+    pub fn story_skip(&mut self) { self.story.scene = None; }
+    /// Ouvre ou ferme le carnet (touche L).
+    pub fn toggle_book(&mut self) { if !self.story.started { self.notes.push("Pas encore de carnet".into()); return; } self.story.book = !self.story.book; self.story.book_at = self.elapsed; }
     /// La quête principale, pour le panneau des tâches : (titre, où en est-on).
     pub fn story_line(&self) -> Option<(String, String)> {
         if !self.story.started { return None; } let n = self.story.relics.len().min(NEEDED);

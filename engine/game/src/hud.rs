@@ -97,12 +97,12 @@ pub struct Menu { pub open: bool, pub credits: bool, pub weather: usize, pub moo
     /// Page des commandes, conseils de départ, touches (deux par action, par leur nom), touche attendue pour une action, écran titre.
     pub controls: bool, pub tips: bool, pub binds: Vec<[String; 2]>, pub listen: Option<(usize, usize)>, pub title: Option<Title> }
 /// Les actions qu'on peut attribuer à une touche, dans l'ordre de `Menu::binds`.
-pub const ACTIONS: [&str; 14] = ["Avancer", "Reculer", "Aller à gauche", "Aller à droite", "Sauter", "Courir", "S'accroupir", "Roulade", "Inventaire et recettes", "Carte", "Journal des villages", "Vue à la troisième personne", "Tourner le bloc", "Jeter (Maj : toute la pile)"];
+pub const ACTIONS: [&str; 15] = ["Avancer", "Reculer", "Aller à gauche", "Aller à droite", "Sauter", "Courir", "S'accroupir", "Roulade", "Inventaire et recettes", "Carte", "Journal des villages", "Vue à la troisième personne", "Tourner le bloc", "Jeter (Maj : toute la pile)", "Carnet de quête"];
 pub const A_FWD: usize = 0; pub const A_BACK: usize = 1; pub const A_LEFT: usize = 2; pub const A_RIGHT: usize = 3; pub const A_JUMP: usize = 4; pub const A_SPRINT: usize = 5; pub const A_CROUCH: usize = 6; pub const A_ROLL: usize = 7;
-pub const A_INV: usize = 8; pub const A_MAP: usize = 9; pub const A_JOURNAL: usize = 10; pub const A_VIEW: usize = 11; pub const A_TURN: usize = 12; pub const A_DROP: usize = 13;
+pub const A_INV: usize = 8; pub const A_MAP: usize = 9; pub const A_JOURNAL: usize = 10; pub const A_VIEW: usize = 11; pub const A_TURN: usize = 12; pub const A_DROP: usize = 13; pub const A_QUEST: usize = 14;
 /// Touches par défaut, par leur nom affiché : ZQSD et WASD marchent toutes deux.
 pub fn default_binds() -> Vec<[String; 2]> {
-    [["Z", "W"], ["S", ""], ["Q", "A"], ["D", ""], ["Espace", ""], ["Maj", ""], ["Ctrl", ""], ["V", ""], ["E", ""], ["M", ""], ["J", ""], ["C", ""], ["R", ""], ["G", ""]].iter().map(|b| [b[0].to_string(), b[1].to_string()]).collect()
+    [["Z", "W"], ["S", ""], ["Q", "A"], ["D", ""], ["Espace", ""], ["Maj", ""], ["Ctrl", ""], ["V", ""], ["E", ""], ["M", ""], ["J", ""], ["C", ""], ["R", ""], ["G", ""], ["L", ""]].iter().map(|b| [b[0].to_string(), b[1].to_string()]).collect()
 }
 impl Menu {
     pub fn new() -> Menu { Menu { open: false, credits: false, weather: 0, mood: 0, vol: [0.7, 0.7, 0.5, 0.5, 0.5, 0.5], quality: 0, confirm: false, profile: 1, hud: 1, reduce: false, marker: true, alt: false, autostep: true, controls: false, tips: true, binds: default_binds(), listen: None, title: None } }
@@ -203,6 +203,7 @@ pub fn death_at(w: f32, h: f32, m: [f32; 2]) -> bool { inside(m, death_button(w,
 /// Coupe un texte en lignes qui tiennent dans une largeur.
 /// Un texte tenu dans une largeur : coupé, avec des points de suspension s'il déborde.
 fn fit(t: &str, z: f32, width: f32) -> String { if Ui::text_width(t, z) <= width { return t.to_string(); } let mut c: Vec<char> = t.chars().collect(); while !c.is_empty() { c.pop(); let s: String = c.iter().collect::<String>() + "..."; if Ui::text_width(&s, z) <= width { return s; } } "...".into() }
+fn cy_of(y: f32, cell: f32) -> f32 { y + cell * 0.5 }
 fn wrap(t: &str, z: f32, width: f32) -> Vec<String> { let mut out = Vec::new(); let mut line = String::new(); for w in t.split_whitespace() { let next = if line.is_empty() { w.to_string() } else { format!("{line} {w}") }; if Ui::text_width(&next, z) > width && !line.is_empty() { out.push(std::mem::replace(&mut line, w.to_string())); } else { line = next; } } if !line.is_empty() { out.push(line); } out }
 impl Ui {
     /// Un cadre aux coins adoucis. Les grands panneaux ont une ombre portée, un liseré et un filet de couleur en tête ;
@@ -542,10 +543,10 @@ impl Ui {
     }
     /// Les tâches en cours, à droite sous la boussole : ce qu'on fait pour qui, et où on en est (doré : c'est fait).
     fn quests(&mut self, s: &Session, w: f32, k: f32) {
-        let l = s.quest_lines(); if l.is_empty() { return; } let z = 14.0 * k; let pw = l.iter().fold(170.0 * k, |a, (t, p, _)| a.max(Ui::text_width(t, z)).max(Ui::text_width(p, z))) + 28.0 * k;
+        let l = s.quest_lines(); if l.is_empty() { return; } let z = 14.0 * k; let pw = l.iter().fold(230.0 * k, |a, (t, p, _)| a.max(Ui::text_width(t, z)).max(Ui::text_width(p, z))) + 28.0 * k;
         let r = [w - pw - 16.0 * k, 232.0 * k, pw, 30.0 * k + l.len() as f32 * 40.0 * k]; self.panel(r, k, [0.06, 0.08, 0.06, 0.78]); self.rect(r[0] + r[2] - 3.0 * k, r[1], 3.0 * k, r[3], GOLD);
-        self.text("Tâches", r[0] + 14.0 * k, r[1] + 8.0 * k, 13.5 * k, GOLD);
         let main = s.story_line().is_some(); // la quête principale, en tête, en or
+        self.text(if main { "Quête (L : le carnet) et tâches" } else { "Tâches" }, r[0] + 14.0 * k, r[1] + 8.0 * k, 13.5 * k, GOLD);
         for (i, (t, p, done)) in l.iter().enumerate() { let y = r[1] + 28.0 * k + i as f32 * 40.0 * k; self.text(t, r[0] + 14.0 * k, y, z, if main && i == 0 { GOLD } else { INK }); self.text(&if *done { format!("{p} · c'est fait : allez rendre la tâche") } else { p.clone() }, r[0] + 14.0 * k, y + 17.0 * k, 13.0 * k, if *done { GOLD } else { DIM }); }
     }
     /// Le conseil de départ en cours, en haut à gauche.
@@ -563,6 +564,79 @@ impl Ui {
         if !s.stashes.is_empty() { line(self, &format!("Vos affaires sont restées dans un sac, là où vous êtes tombé. Il y restera {:.0} jours.", PROFILES[s.profile].stash_days), h * 0.33 + 98.0 * k, 17.0 * k, DIM); }
         let r = death_button(w, h); let on = inside(mouse, r); self.panel(r, k, if on { [0.5, 0.2, 0.14, 1.0] } else { [0.3, 0.1, 0.08, 1.0] }); self.centered(if s.bed.is_some() { "Réapparaître au lit" } else { "Réapparaître" }, r, 19.0 * k, INK);
         line(self, "ou Entrée", r[1] + r[3] + 12.0 * k, 15.0 * k, DIM);
+    }
+    /// Une icône d'objet, teintée (pour la faire apparaître en fondu).
+    fn icon_c(&mut self, id: &str, cx: f32, cy: f32, r: f32, c: C) {
+        let Some(i) = order().iter().position(|o| *o == id) else { return }; let n = ICON_COLS as usize; let cc = 1.0 / n as f32; let (u, v) = ((i % n) as f32 * cc, (i / n) as f32 * cc);
+        self.quad([[cx - r, cy - r], [cx + r, cy - r], [cx + r, cy + r], [cx - r, cy + r]], [[u, v], [u + cc, v], [u + cc, v + cc], [u, v + cc]], c, LAYER_ICON);
+    }
+    /// Un anneau (de `r0` à `r1`), en `n` segments.
+    fn ring(&mut self, cx: f32, cy: f32, r0: f32, r1: f32, c: C, n: usize) {
+        let tau = std::f32::consts::TAU; for i in 0..n { let (a, b) = (i as f32 / n as f32 * tau, (i + 1) as f32 / n as f32 * tau); let p = |r: f32, t: f32| [cx + r * t.cos(), cy + r * t.sin()]; self.quad([p(r0, a), p(r1, a), p(r1, b), p(r0, b)], [[0.0; 2]; 4], c, LAYER_FLAT); }
+    }
+    /// Une scène de l'histoire : bandes de cinéma qui glissent, la relique qui flotte dans son halo de rayons, la réplique qui
+    /// s'écrit lettre à lettre sous le nom de qui parle, et l'invite à continuer qui palpite.
+    fn story_scene(&mut self, sc: &alw_core::histoire::Scene, w: f32, h: f32, reduce: bool) {
+        let k = scale(h); let age = sc.age as f32; let f = (age / 0.6).min(1.0); let e = 1.0 - (1.0 - f).powi(3);
+        self.rect(0.0, 0.0, w, h, [0.02, 0.01, 0.03, 0.42 * e]);
+        let bar = 78.0 * k * e; self.rect(0.0, 0.0, w, bar, [0.0, 0.0, 0.0, 0.97]); self.rect(0.0, h - bar, w, bar, [0.0, 0.0, 0.0, 0.97]);
+        let ta = ((age - 0.3) / 0.6).clamp(0.0, 1.0); self.centered(&sc.title, [0.0, 0.0, w, bar], 21.0 * k, [GOLD[0], GOLD[1], GOLD[2], ta]);
+        // La relique : elle monte en flottant, dans un halo de rayons qui tournent lentement.
+        if let Some(r) = sc.relic {
+            let wob = if reduce { 0.0 } else { (age * 1.6).sin() * 6.0 * k }; let (cx, cy) = (w * 0.5, h * 0.36 + (1.0 - e) * 40.0 * k + wob); let pulse = if reduce { 1.0 } else { 1.0 + 0.05 * (age * 3.0).sin() }; let rad = 62.0 * k * (0.7 + 0.3 * e) * pulse;
+            let tau = std::f32::consts::TAU; let spin = if reduce { 0.0 } else { age * 0.35 };
+            for i in 0..14 { let a = i as f32 / 14.0 * tau + spin; let (da, r0, r1) = (0.06, rad * 1.15, rad * (2.2 + 0.35 * ((i * 7 % 5) as f32 / 4.0)));
+                let p = |r: f32, t: f32| [cx + r * t.cos(), cy + r * t.sin()]; self.quad([p(r0, a - da), p(r1, a - da * 0.3), p(r1, a + da * 0.3), p(r0, a + da)], [[0.0; 2]; 4], [1.0, 0.82, 0.42, 0.16 * e], LAYER_FLAT); }
+            for (j, a) in [(0, 0.22), (1, 0.12), (2, 0.06)] { let rr = rad * (1.05 + 0.18 * j as f32); self.ring(cx, cy, rr, rr + 3.0 * k, [1.0, 0.86, 0.5, a * e], 48); }
+            self.icon_c(r, cx, cy, rad, [1.0, 1.0, 1.0, e]);
+        } else {
+            // Le carnet : une plume de lumière, quelques braises qui montent.
+            for i in 0..18 { let t = (age * 0.25 + i as f32 * 0.137).fract(); let x = w * (0.2 + 0.6 * ((i * 37 % 17) as f32 / 17.0)); let y = h * 0.62 - t * h * 0.42; let a = (1.0 - t) * t * 4.0 * 0.5 * e; let r = (2.0 + (i % 3) as f32) * k; self.rect(x - r, y - r, 2.0 * r, 2.0 * r, [1.0, 0.8, 0.45, a]); }
+        }
+        // La réplique.
+        let (speaker, text) = sc.line(); let (bw, bh) = ((1000.0 * k).min(w - 60.0 * k), 158.0 * k); let (x, y) = ((w - bw) * 0.5, h - bar - bh - 26.0 * k + (1.0 - e) * 30.0 * k);
+        self.panel([x, y, bw, bh], k, [0.05, 0.045, 0.06, 0.9 * e]); self.rect(x, y, bw, 3.0 * k, [GOLD[0], GOLD[1], GOLD[2], e]);
+        self.text(speaker, x + 28.0 * k, y + 16.0 * k, 20.0 * k, [GOLD[0], GOLD[1], GOLD[2], e]);
+        let z = 19.0 * k; let mut left = sc.shown();
+        for (i, l) in wrap(text, z, bw - 56.0 * k).iter().enumerate() { if left == 0 { break; } let n = l.chars().count(); let part: String = l.chars().take(left).collect(); left = left.saturating_sub(n + 1);
+            self.text(&part, x + 28.0 * k, y + 50.0 * k + i as f32 * 26.0 * k, z, [INK[0], INK[1], INK[2], e]); }
+        // L'avancement (un point par réplique) et l'invite.
+        for i in 0..sc.lines.len() { let c = if i <= sc.i { GOLD } else { [1.0, 1.0, 1.0, 0.25] }; self.rect(x + 28.0 * k + i as f32 * 14.0 * k, y + bh - 20.0 * k, 8.0 * k, 4.0 * k, [c[0], c[1], c[2], c[3] * e]); }
+        let tip = if sc.complete() { "Espace ou clic : continuer · Échap : passer" } else { "Espace : tout afficher · Échap : passer" }; let a = if reduce || !sc.complete() { 0.7 } else { 0.55 + 0.45 * (age * 4.0).sin().abs() };
+        let tz = 14.0 * k; self.text(tip, x + bw - Ui::text_width(tip, tz) - 24.0 * k, y + bh - 26.0 * k, tz, [0.85, 0.83, 0.76, a * e]);
+    }
+    /// Le carnet de maître Aldric (touche L) : un livre ouvert qui monte en fondu ; à gauche les reliques (rapportées, à
+    /// trouver) et le prochain sanctuaire, à droite le récit et les pages du secret, qui apparaissent l'une après l'autre.
+    fn story_book(&mut self, s: &Session, w: f32, h: f32, reduce: bool) {
+        use alw_core::histoire::{NEEDED, PAGES, PROLOGUE, RELICS};
+        let k = scale(h); let t = (s.elapsed - s.story.book_at) as f32; let f = if reduce { 1.0 } else { (t / 0.4).clamp(0.0, 1.0) }; let e = 1.0 - (1.0 - f).powi(3);
+        self.rect(0.0, 0.0, w, h, [0.0, 0.0, 0.0, 0.58 * e]);
+        let (bw, bh) = ((1080.0 * k).min(w - 40.0 * k), (640.0 * k).min(h - 40.0 * k)); let (x, y) = ((w - bw) * 0.5, (h - bh) * 0.5 + (1.0 - e) * 80.0 * k);
+        let a = e; let ink: C = [0.2, 0.13, 0.07, a]; let faint: C = [0.44, 0.35, 0.25, 0.8 * a]; let gold: C = [0.6, 0.38, 0.06, a];
+        // la reliure de cuir, deux pages de parchemin, l'ombre de la pliure
+        self.rect(x - 16.0 * k, y - 14.0 * k, bw + 32.0 * k, bh + 28.0 * k, [0.29, 0.17, 0.09, a]); self.rect(x - 10.0 * k, y - 8.0 * k, bw + 20.0 * k, bh + 16.0 * k, [0.4, 0.25, 0.13, a]);
+        let pw = bw * 0.5; self.rect(x, y, pw, bh, [0.89, 0.83, 0.69, a]); self.rect(x + pw, y, pw, bh, [0.91, 0.85, 0.71, a]);
+        for i in 0..12 { let c = [0.3, 0.2, 0.1, 0.028 * (12 - i) as f32 * a]; self.rect(x + pw - (i + 1) as f32 * 3.0 * k, y, 3.0 * k, bh, c); self.rect(x + pw + i as f32 * 3.0 * k, y, 3.0 * k, bh, c); }
+        // la page de gauche : les reliques
+        let (lx, ly, tw) = (x + 40.0 * k, y + 36.0 * k, pw - 80.0 * k); let n = s.story.relics.len();
+        self.text("Carnet de maître Aldric", lx, ly, 28.0 * k, ink); self.text(&format!("Les reliques des Anciens · {}/{NEEDED}", n.min(NEEDED)), lx, ly + 42.0 * k, 17.0 * k, gold);
+        let (cell, gap) = (68.0 * k, 12.0 * k); let sy = ly + 84.0 * k;
+        for i in 0..NEEDED { let cx = lx + i as f32 * (cell + gap); self.rect(cx, sy, cell, cell, [0.35, 0.24, 0.13, 0.35 * a]); self.rect(cx + 2.0 * k, sy + 2.0 * k, cell - 4.0 * k, cell - 4.0 * k, [0.95, 0.9, 0.78, a]);
+            if let Some(r) = s.story.relics.get(i) { let pop = ((t - 0.3 - i as f32 * 0.12) / 0.3).clamp(0.0, 1.0); let p = if reduce { 1.0 } else { 1.0 + 0.04 * (s.elapsed as f32 * 2.0 + i as f32).sin() };
+                self.ring(cx + cell * 0.5, cy_of(sy, cell), cell * 0.36, cell * 0.36 + 2.0 * k, [0.85, 0.6, 0.15, 0.5 * pop * a], 32); self.icon_c(r, cx + cell * 0.5, cy_of(sy, cell), cell * 0.36 * p * (0.6 + 0.4 * pop), [1.0, 1.0, 1.0, pop * a]); }
+            else { self.centered("?", [cx, sy, cell, cell], 30.0 * k, faint); } }
+        let mut yy = sy + cell + 26.0 * k;
+        for r in &s.story.relics { let where_ = RELICS.iter().find(|x| x.0 == *r).map_or("", |x| x.1.name()); let name = def(r).map_or(*r, |d| d.label);
+            self.text(&format!("· {name}"), lx, yy, 16.0 * k, ink); self.text(where_, lx + 18.0 * k, yy + 19.0 * k, 13.0 * k, faint); yy += 44.0 * k; if yy > y + bh - 110.0 * k { break; } }
+        if let Some((_, next)) = s.story_line() { let yb = y + bh - 92.0 * k; self.text("Où aller", lx, yb, 15.0 * k, gold); for (i, l) in wrap(&next, 15.0 * k, tw).iter().take(2).enumerate() { self.text(l, lx, yb + 22.0 * k + i as f32 * 20.0 * k, 15.0 * k, ink); } }
+        self.text("L ou Échap : fermer", lx, y + bh - 30.0 * k, 13.0 * k, faint);
+        // la page de droite : le récit, puis les pages du secret, qui s'écrivent en fondu l'une après l'autre
+        let (rx, tw) = (x + pw + 40.0 * k, pw - 80.0 * k); let mut ry = y + 40.0 * k; let z = 16.0 * k;
+        let fade = |i: usize| if reduce { 1.0 } else { ((t - 0.25 - i as f32 * 0.18) / 0.45).clamp(0.0, 1.0) };
+        let fa = fade(0); for l in wrap(PROLOGUE, z, tw) { self.text(&l, rx, ry, z, [faint[0], faint[1], faint[2], faint[3] * fa]); ry += 22.0 * k; } ry += 12.0 * k;
+        for (i, pg) in PAGES.iter().enumerate() { if ry > y + bh - 40.0 * k { break; } let fa = fade(i + 1);
+            if i < n { self.text(&format!("Page {}", i + 1), rx, ry, 15.0 * k, [gold[0], gold[1], gold[2], gold[3] * fa]); ry += 22.0 * k; for l in wrap(pg, z, tw) { self.text(&l, rx, ry, z, [ink[0], ink[1], ink[2], ink[3] * fa]); ry += 22.0 * k; } ry += 10.0 * k; }
+            else { self.text(&format!("Page {} : encore à découvrir", i + 1), rx, ry, 15.0 * k, [faint[0], faint[1], faint[2], 0.6 * faint[3] * fa]); ry += 28.0 * k; } }
     }
     fn quad(&mut self, p: [[f32; 2]; 4], uv: [[f32; 2]; 4], c: C, l: f32) { for i in [0, 1, 2, 0, 2, 3] { self.data.extend_from_slice(&[p[i][0], p[i][1], uv[i][0], uv[i][1], c[0], c[1], c[2], c[3], l]); } }
     pub fn rect(&mut self, x: f32, y: f32, w: f32, h: f32, c: C) { self.quad([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], [[0.0; 2]; 4], c, LAYER_FLAT); }
@@ -696,18 +770,6 @@ impl Ui {
         if links.is_empty() { self.text("Les peuples sont en paix.", fx, yb, z, DIM); }
         for (a, b, bond) in links { let t = format!("{} et {} : {}", a.short(), b.short(), bond.label()); let c = match bond { alw_core::politique::Bond::Guerre => BAD, alw_core::politique::Bond::Allies => GOLD, _ => DIM }; self.text(&t, fx, yb, z, c); fx += Ui::text_width(&t, z) + 18.0 * k; }
         if let Some((_, n)) = s.politics.news.last() { self.text(&format!("Nouvelles : {n}"), x + 18.0 * k, yb + 22.0 * k, z, DIM); }
-        // Le carnet de maître Aldric : le début de l'histoire, puis les pages du secret, une par relique (`histoire`).
-        if s.story.started {
-            let z = 15.0 * k; let mut lines: Vec<(String, C)> = Vec::new();
-            for l in wrap(alw_core::histoire::PROLOGUE, z, pw - 36.0 * k) { lines.push((l, DIM)); }
-            for (i, pg) in s.story.pages().iter().enumerate() { for (j, l) in wrap(pg, z, pw - 52.0 * k).into_iter().enumerate() { lines.push((if j == 0 { format!("{}. {l}", i + 1) } else { format!("    {l}") }, INK)); } }
-            let top = y + ph + 12.0 * k; let room = ((h - top - 56.0 * k) / (20.0 * k)).floor().max(0.0) as usize; if room == 0 { return; }
-            let skip = lines.len().saturating_sub(room); let shown = &lines[skip..]; let ch = 46.0 * k + shown.len() as f32 * 20.0 * k;
-            self.panel([x, top, pw, ch], k, PANEL); self.rect(x, top, 3.0 * k, ch, GOLD);
-            let (n, need) = (s.story.relics.len().min(alw_core::histoire::NEEDED), alw_core::histoire::NEEDED);
-            self.text(&format!("Carnet de maître Aldric · reliques des Anciens {n}/{need}"), x + 18.0 * k, top + 12.0 * k, 17.0 * k, GOLD);
-            for (i, (l, c)) in shown.iter().enumerate() { self.text(l, x + 18.0 * k, top + 40.0 * k + i as f32 * 20.0 * k, z, *c); }
-        }
     }
     /// Repère en haut de l'écran : un losange dans la direction d'un point, avec un nom et la distance.
     fn pin(&mut self, s: &Session, at: [f64; 2], label: &str, c: C, w: f32, k: f32) {
@@ -854,6 +916,8 @@ impl Ui {
     pub fn build(s: &Session, w: f32, h: f32, msg: Option<&str>, mouse: [f32; 2], menu: &Menu, info: &[String]) -> Ui {
         let mut u = Ui { data: Vec::with_capacity(12000), w, h }; let k = scale(h); let w1 = [1.0, 1.0, 1.0, 0.9];
         if let Some(t) = &menu.title { u.title(t, w, h, mouse, menu.open); if menu.open { u.menu(menu, w, h, mouse); } if let Some(m) = msg { let z = 20.0 * k; u.text(m, (w - Ui::text_width(m, z)) * 0.5, h * 0.08, z, w1); } return u; }
+        // Une scène de l'histoire : rien d'autre à l'écran.
+        if let Some(sc) = &s.story.scene { u.story_scene(sc, w, h, menu.reduce); if menu.open { u.menu(menu, w, h, mouse); } return u; }
         // Blessure : l'écran rougit un instant ; à bout de forces, les bords restent rouges et battent.
         let fl = s.flash() as f32; if fl > 0.0 { u.rect(0.0, 0.0, w, h, [0.62, 0.04, 0.03, 0.3 * fl]); }
         if !s.creative && s.dead.is_none() && s.vit[0] < 25.0 { let a = (0.16 + 0.1 * if menu.reduce { 0.5 } else { (s.elapsed as f32 * 4.0).sin() }) * (1.0 - s.vit[0] as f32 / 25.0).max(0.35); let e = 60.0 * k; let c = [0.55, 0.03, 0.02, a];
@@ -919,6 +983,7 @@ impl Ui {
         if s.inv_open { u.inventory(s, w, h, mouse); }
         if s.prog.open && !s.inv_open { u.skill_tree(s, w, h, mouse); }
         u.big_map(s, w, h, k);
+        if s.story.book && s.dead.is_none() && !s.inv_open && !s.map.open { u.story_book(s, w, h, menu.reduce); }
         if let Some(d) = &s.dead { u.death(s, d, w, h, k, mouse); }
         if menu.open { u.menu(menu, w, h, mouse); }
         if let Some(m) = msg { let z = 20.0 * k; u.text(m, (w - Ui::text_width(m, z)) * 0.5, h * 0.16, z, w1); }

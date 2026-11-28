@@ -269,6 +269,7 @@ impl ApplicationHandler for App {
                 }
                 if g.menu.title.is_some() { if button == MouseButton::Left && down { if let Some(a) = g.menu.title.as_ref().and_then(|t| hud::title_at(t, w, h, g.mouse)) { g.title_click(a); } } return; }
                 if g.s.dead.is_some() { if button == MouseButton::Left && down && hud::death_at(w, h, g.mouse) { g.s.respawn(); g.grab(true); } return; }
+                if g.s.story.scene.is_some() && !g.menu.open { if button == MouseButton::Left && down { g.s.story_next(); } return; } // une scène : le clic continue
                 // La grande carte : on la fait glisser au clic gauche, le clic droit la recentre ; elle se ferme au clavier.
                 if g.s.map.open { if button == MouseButton::Left { g.map_drag = if down { Some(g.mouse) } else { None }; } else if button == MouseButton::Right && down { g.s.center_map(); } return; }
                 // L'arbre de compétences : un clic sur une compétence prend son rang suivant, si on a les points.
@@ -357,15 +358,18 @@ impl ApplicationHandler for App {
                         _ => if let Some(t) = &event.text { for ch in t.chars().filter(|ch| !ch.is_control()) { if g.s.book.search.chars().count() < 24 { g.s.book.search.push(ch); } } } }
                     g.s.book.page = 0; return;
                 }
+                // Une scène de l'histoire : Espace, Entrée continuent ; Échap la passe ; le reste attend.
+                if g.s.story.scene.is_some() && !g.menu.open { if !event.repeat { match c { KeyCode::Space | KeyCode::Enter | KeyCode::NumpadEnter => g.s.story_next(), KeyCode::Escape => g.s.story_skip(), _ => {} } } return; }
                 if !event.repeat { match c {
                     KeyCode::Enter | KeyCode::NumpadEnter if g.s.dead.is_some() && !g.menu.open => { g.s.respawn(); g.grab(true); }
-                    KeyCode::Escape => { if g.s.map.open { g.s.toggle_map(); g.grab(true); } else if g.s.prog.open { g.s.prog.open = false; g.grab(true); } else if g.s.town.talk.is_some() { g.s.close_talk(); g.grab(true); } else if g.s.town.journal { g.s.town.journal = false; } else if g.s.inv_open { g.s.inv_open = false; g.s.drop_slot(None); g.s.close_chest(); g.grab(true); } else if g.menu.open { if g.menu.controls || g.menu.credits { g.menu.controls = false; g.menu.credits = false; } else { g.close_menu(); } } else { g.menu.open = true; g.grab(false); } }
+                    KeyCode::Escape => { if g.s.map.open { g.s.toggle_map(); g.grab(true); } else if g.s.prog.open { g.s.prog.open = false; g.grab(true); } else if g.s.town.talk.is_some() { g.s.close_talk(); g.grab(true); } else if g.s.town.journal { g.s.town.journal = false; } else if g.s.story.book { g.s.story.book = false; } else if g.s.inv_open { g.s.inv_open = false; g.s.drop_slot(None); g.s.close_chest(); g.grab(true); } else if g.menu.open { if g.menu.controls || g.menu.credits { g.menu.controls = false; g.menu.credits = false; } else { g.close_menu(); } } else { g.menu.open = true; g.grab(false); } }
                     _ if g.menu.open || g.s.dead.is_some() => {}
                     KeyCode::Digit1 | KeyCode::Digit2 | KeyCode::Digit3 | KeyCode::Digit4 | KeyCode::Digit5 | KeyCode::Digit6 | KeyCode::Digit7 | KeyCode::Digit8 | KeyCode::Digit9 if g.s.town.talk.is_some() => { g.s.choose(c as usize - KeyCode::Digit1 as usize); if g.s.town.talk.is_none() { g.grab(true); } }
                     _ if g.s.town.talk.is_some() => {}
                     _ if g.menu.is(hud::A_MAP, &name) => { g.s.toggle_map(); g.grab(!g.s.map.open); }
                     _ if g.s.map.open => {}
                     _ if g.menu.is(hud::A_JOURNAL, &name) => { g.s.town.journal = !g.s.town.journal; }
+                    _ if g.menu.is(hud::A_QUEST, &name) => { g.s.toggle_book(); }
                     _ if g.menu.is(hud::A_DROP, &name) && !g.s.inv_open => { let all = g.keys.contains(&KeyCode::ShiftLeft) || g.keys.contains(&KeyCode::ShiftRight); g.s.throw_held(all); }
                     _ if g.menu.is(hud::A_INV, &name) => { let on = !g.s.inv_open; g.s.inv_open = on; if !on { g.s.drop_slot(None); g.s.close_chest(); } g.grab(!on); }
                     _ if g.menu.is(hud::A_VIEW, &name) => { g.s.third = !g.s.third; let m = if g.s.third { "Troisième personne" } else { "Première personne" }; g.say(m.into()); }
@@ -954,14 +958,22 @@ fn capture(a: &[String]) {
     }
     // Le monde qui se charge : on file à 700 blocs de là et on photographie dès que l'horizon s'est recentré, avec les seuls
     // chunks arrivés entre-temps ; le relief lointain doit tenir la place de tous les autres.
-    // L'histoire : la quête principale en tête des tâches, la boussole tournée vers le prochain sanctuaire ; ou le journal et
-    // le carnet de maître Aldric, avec les pages déjà lues.
-    if scene == "histoire" || scene == "histoire_journal" {
-        s.set_creative(false); s.skip_guide(); s.notes.clear(); let n = if scene == "histoire" { 2 } else { 3 };
-        for (key, _) in alw_core::histoire::RELICS.iter().take(n) { s.add_item(key, 1); }
-        let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 { s.tick(0.1, none, Actions::default()); if s.story.relics.len() >= n && s.story.target.is_some() { break; } std::thread::sleep(std::time::Duration::from_millis(50)); }
-        if let Some((at, name)) = s.story_pin() { let p = s.player.p; let f = view::norm([at[0] - p[0], 0.0, at[1] - p[2]]); s.player.yaw = (f[0].atan2(f[2])) + 0.25; println!("histoire : {name} ; {:?}", s.story_line()); }
-        if scene == "histoire_journal" { s.town.journal = true; } s.notes.clear(); s.tick(0.0, none, Actions::default());
+    // L'histoire : la quête en tête des tâches et la boussole tournée vers le prochain sanctuaire ; la scène du carnet au
+    // départ ; la scène d'une relique (l'esprit de l'Ancien parle, la réplique à moitié écrite) ; le carnet ouvert (L).
+    if scene.starts_with("histoire") {
+        s.set_creative(false); s.skip_guide(); s.notes.clear(); s.tick(0.1, none, Actions::default());
+        if scene == "histoire_prologue" { if let Some(sc) = &mut s.story.scene { sc.i = 1; sc.t = 1.6; sc.age = 3.0; } }
+        else {
+            s.story_skip(); let n = match scene.as_str() { "histoire" => 2, "histoire_relique" => 3, _ => 4 };
+            for (key, _) in alw_core::histoire::RELICS.iter().take(n) { s.add_item(key, 1); let t = Instant::now(); while t.elapsed().as_secs_f64() < 5.0 && !s.story.relics.contains(key) { s.tick(0.1, none, Actions::default()); } if scene != "histoire_relique" || s.story.relics.len() < n { s.story_skip(); } }
+            if scene == "histoire_relique" { if let Some(sc) = &mut s.story.scene { sc.i = 1; sc.t = 1.9; sc.age = 2.6; } }
+            else {
+                let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && s.story.target.is_none() { s.tick(0.1, none, Actions::default()); std::thread::sleep(std::time::Duration::from_millis(50)); }
+                if let Some((at, _)) = s.story_pin() { let p = s.player.p; let f = view::norm([at[0] - p[0], 0.0, at[1] - p[2]]); s.player.yaw = (f[0].atan2(f[2])) + 0.25; }
+                if scene == "histoire_carnet" { s.story.book = true; s.story.book_at = s.elapsed - 3.0; }
+            }
+        }
+        println!("{scene} : {:?} ; scène {:?}", s.story_line(), s.story.scene.as_ref().map(|c| c.line().0)); s.notes.clear();
     }
     if scene == "chargement" {
         let w = WorldGen::new(SEED); let (x, z) = (s.player.p[0] + 700.0, s.player.p[2]); let h = w.column(x, z).h.max(w.column(x, z).water);
