@@ -15,7 +15,7 @@ const STEPS = 18;
     let p = u.cam.xyz + v * t; let hf = exp(-max(p.y - 52.0, 0.0) * 0.055) + 0.25;
     let n = noise(p * 0.016 + vec3f(time * 0.012, 0.0, time * 0.007)); let rho = u.ground.w * u.weather.x * hf * (0.3 + 1.15 * n * n) * (1.0 + 1.5 * u.extra2.z);
     let s = sh(p, t); let sky_s = mix(u.hor.rgb, u.top.rgb, 0.4) * 0.42 * (1.0 - u.extra2.z); /* sous terre, seuls les rayons qui passent par un aven éclairent l'air */
-    acc += tr * (u.sun_col.rgb * vec3f(1.06, 0.95, 0.8) * s * ph * 0.17 + sky_s * 0.14) * rho * st; /* l'air au soleil prend une teinte dorée : les faisceaux entre les arbres se voient mieux */
+    acc += tr * (u.sun_col.rgb * vec3f(1.06, 0.95, 0.8) * s * ph * 0.24 + sky_s * 0.1) * rho * st; /* l'air au soleil prend une teinte dorée, plus fort que la lueur du ciel : l'air à l'ombre reste sombre et les faisceaux entre les arbres se détachent */
     tr *= exp(-rho * st); t += st;
   }
   return vec4f(acc, tr);

@@ -45,6 +45,8 @@ fn draw(gpu: &mut gpu::Gpu, md: &Models, s: &Session, time: f64, w: f32, h: f32,
     // Hautes montagnes : ciel d'altitude d'un bleu profond, air limpide, neige à la place de la pluie, brume au fond des vallons le matin.
     let mtn = s.mountains as f32; if mtn > 0.01 { for k in 0..3 { sky.top[k] += ([0.24, 0.4, 0.74][k] * (0.3 + 0.7 * (1.0 - night)) - sky.top[k]) * 0.4 * mtn; sky.hor[k] += ([0.76, 0.84, 0.94][k] * (0.3 + 0.7 * (1.0 - night)) - sky.hor[k]) * 0.3 * mtn; sky.col[k] *= 1.0 + ([0.04, 0.03, 0.06][k]) * mtn * (1.0 - night); }
         let h = s.hour as f32; env.valley = env.valley.max(mtn * ((h - 4.5) / 2.0).clamp(0.0, 1.0) * (1.0 - ((h - 9.5) / 2.5).clamp(0.0, 1.0)) * 0.5); env.snow = env.snow.max(mtn * (0.25 * env.cloud + 0.75 * s.weather.state.rain as f32)); env.rain *= 1.0 - mtn; env.fog_k *= 1.0 - 0.3 * mtn; }
+    // Bois : une brume légère s'attarde entre les arbres, surtout quand le soleil est bas ; les rayons s'y dessinent.
+    let wd = s.woods as f32 * (1.0 - night) * (1.0 - 0.55 * ((sky.dir[1] - 0.3) / 0.4).clamp(0.0, 1.0)); env.mist += 0.0024 * wd;
     env.bright *= 1.0 - 0.42 * s.deep as f32; env.fog_k += 2.6 * s.deep as f32; env.mist += 0.0035 * s.deep as f32; for v in &mut sky.top { *v *= 1.0 - 0.3 * s.deep as f32; }
     gpu.render(&vp, &vm, &proj, s.eye, time, &sky, env, s.target.map(|t| ([t.x, t.y, t.z], if alw_core::blocks::is_deco(t.id) { 0.0 } else { s.progress() as f32 })) /* fissures sur les blocs pleins seulement */, s.ghost(), &s.ghost_boxes(), s.target.map_or([0.0, 0.0, 0.0, 1.0, 1.0, 1.0], |t| t.bx), &draws, &ui)
 }
@@ -1589,6 +1591,7 @@ fn capture(a: &[String]) {
     if scene == "arc" || scene == "arc_tiers" { s.anim.bow = 1.0; }
     // dix images ; quatre seulement si la carte est si lente que la première a pris plus de trois secondes (la carte logicielle
     // de test, certains jours, tombe au-delà d'une minute de rendu)
+    s.woods_settle(); // la brume des bois, sans attendre qu'elle s'installe
     let mut n = 10; let mut k = 0; while k < n { tris = draw(&mut g, &md, &s, 3.0 + k as f64 / 60.0, w as f32, h as f32, None, [w as f32 * 0.62, h as f32 * 0.4], &menu, &info); g.settle(); if k == 0 && t1.elapsed().as_secs_f64() > 3.0 { n = 4; } k += 1; }
     println!("{n} images, {:.1} M triangles, {:.0} ms par image sur cette carte", tris as f64 / 1e6, t1.elapsed().as_secs_f64() * 1000.0 / n as f64);
     let (w, h, px) = g.read_bgr();

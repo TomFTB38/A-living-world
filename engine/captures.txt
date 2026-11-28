@@ -1,2 +1,2 @@
 # Captures prises par la compilation Windows : contrôle (spawn, jeu, creatif) + ce qui vient de changer.
-spawn jeu lointain desert_vue rayons rayons_haut ciel_couchant
+spawn jeu lointain rayons rayons_matin rayons_haut ciel_couchant
