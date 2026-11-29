@@ -278,6 +278,12 @@ jobs:
           shot campagne_coeur -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 campagne_coeur
           shot campagne_vision -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 campagne_vision
           shot plat_cristaux -40 70 -20 -40 70 -27 9 3 1280 720 2048 plat_cristaux
+          shot sables_nayra -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 sables_nayra
+          shot sables_temple -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 sables_temple
+          shot sables_miroirs -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 sables_miroirs
+          shot sables_ensevelie -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 sables_ensevelie
+          shot sables_colosse -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 sables_colosse
+          shot sables_sceau -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 sables_sceau
           shot plat_sanctuaire_idole -41 56.62 -40 -41 56.2 -30 10 4 1280 720 2048 plat_sanctuaire_idole
           shot plat_saut_loup -41 56.62 -40 -41 56.2 -30 10 4 1280 720 2048 plat_saut_loup
           shot faune_grotte 0 60 0 0 60 10 12 3 1280 720 2048 faune_grotte

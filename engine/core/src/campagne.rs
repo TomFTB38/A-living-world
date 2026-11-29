@@ -8,7 +8,14 @@
 //! et la rumeur nomme Eldran, qui attend sur la place du village le plus proche. On lui parle (clic droit) ; la conversation
 //! se ramifie selon les réponses, il propose la quête (accepter, marchander, refuser, remettre à plus tard). Acceptée, la
 //! ruine est indiquée à la boussole ; elle se bâtit à l'approche. Ses énigmes, ses gardiens, l'artefact ; le prisme en main,
-//! clic droit, la vision ; retour à Eldran, la récompense, et le chapitre II se signale (pas encore écrit : il le dit).
+//! clic droit, la vision ; retour à Eldran, la récompense.
+//!
+//! Le chapitre II : Eldran propose la suite ; Nayra, la gardienne des mémoires, attend dans le village du désert le plus
+//! proche (sa caravane campe dans le désert s'il n'y en a pas) ; elle lit le prisme (la vision des cinq sceaux) et montre la
+//! cité ensevelie (`sables.rs`) : l'escalier ensablé, la lumière et les miroirs, la salle pleine de sable, la galerie des
+//! pièges, la chambre secrète, le Colosse de grès, le premier sceau brisé ; retour à Nayra, le voile, le chapitre III
+//! s'annonce (pas encore écrit : il le dit). Les personnages (`PEOPLE`) et les lieux (`SITES`) sont des tables : un chapitre
+//! de plus, c'est une ligne dans chacune, son lieu en Rust (ses salles), et son texte dans `campagne.txt`.
 //!
 //! Pendant une conversation ou une cinématique, le monde attend (`Session::tick` s'arrête là). Échap quitte une
 //! conversation (elle reprendra où elle en était) ou passe une cinématique (ses conséquences s'appliquent quand même).
@@ -23,14 +30,38 @@ use std::sync::mpsc::{channel, Receiver};
 pub const CPS: f64 = 40.0; pub const HOLD: f64 = 2.4;
 /// Le présage vient la nuit, au moins ce temps après les premiers pas ; sinon, au plus tard après celui-ci (s de jeu).
 pub const PRESAGE_AFTER: f64 = 90.0; pub const PRESAGE_FORCE: f64 = 900.0;
-/// Le personnage qu'on rencontre.
+/// Le premier personnage qu'on rencontre.
 pub const ELDRAN: &str = "eldran";
-/// À quelle distance on peut lui parler.
+/// À quelle distance on peut parler à quelqu'un.
 pub const REACH: f64 = 4.5;
+/// Les lieux de la campagne : la première ruine (chapitre I), la cité ensevelie sous le désert (chapitre II).
+pub const SITES: [&str; 2] = ["ruine", "temple"];
+/// Les personnages qui ont une place dans le monde : (id, le préfixe de leurs pièces sculptées, le lieu qu'ils font connaître).
+pub const PEOPLE: [(&str, &str, &str); 2] = [("eldran", "eld", "ruine"), ("nayra", "nay", "temple")];
+/// Les salles d'un lieu, que les objectifs reconnaissent.
+pub fn site_zones(l: &str) -> Vec<&'static str> { match l { "ruine" => crate::ruine::ZONES.iter().map(|z| z.0).collect(), "temple" => crate::sables::ZONES.iter().map(|z| z.0).collect(), _ => Vec::new() } }
+/// Les fils d'un lieu, que les objectifs attendent.
+pub fn site_wires(l: &str) -> Vec<&'static str> { match l { "ruine" => crate::ruine::WIRES.to_vec(), "temple" => crate::sables::WIRES.to_vec(), _ => Vec::new() } }
+fn site_tag(l: &str) -> &'static str { if l == "temple" { crate::sables::TAG } else { crate::ruine::TAG } }
+fn site_boss(l: &str) -> &'static str { if l == "temple" { crate::sables::BOSS } else { crate::ruine::BOSS } }
+/// Le nom d'un lieu, pour la boussole.
+pub fn site_label(l: &str) -> &'static str { if l == "temple" { "Cité ensevelie" } else { "Ruine aethérienne" } }
+/// Le cœur visible d'un lieu (son esplanade), où pointe la boussole.
+pub fn site_anchor(l: &str, o: [i32; 3]) -> [f64; 3] { let c = if l == "temple" { crate::sables::PLAZA } else { crate::ruine::PLAZA }; [o[0] as f64 + c.0 as f64 + 0.5, o[1] as f64 + 1.0, o[2] as f64 + c.1 as f64 + 0.5] }
+/// La boîte d'une salle d'un lieu bâti en `o`.
+pub fn site_zone(l: &str, o: [i32; 3], z: &str) -> Option<([i32; 3], [i32; 3])> {
+    match l { "ruine" => crate::ruine::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::ruine::zone(o, *b)), "temple" => crate::sables::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::sables::zone(o, *b)), _ => None }
+}
 
-/// Ce que trouve la recherche (faite à part) : le village d'Eldran, sa place, la ruine.
+/// Un personnage posé dans le monde : où il se tient (posé pour de bon une fois le monde chargé là), son village.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Npc { pub at: [f64; 3], pub fixed: bool, pub village: Option<(String, (i32, i32))> }
+/// Un lieu de la campagne : son entrée (le sol, en surface), bâti ou non.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Site { pub o: [i32; 3], pub built: bool }
+/// Ce que trouve une recherche (faite à part) : qui, où il se tient, et le lieu qu'il fera connaître.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Found { pub village: Option<(String, (i32, i32))>, pub eldran: [f64; 3], pub ruin: [i32; 3] }
+pub struct Found { pub who: String, pub npc: Npc, pub site: [i32; 3] }
 
 /// Ce qui se joue à l'écran : une conversation ou une cinématique.
 #[derive(Clone, Debug)]
@@ -60,16 +91,14 @@ pub struct Camp {
     pub quests: BTreeMap<String, St>, pub done: BTreeSet<String>, pub flags: BTreeSet<String>, pub rel: BTreeMap<String, i32>,
     /// le codex débloqué, dans l'ordre ; les scènes vues
     pub codex: Vec<String>, pub seen: BTreeSet<String>,
-    /// Eldran : où il se tient (posé pour de bon une fois le monde chargé là) ; son village
-    pub eldran: Option<[f64; 3]>, pub fixed: bool, pub village: Option<(String, (i32, i32))>,
-    /// la ruine : son entrée (le sol), bâtie ou non
-    pub ruin: Option<[i32; 3]>, pub built: bool,
+    /// les personnages posés dans le monde ; les lieux trouvés
+    pub npcs: BTreeMap<String, Npc>, pub sites: BTreeMap<String, Site>,
     pub play: Option<Play>, queue: Vec<String>,
     /// les conversations interrompues : où elles reprendront
     pub resume: BTreeMap<String, String>,
     /// le journal (touche L) : ouvert, depuis quand, quel onglet (0 quêtes, 1 codex) ; la réponse choisie au clavier
     pub book: bool, pub book_at: f64, pub tab: usize, pub sel: usize,
-    seek: Option<Receiver<Found>>, check_t: f64, music: Option<Option<crate::audio::Mood>>,
+    seek: Vec<(String, Receiver<Found>)>, check_t: f64, music: Option<Option<crate::audio::Mood>>,
 }
 
 /// Ce que le HUD dessine d'une conversation ou d'une cinématique.
@@ -92,23 +121,42 @@ fn lerp3(a: [f64; 3], b: [f64; 3], k: f64) -> [f64; 3] { [a[0] + (b[0] - a[0]) *
 /// Le nord est vers -z, l'est vers +x.
 fn dir_word(dx: f64, dz: f64) -> &'static str { let a = dx.atan2(-dz); let k = ((a / (std::f64::consts::PI / 4.0)).round() as i32).rem_euclid(8) as usize; ["au nord", "au nord-est", "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest"][k] }
 
-/// Où se tiendra Eldran, et où sera la ruine (cherché à part : les villages coûtent à calculer).
+/// Où se tiendra Eldran (sur la place du village le plus proche ; sans village, en campement), et où sera la ruine.
 pub fn seek(seed: i32, x: f64, z: f64) -> Found {
     let g = crate::gen::WorldGen::new(seed);
     let mut vs = Vec::new(); for r in [1200.0, 2500.0] { vs = g.villages_near(x, z, r); if !vs.is_empty() { break; } }
-    let v = vs.into_iter().min_by(|a, b| (a.c[0] as f64 - x).hypot(a.c[2] as f64 - z).total_cmp(&(b.c[0] as f64 - x).hypot(b.c[2] as f64 - z)));
-    // Sans village, Eldran campe à quarante pas, sur la terre ferme.
-    let eldran = match &v { Some(v) => [v.c[0] as f64 + 0.5, v.c[1] as f64 + 1.0, v.c[2] as f64 + 0.5], None => {
-        let mut e = [x + 40.0, g.column(x + 40.0, z).h.ceil(), z];
-        for k in 0..12 { let a = k as f64 * std::f64::consts::TAU / 12.0; let (ex, ez) = (x + a.sin() * 40.0, z + a.cos() * 40.0); let c = g.column(ex, ez); if c.water == 0.0 && c.h > crate::gen::SEA + 1.0 { e = [ex.floor() + 0.5, c.h.ceil(), ez.floor() + 0.5]; break; } } e } };
-    Found { village: v.map(|v| (v.name, v.id)), eldran, ruin: ruin_spot(&g, eldran[0], eldran[2]) }
+    let npc = place_in(&g, vs.into_iter().next(), x, z);
+    Found { who: "eldran".into(), site: ruin_spot(&g, npc.at[0], npc.at[2]), npc }
+}
+/// Où se tiendra Nayra : dans le village du désert le plus proche de (x, z) ; sans village du désert à six kilomètres, sa
+/// caravane campe dans le désert le plus proche ; sans désert, dans le village le plus proche. La cité ensevelie, près d'elle.
+pub fn seek_desert(seed: i32, x: f64, z: f64, avoid: Option<(i32, i32)>) -> Found {
+    let g = crate::gen::WorldGen::new(seed);
+    let mut v = None; for r in [3000.0, 6000.0] { v = g.villages_near(x, z, r).into_iter().find(|v| v.kind == "desert" && Some(v.id) != avoid); if v.is_some() { break; } }
+    let npc = match v { Some(v) => place_in(&g, Some(v), x, z), None => {
+        // le désert le plus proche, par anneaux
+        let mut at = None; 'r: for k in 1..=40 { let d = k as f64 * 150.0; for j in 0..24 { let a = j as f64 * std::f64::consts::TAU / 24.0; let (px, pz) = (x + a.sin() * d, z + a.cos() * d); let c = g.column(px, pz);
+            if c.mix.strong(crate::biome::Biome::Desert) > 0.6 && c.water == 0.0 && c.h > crate::gen::SEA + 2.0 { at = Some(Npc { at: [px.floor() + 0.5, c.h.ceil(), pz.floor() + 0.5], fixed: false, village: None }); break 'r; } } }
+        at.unwrap_or_else(|| place_in(&g, g.villages_near(x, z, 6000.0).into_iter().find(|v| Some(v.id) != avoid), x, z)) } };
+    Found { who: "nayra".into(), site: temple_spot(&g, npc.at[0], npc.at[2]), npc }
+}
+/// Un personnage sur la place d'un village (ou, sans village, en campement à quarante pas de (x, z), sur la terre ferme).
+fn place_in(g: &crate::gen::WorldGen, v: Option<crate::village::Village>, x: f64, z: f64) -> Npc {
+    match v { Some(v) => Npc { at: [v.c[0] as f64 + 0.5, v.c[1] as f64 + 1.0, v.c[2] as f64 + 0.5], fixed: false, village: Some((v.name, v.id)) },
+        None => { let mut e = [x + 40.0, g.column(x + 40.0, z).h.ceil(), z];
+            for k in 0..12 { let a = k as f64 * std::f64::consts::TAU / 12.0; let (ex, ez) = (x + a.sin() * 40.0, z + a.cos() * 40.0); let c = g.column(ex, ez); if c.water == 0.0 && c.h > crate::gen::SEA + 1.0 { e = [ex.floor() + 0.5, c.h.ceil(), ez.floor() + 0.5]; break; } }
+            Npc { at: e, fixed: false, village: None } } }
 }
 /// L'emplacement de la ruine, à deux ou trois cents pas de (x, z) : au sec, plutôt à plat, loin des villages et des autres lieux.
 /// Faute de mieux, on relâche les conditions (une place doit toujours se trouver).
-pub fn ruin_spot(g: &crate::gen::WorldGen, x: f64, z: f64) -> [i32; 3] {
-    for strict in [2, 1, 0] { for d in [220.0, 270.0, 180.0, 330.0, 400.0] { for k in 0..16 { let a = k as f64 * std::f64::consts::TAU / 16.0 + 0.3; let (rx, rz) = (x + a.sin() * d, z + a.cos() * d);
+pub fn ruin_spot(g: &crate::gen::WorldGen, x: f64, z: f64) -> [i32; 3] { spot(g, x, z, false) }
+/// L'emplacement de la cité ensevelie : de même, mais dans le sable du désert autant que possible.
+pub fn temple_spot(g: &crate::gen::WorldGen, x: f64, z: f64) -> [i32; 3] { spot(g, x, z, true) }
+fn spot(g: &crate::gen::WorldGen, x: f64, z: f64, desert: bool) -> [i32; 3] {
+    for strict in [3, 2, 1, 0] { if strict == 3 && !desert { continue; } for d in [220.0, 270.0, 180.0, 330.0, 400.0] { for k in 0..16 { let a = k as f64 * std::f64::consts::TAU / 16.0 + 0.3; let (rx, rz) = (x + a.sin() * d, z + a.cos() * d);
         let c = g.column(rx, rz); if c.water != 0.0 || c.h < crate::gen::SEA + 2.0 || c.h > 150.0 { continue; }
-        if strict >= 1 && [(14.0, 0.0), (-14.0, 0.0), (0.0, 14.0), (0.0, -14.0), (0.0, 30.0)].iter().any(|(dx, dz)| { let n = g.column(rx + dx, rz + dz); n.water != 0.0 || (n.h - c.h).abs() > if strict == 2 { 4.0 } else { 9.0 } }) { continue; }
+        if strict == 3 && c.mix.strong(crate::biome::Biome::Desert) < 0.6 { continue; }
+        if strict >= 1 && [(14.0, 0.0), (-14.0, 0.0), (0.0, 14.0), (0.0, -14.0), (0.0, 30.0), (-20.0, -20.0)].iter().any(|(dx, dz)| { let n = g.column(rx + dx, rz + dz); n.water != 0.0 || (n.h - c.h).abs() > if strict >= 2 { 4.0 } else { 9.0 } }) { continue; }
         if strict >= 1 && (!g.villages_near(rx, rz, 160.0).is_empty() || !g.places_near(rx, rz, 80.0).is_empty()) { continue; }
         return [rx.floor() as i32, c.h.ceil() as i32 - 1, rz.floor() as i32]; } } }
     let c = g.column(x + 220.0, z); [(x + 220.0).floor() as i32, (c.h.ceil() as i32 - 1).max(crate::gen::SEA as i32 + 1), z.floor() as i32]
@@ -119,6 +167,17 @@ impl Session {
     pub fn quest_state(&self, q: &str) -> St { self.camp.quests.get(q).copied().unwrap_or_default() }
     pub fn flag(&self, f: &str) -> bool { self.camp.flags.contains(f) }
     pub fn relation(&self, p: &str) -> i32 { self.camp.rel.get(p).copied().unwrap_or(0) }
+    /// Où se tient un personnage (s'il est posé).
+    pub fn npc(&self, who: &str) -> Option<[f64; 3]> { self.camp.npcs.get(who).map(|n| n.at) }
+    /// Un lieu de la campagne : son entrée (s'il est trouvé) ; bâti ?
+    pub fn site(&self, l: &str) -> Option<[i32; 3]> { self.camp.sites.get(l).map(|x| x.o) }
+    pub fn site_built(&self, l: &str) -> bool { self.camp.sites.get(l).is_some_and(|x| x.built) }
+    /// Une case indispensable à la campagne (levier, dalle, miroir, œil de cristal, coffre, bloc à pousser) : la pioche n'y mord pas.
+    pub(crate) fn camp_protected(&self, p: [i32; 3], b: crate::blocks::Id) -> bool {
+        if self.creative { return false; }
+        self.camp.sites.iter().filter(|(_, x)| x.built).any(|(l, x)| { let (lo, hi) = if l == "temple" { crate::sables::span(x.o) } else { crate::ruine::span(x.o) };
+            (0..3).all(|i| p[i] >= lo[i] && p[i] <= hi[i]) && ((if l == "temple" { crate::sables::essentials(x.o) } else { crate::ruine::essentials(x.o) }).contains(&p) || crate::blocks::BLOCKS[b as usize].name == "push_block") })
+    }
     fn holds(&self, c: &Cond) -> bool {
         match c {
             Cond::Flag(f, on) => self.flag(f) == *on,
@@ -129,11 +188,16 @@ impl Session {
             Cond::Codex(c) => self.camp.codex.iter().any(|x| x == c),
         }
     }
-    /// Les marques des textes : {village}, {ruine}.
+    /// Les marques des textes : {village} (celui d'Eldran), {village:<personnage>}, {<lieu>} (où il est, depuis le joueur).
     pub fn camp_text(&self, t: &str) -> String {
-        let v = self.camp.village.as_ref().map_or("son campement".to_string(), |v| v.0.clone());
-        let r = match self.camp.ruin { Some(o) => { let (dx, dz) = (o[0] as f64 + 0.5 - self.player.p[0], o[2] as f64 - 9.0 - self.player.p[2]); let d = dx.hypot(dz); if d < 25.0 { "ici même".to_string() } else { format!("à {:.0} pas, {}", d, dir_word(dx, dz)) } } None => "non loin d'ici".to_string() };
-        t.replace("{village}", &v).replace("{ruine}", &r)
+        if !t.contains('{') { return t.to_string(); }
+        let mut t = t.to_string();
+        for (who, _, _) in PEOPLE { let v = match self.camp.npcs.get(who) { Some(Npc { village: Some((n, _)), .. }) => n.clone(), Some(_) => if who == "nayra" { "son campement, dans le désert".to_string() } else { "son campement".to_string() }, None => if who == "nayra" { "un village du désert".to_string() } else { "un village voisin".to_string() } };
+            t = t.replace(&format!("{{village:{who}}}"), &v); if who == ELDRAN { t = t.replace("{village}", &v); } }
+        for l in SITES { let key = format!("{{{l}}}"); if !t.contains(&key) { continue; }
+            let r = match self.site(l) { Some(o) => { let c = site_anchor(l, o); let (dx, dz) = (c[0] - self.player.p[0], c[2] - self.player.p[2]); let d = dx.hypot(dz); if d < 25.0 { "ici même".to_string() } else { format!("à {:.0} pas, {}", d, dir_word(dx, dz)) } } None => "non loin d'ici".to_string() };
+            t = t.replace(&key, &r); }
+        t
     }
 
     // --------------------------------------------------------------------------------------------------------- effets
@@ -156,28 +220,38 @@ impl Session {
             Fx::Give(k, n) => { let left = self.add_item(k, *n); if left > 0 { let p = self.player.p; self.spill(k, left, [p[0], p[1] + 0.5, p[2]]); } let l = crate::data::def(k).map_or(k.as_str(), |d| d.label); self.notes.push(format!("Reçu : {l} ({n})")); }
             Fx::Take(k, n) => self.take(k, *n),
             Fx::Scene(s) => self.camp_scene(s),
-            Fx::Rep(n) => { if let Some((_, id)) = self.camp.village.clone() { self.gain_rep(id, *n); } }
+            Fx::Rep(n, who) => { if let Some((_, id)) = self.camp.npcs.get(who).and_then(|x| x.village.clone()) { self.gain_rep(id, *n); } }
             Fx::Note(t) => { let t = self.camp_text(t); self.notes.push(t); }
             Fx::Rumor(t) => { let day = (self.hours / 24.0).floor() as i64; let t = self.camp_text(t); self.politics.news.push((day, t)); }
-            Fx::Ruin => { self.camp.flags.insert("ruine".into()); if self.camp.ruin.is_none() { self.camp_seek_now(); } }
+            Fx::Site(l) => { self.camp.flags.insert(format!("site:{l}")); if self.site(l).is_none() { self.camp_seek_now(l); } }
             Fx::Flee => { let p = self.player.p; self.fauna.scare(p, 70.0); self.wild.scare(p, 70.0); }
             Fx::Spawn(sp, n) => self.camp_spawn(sp, *n),
-            Fx::Eldran => { if self.camp.eldran.is_none() && self.camp.seek.is_none() { let (seed, p) = (self.gen.seed, self.player.p); let (tx, rx) = channel(); self.camp.seek = Some(rx); std::thread::spawn(move || { let _ = tx.send(seek(seed, p[0], p[2])); }); } }
+            Fx::Place(who) => { if !self.camp.npcs.contains_key(who) && !self.camp.seek.iter().any(|x| &x.0 == who) {
+                let (seed, from, avoid) = (self.gen.seed, self.npc(ELDRAN).unwrap_or(self.player.p), self.camp.npcs.get(ELDRAN).and_then(|n| n.village.as_ref().map(|v| v.1))); let who2 = who.clone(); let (tx, rx) = channel(); self.camp.seek.push((who.clone(), rx));
+                std::thread::spawn(move || { let _ = tx.send(if who2 == "nayra" { seek_desert(seed, from[0], from[2], avoid) } else { seek(seed, from[0], from[2]) }); }); } }
         }
         self.dirty = true;
     }
     fn camp_fxs(&mut self, l: &[Fx]) { for f in l { self.camp_fx(f); } }
-    /// Ce que la recherche a trouvé : Eldran, son village, la ruine.
+    /// Applique des effets écrits comme dans `campagne.txt` (« quete ch1 terminee ; place nayra ») : pour les essais, les captures.
+    pub fn camp_do(&mut self, fx: &str) -> Result<(), String> { for f in fx.split(';').filter(|x| !x.trim().is_empty()) { let f = crate::recit::fx(f)?; self.camp_fx(&f); } Ok(()) }
+    /// Ce qu'une recherche a trouvé : le personnage, son village, le lieu qu'il fera connaître.
     pub fn camp_place(&mut self, f: Found) {
-        if self.camp.eldran.is_none() { self.camp.eldran = Some(f.eldran); self.camp.fixed = false; self.camp.village = f.village.clone(); }
-        if self.camp.ruin.is_none() { self.camp.ruin = Some(f.ruin); }
-        let e = self.camp.eldran.unwrap(); let (dx, dz) = (e[0] - self.player.p[0], e[2] - self.player.p[2]);
-        self.notes.push(match &self.camp.village { Some((n, _)) => format!("La rumeur court : un érudit, Eldran, attend sur la place de {n} ({:.0} pas, {})", dx.hypot(dz), dir_word(dx, dz)), None => format!("Un érudit, Eldran, a monté son campement non loin ({:.0} pas, {})", dx.hypot(dz), dir_word(dx, dz)) });
+        let site = PEOPLE.iter().find(|x| x.0 == f.who).map(|x| x.2); let first = !self.camp.npcs.contains_key(&f.who);
+        self.camp.npcs.entry(f.who.clone()).or_insert(f.npc); if let Some(l) = site { self.camp.sites.entry(l.to_string()).or_insert(Site { o: f.site, built: false }); }
+        let n = self.camp.npcs[&f.who].clone(); let (dx, dz) = (n.at[0] - self.player.p[0], n.at[2] - self.player.p[2]); let (d, w) = (dx.hypot(dz), dir_word(dx, dz));
+        if first { self.notes.push(match (f.who.as_str(), &n.village) {
+            ("eldran", Some((v, _))) => format!("La rumeur court : un érudit, Eldran, attend sur la place de {v} ({d:.0} pas, {w})"),
+            ("eldran", None) => format!("Un érudit, Eldran, a monté son campement non loin ({d:.0} pas, {w})"),
+            (_, Some((v, _))) => format!("Nayra, la gardienne des mémoires, vit à {v} ({d:.0} pas, {w})"),
+            (_, None) => format!("La caravane de Nayra campe dans le désert ({d:.0} pas, {w})") }); }
         self.dirty = true;
     }
-    /// La recherche, tout de suite (quand on ne peut pas attendre).
-    fn camp_seek_now(&mut self) {
-        match self.camp.eldran { Some(e) => { self.camp.ruin = Some(ruin_spot(&self.gen, e[0], e[2])); } None => { let p = self.player.p; let f = seek(self.gen.seed, p[0], p[2]); self.camp.seek = None; self.camp_place(f); } }
+    /// Le lieu d'un personnage, tout de suite (quand on ne peut pas attendre la recherche).
+    fn camp_seek_now(&mut self, l: &str) {
+        let Some(who) = PEOPLE.iter().find(|x| x.2 == l).map(|x| x.0) else { return };
+        match self.npc(who) { Some(e) => { let o = if l == "temple" { temple_spot(&self.gen, e[0], e[2]) } else { ruin_spot(&self.gen, e[0], e[2]) }; self.camp.sites.insert(l.into(), Site { o, built: false }); }
+            None => { let p = self.player.p; let f = if who == "nayra" { let e = self.npc(ELDRAN).unwrap_or(p); seek_desert(self.gen.seed, e[0], e[2], None) } else { seek(self.gen.seed, p[0], p[2]) }; self.camp.seek.retain(|x| x.0 != who); self.camp_place(f); } }
     }
     /// Des créatures surgissent autour du joueur, à vingt pas environ.
     fn camp_spawn(&mut self, sp: &str, n: u32) {
@@ -215,10 +289,10 @@ impl Session {
             for o in &q.objectives { let key = format!("{}.{}", q.id, o.id); if self.camp.done.contains(&key) { continue; }
                 let ok = match &o.when {
                     When::Dialogue => false,
-                    When::Zone(z) => self.camp.built && self.camp.ruin.zip(crate::ruine::ZONES.iter().find(|x| x.0 == z)).is_some_and(|(r, (_, b))| { let (lo, hi) = crate::ruine::zone(r, *b); (0..3).all(|i| me[i] >= lo[i] - 1 && me[i] <= hi[i] + 1) }),
-                    When::Meca(m) => self.mech.is_on(&format!("{}{m}", crate::ruine::TAG)),
-                    When::Arene => self.mech.arenas.iter().any(|a| a.name == format!("{}arene", crate::ruine::TAG) && a.state == 255),
-                    When::Garde => self.mech.guards.iter().any(|g| g.species == crate::ruine::BOSS && g.state == 2),
+                    When::Zone(l, z) => self.site_built(l) && self.site(l).and_then(|o| site_zone(l, o, z)).is_some_and(|(lo, hi)| (0..3).all(|i| me[i] >= lo[i] - 1 && me[i] <= hi[i] + 1)),
+                    When::Meca(l, m) => self.mech.is_on(&format!("{}{m}", site_tag(l))),
+                    When::Arene(l) => self.mech.arenas.iter().any(|a| a.name == format!("{}arene", site_tag(l)) && a.state == 255),
+                    When::Garde(l) => self.mech.guards.iter().any(|g| g.species == site_boss(l) && g.state == 2),
                     When::Objet(k) => self.seen.contains(k.as_str()) || self.count(k) > 0,
                     When::Scene(s) => self.camp.seen.contains(s),
                 };
@@ -237,15 +311,19 @@ impl Session {
             if (self.camp.wait_t >= PRESAGE_AFTER && self.sun_height() < 0.0 && self.dead.is_none()) || self.camp.wait_t >= PRESAGE_FORCE { self.camp_begin(); }
             return;
         }
-        let got = self.camp.seek.as_ref().and_then(|rx| rx.try_recv().ok()); if let Some(f) = got { self.camp.seek = None; self.camp_place(f); }
-        // Eldran se pose pour de bon sur la place quand le monde y est chargé : un coin plat, dégagé.
-        if let (Some(e), false) = (self.camp.eldran, self.camp.fixed) { if (e[0] - self.player.p[0]).hypot(e[2] - self.player.p[2]) < 150.0 && crate::player::Voxels::get(&self.world, e[0].floor() as i32, e[1].floor() as i32, e[2].floor() as i32).is_some() {
-            let base = self.ground_at(e[0], e[2], e[1]).unwrap_or(e[1]); let mut best = None;
-            for (dx, dz) in [(5.0, 3.0), (-5.0, 3.0), (3.0, -5.0), (-4.0, -4.0), (6.0, 0.0), (0.0, 6.0), (-6.0, 0.0), (0.0, -6.0), (2.0, 2.0)] { if let Some(y) = self.ground_at(e[0] + dx, e[2] + dz, base) { if (y - base).abs() <= 1.0 { best = Some([e[0] + dx, y, e[2] + dz]); break; } } }
-            self.camp.eldran = Some(best.unwrap_or([e[0], base, e[2]])); self.camp.fixed = true; self.dirty = true; } }
-        // La ruine se bâtit à l'approche.
-        if let (Some(o), false) = (self.camp.ruin, self.camp.built) { if self.flag("ruine") && (o[0] as f64 - self.player.p[0]).hypot(o[2] as f64 - self.player.p[2]) < 120.0 && self.ruin_loaded(o) {
-            self.build_ruin(o); self.camp.built = true; self.notes.push("Entre les arbres, des colonnes brisées : la ruine aethérienne".into()); } }
+        let mut got = Vec::new(); self.camp.seek.retain(|(_, rx)| match rx.try_recv() { Ok(f) => { got.push(f); false } Err(std::sync::mpsc::TryRecvError::Empty) => true, Err(_) => false }); for f in got { self.camp_place(f); }
+        // Chacun se pose pour de bon quand le monde est chargé là : un coin plat, dégagé, près de la place.
+        let me = self.player.p; let unfixed: Vec<String> = self.camp.npcs.iter().filter(|(_, n)| !n.fixed).map(|(k, _)| k.clone()).collect();
+        for who in unfixed { let e = self.camp.npcs[&who].at; if (e[0] - me[0]).hypot(e[2] - me[2]) >= 150.0 || crate::player::Voxels::get(&self.world, e[0].floor() as i32, e[1].floor() as i32, e[2].floor() as i32).is_none() { continue; }
+            let base = self.ground_at(e[0], e[2], e[1]).unwrap_or(e[1]); let mut best = None; let (sx, sz) = if who == ELDRAN { (1.0, 1.0) } else { (-1.0, -1.0) }; // pas tous au même coin de la place
+            for (dx, dz) in [(5.0, 3.0), (-5.0, 3.0), (3.0, -5.0), (-4.0, -4.0), (6.0, 0.0), (0.0, 6.0), (-6.0, 0.0), (0.0, -6.0), (2.0, 2.0)] { if let Some(y) = self.ground_at(e[0] + dx * sx, e[2] + dz * sz, base) { if (y - base).abs() <= 1.0 { best = Some([e[0] + dx * sx, y, e[2] + dz * sz]); break; } } }
+            if let Some(n) = self.camp.npcs.get_mut(&who) { n.at = best.unwrap_or([e[0], base, e[2]]); n.fixed = true; } self.dirty = true; }
+        // Les lieux connus se bâtissent à l'approche.
+        let todo: Vec<(String, [i32; 3])> = self.camp.sites.iter().filter(|(l, x)| !x.built && self.flag(&format!("site:{l}"))).map(|(l, x)| (l.clone(), x.o)).collect();
+        for (l, o) in todo { if (o[0] as f64 - me[0]).hypot(o[2] as f64 - me[2]) >= 120.0 { continue; }
+            let ready = if l == "temple" { self.temple_loaded(o) } else { self.ruin_loaded(o) }; if !ready { continue; }
+            if l == "temple" { self.build_temple(o); self.notes.push("Dans les dunes, des sommets de colonnes et un obélisque : la cité ensevelie".into()); } else { self.build_ruin(o); self.notes.push("Entre les arbres, des colonnes brisées : la ruine aethérienne".into()); }
+            if let Some(x) = self.camp.sites.get_mut(&l) { x.built = true; } }
         self.camp.check_t -= dt; if self.camp.check_t <= 0.0 { self.camp.check_t = 0.5; self.camp_check(); }
         if let Some(s) = (self.camp.play.is_none()).then(|| self.camp.queue.first().cloned()).flatten() { self.camp.queue.remove(0); self.camp_scene(&s); }
     }
@@ -259,21 +337,23 @@ impl Session {
     fn camp_music(&mut self) {
         use crate::audio::Mood as M;
         let want = match &self.camp.play { Some(p) if p.talk() => Some(M::Legende), Some(p) => match book().scenes.get(&p.node).and_then(|s| s.music.as_deref()) { Some("fin") => Some(M::Fin), Some("suspense") => Some(M::Suspense), _ => Some(M::Legende) },
-            None if self.mech.guards.iter().any(|g| g.species == crate::ruine::BOSS && g.state == 1) => Some(M::Ombre), None => None };
+            None if self.mech.guards.iter().any(|g| SITES.iter().any(|l| g.species == site_boss(l)) && g.state == 1) => Some(M::Ombre), None => None };
         if self.camp.music != Some(want) { self.camp.music = Some(want); self.sound.force(want); }
     }
 
     // --------------------------------------------------------------------------------------------------- conversations
     /// Le personnage sous le réticule, à portée de voix.
-    pub fn aim_eldran(&self) -> bool {
-        let Some(e) = self.camp.eldran else { return false }; let block_t = if self.target.is_some() { self.ray_t } else { f64::INFINITY };
-        let (o, d, head) = (self.eye, self.look, self.player.eye());
-        crate::survival::ray_box(o, d, e, 0.34, 1.8).is_some_and(|t| { let q = [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t]; t < block_t + 0.3 && ((q[0] - head[0]).powi(2) + (q[1] - head[1]).powi(2) + (q[2] - head[2]).powi(2)).sqrt() <= REACH })
+    pub fn aim_npc(&self) -> Option<&'static str> {
+        let block_t = if self.target.is_some() { self.ray_t } else { f64::INFINITY }; let (o, d, head) = (self.eye, self.look, self.player.eye());
+        PEOPLE.iter().filter_map(|(who, _, _)| { let e = self.npc(who)?; let t = crate::survival::ray_box(o, d, e, 0.34, 1.8)?; let q = [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t];
+            (t < block_t + 0.3 && ((q[0] - head[0]).powi(2) + (q[1] - head[1]).powi(2) + (q[2] - head[2]).powi(2)).sqrt() <= REACH).then_some((*who, t)) }).min_by(|a, b| a.1.total_cmp(&b.1)).map(|x| x.0)
     }
+    /// Eldran sous le réticule ?
+    pub fn aim_eldran(&self) -> bool { self.aim_npc() == Some(ELDRAN) }
     /// Clic droit : parler à Eldran, ou éveiller le prisme tenu en main.
     pub(crate) fn camp_interact(&mut self) -> bool {
         if self.camp.play.is_some() { return true; }
-        if self.aim_eldran() { self.talk_camp(ELDRAN); return true; }
+        if let Some(who) = self.aim_npc() { self.talk_camp(who); return true; }
         if self.inv[self.sel].is_some_and(|s| s.item == "prisme_memoire") && self.use_t <= 0.0 { self.use_t = 0.5; self.camp_scene("vision"); return true; }
         false
     }
@@ -351,9 +431,10 @@ impl Session {
         p.t += dt; p.age += dt; p.shot_t += dt;
         if p.talk() {
             // La caméra se tourne vers qui parle.
-            if let Some(e) = self.camp.eldran { let eye = self.player.eye(); let d = norm([e[0] - eye[0], e[1] + 1.5 - eye[1], e[2] - eye[2]]); let k = 1.0 - (-dt * 5.0).exp();
+            let who = p.who.clone().unwrap_or_default();
+            if let Some(e) = self.npc(&who) { let eye = self.player.eye(); let d = norm([e[0] - eye[0], e[1] + 1.5 - eye[1], e[2] - eye[2]]); let k = 1.0 - (-dt * 5.0).exp();
                 let look = norm(lerp3(self.look, d, k)); self.eye = eye; self.look = look; self.player.yaw = look[0].atan2(look[2]); self.player.pitch = look[1].asin(); }
-            if self.dead.is_some() || self.camp.eldran.is_none_or(|e| (e[0] - self.player.p[0]).hypot(e[2] - self.player.p[2]) > 8.0) { self.camp_skip(); }
+            if self.dead.is_some() || self.npc(&who).is_none_or(|e| (e[0] - self.player.p[0]).hypot(e[2] - self.player.p[2]) > 8.0) { self.camp_skip(); }
             return true;
         }
         // La cinématique : les répliques passent d'elles-mêmes, puis le plan quand son temps est fait.
@@ -367,7 +448,7 @@ impl Session {
     }
     /// Un point de la scène : le joueur, la ruine (son esplanade), Eldran.
     fn camp_anchor(&self, a: &str) -> [f64; 3] {
-        match a { "ruine" => self.camp.ruin.map_or(self.player.p, |o| [o[0] as f64 + 0.5, o[1] as f64 + 1.0, o[2] as f64 - 8.5]), "eldran" => self.camp.eldran.unwrap_or(self.player.p), _ => self.player.p }
+        if let Some(o) = self.site(a) { return site_anchor(a, o); } self.npc(a).unwrap_or(self.player.p)
     }
     fn camp_camera(&mut self) {
         let Some(p) = &self.camp.play else { return }; let Some(sh) = book().scenes.get(&p.node).and_then(|s| s.shots.get(p.shot)) else { return };
@@ -395,6 +476,8 @@ impl Session {
         if has("vision") { v.tint = (0.75 * (t / 1.2).min(1.0)).min(0.75); } if has("eclair") { v.streak = Some(t); } if has("titre") { v.title_card = Some(t); }
         Some(v)
     }
+    /// La musique que demande la campagne en ce moment (pour les essais).
+    pub fn camp_music_pub(&self) -> Option<crate::audio::Mood> { self.camp.music.flatten() }
     /// Une conversation demande le pointeur (pour cliquer une réponse).
     pub fn camp_talking(&self) -> bool { self.camp.play.as_ref().is_some_and(|p| p.talk()) }
 
@@ -414,26 +497,25 @@ impl Session {
     /// La quête principale, pour le panneau des tâches : (titre, l'objectif en cours).
     pub fn camp_line(&self) -> Option<(String, String)> {
         let j = self.camp_journal(); let q = j.iter().find(|q| matches!(q.state, St::EnCours | St::Acceptee | St::Disponible | St::Suspendue))?;
-        let now = match q.state { _ if q.later => q.objectives.first().map_or(String::new(), |o| o.0.clone()), St::Disponible | St::Suspendue => self.camp_text("Parler à Eldran, à {village}"), _ => q.objectives.iter().find(|o| !o.1).map_or(String::new(), |o| o.0.clone()) };
+        let giver = book().quest(&q.id).and_then(|x| x.cast.first()).cloned().unwrap_or_else(|| ELDRAN.into()); let name = book().perso(&giver).map_or(giver.clone(), |p| p.name.clone());
+        let now = match q.state { _ if q.later => q.objectives.first().map_or(String::new(), |o| o.0.clone()), St::Disponible | St::Suspendue => self.camp_text(&format!("Parler à {name}, à {{village:{giver}}}")), _ => q.objectives.iter().find(|o| !o.1).map_or(String::new(), |o| o.0.clone()) };
         Some((format!("{} · {}", q.chapter, q.title), now))
     }
-    /// Où mène la boussole : Eldran quand c'est à lui qu'il faut parler, la ruine quand c'est là qu'il faut aller.
+    /// Où mène la boussole : la cible de l'objectif en cours de la quête en tête (un personnage, un lieu) ; pour une quête
+    /// proposée, celui qui la propose. Rien pour une quête dont la suite n'est pas encore écrite.
     pub fn camp_pin(&self) -> Option<([f64; 2], String)> {
-        let at = |p: [f64; 3]| [p[0], p[2]]; let d = |o: &str| self.camp.done.contains(o);
-        let eldran = || self.camp.eldran.map(|e| (at(e), "Eldran".to_string()));
-        match (self.quest_state("prologue"), self.quest_state("ch1")) {
-            (St::EnCours, _) if d("prologue.presage") => eldran(),
-            (_, St::Disponible | St::Suspendue) => eldran(),
-            (_, St::Acceptee | St::EnCours) if d("ch1.vision") => eldran(),
-            (_, St::Acceptee | St::EnCours) if !d("ch1.prisme") => self.camp.ruin.map(|o| ([o[0] as f64 + 0.5, o[2] as f64 - 8.5], "Ruine aethérienne".to_string())),
-            _ => None,
-        }
+        let b = book(); let j = self.camp_journal(); let q = j.iter().find(|q| matches!(q.state, St::EnCours | St::Acceptee | St::Disponible | St::Suspendue))?; if q.later { return None; }
+        let quest = b.quest(&q.id)?;
+        let target = match q.state { St::Disponible | St::Suspendue => quest.cast.first().cloned(), _ => quest.objectives.iter().find(|o| !self.camp.done.contains(&format!("{}.{}", q.id, o.id))).and_then(|o| o.target.clone()) }?;
+        if let Some(o) = self.site(&target) { if !self.flag(&format!("site:{target}")) { return None; } let c = site_anchor(&target, o); return Some(([c[0], c[2]], site_label(&target).to_string())); }
+        let e = self.npc(&target)?; Some(([e[0], e[2]], b.perso(&target).map_or(target.clone(), |p| p.name.clone())))
     }
     /// Le coffre du cœur de la ruine : le prisme, et de quoi payer la descente. Le prisme n'y est qu'une fois.
     pub(crate) fn camp_loot(&self, p: [i32; 3]) -> Option<Vec<Option<crate::session::Stack>>> {
-        if self.camp.ruin.map(crate::ruine::chest) != Some(p) { return None; }
+        let list: &[(&str, Option<u32>)] = if self.site("ruine").map(crate::ruine::chest) == Some(p) { &[("prisme_memoire", None), ("worn_coin", Some(24)), ("crystal_blue", Some(3)), ("bandage", Some(2))] }
+            else if self.site("temple").map(crate::sables::chest) == Some(p) { &[("scarabee_ether", None), ("worn_coin", Some(45)), ("steel_ingot", Some(3)), ("crystal_pink", Some(4)), ("bandage", Some(3))] } else { return None };
         let mut out = vec![None; crate::session::CHEST_SIZE];
-        for (i, (id, n)) in [("prisme_memoire", None), ("worn_coin", Some(24)), ("crystal_blue", Some(3)), ("bandage", Some(2))].into_iter().enumerate() { if let Some(it) = crate::session::item(id) { out[i * 3] = Some(crate::session::Stack { item: it.id, n, wear: 0 }); } }
+        for (i, (id, n)) in list.iter().enumerate() { if let Some(it) = crate::session::item(id) { out[i * 3] = Some(crate::session::Stack { item: it.id, n: *n, wear: 0 }); } }
         Some(out)
     }
 
@@ -444,15 +526,16 @@ impl Session {
         use crate::view::{mul, roll_z, trs};
         let t = self.elapsed; let put = |o: &mut Vec<crate::actors::Draw>, n: &str, m: crate::view::M4| o.push(crate::actors::Draw { m, r: md.part(n), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 });
         if self.camp.play.is_some() { o.retain(|d| !d.view); }
-        if let Some(e) = self.camp.eldran { let me = self.player.p; if (e[0] - me[0]).hypot(e[2] - me[2]) < 96.0 {
-            let talking = self.camp.play.as_ref().filter(|p| p.who.as_deref() == Some(ELDRAN)); let line = talking.and_then(|p| p.line()).filter(|l| l.who == "Eldran");
+        for (who, pre, _) in PEOPLE { let Some(e) = self.npc(who) else { continue }; let me = self.player.p; if (e[0] - me[0]).hypot(e[2] - me[2]) >= 96.0 { continue; }
+            let name = book().perso(who).map_or("", |p| p.name.as_str());
+            let talking = self.camp.play.as_ref().filter(|p| p.who.as_deref() == Some(who)); let line = talking.and_then(|p| p.line()).filter(|l| l.who == name);
             let gest = match (line, talking) { (Some(l), Some(p)) => { let g = if p.complete() { 0.25 } else { 1.0 }; g * match l.mood { Mood::Inquiet => 1.2, Mood::Grave => 0.6, Mood::Sourire => 0.9, Mood::Neutre => 0.75 } } _ => 0.0 };
             let face = if (e[0] - me[0]).hypot(e[2] - me[2]) < 14.0 { (me[0] - e[0]).atan2(me[2] - e[2]) } else { 0.6 * (t * 0.07).sin() };
             let tilt = match line.map(|l| l.mood) { Some(Mood::Grave) => -0.18, Some(Mood::Inquiet) => -0.05, Some(Mood::Sourire) => 0.06, _ => -0.08 };
-            let base = trs(e[0], e[1], e[2], face, 0.0, 1.0); put(o, "eldBody", base);
-            put(o, "eldHead", mul(&base, &trs(0.0, 1.46, 0.0, 0.12 * (t * 0.5).sin(), tilt + 0.05 * (t * 1.3).sin() * gest, 1.0)));
-            put(o, "eldArm", mul(&base, &trs(-0.27, 1.38, 0.0, 0.0, -0.3 - 0.55 * gest * (0.5 + 0.5 * (t * 3.0).sin()), 1.0)));
-            let la = mul(&base, &trs(0.27, 1.38, 0.0, 0.0, -0.25, 1.0)); put(o, "eldArm", la); put(o, "eldStaff", mul(&la, &trs(0.0, -0.64, 0.05, 0.0, 0.25, 1.0))); } }
+            let part = |k: &str| format!("{pre}{k}"); let base = trs(e[0], e[1], e[2], face, 0.0, 1.0); put(o, &part("Body"), base);
+            put(o, &part("Head"), mul(&base, &trs(0.0, 1.46, 0.0, 0.12 * (t * 0.5).sin(), tilt + 0.05 * (t * 1.3).sin() * gest, 1.0)));
+            put(o, &part("Arm"), mul(&base, &trs(-0.27, 1.38, 0.0, 0.0, -0.3 - 0.55 * gest * (0.5 + 0.5 * (t * 3.0).sin()), 1.0)));
+            let la = mul(&base, &trs(0.27, 1.38, 0.0, 0.0, -0.25, 1.0)); put(o, &part("Arm"), la); put(o, &part("Staff"), mul(&la, &trs(0.0, -0.64, 0.05, 0.0, 0.25, 1.0))); }
         // La vision : les Aethériens d'autrefois, translucides, qui vont et viennent autour du joueur ; Vaelkar devant lui.
         let Some(p) = self.camp.play.as_ref().filter(|p| !p.talk()) else { return }; let Some(sh) = book().scenes.get(&p.node).and_then(|s| s.shots.get(p.shot)) else { return };
         if !sh.fx.iter().any(|f| f == "fantomes") { return; } let c = self.player.p; let up = (p.shot_t / 1.5).min(1.0);
@@ -473,9 +556,8 @@ impl Session {
         s += &list("campagne_o", &mut c.done.iter()); s += &list("campagne_f", &mut c.flags.iter()); s += &list("campagne_c", &mut c.codex.iter()); s += &list("campagne_s", &mut c.seen.iter());
         for (p, n) in &c.rel { s += &format!("campagne_r {p} {n}\n"); }
         for (p, n) in &c.resume { s += &format!("campagne_reprise {p} {n}\n"); }
-        if let Some(e) = c.eldran { s += &format!("campagne_e {:.2} {:.2} {:.2} {}\n", e[0], e[1], e[2], c.fixed as u8); }
-        if let Some((n, id)) = &c.village { s += &format!("campagne_v {} {} {n}\n", id.0, id.1); }
-        if let Some(o) = c.ruin { s += &format!("campagne_ruine {} {} {} {}\n", o[0], o[1], o[2], c.built as u8); }
+        for (who, n) in &c.npcs { s += &format!("campagne_pnj {who} {:.2} {:.2} {:.2} {}", n.at[0], n.at[1], n.at[2], n.fixed as u8); if let Some((v, id)) = &n.village { s += &format!(" {} {} {v}", id.0, id.1); } s += "\n"; }
+        for (l, x) in &c.sites { s += &format!("campagne_site {l} {} {} {} {}\n", x.o[0], x.o[1], x.o[2], x.built as u8); }
         s
     }
     pub(crate) fn camp_load(&mut self, k: &str, a: &[&str]) {
@@ -483,13 +565,19 @@ impl Session {
         match k {
             "campagne" => { c.started = a.get(1) == Some(&"1"); c.wait_t = f(2).unwrap_or(0.0); }
             "campagne_q" => { if let (Some(q), Some(st)) = (a.first(), a.get(1).and_then(|x| St::parse(x))) { if book().quest(q).is_some() { c.quests.insert(q.to_string(), st); } } }
-            "campagne_o" => c.done.extend(own), "campagne_f" => c.flags.extend(own), "campagne_s" => c.seen.extend(own),
+            "campagne_o" => c.done.extend(own), "campagne_s" => c.seen.extend(own),
+            "campagne_f" => { for x in own { if x == "ruine" { c.flags.insert("site:ruine".into()); } else { c.flags.insert(x); } } } // « ruine » : le nom d'avant
             "campagne_c" => { for x in a { if book().entry(x).is_some() && !c.codex.iter().any(|y| y == x) { c.codex.push(x.to_string()); } } }
             "campagne_r" => { if let (Some(p), Some(n)) = (a.first(), a.get(1).and_then(|x| x.parse().ok())) { c.rel.insert(p.to_string(), n); } }
             "campagne_reprise" => { if let (Some(p), Some(n)) = (a.first(), a.get(1)) { if book().nodes.contains_key(*n) { c.resume.insert(p.to_string(), n.to_string()); } } }
-            "campagne_e" => { if let (Some(x), Some(y), Some(z)) = (f(0), f(1), f(2)) { c.eldran = Some([x, y, z]); c.fixed = a.get(3) == Some(&"1"); } }
-            "campagne_v" => { if let (Some(x), Some(z)) = (a.first().and_then(|v| v.parse().ok()), a.get(1).and_then(|v| v.parse().ok())) { c.village = Some((a[2..].join(" "), (x, z))); } }
-            "campagne_ruine" => { if let (Some(x), Some(y), Some(z)) = (f(0), f(1), f(2)) { c.ruin = Some([x as i32, y as i32, z as i32]); c.built = a.get(3) == Some(&"1"); } }
+            "campagne_pnj" => { let g = |i: usize| a.get(i).and_then(|x| x.parse::<f64>().ok()); if let (Some(who), Some(x), Some(y), Some(z)) = (a.first(), g(1), g(2), g(3)) {
+                let village = match (a.get(5).and_then(|v| v.parse().ok()), a.get(6).and_then(|v| v.parse().ok())) { (Some(vx), Some(vz)) if a.len() > 7 => Some((a[7..].join(" "), (vx, vz))), _ => None };
+                c.npcs.insert(who.to_string(), Npc { at: [x, y, z], fixed: a.get(4) == Some(&"1"), village }); } }
+            "campagne_site" => { let g = |i: usize| a.get(i).and_then(|x| x.parse::<i32>().ok()); if let (Some(l), Some(x), Some(y), Some(z)) = (a.first(), g(1), g(2), g(3)) { c.sites.insert(l.to_string(), Site { o: [x, y, z], built: a.get(4) == Some(&"1") }); } }
+            // les sauvegardes d'avant : Eldran, son village, la ruine
+            "campagne_e" => { if let (Some(x), Some(y), Some(z)) = (f(0), f(1), f(2)) { let n = c.npcs.entry(ELDRAN.into()).or_default(); n.at = [x, y, z]; n.fixed = a.get(3) == Some(&"1"); } }
+            "campagne_v" => { if let (Some(x), Some(z)) = (a.first().and_then(|v| v.parse().ok()), a.get(1).and_then(|v| v.parse().ok())) { c.npcs.entry(ELDRAN.into()).or_default().village = Some((a[2..].join(" "), (x, z))); } }
+            "campagne_ruine" => { if let (Some(x), Some(y), Some(z)) = (f(0), f(1), f(2)) { c.sites.insert("ruine".into(), Site { o: [x as i32, y as i32, z as i32], built: a.get(3) == Some(&"1") }); } }
             _ => {}
         }
     }

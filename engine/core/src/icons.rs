@@ -184,6 +184,16 @@ pub fn look(name: &str, x: f64, y: f64) -> Option<(C, f64)> {
             for k in 0..5 { let cx = 0.18 + k as f64 * 0.16; if (x - cx).abs() < 0.05 + (0.55 - y).max(0.0) * 0.0 && y > 0.3 && y <= 0.55 && (x - cx).abs() < 0.05 * (1.0 + (y - 0.3) * 4.0) { return Some((gold(1.15), FAT)); } }
             for cx in [0.34, 0.5, 0.66] { if disc(x, y, cx, 0.66, 0.035, 0.035) < 1.0 { return Some(([0.95, 0.93, 0.88], FAT)); } }
             None }
+        // Scarabée d'Éther : un corps d'or ovale, deux élytres de cristal bleu, une tête et six pattes d'or.
+        "scarabee_ether" => { let (dx, dy) = (x - 0.5, y - 0.52); if (dx / 0.2).powi(2) + (dy / 0.28).powi(2) <= 1.0 { let wing = dx.abs() > 0.02 && dy > -0.12; let k = 0.75 + 0.25 * (1.0 - (dy + 0.28) / 0.56);
+                return Some((if wing { [0.35 * k, 0.7 * k, 1.0 * k.min(1.0)] } else { [0.95 * k, 0.75 * k, 0.3 * k] }, FAT)); }
+            if disc(x, y, 0.5, 0.2, 0.09, 0.07) < 1.0 { return Some(([0.85, 0.65, 0.25], FAT)); }
+            for (py, sx) in [(0.4, 1.0), (0.52, 1.0), (0.64, 1.0), (0.4, -1.0), (0.52, -1.0), (0.64, -1.0)] { let (lx, ly) = (0.5 + sx * 0.27, py + 0.04); if (x - lx).abs() < 0.07 && (y - ly).abs() < 0.018 { return Some(([0.8, 0.6, 0.2], FAT)); } } None }
+        // Voile des sables : une étoffe indigo qui tombe en pointe, bordée d'or, un éclat bleu au front.
+        "voile_nayra" => { let w = 0.38 - (y - 0.15) * 0.25; if y < 0.15 || y > 0.88 || (x - 0.5).abs() > w { return None; }
+            if disc(x, y, 0.5, 0.24, 0.05, 0.04) < 1.0 { return Some(([0.7, 0.95, 1.0], FAT)); }
+            if (x - 0.5).abs() > w - 0.05 || y > 0.83 || (y - 0.27).abs() < 0.02 { return Some(([0.95, 0.76, 0.3], FAT)); }
+            let k = 0.8 + 0.2 * ((x * 30.0).sin() * 0.5 + 0.5); Some(([0.16 * k, 0.2 * k, 0.48 * k], FAT)) }
         // Prisme de mémoire : un cristal bleu taillé en losange, serti d'or en haut et en bas, une lueur blanche au cœur.
         "prisme_memoire" => { let (dx, dy) = ((x - 0.5).abs(), (y - 0.5).abs()); if dx / 0.24 + dy / 0.38 > 1.0 { return None; }
             if dy > 0.3 { return Some(([0.95, 0.75, 0.25], FAT)); } if disc(x, y, 0.5, 0.5, 0.06, 0.09) < 1.0 { return Some(([0.95, 0.98, 1.0], FAT)); }

@@ -985,19 +985,19 @@ fn capture(a: &[String]) {
         else if k == "presage" { s.hour = 22.6; s.camp_begin(); wait(&mut s, 70); }
         else {
             s.hour = 10.5; s.camp_begin(); s.camp_skip(); s.horde.foes.clear();
-            let t = Instant::now(); while t.elapsed().as_secs_f64() < 40.0 && s.camp.eldran.is_none() { s.tick(0.1, none, Actions::default()); std::thread::sleep(std::time::Duration::from_millis(50)); }
-            let e0 = s.camp.eldran.unwrap_or(s.player.p); s.player.fly = true; s.player.p = [e0[0] + 3.0, e0[1] + 2.0, e0[2] + 1.5]; pump(&mut s, &mut g); wait(&mut s, 30); s.player.fly = false;
-            let e = s.camp.eldran.unwrap_or(e0); let spot = [(3.2, 1.2), (-3.2, 1.2), (1.2, 3.2), (1.2, -3.2)].into_iter().find_map(|(dx, dz)| s.ground_at(e[0] + dx, e[2] + dz, e[1]).filter(|y| (y - e[1]).abs() <= 1.0).map(|y| [e[0] + dx, y, e[2] + dz])).unwrap_or([e[0] + 3.2, e[1], e[2] + 1.2]);
+            let t = Instant::now(); while t.elapsed().as_secs_f64() < 40.0 && s.npc("eldran").is_none() { s.tick(0.1, none, Actions::default()); std::thread::sleep(std::time::Duration::from_millis(50)); }
+            let e0 = s.npc("eldran").unwrap_or(s.player.p); s.player.fly = true; s.player.p = [e0[0] + 3.0, e0[1] + 2.0, e0[2] + 1.5]; pump(&mut s, &mut g); wait(&mut s, 30); s.player.fly = false;
+            let e = s.npc("eldran").unwrap_or(e0); let spot = [(3.2, 1.2), (-3.2, 1.2), (1.2, 3.2), (1.2, -3.2)].into_iter().find_map(|(dx, dz)| s.ground_at(e[0] + dx, e[2] + dz, e[1]).filter(|y| (y - e[1]).abs() <= 1.0).map(|y| [e[0] + dx, y, e[2] + dz])).unwrap_or([e[0] + 3.2, e[1], e[2] + 1.2]);
             s.player.p = spot; look_at(&mut s, [e[0], e[1] + 1.3, e[2]]); wait(&mut s, 10); s.horde.foes.clear();
             let read = |s: &mut Session| for _ in 0..40 { let Some(v) = s.camp_view() else { break }; if !v.complete { s.camp_next(); continue; } if !v.choices.is_empty() { break; } s.camp_next(); };
             let pick = |s: &mut Session, start: &str| { if let Some(i) = s.camp_view().and_then(|v| v.choices.iter().position(|c| c.starts_with(start))) { s.camp_choose(i); } };
             if k == "dialogue" || k == "offre" { s.talk_camp(alw_core::campagne::ELDRAN); wait(&mut s, 25); if k == "offre" { read(&mut s); pick(&mut s, "Qui êtes-vous"); read(&mut s); pick(&mut s, "Et que me voulez-vous"); } read(&mut s); s.camp.sel = 0; wait(&mut s, 30); }
             else if k != "eldran" {
                 s.talk_camp(alw_core::campagne::ELDRAN); read(&mut s); pick(&mut s, "Oui. Que signifie"); read(&mut s); pick(&mut s, "Je vais explorer"); read(&mut s); s.camp_next(); wait(&mut s, 2);
-                let o = s.camp.ruin.unwrap_or([0, 60, 0]); let at = |q: [i32; 3]| alw_core::ruine::at(o, q); let cell = |q: [i32; 3]| { let c = at(q); [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5] };
+                let o = s.site("ruine").unwrap_or([0, 60, 0]); let at = |q: [i32; 3]| alw_core::ruine::at(o, q); let cell = |q: [i32; 3]| { let c = at(q); [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5] };
                 if k == "journal" || k == "codex" { s.toggle_book(); s.camp.book_at = s.elapsed - 3.0; s.camp.tab = if k == "codex" { 1 } else { 0 }; if k == "codex" { for c in ["presage", "aetheriens", "ether", "seuil", "neant"] { if !s.camp.codex.iter().any(|x| x == c) { s.camp.codex.push(c.into()); } } } }
                 else {
-                    s.player.fly = true; s.player.p = [o[0] as f64 + 0.5, o[1] as f64 + 6.0, o[2] as f64 - 24.0]; pump(&mut s, &mut g); let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && !s.camp.built { wait(&mut s, 3); pump(&mut s, &mut g); }
+                    s.player.fly = true; s.player.p = [o[0] as f64 + 0.5, o[1] as f64 + 6.0, o[2] as f64 - 24.0]; pump(&mut s, &mut g); let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && !s.site_built("ruine") { wait(&mut s, 3); pump(&mut s, &mut g); }
                     // les chunks retouchés se remaillent à part : on leur laisse le temps d'arriver
                     let t = Instant::now(); while t.elapsed().as_secs_f64() < 4.0 { pump(&mut s, &mut g); std::thread::sleep(std::time::Duration::from_millis(40)); } s.horde.foes.clear();
                     if k == "ruine" { s.player.p = [o[0] as f64 + 8.5, o[1] as f64 + 4.5, o[2] as f64 - 25.5]; look_at(&mut s, [o[0] as f64 + 0.5, o[1] as f64 + 3.0, o[2] as f64 - 10.0]); }
@@ -1009,7 +1009,37 @@ fn capture(a: &[String]) {
                 }
             }
         }
-        println!("{scene} : {:?} ; boussole {:?} ; ruine {:?} bâtie {} ; vue {:?}", s.camp_line(), s.camp_pin().map(|p| p.1), s.camp.ruin, s.camp.built, s.camp_view().map(|v| (v.title, v.who, v.choices.len()))); s.notes.clear();
+        println!("{scene} : {:?} ; boussole {:?} ; lieux {:?} ; vue {:?}", s.camp_line(), s.camp_pin().map(|p| p.1), s.camp.sites, s.camp_view().map(|v| (v.title, v.who, v.choices.len()))); s.notes.clear();
+    }
+    // Le chapitre II : Nayra dans son village du désert, la cité ensevelie en surface, la salle des miroirs et son rayon, la
+    // salle ensevelie, le Colosse de grès, le premier sceau.
+    if let Some(k) = scene.strip_prefix("sables_") {
+        let dt = 1.0 / 30.0; s.set_creative(false); s.skip_guide(); s.third = false; s.sel = 8; s.notes.clear(); s.hour = 10.5;
+        let wait = |s: &mut Session, n: usize| for _ in 0..n { s.vit = [100.0; 3]; s.tick(dt, none, Actions::default()); };
+        let look_at = |s: &mut Session, t: [f64; 3]| { let e = s.player.eye(); let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.eye = e; s.look = d; };
+        let settle = |s: &mut Session, g: &mut gpu::Gpu, secs: f64| { let t = Instant::now(); while t.elapsed().as_secs_f64() < secs { pump(s, g); std::thread::sleep(std::time::Duration::from_millis(40)); } };
+        s.camp_begin(); s.camp_skip(); s.horde.foes.clear();
+        let t = Instant::now(); while t.elapsed().as_secs_f64() < 40.0 && s.npc("eldran").is_none() { s.tick(0.1, none, Actions::default()); std::thread::sleep(std::time::Duration::from_millis(50)); }
+        let _ = s.camp_do("objectif prologue.eldran ; quete ch1 acceptee ; objectif ch1.retour ; quete ch2 acceptee"); s.add_item("prisme_memoire", 1);
+        let t = Instant::now(); while t.elapsed().as_secs_f64() < 60.0 && s.npc("nayra").is_none() { s.tick(0.1, none, Actions::default()); std::thread::sleep(std::time::Duration::from_millis(50)); }
+        let n0 = s.npc("nayra").unwrap_or(s.player.p); s.player.fly = true; s.player.p = [n0[0] + 3.0, n0[1] + 3.0, n0[2] + 1.5]; pump(&mut s, &mut g); wait(&mut s, 30); settle(&mut s, &mut g, 1.0); s.horde.foes.clear();
+        if k == "nayra" { let n = s.npc("nayra").unwrap_or(n0); s.player.fly = false; let spot = [(3.0, 1.0), (-3.0, 1.0), (1.0, 3.0), (1.0, -3.0)].into_iter().find_map(|(dx, dz)| s.ground_at(n[0] + dx, n[2] + dz, n[1]).filter(|y| (y - n[1]).abs() <= 1.0).map(|y| [n[0] + dx, y, n[2] + dz])).unwrap_or([n[0] + 3.0, n[1], n[2] + 1.0]);
+            s.player.p = spot; look_at(&mut s, [n[0], n[1] + 1.3, n[2]]); wait(&mut s, 5); s.talk_camp("nayra"); wait(&mut s, 25); s.camp_next(); s.camp.sel = 0; wait(&mut s, 30); }
+        else {
+            let _ = s.camp_do("objectif ch2.nayra ; scene memoire"); s.camp_skip();
+            let o = s.site("temple").unwrap_or([0, 60, 0]); let cell = |q: [i32; 3]| { let c = alw_core::sables::at(o, q); [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5] };
+            s.player.fly = true; s.player.p = [o[0] as f64 - 4.0, o[1] as f64 + 8.0, o[2] as f64 - 9.0]; pump(&mut s, &mut g);
+            let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && !s.site_built("temple") { wait(&mut s, 3); pump(&mut s, &mut g); } settle(&mut s, &mut g, 4.0); s.horde.foes.clear();
+            s.inv[8] = Some(alw_core::session::Stack::new("lantern", Some(1)));
+            if k == "temple" { s.player.p = [o[0] as f64 + 12.5, o[1] as f64 + 5.0, o[2] as f64 - 25.5]; look_at(&mut s, [o[0] as f64 + 0.5, o[1] as f64 + 2.5, o[2] as f64 - 11.0]); }
+            if k == "miroirs" { for q in [alw_core::sables::MIRRORS[0].0, alw_core::sables::MIRRORS[1].0] { s.turn_statue_at(alw_core::sables::at(o, q)); } wait(&mut s, 20); settle(&mut s, &mut g, 1.5); s.player.p = cell([9, 1, 6]); look_at(&mut s, { let c = cell([17, 1, 3]); [c[0], c[1] + 0.6, c[2]] }); }
+            if k == "ensevelie" { s.player.p = cell([14, 3, -4]); look_at(&mut s, { let c = cell([14, 2, -11]); [c[0], c[1], c[2]] }); }
+            if k == "colosse" { s.player.fly = false; s.player.p = cell([-17, 1, -9]); wait(&mut s, 40);
+                if let Some(f) = s.horde.foes.iter_mut().find(|f| alw_core::hostile::bestiary().species[f.sp].id == alw_core::sables::BOSS) { f.p = cell([-22, 1, -9]); f.yaw = std::f64::consts::FRAC_PI_2; }
+                s.player.fly = true; s.player.p = cell([-15, 1, -9]); look_at(&mut s, { let c = cell([-22, 2, -9]); [c[0], c[1] + 1.6, c[2]] }); }
+            if k == "sceau" { s.player.fly = false; s.player.p = cell([-21, 1, -20]); wait(&mut s, 2); s.mech.guards.iter_mut().for_each(|g| g.state = 2); let _ = s.camp_do("scene sceau"); wait(&mut s, 120); }
+        }
+        println!("{scene} : {:?} ; boussole {:?} ; personnages {:?} ; lieux {:?} ; vue {:?}", s.camp_line(), s.camp_pin().map(|p| p.1), s.camp.npcs, s.camp.sites, s.camp_view().map(|v| (v.title, v.who, v.choices.len()))); s.notes.clear();
     }
     if scene == "chargement" {
         let w = WorldGen::new(SEED); let (x, z) = (s.player.p[0] + 700.0, s.player.p[2]); let h = w.column(x, z).h.max(w.column(x, z).water);

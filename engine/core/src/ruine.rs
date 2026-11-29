@@ -130,6 +130,10 @@ pub(crate) fn carve(p: &mut Plan, o: [i32; 3]) {
     s.t(R4_LEVER[0], R4_LEVER[1], R4_LEVER[2], "lever", -1, 0); s.bars(&R4_GATE, true);
 }
 
+/// L'emprise absolue de la ruine (de la surface au fond).
+pub fn span(o: [i32; 3]) -> ([i32; 3], [i32; 3]) { (at(o, [SPAN.0[0], -1, SPAN.1[0]]), at(o, [SPAN.0[1], DEPTH + 10, SPAN.1[1]])) }
+/// Les cases indispensables : les leviers, la dalle, le coffre (la pioche n'y mord pas, même hors du sceau).
+pub fn essentials(o: [i32; 3]) -> Vec<[i32; 3]> { let mut v: Vec<[i32; 3]> = R1_LEVERS.iter().map(|q| at(o, *q)).collect(); v.extend([at(o, R2_PLATE), at(o, R4_LEVER), at(o, CHEST)]); v }
 /// La case absolue d'un point relatif.
 pub fn at(o: [i32; 3], q: [i32; 3]) -> [i32; 3] { [o[0] + q[0], o[1] - DEPTH + q[1], o[2] + q[2]] }
 /// La boîte (absolue) d'une salle.

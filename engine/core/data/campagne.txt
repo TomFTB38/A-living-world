@@ -31,7 +31,7 @@ chapitre Prologue
 resume Une lumière a traversé le ciel et la terre a tremblé. Au village de {village}, on dit qu'un érudit nommé Eldran cherche quelqu'un pour explorer une ruine récemment découverte.
 avec eldran
 objectif presage | scene presage | Être témoin du présage
-objectif eldran | dialogue | Rencontrer Eldran au village de {village}
+objectif eldran | dialogue | Rencontrer Eldran au village de {village} @ eldran
 termine xp 60
 
 quete ch1
@@ -39,29 +39,50 @@ titre Les traces du passé
 chapitre Chapitre I
 resume Eldran a besoin de quelqu'un pour explorer une ruine aethérienne découverte non loin de {village}. Ses inscriptions appartiennent à une civilisation que l'on croyait disparue depuis mille ans.
 avec eldran
-objectif ruine | zone S | Trouver la ruine aethérienne ({ruine})
-objectif seuil | zone A | Descendre sous la ruine et lire les inscriptions du seuil ! codex seuil
-objectif astres | meca r1 | Ouvrir la salle des trois flammes
-objectif poids | meca r2 | Franchir la salle du poids
-objectif gardiens | arene | Vaincre les gardiens de la ruine
-objectif echo | garde | Affronter ce qui veille sur le cœur de la ruine ! codex neant
-objectif prisme | objet prisme_memoire | Prendre l'artefact aethérien dans le coffre du cœur
+objectif ruine | zone ruine.S | Trouver la ruine aethérienne ({ruine}) @ ruine
+objectif seuil | zone ruine.A | Descendre sous la ruine et lire les inscriptions du seuil @ ruine ! codex seuil
+objectif astres | meca ruine.r1 | Ouvrir la salle des trois flammes @ ruine
+objectif poids | meca ruine.r2 | Franchir la salle du poids @ ruine
+objectif gardiens | arene ruine | Vaincre les gardiens de la ruine @ ruine
+objectif echo | garde ruine | Affronter ce qui veille sur le cœur de la ruine @ ruine ! codex neant
+objectif prisme | objet prisme_memoire | Prendre l'artefact aethérien dans le coffre du cœur @ ruine
 objectif vision | scene vision | Activer le prisme (le prendre en main, clic droit)
-objectif retour | dialogue | Rapporter le prisme à Eldran, à {village}
-termine xp 400 ; donne worn_coin 40 ; donne steel_ingot 2 ; reputation 10 ; codex vaelkar ; codex sceaux ; quete ch2 disponible ; note Chapitre I terminé : « Les traces du passé ». La suite de la campagne s'ouvre dans votre journal (L).
+objectif retour | dialogue | Rapporter le prisme à Eldran, à {village} @ eldran
+termine xp 400 ; donne worn_coin 40 ; donne steel_ingot 2 ; reputation 10 ; codex vaelkar ; codex sceaux ; quete ch2 disponible ; place nayra ; note Chapitre I terminé : « Les traces du passé ». Eldran a une piste : parlez-lui (journal, L).
 
 quete ch2
 titre La mémoire des sables
 chapitre Chapitre II
-resume Eldran pense que la suite se trouve dans le désert, auprès de Nayra, une prêtresse qui sait lire les souvenirs des artefacts. Ce chapitre n'est pas encore écrit dans cette version du jeu : le monde, lui, reste ouvert.
+resume Eldran t'envoie dans le désert, auprès de Nayra, une prêtresse qui sait lire les souvenirs des artefacts aethériens. Le prisme parle de cinq sceaux : il faut savoir ce qu'ils gardent, et lequel a cédé.
 avec eldran
+objectif nayra | dialogue | Trouver Nayra, la gardienne des mémoires, à {village:nayra} @ nayra
+objectif lecture | scene memoire | Laisser Nayra lire le prisme @ nayra
+objectif cite | zone temple.S | Trouver la cité ensevelie ({temple}) @ temple
+objectif seuil | zone temple.A | Dégager l'escalier ensablé et descendre dans le temple @ temple ! codex temple
+objectif miroirs | meca temple.t1 | Conduire la lumière d'Éther jusqu'à l'œil de cristal @ temple
+objectif sable | meca temple.t2 | Trouver ce que cache la salle ensevelie @ temple
+objectif pieges | zone temple.R4 | Traverser la galerie des pièges @ temple
+objectif colosse | garde temple | Vaincre le Colosse de grès @ temple ! codex colosse
+objectif chambre | zone temple.R5 | Descendre jusqu'au premier sceau @ temple ! scene sceau
+objectif sceau | scene sceau | Contempler le premier sceau @ temple
+objectif retour | dialogue | Revenir auprès de Nayra, à {village:nayra} @ nayra
+termine xp 700 ; donne voile_nayra 1 ; donne worn_coin 60 ; reputation 10 nayra ; codex nayra ; quete ch3 disponible ; note Chapitre II terminé : « La mémoire des sables ». Le chapitre III n'est pas encore écrit dans cette version : le monde reste ouvert.
+
+quete ch3
+titre Le serment des montagnes
+chapitre Chapitre III
+resume Le deuxième sceau dort sous les montagnes, gardé par un peuple qui a juré de ne jamais le laisser approcher. Nayra parle d'un forgeron, Thoren. Ce chapitre n'est pas encore écrit dans cette version du jeu : le monde, lui, reste ouvert.
+avec nayra
 a_venir
-objectif nayra | dialogue | Rejoindre la civilisation des sables et trouver Nayra (à venir)
+objectif thoren | dialogue | Gagner la confiance du peuple des montagnes (à venir)
 
 # ------------------------------------------------------------------------------------------------------------ personnages
 perso eldran
 nom Eldran
 role Érudit, gardien du savoir
+entree eldran.ch2 ? quete ch2 active
+entree eldran.offre2 ? quete ch2 disponible
+entree eldran.offre2 ? quete ch2 suspendue
 entree eldran.apres ? quete ch1 terminee
 entree eldran.retour ? quete ch1 active, objectif ch1.vision
 entree eldran.perdu ? quete ch1 active, objectif ch1.prisme, sans prisme_memoire
@@ -69,6 +90,16 @@ entree eldran.encours ? quete ch1 active
 entree eldran.revenu ? quete ch1 suspendue
 entree eldran.revenu ? drapeau refus
 entree eldran.accueil
+
+perso nayra
+nom Nayra
+role Gardienne des mémoires
+entree nayra.apres ? quete ch2 terminee
+entree nayra.retour ? quete ch2 active, objectif ch2.sceau
+entree nayra.encours ? quete ch2 active, objectif ch2.lecture
+entree nayra.accueil ? quete ch2 active
+entree nayra.envoye ? quete ch2 disponible
+entree nayra.inconnue
 
 # -------------------------------------------------------------------------------------------------------------- dialogues
 noeud eldran.accueil
@@ -108,7 +139,7 @@ dit Eldran | grave | Elles sont sorties juste après la lumière, n'est-ce pas ?
 apres eldran.offre
 
 noeud eldran.offre
-effet ruine ; objectif prologue.eldran ; quete ch1 disponible
+effet site ruine ; objectif prologue.eldran ; quete ch1 disponible
 dit Eldran | neutre | Une ruine a été découverte non loin d'ici. Les inscriptions qui s'y trouvent appartiennent à une civilisation que l'on croyait disparue depuis mille ans. J'aurais besoin de quelqu'un pour l'explorer.
 choix Je vais explorer cette ruine. -> eldran.accepte ! quete ch1 acceptee ; relation eldran +1
 choix Qu'est-ce que j'y gagne ? -> eldran.gain
@@ -202,9 +233,120 @@ choix Parlez-moi encore des Aethériens. -> eldran.aetheriens2
 choix Que savez-vous de Vaelkar ? -> eldran.vaelkar2
 choix À plus tard. -> fin
 
+noeud eldran.offre2
+dit Eldran | grave | Te voilà. J'ai passé des nuits sur ce que tu m'as raconté. Cinq sceaux, et un qui cède : je ne sais pas les lire seul.
+dit Eldran | neutre | Mais je connais quelqu'un qui le peut. Nayra, une prêtresse des sables. Elle vit à {village:nayra}. Les siens gardent des souvenirs que nous avons perdus.
+choix J'irai la trouver. -> eldran.ch2go ! quete ch2 acceptee ; relation eldran +1
+choix Pourquoi elle, et pas vous ? -> eldran.pourquoi
+choix Pas maintenant. -> eldran.plustard2 ! quete ch2 suspendue
+
+noeud eldran.pourquoi
+dit Eldran | sourire | Parce que les prêtres des sables ne m'aiment guère. J'ai fouillé leurs tombeaux, autrefois, sans leur demander.
+dit Eldran | neutre | Toi, tu as tenu le prisme. Il t'a montré quelque chose. Nayra le verra dans tes yeux, comme moi.
+choix Bien, j'y vais. -> eldran.ch2go ! quete ch2 acceptee
+choix Plus tard. -> eldran.plustard2 ! quete ch2 suspendue
+
+noeud eldran.plustard2
+dit Eldran | neutre | Le désert ne bougera pas. Mais ce qui dort sous le désert, lui, s'éveille. Ne tarde pas trop.
+
+noeud eldran.ch2go
+dit Eldran | grave | Prends le prisme avec toi. Montre-le-lui : elle saura ce qu'il cache. Et méfie-toi du sable, il recouvre plus de choses qu'il n'en montre.
+effet note Quête acceptée : « La mémoire des sables ». La boussole indique Nayra.
+
+noeud eldran.ch2
+dit Eldran | neutre | Nayra t'attend à {village:nayra}. Raconte-moi tout quand tu reviendras, même ce qui te paraîtra fou.
+choix Que savez-vous des prêtres des sables ? -> eldran.pretres
+choix J'y vais. -> fin
+
+noeud eldran.pretres
+dit Eldran | neutre | Ils descendent, dit-on, des serviteurs des Aethériens. Quand les cités sont tombées, ils ont gardé les temples, et le silence.
+dit Eldran | grave | Ce qu'ils gardent sous leurs dunes, ils ne le disent pas. Peut-être qu'ils te le diront, à toi.
+
 noeud eldran.vaelkar2
 dit Eldran | grave | Presque rien, et c'est ce qui m'inquiète. Les Aethériens ont effacé son nom de leurs propres murs.
 dit Eldran | grave | On n'efface pas ainsi un roi mort. On efface un roi dont on a peur.
+
+noeud nayra.inconnue
+dit Nayra | neutre | Le sable efface les traces des hommes, mais jamais leurs erreurs. Que cherches-tu si loin des tiens, étranger ?
+choix Je ne fais que passer. -> nayra.passe
+choix Qui êtes-vous ? -> nayra.qui
+
+noeud nayra.passe
+dit Nayra | sourire | Alors passe, et bois avant de repartir. Le désert ne pardonne pas à ceux qui oublient l'eau.
+
+noeud nayra.qui
+dit Nayra | neutre | Nayra. Les miens gardent les mémoires des anciens maîtres. Les pierres se souviennent, quand on sait les écouter.
+effet codex nayra
+
+noeud nayra.envoye
+dit Nayra | grave | Tu viens de la part du vieil Eldran ? Je le reconnais à ta poussière : il fouille les tombes sans demander aux morts.
+dit Nayra | neutre | Mais s'il t'envoie, c'est qu'il a peur. Et Eldran n'a jamais peur sans raison. Que veux-tu ?
+choix Il m'envoie vous montrer un prisme. -> nayra.accueil ! quete ch2 acceptee
+choix Rien, pour l'instant. -> fin
+
+noeud nayra.accueil
+effet objectif ch2.nayra ; codex nayra
+dit Nayra | neutre | Le sable efface les traces des hommes, mais jamais leurs erreurs. Eldran t'envoie, n'est-ce pas ? Montre-moi ce que tu portes.
+choix Voici le prisme. -> nayra.prisme ? objet prisme_memoire ! relation nayra +1
+choix Je ne l'ai plus sur moi. -> nayra.sansprisme ? sans prisme_memoire
+choix Pourquoi vous ferais-je confiance ? -> nayra.confiance
+
+noeud nayra.confiance
+dit Nayra | grave | Tu n'as pas à me faire confiance. Tu as à choisir entre moi et l'ignorance. Les miens ont choisi, il y a mille ans.
+dit Nayra | neutre | Nous avons gardé leurs temples quand leurs cités brûlaient. Nous savons écouter ce que leurs pierres ont vu.
+choix Bien. Voici le prisme. -> nayra.prisme ? objet prisme_memoire
+choix Je ne l'ai plus sur moi. -> nayra.sansprisme ? sans prisme_memoire
+choix Je préfère partir. -> fin ! relation nayra -1
+
+noeud nayra.sansprisme
+dit Nayra | sourire | Peu importe. Le prisme t'a touché : son souvenir est resté en toi, comme la chaleur dans la pierre au soir. Donne-moi tes mains.
+effet scene memoire
+
+noeud nayra.prisme
+dit Nayra | inquiet | Un prisme de mémoire, intact. Je n'en avais vu que dans nos livres. Donne-moi tes mains, et regarde avec moi.
+effet scene memoire
+
+noeud nayra.encours
+dit Nayra | grave | Le temple est {temple}. Le premier sceau dort dessous, et quelque chose le garde. Va, avant que la fêlure ne gagne le cœur.
+choix Comment entre-t-on ? -> nayra.conseil
+choix Que garde le temple ? -> nayra.colosse
+choix J'y vais. -> fin
+
+noeud nayra.conseil
+dit Nayra | neutre | L'escalier est sous le sable : une pelle t'ouvrira la porte mieux qu'une épée. En bas, les prêtres ont confié leurs portes à la lumière.
+dit Nayra | neutre | Une lampe qui ne s'éteint jamais, des miroirs qui tournent. Suis le rayon avec tes yeux avant de le suivre avec tes mains.
+
+noeud nayra.colosse
+dit Nayra | grave | Un gardien de grès, bâti par mes ancêtres pour que nul ne touche au sceau. Il ne sait pas que le monde a changé. Il ne fera pas de différence entre toi et un pillard.
+
+noeud nayra.retour
+dit Nayra | inquiet | Tu as vu le sceau. Dis-moi : la branche noire, la fêlure. Elle allait jusqu'au cœur ?
+choix Oui. Le sceau est brisé. -> nayra.brise ! relation nayra +1
+choix Je l'ai entendu. Une voix, qui comptait. -> nayra.voix ! drapeau voix_vaelkar
+choix Pourquoi ne m'avoir rien dit du Colosse ? -> nayra.reproche ! relation nayra -1
+
+noeud nayra.reproche
+dit Nayra | grave | Je te l'ai dit, si tu as su l'entendre. Et tu es là, vivant. Le Colosse, lui, ne l'est plus. Mes ancêtres pleureraient. Moi, je te remercie.
+apres nayra.brise
+
+noeud nayra.voix
+dit Nayra | grave | Une voix. Alors ce n'est pas seulement le sceau qui cède : c'est lui qui pousse, de l'autre côté. Vaelkar compte les sceaux qui tombent.
+apres nayra.brise
+
+noeud nayra.brise
+effet objectif ch2.retour
+dit Nayra | grave | Alors la menace est réelle. Un sceau brisé, il en reste quatre. Le prochain dort sous les montagnes, chez un peuple qui a juré de le garder.
+dit Nayra | neutre | Prends ce voile : il te gardera du vent et du soleil. Il appartenait à ma mère. Elle aurait voulu qu'il serve à quelque chose.
+dit Nayra | sourire | Retourne voir Eldran, raconte-lui. Et quand les montagnes t'appelleront, je viendrai. Le sable sait aussi voyager.
+
+noeud nayra.apres
+dit Nayra | neutre | Le vent a tourné depuis que le sceau s'est fendu. Les dunes chantent la nuit. Les miens n'aiment pas ce chant.
+choix Parlez-moi des cinq sceaux. -> nayra.sceaux
+choix À plus tard. -> fin
+
+noeud nayra.sceaux
+dit Nayra | neutre | Cinq sceaux, cinq régions : le désert, les montagnes, la mer, la forêt, et la dernière capitale. Chacun tient une part de la prison.
+dit Nayra | grave | Les Aethériens n'ont pas fui. Ils se sont enfermés avec le Néant pour qu'il ne sorte pas. Chaque sceau est un tombeau.
 
 # ------------------------------------------------------------------------------------------------------------------ codex
 codex aetheriens
@@ -235,6 +377,26 @@ codex vaelkar
 titre Vaelkar
 texte Le dernier souverain des Aethériens. Obsédé par la mortalité, il fit creuser jusqu'à la source de l'Éther. Son nom est effacé de leurs propres murs. Dans la vision, il disait : « Vous appelez cela une malédiction. Moi, j'appelle cela l'évolution. »
 
+codex nayra
+titre Nayra
+texte Prêtresse et historienne des sables, gardienne des mémoires. Les siens descendent des serviteurs des Aethériens et gardent leurs temples depuis la chute. Elle sait lire les souvenirs que retiennent les artefacts.
+
+codex temple
+titre Le Temple des sables
+texte Une cité des prêtres, engloutie par le désert. Ses portes obéissent à la lumière, ses salles sont pleines de sable, ses galeries de pièges. Sous elle dort le premier sceau.
+
+codex colosse
+titre Le Colosse de grès
+texte Un gardien bâti par les prêtres des sables pour que nul ne touche au premier sceau. L'Éther coulait encore dans ses joints. Il ne faisait pas de différence entre un pillard et celui qui voulait le sauver.
+
+codex sceau1
+titre Le premier sceau
+texte Sous le Temple des sables, un cercle de grès et d'obsidienne, cinq branches de cristal. L'une est noire et fendue jusqu'au cœur : le premier sceau est brisé. La lumière dans le ciel, c'était lui.
+
+codex fonction
+titre La fonction des sceaux
+texte Les sceaux ne ferment pas une porte : ils tiennent une prison. Chacun garde une part du Néant, et le Néant ne se divise pas de lui-même. Quand un sceau cède, les autres portent son poids, et se fendent plus vite.
+
 codex sceaux
 titre Les cinq sceaux
 texte Les derniers Aethériens se sont sacrifiés pour enfermer le Néant sous cinq sceaux, répartis dans des régions lointaines. L'un d'eux vient de céder : c'était la lumière dans le ciel.
@@ -261,7 +423,7 @@ plan 6 ciel 0.7 eclair
 dit Le présage | grave | Un trait de lumière déchire le ciel, puis s'éteint au loin, derrière les collines.
 plan 4 joueur seisme
 dit Le présage | inquiet | La terre gronde sous vos pieds. Au loin, les bêtes détalent.
-fin apparition rodeur 3 ; drapeau presage ; eldran ; rumeur Les villageois ne parlent que de la lumière tombée du ciel. Un érudit, Eldran, cherche quelqu'un pour explorer une ruine.
+fin apparition rodeur 3 ; drapeau presage ; place eldran ; rumeur Les villageois ne parlent que de la lumière tombée du ciel. Un érudit, Eldran, cherche quelqu'un pour explorer une ruine.
 
 scene vision
 titre Un souvenir aethérien
@@ -274,3 +436,29 @@ dit Vaelkar | grave | Vous appelez cela une malédiction. Moi, j'appelle cela l'
 plan 5 joueur vision fermeture
 dit Le prisme | grave | Cinq sceaux. Cinq régions. Et sous la terre, une chose qui attend qu'on les brise.
 fin codex vaelkar ; note Le prisme s'est tu. Rapportez-le à Eldran.
+
+scene memoire
+titre La mémoire des sables
+musique legende
+plan 7 orbite joueur 6 2.6 0.09 vision ouverture fantomes
+dit Nayra | neutre | Regarde. Les derniers Aethériens, le soir de la chute. Ils savent que leur roi a ouvert ce qui ne devait pas l'être.
+dit Nayra | grave | Ils ne fuient pas. Ils se partagent le Néant comme on partage un fardeau, et chacun l'emporte dans un tombeau.
+plan 7 orbite joueur 9 5 -0.07 vision fantomes
+dit Nayra | neutre | Cinq sceaux, cinq régions. Le désert, les montagnes, la mer, la forêt, et la dernière capitale.
+dit Nayra | grave | Le premier dort sous le temple des sables, à {temple}. C'est lui qui s'est fendu : c'était la lumière dans le ciel.
+plan 4 joueur vision fermeture
+dit Nayra | inquiet | Va au temple. Si le sceau est brisé, il faut le voir de tes yeux. Personne ne te croira autrement.
+fin codex fonction ; site temple ; note Le temple des sables est marqué sur la boussole.
+
+scene sceau
+titre Le premier sceau
+musique fin
+plan 7 orbite joueur 4 2.2 0.12 ouverture
+dit Le sceau | grave | Cinq branches de cristal autour d'un cœur de lumière. Quatre brillent encore. La cinquième est noire, fendue jusqu'au cœur.
+plan 5 orbite joueur 3 1.4 -0.2 seisme
+dit Vaelkar | grave | Un.
+dit Vaelkar | grave | Il en reste quatre.
+plan 4 joueur fermeture
+dit Le sceau | inquiet | La menace est réelle. Retournez auprès de Nayra.
+fin codex sceau1
+

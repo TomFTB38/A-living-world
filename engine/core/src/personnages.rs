@@ -1,5 +1,6 @@
-//! Les personnages de la campagne, sculptés en volumes galbés comme les boss : Eldran, l'érudit ; les Aethériens de la
-//! vision (et Vaelkar), figures de lumière ; l'Écho du Néant, qui garde le cœur de la première ruine.
+//! Les personnages de la campagne, sculptés en volumes galbés comme les boss : Eldran, l'érudit ; Nayra, la gardienne des
+//! mémoires ; les Aethériens de la vision (et Vaelkar), figures de lumière ; l'Écho du Néant, qui garde le cœur de la
+//! première ruine ; le Colosse de grès, gardien du premier sceau.
 //! Ce qui luit (la lampe d'Éther d'Eldran, les runes et le halo des Aethériens, les fissures et les yeux de l'Écho) est
 //! émissif. Chaque pièce est modelée autour de son point d'attache ; on les pose dans `Session::camp_draws` (Eldran, la
 //! vision) et dans `hostile` (l'Écho du Néant, qui se bat).
@@ -50,6 +51,76 @@ pub fn parts() -> Vec<(&'static str, VBuf)> {
         p.bm([-0.07, 0.72, 0.11, 0.07, 0.74, 0.25], [0.2, 0.2, 0.22], Mat::Metal); p.bm([-0.07, 0.94, 0.11, 0.07, 0.96, 0.25], [0.2, 0.2, 0.22], Mat::Metal);
         for (x, z) in [(-0.06, 0.12), (0.05, 0.12), (-0.06, 0.23), (0.05, 0.23)] { p.bm([x, 0.74, z, x + 0.012, 0.94, z + 0.012], [0.2, 0.2, 0.22], Mat::Metal); }
         glow(p.q, [-0.045, 0.76, 0.135, 0.045, 0.9, 0.225], [0.7, 1.5, 2.0]); // la lampe d'Éther, bleue
+    });
+
+    // ---- Nayra, la gardienne des mémoires : une prêtresse du désert, grande et droite. Longue robe de lin écru sous un manteau
+    // indigo, ceinture tissée d'or et de rouge, sandales ; un voile indigo qui encadre le visage et tombe sur les épaules, un
+    // bandeau d'or au front ; des bracelets d'or ; un bâton de prêtresse surmonté d'un croissant d'or où luit un éclat d'Éther.
+    let (linen, linen2, indigo, indigo2, ngold, ngold2, nskin, nskin2, red) = ([0.9, 0.84, 0.7], [0.76, 0.69, 0.55], [0.16, 0.2, 0.46], [0.1, 0.12, 0.3], [0.95, 0.76, 0.3], [0.7, 0.5, 0.18], [0.62, 0.43, 0.3], [0.5, 0.33, 0.23], [0.62, 0.16, 0.12]);
+    m("nayBody", Mat::Cloth, 0.03, &|p| {
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.1 - 0.06, 0.0, -0.07, sx * 0.1 + 0.06, 0.04, 0.12], [0.45, 0.3, 0.17], Mat::Leather); p.bm([sx * 0.1 - 0.045, 0.04, -0.04, sx * 0.1 + 0.045, 0.12, 0.08], nskin2, Mat::Skin); }
+        p.column_m(&[(0.08, 0.27, 0.22), (0.5, 0.22, 0.17), (0.9, 0.18, 0.14), (1.2, 0.2, 0.14), (1.4, 0.17, 0.12)], 0.0, linen2, linen, 0.75, Mat::Cloth);
+        // le manteau indigo, ouvert devant, qui tombe des épaules jusqu'aux chevilles
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.06, 0.12, 0.12, sx * 0.24, 1.4, 0.19], indigo, Mat::Cloth); p.bm([sx * 0.2, 0.12, -0.2, sx * 0.26, 1.4, 0.17], indigo2, Mat::Cloth); }
+        p.bm([-0.26, 0.12, -0.22, 0.26, 1.4, -0.16], indigo2, Mat::Cloth);
+        for k in 0..6 { let y = 0.2 + k as f64 * 0.2; p.bm([-0.25, y, 0.185, -0.07, y + 0.02, 0.2], ngold, PLAIN); p.bm([0.07, y, 0.185, 0.25, y + 0.02, 0.2], ngold, PLAIN); } // les bordures brodées
+        p.bm([-0.2, 0.86, -0.16, 0.2, 0.96, 0.17], red, Mat::Cloth); for x in [-0.15, -0.05, 0.05, 0.15] { p.bm([x - 0.02, 0.87, 0.165, x + 0.02, 0.95, 0.175], ngold, PLAIN); } // la ceinture tissée
+        p.bm([-0.04, 0.6, 0.17, 0.04, 0.88, 0.18], red, Mat::Cloth); p.bm([-0.03, 0.58, 0.175, 0.03, 0.62, 0.185], ngold, PLAIN); // le pan de ceinture
+        p.column_m(&[(1.36, 0.19, 0.14), (1.47, 0.12, 0.1)], 0.0, indigo2, indigo, 0.7, Mat::Cloth); // les épaules du voile
+        for k in 0..7 { let a = -1.0 + k as f64 * 0.33; p.blob_m([a.sin() * 0.13, 1.33 - 0.04 * (k as f64 - 3.0).abs(), a.cos() * 0.11 + 0.02], [0.02, 0.02, 0.012], ngold, ngold2, PLAIN); } // le collier
+    });
+    m("nayHead", Mat::Skin, 0.022, &|p| {
+        p.column_m(&[(0.0, 0.06, 0.06), (0.08, 0.1, 0.1), (0.22, 0.105, 0.105), (0.31, 0.09, 0.09)], 0.0, nskin2, nskin, 0.7, Mat::Skin);
+        p.bm([-0.015, 0.13, 0.1, 0.015, 0.18, 0.13], nskin2, PLAIN);
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.04 - 0.017, 0.185, 0.097, sx * 0.04 + 0.017, 0.2, 0.108], [0.08, 0.06, 0.05], PLAIN); p.bm([sx * 0.04 - 0.022, 0.2, 0.095, sx * 0.04 + 0.022, 0.207, 0.106], [0.1, 0.07, 0.15], PLAIN); } // les yeux soulignés de khôl
+        p.bm([-0.025, 0.1, 0.098, 0.025, 0.112, 0.11], [0.5, 0.22, 0.18], PLAIN); // la bouche
+        // le voile indigo : il couvre la tête et tombe en deux pans sur les épaules ; le bandeau d'or et son éclat
+        p.blob_m([0.0, 0.22, -0.02], [0.125, 0.14, 0.125], indigo, indigo2, Mat::Cloth);
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.1 - 0.03, -0.12, -0.08, sx * 0.1 + 0.03, 0.26, 0.09], indigo2, Mat::Cloth); }
+        p.bm([-0.11, 0.24, 0.07, 0.11, 0.26, 0.115], ngold, PLAIN); glow(p.q, [-0.018, 0.232, 0.112, 0.018, 0.268, 0.124], [0.8, 1.6, 2.0]);
+    });
+    m("nayArm", Mat::Cloth, 0.028, &|p| {
+        p.tube_m([0.0, 0.0, 0.0], [0.0, -0.55, 0.02], [0.07, 0.07], [0.075, 0.075], indigo, indigo2, Mat::Cloth); p.bm([-0.075, -0.56, -0.06, 0.075, -0.5, 0.09], ngold, PLAIN);
+        p.bm([-0.04, -0.6, -0.03, 0.04, -0.57, 0.05], ngold, PLAIN); p.blob_m([0.0, -0.64, 0.03], [0.04, 0.055, 0.035], nskin, nskin2, Mat::Skin); // les bracelets, la main
+    });
+    // le bâton de prêtresse : bois sombre bagué d'or, un croissant d'or au sommet, l'éclat d'Éther au creux du croissant
+    m("nayStaff", Mat::Grain, 0.03, &|p| {
+        p.tube_m([0.0, -0.62, 0.0], [0.0, 1.1, 0.0], [0.024, 0.024], [0.02, 0.02], [0.3, 0.2, 0.12], [0.24, 0.16, 0.1], Mat::Grain);
+        for y in [-0.2, 0.3, 0.8] { p.bm([-0.03, y, -0.03, 0.03, y + 0.04, 0.03], ngold, Mat::Metal); }
+        for k in 0..9 { let a = -1.9 + k as f64 * 0.475; p.bm([a.sin() * 0.12 - 0.02, 1.22 + a.cos() * 0.12 - 0.02, -0.015, a.sin() * 0.12 + 0.02, 1.22 + a.cos() * 0.12 + 0.02, 0.015], ngold, Mat::Metal); }
+        glow(p.q, [-0.035, 1.17, -0.035, 0.035, 1.27, 0.035], [0.9, 1.7, 2.0]);
+    });
+
+    // ---- Le Colosse de grès : un gardien de pierre bâti par les prêtres du désert, plus haut qu'une maison. Des blocs de grès
+    // empilés, usés par le vent, aux joints où passe une lueur d'Éther ; un masque de pharaon à la coiffe rayée de lapis ; des
+    // bracelets de bronze ; il manie un obélisque comme une massue.
+    let (grs, grs2, grs3, lap, brz, eth) = ([0.82, 0.66, 0.42], [0.7, 0.54, 0.33], [0.6, 0.44, 0.26], [0.16, 0.28, 0.62], [0.62, 0.42, 0.2], [0.8, 1.6, 2.0]);
+    m("cgrTorso", Mat::Skin, 0.02, &|p| {
+        p.column_m(&[(0.0, 0.2, 0.15), (0.2, 0.24, 0.17), (0.45, 0.32, 0.2), (0.62, 0.34, 0.2)], 0.0, grs2, grs, 1.0, Mat::Skin);
+        for (y, w) in [(0.12, 0.22), (0.32, 0.27), (0.52, 0.33)] { glow(p.q, [-w, y, 0.0, w, y + 0.012, w * 0.66], eth); } // les joints où passe l'Éther
+        p.bm([-0.36, 0.5, -0.14, -0.22, 0.7, 0.14], grs3, PLAIN); p.bm([0.22, 0.5, -0.14, 0.36, 0.7, 0.14], grs3, PLAIN); // les épaules, des blocs
+        p.bm([-0.2, -0.08, -0.12, 0.2, 0.02, 0.15], brz, Mat::Metal); for x in [-0.15, -0.05, 0.05, 0.15] { p.bm([x - 0.04, -0.4, 0.1, x + 0.04, -0.06, 0.13], if (x * 20.0) as i32 % 2 == 0 { lap } else { grs }, PLAIN); } // le pagne de pierre
+        glow(p.q, [-0.05, 0.34, 0.2, 0.05, 0.44, 0.215], eth); // le cœur d'Éther, sur la poitrine
+    });
+    m("cgrHead", Mat::Skin, 0.016, &|p| {
+        p.bm([-0.1, 0.0, -0.1, 0.1, 0.24, 0.11], grs, Mat::Skin); p.bm([-0.03, 0.08, 0.1, 0.03, 0.15, 0.14], grs2, PLAIN);
+        for sx in [-1.0f64, 1.0] { glow(p.q, [sx * 0.045 - 0.025, 0.15, 0.105, sx * 0.045 + 0.025, 0.175, 0.115], eth); }
+        p.bm([-0.03, -0.12, 0.04, 0.03, 0.0, 0.1], lap, PLAIN); // la barbe tressée
+        // la coiffe rayée : elle déborde la tête et tombe en deux pans
+        for k in 0..6 { let c = if k % 2 == 0 { lap } else { [0.9, 0.78, 0.4] }; let y = 0.24 - k as f64 * 0.06; for sx in [-1.0f64, 1.0] { p.bm([sx * 0.1, y - 0.06, -0.1, sx * 0.14, y, 0.06], c, PLAIN); } }
+        p.bm([-0.13, 0.22, -0.12, 0.13, 0.3, 0.1], lap, PLAIN); p.bm([-0.03, 0.27, 0.09, 0.03, 0.33, 0.13], [0.95, 0.78, 0.3], PLAIN);
+    });
+    m("cgrArm", Mat::Skin, 0.018, &|p| {
+        p.bm([-0.09, -0.32, -0.09, 0.09, 0.04, 0.09], grs, Mat::Skin); p.bm([-0.08, -0.62, -0.08, 0.08, -0.32, 0.08], grs2, Mat::Skin);
+        p.bm([-0.1, -0.5, -0.1, 0.1, -0.42, 0.1], brz, Mat::Metal); p.bm([-0.09, -0.76, -0.07, 0.09, -0.62, 0.1], grs3, Mat::Skin);
+        glow(p.q, [-0.085, -0.33, -0.05, 0.085, -0.318, 0.05], eth);
+    });
+    m("cgrLeg", Mat::Skin, 0.02, &|p| { p.bm([-0.1, -0.44, -0.1, 0.1, 0.0, 0.1], grs2, Mat::Skin); p.bm([-0.09, -0.84, -0.09, 0.09, -0.44, 0.09], grs, Mat::Skin); p.bm([-0.1, -0.9, -0.1, 0.1, -0.84, 0.2], grs3, Mat::Skin); glow(p.q, [-0.095, -0.45, -0.06, 0.095, -0.438, 0.06], eth); });
+    // l'obélisque-massue : un fût de grès gravé, une pointe de bronze ; tenu par le bas
+    m("cgrClub", Mat::Skin, 0.02, &|p| {
+        p.bm([-0.045, -0.2, -0.045, 0.045, 0.15, 0.045], grs3, PLAIN); p.bm([-0.08, 0.15, -0.08, 0.08, 1.25, 0.08], grs, Mat::Skin);
+        for y in [0.35, 0.6, 0.85, 1.05] { p.bm([-0.081, y, -0.03, 0.081, y + 0.05, 0.03], lap, PLAIN); }
+        p.bm([-0.06, 1.25, -0.06, 0.06, 1.35, 0.06], brz, Mat::Metal); p.bm([-0.03, 1.35, -0.03, 0.03, 1.45, 0.03], brz, Mat::Metal);
     });
 
     // ---- Un Aethérien d'autrefois, dans la vision du prisme : une haute figure de lumière, sans pieds, dans une robe à capuche qui finit en volutes ; un

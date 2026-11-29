@@ -20,9 +20,9 @@ impl St {
 
 /// Ce qui remplit un objectif de lui-même.
 #[derive(Clone, PartialEq, Debug)]
-pub enum When { Dialogue, Zone(String), Meca(String), Arene, Garde, Objet(String), Scene(String) }
+pub enum When { Dialogue, /** (lieu, salle) */ Zone(String, String), /** (lieu, fil) */ Meca(String, String), /** le lieu */ Arene(String), /** le lieu */ Garde(String), Objet(String), Scene(String) }
 #[derive(Clone, Debug)]
-pub struct Objective { pub id: String, pub when: When, pub text: String, pub fx: Vec<Fx> }
+pub struct Objective { pub id: String, pub when: When, pub text: String, pub fx: Vec<Fx>, /** où mène la boussole : un personnage ou un lieu */ pub target: Option<String> }
 #[derive(Clone, Debug, Default)]
 pub struct Quest { pub id: String, pub title: String, pub chapter: String, pub summary: String, pub cast: Vec<String>, pub objectives: Vec<Objective>, pub end: Vec<Fx>, /** son contenu n'est pas encore écrit */ pub later: bool }
 #[derive(Clone, Debug, Default)]
@@ -49,7 +49,7 @@ pub struct Scene { pub id: String, pub title: String, pub music: Option<String>,
 #[derive(Clone, PartialEq, Debug)]
 pub enum Cond { Flag(String, bool), Quest(String, Option<St>, bool), Obj(String, bool), Item(String, bool), Rel(String, i32, bool), Codex(String) }
 #[derive(Clone, PartialEq, Debug)]
-pub enum Fx { Flag(String), Unflag(String), Rel(String, i32), Quest(String, St), Obj(String), Codex(String), Xp(f64), Give(String, u32), Take(String, u32), Scene(String), Rep(i32), Note(String), Rumor(String), Ruin, Flee, Spawn(String, u32), Eldran }
+pub enum Fx { Flag(String), Unflag(String), Rel(String, i32), Quest(String, St), Obj(String), Codex(String), Xp(f64), Give(String, u32), Take(String, u32), Scene(String), /** la réputation auprès du village d'un personnage */ Rep(i32, String), Note(String), Rumor(String), /** un lieu de la campagne devient connu */ Site(String), Flee, Spawn(String, u32), /** un personnage prend sa place dans le monde */ Place(String) }
 
 /// Tout le récit.
 #[derive(Default, Debug)]
@@ -86,9 +86,9 @@ pub fn fx(s: &str) -> Result<Fx, String> {
         Some("quete") => Fx::Quest(a(1)?, St::parse(&a(2)?).ok_or_else(|| format!("état inconnu : « {s} »"))?),
         Some("objectif") => Fx::Obj(a(1)?), Some("codex") => Fx::Codex(a(1)?), Some("xp") => Fx::Xp(num(1)? as f64),
         Some("donne") => Fx::Give(a(1)?, num(2)? as u32), Some("prend") => Fx::Take(a(1)?, num(2)? as u32),
-        Some("scene") => Fx::Scene(a(1)?), Some("reputation") => Fx::Rep(num(1)? as i32),
+        Some("scene") => Fx::Scene(a(1)?), Some("reputation") => Fx::Rep(num(1)? as i32, w.get(2).map_or("eldran".to_string(), |x| x.to_string())),
         Some("note") => Fx::Note(rest("note")), Some("rumeur") => Fx::Rumor(rest("rumeur")),
-        Some("ruine") => Fx::Ruin, Some("fuite") => Fx::Flee, Some("eldran") => Fx::Eldran,
+        Some("site") => Fx::Site(a(1)?), Some("fuite") => Fx::Flee, Some("place") => Fx::Place(a(1)?),
         Some("apparition") => Fx::Spawn(a(1)?, num(2)? as u32),
         _ => return Err(format!("effet inconnu : « {s} »")),
     })
@@ -135,8 +135,10 @@ pub fn parse(text: &str) -> Result<Book, String> {
                 "termine" => q.end.extend(fxs(rest).map_err(err)?),
                 "objectif" => { let p: Vec<&str> = rest.splitn(3, '|').map(str::trim).collect(); if p.len() < 3 { return Err(err("objectif : « id | quand | texte » attendu".into())); }
                     let w = words(p[1]); let arg = |i: usize| w.get(i).map(|x| x.to_string()).ok_or_else(|| err(format!("objectif : « {} » incomplet", p[1])));
-                    let when = match w.first().copied() { Some("dialogue") => When::Dialogue, Some("zone") => When::Zone(arg(1)?), Some("meca") => When::Meca(arg(1)?), Some("arene") => When::Arene, Some("garde") => When::Garde, Some("objet") => When::Objet(arg(1)?), Some("scene") => When::Scene(arg(1)?), o => return Err(err(format!("objectif : quand inconnu {o:?}"))) };
-                    let (text, f) = p[2].split_once(" ! ").map_or((p[2], ""), |(a, b)| (a, b)); q.objectives.push(Objective { id: p[0].into(), when, text: text.trim().into(), fx: fxs(f).map_err(err)? }); }
+                    let pair = |i: usize| -> Result<(String, String), String> { let a = arg(i)?; a.split_once('.').map(|(x, y)| (x.to_string(), y.to_string())).ok_or_else(|| err(format!("objectif : « lieu.nom » attendu, pas « {a} »"))) };
+                    let when = match w.first().copied() { Some("dialogue") => When::Dialogue, Some("zone") => { let (a, b) = pair(1)?; When::Zone(a, b) } Some("meca") => { let (a, b) = pair(1)?; When::Meca(a, b) } Some("arene") => When::Arene(arg(1)?), Some("garde") => When::Garde(arg(1)?), Some("objet") => When::Objet(arg(1)?), Some("scene") => When::Scene(arg(1)?), o => return Err(err(format!("objectif : quand inconnu {o:?}"))) };
+                    let (text, f) = p[2].split_once(" ! ").map_or((p[2], ""), |(a, b)| (a, b)); let (text, target) = text.split_once(" @ ").map_or((text, None), |(a, b)| (a, Some(b.trim().to_string())));
+                    q.objectives.push(Objective { id: p[0].into(), when, text: text.trim().into(), fx: fxs(f).map_err(err)?, target }); }
                 _ => return Err(err(format!("quête : mot inconnu « {key} »"))) } }
             K::Perso => { let p = b.persos.last_mut().unwrap(); match key {
                 "nom" => p.name = rest.into(), "role" => p.role = rest.into(),
@@ -176,7 +178,9 @@ impl Book {
             Fx::Scene(s) if !self.scenes.contains_key(s) => e.push(format!("{at} : scène inconnue {s}")),
             Fx::Give(k, _) | Fx::Take(k, _) if !item(k) => e.push(format!("{at} : objet inconnu {k}")),
             Fx::Spawn(s, _) if crate::hostile::species(s).is_none() => e.push(format!("{at} : espèce inconnue {s}")),
-            Fx::Rel(p, _) if self.perso(p).is_none() => e.push(format!("{at} : personnage inconnu {p}")),
+            Fx::Rel(p, _) | Fx::Rep(_, p) | Fx::Place(p) if self.perso(p).is_none() => e.push(format!("{at} : personnage inconnu {p}")),
+            Fx::Place(p) if !crate::campagne::PEOPLE.iter().any(|x| x.0 == p) => e.push(format!("{at} : {p} n'a pas de place dans le monde")),
+            Fx::Site(l) if !crate::campagne::SITES.contains(&l.as_str()) => e.push(format!("{at} : lieu inconnu {l}")),
             _ => {} };
         let cond_ok = |c: &Cond, e: &mut Vec<String>, at: &str| match c {
             Cond::Quest(q, _, _) if self.quest(q).is_none() => e.push(format!("{at} : quête inconnue {q}")),
@@ -187,7 +191,9 @@ impl Book {
             _ => {} };
         for q in &self.quests { if q.title.is_empty() { e.push(format!("quête {} sans titre", q.id)); } for f in &q.end { fx_ok(f, &mut e, &q.id); }
             for o in &q.objectives { for f in &o.fx { fx_ok(f, &mut e, &q.id); } match &o.when { When::Objet(k) if !item(k) => e.push(format!("{} : objet inconnu {k}", q.id)), When::Scene(s) if !self.scenes.contains_key(s) => e.push(format!("{} : scène inconnue {s}", q.id)),
-                When::Zone(z) if !crate::ruine::ZONES.iter().any(|x| x.0 == z) => e.push(format!("{} : zone inconnue {z}", q.id)), When::Meca(m) if !crate::ruine::WIRES.contains(&m.as_str()) => e.push(format!("{} : mécanisme inconnu {m}", q.id)), _ => {} } }
+                When::Zone(l, z) if !crate::campagne::site_zones(l).contains(&z.as_str()) => e.push(format!("{} : salle inconnue {l}.{z}", q.id)), When::Meca(l, m) if !crate::campagne::site_wires(l).contains(&m.as_str()) => e.push(format!("{} : mécanisme inconnu {l}.{m}", q.id)),
+                When::Arene(l) | When::Garde(l) if !crate::campagne::SITES.contains(&l.as_str()) => e.push(format!("{} : lieu inconnu {l}", q.id)), _ => {} }
+                if let Some(t) = &o.target { if self.perso(t).is_none() && !crate::campagne::SITES.contains(&t.as_str()) { e.push(format!("{}.{} : cible inconnue {t}", q.id, o.id)); } } }
             for p in &q.cast { if self.perso(p).is_none() { e.push(format!("{} : personnage inconnu {p}", q.id)); } } }
         for p in &self.persos { if p.name.is_empty() { e.push(format!("personnage {} sans nom", p.id)); } for (n, c) in &p.entries { if !self.nodes.contains_key(n) { e.push(format!("{} : nœud inconnu {n}", p.id)); } for c in c { cond_ok(c, &mut e, &p.id); } }
             if p.entries.last().is_none_or(|x| !x.1.is_empty()) { e.push(format!("{} : il faut une dernière entrée sans condition", p.id)); } }
@@ -201,7 +207,7 @@ impl Book {
         }
         for (id, s) in &self.scenes { if s.shots.is_empty() { e.push(format!("scène {id} sans plan")); } for f in s.start.iter().chain(&s.end) { fx_ok(f, &mut e, id); }
             if let Some(m) = &s.music { if !["legende", "fin", "suspense"].contains(&m.as_str()) { e.push(format!("scène {id} : musique inconnue {m}")); } }
-            for sh in &s.shots { let at = match &sh.cam { Cam::Orbite { at, .. } | Cam::Vol { at, .. } => Some(at.as_str()), _ => None }; if let Some(a) = at { if !["joueur", "ruine", "eldran"].contains(&a) { e.push(format!("scène {id} : point inconnu {a}")); } }
+            for sh in &s.shots { let at = match &sh.cam { Cam::Orbite { at, .. } | Cam::Vol { at, .. } => Some(at.as_str()), _ => None }; if let Some(a) = at { if a != "joueur" && !crate::campagne::SITES.contains(&a) && !crate::campagne::PEOPLE.iter().any(|x| x.0 == a) { e.push(format!("scène {id} : point inconnu {a}")); } }
                 if let Cam::Face(p) = &sh.cam { if self.perso(p).is_none() { e.push(format!("scène {id} : personnage inconnu {p}")); } } } }
         e
     }
