@@ -448,7 +448,10 @@ impl Session {
     }
     /// Un point de la scène : le joueur, la ruine (son esplanade), Eldran.
     fn camp_anchor(&self, a: &str) -> [f64; 3] {
-        if let Some(o) = self.site(a) { return site_anchor(a, o); } self.npc(a).unwrap_or(self.player.p)
+        if let Some(o) = self.site(a) { return site_anchor(a, o); }
+        // « lieu.salle » : le milieu du sol d'une salle (pour tourner autour, sous terre, sans entrer dans les murs)
+        if let Some((l, z)) = a.split_once('.') { if let Some((lo, hi)) = self.site(l).and_then(|o| site_zone(l, o, z)) { return [(lo[0] + hi[0]) as f64 * 0.5 + 0.5, lo[1] as f64, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]; } }
+        self.npc(a).unwrap_or(self.player.p)
     }
     fn camp_camera(&mut self) {
         let Some(p) = &self.camp.play else { return }; let Some(sh) = book().scenes.get(&p.node).and_then(|s| s.shots.get(p.shot)) else { return };

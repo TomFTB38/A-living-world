@@ -12,7 +12,8 @@
 #   codex <id>         titre, texte
 #   scene <id>         titre, musique <legende|fin|suspense>, debut <effets>, fin <effets>, bloque,
 #                      plan <secondes> <caméra> [effets visuels...], puis ses répliques (dit)
-# Caméras : joueur · ciel <cap> · orbite <joueur|ruine|eldran> <rayon> <hauteur> <vitesse> · vol <joueur|ruine|eldran> <hauteur> <recul>
+# Caméras : joueur · ciel <cap> · orbite <point> <rayon> <hauteur> <vitesse> · vol <point> <hauteur> <recul>
+#           (point : joueur, un lieu, un personnage, ou « lieu.salle » : le milieu d'une salle)
 #           · face <perso> · noir.     Effets visuels : eclair, seisme, vision, ouverture, fermeture, titre, fantomes.
 # Humeurs : neutre, grave, sourire, inquiet.
 # Quand (objectif) : dialogue (par un effet), zone <S|A|R1|R2|R3|R4> (une salle de la ruine), meca <fil>, arene, garde,
@@ -453,9 +454,9 @@ fin codex fonction ; site temple ; note Le temple des sables est marqué sur la 
 scene sceau
 titre Le premier sceau
 musique fin
-plan 7 orbite joueur 4 2.2 0.12 ouverture
+plan 7 orbite temple.R5 2.8 2.6 0.12 ouverture
 dit Le sceau | grave | Cinq branches de cristal autour d'un cœur de lumière. Quatre brillent encore. La cinquième est noire, fendue jusqu'au cœur.
-plan 5 orbite joueur 3 1.4 -0.2 seisme
+plan 5 orbite temple.R5 2.2 1.6 -0.2 seisme
 dit Vaelkar | grave | Un.
 dit Vaelkar | grave | Il en reste quatre.
 plan 4 joueur fermeture

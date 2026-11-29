@@ -1023,7 +1023,10 @@ fn capture(a: &[String]) {
         let _ = s.camp_do("objectif prologue.eldran ; quete ch1 acceptee ; objectif ch1.retour ; quete ch2 acceptee"); s.add_item("prisme_memoire", 1);
         let t = Instant::now(); while t.elapsed().as_secs_f64() < 60.0 && s.npc("nayra").is_none() { s.tick(0.1, none, Actions::default()); std::thread::sleep(std::time::Duration::from_millis(50)); }
         let n0 = s.npc("nayra").unwrap_or(s.player.p); s.player.fly = true; s.player.p = [n0[0] + 3.0, n0[1] + 3.0, n0[2] + 1.5]; pump(&mut s, &mut g); wait(&mut s, 30); settle(&mut s, &mut g, 1.0); s.horde.foes.clear();
-        if k == "nayra" { let n = s.npc("nayra").unwrap_or(n0); s.player.fly = false; let spot = [(3.0, 1.0), (-3.0, 1.0), (1.0, 3.0), (1.0, -3.0)].into_iter().find_map(|(dx, dz)| s.ground_at(n[0] + dx, n[2] + dz, n[1]).filter(|y| (y - n[1]).abs() <= 1.0).map(|y| [n[0] + dx, y, n[2] + dz])).unwrap_or([n[0] + 3.0, n[1], n[2] + 1.0]);
+        if k == "nayra" { let n = s.npc("nayra").unwrap_or(n0); s.player.fly = false;
+            // un coin d'où l'on voit son visage : du sol sous les pieds, et rien entre les yeux et elle
+            let seen = |s: &Session, e: [f64; 3]| (1..20).all(|i| { let t = i as f64 / 20.0; let q = [e[0] + (n[0] - e[0]) * t, e[1] + (n[1] + 1.5 - e[1]) * t, e[2] + (n[2] - e[2]) * t]; s.world.get(q[0].floor() as i32, q[1].floor() as i32, q[2].floor() as i32).is_none_or(|b| !alw_core::blocks::is_solid(b)) });
+            let spot = [(3.0, 1.0), (-3.0, 1.0), (1.0, 3.0), (1.0, -3.0), (2.5, 2.5), (-2.5, 2.5), (2.5, -2.5), (-2.5, -2.5), (4.0, 0.0), (0.0, 4.0), (-4.0, 0.0), (0.0, -4.0)].into_iter().find_map(|(dx, dz)| s.ground_at(n[0] + dx, n[2] + dz, n[1]).filter(|y| (y - n[1]).abs() <= 1.0).map(|y| [n[0] + dx, y, n[2] + dz]).filter(|p| seen(&s, [p[0], p[1] + 1.62, p[2]]))).unwrap_or([n[0] + 3.0, n[1], n[2] + 1.0]);
             s.player.p = spot; look_at(&mut s, [n[0], n[1] + 1.3, n[2]]); wait(&mut s, 5); s.talk_camp("nayra"); wait(&mut s, 25); s.camp_next(); s.camp.sel = 0; wait(&mut s, 30); }
         else {
             let _ = s.camp_do("objectif ch2.nayra ; scene memoire"); s.camp_skip();
@@ -1032,12 +1035,12 @@ fn capture(a: &[String]) {
             let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && !s.site_built("temple") { wait(&mut s, 3); pump(&mut s, &mut g); } settle(&mut s, &mut g, 4.0); s.horde.foes.clear();
             s.inv[8] = Some(alw_core::session::Stack::new("lantern", Some(1)));
             if k == "temple" { s.player.p = [o[0] as f64 + 12.5, o[1] as f64 + 5.0, o[2] as f64 - 25.5]; look_at(&mut s, [o[0] as f64 + 0.5, o[1] as f64 + 2.5, o[2] as f64 - 11.0]); }
-            if k == "miroirs" { for q in [alw_core::sables::MIRRORS[0].0, alw_core::sables::MIRRORS[1].0] { s.turn_statue_at(alw_core::sables::at(o, q)); } wait(&mut s, 20); settle(&mut s, &mut g, 1.5); s.player.p = cell([9, 1, 6]); look_at(&mut s, { let c = cell([17, 1, 3]); [c[0], c[1] + 0.6, c[2]] }); }
+            if k == "miroirs" { for q in [alw_core::sables::MIRRORS[0].0, alw_core::sables::MIRRORS[1].0] { s.turn_statue_at(alw_core::sables::at(o, q)); } wait(&mut s, 20); settle(&mut s, &mut g, 1.5); s.player.p = cell([9, 2, 9]); look_at(&mut s, { let c = cell([16, 1, 4]); [c[0], c[1], c[2]] }); }
             if k == "ensevelie" { s.player.p = cell([14, 3, -4]); look_at(&mut s, { let c = cell([14, 2, -11]); [c[0], c[1], c[2]] }); }
             if k == "colosse" { s.player.fly = false; s.player.p = cell([-17, 1, -9]); wait(&mut s, 40);
                 if let Some(f) = s.horde.foes.iter_mut().find(|f| alw_core::hostile::bestiary().species[f.sp].id == alw_core::sables::BOSS) { f.p = cell([-22, 1, -9]); f.yaw = std::f64::consts::FRAC_PI_2; }
                 s.player.fly = true; s.player.p = cell([-15, 1, -9]); look_at(&mut s, { let c = cell([-22, 2, -9]); [c[0], c[1] + 1.6, c[2]] }); }
-            if k == "sceau" { s.player.fly = false; s.player.p = cell([-21, 1, -20]); wait(&mut s, 2); s.mech.guards.iter_mut().for_each(|g| g.state = 2); let _ = s.camp_do("scene sceau"); wait(&mut s, 120); }
+            if k == "sceau" { s.player.fly = false; s.player.p = cell([-21, 1, -21]); wait(&mut s, 2); s.mech.guards.iter_mut().for_each(|g| g.state = 2); let _ = s.camp_do("scene sceau"); wait(&mut s, 120); }
         }
         println!("{scene} : {:?} ; boussole {:?} ; personnages {:?} ; lieux {:?} ; vue {:?}", s.camp_line(), s.camp_pin().map(|p| p.1), s.camp.npcs, s.camp.sites, s.camp_view().map(|v| (v.title, v.who, v.choices.len()))); s.notes.clear();
     }
