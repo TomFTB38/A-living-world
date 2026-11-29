@@ -1025,7 +1025,7 @@ fn capture(a: &[String]) {
         let n0 = s.npc("nayra").unwrap_or(s.player.p); s.player.fly = true; s.player.p = [n0[0] + 3.0, n0[1] + 3.0, n0[2] + 1.5]; pump(&mut s, &mut g); wait(&mut s, 30); settle(&mut s, &mut g, 1.0); s.horde.foes.clear();
         if k == "nayra" { let n = s.npc("nayra").unwrap_or(n0); s.player.fly = false;
             // un coin d'où l'on voit son visage : du sol sous les pieds, et rien entre les yeux et elle
-            let seen = |s: &Session, e: [f64; 3]| (1..20).all(|i| { let t = i as f64 / 20.0; let q = [e[0] + (n[0] - e[0]) * t, e[1] + (n[1] + 1.5 - e[1]) * t, e[2] + (n[2] - e[2]) * t]; s.world.get(q[0].floor() as i32, q[1].floor() as i32, q[2].floor() as i32).is_none_or(|b| !alw_core::blocks::is_solid(b)) });
+            let seen = |s: &Session, e: [f64; 3]| (1..20).all(|i| { let t = i as f64 / 20.0; let q = [e[0] + (n[0] - e[0]) * t, e[1] + (n[1] + 1.5 - e[1]) * t, e[2] + (n[2] - e[2]) * t]; alw_core::player::Voxels::get(&s.world, q[0].floor() as i32, q[1].floor() as i32, q[2].floor() as i32).is_none_or(|b| !alw_core::blocks::is_solid(b)) });
             let spot = [(3.0, 1.0), (-3.0, 1.0), (1.0, 3.0), (1.0, -3.0), (2.5, 2.5), (-2.5, 2.5), (2.5, -2.5), (-2.5, -2.5), (4.0, 0.0), (0.0, 4.0), (-4.0, 0.0), (0.0, -4.0)].into_iter().find_map(|(dx, dz)| s.ground_at(n[0] + dx, n[2] + dz, n[1]).filter(|y| (y - n[1]).abs() <= 1.0).map(|y| [n[0] + dx, y, n[2] + dz]).filter(|p| seen(&s, [p[0], p[1] + 1.62, p[2]]))).unwrap_or([n[0] + 3.0, n[1], n[2] + 1.0]);
             s.player.p = spot; look_at(&mut s, [n[0], n[1] + 1.3, n[2]]); wait(&mut s, 5); s.talk_camp("nayra"); wait(&mut s, 25); s.camp_next(); s.camp.sel = 0; wait(&mut s, 30); }
         else {
