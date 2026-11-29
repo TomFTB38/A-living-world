@@ -980,7 +980,7 @@ fn capture(a: &[String]) {
     if let Some(k) = scene.strip_prefix("campagne_") {
         let dt = 1.0 / 30.0; s.set_creative(false); s.skip_guide(); s.third = false; s.sel = 8; s.notes.clear();
         let wait = |s: &mut Session, n: usize| for _ in 0..n { s.vit = [100.0; 3]; s.tick(dt, none, Actions::default()); };
-        let look_at = |s: &mut Session, t: [f64; 3]| { let e = s.player.eye(); let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); };
+        let look_at = |s: &mut Session, t: [f64; 3]| { let e = s.player.eye(); let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.eye = e; s.look = d; }; // la caméra suit tout de suite (rien ne la recalcule après)
         if k == "intro" { s.camp_intro(); for _ in 0..40 { if s.camp.play.as_ref().is_some_and(|p| p.shot >= 2) { break; } s.camp_next(); } wait(&mut s, 75); }
         else if k == "presage" { s.hour = 22.6; s.camp_begin(); wait(&mut s, 70); }
         else {
