@@ -1002,7 +1002,7 @@ impl Ui {
         // Le trésor marqué le plus proche, sur l'arc de la boussole.
         if s.dead.is_none() { let me = s.player.p; if let Some(t) = s.treasure_targets().into_iter().min_by(|a, b| (a[0] - me[0]).hypot(a[2] - me[2]).total_cmp(&(b[0] - me[0]).hypot(b[2] - me[2]))) { u.pin(s, [t[0], t[2]], "Trésor", [0.92, 0.25, 0.14, 0.95], w, k); } }
         // Eldran sous le réticule : on peut lui parler.
-        if s.town.talk.is_none() && !s.inv_open && s.aim_eldran() { let t = "Clic droit : parler à Eldran, l'érudit"; let z = 17.0 * k; u.text(t, (w - Ui::text_width(t, z)) * 0.5, h * 0.5 + 34.0 * k, z, [0.95, 0.88, 0.7, 0.95]); }
+        if s.town.talk.is_none() && !s.inv_open && s.aim_eldran() { let t = "Clic droit : parler à Eldran, l'érudit"; let z = 17.0 * k; let tw = Ui::text_width(t, z); let r = [(w - tw) * 0.5 - 12.0 * k, h * 0.5 + 30.0 * k, tw + 24.0 * k, 30.0 * k]; u.panel(r, k, [0.05, 0.045, 0.06, 0.75]); u.text(t, (w - tw) * 0.5, r[1] + 5.0 * k, z, [0.95, 0.88, 0.7, 0.95]); }
         // Un villageois sous le réticule : on peut lui parler.
         if s.town.talk.is_none() && !s.inv_open { if let Some(f) = s.aim_folk().and_then(|i| s.town.folk.get(i)) { let t = format!("Clic droit : parler à {}{}", f.name, f.craft.and_then(alw_core::village::craftsman).map_or(String::new(), |c| format!(" ({})", c.name.to_lowercase()))); let z = 17.0 * k; u.text(&t, (w - Ui::text_width(&t, z)) * 0.5, h * 0.5 + 26.0 * k, z, w1); } }
         // La boîte des coins, montrée la main vide : sa taille et ce qu'on peut en faire.

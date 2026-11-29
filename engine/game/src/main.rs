@@ -989,12 +989,14 @@ fn capture(a: &[String]) {
                 let o = s.camp.ruin.unwrap_or([0, 60, 0]); let at = |q: [i32; 3]| alw_core::ruine::at(o, q); let cell = |q: [i32; 3]| { let c = at(q); [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5] };
                 if k == "journal" || k == "codex" { s.toggle_book(); s.camp.book_at = s.elapsed - 3.0; s.camp.tab = if k == "codex" { 1 } else { 0 }; if k == "codex" { for c in ["presage", "aetheriens", "ether", "seuil", "neant"] { if !s.camp.codex.iter().any(|x| x == c) { s.camp.codex.push(c.into()); } } } }
                 else {
-                    s.player.fly = true; s.player.p = [o[0] as f64 + 0.5, o[1] as f64 + 6.0, o[2] as f64 - 24.0]; pump(&mut s, &mut g); let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && !s.camp.built { wait(&mut s, 3); pump(&mut s, &mut g); } pump(&mut s, &mut g); s.horde.foes.clear();
-                    if k == "ruine" { s.player.p = [o[0] as f64 + 9.5, o[1] as f64 + 2.5, o[2] as f64 - 23.5]; look_at(&mut s, [o[0] as f64 + 0.5, o[1] as f64 + 3.0, o[2] as f64 - 10.0]); }
-                    if k == "flammes" { s.player.fly = false; s.inv[8] = Some(alw_core::session::Stack::new("lantern", Some(1))); s.player.p = cell([8, 1, 5]); wait(&mut s, 20); look_at(&mut s, { let c = cell([15, 3, 5]); [c[0], c[1] + 0.5, c[2]] }); }
+                    s.player.fly = true; s.player.p = [o[0] as f64 + 0.5, o[1] as f64 + 6.0, o[2] as f64 - 24.0]; pump(&mut s, &mut g); let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && !s.camp.built { wait(&mut s, 3); pump(&mut s, &mut g); }
+                    // les chunks retouchés se remaillent à part : on leur laisse le temps d'arriver
+                    let t = Instant::now(); while t.elapsed().as_secs_f64() < 4.0 { pump(&mut s, &mut g); std::thread::sleep(std::time::Duration::from_millis(40)); } s.horde.foes.clear();
+                    if k == "ruine" { s.player.p = [o[0] as f64 + 8.5, o[1] as f64 + 4.5, o[2] as f64 - 25.5]; look_at(&mut s, [o[0] as f64 + 0.5, o[1] as f64 + 3.0, o[2] as f64 - 10.0]); }
+                    if k == "flammes" { s.inv[8] = Some(alw_core::session::Stack::new("lantern", Some(1))); s.player.p = cell([6, 1, 5]); look_at(&mut s, { let c = cell([15, 2, 5]); [c[0], c[1] + 0.6, c[2]] }); }
                     if k == "coeur" { s.player.fly = false; s.inv[8] = Some(alw_core::session::Stack::new("lantern", Some(1))); s.player.p = cell([-1, 1, 25]); wait(&mut s, 40);
                         if let Some(f) = s.horde.foes.iter_mut().find(|f| alw_core::hostile::bestiary().species[f.sp].id == alw_core::ruine::BOSS) { f.p = cell([-1, 1, 28]); f.yaw = std::f64::consts::PI; }
-                        s.player.p = cell([-1, 1, 24]); look_at(&mut s, { let c = cell([-1, 2, 29]); [c[0], c[1] + 0.4, c[2]] }); }
+                        s.player.fly = true; s.player.p = cell([-1, 1, 22]); look_at(&mut s, { let c = cell([-1, 1, 29]); [c[0], c[1] + 1.2, c[2]] }); }
                     if k == "vision" { s.player.fly = false; s.player.p = [o[0] as f64 + 0.5, o[1] as f64 + 1.0, o[2] as f64 - 6.0]; wait(&mut s, 10); s.add_item("prisme_memoire", 1); s.camp_scene("vision"); wait(&mut s, 100); }
                 }
             }
