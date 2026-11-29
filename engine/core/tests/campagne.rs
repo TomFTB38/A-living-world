@@ -429,9 +429,9 @@ fn ebars(s: &Session, o: [i32; 3], q: [i32; 3]) -> bool { ename(s, o, q).starts_
 fn epush(s: &mut Session, o: [i32; 3], from: [i32; 3], b: [i32; 3]) { eput(s, o, from); run(s, 0.05); eput(s, o, from); assert!(s.push_at(eat(o, b)), "pas de bloc en {b:?}"); run(s, 0.15); }
 /// La salle des vannes : la vanne vide la salle ; le bloc, cinq fois vers l'est ; la vanne la remplit de nouveau.
 fn solve_e1(s: &mut Session, o: [i32; 3]) {
-    eput(s, o, [9, 3, 11]); ready(s); eput(s, o, [9, 3, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE)), "la vanne : {}", ename(s, o, en::R1_VALVE)); run(s, 3.0); assert_eq!(ename(s, o, [14, 2, 9]), "air", "la salle se vide");
+    eput(s, o, [9, 4, 11]); ready(s); eput(s, o, [9, 4, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE)), "la vanne : {}", ename(s, o, en::R1_VALVE)); run(s, 3.0); assert_eq!(ename(s, o, [14, 2, 9]), "air", "la salle se vide");
     let mut b = en::R1_BLOCK; while b[0] < en::R1_TARGET[0] { epush(s, o, [b[0] - 1, 1, b[2]], b); b[0] += 1; } run(s, 0.4);
-    eput(s, o, [9, 3, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(s, 3.0); assert_eq!(ename(s, o, [14, 2, 9]), "water", "la salle se remplit");
+    eput(s, o, [9, 4, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(s, 3.0); assert_eq!(ename(s, o, [14, 2, 9]), "water", "la salle se remplit");
 }
 /// Le canal : on le remonte (la turbine arrête le courant).
 fn solve_e2(s: &mut Session, o: [i32; 3]) { eput(s, o, [12, 3, -23]); ready(s); eput(s, o, [12, 3, -23]); run(s, 0.2); assert!(s.lever_at(eat(o, en::TURBINE))); run(s, 0.3); }
@@ -449,15 +449,15 @@ fn la_cite_engloutie_salle_par_salle() {
     // 1 — sous l'eau, le bloc ne bouge pas ; vidée, la salle laisse pousser le bloc ; la grille est alors hors d'atteinte ; remplie, on y nage
     assert_eq!(ename(&s, o, [14, 4, 9]), "water", "pleine d'eau"); assert_eq!(ename(&s, o, [14, 5, 9]), "air", "une couche d'air");
     eput(&mut s, o, [11, 1, 9]); run(&mut s, 0.1); eput(&mut s, o, [11, 1, 9]); s.push_at(eat(o, en::R1_BLOCK)); run(&mut s, 0.2); assert_eq!(ename(&s, o, en::R1_BLOCK), "push_block", "sous l'eau, il ne bouge pas");
-    eput(&mut s, o, [9, 3, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(&mut s, 3.0); assert_eq!(ename(&s, o, [14, 2, 9]), "air");
+    eput(&mut s, o, [9, 4, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(&mut s, 3.0); assert_eq!(ename(&s, o, [14, 2, 9]), "air");
     let mut b = en::R1_BLOCK; while b[0] < en::R1_TARGET[0] { epush(&mut s, o, [b[0] - 1, 1, b[2]], b); b[0] += 1; } run(&mut s, 0.4);
     assert!(s.mech.is_on_pub("eng:t1")); assert!(!ebars(&s, o, [14, 3, 4]), "la grille haute se lève"); assert!(!einto(&ereach(&s, o, [14, 1, 7]), o, en::R2), "salle vide : la grille est trop haute");
-    assert!(ereach(&s, o, [14, 1, 7]).contains(&eat(o, [8, 3, 10])), "l'échelle remonte au couloir");
-    eput(&mut s, o, [9, 3, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(&mut s, 3.0); assert_eq!(ename(&s, o, [14, 4, 9]), "water", "la salle se remplit"); assert!(einto(&ereach(&s, o, [8, 3, 10]), o, en::R2), "on nage jusqu'au canal");
+    assert!(ereach(&s, o, [14, 1, 7]).contains(&eat(o, [8, 5, 10])), "l'échelle remonte au couloir");
+    eput(&mut s, o, [9, 4, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(&mut s, 3.0); assert_eq!(ename(&s, o, [14, 4, 9]), "water", "la salle se remplit"); assert!(einto(&ereach(&s, o, [8, 5, 10]), o, en::R2), "on nage jusqu'au canal");
     // 2 — le canal : jamais plus de sept cases d'eau entre deux bouffées d'air ; le courant ramène par bouffées ; dans une cloche, on est à l'abri
     let mut run_len = 0; let mut worst = 0; for w in -21..=3 { let bell = en::BELLS.iter().any(|b| (w - b).abs() <= 1); run_len = if bell { 0 } else { run_len + 1 }; worst = worst.max(run_len); } println!("canal : {worst} cases sans air au plus"); assert!(worst <= 7);
     let mut moved = 0.0f64; for _ in 0..2 { eput(&mut s, o, [14, 2, -12]); let z0 = s.player.p[2]; run(&mut s, en::CURRENT.1); moved = moved.max(s.player.p[2] - z0); } println!("courant : {moved:.1} blocs"); assert!(moved > 4.0, "le courant ramène en arrière");
-    eput(&mut s, o, [17, 4, -9]); let z0 = s.player.p[2]; run(&mut s, en::CURRENT.1); assert!((s.player.p[2] - z0).abs() < 1.5, "la cloche d'air est un abri"); assert!(s.air > 50.0, "on y respire ({:.0})", s.air);
+    eput(&mut s, o, [17, 5, -9]); let z0 = s.player.p[2]; run(&mut s, en::CURRENT.1); assert!((s.player.p[2] - z0).abs() < 1.5, "la cloche d'air est un abri"); assert!(s.air > 50.0, "on y respire ({:.0})", s.air);
     solve_e2(&mut s, o); assert!(s.mech.is_on_pub("eng:turbine")); eput(&mut s, o, [14, 2, -12]); let z0 = s.player.p[2]; run(&mut s, en::CURRENT.1); assert!((s.player.p[2] - z0).abs() < 1.0, "la turbine arrête le courant");
     // 3 — les noyés : trois vagues ; la porte des archives retombe pendant l'assaut
     eput(&mut s, o, [14, 1, -27]); run(&mut s, 0.5); assert!(ebars(&s, o, [7, 3, -28]), "la porte retombe"); assert!(solve_e3(&mut s, o), "l'assaut repoussé"); run(&mut s, 0.5); assert!(!ebars(&s, o, [7, 3, -28]));
@@ -512,4 +512,18 @@ fn le_chapitre_quatre_de_bout_en_bout() {
     assert_eq!(s.quest_state("ch4"), St::Terminee); assert!(s.flag("aren_vivant") && s.count("journal_aren") == 0 && s.prog.xp >= xp + 1100.0 && s.relation("lyra") == 4);
     let (t5, now) = s.camp_line().unwrap(); println!("{t5} — {now}"); assert!(t5.contains("La forêt sans vie") && now.contains("à venir")); assert!(s.camp_pin().is_none());
     let t = s.save_text(); let mut l = Session::new(SEED, &Preset { radius: 1, lod1: 1.5, lod2: 2.5 }, 2, [0.5, 70.0, 0.5]); l.load_text(&t).unwrap(); assert_eq!(l.quest_state("ch4"), St::Terminee); assert_eq!(l.camp.npcs.len(), 4);
+}
+
+#[test]
+fn l_eau_de_la_cite_ne_deborde_pas() {
+    // Au chargement d'un morceau du monde, toute eau qui touche de l'air se met à couler : on le provoque partout, et rien ne doit bouger
+    // (les seuils sont au-dessus de l'eau, ou sous l'eau des deux côtés).
+    let (mut s, o) = flat_sunken(); let (lo, hi) = en::span(o); let mut n = 0;
+    for x in lo[0]..=hi[0] { for z in lo[2]..=hi[2] { for y in lo[1]..=hi[1] { if s.world.get(x, y, z) != Some(B::WATER) { continue; }
+        if [(1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0)].iter().any(|d| s.world.get(x + d.0, y + d.1, z + d.2) == Some(0)) { s.flow.touch(x, y, z); n += 1; } } } }
+    println!("eau au contact de l'air : {n} cases"); eput(&mut s, o, [0, 3, 3]); run(&mut s, 12.0);
+    assert!(ename(&s, o, en::R1_VALVE).starts_with("lever"), "la vanne : {}", ename(&s, o, en::R1_VALVE)); assert!(ename(&s, o, en::TURBINE).starts_with("lever"));
+    for (q, what) in [([0, 3, 9], "le hall"), ([14, 5, 9], "la salle des vannes"), ([8, 5, 10], "le couloir des vannes"), ([17, 6, -9], "une cloche d'air"), ([14, 3, -27], "les salles noyées"), ([-16, 3, -20], "la citerne"), ([0, 3, 3], "le pied du phare")] {
+        assert_eq!(ename(&s, o, q), "air", "{what} reste au sec en {q:?}"); }
+    assert!(ename(&s, o, [9, 2, 10]).starts_with("ladder"), "l'échelle des vannes");
 }

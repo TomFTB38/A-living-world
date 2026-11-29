@@ -44,7 +44,7 @@ pub const PLAZA: (i32, i32, i32) = (0, 0, 13);
 pub const ZONES: [(&str, Room); 8] = [("S", (-14, 14, -14, 14, DEPTH, DEPTH + 30)), ("A", A), ("R1", R1), ("R2", R2), ("R3", R3), ("R4", R4), ("R5", R5), ("R6", R6)];
 /// La salle des vannes : la hauteur de l'eau (de 1 à `R1_TOP`), le levier de la vanne, l'échelle, le bloc et sa place, la grille haute.
 pub const R1_TOP: i32 = 4;
-pub const R1_VALVE: [i32; 3] = [9, 4, 11];
+pub const R1_VALVE: [i32; 3] = [9, 5, 11];
 pub const R1_BLOCK: [i32; 3] = [12, 1, 9];
 pub const R1_TARGET: [i32; 3] = [17, 1, 9];
 const R1_GATE: [[i32; 3]; 6] = [[13, 3, 4], [14, 3, 4], [15, 3, 4], [13, 4, 4], [14, 4, 4], [15, 4, 4]];
@@ -117,20 +117,21 @@ pub(crate) fn carve(p: &mut Plan, o: [i32; 3]) {
     // Le pied du phare : la porte du sud, le couloir vers le hall.
     s.room((-1, 1, 3, 4, 3, 5)); for v in 3..=4 { s.air(0, v, 2); }
     // Les salles et leurs passages (les décors et l'eau viennent après).
-    s.room(A); s.room((7, 8, 9, 10, 3, 4)); s.room(R1); s.room(R2);
-    for w in BELLS { s.room((16, 17, w - 1, w + 1, 4, 7)); }
+    s.room(A); s.room((7, 8, 9, 10, 5, 6)); s.room(R1); s.room(R2);
+    for w in BELLS { s.room((16, 17, w - 1, w + 1, 5, 7)); }
     s.room(R3); s.room((6, 7, -28, -27, 3, 4)); s.room(R4); s.room((-5, -3, -28, -27, 3, 4)); s.room(R5); s.room((-18, -16, -15, -12, 3, 5)); s.room(R6);
     // le hall des marées : l'eau aux genoux, le palier du phare, la banquette des vannes, des colonnes, des amphores
-    s.solid(-2, 2, 5, 6, 1, 2, "setts"); s.solid(5, 6, 9, 10, 1, 2, "setts"); s.solid(4, 4, 9, 10, 1, 1, "setts");
+    s.solid(-2, 2, 5, 6, 1, 2, "setts"); s.solid(5, 6, 9, 10, 1, 2, "setts"); s.solid(6, 6, 9, 10, 3, 3, "setts"); s.solid(4, 4, 9, 10, 1, 1, "setts");
     for (u, w) in [(-4, 8), (4, 7), (-4, 12), (4, 12)] { s.column(u, w, 1, A.5); } for u in [-2, 0, 2] { s.t(u, 3, 14, "wall_relief", 0, 1); } for (u, w) in [(-6, 13), (-5, 13)] { s.n(u, 3, w, "amphora"); }
     s.flood(A.0, A.1, A.2, A.3, 1, 2);
     // 1 — la salle des vannes : l'échelle, la vanne, le bloc, la dalle de cristal (au sol), la grille d'en haut ; pleine d'eau
-    for v in 1..=2 { s.t(9, v, 10, "ladder", -1, 0); } s.t(R1_VALVE[0], R1_VALVE[1], R1_VALVE[2], "lever", -1, 0);
+    for v in 1..=4 { s.t(9, v, 10, "ladder", -1, 0); } s.t(R1_VALVE[0], R1_VALVE[1], R1_VALVE[2], "lever", -1, 0);
     s.n(R1_TARGET[0], 0, R1_TARGET[2], "crystal_blue"); s.n(R1_BLOCK[0], R1_BLOCK[1], R1_BLOCK[2], "push_block"); s.bars(&R1_GATE, false);
     for (u, w) in [(19, 5), (19, 13), (9, 5)] { s.column(u, w, 1, R1.5); } s.t(14, 5, 14, "wall_relief", 0, 1);
     s.flood(R1.0, R1.1, R1.2, R1.3, 1, R1_TOP);
     // 2 — le canal : plein d'eau ; les cloches d'air sur le côté (de l'eau jusqu'à la taille, de l'air au-dessus)
-    s.flood(R2.0, R2.1, R2.2, R2.3, 1, 5); for w in BELLS { s.flood(16, 17, w - 1, w + 1, 4, 4); s.n(17, 7, w, "glow_jar"); }
+    s.flood(R2.0, R2.1, R2.2, R2.3, 1, 5); for w in BELLS { s.flood(16, 17, w - 1, w + 1, 5, 5); s.n(17, 7, w, "glow_jar"); }
+    s.solid(R2.0, R2.1, R2.2, R2.2, 3, 5, "stone_bricks"); // au bout, le canal ne s'ouvre sur les salles noyées que sous l'eau (l'eau ne déborde pas)
     // 3 — les salles noyées : l'eau aux genoux, la turbine, les marches vers les archives
     s.t(TURBINE[0], TURBINE[1], TURBINE[2], "lever", 0, 1); s.solid(8, 8, -28, -27, 1, 2, "setts"); s.solid(9, 9, -28, -27, 1, 1, "setts");
     for (u, w) in [(10, -30), (18, -30), (10, -24), (18, -24)] { s.column(u, w, 1, R3.5); } s.flood(R3.0, R3.1, R3.2, R3.3, 1, 2);
