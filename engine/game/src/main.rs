@@ -150,7 +150,7 @@ impl Game {
         let mut s = Session::new(seed, &self.preset, self.threads, spawn_point(seed));
         match &text { Some(t) => if let Err(e) = s.load_text(t) { report(&format!("Sauvegarde illisible : {e}")); }, None => { if let Some(p) = profile { s.profile = p; } if alw_core::gen::is_flat(s.seed) { s.set_creative(true); s.hour = 10.0; } } } // un monde plat commence en créatif, en plein jour
         std::mem::swap(&mut s.sound, &mut self.s.sound); self.gpu.forget_all(); self.s = s; self.world = name.to_string(); self.menu.profile = self.s.profile; self.apply();
-        if text.is_none() { self.save(); } let _ = std::fs::write(worlds_dir().join("dernier.txt"), name);
+        if text.is_none() { self.s.camp_intro(); self.save(); } let _ = std::fs::write(worlds_dir().join("dernier.txt"), name); // une partie neuve s'ouvre sur la cinématique
         self.menu.title = None; self.held.clear(); self.keys.clear(); self.grab(true);
     }
     fn title_click(&mut self, a: hud::T) {
@@ -196,7 +196,7 @@ impl Game {
         // les structures relevées par /exporter : un fichier par structure, dans « structures » à côté du jeu
         for (name, text) in std::mem::take(&mut self.s.exports) { let dir = beside_exe("structures"); let _ = std::fs::create_dir_all(&dir); let p = dir.join(&name);
             if let Err(e) = std::fs::write(&p, text) { self.say(format!("Impossible d'écrire {} : {e}", p.display())); } }
-        if (self.s.dead.is_some() || self.s.inv_open || self.s.town.talk.is_some() || self.s.map.open || self.s.prog.open) && self.grabbed && !self.menu.open { self.grab(false); }
+        if (self.s.dead.is_some() || self.s.inv_open || self.s.town.talk.is_some() || self.s.map.open || self.s.prog.open || self.s.camp_talking()) && self.grabbed && !self.menu.open { self.grab(false); }
         if talking && !titled && self.s.town.talk.is_none() && !self.s.map.open && !self.s.inv_open && !self.menu.open && self.s.dead.is_none() { self.grab(true); } // le villageois s'est éloigné // écran de mort, coffre ouvert d'un clic droit : il faut le pointeur
         let (built, gone) = self.s.sync();
         for b in built { self.gpu.upload(b); }
@@ -269,8 +269,8 @@ impl ApplicationHandler for App {
                 }
                 if g.menu.title.is_some() { if button == MouseButton::Left && down { if let Some(a) = g.menu.title.as_ref().and_then(|t| hud::title_at(t, w, h, g.mouse)) { g.title_click(a); } } return; }
                 if g.s.dead.is_some() { if button == MouseButton::Left && down && hud::death_at(w, h, g.mouse) { g.s.respawn(); g.grab(true); } return; }
-                if g.s.story.credits.is_some() && !g.menu.open { return; }
-                if g.s.story.scene.is_some() && !g.menu.open { if button == MouseButton::Left && down { g.s.story_next(); } return; } // une scène : le clic continue
+                // La campagne : le clic choisit la réponse sous la souris, sinon continue.
+                if g.s.camp.play.is_some() && !g.menu.open { if button == MouseButton::Left && down { match hud::camp_choice_at(&g.s, w, h, g.mouse) { Some(i) => g.s.camp_choose(i), None => g.s.camp_next() } if !g.s.camp_talking() && g.s.camp.play.is_none() { g.grab(true); } } return; }
                 // La grande carte : on la fait glisser au clic gauche, le clic droit la recentre ; elle se ferme au clavier.
                 if g.s.map.open { if button == MouseButton::Left { g.map_drag = if down { Some(g.mouse) } else { None }; } else if button == MouseButton::Right && down { g.s.center_map(); } return; }
                 // L'arbre de compétences : un clic sur une compétence prend son rang suivant, si on a les points.
@@ -359,12 +359,18 @@ impl ApplicationHandler for App {
                         _ => if let Some(t) = &event.text { for ch in t.chars().filter(|ch| !ch.is_control()) { if g.s.book.search.chars().count() < 24 { g.s.book.search.push(ch); } } } }
                     g.s.book.page = 0; return;
                 }
-                // Une scène de l'histoire : Espace, Entrée continuent ; Échap la passe ; le reste attend.
-                if g.s.story.credits.is_some() && !g.menu.open { if !event.repeat && matches!(c, KeyCode::Space | KeyCode::Enter | KeyCode::NumpadEnter | KeyCode::Escape) { g.s.story_skip(); } return; }
-                if g.s.story.scene.is_some() && !g.menu.open { if !event.repeat { match c { KeyCode::Space | KeyCode::Enter | KeyCode::NumpadEnter => g.s.story_next(), KeyCode::Escape => g.s.story_skip(), _ => {} } } return; }
+                // Une conversation ou une cinématique de la campagne : Espace, Entrée continuent (ou répondent) ; 1 à 4 répondent ;
+                // les flèches choisissent ; Échap quitte la conversation ou passe la cinématique ; le reste attend.
+                if g.s.camp.play.is_some() && !g.menu.open { if !event.repeat { let talk = g.s.camp_talking(); match c {
+                    KeyCode::Space | KeyCode::Enter | KeyCode::NumpadEnter => g.s.camp_next(), KeyCode::Escape => g.s.camp_skip(),
+                    KeyCode::ArrowUp | KeyCode::KeyW => g.s.camp_sel(-1), KeyCode::ArrowDown | KeyCode::KeyS => g.s.camp_sel(1),
+                    KeyCode::Digit1 | KeyCode::Digit2 | KeyCode::Digit3 | KeyCode::Digit4 => g.s.camp_choose(c as usize - KeyCode::Digit1 as usize), _ => {} }
+                    if talk && g.s.camp.play.is_none() { g.grab(true); } } return; }
+                // Le journal ouvert : Tab ou les flèches changent d'onglet.
+                if g.s.camp.book && !g.menu.open && !event.repeat && matches!(c, KeyCode::Tab | KeyCode::ArrowLeft | KeyCode::ArrowRight) { g.s.camp.tab = 1 - g.s.camp.tab.min(1); return; }
                 if !event.repeat { match c {
                     KeyCode::Enter | KeyCode::NumpadEnter if g.s.dead.is_some() && !g.menu.open => { g.s.respawn(); g.grab(true); }
-                    KeyCode::Escape => { if g.s.map.open { g.s.toggle_map(); g.grab(true); } else if g.s.prog.open { g.s.prog.open = false; g.grab(true); } else if g.s.town.talk.is_some() { g.s.close_talk(); g.grab(true); } else if g.s.town.journal { g.s.town.journal = false; } else if g.s.story.book { g.s.story.book = false; } else if g.s.inv_open { g.s.inv_open = false; g.s.drop_slot(None); g.s.close_chest(); g.grab(true); } else if g.menu.open { if g.menu.controls || g.menu.credits { g.menu.controls = false; g.menu.credits = false; } else { g.close_menu(); } } else { g.menu.open = true; g.grab(false); } }
+                    KeyCode::Escape => { if g.s.map.open { g.s.toggle_map(); g.grab(true); } else if g.s.prog.open { g.s.prog.open = false; g.grab(true); } else if g.s.town.talk.is_some() { g.s.close_talk(); g.grab(true); } else if g.s.town.journal { g.s.town.journal = false; } else if g.s.camp.book { g.s.camp.book = false; } else if g.s.inv_open { g.s.inv_open = false; g.s.drop_slot(None); g.s.close_chest(); g.grab(true); } else if g.menu.open { if g.menu.controls || g.menu.credits { g.menu.controls = false; g.menu.credits = false; } else { g.close_menu(); } } else { g.menu.open = true; g.grab(false); } }
                     _ if g.menu.open || g.s.dead.is_some() => {}
                     KeyCode::Digit1 | KeyCode::Digit2 | KeyCode::Digit3 | KeyCode::Digit4 | KeyCode::Digit5 | KeyCode::Digit6 | KeyCode::Digit7 | KeyCode::Digit8 | KeyCode::Digit9 if g.s.town.talk.is_some() => { g.s.choose(c as usize - KeyCode::Digit1 as usize); if g.s.town.talk.is_none() { g.grab(true); } }
                     _ if g.s.town.talk.is_some() => {}
@@ -960,43 +966,40 @@ fn capture(a: &[String]) {
     }
     // Le monde qui se charge : on file à 700 blocs de là et on photographie dès que l'horizon s'est recentré, avec les seuls
     // chunks arrivés entre-temps ; le relief lointain doit tenir la place de tous les autres.
-    // L'histoire : la quête en tête des tâches et la boussole tournée vers le prochain sanctuaire ; la scène du carnet au
-    // départ ; la scène d'une relique (l'esprit de l'Ancien parle, la réplique à moitié écrite) ; le carnet ouvert (L).
-    if scene.starts_with("histoire") {
-        s.set_creative(false); s.skip_guide(); s.notes.clear(); s.tick(0.1, none, Actions::default());
-        if scene == "histoire_prologue" { if let Some(sc) = &mut s.story.scene { sc.i = 1; sc.t = 1.6; sc.age = 3.0; } }
+    // La campagne : l'ouverture (le titre), le présage (l'éclair dans le ciel de nuit), Eldran sur la place de son village, la
+    // première conversation et l'offre (les réponses), le journal et le codex, la ruine, la salle des trois flammes, le cœur et
+    // l'Écho du Néant, la vision du prisme.
+    if let Some(k) = scene.strip_prefix("campagne_") {
+        let dt = 1.0 / 30.0; s.set_creative(false); s.skip_guide(); s.third = false; s.sel = 8; s.notes.clear();
+        let wait = |s: &mut Session, n: usize| for _ in 0..n { s.vit = [100.0; 3]; s.tick(dt, none, Actions::default()); };
+        let look_at = |s: &mut Session, t: [f64; 3]| { let e = s.player.eye(); let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); };
+        if k == "intro" { s.camp_intro(); for _ in 0..40 { if s.camp.play.as_ref().is_some_and(|p| p.shot >= 2) { break; } s.camp_next(); } wait(&mut s, 75); }
+        else if k == "presage" { s.hour = 22.6; s.camp_begin(); wait(&mut s, 70); }
         else {
-            s.story_skip(); let n = match scene.as_str() { "histoire" => 2, "histoire_relique" => 3, _ => 4 };
-            for (key, _) in alw_core::histoire::RELICS.iter().take(n) { s.add_item(key, 1); let t = Instant::now(); while t.elapsed().as_secs_f64() < 5.0 && !s.story.relics.contains(key) { s.tick(0.1, none, Actions::default()); } if scene != "histoire_relique" || s.story.relics.len() < n { s.story_skip(); } }
-            if scene == "histoire_relique" { if let Some(sc) = &mut s.story.scene { sc.i = 1; sc.t = 1.9; sc.age = 2.6; } }
-            else {
-                let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && s.story.target.is_none() { s.tick(0.1, none, Actions::default()); std::thread::sleep(std::time::Duration::from_millis(50)); }
-                if let Some((at, _)) = s.story_pin() { let p = s.player.p; let f = view::norm([at[0] - p[0], 0.0, at[1] - p[2]]); s.player.yaw = (f[0].atan2(f[2])) + 0.25; }
-                if scene == "histoire_carnet" { s.story.book = true; s.story.book_at = s.elapsed - 3.0; }
+            s.hour = 10.5; s.camp_begin(); s.camp_skip(); s.horde.foes.clear();
+            let t = Instant::now(); while t.elapsed().as_secs_f64() < 40.0 && s.camp.eldran.is_none() { s.tick(0.1, none, Actions::default()); std::thread::sleep(std::time::Duration::from_millis(50)); }
+            let e0 = s.camp.eldran.unwrap_or(s.player.p); s.player.fly = true; s.player.p = [e0[0] + 3.0, e0[1] + 2.0, e0[2] + 1.5]; pump(&mut s, &mut g); wait(&mut s, 30); s.player.fly = false;
+            let e = s.camp.eldran.unwrap_or(e0); let spot = [(3.2, 1.2), (-3.2, 1.2), (1.2, 3.2), (1.2, -3.2)].into_iter().find_map(|(dx, dz)| s.ground_at(e[0] + dx, e[2] + dz, e[1]).filter(|y| (y - e[1]).abs() <= 1.0).map(|y| [e[0] + dx, y, e[2] + dz])).unwrap_or([e[0] + 3.2, e[1], e[2] + 1.2]);
+            s.player.p = spot; look_at(&mut s, [e[0], e[1] + 1.3, e[2]]); wait(&mut s, 10); s.horde.foes.clear();
+            let read = |s: &mut Session| for _ in 0..40 { let Some(v) = s.camp_view() else { break }; if !v.complete { s.camp_next(); continue; } if !v.choices.is_empty() { break; } s.camp_next(); };
+            let pick = |s: &mut Session, start: &str| { if let Some(i) = s.camp_view().and_then(|v| v.choices.iter().position(|c| c.starts_with(start))) { s.camp_choose(i); } };
+            if k == "dialogue" || k == "offre" { s.talk_camp(alw_core::campagne::ELDRAN); wait(&mut s, 25); if k == "offre" { read(&mut s); pick(&mut s, "Qui êtes-vous"); read(&mut s); pick(&mut s, "Et que me voulez-vous"); } read(&mut s); s.camp.sel = 0; wait(&mut s, 30); }
+            else if k != "eldran" {
+                s.talk_camp(alw_core::campagne::ELDRAN); read(&mut s); pick(&mut s, "Oui. Que signifie"); read(&mut s); pick(&mut s, "Je vais explorer"); read(&mut s); s.camp_next(); wait(&mut s, 2);
+                let o = s.camp.ruin.unwrap_or([0, 60, 0]); let at = |q: [i32; 3]| alw_core::ruine::at(o, q); let cell = |q: [i32; 3]| { let c = at(q); [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5] };
+                if k == "journal" || k == "codex" { s.toggle_book(); s.camp.book_at = s.elapsed - 3.0; s.camp.tab = if k == "codex" { 1 } else { 0 }; if k == "codex" { for c in ["presage", "aetheriens", "ether", "seuil", "neant"] { if !s.camp.codex.iter().any(|x| x == c) { s.camp.codex.push(c.into()); } } } }
+                else {
+                    s.player.fly = true; s.player.p = [o[0] as f64 + 0.5, o[1] as f64 + 6.0, o[2] as f64 - 24.0]; pump(&mut s, &mut g); let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && !s.camp.built { wait(&mut s, 3); pump(&mut s, &mut g); } pump(&mut s, &mut g); s.horde.foes.clear();
+                    if k == "ruine" { s.player.p = [o[0] as f64 + 9.5, o[1] as f64 + 2.5, o[2] as f64 - 23.5]; look_at(&mut s, [o[0] as f64 + 0.5, o[1] as f64 + 3.0, o[2] as f64 - 10.0]); }
+                    if k == "flammes" { s.player.fly = false; s.inv[8] = Some(alw_core::session::Stack::new("lantern", Some(1))); s.player.p = cell([8, 1, 5]); wait(&mut s, 20); look_at(&mut s, { let c = cell([15, 3, 5]); [c[0], c[1] + 0.5, c[2]] }); }
+                    if k == "coeur" { s.player.fly = false; s.inv[8] = Some(alw_core::session::Stack::new("lantern", Some(1))); s.player.p = cell([-1, 1, 25]); wait(&mut s, 40);
+                        if let Some(f) = s.horde.foes.iter_mut().find(|f| alw_core::hostile::bestiary().species[f.sp].id == alw_core::ruine::BOSS) { f.p = cell([-1, 1, 28]); f.yaw = std::f64::consts::PI; }
+                        s.player.p = cell([-1, 1, 24]); look_at(&mut s, { let c = cell([-1, 2, 29]); [c[0], c[1] + 0.4, c[2]] }); }
+                    if k == "vision" { s.player.fly = false; s.player.p = [o[0] as f64 + 0.5, o[1] as f64 + 1.0, o[2] as f64 - 6.0]; wait(&mut s, 10); s.add_item("prisme_memoire", 1); s.camp_scene("vision"); wait(&mut s, 100); }
+                }
             }
         }
-        println!("{scene} : {:?} ; scène {:?}", s.story_line(), s.story.scene.as_ref().map(|c| c.line().0)); s.notes.clear();
-    }
-    // La fin : la Faille vue du bord, l'Ombre au fond, la scène de la fin (Aldric et l'esprit), le générique.
-    if scene.starts_with("faille") || scene == "histoire_fin" || scene == "histoire_generique" {
-        s.set_creative(false); s.skip_guide(); s.tick(0.1, none, Actions::default()); s.story_skip();
-        let w = WorldGen::new(SEED); let (x, z) = (s.player.p[0] + 26.0, s.player.p[2] - 6.0); let c = w.column(x, z); let o = [x.floor() as i32, c.h.ceil() as i32 - 1, z.floor() as i32];
-        s.build_faille(o); s.story.faille = Some(o); s.story.built = true;
-        for (key, _) in alw_core::histoire::RELICS.iter().take(5) { s.story.relics.push(key); }
-        let fl = o[1] - alw_core::faille::DEPTH;
-        if scene == "faille_vue" { s.player.fly = true; s.player.p = [o[0] as f64 - 19.0, o[1] as f64 + 7.0, o[2] as f64 - 13.0]; let f = view::norm([19.0, -9.0, 13.0]); s.player.yaw = f[0].atan2(f[2]); s.player.pitch = f[1].asin(); }
-        if scene == "faille_ombre" {
-            s.player.fly = false; s.player.p = [o[0] as f64 + 0.5, (fl + 1) as f64, o[2] as f64 - 5.5]; s.player.yaw = 0.0; s.player.pitch = 0.12;
-            for _ in 0..30 { s.tick(0.05, none, Actions::default()); } // l'Ombre se lève
-            if let Some(f) = s.horde.foes.iter_mut().find(|f| alw_core::hostile::bestiary().species[f.sp].id == "ombre") { f.p = [o[0] as f64 + 0.5, (fl + 1) as f64, o[2] as f64 + 3.0]; f.yaw = std::f64::consts::PI; }
-            s.player.yaw = 0.0; s.player.pitch = 0.32;
-        }
-        if scene == "histoire_fin" || scene == "histoire_generique" {
-            s.player.fly = false; s.player.p = [o[0] as f64 + 0.5, (fl + 1) as f64, o[2] as f64 - 5.5]; s.player.yaw = 0.0; s.player.pitch = 0.05;
-            s.mech.guards.iter_mut().for_each(|g| g.state = 2); s.tick(0.1, none, Actions::default());
-            if scene == "histoire_fin" { if let Some(sc) = &mut s.story.scene { sc.i = 2; sc.t = 1.4; sc.age = 3.0; } } else { s.story.scene = None; s.story.credits = Some(9.0); }
-        }
-        println!("{scene} : faille en {o:?} ; garde {:?} ; ombre {}", s.faille_guard(), s.horde.foes.iter().any(|f| alw_core::hostile::bestiary().species[f.sp].id == "ombre")); s.notes.clear();
+        println!("{scene} : {:?} ; boussole {:?} ; ruine {:?} bâtie {} ; vue {:?}", s.camp_line(), s.camp_pin().map(|p| p.1), s.camp.ruin, s.camp.built, s.camp_view().map(|v| (v.title, v.who, v.choices.len()))); s.notes.clear();
     }
     if scene == "chargement" {
         let w = WorldGen::new(SEED); let (x, z) = (s.player.p[0] + 700.0, s.player.p[2]); let h = w.column(x, z).h.max(w.column(x, z).water);

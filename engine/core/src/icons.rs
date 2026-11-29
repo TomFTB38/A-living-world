@@ -184,8 +184,12 @@ pub fn look(name: &str, x: f64, y: f64) -> Option<(C, f64)> {
             for k in 0..5 { let cx = 0.18 + k as f64 * 0.16; if (x - cx).abs() < 0.05 + (0.55 - y).max(0.0) * 0.0 && y > 0.3 && y <= 0.55 && (x - cx).abs() < 0.05 * (1.0 + (y - 0.3) * 4.0) { return Some((gold(1.15), FAT)); } }
             for cx in [0.34, 0.5, 0.66] { if disc(x, y, cx, 0.66, 0.035, 0.035) < 1.0 { return Some(([0.95, 0.93, 0.88], FAT)); } }
             None }
-        // Cœur de l'Ombre : une pierre noire à facettes, une lueur violette au cœur, deux fissures de lumière.
-        "coeur_ombre" => { let d = disc(x, y, 0.5, 0.54, 0.27, 0.31); if d >= 1.0 { return None; }
+        // Prisme de mémoire : un cristal bleu taillé en losange, serti d'or en haut et en bas, une lueur blanche au cœur.
+        "prisme_memoire" => { let (dx, dy) = ((x - 0.5).abs(), (y - 0.5).abs()); if dx / 0.24 + dy / 0.38 > 1.0 { return None; }
+            if dy > 0.3 { return Some(([0.95, 0.75, 0.25], FAT)); } if disc(x, y, 0.5, 0.5, 0.06, 0.09) < 1.0 { return Some(([0.95, 0.98, 1.0], FAT)); }
+            let k = 0.6 + 0.4 * (1.0 - dy / 0.38) + if x < 0.5 { 0.15 } else { -0.1 }; Some(([0.3 * k, 0.65 * k, 1.0 * k.min(1.0)], FAT)) }
+        // Éclat du Néant : une pierre noire à facettes, une lueur violette au cœur, deux fissures de lumière.
+        "eclat_neant" => { let d = disc(x, y, 0.5, 0.54, 0.27, 0.31); if d >= 1.0 { return None; }
             if disc(x, y, 0.5, 0.54, 0.1, 0.12) < 1.0 { return Some(([0.95, 0.55, 1.0], FAT)); }
             if ((x - 0.5) * 1.6 + (y - 0.4)).abs() < 0.025 && y < 0.6 || ((x - 0.52) - (y - 0.7) * 0.8).abs() < 0.02 && y > 0.6 { return Some(([0.75, 0.35, 0.95], FAT)); }
             let k = 0.18 + 0.22 * (1.0 - d) + if x < 0.45 && y < 0.5 { 0.12 } else { 0.0 }; Some(([k * 0.7, k * 0.55, k], FAT)) }

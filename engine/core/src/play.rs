@@ -368,6 +368,7 @@ impl Session {
     /// Tout ce que fait le clic droit avant de poser un bloc : ramasser, cueillir, ouvrir un coffre, dormir, nourrir un feu,
     /// labourer, semer, remplir une gourde, manger, boire, se soigner. Vrai si le clic a servi.
     pub(crate) fn interact(&mut self) -> bool {
+        if self.camp_interact() { return true; } // Eldran, le prisme de mémoire
         if self.outdoor_use() { return true; } // l'arc tire, la canne lance ou ferre
         if self.tend() { return true; } // traire, tondre, apprivoiser, seller, monter
         if self.greet() { return true; } // on parle aux villageois
@@ -736,7 +737,8 @@ impl Session {
                 Some("carte") => { let v: Vec<&str> = a.collect(); self.map.load(&v); }
                 Some(k @ ("rep" | "known" | "met" | "marked" | "fortune" | "empty" | "walled")) => { let v: Vec<&str> = a.collect(); self.town_load(k, &v); }
                 Some("factions") => { let v: Vec<&str> = a.collect(); self.factions_load(&v); }
-                Some("histoire") => { let v: Vec<&str> = a.collect(); self.story_load(&v); }
+                Some("histoire") => {} // l'ancienne histoire (Aldric, les reliques), remplacée par la campagne : on l'ignore
+                Some(k) if k.starts_with("campagne") => { let v: Vec<&str> = a.collect(); self.camp_load(k, &v); }
                 Some("politique") => { let v: Vec<&str> = a.collect(); self.politics.load(&v); }
                 Some(k @ ("quete" | "quete_faite")) => { let v: Vec<&str> = a.collect(); self.quests_load(k, &v); }
                 Some("camp") => { let v: Vec<&str> = a.collect(); self.camps_load(&v); }

@@ -765,6 +765,7 @@ impl Session {
     /// Ce qu'on trouve dans un coffre de village la première fois qu'on l'ouvre : selon le métier de la maison, tiré au sort
     /// une fois pour toutes (la graine et la place du coffre). Un coffre hors des villages est vide.
     pub(crate) fn village_loot(&self, p: [i32; 3]) -> Vec<Option<Stack>> {
+        if let Some(l) = self.camp_loot(p) { return l; } // le coffre du cœur de la ruine aethérienne
         let mut out = vec![None; crate::session::CHEST_SIZE];
         // Le coffre d'une épave : l'or et les pièces d'un navire marchand, du métal, des cordages, de quoi naviguer.
         if self.gen.wreck_chest(p) {
@@ -1110,7 +1111,7 @@ impl Session {
         let mut fo: Vec<_> = self.town.fortune.iter().collect(); fo.sort_by_key(|x| *x.0); for (id, f) in fo { s += &format!("fortune {} {} {f:.1}\n", id.0, id.1); }
         let mut em: Vec<_> = self.town.empty.iter().filter(|x| !x.1.is_empty()).collect(); em.sort_by_key(|x| *x.0); for (id, l) in em { s += &format!("empty {} {} {}\n", id.0, id.1, l.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(",")); }
         for id in &self.town.walled { s += &format!("walled {} {}\n", id.0, id.1); }
-        s += &self.factions_save(); s += &self.politics.save(); s += &self.quests_save(); s += &self.story_save(); s
+        s += &self.factions_save(); s += &self.politics.save(); s += &self.quests_save(); s += &self.camp_save(); s
     }
     /// Une ligne de sauvegarde du village ; faux si elle n'en est pas une.
     pub(crate) fn town_load(&mut self, key: &str, a: &[&str]) -> bool {

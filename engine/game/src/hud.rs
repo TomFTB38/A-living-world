@@ -203,7 +203,13 @@ pub fn death_at(w: f32, h: f32, m: [f32; 2]) -> bool { inside(m, death_button(w,
 /// Coupe un texte en lignes qui tiennent dans une largeur.
 /// Un texte tenu dans une largeur : coupé, avec des points de suspension s'il déborde.
 fn fit(t: &str, z: f32, width: f32) -> String { if Ui::text_width(t, z) <= width { return t.to_string(); } let mut c: Vec<char> = t.chars().collect(); while !c.is_empty() { c.pop(); let s: String = c.iter().collect::<String>() + "..."; if Ui::text_width(&s, z) <= width { return s; } } "...".into() }
-fn cy_of(y: f32, cell: f32) -> f32 { y + cell * 0.5 }
+/// Où sont les réponses d'une conversation de la campagne (au-dessus de la réplique).
+pub fn camp_choice_rects(n: usize, w: f32, h: f32) -> Vec<[f32; 4]> {
+    let k = scale(h); let (bw, bh, bar) = ((760.0 * k).min(w - 80.0 * k), 150.0 * k, 58.0 * k); let top = h - bar - bh - 22.0 * k - 12.0 * k; let (x, rh, gap) = ((w - bw) * 0.5, 40.0 * k, 6.0 * k);
+    (0..n).map(|i| [x, top - (n - i) as f32 * (rh + gap), bw, rh]).collect()
+}
+/// La réponse sous la souris.
+pub fn camp_choice_at(s: &Session, w: f32, h: f32, m: [f32; 2]) -> Option<usize> { let v = s.camp_view()?; camp_choice_rects(v.choices.len(), w, h).iter().position(|r| inside(m, *r)) }
 fn wrap(t: &str, z: f32, width: f32) -> Vec<String> { let mut out = Vec::new(); let mut line = String::new(); for w in t.split_whitespace() { let next = if line.is_empty() { w.to_string() } else { format!("{line} {w}") }; if Ui::text_width(&next, z) > width && !line.is_empty() { out.push(std::mem::replace(&mut line, w.to_string())); } else { line = next; } } if !line.is_empty() { out.push(line); } out }
 impl Ui {
     /// Un cadre aux coins adoucis. Les grands panneaux ont une ombre portée, un liseré et un filet de couleur en tête ;
@@ -545,8 +551,8 @@ impl Ui {
     fn quests(&mut self, s: &Session, w: f32, k: f32) {
         let l = s.quest_lines(); if l.is_empty() { return; } let z = 14.0 * k; let pw = l.iter().fold(230.0 * k, |a, (t, p, _)| a.max(Ui::text_width(t, z)).max(Ui::text_width(p, z))) + 28.0 * k;
         let r = [w - pw - 16.0 * k, 232.0 * k, pw, 30.0 * k + l.len() as f32 * 40.0 * k]; self.panel(r, k, [0.06, 0.08, 0.06, 0.78]); self.rect(r[0] + r[2] - 3.0 * k, r[1], 3.0 * k, r[3], GOLD);
-        let main = s.story_line().is_some(); // la quête principale, en tête, en or
-        self.text(if main { "Quête (L : le carnet) et tâches" } else { "Tâches" }, r[0] + 14.0 * k, r[1] + 8.0 * k, 13.5 * k, GOLD);
+        let main = s.camp_line().is_some(); // la quête principale, en tête, en or
+        self.text(if main { "Quête (L : le journal) et tâches" } else { "Tâches" }, r[0] + 14.0 * k, r[1] + 8.0 * k, 13.5 * k, GOLD);
         for (i, (t, p, done)) in l.iter().enumerate() { let y = r[1] + 28.0 * k + i as f32 * 40.0 * k; self.text(t, r[0] + 14.0 * k, y, z, if main && i == 0 { GOLD } else { INK }); self.text(&if *done { format!("{p} · c'est fait : allez rendre la tâche") } else { p.clone() }, r[0] + 14.0 * k, y + 17.0 * k, 13.0 * k, if *done { GOLD } else { DIM }); }
     }
     /// Le conseil de départ en cours, en haut à gauche.
@@ -574,78 +580,90 @@ impl Ui {
     fn ring(&mut self, cx: f32, cy: f32, r0: f32, r1: f32, c: C, n: usize) {
         let tau = std::f32::consts::TAU; for i in 0..n { let (a, b) = (i as f32 / n as f32 * tau, (i + 1) as f32 / n as f32 * tau); let p = |r: f32, t: f32| [cx + r * t.cos(), cy + r * t.sin()]; self.quad([p(r0, a), p(r1, a), p(r1, b), p(r0, b)], [[0.0; 2]; 4], c, LAYER_FLAT); }
     }
-    /// Une scène de l'histoire : bandes de cinéma qui glissent, la relique qui flotte dans son halo de rayons, la réplique qui
-    /// s'écrit lettre à lettre sous le nom de qui parle, et l'invite à continuer qui palpite.
-    fn story_scene(&mut self, sc: &alw_core::histoire::Scene, w: f32, h: f32, reduce: bool) {
-        let k = scale(h); let age = sc.age as f32; let f = (age / 0.6).min(1.0); let e = 1.0 - (1.0 - f).powi(3);
-        self.rect(0.0, 0.0, w, h, [0.02, 0.01, 0.03, 0.42 * e]);
-        let bar = 78.0 * k * e; self.rect(0.0, 0.0, w, bar, [0.0, 0.0, 0.0, 0.97]); self.rect(0.0, h - bar, w, bar, [0.0, 0.0, 0.0, 0.97]);
-        let ta = ((age - 0.3) / 0.6).clamp(0.0, 1.0); self.centered(&sc.title, [0.0, 0.0, w, bar], 21.0 * k, [GOLD[0], GOLD[1], GOLD[2], ta]);
-        // La relique : elle monte en flottant, dans un halo de rayons qui tournent lentement.
-        if let Some(r) = sc.relic {
-            let wob = if reduce { 0.0 } else { (age * 1.6).sin() * 6.0 * k }; let (cx, cy) = (w * 0.5, h * 0.36 + (1.0 - e) * 40.0 * k + wob); let pulse = if reduce { 1.0 } else { 1.0 + 0.05 * (age * 3.0).sin() }; let rad = 62.0 * k * (0.7 + 0.3 * e) * pulse;
-            let tau = std::f32::consts::TAU; let spin = if reduce { 0.0 } else { age * 0.35 };
-            for i in 0..14 { let a = i as f32 / 14.0 * tau + spin; let (da, r0, r1) = (0.06, rad * 1.15, rad * (2.2 + 0.35 * ((i * 7 % 5) as f32 / 4.0)));
-                let p = |r: f32, t: f32| [cx + r * t.cos(), cy + r * t.sin()]; self.quad([p(r0, a - da), p(r1, a - da * 0.3), p(r1, a + da * 0.3), p(r0, a + da)], [[0.0; 2]; 4], [1.0, 0.82, 0.42, 0.16 * e], LAYER_FLAT); }
-            for (j, a) in [(0, 0.22), (1, 0.12), (2, 0.06)] { let rr = rad * (1.05 + 0.18 * j as f32); self.ring(cx, cy, rr, rr + 3.0 * k, [1.0, 0.86, 0.5, a * e], 48); }
-            self.icon_c(r, cx, cy, rad, [1.0, 1.0, 1.0, e]);
-        } else {
-            // Le carnet : une plume de lumière, quelques braises qui montent.
-            for i in 0..18 { let t = (age * 0.25 + i as f32 * 0.137).fract(); let x = w * (0.2 + 0.6 * ((i * 37 % 17) as f32 / 17.0)); let y = h * 0.62 - t * h * 0.42; let a = (1.0 - t) * t * 4.0 * 0.5 * e; let r = (2.0 + (i % 3) as f32) * k; self.rect(x - r, y - r, 2.0 * r, 2.0 * r, [1.0, 0.8, 0.45, a]); }
-        }
-        // La réplique.
-        let (speaker, text) = sc.line(); let (bw, bh) = ((1000.0 * k).min(w - 60.0 * k), 158.0 * k); let (x, y) = ((w - bw) * 0.5, h - bar - bh - 26.0 * k + (1.0 - e) * 30.0 * k);
-        self.panel([x, y, bw, bh], k, [0.05, 0.045, 0.06, 0.9 * e]); self.rect(x, y, bw, 3.0 * k, [GOLD[0], GOLD[1], GOLD[2], e]);
-        self.text(speaker, x + 28.0 * k, y + 16.0 * k, 20.0 * k, [GOLD[0], GOLD[1], GOLD[2], e]);
-        let z = 19.0 * k; let mut left = sc.shown();
-        for (i, l) in wrap(text, z, bw - 56.0 * k).iter().enumerate() { if left == 0 { break; } let n = l.chars().count(); let part: String = l.chars().take(left).collect(); left = left.saturating_sub(n + 1);
-            self.text(&part, x + 28.0 * k, y + 50.0 * k + i as f32 * 26.0 * k, z, [INK[0], INK[1], INK[2], e]); }
-        // L'avancement (un point par réplique) et l'invite.
-        for i in 0..sc.lines.len() { let c = if i <= sc.i { GOLD } else { [1.0, 1.0, 1.0, 0.25] }; self.rect(x + 28.0 * k + i as f32 * 14.0 * k, y + bh - 20.0 * k, 8.0 * k, 4.0 * k, [c[0], c[1], c[2], c[3] * e]); }
-        let tip = if sc.complete() { "Espace ou clic : continuer · Échap : passer" } else { "Espace : tout afficher · Échap : passer" }; let a = if reduce || !sc.complete() { 0.7 } else { 0.55 + 0.45 * (age * 4.0).sin().abs() };
-        let tz = 14.0 * k; self.text(tip, x + bw - Ui::text_width(tip, tz) - 24.0 * k, y + bh - 26.0 * k, tz, [0.85, 0.83, 0.76, a * e]);
+    /// Une conversation ou une cinématique de la campagne : bandes de cinéma qui glissent, le fondu au noir, le voile bleuté du
+    /// souvenir et ses poussières de lumière, l'éclair du présage, le titre ; la réplique qui s'écrit sous le nom de qui parle
+    /// (sur le noir, la narration au milieu de l'écran) ; les réponses, au clavier (1 à 4, flèches, Entrée) ou à la souris.
+    fn camp_scene(&mut self, v: &alw_core::campagne::View, w: f32, h: f32, reduce: bool, mouse: [f32; 2]) {
+        let k = scale(h); let age = v.age; let f = (age / 0.6).min(1.0); let e = 1.0 - (1.0 - f).powi(3); let tau = std::f32::consts::TAU;
+        // le souvenir : un voile froid, des poussières qui montent
+        if v.tint > 0.0 { self.rect(0.0, 0.0, w, h, [0.5, 0.7, 1.0, 0.14 * v.tint]);
+            for i in 0..36 { let t = (age * 0.08 + i as f32 * 0.071).fract(); let x = w * ((i * 53 % 37) as f32 / 37.0) + if reduce { 0.0 } else { 18.0 * k * (age * 0.7 + i as f32).sin() }; let y = h * (1.0 - t); let a = (t * (1.0 - t) * 4.0) * 0.55 * v.tint; let r = (1.5 + (i % 3) as f32) * k; self.rect(x - r, y - r, 2.0 * r, 2.0 * r, [0.85, 0.92, 1.0, a]); }
+            let edge = 140.0 * k; for i in 0..8 { let a = 0.05 * v.tint * (8 - i) as f32 / 8.0; let d = i as f32 * edge / 8.0; self.rect(0.0, 0.0, w, edge / 8.0 + d * 0.0, [0.1, 0.15, 0.3, a]); self.rect(0.0, d, edge / 8.0, h - 2.0 * d, [0.1, 0.15, 0.3, a]); self.rect(w - d - edge / 8.0, d, edge / 8.0, h - 2.0 * d, [0.1, 0.15, 0.3, a]); } }
+        // l'éclair : une traînée de lumière qui traverse le haut du ciel, puis l'éclat
+        if let Some(t) = v.streak { let p = (t / 2.6).clamp(0.0, 1.0); let (x0, y0, x1, y1) = (w * 0.04, h * 0.1, w * 0.86, h * 0.36);
+            if p < 1.0 { for j in 0..28 { let q = (p - j as f32 * 0.012).max(0.0); let (x, y) = (x0 + (x1 - x0) * q, y0 + (y1 - y0) * q * q.sqrt()); let r = (7.0 - j as f32 * 0.22).max(1.0) * k; let a = (1.0 - j as f32 / 28.0) * 0.9; self.rect(x - r, y - r * 0.6, 2.0 * r, 1.2 * r, [1.0, 0.92, 0.75, a]); }
+                let (x, y) = (x0 + (x1 - x0) * p, y0 + (y1 - y0) * p * p.sqrt()); for (j, a) in [(0, 0.35), (1, 0.18), (2, 0.08)] { let rr = (16.0 + j as f32 * 14.0) * k; self.ring(x, y, 0.0, rr, [1.0, 0.85, 0.6, a], 24); } }
+            let flash = ((t - 2.6) / 0.9).clamp(0.0, 1.0); if t >= 2.6 && flash < 1.0 { self.rect(0.0, 0.0, w, h, [1.0, 0.95, 0.85, 0.55 * (1.0 - flash)]); } }
+        if v.black > 0.0 { self.rect(0.0, 0.0, w, h, [0.0, 0.0, 0.0, v.black.min(1.0)]); }
+        // les bandes de cinéma (plus fines pour une conversation), le titre de la scène dans la bande du haut
+        let bar = (if v.talk { 58.0 } else { 78.0 }) * k * e; self.rect(0.0, 0.0, w, bar, [0.0, 0.0, 0.0, 0.97]); self.rect(0.0, h - bar, w, bar, [0.0, 0.0, 0.0, 0.97]);
+        let ta = ((age - 0.3) / 0.6).clamp(0.0, 1.0); self.centered(&v.title, [0.0, 0.0, w, bar], (if v.talk { 17.0 } else { 21.0 }) * k, [GOLD[0], GOLD[1], GOLD[2], ta]);
+        // le titre du jeu
+        if let Some(t) = v.title_card { let (a1, a2) = (((t - 0.3) / 1.2).clamp(0.0, 1.0), ((t - 1.3) / 1.2).clamp(0.0, 1.0)); let y = h * 0.36;
+            self.rect(0.0, y - 40.0 * k, w, 170.0 * k, [0.0, 0.0, 0.0, 0.35 * a1]); self.centered("A LIVING WORLD", [0.0, y, w, 70.0 * k], 58.0 * k, [GOLD[0], GOLD[1], GOLD[2], a1]);
+            let lw = 380.0 * k * a2; self.rect((w - lw) * 0.5, y + 76.0 * k, lw, 2.0 * k, [GOLD[0], GOLD[1], GOLD[2], 0.8 * a2]); self.centered("L'Héritage des Oubliés", [0.0, y + 86.0 * k, w, 44.0 * k], 30.0 * k, [INK[0], INK[1], INK[2], a2]); }
+        if v.text.is_empty() { return; }
+        let z = 19.0 * k; let typed = |u: &mut Ui, text: &str, x: f32, y: f32, width: f32, center: bool, c: C| { let mut left = v.shown; for (i, l) in wrap(text, z, width).iter().enumerate() { if left == 0 { break; } let n = l.chars().count(); let part: String = l.chars().take(left).collect(); left = left.saturating_sub(n + 1);
+            let xx = if center { x + (width - Ui::text_width(l, z)) * 0.5 } else { x }; u.text(&part, xx, y + i as f32 * 26.0 * k, z, c); } };
+        // Sur le noir, la voix au milieu de l'écran.
+        if v.black >= 0.95 && !v.talk { let bw = (900.0 * k).min(w - 80.0 * k); let x = (w - bw) * 0.5; self.centered(&v.who, [0.0, h * 0.4 - 40.0 * k, w, 22.0 * k], 15.0 * k, [0.7, 0.66, 0.58, 0.8]); typed(self, &v.text, x, h * 0.4, bw, true, INK);
+            let tip = "Espace : continuer · Échap : passer"; let tz = 14.0 * k; self.text(tip, w - Ui::text_width(tip, tz) - 24.0 * k, h - 34.0 * k, tz, [0.6, 0.6, 0.6, 0.6]); return; }
+        let (bw, bh) = ((1000.0 * k).min(w - 60.0 * k), 150.0 * k); let (x, y) = ((w - bw) * 0.5, h - bar - bh - 22.0 * k + (1.0 - e) * 30.0 * k);
+        self.panel([x, y, bw, bh], k, [0.05, 0.045, 0.06, 0.88 * e]); self.rect(x, y, bw, 3.0 * k, [GOLD[0], GOLD[1], GOLD[2], e]);
+        let who_c = if v.who == "Vaelkar" { [0.78, 0.6, 1.0, e] } else { [GOLD[0], GOLD[1], GOLD[2], e] }; self.text(&v.who, x + 28.0 * k, y + 14.0 * k, 20.0 * k, who_c);
+        let mood = match v.mood { alw_core::recit::Mood::Grave => "grave", alw_core::recit::Mood::Inquiet => "inquiet", alw_core::recit::Mood::Sourire => "un sourire", _ => "" };
+        if !mood.is_empty() && v.talk { let mz = 13.0 * k; self.text(mood, x + 36.0 * k + Ui::text_width(&v.who, 20.0 * k), y + 20.0 * k, mz, [0.7, 0.66, 0.58, 0.7 * e]); }
+        typed(self, &v.text, x + 28.0 * k, y + 48.0 * k, bw - 56.0 * k, false, [INK[0], INK[1], INK[2], e]);
+        for i in 0..v.n { let c = if i <= v.i { GOLD } else { [1.0, 1.0, 1.0, 0.25] }; self.rect(x + 28.0 * k + i as f32 * 14.0 * k, y + bh - 18.0 * k, 8.0 * k, 4.0 * k, [c[0], c[1], c[2], c[3] * e]); }
+        // Les réponses, au-dessus de la réplique.
+        let rects = camp_choice_rects(v.choices.len(), w, h); let hover = rects.iter().position(|r| inside(mouse, *r));
+        for (i, (c, r)) in v.choices.iter().zip(&rects).enumerate() { let on = hover.map_or(i == v.sel, |hv| hv == i); let a = ((age * 3.0) - i as f32 * 0.3).clamp(0.0, 1.0).max(if reduce { 1.0 } else { 0.0 });
+            self.panel(*r, k, if on { [0.32, 0.24, 0.1, 0.95 * a] } else { [0.06, 0.055, 0.07, 0.88 * a] }); if on { self.rect(r[0], r[1], 3.0 * k, r[3], [GOLD[0], GOLD[1], GOLD[2], a]); }
+            self.text(&format!("{}", i + 1), r[0] + 16.0 * k, r[1] + (r[3] - 17.0 * k * 1.35) * 0.5, 17.0 * k, [GOLD[0], GOLD[1], GOLD[2], a]); self.text(c, r[0] + 44.0 * k, r[1] + (r[3] - 17.0 * k * 1.35) * 0.5, 17.0 * k, [INK[0], INK[1], INK[2], a]); }
+        let tip = if !v.choices.is_empty() { "1 à 4, clic ou flèches et Entrée : répondre · Échap : partir" } else if v.complete { if v.talk { "Espace ou clic : continuer · Échap : partir" } else { "Espace : continuer · Échap : passer" } } else { "Espace : tout afficher" };
+        let a = if reduce || !v.complete { 0.7 } else { 0.55 + 0.45 * (age * 4.0).sin().abs() }; let tz = 14.0 * k; self.text(tip, x + bw - Ui::text_width(tip, tz) - 24.0 * k, y + bh - 24.0 * k, tz, [0.85, 0.83, 0.76, a * e]);
+        let _ = tau;
     }
-    /// Le générique de fin : l'écran s'assombrit, les lignes montent lentement, le titre en or.
-    fn credits(&mut self, t: f32, w: f32, h: f32) {
-        use alw_core::histoire::{CREDITS, CREDITS_TIME}; let k = scale(h); let f = (t / 1.5).min(1.0);
-        self.rect(0.0, 0.0, w, h, [0.0, 0.0, 0.0, 0.9 * f]); let step = 46.0 * k; let total = h + CREDITS.len() as f32 * step; let y0 = h - t / (CREDITS_TIME as f32 - 2.0) * total;
-        for (i, l) in CREDITS.iter().enumerate() { let y = y0 + i as f32 * step; if y < -step || y > h { continue; } let edge = (y / (h * 0.15)).min((h - y) / (h * 0.15)).clamp(0.0, 1.0);
-            let (z, c) = if i == 0 { (54.0 * k, GOLD) } else if *l == "Fin" { (40.0 * k, GOLD) } else if i % 3 == 1 { (20.0 * k, [0.8, 0.78, 0.72, 1.0]) } else { (24.0 * k, INK) };
-            self.centered(l, [0.0, y, w, z * 1.3], z, [c[0], c[1], c[2], c[3] * edge * f]); }
-        let tip = "Échap ou Espace : passer"; let tz = 14.0 * k; self.text(tip, w - Ui::text_width(tip, tz) - 24.0 * k, h - 34.0 * k, tz, [0.7, 0.7, 0.7, 0.6 * f]);
-    }
-    /// Le carnet de maître Aldric (touche L) : un livre ouvert qui monte en fondu ; à gauche les reliques (rapportées, à
-    /// trouver) et le prochain sanctuaire, à droite le récit et les pages du secret, qui apparaissent l'une après l'autre.
-    fn story_book(&mut self, s: &Session, w: f32, h: f32, reduce: bool) {
-        use alw_core::histoire::{NEEDED, PAGES, PROLOGUE, RELICS};
-        let k = scale(h); let t = (s.elapsed - s.story.book_at) as f32; let f = if reduce { 1.0 } else { (t / 0.4).clamp(0.0, 1.0) }; let e = 1.0 - (1.0 - f).powi(3);
+    /// Le journal de la campagne (touche L) : un livre ouvert qui monte en fondu ; deux onglets, les quêtes (la liste à gauche,
+    /// celle en cours à droite : son résumé, ses objectifs faits et celui qui reste) et le codex (ce qu'on a appris du passé).
+    fn camp_journal(&mut self, s: &Session, w: f32, h: f32, reduce: bool) {
+        use alw_core::recit::St;
+        let k = scale(h); let t = (s.elapsed - s.camp.book_at) as f32; let f = if reduce { 1.0 } else { (t / 0.4).clamp(0.0, 1.0) }; let e = 1.0 - (1.0 - f).powi(3);
         self.rect(0.0, 0.0, w, h, [0.0, 0.0, 0.0, 0.58 * e]);
         let (bw, bh) = ((1080.0 * k).min(w - 40.0 * k), (640.0 * k).min(h - 40.0 * k)); let (x, y) = ((w - bw) * 0.5, (h - bh) * 0.5 + (1.0 - e) * 80.0 * k);
-        let a = e; let ink: C = [0.2, 0.13, 0.07, a]; let faint: C = [0.44, 0.35, 0.25, 0.8 * a]; let gold: C = [0.6, 0.38, 0.06, a];
-        // la reliure de cuir, deux pages de parchemin, l'ombre de la pliure
+        let a = e; let ink: C = [0.2, 0.13, 0.07, a]; let faint: C = [0.44, 0.35, 0.25, 0.8 * a]; let gold: C = [0.6, 0.38, 0.06, a]; let violet: C = [0.4, 0.22, 0.55, a];
         self.rect(x - 16.0 * k, y - 14.0 * k, bw + 32.0 * k, bh + 28.0 * k, [0.29, 0.17, 0.09, a]); self.rect(x - 10.0 * k, y - 8.0 * k, bw + 20.0 * k, bh + 16.0 * k, [0.4, 0.25, 0.13, a]);
         let pw = bw * 0.5; self.rect(x, y, pw, bh, [0.89, 0.83, 0.69, a]); self.rect(x + pw, y, pw, bh, [0.91, 0.85, 0.71, a]);
         for i in 0..12 { let c = [0.3, 0.2, 0.1, 0.028 * (12 - i) as f32 * a]; self.rect(x + pw - (i + 1) as f32 * 3.0 * k, y, 3.0 * k, bh, c); self.rect(x + pw + i as f32 * 3.0 * k, y, 3.0 * k, bh, c); }
-        // la page de gauche : les reliques
-        let (lx, ly, tw) = (x + 40.0 * k, y + 36.0 * k, pw - 80.0 * k); let n = s.story.relics.len();
-        self.text("Carnet de maître Aldric", lx, ly, 28.0 * k, ink); self.text(&format!("Les reliques des Anciens · {}/{NEEDED}", n.min(NEEDED)), lx, ly + 42.0 * k, 17.0 * k, gold);
-        let (cell, gap) = (68.0 * k, 12.0 * k); let sy = ly + 84.0 * k;
-        for i in 0..NEEDED { let cx = lx + i as f32 * (cell + gap); self.rect(cx, sy, cell, cell, [0.35, 0.24, 0.13, 0.35 * a]); self.rect(cx + 2.0 * k, sy + 2.0 * k, cell - 4.0 * k, cell - 4.0 * k, [0.95, 0.9, 0.78, a]);
-            if let Some(r) = s.story.relics.get(i) { let pop = ((t - 0.3 - i as f32 * 0.12) / 0.3).clamp(0.0, 1.0); let p = if reduce { 1.0 } else { 1.0 + 0.04 * (s.elapsed as f32 * 2.0 + i as f32).sin() };
-                self.ring(cx + cell * 0.5, cy_of(sy, cell), cell * 0.36, cell * 0.36 + 2.0 * k, [0.85, 0.6, 0.15, 0.5 * pop * a], 32); self.icon_c(r, cx + cell * 0.5, cy_of(sy, cell), cell * 0.36 * p * (0.6 + 0.4 * pop), [1.0, 1.0, 1.0, pop * a]); }
-            else { self.centered("?", [cx, sy, cell, cell], 30.0 * k, faint); } }
-        let mut yy = sy + cell + 26.0 * k;
-        for r in &s.story.relics { let where_ = RELICS.iter().find(|x| x.0 == *r).map_or("", |x| x.1.name()); let name = def(r).map_or(*r, |d| d.label);
-            self.text(&format!("· {name}"), lx, yy, 16.0 * k, ink); self.text(where_, lx + 18.0 * k, yy + 19.0 * k, 13.0 * k, faint); yy += 44.0 * k; if yy > y + bh - 110.0 * k { break; } }
-        if let Some((_, next)) = s.story_line() { let yb = y + bh - 92.0 * k; self.text("Où aller", lx, yb, 15.0 * k, gold); for (i, l) in wrap(&next, 15.0 * k, tw).iter().take(2).enumerate() { self.text(l, lx, yb + 22.0 * k + i as f32 * 20.0 * k, 15.0 * k, ink); } }
-        self.text("L ou Échap : fermer", lx, y + bh - 30.0 * k, 13.0 * k, faint);
-        // la page de droite : le récit, puis les pages du secret, qui s'écrivent en fondu l'une après l'autre
-        let (rx, tw) = (x + pw + 40.0 * k, pw - 80.0 * k); let mut ry = y + 40.0 * k; let z = 16.0 * k;
-        let fade = |i: usize| if reduce { 1.0 } else { ((t - 0.25 - i as f32 * 0.18) / 0.45).clamp(0.0, 1.0) };
-        let fa = fade(0); for l in wrap(PROLOGUE, z, tw) { self.text(&l, rx, ry, z, [faint[0], faint[1], faint[2], faint[3] * fa]); ry += 22.0 * k; } ry += 12.0 * k;
-        for (i, pg) in PAGES.iter().enumerate() { if ry > y + bh - 40.0 * k { break; } let fa = fade(i + 1);
-            if i < n { self.text(&format!("Page {}", i + 1), rx, ry, 15.0 * k, [gold[0], gold[1], gold[2], gold[3] * fa]); ry += 22.0 * k; for l in wrap(pg, z, tw) { self.text(&l, rx, ry, z, [ink[0], ink[1], ink[2], ink[3] * fa]); ry += 22.0 * k; } ry += 10.0 * k; }
-            else { self.text(&format!("Page {} : encore à découvrir", i + 1), rx, ry, 15.0 * k, [faint[0], faint[1], faint[2], 0.6 * faint[3] * fa]); ry += 28.0 * k; } }
+        let (lx, ly, tw) = (x + 40.0 * k, y + 32.0 * k, pw - 80.0 * k); let (rx, rtw) = (x + pw + 40.0 * k, pw - 80.0 * k); let z = 15.0 * k;
+        self.text("Journal", lx, ly, 28.0 * k, ink);
+        for (i, name) in ["Quêtes", "Codex"].iter().enumerate() { let tx = lx + 150.0 * k + i as f32 * 110.0 * k; let on = s.camp.tab == i; self.text(name, tx, ly + 10.0 * k, 17.0 * k, if on { gold } else { faint }); if on { self.rect(tx, ly + 34.0 * k, Ui::text_width(name, 17.0 * k), 2.0 * k, gold); } }
+        self.text("Tab : changer d'onglet · L ou Échap : fermer", lx, y + bh - 30.0 * k, 13.0 * k, faint);
+        let fade = |i: usize| if reduce { 1.0 } else { ((t - 0.2 - i as f32 * 0.12) / 0.4).clamp(0.0, 1.0) }; let fc = |c: C, i: usize| [c[0], c[1], c[2], c[3] * fade(i)];
+        if s.camp.tab == 0 {
+            let qs = s.camp_journal(); let mut yy = ly + 70.0 * k;
+            if qs.is_empty() { for (i, l) in wrap("Aucune quête pour l'instant. Le monde vit sa vie : explorez, bâtissez. Il se passera bientôt quelque chose.", z, tw).iter().enumerate() { self.text(l, lx, yy + i as f32 * 21.0 * k, z, faint); } }
+            for (i, q) in qs.iter().enumerate() { if yy > y + bh - 90.0 * k { break; }
+                let sc = match q.state { St::EnCours | St::Acceptee => gold, St::Terminee => faint, St::Echouee => violet, _ => ink };
+                self.text(&q.chapter, lx, yy, 13.0 * k, fc(faint, i)); self.text(&q.title, lx, yy + 17.0 * k, 17.0 * k, fc(if i == 0 { ink } else { faint }, i));
+                let st = if q.later { "à venir".to_string() } else { q.state.label().to_lowercase() }; self.text(&st, lx + tw - Ui::text_width(&st, 13.0 * k), yy + 20.0 * k, 13.0 * k, fc(sc, i)); yy += 50.0 * k; }
+            // la quête en tête, en détail
+            if let Some(q) = qs.first() { let mut ry = y + 40.0 * k;
+                self.text(&q.chapter, rx, ry, 14.0 * k, gold); ry += 22.0 * k; self.text(&q.title, rx, ry, 24.0 * k, ink); ry += 40.0 * k;
+                for l in wrap(&q.summary, z, rtw) { self.text(&l, rx, ry, z, fc(faint, 1)); ry += 21.0 * k; } ry += 14.0 * k;
+                self.text("Objectifs", rx, ry, 15.0 * k, gold); ry += 26.0 * k;
+                for (j, (o, done)) in q.objectives.iter().enumerate() { if ry > y + bh - 50.0 * k { break; } let ls = wrap(o, z, rtw - 22.0 * k);
+                    for (n, l) in ls.iter().enumerate() { self.text(l, rx + 22.0 * k, ry + n as f32 * 21.0 * k, z, fc(if *done { faint } else { ink }, j + 2)); if *done { self.rect(rx + 22.0 * k, ry + n as f32 * 21.0 * k + 10.0 * k, Ui::text_width(l, z), 1.5 * k, fc(faint, j + 2)); } }
+                    self.rect(rx + 4.0 * k, ry + 6.0 * k, 9.0 * k, 9.0 * k, fc(if *done { gold } else { faint }, j + 2)); if !*done { self.rect(rx + 6.0 * k, ry + 8.0 * k, 5.0 * k, 5.0 * k, fc([0.91, 0.85, 0.71, a], j + 2)); }
+                    ry += ls.len() as f32 * 21.0 * k + 8.0 * k; }
+                if q.later { ry += 10.0 * k; for l in wrap("Ce chapitre n'est pas encore écrit dans cette version du jeu.", 14.0 * k, rtw) { self.text(&l, rx, ry, 14.0 * k, violet); ry += 20.0 * k; } } }
+        } else {
+            let c = s.camp_codex(); let (mut px, mut py, mut pw2) = (lx, ly + 70.0 * k, tw); let bottom = y + bh - 50.0 * k; let mut right = false;
+            if c.is_empty() { for (i, l) in wrap("Rien encore. Les inscriptions, les ruines et ceux qui savent lire le passé rempliront ces pages.", z, tw).iter().enumerate() { self.text(l, lx, py + i as f32 * 21.0 * k, z, faint); } }
+            for (i, (title, text)) in c.iter().enumerate() { let ls = wrap(text, z, pw2); let need = 24.0 * k + ls.len() as f32 * 20.0 * k + 14.0 * k;
+                if py + need > bottom { if right { break; } right = true; px = rx; py = y + 40.0 * k; pw2 = rtw; }
+                let ls = wrap(text, z, pw2); self.text(title, px, py, 17.0 * k, fc(gold, i)); py += 24.0 * k; for l in ls { self.text(&l, px, py, z, fc(ink, i)); py += 20.0 * k; } py += 14.0 * k; }
+        }
     }
     fn quad(&mut self, p: [[f32; 2]; 4], uv: [[f32; 2]; 4], c: C, l: f32) { for i in [0, 1, 2, 0, 2, 3] { self.data.extend_from_slice(&[p[i][0], p[i][1], uv[i][0], uv[i][1], c[0], c[1], c[2], c[3], l]); } }
     pub fn rect(&mut self, x: f32, y: f32, w: f32, h: f32, c: C) { self.quad([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], [[0.0; 2]; 4], c, LAYER_FLAT); }
@@ -925,9 +943,8 @@ impl Ui {
     pub fn build(s: &Session, w: f32, h: f32, msg: Option<&str>, mouse: [f32; 2], menu: &Menu, info: &[String]) -> Ui {
         let mut u = Ui { data: Vec::with_capacity(12000), w, h }; let k = scale(h); let w1 = [1.0, 1.0, 1.0, 0.9];
         if let Some(t) = &menu.title { u.title(t, w, h, mouse, menu.open); if menu.open { u.menu(menu, w, h, mouse); } if let Some(m) = msg { let z = 20.0 * k; u.text(m, (w - Ui::text_width(m, z)) * 0.5, h * 0.08, z, w1); } return u; }
-        // Une scène de l'histoire : rien d'autre à l'écran.
-        if let Some(t) = s.story.credits { u.credits(t as f32, w, h); if menu.open { u.menu(menu, w, h, mouse); } return u; } // le générique de fin
-        if let Some(sc) = &s.story.scene { u.story_scene(sc, w, h, menu.reduce); if menu.open { u.menu(menu, w, h, mouse); } return u; }
+        // Une conversation ou une cinématique de la campagne : rien d'autre à l'écran.
+        if let Some(v) = s.camp_view() { u.camp_scene(&v, w, h, menu.reduce, mouse); if menu.open { u.menu(menu, w, h, mouse); } return u; }
         // Blessure : l'écran rougit un instant ; à bout de forces, les bords restent rouges et battent.
         let fl = s.flash() as f32; if fl > 0.0 { u.rect(0.0, 0.0, w, h, [0.62, 0.04, 0.03, 0.3 * fl]); }
         if !s.creative && s.dead.is_none() && s.vit[0] < 25.0 { let a = (0.16 + 0.1 * if menu.reduce { 0.5 } else { (s.elapsed as f32 * 4.0).sin() }) * (1.0 - s.vit[0] as f32 / 25.0).max(0.35); let e = 60.0 * k; let c = [0.55, 0.03, 0.02, a];
@@ -978,12 +995,14 @@ impl Ui {
         if menu.tips && !menu.open && info.is_empty() && s.dead.is_none() && !s.inv_open && s.town.talk.is_none() && s.map.anim <= 0.0 { u.hint(s, k); }
         if let (Some(v), None) = (s.marked_village(), &s.dead) { let c = [v.c[0] as f64 + 0.5, v.c[2] as f64 + 0.5]; u.pin(s, c, &v.name, [0.55, 0.75, 0.95, 0.9], w, k); }
         if s.dead.is_none() { for (c, name) in s.letter_targets() { u.pin(s, c, &format!("Lettre · {name}"), [0.95, 0.78, 0.36, 0.9], w, k); } }
-        if s.dead.is_none() { if let Some((c, name)) = s.story_pin() { u.pin(s, c, &name, [0.74, 0.56, 0.98, 0.95], w, k); } } // le prochain sanctuaire des Anciens
+        if s.dead.is_none() { if let Some((c, name)) = s.camp_pin() { u.pin(s, c, &name, [0.74, 0.56, 0.98, 0.95], w, k); } } // la campagne : Eldran, ou la ruine
         if !menu.open && s.dead.is_none() && !s.inv_open && s.map.anim <= 0.0 { u.quests(s, w, k); }
         // Le point de vue aperçu le plus proche qui reste à faire.
         if s.dead.is_none() { let me = s.player.p; if let Some((q, _)) = s.known_views(alw_core::panoramas::VIEW_PIN).into_iter().filter(|v| !v.1).min_by(|a, b| (a.0[0] - me[0]).hypot(a.0[2] - me[2]).total_cmp(&(b.0[0] - me[0]).hypot(b.0[2] - me[2]))) { u.pin(s, [q[0], q[2]], "Point de vue", [0.95, 0.78, 0.3, 0.9], w, k); } }
         // Le trésor marqué le plus proche, sur l'arc de la boussole.
         if s.dead.is_none() { let me = s.player.p; if let Some(t) = s.treasure_targets().into_iter().min_by(|a, b| (a[0] - me[0]).hypot(a[2] - me[2]).total_cmp(&(b[0] - me[0]).hypot(b[2] - me[2]))) { u.pin(s, [t[0], t[2]], "Trésor", [0.92, 0.25, 0.14, 0.95], w, k); } }
+        // Eldran sous le réticule : on peut lui parler.
+        if s.town.talk.is_none() && !s.inv_open && s.aim_eldran() { let t = "Clic droit : parler à Eldran, l'érudit"; let z = 17.0 * k; u.text(t, (w - Ui::text_width(t, z)) * 0.5, h * 0.5 + 34.0 * k, z, [0.95, 0.88, 0.7, 0.95]); }
         // Un villageois sous le réticule : on peut lui parler.
         if s.town.talk.is_none() && !s.inv_open { if let Some(f) = s.aim_folk().and_then(|i| s.town.folk.get(i)) { let t = format!("Clic droit : parler à {}{}", f.name, f.craft.and_then(alw_core::village::craftsman).map_or(String::new(), |c| format!(" ({})", c.name.to_lowercase()))); let z = 17.0 * k; u.text(&t, (w - Ui::text_width(&t, z)) * 0.5, h * 0.5 + 26.0 * k, z, w1); } }
         // La boîte des coins, montrée la main vide : sa taille et ce qu'on peut en faire.
@@ -993,7 +1012,7 @@ impl Ui {
         if s.inv_open { u.inventory(s, w, h, mouse); }
         if s.prog.open && !s.inv_open { u.skill_tree(s, w, h, mouse); }
         u.big_map(s, w, h, k);
-        if s.story.book && s.dead.is_none() && !s.inv_open && !s.map.open { u.story_book(s, w, h, menu.reduce); }
+        if s.camp.book && s.dead.is_none() && !s.inv_open && !s.map.open { u.camp_journal(s, w, h, menu.reduce); }
         if let Some(d) = &s.dead { u.death(s, d, w, h, k, mouse); }
         if menu.open { u.menu(menu, w, h, mouse); }
         if let Some(m) = msg { let z = 20.0 * k; u.text(m, (w - Ui::text_width(m, z)) * 0.5, h * 0.16, z, w1); }

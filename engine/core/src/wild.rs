@@ -83,6 +83,8 @@ pub fn gait(kind: Kind, speed: f64, phase: f64, amp: f64) -> (f64, f64, [f64; 4]
 }
 const WOLF: f64 = 1.75; const BOAR: f64 = 1.25; const COW: f64 = 2.4; const SHEEP: f64 = 1.7; const PIG: f64 = 1.7; const HORSE: f64 = 2.5; const HEN: f64 = 1.3; const BEAR: f64 = 2.3; const IBEX: f64 = 1.5;
 impl Wild {
+    /// Un grand fracas en `from` : les bêtes à moins de `r` détalent, sauf les compagnons (le présage de la campagne).
+    pub fn scare(&mut self, from: [f64; 3], r: f64) { for c in &mut self.all { if c.farm.tame || (c.p[0] - from[0]).hypot(c.p[2] - from[2]) >= r { continue; } c.state = State::Flee; c.t = self.rng.range(5.0, 8.0); c.yaw = (c.p[0] - from[0]).atan2(c.p[2] - from[2]); } }
     /// Un coup porté à l'animal `i` : il détale, ou tombe. Renvoie son espèce s'il est mort (il disparaît alors).
     pub fn strike(&mut self, i: usize, dmg: f64, from: [f64; 3]) -> Option<Kind> {
         let c = self.all.get_mut(i)?; c.hp -= dmg; c.hit = 0.3; let k = c.kind; { let (dx, dz) = (c.p[0] - from[0], c.p[2] - from[2]); let d = dx.hypot(dz).max(0.1); c.v = [dx / d * 3.0, 0.0, dz / d * 3.0]; }

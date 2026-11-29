@@ -1,0 +1,182 @@
+//! La campagne « L'Héritage des Oubliés », phases 1 et 2 : le récit se lit et tout ce qu'il nomme existe ; la première ruine,
+//! salle par salle, avec les gestes du joueur ; puis la campagne de bout en bout dans un vrai monde : le présage, Eldran sur
+//! la place de son village, la conversation ramifiée (refuser, revenir, accepter), le journal, la boussole, la ruine qui se
+//! bâtit, ses énigmes, ses gardiens, l'Écho du Néant, le prisme, la vision, le retour, la suite ; et les accidents : la
+//! conversation interrompue, la cinématique passée, la mort, le prisme perdu, la sauvegarde rechargée en pleine quête.
+use alw_core::campagne::{Camp, ELDRAN};
+use alw_core::recit::{book, St};
+use alw_core::ruine::{self as ru, DEPTH};
+use alw_core::{blocks::*, player::*, sanctuaire::reach, session::*, stream::*};
+use std::collections::BTreeSet;
+const DT: f64 = 1.0 / 60.0;
+const SEED: i32 = 20261104;
+type Room = (i32, i32, i32, i32, i32);
+
+fn ready(s: &mut Session) { for _ in 0..8000 { let p = s.player.p; s.world.update(p[0], p[2]); let _ = s.sync(); if s.world.waiting() == 0 && s.world.loaded() > 0 { return; } std::thread::sleep(std::time::Duration::from_millis(3)); } panic!("trop long"); }
+fn at(o: [i32; 3], q: [i32; 3]) -> [i32; 3] { ru::at(o, q) }
+fn name(s: &Session, p: [i32; 3]) -> &'static str { BLOCKS[s.world.get(p[0], p[1], p[2]).unwrap_or(0) as usize].name }
+fn put(s: &mut Session, o: [i32; 3], q: [i32; 3]) { let c = at(o, q); s.player.p = [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5]; s.player.v = [0.0; 3]; s.player.fly = false; }
+fn run(s: &mut Session, secs: f64) { for _ in 0..(secs / DT).ceil() as usize { s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); } }
+fn reach_from(s: &Session, o: [i32; 3], q: [i32; 3]) -> BTreeSet<[i32; 3]> { reach(&s.world, at(o, q), at(o, [-12, -3, -20]), at(o, [18, DEPTH + 6, 34])) }
+fn into(set: &BTreeSet<[i32; 3]>, o: [i32; 3], r: Room) -> bool { set.iter().any(|c| { let (u, v, w) = (c[0] - o[0], c[1] - (o[1] - DEPTH), c[2] - o[2]); u >= r.0 && u <= r.1 && w >= r.2 && w <= r.3 && v >= 1 && v <= r.4 }) }
+fn bars(s: &Session, o: [i32; 3], q: [i32; 3]) -> bool { name(s, at(o, q)).starts_with("iron_bars") }
+fn push(s: &mut Session, o: [i32; 3], from: [i32; 3], b: [i32; 3]) { put(s, o, from); run(s, 0.05); put(s, o, from); assert!(s.push_at(at(o, b)), "pas de bloc en {b:?}"); run(s, 0.15); }
+fn lever(s: &mut Session, o: [i32; 3], l: [i32; 3]) { assert!(s.lever_at(at(o, l)), "pas de levier en {l:?}"); run(s, 0.2); }
+/// Le bloc des trois flammes : dans l'ordre des bannières.
+fn solve_r1(s: &mut Session, o: [i32; 3]) { put(s, o, [13, 1, 5]); for l in ru::R1_LEVERS { lever(s, o, l); } }
+/// Le poids : trois fois vers l'est, trois fois vers le sud.
+fn solve_r2(s: &mut Session, o: [i32; 3]) { let mut b = ru::R2_BLOCK; while b[0] < ru::R2_PLATE[0] { push(s, o, [b[0] - 1, 1, b[2]], b); b[0] += 1; } while b[2] < ru::R2_PLATE[2] { push(s, o, [b[0], 1, b[2] - 1], b); b[2] += 1; } run(s, 0.3); }
+/// Abat toutes les créatures (les gardiens).
+fn slay(s: &mut Session) { let me = s.player.p; for i in 0..s.horde.foes.len() { if s.horde.foes[i].dead == 0.0 { s.horde.foes[i].hp = 1.0; s.horde.strike(i, 999.0, me, "sword", false); } } }
+fn clear_arena(s: &mut Session, o: [i32; 3]) -> bool { put(s, o, [-1, 1, 16]); for _ in 0..240 { run(s, 0.25); if s.mech.arenas.iter().any(|a| a.name == "camp:arene" && a.state == 255) { return true; } if s.mech.arenas[0].out { slay(s); } } false }
+fn flat() -> (Session, [i32; 3]) {
+    let seed = alw_core::gen::FLAT | 0x321; let y = alw_core::gen::FLAT_Y;
+    let mut s = Session::new(seed, &Preset { radius: 2, lod1: 1.5, lod2: 2.5 }, 4, [0.5, y as f64 + 1.0, 0.5]); ready(&mut s); s.set_creative(false); s.hour = 12.0;
+    run(&mut s, 0.2); s.wild.all.clear(); s.horde.foes.clear(); let o = [0, y, 0]; s.build_ruin(o); s.camp.ruin = Some(o); s.camp.built = true; let _ = s.sync(); s.notes.clear(); (s, o)
+}
+
+#[test]
+fn le_recit_se_lit_et_tout_ce_qu_il_nomme_existe() {
+    let b = book(); let e = b.check(); assert!(e.is_empty(), "{}", e.join("\n"));
+    println!("{} quêtes, {} personnages, {} nœuds, {} pages de codex, {} cinématiques", b.quests.len(), b.persos.len(), b.nodes.len(), b.codex.len(), b.scenes.len());
+    assert!(b.quests.len() >= 3 && b.nodes.len() >= 20 && b.codex.len() >= 8 && b.scenes.len() >= 3);
+    // la police du jeu sait tout écrire
+    const CHARS: &str = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~àâäçéèêëîïôöùûüœÀÂÇÉÈÊËÎÏÔÖÙÛÜŒ«»’·";
+    for t in b.texts() { for c in t.chars() { assert!(CHARS.contains(c), "« {c} » ne s'écrit pas : {t}"); } }
+    // la première conversation, comme demandée : quatre réponses à l'accueil (la quatrième si l'on a vu les créatures), quatre à l'offre
+    let n = &b.nodes["eldran.accueil"]; assert!(n.lines[0].text.starts_with("Approche, voyageur")); assert_eq!(n.choices.len(), 4);
+    let o = &b.nodes["eldran.offre"]; assert!(o.lines[0].text.starts_with("Une ruine a été découverte non loin d'ici")); let c: Vec<&str> = o.choices.iter().map(|c| c.text.as_str()).collect();
+    assert_eq!(c, ["Je vais explorer cette ruine.", "Qu'est-ce que j'y gagne ?", "Pourquoi ne pas y aller vous-même ?", "Je reviendrai plus tard."]);
+    // une faute dans le fichier est signalée avec sa ligne
+    let bad = alw_core::recit::parse("noeud a\ndit X | furieux | bonjour\n").unwrap_err(); assert!(bad.contains("ligne 2") && bad.contains("humeur"), "{bad}");
+    // les blocs de la ruine existent tous
+    let p = ru::carve_plan([0, 80, 0]); assert!(p.values().all(|b| *b != 0), "un nom de bloc inconnu dans la ruine"); println!("ruine : {} cases", p.len());
+}
+
+#[test]
+fn la_ruine_salle_par_salle() {
+    let (mut s, o) = flat();
+    // l'escalier descend de la surface au seuil, une marche à la fois, avec de quoi passer la tête
+    for k in 0..DEPTH - 1 { let (w, st) = (-(DEPTH + 1) + k, DEPTH - 1 - k); assert!(name(&s, at(o, [0, st, w])).starts_with("stone_bricks_stairs"), "marche {k}"); for h in 1..=2 { assert_eq!(name(&s, at(o, [0, st + h, w])), "air", "marche {k}"); } }
+    let r = reach_from(&s, o, [0, 1, 0]); assert!(into(&r, o, ru::A) && into(&r, o, ru::R1), "le seuil et les trois flammes"); assert!(!into(&r, o, ru::R2), "la grille des flammes tient");
+    // les trois flammes : un faux pas relève tout ; dans l'ordre des bannières, la grille se lève
+    put(&mut s, o, [13, 1, 5]); lever(&mut s, o, ru::R1_LEVERS[1]); assert!(s.notes.iter().any(|n| n.contains("déclic")), "{:?}", s.notes); assert!(bars(&s, o, [10, 1, 9]));
+    for (k, l) in ru::R1_LEVERS.iter().enumerate() { let n = (3..7).filter(|v| name(&s, at(o, [l[0], *v, l[2]])).starts_with("banner_gold")).count(); assert_eq!(n, k + 1, "les bannières du levier {k}"); }
+    solve_r1(&mut s, o); assert!(!bars(&s, o, [10, 1, 9]), "la grille est levée"); let r = reach_from(&s, o, [13, 1, 5]); assert!(into(&r, o, ru::R2)); assert!(!into(&r, o, ru::R3), "la grille du poids tient");
+    // le poids : le joueur sur la dalle ne suffit pas à passer ; la pierre poussée dessus, oui ; sorti sans réussir, elle revient
+    put(&mut s, o, [ru::R2_PLATE[0], 1, ru::R2_PLATE[2]]); run(&mut s, 0.3); put(&mut s, o, [8, 1, 15]); run(&mut s, 0.3); assert!(bars(&s, o, [6, 1, 15]), "sans le poids, la grille retombe");
+    push(&mut s, o, [9, 1, 14], ru::R2_BLOCK); assert_eq!(name(&s, at(o, [11, 1, 14])), "push_block"); put(&mut s, o, [0, 1, 4]); run(&mut s, 1.2); assert_eq!(name(&s, at(o, ru::R2_BLOCK)), "push_block", "revenu à sa place");
+    solve_r2(&mut s, o); assert!(!bars(&s, o, [6, 1, 15]), "la grille du poids est levée"); assert!(into(&reach_from(&s, o, [9, 1, 16]), o, ru::R3));
+    // les gardiens : on entre, tout se ferme, deux vagues ; vaincues, la sortie s'ouvre
+    put(&mut s, o, [-1, 1, 16]); run(&mut s, 0.4); assert!(bars(&s, o, [4, 1, 15]) && bars(&s, o, [-1, 1, 21]), "la salle se ferme"); assert!(!into(&reach_from(&s, o, [-1, 1, 16]), o, ru::R4));
+    assert!(clear_arena(&mut s, o), "les deux vagues tombent"); assert!(!bars(&s, o, [-1, 1, 21])); assert!(into(&reach_from(&s, o, [-1, 1, 16]), o, ru::R4));
+    // le cœur : l'Écho du Néant s'éveille ; vaincu, il laisse un éclat ; le coffre garde le prisme
+    let sp = alw_core::hostile::species(ru::BOSS).expect("l'Écho du Néant existe"); assert!(alw_core::hostile::bestiary().species[sp].boss);
+    put(&mut s, o, [-1, 1, 25]); run(&mut s, 0.4); let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("il s'éveille"); println!("Écho du Néant : {:.0} PV", s.horde.foes[i].hp);
+    slay(&mut s); run(&mut s, 1.0); assert!(s.mech.guards.iter().any(|g| g.species == ru::BOSS && g.state == 2)); assert!(s.loose.iter().any(|l| l.item == "eclat_neant") || s.inv.iter().flatten().any(|st| st.item == "eclat_neant"));
+    let c = ru::chest(o); assert!(is_chest(s.world.get(c[0], c[1], c[2]).unwrap())); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "prisme_memoire"), "le prisme"); s.close_chest();
+    // le raccourci : le levier du cœur ouvre le passage vers le seuil
+    assert!(bars(&s, o, [-6, 1, 25])); put(&mut s, o, [-4, 1, 28]); lever(&mut s, o, ru::R4_LEVER); assert!(!bars(&s, o, [-6, 1, 25])); assert!(into(&reach_from(&s, o, [-4, 1, 28]), o, ru::A), "le raccourci mène au seuil");
+    // le sous-sol est scellé (rien d'indispensable ne se casse) ; la surface ne l'est pas
+    let id = |n: &str| by_name(n).unwrap(); assert!(s.sealed(at(o, [-6, 1, 15]), id("stone_bricks")) && s.sealed(at(o, [13, 1, 17]), id("push_block")), "le sous-sol est scellé");
+    assert!(!s.sealed(at(o, [-2, DEPTH + 2, -12]), id("column_shaft")), "les vestiges de surface se démontent");
+}
+fn fresh_r4(s: &mut Session, o: [i32; 3]) -> bool { into(&reach_from(s, o, [-4, 1, 28]), o, ru::A) }
+#[test]
+fn le_raccourci_est_ferme_tant_qu_on_n_a_pas_tire_le_levier() { let (s, o) = flat(); assert!(!fresh_r4(&mut { s }, o)); }
+
+// ------------------------------------------------------------------------------------------------- de bout en bout
+fn world() -> Session { let mut s = Session::new(SEED, &Preset { radius: 1, lod1: 1.5, lod2: 2.5 }, 4, [0.5, 70.0, 0.5]); s.set_creative(false); ground(&mut s); s }
+fn ground(s: &mut Session) { ready(s); let p = s.player.p; let h = alw_core::gen::WorldGen::new(s.seed).column(p[0], p[2]).h.ceil(); s.player.p[1] = h + 1.0; s.player.fly = false; for _ in 0..30 { s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); } }
+fn go_to(s: &mut Session, x: f64, z: f64) { s.player.p = [x, 150.0, z]; s.player.fly = true; ready(s); let h = alw_core::gen::WorldGen::new(s.seed).column(x, z).h.ceil(); s.player.p[1] = h + 2.0; for _ in 0..90 { s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); let _ = s.sync(); } s.player.fly = false; }
+/// Lit les répliques jusqu'aux réponses (ou la fin).
+fn read(s: &mut Session) -> Vec<String> { let mut out: Vec<String> = Vec::new(); for _ in 0..120 { let Some(v) = s.camp_view() else { break }; if !v.complete { s.camp_next(); continue; }
+    let l = format!("{} : {}", v.who, v.text); if out.last() != Some(&l) { out.push(l); } if !v.choices.is_empty() { break; } s.camp_next(); } out }
+fn answer(s: &mut Session, starts: &str) { let v = s.camp_view().expect("une conversation"); let k = v.choices.iter().position(|c| c.starts_with(starts)).unwrap_or_else(|| panic!("pas de réponse « {starts} » dans {:?}", v.choices)); println!("  > {}", v.choices[k]); s.camp_choose(k); }
+fn talk(s: &mut Session) { let e = s.camp.eldran.unwrap(); s.third = false;
+    for (dx, dz) in [(2.2, 0.4), (-2.2, 0.4), (0.4, 2.2), (0.4, -2.2), (1.6, 1.6), (-1.6, -1.6)] {
+        let Some(y) = s.ground_at(e[0] + dx, e[2] + dz, e[1]) else { continue }; if (y - e[1]).abs() > 1.0 { continue; }
+        s.player.p = [e[0] + dx, y, e[2] + dz]; s.player.v = [0.0; 3]; s.player.fly = false;
+        for _ in 0..3 { let eye = s.player.eye(); let d = [e[0] - eye[0], e[1] + 1.2 - eye[1], e[2] - eye[2]]; s.player.yaw = d[0].atan2(d[2]); s.player.pitch = (d[1] / d[0].hypot(d[2])).atan(); s.tick(DT, Input::default(), Actions::default()); }
+        if !s.aim_eldran() { continue; }
+        s.tick(DT, Input::default(), Actions { place: true, ..Actions::default() }); if s.camp_talking() { return; }  }
+    panic!("on n'arrive pas à parler à Eldran ({:?}, pieds {:?})", e, s.player.p); }
+fn presage(s: &mut Session) {
+    s.skip_guide(); s.hour = 12.0; run(s, 2.0); assert!(!s.camp.started, "pas tout de suite");
+    s.camp.wait_t = 100.0; run(s, 0.5); assert!(!s.camp.started, "pas en plein jour"); s.hour = 23.0; run(s, 0.1);
+    assert!(s.camp.started && s.camp.play.is_some(), "la nuit venue, le présage"); let v = s.camp_view().unwrap(); assert_eq!(v.title, "Le premier présage"); assert!(v.streak.is_some(), "l'éclair");
+    let (h, look) = (s.hour, s.look); run(s, 1.0); assert_eq!(s.hour, h, "le monde attend"); assert!(s.look[1] > look[1] + 0.2, "la caméra regarde le ciel");
+    for _ in 0..40 { if s.camp.play.is_none() { break; } run(s, 0.5); } assert!(s.camp.play.is_none(), "la scène passe d'elle-même");
+    assert!(s.camp.seen.contains("presage") && s.camp.done.contains("prologue.presage")); assert!(s.politics.news.iter().any(|n| n.1.contains("Eldran")), "les villages en parlent");
+    for _ in 0..600 { run(s, 0.05); if s.camp.eldran.is_some() { break; } std::thread::sleep(std::time::Duration::from_millis(20)); } assert!(s.camp.eldran.is_some(), "Eldran a sa place");
+}
+
+#[test]
+fn la_campagne_de_bout_en_bout() {
+    let mut s = world(); s.camp_intro(); assert_eq!(s.camp_view().unwrap().black, 1.0, "écran noir"); assert!(s.camp_view().unwrap().text.starts_with("Il fut un temps")); s.camp_skip(); assert!(s.camp.seen.contains("intro"));
+    presage(&mut s); println!("créatures : {}", s.flag("creatures")); println!("{:?}", s.notes.iter().rev().take(4).collect::<Vec<_>>());
+    let (title, now) = s.camp_line().unwrap(); println!("{title} — {now}"); assert!(now.starts_with("Rencontrer Eldran")); assert_eq!(s.camp_pin().unwrap().1, "Eldran");
+    let e = s.camp.eldran.unwrap(); println!("Eldran en {e:?}, {:?}", s.camp.village); go_to(&mut s, e[0] + 3.0, e[2] + 3.0); run(&mut s, 0.6); assert!(s.camp.fixed, "posé sur la place");
+    // La première conversation : qui est-il, le peuple oublié, le marchandage, le refus.
+    talk(&mut s); let l = read(&mut s); println!("{}", l.join("\n")); assert!(l[0].starts_with("Eldran : Approche, voyageur"));
+    assert_eq!(s.camp_view().unwrap().choices.len(), if s.flag("creatures") { 4 } else { 3 }, "la quatrième réponse suppose d'avoir vu les créatures");
+    answer(&mut s, "Qui êtes-vous"); println!("{}", read(&mut s).join("\n")); answer(&mut s, "Quel peuple"); println!("{}", read(&mut s).join("\n"));
+    assert!(s.camp.codex.iter().any(|c| c == "aetheriens"), "le codex s'écrit"); assert_eq!(s.quest_state("ch1"), St::Disponible); assert!(s.camp.done.contains("prologue.eldran") && s.quest_state("prologue") == St::Terminee);
+    answer(&mut s, "Qu'est-ce que j'y gagne"); read(&mut s); answer(&mut s, "Non, sans moi"); read(&mut s); s.camp_next(); assert!(s.camp.play.is_none(), "fin de la conversation");
+    assert!(s.flag("refus") && s.flag("marchande")); assert!(s.relation(ELDRAN) <= 0); assert_eq!(s.quest_state("ch1"), St::Disponible, "refusée, elle reste proposée");
+    // On revient : il s'en souvient ; on accepte.
+    talk(&mut s); let l = read(&mut s); assert!(l[0].contains("Te revoilà"), "{l:?}"); answer(&mut s, "Je vais explorer"); let l = read(&mut s); println!("{}", l.join("\n")); assert!(l[0].contains(" pas, "), "la ruine est située : {l:?}"); s.camp_next();
+    assert_eq!(s.quest_state("ch1"), St::Acceptee); assert!(!s.flag("refus")); assert_eq!(s.camp_pin().unwrap().1, "Ruine aethérienne");
+    let j = s.camp_journal(); for q in &j { println!("[{}] {} · {} — {:?}", q.state.label(), q.chapter, q.title, q.objectives); } assert_eq!(j[0].id, "ch1"); assert_eq!(j[0].objectives.len(), 1, "la suite reste cachée");
+    // La ruine : elle se bâtit à l'approche.
+    let o = s.camp.ruin.unwrap(); let d = (o[0] as f64 - e[0]).hypot(o[2] as f64 - e[2]); println!("ruine en {o:?}, à {d:.0} m d'Eldran"); assert!((150.0..450.0).contains(&d));
+    go_to(&mut s, o[0] as f64 + 0.5, o[2] as f64 - 14.0); run(&mut s, 1.0); assert!(s.camp.built, "bâtie"); assert!(s.camp.done.contains("ch1.ruine"), "trouvée"); assert_eq!(s.quest_state("ch1"), St::EnCours);
+    put(&mut s, o, [0, 1, 4]); run(&mut s, 1.0); assert!(s.camp.done.contains("ch1.seuil") && s.camp.codex.iter().any(|c| c == "seuil"));
+    solve_r1(&mut s, o); run(&mut s, 0.6); assert!(s.camp.done.contains("ch1.astres")); solve_r2(&mut s, o); run(&mut s, 0.6); assert!(s.camp.done.contains("ch1.poids"));
+    // La sauvegarde, en pleine quête, puis la mort : rien ne se perd.
+    let t = s.save_text(); let mut l = Session::new(SEED, &Preset { radius: 1, lod1: 1.5, lod2: 2.5 }, 2, [0.5, 70.0, 0.5]); l.load_text(&t).unwrap();
+    assert_eq!(l.camp.quests, s.camp.quests); assert_eq!(l.camp.done, s.camp.done); assert_eq!(l.camp.codex, s.camp.codex); assert_eq!(l.camp.flags, s.camp.flags); assert_eq!(l.camp.ruin, s.camp.ruin); assert!(l.camp.built); assert_eq!(l.camp.village, s.camp.village); assert_eq!(l.relation(ELDRAN), s.relation(ELDRAN));
+    assert!(l.mech.wires.iter().any(|w| w.name == "camp:r1" && w.on), "l'énigme résolue le reste");
+    assert!(clear_arena(&mut s, o)); run(&mut s, 0.6); assert!(s.camp.done.contains("ch1.gardiens"));
+    put(&mut s, o, [-1, 1, 25]); run(&mut s, 0.6); assert!(s.horde.foes.iter().any(|f| f.dead == 0.0 && alw_core::hostile::bestiary().species[f.sp].id == ru::BOSS));
+    s.vit[0] = 0.0; s.harm(1000.0, "essai", false); run(&mut s, 0.5); assert!(s.dead.is_some(), "mort"); s.respawn(); run(&mut s, 0.5); assert_eq!(s.quest_state("ch1"), St::EnCours, "la quête survit à la mort");
+    put(&mut s, o, [-1, 1, 25]); run(&mut s, 0.6); slay(&mut s); run(&mut s, 1.0); assert!(s.camp.done.contains("ch1.echo") && s.camp.codex.iter().any(|c| c == "neant"));
+    // Le prisme : dans le coffre ; perdu avant d'avoir servi, Eldran le rend.
+    let c = ru::chest(o); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "prisme_memoire")); s.close_chest(); s.inv_open = false; s.add_item("prisme_memoire", 1); run(&mut s, 0.6); assert!(s.camp.done.contains("ch1.prisme"));
+    for st in s.inv.iter_mut() { if st.is_some_and(|x| x.item == "prisme_memoire") { *st = None; } } assert_eq!(s.count("prisme_memoire"), 0); go_to(&mut s, e[0] + 3.0, e[2] + 3.0); talk(&mut s); let l = read(&mut s); assert!(l[0].contains("perdu"), "{l:?}"); s.camp_next(); assert_eq!(s.count("prisme_memoire"), 1, "rendu");
+    // La vision : le prisme en main, clic droit ; le monde attend ; Échap la passe, elle compte quand même.
+    let k = s.inv.iter().position(|st| st.is_some_and(|st| st.item == "prisme_memoire")).unwrap(); if k >= 9 { s.inv.swap(k, 0); s.sel = 0; } else { s.sel = k; }
+    s.player.pitch = -1.2; s.tick(DT, Input::default(), Actions { place: true, ..Actions::default() }); let v = s.camp_view().expect("la vision"); assert_eq!(v.title, "Un souvenir aethérien"); run(&mut s, 2.0); assert!(s.camp_view().unwrap().tint > 0.5, "le voile du souvenir");
+    let md = alw_core::actors::Models::build(); let view = alw_core::view::look_dir(s.eye, s.look); let n = s.draws(&md, &view).iter().filter(|d| format!("{:?}", d.r) == format!("{:?}", md.part("spiBody"))).count(); assert!(n >= 5, "les Aethériens d'autrefois ({n})");
+    s.camp_skip(); assert!(s.camp.play.is_none() && s.camp.seen.contains("vision") && s.camp.done.contains("ch1.vision") && s.camp.codex.iter().any(|c| c == "vaelkar"), "passée, elle compte");
+    assert_eq!(s.camp_pin().unwrap().1, "Eldran");
+    // Le retour : il veut savoir ; la récompense ; la suite s'ouvre.
+    let (xp, coins) = (s.prog.xp, s.count("worn_coin")); talk(&mut s); read(&mut s); answer(&mut s, "Une cité de lumière"); let l = read(&mut s); println!("{}", l.join("\n")); s.camp_next();
+    assert!(s.camp.play.is_none()); assert_eq!(s.quest_state("ch1"), St::Terminee); assert_eq!(s.quest_state("ch2"), St::Disponible); assert!(s.prog.xp >= xp + 400.0 && s.count("worn_coin") >= coins + 40);
+    assert!(s.camp.codex.iter().any(|c| c == "sceaux")); let (t2, now) = s.camp_line().unwrap(); println!("{t2} — {now}"); assert!(t2.contains("La mémoire des sables") && now.contains("à venir")); assert!(s.camp_pin().is_none());
+    talk(&mut s); let l = read(&mut s); assert!(l[0].contains("Je travaille encore"), "{l:?}"); answer(&mut s, "À plus tard"); assert!(s.camp.play.is_none());
+    // Et le monde continue.
+    let h = s.elapsed; run(&mut s, 3.0); assert!(s.camp.play.is_none() && s.elapsed > h + 2.9, "le jeu libre");
+    let t = s.save_text(); let mut l = Session::new(SEED, &Preset { radius: 1, lod1: 1.5, lod2: 2.5 }, 2, [0.5, 70.0, 0.5]); l.load_text(&t).unwrap(); assert_eq!(l.quest_state("ch1"), St::Terminee); assert_eq!(l.camp.seen, s.camp.seen);
+}
+
+#[test]
+fn la_conversation_interrompue_reprend_et_la_mort_la_ferme() {
+    let mut s = world(); presage(&mut s); let e = s.camp.eldran.unwrap(); go_to(&mut s, e[0] + 3.0, e[2] + 3.0);
+    talk(&mut s); read(&mut s); answer(&mut s, "Oui. Que signifie"); read(&mut s); assert!(!s.camp_view().unwrap().choices.is_empty(), "l'offre");
+    s.camp_skip(); assert!(s.camp.play.is_none()); assert!(s.camp.resume.contains_key(ELDRAN)); assert!(s.notes.iter().any(|n| n.contains("interrompue")));
+    let t = s.save_text(); let mut l = Session::new(SEED, &Preset { radius: 1, lod1: 1.5, lod2: 2.5 }, 2, [0.5, 70.0, 0.5]); l.load_text(&t).unwrap(); assert_eq!(l.camp.resume, s.camp.resume, "même après rechargement");
+    talk(&mut s); let v = s.camp_view().unwrap(); assert_eq!(v.text, "Reprenons où nous en étions."); read(&mut s); answer(&mut s, "Je reviendrai plus tard"); read(&mut s); s.camp_next();
+    assert_eq!(s.quest_state("ch1"), St::Suspendue); assert!(s.camp.play.is_none());
+    // la mort ferme la conversation, sans rien perdre
+    talk(&mut s); s.harm(1000.0, "essai", false); s.tick(DT, Input::default(), Actions::default()); assert!(s.camp.play.is_none()); assert_eq!(s.quest_state("ch1"), St::Suspendue);
+    s.respawn(); run(&mut s, 0.3); go_to(&mut s, e[0] + 3.0, e[2] + 3.0); talk(&mut s); let l = read(&mut s); assert!(l.iter().any(|x| x.contains("Te revoilà")) || l.iter().any(|x| x.contains("Reprenons")), "{l:?}");
+}
+
+#[test]
+fn rien_en_creatif_ni_dans_un_monde_plat_et_l_etat_vide_ne_s_ecrit_pas() {
+    let mut c = world(); c.set_creative(true); c.skip_guide(); c.camp.wait_t = 1000.0; run(&mut c, 0.5); assert!(!c.camp.started); c.camp_intro(); assert!(c.camp.play.is_none());
+    let s = world(); assert!(!s.save_text().contains("campagne")); let d = Camp::default(); assert!(d.quests.is_empty());
+    // une vieille sauvegarde de l'ancienne histoire se lit (et s'oublie)
+    let mut l = world(); let t = l.save_text() + "histoire 2 10:70:10 1 0 idole_engloutie\n"; l.load_text(&t).unwrap(); assert!(!l.camp.started);
+}

@@ -54,7 +54,7 @@ impl Session {
     fn quest_progress(&self, q: &Quest) -> String { match &q.task { Task::Livrer { item, n } => format!("{}/{n}", self.count(item).min(*n)), Task::Chasser { n, got, .. } => format!("{}/{n}", got.min(n)), Task::Lettre { to_name, .. } => format!("à remettre à {to_name}") } }
     /// Les tâches en cours, pour l'écran : intitulé (qui la confie) et avancement.
     /// Les tâches en cours, la quête principale (`histoire`) en tête.
-    pub fn quest_lines(&self) -> Vec<(String, String, bool)> { self.story_line().map(|(t, p)| (t, p, false)).into_iter().chain(self.quests.iter().map(|q| (format!("{} · {} ({})", q.task.title(), q.giver.split(' ').next().unwrap_or(""), q.village), self.quest_progress(q), self.quest_done(q)))).collect() }
+    pub fn quest_lines(&self) -> Vec<(String, String, bool)> { self.camp_line().map(|(t, p)| (t, p, false)).into_iter().chain(self.quests.iter().map(|q| (format!("{} · {} ({})", q.task.title(), q.giver.split(' ').next().unwrap_or(""), q.village), self.quest_progress(q), self.quest_done(q)))).collect() }
     /// Les villages où porter une lettre, pour la carte et la boussole : (position, nom).
     pub fn letter_targets(&self) -> Vec<([f64; 2], String)> { self.quests.iter().filter_map(|q| if let Task::Lettre { to, to_name } = &q.task { self.gen.site(to.0, to.1).map(|s| ([s.v.c[0] as f64 + 0.5, s.v.c[2] as f64 + 0.5], to_name.clone())) } else { None }).collect() }
     /// Ce qu'on peut dire à ce villageois au sujet des tâches.

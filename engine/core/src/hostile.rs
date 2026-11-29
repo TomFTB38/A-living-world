@@ -615,7 +615,7 @@ fn boss_cause(s: &Species, mv: u8) -> &'static str { match (s.id, mv) {
     ("gardien", MV_ECRASE) => "Le poing du gardien de la crypte", ("gardien", MV_CHARGE) => "La ruée du gardien de la crypte", ("gardien", _) => "Les griffes du gardien de la crypte",
     (_, MV_TAILLE) => "La taille d'un chef de guerre brigand", (_, MV_ECRASE) => "La frappe écrasante d'un chef de guerre brigand", (_, MV_CHARGE) => "La ruée d'un chef de guerre brigand", _ => "La grande hache d'un chef de guerre brigand" } }
 /// Ceux qu'appelle le boss à mi-vie.
-fn boss_calls(s: &Species) -> &'static str { match s.id { "gardien" | "gardien_soleil" => "rodeur", "reine_glaces" => "fantome", "automate" => "rodeur", "astronome" => "rodeur", "mere_racine" => "rodeur", "capitaine_fantome" => "brigand", "golem_minerai" => "araignee", "champion" => "brigand", "gardien_chacal" => "rodeur", "archimage" => "rodeur", "capitaine" | "premier_roi" => "archer", "colosse" | "roi_noye" => "noye", "ombre" => "fantome", _ => "brigand" } }
+fn boss_calls(s: &Species) -> &'static str { match s.id { "gardien" | "gardien_soleil" => "rodeur", "reine_glaces" => "fantome", "automate" => "rodeur", "astronome" => "rodeur", "mere_racine" => "rodeur", "capitaine_fantome" => "brigand", "golem_minerai" => "araignee", "champion" => "brigand", "gardien_chacal" => "rodeur", "archimage" => "rodeur", "capitaine" | "premier_roi" => "archer", "colosse" | "roi_noye" => "noye", "echo_neant" => "rodeur", _ => "brigand" } }
 fn reel(f: &mut Foe, ev: &mut Vec<FoeEv>) { f.broken = REEL_T; f.posture = 0.0; f.wind = 0.0; f.mv = 0; f.combo = 0; f.lunge = 0.0; f.speed = 0.0;
     // le cavalier, garde brisée, vide les étriers : il tombe, sonné, et finit à pied ; son cheval s'enfuit
     if bestiary().species[f.sp].body == Body::Cavalier { if let Some(k) = species("brigand") { let part = f.hp / f.max; let s = &bestiary().species[k]; f.sp = k; f.max = s.hp * if f.vet { 1.25 } else { 1.0 }; f.hp = (f.max * part).max(1.0); f.state = Ai::Combat; f.cd = REEL_T + 0.5; ev.push(FoeEv::Unhorse(f.p, f.yaw)); return; } }
@@ -1105,8 +1105,8 @@ impl Horde {
                     if pre == "aut" { put("autKey", mul(&torso, &mul(&trs(0.0, 0.4, -0.25, 0.0, 0.0, 1.0), &roll_z(t * 1.6)))); } // la clé qui le remonte tourne dans son dos
                 }
                 Body::Humain if s.skin == "ombre" => {
-                    // L'Ombre : voûtée, elle se balance sans un pas, ses longs bras griffus pendent ; elle les lève quand elle prépare
-                    // un coup, puis les abat ; des éclats d'ombre tournoient autour d'elle (`personnages`).
+                    // L'Écho du Néant : voûté, il se balance sans un pas, ses longs bras griffus pendent ; il les lève quand il prépare
+                    // un coup, puis les abat ; des éclats d'ombre tournoient autour de lui (`personnages`).
                     let t = f.phase; let float = 0.06 * sin(t * 0.7); let lean = 0.25 + 0.15 * run - wind * 0.3 + strike * 0.45 - flinch * 0.4;
                     let root = mul(&base, &trs(0.0, 1.0 + float, 0.0, 0.0, 0.0, 1.0)); let torso = mul(&root, &trs(0.0, 0.0, 0.0, 0.0, lean, 1.0));
                     put("ombTorso", torso); put("ombHead", mul(&torso, &trs(0.0, 0.92, 0.12, 0.2 * sin(t * 0.4), -lean * 0.6 + 0.2 * wind, 1.0)));
@@ -1241,7 +1241,7 @@ impl Session {
         let mut horde = std::mem::replace(&mut self.horde, Horde::new(0));
         { let gen = &self.gen; let protect = |x: f64, z: f64| gen.villages_near(x, z, 120.0).iter().any(|v| ((v.c[0] as f64 - x).hypot(v.c[2] as f64 - z)) < v.r as f64 + 10.0);
         let me: &Session = self; let light = |x: i32, y: i32, z: i32| me.light_at(x, y, z);
-        let ctx = Ctx { eye: self.player.eye(), feet: self.player.p, look: self.look, noise, lit, crouch: self.player.crouch, alive: self.dead.is_none() && !self.creative, night, danger: self.danger.total + if night > 0.5 { self.story.shadow() } else { 0 } /* l'Ombre s'agite (`histoire`) */, can_spawn, light: &light, protect: &protect, main_biome: self.danger.region.2 as usize, cave: self.cave, under: self.under_kind.map(|k| k.key()) };
+        let ctx = Ctx { eye: self.player.eye(), feet: self.player.p, look: self.look, noise, lit, crouch: self.player.crouch, alive: self.dead.is_none() && !self.creative, night, danger: self.danger.total, can_spawn, light: &light, protect: &protect, main_biome: self.danger.region.2 as usize, cave: self.cave, under: self.under_kind.map(|k| k.key()) };
         horde.update(dt, &self.world, &ctx); }
         self.horde = horde;
         for e in std::mem::take(&mut self.horde.ev) {

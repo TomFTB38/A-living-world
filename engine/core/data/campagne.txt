@@ -1,0 +1,276 @@
+# A Living World — la campagne principale : « L'Héritage des Oubliés ».
+#
+# Tout le récit est ici : les quêtes, les personnages, leurs dialogues ramifiés, le codex et les cinématiques. Le moteur
+# (src/recit.rs pour la lecture, src/campagne.rs pour le jeu) ne contient aucun texte : on ajoute un chapitre, une réplique ou
+# une scène en écrivant ce fichier. tests/campagne.rs vérifie que tout ce qui est nommé existe.
+#
+# Un bloc commence par un mot-clé et un identifiant, ses lignes suivent jusqu'au bloc suivant :
+#   quete <id>         titre, chapitre, resume, avec <perso>, objectif <id> | <quand> | <texte> [! effets], termine <effets>, a_venir
+#   perso <id>         nom, role, entree <noeud> [? conditions]   (la première entrée dont les conditions tiennent ouvre le dialogue)
+#   noeud <id>         dit <qui> | <humeur> | <texte>, effet <effets>, choix <texte> -> <noeud|fin> [? conditions] [! effets],
+#                      apres <noeud|fin>, bloque (on ne quitte pas ce moment)
+#   codex <id>         titre, texte
+#   scene <id>         titre, musique <legende|fin|suspense>, debut <effets>, fin <effets>, bloque,
+#                      plan <secondes> <caméra> [effets visuels...], puis ses répliques (dit)
+# Caméras : joueur · ciel <cap> · orbite <joueur|ruine|eldran> <rayon> <hauteur> <vitesse> · vol <joueur|ruine|eldran> <hauteur> <recul>
+#           · face <perso> · noir.     Effets visuels : eclair, seisme, vision, ouverture, fermeture, titre, fantomes.
+# Humeurs : neutre, grave, sourire, inquiet.
+# Quand (objectif) : dialogue (par un effet), zone <S|A|R1|R2|R3|R4> (une salle de la ruine), meca <fil>, arene, garde,
+#                    objet <objet>, scene <scène>.
+# Conditions (séparées par des virgules) : drapeau X, pas X, quete Q <etat|active>, objectif Q.O, pas_objectif Q.O, objet K,
+#   sans K, relation P >= N, relation P <= N, codex C.
+# États : indisponible, disponible, acceptee, en_cours, terminee, echouee, suspendue.
+# Effets (séparés par des points-virgules) : drapeau X, oublie X, relation P +N, quete Q <etat>, objectif Q.O, codex C, xp N,
+#   donne K N, prend K N, scene S, reputation N, note <texte>, rumeur <texte>, ruine, fuite, apparition <espèce> <n>, eldran.
+# Dans les textes : {village} (le village d'Eldran), {ruine} (où est la ruine, depuis vous).
+
+# ----------------------------------------------------------------------------------------------------------------- quêtes
+quete prologue
+titre Le premier présage
+chapitre Prologue
+resume Une lumière a traversé le ciel et la terre a tremblé. Au village de {village}, on dit qu'un érudit nommé Eldran cherche quelqu'un pour explorer une ruine récemment découverte.
+avec eldran
+objectif presage | scene presage | Être témoin du présage
+objectif eldran | dialogue | Rencontrer Eldran au village de {village}
+termine xp 60
+
+quete ch1
+titre Les traces du passé
+chapitre Chapitre I
+resume Eldran a besoin de quelqu'un pour explorer une ruine aethérienne découverte non loin de {village}. Ses inscriptions appartiennent à une civilisation que l'on croyait disparue depuis mille ans.
+avec eldran
+objectif ruine | zone S | Trouver la ruine aethérienne ({ruine})
+objectif seuil | zone A | Descendre sous la ruine et lire les inscriptions du seuil ! codex seuil
+objectif astres | meca r1 | Ouvrir la salle des trois flammes
+objectif poids | meca r2 | Franchir la salle du poids
+objectif gardiens | arene | Vaincre les gardiens de la ruine
+objectif echo | garde | Affronter ce qui veille sur le cœur de la ruine ! codex neant
+objectif prisme | objet prisme_memoire | Prendre l'artefact aethérien dans le coffre du cœur
+objectif vision | scene vision | Activer le prisme (le prendre en main, clic droit)
+objectif retour | dialogue | Rapporter le prisme à Eldran, à {village}
+termine xp 400 ; donne worn_coin 40 ; donne steel_ingot 2 ; reputation 10 ; codex vaelkar ; codex sceaux ; quete ch2 disponible ; note Chapitre I terminé : « Les traces du passé ». La suite de la campagne s'ouvre dans votre journal (L).
+
+quete ch2
+titre La mémoire des sables
+chapitre Chapitre II
+resume Eldran pense que la suite se trouve dans le désert, auprès de Nayra, une prêtresse qui sait lire les souvenirs des artefacts. Ce chapitre n'est pas encore écrit dans cette version du jeu : le monde, lui, reste ouvert.
+avec eldran
+a_venir
+objectif nayra | dialogue | Rejoindre la civilisation des sables et trouver Nayra (à venir)
+
+# ------------------------------------------------------------------------------------------------------------ personnages
+perso eldran
+nom Eldran
+role Érudit, gardien du savoir
+entree eldran.apres ? quete ch1 terminee
+entree eldran.retour ? quete ch1 active, objectif ch1.vision
+entree eldran.perdu ? quete ch1 active, objectif ch1.prisme, sans prisme_memoire
+entree eldran.encours ? quete ch1 active
+entree eldran.revenu ? quete ch1 suspendue
+entree eldran.revenu ? drapeau refus
+entree eldran.accueil
+
+# -------------------------------------------------------------------------------------------------------------- dialogues
+noeud eldran.accueil
+dit Eldran | neutre | Approche, voyageur. As-tu remarqué l'étrange lumière qui a traversé le ciel ?
+choix Oui. Que signifie-t-elle ? -> eldran.lumieres ! relation eldran +1
+choix Qui êtes-vous exactement ? -> eldran.qui
+choix Cela ne me concerne pas. -> eldran.froid ! relation eldran -1 ; drapeau froid
+choix J'ai vu des créatures inhabituelles dans la forêt. -> eldran.creatures ? drapeau creatures ! relation eldran +1 ; codex presage
+
+noeud eldran.lumieres
+dit Eldran | grave | Les gens d'ici parlent d'une étoile tombée. Une étoile ne fait pas trembler la terre.
+dit Eldran | grave | Je crois plutôt que quelque chose, sous nos pieds, vient de se retourner dans son sommeil.
+effet codex presage
+apres eldran.offre
+
+noeud eldran.qui
+dit Eldran | sourire | Eldran. Un vieil homme qui lit ce que les autres enjambent : des pierres gravées, des tessons, des noms oubliés.
+dit Eldran | neutre | Nous bâtissons nos maisons sur les tombes d'un peuple dont nous avons oublié jusqu'au nom. Moi, je ne l'ai pas oublié.
+effet codex eldran
+choix Quel peuple ? -> eldran.aetheriens
+choix Et que me voulez-vous ? -> eldran.offre
+
+noeud eldran.aetheriens
+dit Eldran | neutre | Les Aethériens. Ils puisaient une énergie dans les profondeurs du monde, l'Éther. Leurs cités tenaient debout sans un grain de mortier.
+dit Eldran | grave | Puis, il y a mille ans, plus rien. Ni guerre dans nos chroniques, ni famine. Ils se sont tus, d'un seul coup.
+effet codex aetheriens ; codex ether
+apres eldran.offre
+
+noeud eldran.froid
+dit Eldran | grave | Peut-être. Mais ce qui dort là-dessous ne demandera pas l'avis des passants.
+dit Eldran | neutre | Écoute au moins ceci. Ensuite, tu feras ce que tu voudras.
+apres eldran.offre
+
+noeud eldran.creatures
+dit Eldran | inquiet | Des créatures ? Non, ne me les décris pas. Je vois à ton visage que ce n'étaient pas des loups.
+dit Eldran | grave | Elles sont sorties juste après la lumière, n'est-ce pas ? Alors c'est pire que je ne le craignais.
+apres eldran.offre
+
+noeud eldran.offre
+effet ruine ; objectif prologue.eldran ; quete ch1 disponible
+dit Eldran | neutre | Une ruine a été découverte non loin d'ici. Les inscriptions qui s'y trouvent appartiennent à une civilisation que l'on croyait disparue depuis mille ans. J'aurais besoin de quelqu'un pour l'explorer.
+choix Je vais explorer cette ruine. -> eldran.accepte ! quete ch1 acceptee ; relation eldran +1
+choix Qu'est-ce que j'y gagne ? -> eldran.gain
+choix Pourquoi ne pas y aller vous-même ? -> eldran.vous
+choix Je reviendrai plus tard. -> eldran.plustard ! quete ch1 suspendue
+
+noeud eldran.gain
+dit Eldran | sourire | Franchise. J'aime ça. Tout ce que tu trouveras là-bas est à toi, sauf ce qui porte la marque de l'Éther : celui-là, je le lirai pour toi.
+dit Eldran | neutre | Et je paierai ta peine. Le village aussi, si ce que je crains se confirme.
+effet drapeau marchande
+choix Marché conclu. -> eldran.accepte ! quete ch1 acceptee
+choix Non, sans moi. -> eldran.refus ! drapeau refus ; relation eldran -1
+
+noeud eldran.vous
+dit Eldran | sourire | Regarde mes genoux, voyageur. La ruine descend sous terre, et ce qui la garde ne se laisse pas lire comme un livre.
+dit Eldran | grave | Et puis certaines portes de ce peuple ne s'ouvrent pas pour moi. Je préfère ne pas en dire davantage.
+effet drapeau secret_eldran
+choix J'irai. -> eldran.accepte ! quete ch1 acceptee
+choix Je reviendrai plus tard. -> eldran.plustard ! quete ch1 suspendue
+
+noeud eldran.plustard
+dit Eldran | neutre | Comme tu voudras. Je ne bouge pas d'ici. La ruine non plus, hélas.
+
+noeud eldran.refus
+dit Eldran | grave | Soit. Si tu changes d'avis, tu sais où me trouver. Mais ne tarde pas trop : la terre, elle, ne nous attendra pas.
+
+noeud eldran.accepte
+dit Eldran | neutre | Bien. La ruine est {ruine}. Je l'ai marquée sur ta boussole.
+dit Eldran | grave | Ce peuple aimait les énigmes : observe avant de toucher. Et si tu trouves un objet de cristal qui chante, ne le perds pas. Rapporte-le-moi.
+effet oublie refus ; codex eldran ; note Quête acceptée : « Les traces du passé ». Votre journal (L) garde vos objectifs.
+
+noeud eldran.revenu
+dit Eldran | sourire | Te revoilà. La ruine t'attend toujours, et moi aussi.
+apres eldran.offre
+
+noeud eldran.encours
+dit Eldran | neutre | Alors, cette ruine ? Elle est {ruine}.
+choix Parlez-moi des Aethériens. -> eldran.aetheriens2
+choix Un conseil pour les énigmes ? -> eldran.conseil
+choix J'y retourne. -> fin
+
+noeud eldran.aetheriens2
+dit Eldran | neutre | Ils puisaient l'Éther dans les profondeurs du monde. Leurs cités tenaient sans mortier, leurs portes s'ouvraient à qui savait compter la lumière.
+dit Eldran | grave | Mes confrères disent qu'ils sont partis. Moi, je crois qu'ils ont fui quelque chose. Ou qu'ils l'ont enfermé.
+effet codex aetheriens ; codex ether
+
+noeud eldran.conseil
+dit Eldran | neutre | Les Aethériens comptaient la lumière : une flamme, deux, trois. Rien n'est gravé au hasard chez eux.
+dit Eldran | neutre | Et leurs dalles préfèrent le poids de la pierre à celui des hommes. Une pierre qu'on pousse ne se fatigue pas.
+
+noeud eldran.perdu
+dit Eldran | inquiet | Le prisme... tu l'as perdu ? Ce genre d'objet ne se perd jamais vraiment. Il revient toujours vers l'Éther.
+dit Eldran | neutre | Un berger me l'a apporté ce matin : il brillait dans l'herbe, près de la ruine. Tiens. Et cette fois, prends-le en main et éveille-le.
+effet donne prisme_memoire 1
+
+noeud eldran.retour
+dit Eldran | inquiet | Tu l'as vu, n'est-ce pas ? Je le lis dans tes yeux. Raconte-moi.
+choix Une cité de lumière, juste avant sa chute. -> eldran.verite ! relation eldran +1
+choix Un roi. Il parlait d'éternité. -> eldran.vaelkar ! drapeau vaelkar_nomme
+choix Pourquoi m'avez-vous caché des choses ? -> eldran.mensonge ? drapeau secret_eldran
+choix Je préfère garder ça pour moi. -> eldran.silence ! relation eldran -1
+
+noeud eldran.verite
+dit Eldran | grave | Alors nos chroniques mentent : les Aethériens ne se sont pas éteints doucement. Quelque chose les a brisés en une nuit.
+apres eldran.vaelkar
+
+noeud eldran.vaelkar
+dit Eldran | grave | Vaelkar. Leur dernier souverain. Mes textes disent qu'il voulait vaincre la mort. Ils ne disent pas ce qu'il a trouvé à la place.
+dit Eldran | grave | Ce prisme parle de cinq sceaux posés par les derniers Aethériens. L'un d'eux vient de céder : c'était la lumière dans le ciel.
+apres eldran.recompense
+
+noeud eldran.mensonge
+dit Eldran | grave | Je ne t'ai pas menti. Je ne t'ai pas tout dit. Les portes aethériennes refusent ceux qui portent ce que je porte.
+dit Eldran | neutre | Un jour, je te le montrerai. Pas aujourd'hui. Parle-moi plutôt de ce que tu as vu.
+effet drapeau eldran_avoue
+apres eldran.vaelkar
+
+noeud eldran.silence
+dit Eldran | grave | Soit. Mais les souvenirs de ce peuple ne sont pas faits pour être portés seul. Tu verras.
+apres eldran.vaelkar
+
+noeud eldran.recompense
+effet objectif ch1.retour
+dit Eldran | sourire | Tu as fait ce que personne ici n'osait faire. Prends ceci : c'est peu, mais c'est honnête. Le prisme, garde-le, il t'a choisi.
+dit Eldran | grave | Si les sceaux cèdent, c'est dans le désert qu'il faudra chercher la suite. Une prêtresse, Nayra, sait lire les souvenirs des sables.
+dit Eldran | neutre | Mais je dois d'abord déchiffrer ce que tu m'as raconté. Va, vis, bâtis. Je te ferai signe.
+
+noeud eldran.apres
+dit Eldran | neutre | Je travaille encore sur ce que tu as vu. Les sables attendront que nous soyons prêts.
+choix Parlez-moi encore des Aethériens. -> eldran.aetheriens2
+choix Que savez-vous de Vaelkar ? -> eldran.vaelkar2
+choix À plus tard. -> fin
+
+noeud eldran.vaelkar2
+dit Eldran | grave | Presque rien, et c'est ce qui m'inquiète. Les Aethériens ont effacé son nom de leurs propres murs.
+dit Eldran | grave | On n'efface pas ainsi un roi mort. On efface un roi dont on a peur.
+
+# ------------------------------------------------------------------------------------------------------------------ codex
+codex aetheriens
+titre Les Aethériens
+texte Il y a plus de mille ans, un peuple bâtissait des cités monumentales, des mécanismes et des gardiens de pierre. Nos chroniques disent qu'ils sont partis. Eldran n'y croit pas.
+
+codex ether
+titre L'Éther
+texte Une énergie naturelle, présente dans les profondeurs du monde. Les Aethériens savaient la puiser : elle éclairait leurs rues, animait leurs mécanismes et, dit-on, soignait leurs malades.
+
+codex eldran
+titre Eldran
+texte Un érudit âgé, prudent, qui consacre sa vie aux ruines. Il en sait plus qu'il ne le dit : certaines portes aethériennes, avoue-t-il, ne s'ouvrent pas pour lui.
+
+codex presage
+titre Le premier présage
+texte Une lumière a déchiré le ciel, la terre a tremblé et les bêtes ont fui. Juste après, des créatures sont sorties de nulle part. Les villageois parlent d'une étoile tombée.
+
+codex seuil
+titre Les inscriptions du seuil
+texte « Nous avons puisé trop profond. Ce qui nous a répondu n'était pas l'Éther. Que celui qui lit ces mots sache compter la lumière, et qu'il referme derrière lui. » La gravure est plus récente que les murs.
+
+codex neant
+titre Le Néant
+texte Une chose sombre veillait sur le cœur de la ruine : ni bête ni spectre, une matière qui boit la lumière. Les Aethériens ne la nommaient pas comme un démon, mais comme une absence : le Néant.
+
+codex vaelkar
+titre Vaelkar
+texte Le dernier souverain des Aethériens. Obsédé par la mortalité, il fit creuser jusqu'à la source de l'Éther. Son nom est effacé de leurs propres murs. Dans la vision, il disait : « Vous appelez cela une malédiction. Moi, j'appelle cela l'évolution. »
+
+codex sceaux
+titre Les cinq sceaux
+texte Les derniers Aethériens se sont sacrifiés pour enfermer le Néant sous cinq sceaux, répartis dans des régions lointaines. L'un d'eux vient de céder : c'était la lumière dans le ciel.
+
+# ------------------------------------------------------------------------------------------------------------ cinématiques
+scene intro
+titre L'Héritage des Oubliés
+musique legende
+plan 3 noir
+dit Une voix ancienne | neutre | Il fut un temps où les hommes ne craignaient ni la maladie, ni les ténèbres, ni les dieux.
+dit Une voix ancienne | neutre | Ils avaient appris à façonner la terre, à maîtriser ses forces et à repousser les limites de leur existence.
+dit Une voix ancienne | grave | Mais ils voulurent davantage. Ils voulurent l'éternité.
+dit Une voix ancienne | grave | Et dans les profondeurs du monde, quelque chose leur répondit.
+plan 9 vol joueur 70 90 ouverture
+dit Une voix ancienne | neutre | Mille années se sont écoulées. Les royaumes ont changé. Les peuples ont oublié.
+dit Une voix ancienne | grave | Mais ce qui dort sous leurs pieds n'a jamais oublié.
+plan 5 orbite joueur 7 2.5 0.12 titre
+
+scene presage
+titre Le premier présage
+musique suspense
+debut fuite
+plan 6 ciel 0.7 eclair
+dit Le présage | grave | Un trait de lumière déchire le ciel, puis s'éteint au loin, derrière les collines.
+plan 4 joueur seisme
+dit Le présage | inquiet | La terre gronde sous vos pieds. Au loin, les bêtes détalent.
+fin apparition rodeur 3 ; drapeau presage ; eldran ; rumeur Les villageois ne parlent que de la lumière tombée du ciel. Un érudit, Eldran, cherche quelqu'un pour explorer une ruine.
+
+scene vision
+titre Un souvenir aethérien
+musique fin
+plan 7 orbite joueur 9 4 0.1 vision ouverture fantomes
+dit Le prisme | neutre | Une cité de lumière. Des tours sans mortier, des rues où l'Éther coule comme une eau claire.
+dit Le prisme | neutre | Ses habitants ne craignaient ni la maladie ni la nuit. Leur roi voulait davantage.
+plan 6 orbite joueur 4 1.8 -0.16 vision fantomes seisme
+dit Vaelkar | grave | Vous appelez cela une malédiction. Moi, j'appelle cela l'évolution.
+plan 5 joueur vision fermeture
+dit Le prisme | grave | Cinq sceaux. Cinq régions. Et sous la terre, une chose qui attend qu'on les brise.
+fin codex vaelkar ; note Le prisme s'est tu. Rapportez-le à Eldran.

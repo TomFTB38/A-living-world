@@ -63,6 +63,8 @@ fn top_at(w: &impl Voxels, x: f64, z: f64, y0: f64) -> Option<(f64, bool)> {
     None
 }
 impl Fauna {
+    /// Un grand fracas en `from` : les cerfs à moins de `r` détalent (le présage de la campagne).
+    pub fn scare(&mut self, from: [f64; 3], r: f64) { for d in &mut self.deer { if (d.p[0] - from[0]).hypot(d.p[2] - from[2]) < r { d.state = DeerState::Flee; d.t = self.rng.range(5.0, 8.0); d.yaw = (d.p[0] - from[0]).atan2(d.p[2] - from[2]); } } }
     pub fn new(seed: i32) -> Self { Fauna { rng: Rng::new((seed ^ 0x51ed) as u32), deer: Vec::new(), birds: Vec::new(), t: 0.0, day: 1.0, ev: Vec::new() } }
     fn spawn_spot(&mut self, w: &impl Voxels, p: [f64; 3], a0: f64, a1: f64) -> Option<[f64; 3]> {
         let (a, d) = (self.rng.range(0.0, 6.283), self.rng.range(a0, a1)); let (x, z) = (p[0] + cos(a) * d, p[2] + sin(a) * d);

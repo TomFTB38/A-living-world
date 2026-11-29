@@ -214,7 +214,8 @@ pebbles | Cailloux au sol | plantes | 0.6 | 64 | |
 pearl | Perle | matieres | 0.02 | 64 | Ronde et nacrée, trouvée dans le coffre d'une épave. Les marchands la paient très cher. |
 harpon_englouti | Harpon englouti | outils | 1.7 | 1 | Le trident du colosse qui gardait l'idole : un bronze verdi, plus dur que l'acier, qui frappe de loin. | outil=lance mat=maitre
 idole_engloutie | Idole engloutie | matieres | 0.6 | 1 | Une petite idole de jade aux yeux d'or, gardée au fond du Sanctuaire englouti. Les marchands en offrent une fortune ; les anciens disaient qu'elle porte chance aux explorateurs. |
-coeur_ombre | Cœur de l'Ombre | matieres | 0.4 | 1 | Ce qui reste du Dévoreur de lumière quand le sceau neuf s'est refermé : une pierre noire, tiède, où dort une lueur violette. Le carnet de maître Aldric s'arrête à sa page. |
+eclat_neant | Éclat du Néant | matieres | 0.4 | 1 | Ce que laisse l'Écho du Néant quand il se dissipe : une pierre noire, froide, où dort une lueur violette. Eldran voudra la voir. |
+prisme_memoire | Prisme de mémoire | matieres | 0.3 | 1 | Un artefact aethérien : un prisme de cristal bleu serti d'or, qui chante doucement. En main, clic droit : il éveille un souvenir. |
 couronne_noyee | Couronne du Roi noyé | matieres | 0.8 | 1 | La couronne d'or verdi du roi qui régnait sur le lac noir. Une pièce de musée ; les marchands se la disputent. |
 coeur_glace | Cœur de glace | matieres | 0.5 | 1 | Un cristal de glace éternelle, froid comme l'hiver, que gardait la Reine des glaces. Il ne fond pas, même au creux de la main. |
 coeur_horloge | Cœur d'horloge | matieres | 0.6 | 1 | Le mouvement de laiton qui faisait vivre l'Automate de l'horloger. Il bat encore, très doucement, comme une montre qu'on porte à l'oreille. |
@@ -560,7 +561,7 @@ egg_golem_minerai | Œuf : Golem de minerai | oeufs | 0.1 | 64 | Clic droit sur 
 egg_champion | Œuf : Champion de l'arène | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Champion de l'arène. Pour essayer les créatures en créatif. |
 egg_gardien_chacal | Œuf : Gardien chacal | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Gardien chacal. Pour essayer les créatures en créatif. |
 egg_archimage | Œuf : Archimage | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : l'Archimage. Pour essayer les créatures en créatif. |
-egg_ombre | Œuf : l'Ombre | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : l'Ombre, le Dévoreur de lumière. Pour essayer les créatures en créatif. |
+egg_echo_neant | Œuf : l'Écho du Néant | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : l'Écho du Néant. Pour essayer les créatures en créatif. |
 egg_rodeuse | Œuf : bête rôdeuse | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : bête rôdeuse. Pour essayer les créatures en créatif. |
 egg_rampant | Œuf : rampant nocturne | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : rampant nocturne. Pour essayer les créatures en créatif. |
 egg_deer | Œuf : cerf | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : cerf. Pour essayer les créatures en créatif. |

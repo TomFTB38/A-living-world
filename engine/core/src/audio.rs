@@ -86,7 +86,7 @@ impl Reverb {
     fn new(sr: f32, k: f32, fb: f32, st: usize) -> Self { let s = |m: f32| ((m * k * sr / 1000.0) as usize + st).max(8); Reverb { c: [29.7, 37.1, 41.1, 43.7].iter().map(|m| Comb::new(s(*m), fb, 0.3)).collect(), a: [5.0, 1.7].iter().map(|m| All::new(s(*m))).collect() } }
     #[inline] fn run(&mut self, x: f32) -> f32 { let mut o = 0.0; for c in &mut self.c { o += c.run(x); } o *= 0.25; for a in &mut self.a { o = a.run(o); } o }
 }
-#[derive(Clone, Copy, PartialEq, Debug)] pub enum Mood { Calme, Nuit, Construction, Suspense, Danger, /** l'histoire : scènes, carnet */ Legende, /** le combat contre l'Ombre */ Ombre, /** la fin et le générique */ Fin }
+#[derive(Clone, Copy, PartialEq, Debug)] pub enum Mood { Calme, Nuit, Construction, Suspense, Danger, /** l'histoire : scènes, carnet */ Legende, /** le combat du cœur de la ruine (l'Écho du Néant) */ Ombre, /** la fin et le générique */ Fin }
 /// La situation du joueur décide de l'humeur. Le danger est réservé aux vraies menaces.
 #[derive(Clone, Copy, Default)] pub struct Situation { pub hurt: bool, pub enemy: bool, pub food: f64, pub water: f64, pub underground: bool, pub submerged: bool, pub building: bool, pub night: bool, pub rain: bool }
 pub fn pick_mood(s: Situation) -> Mood {
