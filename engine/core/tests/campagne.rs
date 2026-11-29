@@ -429,12 +429,12 @@ fn ebars(s: &Session, o: [i32; 3], q: [i32; 3]) -> bool { ename(s, o, q).starts_
 fn epush(s: &mut Session, o: [i32; 3], from: [i32; 3], b: [i32; 3]) { eput(s, o, from); run(s, 0.05); eput(s, o, from); assert!(s.push_at(eat(o, b)), "pas de bloc en {b:?}"); run(s, 0.15); }
 /// La salle des vannes : la vanne vide la salle ; le bloc, cinq fois vers l'est ; la vanne la remplit de nouveau.
 fn solve_e1(s: &mut Session, o: [i32; 3]) {
-    eput(s, o, [9, 3, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(s, 3.0); assert_eq!(ename(s, o, [14, 2, 9]), "air", "la salle se vide");
+    eput(s, o, [9, 3, 11]); ready(s); eput(s, o, [9, 3, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE)), "la vanne : {}", ename(s, o, en::R1_VALVE)); run(s, 3.0); assert_eq!(ename(s, o, [14, 2, 9]), "air", "la salle se vide");
     let mut b = en::R1_BLOCK; while b[0] < en::R1_TARGET[0] { epush(s, o, [b[0] - 1, 1, b[2]], b); b[0] += 1; } run(s, 0.4);
     eput(s, o, [9, 3, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(s, 3.0); assert_eq!(ename(s, o, [14, 2, 9]), "water", "la salle se remplit");
 }
 /// Le canal : on le remonte (la turbine arrête le courant).
-fn solve_e2(s: &mut Session, o: [i32; 3]) { eput(s, o, [12, 3, -23]); run(s, 0.2); assert!(s.lever_at(eat(o, en::TURBINE))); run(s, 0.3); }
+fn solve_e2(s: &mut Session, o: [i32; 3]) { eput(s, o, [12, 3, -23]); ready(s); eput(s, o, [12, 3, -23]); run(s, 0.2); assert!(s.lever_at(eat(o, en::TURBINE))); run(s, 0.3); }
 /// Les noyés : on entre, on abat chaque vague.
 fn solve_e3(s: &mut Session, o: [i32; 3]) -> bool { eput(s, o, [14, 1, -27]); for _ in 0..240 { run(s, 0.25); if s.mech.arenas.iter().any(|a| a.name == "eng:arene" && a.state == 255) { return true; } let me = s.player.p; for i in 0..s.horde.foes.len() { if s.horde.foes[i].dead == 0.0 { s.horde.foes[i].hp = 1.0; s.horde.strike(i, 999.0, me, "sword", false); } } } false }
 
