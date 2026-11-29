@@ -440,6 +440,14 @@ fn capture(a: &[String]) {
         s.tick(0.0, none, Actions::default());
     }
     // Les trois robes du cheval, de profil, à l'arrêt.
+    // Les cristaux : les quatre blocs en muret, une grappe de pointes devant, vus de près sous un ciel du matin.
+    if scene == "plat_cristaux" {
+        let y = alw_core::gen::FLAT_Y; let id = |n: &str| alw_core::blocks::by_name(n).unwrap_or(0); let mut e = Vec::new();
+        for (k, n) in ["crystal_violet", "crystal_blue", "crystal_pink", "crystal_white"].iter().enumerate() { let x0 = -44 + k as i32 * 2; for dx in 0..2 { for dy in 1..=3 { e.push((x0 + dx, y + dy, -27, id(n))); } } }
+        for (x, n) in [(-44, "crystal_violet_point_up_2"), (-42, "crystal_blue_point_up_1"), (-40, "crystal_pink_point_up_2"), (-38, "crystal_white_point_up_0")] { e.push((x, y + 1, -25, id(n))); }
+        s.world.edit_many(&e); pump(&mut s, &mut g); let t = Instant::now(); while t.elapsed().as_secs_f64() < 2.0 { pump(&mut s, &mut g); std::thread::sleep(std::time::Duration::from_millis(40)); }
+        s.sel = 8; s.third = false; s.player.p = [-40.0, y as f64 + 1.0, -20.5]; let e0 = s.player.eye(); let d = view::norm([-40.0 - e0[0], y as f64 + 2.2 - e0[1], -27.0 - e0[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.tick(0.0, none, Actions::default());
+    }
     if scene == "plat_chevaux" {
         use alw_core::wild::Kind as K; let y = alw_core::gen::FLAT_Y as f64 + 1.0; s.wild.all.clear(); s.sel = 8;
         for v in 0..3u8 { s.wild.put(K::Horse, [-44.0 + v as f64 * 3.2, y, -24.0 + (v as f64 - 1.0).abs() * 1.2], std::f64::consts::FRAC_PI_2 * if v == 1 { -1.0 } else { 1.0 }, false); let c = s.wild.all.last_mut().unwrap(); c.color = v; c.farm.tame = true; c.farm.sit = true; }

@@ -222,27 +222,32 @@ fn flowstone(t: &Tile, x: f64, y: f64) -> S {
 /// Un amas de cristaux : des prismes hexagonaux pointus, en éventail, qui se chevauchent ; chaque prisme a trois faces
 /// (ombre, plein jour, reflet), des arêtes vives, un cœur qui luit et des stries de croissance. Entre eux, une gangue sombre.
 fn shards(t: &Tile, x: f64, y: f64, c: &[C; 4]) -> (S, f64) {
-    let mut best: Option<(f64, f64, f64, f64, f64, i64)> = None; // (profondeur, u, côté, demi-largeur, demi-longueur, id)
-    for i in 0..26i64 {
-        let r = |j: i64| t.pi(i * 11 + j + 40 + t.v as i64 * 293); let (cx, cy) = (r(0) * 64.0, r(1) * 64.0); let ang = std::f64::consts::FRAC_PI_2 + (r(2) - 0.5) * 1.5;
-        let hl = 9.0 + 15.0 * r(3); let wid = 3.0 + 4.5 * r(4); let depth = r(5); let (ca, sa) = (ang.cos(), ang.sin());
-        for ox in [-64.0, 0.0, 64.0] { for oy in [-64.0, 0.0, 64.0] {
-            let (dx, dy) = (x - cx - ox, y - cy - oy); let u = dx * ca + dy * sa; if u.abs() >= hl { continue; }
-            let w = -dx * sa + dy * ca; let hw = wid * ((hl - u.abs()) / (wid * 1.3)).min(1.0); if w.abs() >= hw { continue; }
-            if best.map_or(true, |b| depth > b.0) { best = Some((depth, u, w / hw, hw, hl, i)); }
-        } }
-    }
-    let grain = t.val(x, y, 32);
-    let Some((_, u, side, hw, hl, id)) = best else { // la gangue : roche sombre teintée, piquée d'éclats minuscules
-        let g = t.fbm(x, y, 8, 3); let spark = smooth(0.93, 0.98, t.val(x + 9.0, y, 64));
-        return (S { c: pal(c, 0.04 + 0.12 * g + 0.5 * spark), h: 0.1 + 0.1 * g, r: 0.8 }, spark * 0.4);
+    // Une masse de cristal : des prismes serrés, dressés, aux grandes facettes planes (chacune penchée à sa façon, ce qui
+    // donne au relief ses arêtes franches) ; chaque facette passe du sombre au clair selon qu'elle tourne le dos à la lumière
+    // ou lui fait face ; une lueur au cœur, comme si l'on voyait dans la pierre ; des voiles laiteux et quelques plans de
+    // clivage droits à l'intérieur ; des arêtes vives qui accrochent la lumière. Pas de contour noir : un cristal n'en a pas.
+    let facet = |nx: i64, ny: i64, seed: i64| -> (f64, f64, f64, i64, f64) {
+        let (cw, ch) = (t.n / nx as f64, t.n / ny as f64); let (xi, yi) = ((x / cw).floor() as i64, (y / ch).floor() as i64);
+        let (mut d1, mut d2, mut id, mut cx, mut cy) = (1e9, 1e9, 0, 0.0, 0.0);
+        for j in -1..=1 { for i in -1..=1 { let (a, b) = (xi + i, yi + j); let k = (a.rem_euclid(nx) * 31 + b.rem_euclid(ny) * 67 + seed + t.v as i64 * 97) & 1023;
+            let px = (a as f64 + 0.15 + 0.7 * t.pi(k)) * cw; let py = (b as f64 + 0.15 + 0.7 * t.pi(k + 211)) * ch;
+            let d = (((px - x) / cw).powi(2) + ((py - y) / ch).powi(2)).sqrt(); // des cellules étirées en hauteur : des prismes
+            if d < d1 { d2 = d1; d1 = d; id = k; cx = px; cy = py; } else if d < d2 { d2 = d; } } }
+        ((x - cx) / cw, (y - cy) / ch, d2 - d1, id, d1)
     };
-    let k = t.pi(id + 900 + t.v as i64 * 53); let face = if side < -0.34 { 0.3 } else if side < 0.34 { 0.58 } else { 0.82 };
-    let ridge = smooth(0.1, 0.0, (side.abs() - 0.34).abs()); let rim = smooth(0.82, 1.0, side.abs()) * smooth(1.2, 0.4, hw * (1.0 - side.abs()));
-    let tip = smooth(hl * 0.4, hl, u.abs()); let bands = 0.5 + 0.5 * sin(u * 1.6 + 3.0 * t.val(x, y, 8));
-    let core = (1.0 - side.abs()).powf(2.0) * (0.55 + 0.45 * bands);
-    let tone = face + 0.12 * (k - 0.5) + 0.25 * ridge + 0.15 * tip + 0.06 * (grain - 0.5) - 0.45 * rim;
-    (S { c: pal(c, tone.clamp(0.02, 0.98)), h: 0.55 + 0.25 * (1.0 - side.abs()) - 0.4 * rim, r: 0.08 }, ((0.08 + 0.3 * core + 0.2 * tip) * (1.0 - rim)).min(0.6))
+    let (fx, fy, edge, id, r) = facet(5, 2, 0); let k = t.pi(id + 400);
+    // la facette : penchée de côté surtout (les faces d'un prisme), un peu en long
+    let side = if t.pi(id + 500) < 0.5 { -1.0 } else { 1.0 }; let tilt = 0.6 + 0.5 * t.pi(id + 600); let (sx, sy) = (side * tilt, (t.pi(id + 650) - 0.5) * 0.5);
+    let slope = fx * sx + fy * sy;
+    let face = -side * 0.75 - sy * 0.5; // tournée vers la lumière (en haut à gauche) ou pas
+    let (gx, gy, edge2, id2, _) = facet(9, 4, 300); let slope2 = (gx * (t.pi(id2 + 700) - 0.5) + gy * (t.pi(id2 + 710) - 0.5)) * 0.6;
+    let rim = 1.0 - smooth(0.0, 0.05, edge); let rim2 = 1.0 - smooth(0.0, 0.04, edge2);
+    let veil = smooth(0.5, 0.85, t.fbm(x + 7.0 * t.fbm(x, y, 2, 2), y * 0.7, 3, 4));
+    let cut = { let a = t.pi(id + 800) * 2.0 - 1.0; let u = x * a + y * (1.0 - a.abs()); 1.0 - smooth(0.0, 0.35, (((u * 0.45 + 13.0 * k).sin()).abs() * 6.0).min(1.0)) } * smooth(0.6, 0.75, t.pi(id + 850));
+    let heart = (1.0 - r * 1.4).max(0.0).powf(1.6); let spark = smooth(0.97, 0.997, t.val(x + 5.0, y, 128)) * (1.0 - rim);
+    let tone = 0.4 + 0.22 * (k - 0.5) + 0.16 * face - 0.22 * slope + 0.07 * slope2 + 0.2 * heart + 0.12 * veil + 0.38 * rim + 0.05 * rim2 + 0.1 * cut + 0.45 * spark;
+    let h = 0.5 + 0.22 * slope + 0.05 * slope2 + 0.04 * rim;
+    (S { c: pal(c, tone.clamp(0.03, 0.98)), h, r: 0.05 }, (0.08 + 0.3 * heart + 0.1 * veil + 0.18 * rim).min(0.55))
 }
 fn cave_mat(name: &str, t: &Tile, x: f64, y: f64) -> Option<(S, f64)> {
     let crystal = |c: [C; 4], t: &Tile| shards(t, x, y, &c);
