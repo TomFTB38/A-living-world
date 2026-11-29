@@ -1100,14 +1100,15 @@ fn capture(a: &[String]) {
             let _ = s.camp_do("objectif ch4.lyra ; site cite"); for _ in 0..4 { s.camp_skip(); wait(&mut s, 2); }
             let o = s.site("cite").unwrap_or([0, 40, 0]); let cell = |q: [i32; 3]| { let c = alw_core::engloutie::at(o, q); [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5] };
             s.player.fly = true; s.player.p = [o[0] as f64 + 10.0, alw_core::gen::SEA + 6.0, o[2] as f64 + 10.0]; pump(&mut s, &mut g);
-            let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && !s.site_built("cite") { wait(&mut s, 3); pump(&mut s, &mut g); } for _ in 0..4 { s.camp_skip(); wait(&mut s, 2); } settle(&mut s, &mut g, 4.0); s.horde.foes.clear();
+            let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && !s.site_built("cite") { wait(&mut s, 3); pump(&mut s, &mut g); }
+            if k != "phare" { let _ = s.camp_do("objectif ch4.hall"); } for _ in 0..6 { s.camp_skip(); wait(&mut s, 2); } settle(&mut s, &mut g, 4.0); s.horde.foes.clear();
             s.inv[8] = Some(alw_core::session::Stack::new("lantern", Some(1)));
             if k == "phare" { s.player.p = [o[0] as f64 + 13.5, alw_core::gen::SEA + 4.0, o[2] as f64 + 11.5]; look_at(&mut s, [o[0] as f64 + 0.5, alw_core::gen::SEA + 1.0, o[2] as f64 + 0.5]); }
             if k == "vannes" { s.player.p = cell([10, 4, 6]); look_at(&mut s, { let c = cell([17, 1, 12]); [c[0], c[1], c[2]] }); }
             if k == "canal" { s.player.p = cell([14, 3, 1]); look_at(&mut s, { let c = cell([15, 4, -10]); [c[0], c[1], c[2]] }); }
             if k == "leviathan" { s.player.fly = false; s.player.p = cell([-7, 3, -27]); wait(&mut s, 40);
-                if let Some(f) = s.horde.foes.iter_mut().find(|f| alw_core::hostile::bestiary().species[f.sp].id == alw_core::engloutie::BOSS) { f.p = cell([-14, 1, -27]); f.up = 1.5; f.yaw = std::f64::consts::FRAC_PI_2; }
-                wait(&mut s, 3); s.player.fly = true; s.player.p = cell([-7, 3, -27]); look_at(&mut s, { let c = cell([-14, 4, -27]); [c[0], c[1] + 1.0, c[2]] }); }
+                let found = s.horde.foes.iter_mut().find(|f| alw_core::hostile::bestiary().species[f.sp].id == alw_core::engloutie::BOSS).map(|f| { f.p = cell([-12, 1, -27]); f.up = 4.0; f.yaw = std::f64::consts::FRAC_PI_2; }).is_some(); println!("Léviathan trouvé : {found}");
+                wait(&mut s, 2); s.player.fly = true; s.player.p = cell([-7, 3, -27]); look_at(&mut s, { let c = cell([-12, 4, -27]); [c[0], c[1] + 1.0, c[2]] }); }
             if k == "sceau" { s.player.fly = false; s.player.p = cell([-17, 3, -10]); wait(&mut s, 2); s.mech.guards.iter_mut().for_each(|g| g.state = 2); let _ = s.camp_do("scene sceau3"); wait(&mut s, 120); }
         }
         println!("{scene} : {:?} ; boussole {:?} ; personnages {:?} ; lieux {:?} ; vue {:?}", s.camp_line(), s.camp_pin().map(|p| p.1), s.camp.npcs, s.camp.sites, s.camp_view().map(|v| (v.title, v.who, v.choices.len()))); s.notes.clear();
