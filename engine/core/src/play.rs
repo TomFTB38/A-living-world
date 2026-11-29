@@ -722,6 +722,7 @@ impl Session {
                 Some("miasma") => self.miasma_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("chill") => self.chill_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("thaw") => self.thaw_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
+                Some("flow") => self.flow_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("tide") => self.tide_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("portal") => self.portal_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("boulder") => self.boulder_load(&a.by_ref().collect::<Vec<_>>().join(" ")),

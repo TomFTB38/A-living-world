@@ -162,9 +162,18 @@ pub struct Chill { pub min: [i32; 3], pub max: [i32; 3], pub drop: f64, pub unti
 /// fil enclenché (`name`). La pioche n'y mord pas (la glace est sous un sceau) : il faut du bois, et de quoi l'allumer.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Thaw { pub name: String, pub fire: [i32; 3], pub ice: Vec<[i32; 3]>, pub need: f64, pub t: f64, pub done: bool }
+/// Un courant : de `min` à `max`, dans l'eau, le joueur est emporté dans la direction `dir` à `speed` blocs par seconde,
+/// pendant la part `on` de chaque cycle de `period` secondes (décalé de `phase`) ; le reste du temps, l'eau est calme. Un
+/// fil enclenché (`off_by`) l'arrête pour de bon. Une cloche d'air hors de la boîte est un abri.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Flow { pub min: [i32; 3], pub max: [i32; 3], pub dir: (i32, i32), pub speed: f64, pub period: f64, pub on: f64, pub phase: f64, pub off_by: String, /** état : il tirait au pas précédent */ pub was: bool }
+impl Flow {
+    /// Le courant tire-t-il à cet instant (`clock` : l'horloge des mécanismes) ?
+    pub fn pulling(&self, clock: f64, stopped: bool) -> bool { !stopped && ((clock + self.phase).rem_euclid(self.period.max(0.1)) < self.on * self.period) }
+}
 /// Tous les mécanismes du monde.
 #[derive(Clone, Debug, Default)]
-pub struct Mech { pub wires: Vec<Wire>, pub pulses: Vec<Pulse>, pub seals: Vec<Seal>, pub homes: Vec<Home>, pub hints: Vec<Hint>, pub guards: Vec<Guard>, pub pools: Vec<Pool>, pub beams: Vec<Beam>, pub lifts: Vec<Lift>, pub dials: Vec<Dial>, pub miasmas: Vec<Miasma>, pub tides: Vec<Tide>, pub carts: Vec<Cart>, pub arenas: Vec<Arena>, pub boulders: Vec<Boulder>, pub portals: Vec<Portal>, pub chills: Vec<Chill>, pub thaws: Vec<Thaw>, /** les coffres au trésor d'un donjon, et ceux de ses salles secrètes */ pub chests: Vec<[i32; 3]>, pub secrets: Vec<[i32; 3]>, /** les coffres au trésor des donjons assemblés */ pub vaults: Vec<[i32; 3]>, crumble: BTreeMap<[i32; 3], f64>, hurt_t: f64, clock: f64, home_t: f64 }
+pub struct Mech { pub wires: Vec<Wire>, pub pulses: Vec<Pulse>, pub seals: Vec<Seal>, pub homes: Vec<Home>, pub hints: Vec<Hint>, pub guards: Vec<Guard>, pub pools: Vec<Pool>, pub beams: Vec<Beam>, pub lifts: Vec<Lift>, pub dials: Vec<Dial>, pub miasmas: Vec<Miasma>, pub tides: Vec<Tide>, pub carts: Vec<Cart>, pub arenas: Vec<Arena>, pub boulders: Vec<Boulder>, pub portals: Vec<Portal>, pub chills: Vec<Chill>, pub thaws: Vec<Thaw>, pub flows: Vec<Flow>, /** les coffres au trésor d'un donjon, et ceux de ses salles secrètes */ pub chests: Vec<[i32; 3]>, pub secrets: Vec<[i32; 3]>, /** les coffres au trésor des donjons assemblés */ pub vaults: Vec<[i32; 3]>, crumble: BTreeMap<[i32; 3], f64>, hurt_t: f64, clock: f64, home_t: f64 }
 
 /// Les dégâts des pics (par atteinte), d'une fléchette, et le temps que tient le sol friable.
 pub const SPIKE_DMG: f64 = 5.0; pub const DART_DMG: f64 = 7.0; pub const CRUMBLE_T: f64 = 0.6;
@@ -184,7 +193,7 @@ impl Mech {
     pub fn is_on_pub(&self, n: &str) -> bool { self.is_on(n) }
     pub fn dial(&self, n: &str) -> Option<&Dial> { self.dials.iter().find(|d| d.name == n) }
     /// Ajoute les mécanismes d'un donjon.
-    pub fn absorb(&mut self, o: Mech) { self.wires.extend(o.wires); self.pulses.extend(o.pulses); self.seals.extend(o.seals); self.homes.extend(o.homes); self.hints.extend(o.hints); self.guards.extend(o.guards); self.pools.extend(o.pools); self.beams.extend(o.beams); self.lifts.extend(o.lifts); self.dials.extend(o.dials); self.miasmas.extend(o.miasmas); self.tides.extend(o.tides); self.arenas.extend(o.arenas); self.boulders.extend(o.boulders); self.portals.extend(o.portals); self.carts.extend(o.carts); self.chills.extend(o.chills); self.thaws.extend(o.thaws); self.chests.extend(o.chests); self.secrets.extend(o.secrets); self.vaults.extend(o.vaults); }
+    pub fn absorb(&mut self, o: Mech) { self.wires.extend(o.wires); self.pulses.extend(o.pulses); self.seals.extend(o.seals); self.homes.extend(o.homes); self.hints.extend(o.hints); self.guards.extend(o.guards); self.pools.extend(o.pools); self.beams.extend(o.beams); self.lifts.extend(o.lifts); self.dials.extend(o.dials); self.miasmas.extend(o.miasmas); self.tides.extend(o.tides); self.arenas.extend(o.arenas); self.boulders.extend(o.boulders); self.portals.extend(o.portals); self.carts.extend(o.carts); self.chills.extend(o.chills); self.thaws.extend(o.thaws); self.flows.extend(o.flows); self.chests.extend(o.chests); self.secrets.extend(o.secrets); self.vaults.extend(o.vaults); }
 }
 fn at_f(a: [i32; 3], b: [i32; 3]) -> [f64; 3] { [(a[0] + b[0]) as f64 * 0.5, (a[1] + b[1]) as f64 * 0.5, (a[2] + b[2]) as f64 * 0.5] }
 fn inside(p: [i32; 3], min: [i32; 3], max: [i32; 3], m: i32) -> bool { (0..3).all(|i| p[i] >= min[i] - m && p[i] <= max[i] + m) }
@@ -296,6 +305,16 @@ impl Session {
                 if !here { self.mech.miasmas[k].was = false; self.mech.miasmas[k].t = 0.0; continue; }
                 if !m.was { self.notes.push("Des spores vous brûlent la gorge !".into()); self.mech.miasmas[k].t = 1.0; } self.mech.miasmas[k].was = true; self.mech.miasmas[k].t -= dt;
                 if self.mech.miasmas[k].t <= 0.0 { self.mech.miasmas[k].t += 1.0; self.harm(m.dps, "Les spores", false); } } }
+        // les courants : dans l'eau, ils emportent le joueur (contre les murs, il s'arrête)
+        for k in 0..self.mech.flows.len() { let fl = self.mech.flows[k].clone(); let pull = fl.pulling(self.mech.clock, !fl.off_by.is_empty() && self.mech.is_on(&fl.off_by));
+            let me = self.player.p; let cell = [me[0].floor() as i32, (me[1] + 0.1).floor() as i32, me[2].floor() as i32];
+            let here = inside(cell, fl.min, fl.max, 0) && self.player.in_water && !self.player.fly && self.dead.is_none() && self.seated.is_none();
+            if pull && here { let (dx, dz) = (fl.dir.0 as f64 * fl.speed * dt, fl.dir.1 as f64 * fl.speed * dt);
+                let free = |s: &Session, x: f64, z: f64| (0..2).all(|h| s.world.get(x.floor() as i32, (me[1] + 0.1 + h as f64 * 0.9).floor() as i32, z.floor() as i32).is_none_or(|b| !crate::blocks::is_solid(b)));
+                let edge = |v: f64, d: f64| v + d + d.signum() * 0.3;
+                if dx != 0.0 && free(self, edge(me[0], dx), me[2]) { self.player.p[0] += dx; } if dz != 0.0 && free(self, me[0], edge(me[2], dz)) { self.player.p[2] += dz; }
+                if !fl.was { self.notes.push("Le courant se lève et vous emporte !".into()); } }
+            self.mech.flows[k].was = pull && here; }
         // les mécanismes gelés : un feu allumé tout contre, et la glace finit par fondre
         for k in 0..self.mech.thaws.len() { let th = &self.mech.thaws[k]; if th.done || self.world.get(th.fire[0], th.fire[1], th.fire[2]) != Some(crate::blocks::B::CAMPFIRE) { continue; }
             let first = th.t == 0.0; let th = &mut self.mech.thaws[k]; th.t += dt; let (melt, ice, fire) = (th.t >= th.need, th.ice.clone(), th.fire);
@@ -521,6 +540,7 @@ impl Session {
         for t in &self.mech.tides { o += &format!("tide {} {} {} {} {}\n", word(&t.name), t.period, t.high, t.t, pts(&[t.near])); }
         for m in &self.mech.miasmas { o += &format!("miasma {} {} {} {}\n", pts(&[m.min]), pts(&[m.max]), m.dps, word(&m.until)); }
         for c in &self.mech.chills { o += &format!("chill {} {} {} {}\n", pts(&[c.min]), pts(&[c.max]), c.drop, word(&c.until)); }
+        for f in &self.mech.flows { o += &format!("flow {} {} {},{} {} {} {} {} {}\n", pts(&[f.min]), pts(&[f.max]), f.dir.0, f.dir.1, f.speed, f.period, f.on, f.phase, word(&f.off_by)); }
         for t in &self.mech.thaws { o += &format!("thaw {} {} {} {} {} {}\n", word(&t.name), pts(&[t.fire]), t.need, t.t, t.done as u8, pts(&t.ice)); }
         if !self.mech.chests.is_empty() { o += &format!("mchest {}\n", pts(&self.mech.chests)); }
         if !self.mech.secrets.is_empty() { o += &format!("msecret {}\n", pts(&self.mech.secrets)); }
@@ -576,6 +596,11 @@ impl Session {
     pub(crate) fn chill_load(&mut self, rest: &str) {
         let a: Vec<&str> = rest.split_whitespace().collect(); if a.len() < 4 { return; } let (m, n) = (pts(a[0]), pts(a[1])); if m.is_empty() || n.is_empty() { return; }
         self.mech.chills.push(Chill { min: m[0], max: n[0], drop: a[2].parse().unwrap_or(0.0), until: if a[3] == "-" { String::new() } else { a[3].to_string() } });
+    }
+    pub(crate) fn flow_load(&mut self, rest: &str) {
+        let a: Vec<&str> = rest.split_whitespace().collect(); if a.len() < 8 { return; } let (m, n) = (pts(a[0]), pts(a[1])); if m.is_empty() || n.is_empty() { return; }
+        let d: Vec<i32> = a[2].split(',').filter_map(|x| x.parse().ok()).collect(); if d.len() < 2 { return; }
+        self.mech.flows.push(Flow { min: m[0], max: n[0], dir: (d[0], d[1]), speed: a[3].parse().unwrap_or(2.0), period: a[4].parse().unwrap_or(6.0), on: a[5].parse().unwrap_or(0.5), phase: a[6].parse().unwrap_or(0.0), off_by: if a[7] == "-" { String::new() } else { a[7].to_string() }, was: false });
     }
     pub(crate) fn thaw_load(&mut self, rest: &str) {
         let a: Vec<&str> = rest.split_whitespace().collect(); if a.len() < 6 { return; } let f = pts(a[1]); if f.is_empty() { return; }

@@ -217,6 +217,8 @@ idole_engloutie | Idole engloutie | matieres | 0.6 | 1 | Une petite idole de jad
 eclat_neant | Éclat du Néant | matieres | 0.4 | 1 | Ce que laisse l'Écho du Néant quand il se dissipe : une pierre noire, froide, où dort une lueur violette. Eldran voudra la voir. |
 prisme_memoire | Prisme de mémoire | matieres | 0.3 | 1 | Un artefact aethérien : un prisme de cristal bleu serti d'or, qui chante doucement. En main, clic droit : il éveille un souvenir. |
 scarabee_ether | Scarabée d'Éther | matieres | 0.2 | 1 | Un scarabée d'or aux ailes de cristal bleu, trouvé dans la chambre secrète des prêtres des sables. Il tiédit dans la main quand on approche d'un lieu aethérien. |
+journal_aren | Journal d'Aren | matieres | 0.3 | 1 | Un carnet de cuir gonflé d'eau, l'écriture serrée d'Aren, le frère de Lyra. Les dernières pages parlent d'hommes au signe de Vaelkar. |
+tablette_vaelkar | Tablette du conseil | matieres | 0.6 | 1 | Une tablette de cristal des archives de la cité : le conseil aethérien y accuse Vaelkar, le gardien de l'Éther, d'avoir ouvert la porte du Néant. |
 rune_serment | Rune du serment | matieres | 0.4 | 1 | Une tablette d'ardoise gravée par les ancêtres de Thoren, trouvée près du deuxième sceau : une ombre enchaînée sous la montagne, et un nom qu'on ne prononce plus. Ils savaient. |
 cape_thoren | Cape du loup gris | habits | 1.6 | 1 | La cape de fourrure de Thoren, agrafée d'une broche de bronze : le froid des cols ne passe plus. Chez les siens, on ne la donne qu'à un frère d'armes. | porte=dos chaud=8 armure=2
 voile_nayra | Voile des sables | habits | 0.3 | 1 | Le voile indigo que Nayra t'a confié, brodé d'or : il garde la tête au frais et la lame des vents de sable. | porte=tete frais=5 armure=2
@@ -567,6 +569,7 @@ egg_gardien_chacal | Œuf : Gardien chacal | oeufs | 0.1 | 64 | Clic droit sur u
 egg_archimage | Œuf : Archimage | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : l'Archimage. Pour essayer les créatures en créatif. |
 egg_echo_neant | Œuf : l'Écho du Néant | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : l'Écho du Néant. Pour essayer les créatures en créatif. |
 egg_colosse_gres | Œuf : le Colosse de grès | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Colosse de grès. Pour essayer les créatures en créatif. |
+egg_leviathan | Œuf : le Léviathan | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Léviathan. Pour essayer les créatures en créatif. |
 egg_gardien_givre | Œuf : le Gardien du givre | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Gardien du givre. Pour essayer les créatures en créatif. |
 egg_rodeuse | Œuf : bête rôdeuse | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : bête rôdeuse. Pour essayer les créatures en créatif. |
 egg_rampant | Œuf : rampant nocturne | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : rampant nocturne. Pour essayer les créatures en créatif. |

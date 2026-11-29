@@ -161,6 +161,38 @@ pub fn parts() -> Vec<(&'static str, VBuf)> {
         glow(p.q, [0.1, 0.88, 0.013, 0.16, 0.96, 0.018], [0.6, 1.2, 1.8]);
     });
 
+    // ---- Lyra, l'exploratrice : jeune, des cheveux sombres coupés court sous des lunettes de plongée relevées sur le front, un
+    // foulard rouge, une veste de cuir usée aux manches retroussées, une sacoche en bandoulière, des bottes hautes ; elle tient
+    // un grappin au bout d'une perche, une corde enroulée autour.
+    let (lskin, lskin2, lhair, jack, jack2, scarf, cloth, rope) = ([0.9, 0.72, 0.6], [0.78, 0.6, 0.5], [0.16, 0.11, 0.09], [0.48, 0.3, 0.17], [0.36, 0.22, 0.12], [0.75, 0.16, 0.12], [0.3, 0.34, 0.3], [0.7, 0.6, 0.42]);
+    m("lyrBody", Mat::Cloth, 0.03, &|p| {
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.09 - 0.06, 0.0, -0.08, sx * 0.09 + 0.06, 0.38, 0.11], jack2, Mat::Leather); p.bm([sx * 0.09 - 0.055, 0.38, -0.055, sx * 0.09 + 0.055, 0.82, 0.065], cloth, Mat::Cloth); }
+        p.column_m(&[(0.78, 0.2, 0.15), (1.0, 0.19, 0.14), (1.25, 0.23, 0.16), (1.42, 0.18, 0.13)], 0.0, jack2, jack, 0.75, Mat::Leather); // la veste
+        p.bm([-0.21, 0.86, -0.15, 0.21, 0.93, 0.16], [0.22, 0.14, 0.08], Mat::Leather); p.bm([-0.04, 0.85, 0.15, 0.04, 0.94, 0.18], [0.7, 0.6, 0.3], Mat::Metal); // la ceinture
+        for k in 0..8 { let t = k as f64 / 7.0; p.bm([-0.17 + t * 0.34 - 0.025, 1.4 - t * 0.55, 0.15, -0.17 + t * 0.34 + 0.025, 1.45 - t * 0.55, 0.17], [0.3, 0.2, 0.1], Mat::Leather); } // la bandoulière
+        p.bm([0.16, 0.78, -0.08, 0.26, 0.98, 0.1], [0.4, 0.27, 0.14], Mat::Leather); // la sacoche
+        p.blob_m([0.0, 1.43, 0.03], [0.13, 0.05, 0.13], scarf, [0.6, 0.1, 0.08], Mat::Cloth); p.bm([0.02, 1.2, 0.13, 0.08, 1.42, 0.16], scarf, Mat::Cloth); // le foulard
+    });
+    m("lyrHead", Mat::Skin, 0.022, &|p| {
+        p.column_m(&[(0.0, 0.06, 0.06), (0.08, 0.095, 0.095), (0.21, 0.1, 0.1), (0.29, 0.085, 0.085)], 0.0, lskin2, lskin, 0.7, Mat::Skin);
+        p.bm([-0.014, 0.13, 0.095, 0.014, 0.17, 0.12], lskin2, PLAIN);
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.038 - 0.016, 0.175, 0.092, sx * 0.038 + 0.016, 0.19, 0.103], [0.3, 0.42, 0.25], PLAIN); }
+        p.bm([-0.024, 0.1, 0.093, 0.024, 0.11, 0.104], [0.6, 0.3, 0.28], PLAIN); // la bouche, un demi-sourire
+        p.blob_m([0.0, 0.25, -0.02], [0.11, 0.09, 0.115], lhair, [0.1, 0.07, 0.06], Mat::Cloth); p.bm([-0.1, 0.06, -0.11, 0.1, 0.24, -0.06], lhair, Mat::Cloth); // les cheveux courts
+        // les lunettes de plongée, relevées sur le front
+        p.bm([-0.1, 0.25, 0.06, 0.1, 0.27, 0.11], [0.25, 0.18, 0.1], Mat::Leather); for sx in [-1.0f64, 1.0] { p.bm([sx * 0.045 - 0.032, 0.24, 0.09, sx * 0.045 + 0.032, 0.3, 0.12], [0.55, 0.45, 0.25], Mat::Metal); glow(p.q, [sx * 0.045 - 0.022, 0.25, 0.118, sx * 0.045 + 0.022, 0.29, 0.122], [0.5, 0.8, 0.9]); }
+    });
+    m("lyrArm", Mat::Cloth, 0.028, &|p| {
+        p.bm([-0.06, -0.3, -0.06, 0.06, 0.04, 0.06], jack, Mat::Leather); p.bm([-0.05, -0.56, -0.05, 0.05, -0.3, 0.05], lskin2, Mat::Skin); p.bm([-0.062, -0.33, -0.062, 0.062, -0.27, 0.062], jack2, Mat::Leather);
+        p.bm([-0.045, -0.64, -0.045, 0.045, -0.56, 0.05], [0.3, 0.2, 0.12], Mat::Leather); // le gant
+    });
+    // le grappin : une perche, quatre crochets de fer, une corde enroulée
+    m("lyrStaff", Mat::Grain, 0.03, &|p| {
+        p.tube_m([0.0, -0.6, 0.0], [0.0, 1.0, 0.0], [0.02, 0.02], [0.018, 0.018], [0.45, 0.33, 0.2], [0.36, 0.26, 0.16], Mat::Grain);
+        for k in 0..4 { let a = k as f64 * std::f64::consts::FRAC_PI_2; p.tube_m([0.0, 1.0, 0.0], [a.sin() * 0.12, 1.12, a.cos() * 0.12], [0.014, 0.014], [0.01, 0.01], [0.42, 0.44, 0.46], [0.55, 0.57, 0.6], Mat::Metal); }
+        for k in 0..6 { let y = 0.2 + k as f64 * 0.05; p.bm([-0.04, y, -0.04, 0.04, y + 0.035, 0.04], rope, Mat::Cloth); }
+    });
+
     // ---- Le Gardien du givre : une armure de géant, vide, que la glace a remplie ; les plaques de fer noirci couvertes de
     // givre, la glace bleue qui sort aux jointures, un heaume à cornes d'où luisent deux yeux d'Éther pâle ; il manie une
     // épée de glace aussi haute qu'un homme.

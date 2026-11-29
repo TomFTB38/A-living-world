@@ -30,7 +30,7 @@ fn solve_r1(s: &mut Session, o: [i32; 3]) { put(s, o, [13, 1, 5]); for l in ru::
 /// Le poids : trois fois vers l'est, trois fois vers le sud.
 fn solve_r2(s: &mut Session, o: [i32; 3]) { let mut b = ru::R2_BLOCK; while b[0] < ru::R2_PLATE[0] { push(s, o, [b[0] - 1, 1, b[2]], b); b[0] += 1; } while b[2] < ru::R2_PLATE[2] { push(s, o, [b[0], 1, b[2] - 1], b); b[2] += 1; } run(s, 0.3); }
 /// Abat toutes les créatures (les gardiens).
-fn slay(s: &mut Session) { let me = s.player.p; for i in 0..s.horde.foes.len() { if s.horde.foes[i].dead == 0.0 { s.horde.foes[i].hp = 1.0; s.horde.strike(i, 999.0, me, "sword", false); } } }
+fn slay(s: &mut Session) { let me = s.player.p; for i in 0..s.horde.foes.len() { if s.horde.foes[i].dead == 0.0 { s.horde.foes[i].hp = 1.0; s.horde.foes[i].up = 1.0; /* le Léviathan : dressé hors de l'eau */ s.horde.strike(i, 999.0, me, "sword", false); } } }
 fn clear_arena(s: &mut Session, o: [i32; 3]) -> bool { put(s, o, [-1, 1, 16]); for _ in 0..240 { run(s, 0.25); if s.mech.arenas.iter().any(|a| a.name == "camp:arene" && a.state == 255) { return true; } if s.mech.arenas[0].out { slay(s); } } false }
 fn flat() -> (Session, [i32; 3]) {
     let seed = alw_core::gen::FLAT | 0x321; let y = alw_core::gen::FLAT_Y;
@@ -408,7 +408,108 @@ fn le_chapitre_trois_de_bout_en_bout() {
     // le retour : ils savaient ; la cape ; le chapitre IV s'annonce (pas encore écrit : il le dit)
     let xp = s.prog.xp; go_to(&mut s, t[0] + 3.0, t[2] + 3.0); talk_to(&mut s, "thoren"); read(&mut s); answer(&mut s, "Vos ancêtres savaient"); let l = read(&mut s); println!("{}", l.join("\n")); s.camp_next();
     assert_eq!(s.quest_state("ch3"), St::Terminee); assert!(s.count("cape_thoren") == 1 && s.prog.xp >= xp + 900.0 && s.flag("neant_connu") && s.camp.codex.iter().any(|c| c == "connaissance"));
-    let (t4, now) = s.camp_line().unwrap(); println!("{t4} — {now}"); assert!(t4.contains("La cité engloutie") && now.contains("à venir")); assert!(s.camp_pin().is_none());
-    talk_to(&mut s, "thoren"); let l = read(&mut s); assert!(l[0].contains("Le feu brûle au col"), "{l:?}"); answer(&mut s, "À plus tard");
+    let (t4, now) = s.camp_line().unwrap(); println!("{t4} — {now}"); assert!(t4.contains("La cité engloutie") && now.starts_with("Parler à Thoren")); assert_eq!(s.camp_pin().unwrap().1, "Thoren");
+    talk_to(&mut s, "thoren"); let l = read(&mut s); assert!(l[0].contains("Te revoilà, frère d'armes"), "{l:?}"); answer(&mut s, "Pas maintenant"); s.camp_next(); assert_eq!(s.quest_state("ch4"), St::Suspendue);
     let t = s.save_text(); let mut l = Session::new(SEED, &Preset { radius: 1, lod1: 1.5, lod2: 2.5 }, 2, [0.5, 70.0, 0.5]); l.load_text(&t).unwrap(); assert_eq!(l.quest_state("ch3"), St::Terminee); assert_eq!(l.camp.npcs.len(), 3);
+}
+
+// ------------------------------------------------------------------------------------------------- chapitre IV
+use alw_core::engloutie as en;
+fn flat_sunken() -> (Session, [i32; 3]) {
+    let seed = alw_core::gen::FLAT | 0x324; let y = alw_core::gen::FLAT_Y;
+    let mut s = Session::new(seed, &Preset { radius: 2, lod1: 1.5, lod2: 2.5 }, 4, [0.5, y as f64 + 1.0, 0.5]); ready(&mut s); s.set_creative(false); s.hour = 12.0;
+    run(&mut s, 0.2); s.wild.all.clear(); s.horde.foes.clear(); let o = [0, y, 0]; s.build_sunken(o); s.camp.sites.insert("cite".into(), Site { o, built: true }); let _ = s.sync(); s.notes.clear(); (s, o)
+}
+fn eat(o: [i32; 3], q: [i32; 3]) -> [i32; 3] { en::at(o, q) }
+fn eput(s: &mut Session, o: [i32; 3], q: [i32; 3]) { let c = eat(o, q); s.player.p = [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5]; s.player.v = [0.0; 3]; s.player.fly = false; }
+fn ename(s: &Session, o: [i32; 3], q: [i32; 3]) -> &'static str { name(s, eat(o, q)) }
+fn ereach(s: &Session, o: [i32; 3], q: [i32; 3]) -> BTreeSet<[i32; 3]> { reach(&s.world, eat(o, q), eat(o, [-29, -1, -37]), eat(o, [23, en::tower_top(o) + 3, 16])) }
+fn einto(set: &BTreeSet<[i32; 3]>, o: [i32; 3], r: en::Room) -> bool { set.iter().any(|c| { let (u, v, w) = (c[0] - o[0], c[1] - (o[1] - en::DEPTH), c[2] - o[2]); u >= r.0 && u <= r.1 && w >= r.2 && w <= r.3 && v >= r.4 && v <= r.5 }) }
+fn ebars(s: &Session, o: [i32; 3], q: [i32; 3]) -> bool { ename(s, o, q).starts_with("iron_bars") }
+fn epush(s: &mut Session, o: [i32; 3], from: [i32; 3], b: [i32; 3]) { eput(s, o, from); run(s, 0.05); eput(s, o, from); assert!(s.push_at(eat(o, b)), "pas de bloc en {b:?}"); run(s, 0.15); }
+/// La salle des vannes : la vanne vide la salle ; le bloc, cinq fois vers l'est ; la vanne la remplit de nouveau.
+fn solve_e1(s: &mut Session, o: [i32; 3]) {
+    eput(s, o, [9, 3, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(s, 3.0); assert_eq!(ename(s, o, [14, 2, 9]), "air", "la salle se vide");
+    let mut b = en::R1_BLOCK; while b[0] < en::R1_TARGET[0] { epush(s, o, [b[0] - 1, 1, b[2]], b); b[0] += 1; } run(s, 0.4);
+    eput(s, o, [9, 3, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(s, 3.0); assert_eq!(ename(s, o, [14, 2, 9]), "water", "la salle se remplit");
+}
+/// Le canal : on le remonte (la turbine arrête le courant).
+fn solve_e2(s: &mut Session, o: [i32; 3]) { eput(s, o, [12, 3, -23]); run(s, 0.2); assert!(s.lever_at(eat(o, en::TURBINE))); run(s, 0.3); }
+/// Les noyés : on entre, on abat chaque vague.
+fn solve_e3(s: &mut Session, o: [i32; 3]) -> bool { eput(s, o, [14, 1, -27]); for _ in 0..240 { run(s, 0.25); if s.mech.arenas.iter().any(|a| a.name == "eng:arene" && a.state == 255) { return true; } let me = s.player.p; for i in 0..s.horde.foes.len() { if s.horde.foes[i].dead == 0.0 { s.horde.foes[i].hp = 1.0; s.horde.strike(i, 999.0, me, "sword", false); } } } false }
+
+#[test]
+fn la_cite_engloutie_salle_par_salle() {
+    let (mut s, o) = flat_sunken(); let top = en::tower_top(o);
+    // le phare : l'échelle du dehors jusqu'au sommet ; dedans, l'escalier en colimaçon descend au sec jusqu'au hall
+    assert!(ename(&s, o, [0, top, 3]).starts_with("ladder"), "l'échelle du dehors"); let r = ereach(&s, o, [0, top + 1, 1]);
+    assert!(einto(&r, o, en::A), "du sommet du phare au hall"); assert!(einto(&r, o, en::R1), "la salle des vannes (sous l'eau)"); assert!(!einto(&r, o, en::R2), "la grille haute tient");
+    assert_eq!(ename(&s, o, [0, 5, 0]), "stone_bricks"); assert!(r.contains(&eat(o, [0, 3, 3])), "la porte du pied du phare");
+    assert_eq!(ename(&s, o, [0, 1, 9]), "water", "le hall à demi inondé"); assert_eq!(ename(&s, o, [0, 3, 9]), "air");
+    // 1 — sous l'eau, le bloc ne bouge pas ; vidée, la salle laisse pousser le bloc ; la grille est alors hors d'atteinte ; remplie, on y nage
+    assert_eq!(ename(&s, o, [14, 4, 9]), "water", "pleine d'eau"); assert_eq!(ename(&s, o, [14, 5, 9]), "air", "une couche d'air");
+    eput(&mut s, o, [11, 1, 9]); run(&mut s, 0.1); eput(&mut s, o, [11, 1, 9]); s.push_at(eat(o, en::R1_BLOCK)); run(&mut s, 0.2); assert_eq!(ename(&s, o, en::R1_BLOCK), "push_block", "sous l'eau, il ne bouge pas");
+    eput(&mut s, o, [9, 3, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(&mut s, 3.0); assert_eq!(ename(&s, o, [14, 2, 9]), "air");
+    let mut b = en::R1_BLOCK; while b[0] < en::R1_TARGET[0] { epush(&mut s, o, [b[0] - 1, 1, b[2]], b); b[0] += 1; } run(&mut s, 0.4);
+    assert!(s.mech.is_on_pub("eng:t1")); assert!(!ebars(&s, o, [14, 3, 4]), "la grille haute se lève"); assert!(!einto(&ereach(&s, o, [14, 1, 7]), o, en::R2), "salle vide : la grille est trop haute");
+    assert!(ereach(&s, o, [14, 1, 7]).contains(&eat(o, [8, 3, 10])), "l'échelle remonte au couloir");
+    eput(&mut s, o, [9, 3, 11]); assert!(s.lever_at(eat(o, en::R1_VALVE))); run(&mut s, 3.0); assert_eq!(ename(&s, o, [14, 4, 9]), "water", "la salle se remplit"); assert!(einto(&ereach(&s, o, [8, 3, 10]), o, en::R2), "on nage jusqu'au canal");
+    // 2 — le canal : jamais plus de sept cases d'eau entre deux bouffées d'air ; le courant ramène par bouffées ; dans une cloche, on est à l'abri
+    let mut run_len = 0; let mut worst = 0; for w in -21..=3 { let bell = en::BELLS.iter().any(|b| (w - b).abs() <= 1); run_len = if bell { 0 } else { run_len + 1 }; worst = worst.max(run_len); } println!("canal : {worst} cases sans air au plus"); assert!(worst <= 7);
+    let mut moved = 0.0f64; for _ in 0..2 { eput(&mut s, o, [14, 2, -12]); let z0 = s.player.p[2]; run(&mut s, en::CURRENT.1); moved = moved.max(s.player.p[2] - z0); } println!("courant : {moved:.1} blocs"); assert!(moved > 4.0, "le courant ramène en arrière");
+    eput(&mut s, o, [17, 4, -9]); let z0 = s.player.p[2]; run(&mut s, en::CURRENT.1); assert!((s.player.p[2] - z0).abs() < 1.5, "la cloche d'air est un abri"); assert!(s.air > 50.0, "on y respire ({:.0})", s.air);
+    solve_e2(&mut s, o); assert!(s.mech.is_on_pub("eng:turbine")); eput(&mut s, o, [14, 2, -12]); let z0 = s.player.p[2]; run(&mut s, en::CURRENT.1); assert!((s.player.p[2] - z0).abs() < 1.0, "la turbine arrête le courant");
+    // 3 — les noyés : trois vagues ; la porte des archives retombe pendant l'assaut
+    eput(&mut s, o, [14, 1, -27]); run(&mut s, 0.5); assert!(ebars(&s, o, [7, 3, -28]), "la porte retombe"); assert!(solve_e3(&mut s, o), "l'assaut repoussé"); run(&mut s, 0.5); assert!(!ebars(&s, o, [7, 3, -28]));
+    assert!(einto(&ereach(&s, o, [14, 1, -27]), o, en::R4), "les archives");
+    let ch = en::chest(o); s.open_chest(ch); assert!(s.chests[&ch].iter().flatten().any(|st| st.item == "journal_aren") && s.chests[&ch].iter().flatten().any(|st| st.item == "tablette_vaelkar")); s.close_chest(); s.inv_open = false;
+    // 4 — le Léviathan : les grilles retombent ; vaincu, elles se relèvent ; le sceau est derrière
+    let sp = alw_core::hostile::species(en::BOSS).expect("le Léviathan existe"); assert!(alw_core::hostile::bestiary().species[sp].boss);
+    eput(&mut s, o, [-7, 3, -27]); run(&mut s, 0.4); assert!(ebars(&s, o, [-4, 3, -28]) && ebars(&s, o, [-17, 3, -15]), "les grilles retombent"); let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("il nage"); println!("Léviathan : {:.0} PV", s.horde.foes[i].hp);
+    slay(&mut s); run(&mut s, 1.0); assert!(s.mech.guards.iter().any(|g| g.species == en::BOSS && g.state == 2)); assert!(!ebars(&s, o, [-17, 3, -15])); assert!(einto(&ereach(&s, o, [-7, 3, -27]), o, en::R6), "le troisième sceau");
+    for q in en::essentials(o) { let b = s.world.get(q[0], q[1], q[2]).unwrap(); assert!(s.sealed(q, b), "{} en {q:?} est protégé", BLOCKS[b as usize].name); }
+    let t = s.save_text(); let mut l = Session::new(alw_core::gen::FLAT | 0x324, &Preset { radius: 1, lod1: 1.5, lod2: 2.5 }, 2, [0.5, 70.0, 0.5]); l.load_text(&t).unwrap();
+    assert!(l.mech.flows.len() == 1 && l.mech.pools.len() == 1, "le courant et la citerne rechargés");
+    let p = en::carve_plan([0, 40, 0]); assert!(p.values().all(|b| *b != 0)); println!("cité : {} cases", p.len());
+}
+
+#[test]
+fn le_chapitre_quatre_de_bout_en_bout() {
+    let mut s = world(); presage(&mut s); s.add_item("prisme_memoire", 1);
+    let skip = |s: &mut Session| for _ in 0..10 { if s.camp.play.is_some() { s.camp_skip(); } run(s, 0.1); };
+    s.camp_do("objectif prologue.eldran ; quete ch1 acceptee ; objectif ch1.retour").unwrap();
+    for _ in 0..400 { run(&mut s, 0.05); if s.npc("nayra").is_some() { break; } std::thread::sleep(std::time::Duration::from_millis(25)); }
+    s.camp_do("quete ch2 acceptee ; codex sceau1 ; objectif ch2.retour ; quete ch3 acceptee ; place thoren").unwrap(); skip(&mut s);
+    for _ in 0..600 { run(&mut s, 0.05); if s.npc("thoren").is_some() { break; } std::thread::sleep(std::time::Duration::from_millis(25)); }
+    s.camp_do("objectif ch3.retour").unwrap(); skip(&mut s); assert_eq!(s.quest_state("ch3"), St::Terminee); assert_eq!(s.quest_state("ch4"), St::Disponible);
+    let t = s.npc("thoren").unwrap(); go_to(&mut s, t[0] + 3.0, t[2] + 3.0); run(&mut s, 0.6);
+    talk_to(&mut s, "thoren"); let l = read(&mut s); println!("{}", l.join("\n")); answer(&mut s, "J'irai la trouver"); read(&mut s); s.camp_next(); assert_eq!(s.quest_state("ch4"), St::Acceptee);
+    for _ in 0..600 { run(&mut s, 0.05); if s.npc("lyra").is_some() { break; } std::thread::sleep(std::time::Duration::from_millis(25)); }
+    let ly = s.npc("lyra").expect("Lyra a sa place"); let v = s.camp.npcs["lyra"].village.clone(); println!("Lyra en {ly:?}, {v:?}, à {:.0} m de Thoren", (ly[0] - t[0]).hypot(ly[2] - t[2])); assert_eq!(s.camp_pin().unwrap().1, "Lyra");
+    let k = alw_core::gen::WorldGen::new(s.seed).villages_near(ly[0], ly[2], 60.0).first().map(|x| x.kind); println!("village : {k:?}");
+    // Lyra : son frère ; sa barque ; la cité au large
+    go_to(&mut s, ly[0] + 3.0, ly[2] + 3.0); run(&mut s, 0.6); assert!(s.camp.npcs["lyra"].fixed);
+    talk_to(&mut s, "lyra"); let l = read(&mut s); println!("{}", l.join("\n")); assert!(l.iter().any(|x| x.contains("Je ne cherche pas à sauver le monde. Je cherche simplement quelqu'un qui compte pour moi.")), "{l:?}");
+    answer(&mut s, "Je t'aiderai"); let l = read(&mut s); println!("{}", l.join("\n")); s.camp_next(); assert_eq!(s.relation("lyra"), 2); assert!(s.count("boat") >= 1, "la barque");
+    assert!(s.camp.done.contains("ch4.lyra") && s.flag("site:cite")); assert_eq!(s.camp_pin().unwrap().1, "Cité engloutie");
+    let o = s.site("cite").unwrap(); let d = (o[0] as f64 - ly[0]).hypot(o[2] as f64 - ly[2]); let depth = alw_core::gen::SEA as i32 - o[1]; println!("cité en {o:?}, à {d:.0} m de Lyra, {depth} blocs d'eau : {}", s.camp_line().unwrap().1);
+    assert!((150.0..520.0).contains(&d)); assert!((2..=20).contains(&depth), "en mer");
+    // la cité : elle se bâtit à l'approche ; le phare (une cinématique) ; puis salle par salle
+    go_to(&mut s, o[0] as f64 + 6.0, o[2] as f64 + 6.0); run(&mut s, 1.0); assert!(s.site_built("cite"), "bâtie"); let top = en::tower_top(o); assert!(ename(&s, o, [0, top, 0]).starts_with("stone"), "le phare sort de l'eau");
+    eput(&mut s, o, [0, top + 1, 2]); run(&mut s, 0.6); let vw = s.camp_view().expect("la cinématique du phare"); assert_eq!(vw.title, "Le phare englouti"); s.camp_skip(); assert!(s.camp.done.contains("ch4.phare"));
+    eput(&mut s, o, [0, 3, 6]); run(&mut s, 0.6); assert!(s.camp.done.contains("ch4.hall") && s.camp.codex.iter().any(|c| c == "cite"));
+    solve_e1(&mut s, o); run(&mut s, 0.6); assert!(s.camp.done.contains("ch4.vannes"));
+    eput(&mut s, o, [14, 1, -27]); run(&mut s, 0.6); assert!(s.camp.done.contains("ch4.canal")); solve_e2(&mut s, o); assert!(solve_e3(&mut s, o)); run(&mut s, 0.6); assert!(s.camp.done.contains("ch4.noyes"));
+    let t2 = s.save_text(); let mut l = Session::new(SEED, &Preset { radius: 1, lod1: 1.5, lod2: 2.5 }, 2, [0.5, 70.0, 0.5]); l.load_text(&t2).unwrap(); assert_eq!(l.camp.npcs, s.camp.npcs); assert_eq!(l.camp.sites, s.camp.sites);
+    let ch = en::chest(o); eput(&mut s, o, [3, 3, -28]); s.open_chest(ch); let items: Vec<(usize, String)> = s.chests[&ch].iter().enumerate().filter_map(|(i, st)| st.map(|st| (i, st.item.to_string()))).collect();
+    for (i, it) in items { if it == "journal_aren" || it == "tablette_vaelkar" { let st = s.chests.get_mut(&ch).unwrap()[i].take().unwrap(); s.add_item(st.item, st.n.unwrap_or(1)); } } s.close_chest(); s.inv_open = false; run(&mut s, 0.6);
+    assert!(s.camp.done.contains("ch4.archives") && s.camp.codex.iter().any(|c| c == "archives"), "la faute de Vaelkar");
+    eput(&mut s, o, [-7, 3, -27]); run(&mut s, 0.6); assert_eq!(s.camp_music_pub(), Some(alw_core::audio::Mood::Ombre)); slay(&mut s); run(&mut s, 1.0); assert!(s.camp.done.contains("ch4.leviathan"));
+    eput(&mut s, o, [-17, 3, -9]); run(&mut s, 0.6); let vw = s.camp_view().expect("la cinématique du sceau"); assert_eq!(vw.title, "Le troisième sceau"); s.camp_skip();
+    assert!(s.camp.done.contains("ch4.sceau") && s.camp.codex.iter().any(|c| c == "sceau3")); assert_eq!(s.camp_pin().unwrap().1, "Lyra");
+    // le retour : le journal ; Aren est vivant ; le chapitre V s'annonce
+    let xp = s.prog.xp; go_to(&mut s, ly[0] + 3.0, ly[2] + 3.0); talk_to(&mut s, "lyra"); read(&mut s); answer(&mut s, "J'ai trouvé pire"); read(&mut s); answer(&mut s, "Voici son journal"); let l = read(&mut s); println!("{}", l.join("\n")); s.camp_next();
+    assert_eq!(s.quest_state("ch4"), St::Terminee); assert!(s.flag("aren_vivant") && s.count("journal_aren") == 0 && s.prog.xp >= xp + 1100.0 && s.relation("lyra") == 4);
+    let (t5, now) = s.camp_line().unwrap(); println!("{t5} — {now}"); assert!(t5.contains("La forêt sans vie") && now.contains("à venir")); assert!(s.camp_pin().is_none());
+    let t = s.save_text(); let mut l = Session::new(SEED, &Preset { radius: 1, lod1: 1.5, lod2: 2.5 }, 2, [0.5, 70.0, 0.5]); l.load_text(&t).unwrap(); assert_eq!(l.quest_state("ch4"), St::Terminee); assert_eq!(l.camp.npcs.len(), 4);
 }

@@ -971,6 +971,21 @@ fn surface(out: &mut Vec<(&'static str, VBuf)>) {
     });
     m("verMound", Mat::Grain, 0.05, &|p| { p.blob([0.0, 0.02, 0.0], [0.5, 0.16, 0.5], sand, sand2); p.blob([0.3, 0.0, -0.36], [0.26, 0.1, 0.26], sand, sand2); p.blob([-0.32, 0.0, -0.3], [0.22, 0.08, 0.22], sand, sand2); });
 
+    // ---- Le Léviathan : un serpent de mer cuirassé d'écailles vert sombre à reflets de nacre, le ventre pâle, une crête de
+    // nageoires bleues, une tête de dragon des eaux aux yeux d'Éther ; sous l'eau, on n'en voit que les remous.
+    let (sc, sc2, nacre, fin, lbelly) = ([0.12, 0.34, 0.32], [0.07, 0.2, 0.2], [0.55, 0.75, 0.72], [0.2, 0.45, 0.7], [0.72, 0.78, 0.66]);
+    m("levSeg", Mat::Chitin, 0.045, &|p| {
+        p.blob([0.0, 0.22, 0.0], [0.36, 0.26, 0.36], sc, sc2); for k in 0..4 { let a = k as f64 * std::f64::consts::FRAC_PI_2 + 0.4; p.bm([a.sin() * 0.3 - 0.05, 0.3, a.cos() * 0.3 - 0.05, a.sin() * 0.3 + 0.05, 0.36, a.cos() * 0.3 + 0.05], nacre, PLAIN); }
+        p.bm([-0.2, 0.08, 0.27, 0.2, 0.36, 0.37], lbelly, PLAIN); p.bm([-0.025, 0.36, -0.36, 0.025, 0.62, -0.06], fin, PLAIN); // la crête
+    });
+    m("levHead", Mat::Chitin, 0.04, &|p| {
+        p.column_m(&[(0.0, 0.36, 0.36), (0.3, 0.32, 0.34), (0.55, 0.22, 0.3)], 0.0, sc2, sc, 0.7, Mat::Chitin);
+        p.bm([-0.16, 0.25, 0.2, 0.16, 0.42, 0.62], sc, Mat::Chitin); p.bm([-0.14, 0.16, 0.22, 0.14, 0.25, 0.6], lbelly, PLAIN); // le museau, la mâchoire
+        for k in 0..6 { let x = -0.12 + k as f64 * 0.048; p.bm([x, 0.23, 0.56, x + 0.02, 0.29, 0.6], [0.95, 0.95, 0.9], PLAIN); } // les crocs
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.17 - 0.03, 0.42, 0.35, sx * 0.17 + 0.03, 0.47, 0.42], [0.85, 1.0, 0.9], PLAIN); p.tube_m([sx * 0.15, 0.48, 0.0], [sx * 0.32, 0.8, -0.25], [0.04, 0.04], [0.01, 0.01], fin, nacre, PLAIN); } // les yeux, les cornes-nageoires
+    });
+    m("levMound", PLAIN, 0.05, &|p| { for (x, z, r) in [(0.0, 0.0, 0.55), (0.35, -0.4, 0.3), (-0.4, -0.3, 0.26), (0.1, 0.5, 0.22)] { p.bm([x - r, 0.0, z - r, x + r, 0.03, z + r], [0.75, 0.88, 0.92], PLAIN); } });
+
     // ---- Harpie : un corps d'oiseau de proie à tête de femme échevelée, des serres, deux grandes ailes sombres.
     let (fe, fe2, skin, hair) = ([0.3, 0.24, 0.3], [0.5, 0.42, 0.4], [0.78, 0.66, 0.58], [0.16, 0.1, 0.14]);
     m("hrpBody", Mat::Feather, 0.035, &|p| {

@@ -21,7 +21,13 @@
 //! pillards (`assaut`, compté à leur chute près du village), apaiser une querelle (selon la réponse), apporter du bois, ou le
 //! convaincre (le sceau brisé, le voile de Nayra ; l'or le fâche). La confiance acquise, le serment : le sanctuaire gelé
 //! (`givre.rs`) se montre. Son froid, ses braseros, ses leviers pris dans la glace, son puits à trois niveaux, le Gardien du
-//! givre, le deuxième sceau ; retour à Thoren, la cape ; le chapitre IV s'annonce (pas encore écrit : il le dit). Les personnages (`PEOPLE`) et les lieux (`SITES`) sont des tables : un chapitre
+//! givre, le deuxième sceau ; retour à Thoren, la cape.
+//!
+//! Le chapitre IV : Thoren envoie le joueur sur la côte, chez Lyra (le port le plus proche ; son camp sur la côte s'il n'y en a
+//! pas), qui cherche son frère Aren, perdu dans la cité engloutie. Elle prête sa barque ; la cité (`engloutie.rs`) est en mer,
+//! au large : le phare, la salle des vannes, le canal des courants et ses cloches d'air, les noyés, les archives (le journal
+//! d'Aren, la faute de Vaelkar), le Léviathan, le troisième sceau ; retour à Lyra (ce qu'on lui dit compte) ; le chapitre V
+//! s'annonce (pas encore écrit : il le dit). Les personnages (`PEOPLE`) et les lieux (`SITES`) sont des tables : un chapitre
 //! de plus, c'est une ligne dans chacune, son lieu en Rust (ses salles), et son texte dans `campagne.txt`.
 //!
 //! Pendant une conversation ou une cinématique, le monde attend (`Session::tick` s'arrête là). Échap quitte une
@@ -43,25 +49,25 @@ pub const ELDRAN: &str = "eldran";
 pub const REACH: f64 = 4.5;
 /// Les lieux de la campagne : la première ruine (chapitre I), la cité ensevelie sous le désert (chapitre II), le sanctuaire
 /// gelé sous les montagnes (chapitre III).
-pub const SITES: [&str; 3] = ["ruine", "temple", "givre"];
+pub const SITES: [&str; 4] = ["ruine", "temple", "givre", "cite"];
 /// Les personnages qui ont une place dans le monde : (id, le préfixe de leurs pièces sculptées, le lieu qu'ils font connaître).
-pub const PEOPLE: [(&str, &str, &str); 3] = [("eldran", "eld", "ruine"), ("nayra", "nay", "temple"), ("thoren", "tho", "givre")];
+pub const PEOPLE: [(&str, &str, &str); 4] = [("eldran", "eld", "ruine"), ("nayra", "nay", "temple"), ("thoren", "tho", "givre"), ("lyra", "lyr", "cite")];
 /// Les salles d'un lieu, que les objectifs reconnaissent.
-pub fn site_zones(l: &str) -> Vec<&'static str> { match l { "ruine" => crate::ruine::ZONES.iter().map(|z| z.0).collect(), "temple" => crate::sables::ZONES.iter().map(|z| z.0).collect(), "givre" => crate::givre::ZONES.iter().map(|z| z.0).collect(), _ => Vec::new() } }
+pub fn site_zones(l: &str) -> Vec<&'static str> { match l { "ruine" => crate::ruine::ZONES.iter().map(|z| z.0).collect(), "temple" => crate::sables::ZONES.iter().map(|z| z.0).collect(), "givre" => crate::givre::ZONES.iter().map(|z| z.0).collect(), "cite" => crate::engloutie::ZONES.iter().map(|z| z.0).collect(), _ => Vec::new() } }
 /// Les fils d'un lieu, que les objectifs attendent.
-pub fn site_wires(l: &str) -> Vec<&'static str> { match l { "ruine" => crate::ruine::WIRES.to_vec(), "temple" => crate::sables::WIRES.to_vec(), "givre" => crate::givre::WIRES.to_vec(), _ => Vec::new() } }
-fn site_tag(l: &str) -> &'static str { match l { "temple" => crate::sables::TAG, "givre" => crate::givre::TAG, _ => crate::ruine::TAG } }
-fn site_boss(l: &str) -> &'static str { match l { "temple" => crate::sables::BOSS, "givre" => crate::givre::BOSS, _ => crate::ruine::BOSS } }
+pub fn site_wires(l: &str) -> Vec<&'static str> { match l { "ruine" => crate::ruine::WIRES.to_vec(), "temple" => crate::sables::WIRES.to_vec(), "givre" => crate::givre::WIRES.to_vec(), "cite" => crate::engloutie::WIRES.to_vec(), _ => Vec::new() } }
+fn site_tag(l: &str) -> &'static str { match l { "temple" => crate::sables::TAG, "givre" => crate::givre::TAG, "cite" => crate::engloutie::TAG, _ => crate::ruine::TAG } }
+fn site_boss(l: &str) -> &'static str { match l { "temple" => crate::sables::BOSS, "givre" => crate::givre::BOSS, "cite" => crate::engloutie::BOSS, _ => crate::ruine::BOSS } }
 /// Le nom d'un lieu, pour la boussole.
-pub fn site_label(l: &str) -> &'static str { match l { "temple" => "Cité ensevelie", "givre" => "Sanctuaire gelé", _ => "Ruine aethérienne" } }
+pub fn site_label(l: &str) -> &'static str { match l { "temple" => "Cité ensevelie", "givre" => "Sanctuaire gelé", "cite" => "Cité engloutie", _ => "Ruine aethérienne" } }
 /// L'emprise d'un lieu bâti en `o`, et ses cases indispensables.
-fn site_span(l: &str, o: [i32; 3]) -> ([i32; 3], [i32; 3]) { match l { "temple" => crate::sables::span(o), "givre" => crate::givre::span(o), _ => crate::ruine::span(o) } }
-fn site_essentials(l: &str, o: [i32; 3]) -> Vec<[i32; 3]> { match l { "temple" => crate::sables::essentials(o), "givre" => crate::givre::essentials(o), _ => crate::ruine::essentials(o) } }
+fn site_span(l: &str, o: [i32; 3]) -> ([i32; 3], [i32; 3]) { match l { "temple" => crate::sables::span(o), "givre" => crate::givre::span(o), "cite" => crate::engloutie::span(o), _ => crate::ruine::span(o) } }
+fn site_essentials(l: &str, o: [i32; 3]) -> Vec<[i32; 3]> { match l { "temple" => crate::sables::essentials(o), "givre" => crate::givre::essentials(o), "cite" => crate::engloutie::essentials(o), _ => crate::ruine::essentials(o) } }
 /// Le cœur visible d'un lieu (son esplanade), où pointe la boussole.
-pub fn site_anchor(l: &str, o: [i32; 3]) -> [f64; 3] { let c = match l { "temple" => crate::sables::PLAZA, "givre" => crate::givre::PLAZA, _ => crate::ruine::PLAZA }; [o[0] as f64 + c.0 as f64 + 0.5, o[1] as f64 + 1.0, o[2] as f64 + c.1 as f64 + 0.5] }
+pub fn site_anchor(l: &str, o: [i32; 3]) -> [f64; 3] { if l == "cite" { return [o[0] as f64 + 0.5, crate::gen::SEA + 1.0, o[2] as f64 + 0.5]; } let c = match l { "temple" => crate::sables::PLAZA, "givre" => crate::givre::PLAZA, _ => crate::ruine::PLAZA }; [o[0] as f64 + c.0 as f64 + 0.5, o[1] as f64 + 1.0, o[2] as f64 + c.1 as f64 + 0.5] }
 /// La boîte d'une salle d'un lieu bâti en `o`.
 pub fn site_zone(l: &str, o: [i32; 3], z: &str) -> Option<([i32; 3], [i32; 3])> {
-    match l { "ruine" => crate::ruine::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::ruine::zone(o, *b)), "temple" => crate::sables::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::sables::zone(o, *b)), "givre" => crate::givre::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::givre::zone(o, *b)), _ => None }
+    match l { "ruine" => crate::ruine::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::ruine::zone(o, *b)), "temple" => crate::sables::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::sables::zone(o, *b)), "givre" => crate::givre::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::givre::zone(o, *b)), "cite" => crate::engloutie::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::engloutie::zone(o, *b)), _ => None }
 }
 
 /// Un personnage posé dans le monde : où il se tient (posé pour de bon une fois le monde chargé là), son village.
@@ -165,6 +171,28 @@ pub fn seek_mountain(seed: i32, x: f64, z: f64, avoid: &[(i32, i32)]) -> Found {
         at.unwrap_or_else(|| place_in(&g, g.villages_near(x, z, 6000.0).into_iter().find(|v| !avoid.contains(&v.id)), x, z)) } };
     Found { who: "thoren".into(), site: frost_spot(&g, npc.at[0], npc.at[2]), npc }
 }
+/// Où se tiendra Lyra : dans le port le plus proche de (x, z) ; sans port à six kilomètres, son camp est dressé sur la côte la
+/// plus proche ; sans côte, dans le village le plus proche. La cité engloutie, en mer, au large.
+pub fn seek_coast(seed: i32, x: f64, z: f64, avoid: &[(i32, i32)]) -> Found {
+    let g = crate::gen::WorldGen::new(seed);
+    let mut v = None; for r in [3000.0, 6000.0] { v = g.villages_near(x, z, r).into_iter().find(|v| v.kind == "port" && !avoid.contains(&v.id)); if v.is_some() { break; } }
+    let npc = match v { Some(v) => place_in(&g, Some(v), x, z), None => {
+        let sea = |px: f64, pz: f64| { let c = g.column(px, pz); c.water != 0.0 && (c.water - crate::gen::SEA).abs() < 0.6 };
+        let mut at = None; 'r: for k in 1..=40 { let d = k as f64 * 150.0; for j in 0..24 { let a = j as f64 * std::f64::consts::TAU / 24.0; let (px, pz) = (x + a.sin() * d, z + a.cos() * d); let c = g.column(px, pz);
+            if c.water == 0.0 && c.h > crate::gen::SEA + 1.0 && [(12.0, 0.0), (-12.0, 0.0), (0.0, 12.0), (0.0, -12.0)].iter().any(|(dx, dz)| sea(px + dx, pz + dz)) { at = Some(Npc { at: [px.floor() + 0.5, c.h.ceil(), pz.floor() + 0.5], fixed: false, village: None }); break 'r; } } }
+        at.unwrap_or_else(|| place_in(&g, g.villages_near(x, z, 6000.0).into_iter().find(|v| !avoid.contains(&v.id)), x, z)) } };
+    Found { who: "lyra".into(), site: sea_spot(&g, npc.at[0], npc.at[2]), npc }
+}
+/// L'emplacement de la cité engloutie : en mer, à deux à quatre cents pas, là où le fond est à cinq ou quatorze blocs sous
+/// l'eau, et l'eau tout autour (le fond, son bloc du dessus). Faute de mieux, on relâche les conditions.
+pub fn sea_spot(g: &crate::gen::WorldGen, x: f64, z: f64) -> [i32; 3] {
+    let bed = |c: &crate::gen::Column| c.h.ceil() as i32 - 1; let sea = crate::gen::SEA as i32;
+    for (lo, hi, around) in [(5, 14, 3), (4, 16, 2), (3, 20, 1), (2, 40, 0)] { for d in [240.0, 290.0, 200.0, 340.0, 400.0, 480.0] { for k in 0..24 { let a = k as f64 * std::f64::consts::TAU / 24.0 + 0.2; let (rx, rz) = (x + a.sin() * d, z + a.cos() * d);
+        let c = g.column(rx, rz); if c.water == 0.0 || (c.water - crate::gen::SEA).abs() > 0.6 { continue; } let depth = sea - bed(&c); if depth < lo || depth > hi { continue; }
+        if around > 0 && [(15.0, 0.0), (-15.0, 0.0), (0.0, 15.0), (0.0, -15.0), (11.0, 11.0), (-11.0, -11.0)].iter().any(|(dx, dz)| { let n = g.column(rx + dx, rz + dz); n.water == 0.0 || sea - bed(&n) < around }) { continue; }
+        return [rx.floor() as i32, bed(&c), rz.floor() as i32]; } } }
+    let c = g.column(x + 240.0, z); [(x + 240.0).floor() as i32, (c.h.ceil() as i32 - 1).min(crate::gen::SEA as i32 - 6), z.floor() as i32]
+}
 /// Un personnage sur la place d'un village (ou, sans village, en campement à quarante pas de (x, z), sur la terre ferme).
 fn place_in(g: &crate::gen::WorldGen, v: Option<crate::village::Village>, x: f64, z: f64) -> Npc {
     match v { Some(v) => Npc { at: [v.c[0] as f64 + 0.5, v.c[1] as f64 + 1.0, v.c[2] as f64 + 0.5], fixed: false, village: Some((v.name, v.id)) },
@@ -224,7 +252,7 @@ impl Session {
     pub fn camp_text(&self, t: &str) -> String {
         if !t.contains('{') { return t.to_string(); }
         let mut t = t.to_string();
-        for (who, _, _) in PEOPLE { let v = match self.camp.npcs.get(who) { Some(Npc { village: Some((n, _)), .. }) => n.clone(), Some(_) => match who { "nayra" => "son campement, dans le désert".to_string(), "thoren" => "son camp, sur les hauteurs".to_string(), _ => "son campement".to_string() }, None => match who { "nayra" => "un village du désert".to_string(), "thoren" => "un village des montagnes".to_string(), _ => "un village voisin".to_string() } };
+        for (who, _, _) in PEOPLE { let v = match self.camp.npcs.get(who) { Some(Npc { village: Some((n, _)), .. }) => n.clone(), Some(_) => match who { "nayra" => "son campement, dans le désert".to_string(), "thoren" => "son camp, sur les hauteurs".to_string(), "lyra" => "son camp, sur la côte".to_string(), _ => "son campement".to_string() }, None => match who { "nayra" => "un village du désert".to_string(), "thoren" => "un village des montagnes".to_string(), "lyra" => "un port de la côte".to_string(), _ => "un village voisin".to_string() } };
             t = t.replace(&format!("{{village:{who}}}"), &v); if who == ELDRAN { t = t.replace("{village}", &v); } }
         for l in SITES { let key = format!("{{{l}}}"); if !t.contains(&key) { continue; }
             let r = match self.site(l) { Some(o) => { let c = site_anchor(l, o); let (dx, dz) = (c[0] - self.player.p[0], c[2] - self.player.p[2]); let d = dx.hypot(dz); if d < 25.0 { "ici même".to_string() } else { format!("à {:.0} pas, {}", d, dir_word(dx, dz)) } } None => "non loin d'ici".to_string() };
@@ -260,8 +288,8 @@ impl Session {
             Fx::Spawn(sp, n) => self.camp_spawn(sp, *n),
             Fx::Place(who) => { if !self.camp.npcs.contains_key(who) && !self.camp.seek.iter().any(|x| &x.0 == who) {
                 let (seed, from, avoid) = (self.gen.seed, self.npc(ELDRAN).unwrap_or(self.player.p), self.camp.npcs.get(ELDRAN).and_then(|n| n.village.as_ref().map(|v| v.1))); let who2 = who.clone(); let (tx, rx) = channel(); self.camp.seek.push((who.clone(), rx));
-                let taken: Vec<(i32, i32)> = self.camp.npcs.values().filter_map(|n| n.village.as_ref().map(|v| v.1)).collect(); let from = if who == "thoren" { self.npc("nayra").unwrap_or(from) } else { from };
-                std::thread::spawn(move || { let _ = tx.send(match who2.as_str() { "nayra" => seek_desert(seed, from[0], from[2], avoid), "thoren" => seek_mountain(seed, from[0], from[2], &taken), _ => seek(seed, from[0], from[2]) }); }); } }
+                let taken: Vec<(i32, i32)> = self.camp.npcs.values().filter_map(|n| n.village.as_ref().map(|v| v.1)).collect(); let from = match who.as_str() { "thoren" => self.npc("nayra").unwrap_or(from), "lyra" => self.npc("thoren").unwrap_or(from), _ => from };
+                std::thread::spawn(move || { let _ = tx.send(match who2.as_str() { "nayra" => seek_desert(seed, from[0], from[2], avoid), "thoren" => seek_mountain(seed, from[0], from[2], &taken), "lyra" => seek_coast(seed, from[0], from[2], &taken), _ => seek(seed, from[0], from[2]) }); }); } }
             Fx::Raid(sp, n) => self.camp_raid(sp, *n),
         }
         self.dirty = true;
@@ -279,6 +307,8 @@ impl Session {
             ("eldran", None) => format!("Un érudit, Eldran, a monté son campement non loin ({d:.0} pas, {w})"),
             ("thoren", Some((v, _))) => format!("Thoren, le chef des montagnes, tient {v} ({d:.0} pas, {w})"),
             ("thoren", None) => format!("Le camp de Thoren est dressé sur les hauteurs ({d:.0} pas, {w})"),
+            ("lyra", Some((v, _))) => format!("Lyra, l'exploratrice, attend sur le port de {v} ({d:.0} pas, {w})"),
+            ("lyra", None) => format!("Le camp de Lyra est dressé sur la côte ({d:.0} pas, {w})"),
             (_, Some((v, _))) => format!("Nayra, la gardienne des mémoires, vit à {v} ({d:.0} pas, {w})"),
             (_, None) => format!("La caravane de Nayra campe dans le désert ({d:.0} pas, {w})") }); }
         self.dirty = true;
@@ -286,8 +316,8 @@ impl Session {
     /// Le lieu d'un personnage, tout de suite (quand on ne peut pas attendre la recherche).
     fn camp_seek_now(&mut self, l: &str) {
         let Some(who) = PEOPLE.iter().find(|x| x.2 == l).map(|x| x.0) else { return };
-        match self.npc(who) { Some(e) => { let o = match l { "temple" => temple_spot(&self.gen, e[0], e[2]), "givre" => frost_spot(&self.gen, e[0], e[2]), _ => ruin_spot(&self.gen, e[0], e[2]) }; self.camp.sites.insert(l.into(), Site { o, built: false }); }
-            None => { let p = self.player.p; let f = match who { "nayra" => { let e = self.npc(ELDRAN).unwrap_or(p); seek_desert(self.gen.seed, e[0], e[2], None) } "thoren" => { let e = self.npc("nayra").unwrap_or(p); seek_mountain(self.gen.seed, e[0], e[2], &[]) } _ => seek(self.gen.seed, p[0], p[2]) }; self.camp.seek.retain(|x| x.0 != who); self.camp_place(f); } }
+        match self.npc(who) { Some(e) => { let o = match l { "temple" => temple_spot(&self.gen, e[0], e[2]), "givre" => frost_spot(&self.gen, e[0], e[2]), "cite" => sea_spot(&self.gen, e[0], e[2]), _ => ruin_spot(&self.gen, e[0], e[2]) }; self.camp.sites.insert(l.into(), Site { o, built: false }); }
+            None => { let p = self.player.p; let f = match who { "nayra" => { let e = self.npc(ELDRAN).unwrap_or(p); seek_desert(self.gen.seed, e[0], e[2], None) } "thoren" => { let e = self.npc("nayra").unwrap_or(p); seek_mountain(self.gen.seed, e[0], e[2], &[]) } "lyra" => { let e = self.npc("thoren").unwrap_or(p); seek_coast(self.gen.seed, e[0], e[2], &[]) } _ => seek(self.gen.seed, p[0], p[2]) }; self.camp.seek.retain(|x| x.0 != who); self.camp_place(f); } }
     }
     /// Des créatures surgissent autour du joueur, à vingt pas environ.
     fn camp_spawn(&mut self, sp: &str, n: u32) {
@@ -369,14 +399,15 @@ impl Session {
         // Chacun se pose pour de bon quand le monde est chargé là : un coin plat, dégagé, près de la place.
         let me = self.player.p; let unfixed: Vec<String> = self.camp.npcs.iter().filter(|(_, n)| !n.fixed).map(|(k, _)| k.clone()).collect();
         for who in unfixed { let e = self.camp.npcs[&who].at; if (e[0] - me[0]).hypot(e[2] - me[2]) >= 150.0 || crate::player::Voxels::get(&self.world, e[0].floor() as i32, e[1].floor() as i32, e[2].floor() as i32).is_none() { continue; }
-            let base = self.ground_at(e[0], e[2], e[1]).unwrap_or(e[1]); let mut best = None; let (sx, sz) = match who.as_str() { ELDRAN => (1.0, 1.0), "thoren" => (1.0, -1.0), _ => (-1.0, -1.0) }; // pas tous au même coin de la place
+            let base = self.ground_at(e[0], e[2], e[1]).unwrap_or(e[1]); let mut best = None; let (sx, sz) = match who.as_str() { ELDRAN => (1.0, 1.0), "thoren" => (1.0, -1.0), "lyra" => (-1.0, 1.0), _ => (-1.0, -1.0) }; // pas tous au même coin de la place
             for (dx, dz) in [(5.0, 3.0), (-5.0, 3.0), (3.0, -5.0), (-4.0, -4.0), (6.0, 0.0), (0.0, 6.0), (-6.0, 0.0), (0.0, -6.0), (2.0, 2.0)] { if let Some(y) = self.ground_at(e[0] + dx * sx, e[2] + dz * sz, base) { if (y - base).abs() <= 1.0 { best = Some([e[0] + dx * sx, y, e[2] + dz * sz]); break; } } }
             if let Some(n) = self.camp.npcs.get_mut(&who) { n.at = best.unwrap_or([e[0], base, e[2]]); n.fixed = true; } self.dirty = true; }
         // Les lieux connus se bâtissent à l'approche.
         let todo: Vec<(String, [i32; 3])> = self.camp.sites.iter().filter(|(l, x)| !x.built && self.flag(&format!("site:{l}"))).map(|(l, x)| (l.clone(), x.o)).collect();
         for (l, o) in todo { if (o[0] as f64 - me[0]).hypot(o[2] as f64 - me[2]) >= 120.0 { continue; }
-            let ready = match l.as_str() { "temple" => self.temple_loaded(o), "givre" => self.frost_loaded(o), _ => self.ruin_loaded(o) }; if !ready { continue; }
+            let ready = match l.as_str() { "temple" => self.temple_loaded(o), "givre" => self.frost_loaded(o), "cite" => self.sunken_loaded(o), _ => self.ruin_loaded(o) }; if !ready { continue; }
             match l.as_str() { "temple" => { self.build_temple(o); self.notes.push("Dans les dunes, des sommets de colonnes et un obélisque : la cité ensevelie".into()); }
+                "cite" => { self.build_sunken(o); self.notes.push("Au large, une tour carrée sort de l'eau : le phare de la cité engloutie".into()); }
                 "givre" => { self.build_frost(o); self.notes.push("Sous la neige, un cercle de pierres levées et une arche de granit : le sanctuaire gelé".into()); }
                 _ => { self.build_ruin(o); self.notes.push("Entre les arbres, des colonnes brisées : la ruine aethérienne".into()); } }
             if let Some(x) = self.camp.sites.get_mut(&l) { x.built = true; } }
@@ -574,6 +605,7 @@ impl Session {
         let list: &[(&str, Option<u32>)] = if self.site("ruine").map(crate::ruine::chest) == Some(p) { &[("prisme_memoire", None), ("worn_coin", Some(24)), ("crystal_blue", Some(3)), ("bandage", Some(2))] }
             else if self.site("temple").map(crate::sables::chest) == Some(p) { &[("scarabee_ether", None), ("worn_coin", Some(45)), ("steel_ingot", Some(3)), ("crystal_pink", Some(4)), ("bandage", Some(3))] }
             else if self.site("givre").map(crate::givre::chest) == Some(p) { &[("rune_serment", None), ("worn_coin", Some(50)), ("steel_ingot", Some(4)), ("crystal_blue", Some(5)), ("bandage", Some(3))] }
+            else if self.site("cite").map(crate::engloutie::chest) == Some(p) { &[("journal_aren", None), ("tablette_vaelkar", None), ("worn_coin", Some(60)), ("pearl", Some(4)), ("bandage", Some(3))] }
             else if self.site("givre").map(crate::givre::supply) == Some(p) { &[("spruce_log", Some(10)), ("torch", Some(6)), ("flint", Some(2)), ("fur_hat", None)] } else { return None };
         let mut out = vec![None; crate::session::CHEST_SIZE];
         for (i, (id, n)) in list.iter().enumerate() { if let Some(it) = crate::session::item(id) { out[i * 3] = Some(crate::session::Stack { item: it.id, n: *n, wear: 0 }); } }

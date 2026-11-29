@@ -599,6 +599,7 @@ const HEAVY_ARROW: &str = "La flèche lourde";
 /// Ce que dit le boss qui frappe : le chef de guerre ou le gardien de la crypte.
 fn boss_cause(s: &Species, mv: u8) -> &'static str { match (s.id, mv) {
     ("roi_noye", MV_ECRASE) => "Le trident du Roi noyé, abattu de tout son poids", ("roi_noye", MV_CHARGE) => "La ruée du Roi noyé", ("roi_noye", _) => "Le trident du Roi noyé",
+    ("leviathan", _) => "Les mâchoires du Léviathan",
     ("gardien_givre", MV_ECRASE) => "L'épée de glace du Gardien du givre, abattue de toute sa hauteur", ("gardien_givre", _) => "La lame gelée du Gardien du givre",
     ("colosse_gres", MV_ECRASE) => "L'obélisque du Colosse de grès, abattu comme un pan de temple", ("colosse_gres", _) => "Les poings de pierre du Colosse de grès",
     ("colosse", MV_ECRASE) => "Le trident du colosse englouti, abattu de tout son poids", ("colosse", MV_CHARGE) => "La ruée du colosse englouti", ("colosse", _) => "Le trident du colosse englouti",
@@ -617,7 +618,7 @@ fn boss_cause(s: &Species, mv: u8) -> &'static str { match (s.id, mv) {
     ("gardien", MV_ECRASE) => "Le poing du gardien de la crypte", ("gardien", MV_CHARGE) => "La ruée du gardien de la crypte", ("gardien", _) => "Les griffes du gardien de la crypte",
     (_, MV_TAILLE) => "La taille d'un chef de guerre brigand", (_, MV_ECRASE) => "La frappe écrasante d'un chef de guerre brigand", (_, MV_CHARGE) => "La ruée d'un chef de guerre brigand", _ => "La grande hache d'un chef de guerre brigand" } }
 /// Ceux qu'appelle le boss à mi-vie.
-fn boss_calls(s: &Species) -> &'static str { match s.id { "gardien" | "gardien_soleil" => "rodeur", "reine_glaces" => "fantome", "automate" => "rodeur", "astronome" => "rodeur", "mere_racine" => "rodeur", "capitaine_fantome" => "brigand", "golem_minerai" => "araignee", "champion" => "brigand", "gardien_chacal" => "rodeur", "archimage" => "rodeur", "capitaine" | "premier_roi" => "archer", "colosse" | "roi_noye" => "noye", "echo_neant" => "rodeur", "colosse_gres" => "rodeur", "gardien_givre" => "fantome", _ => "brigand" } }
+fn boss_calls(s: &Species) -> &'static str { match s.id { "gardien" | "gardien_soleil" => "rodeur", "reine_glaces" => "fantome", "automate" => "rodeur", "astronome" => "rodeur", "mere_racine" => "rodeur", "capitaine_fantome" => "brigand", "golem_minerai" => "araignee", "champion" => "brigand", "gardien_chacal" => "rodeur", "archimage" => "rodeur", "capitaine" | "premier_roi" => "archer", "colosse" | "roi_noye" => "noye", "echo_neant" => "rodeur", "colosse_gres" => "rodeur", "gardien_givre" => "fantome", "leviathan" => "noye", _ => "brigand" } }
 fn reel(f: &mut Foe, ev: &mut Vec<FoeEv>) { f.broken = REEL_T; f.posture = 0.0; f.wind = 0.0; f.mv = 0; f.combo = 0; f.lunge = 0.0; f.speed = 0.0;
     // le cavalier, garde brisée, vide les étriers : il tombe, sonné, et finit à pied ; son cheval s'enfuit
     if bestiary().species[f.sp].body == Body::Cavalier { if let Some(k) = species("brigand") { let part = f.hp / f.max; let s = &bestiary().species[k]; f.sp = k; f.max = s.hp * if f.vet { 1.25 } else { 1.0 }; f.hp = (f.max * part).max(1.0); f.state = Ai::Combat; f.cd = REEL_T + 0.5; ev.push(FoeEv::Unhorse(f.p, f.yaw)); return; } }
@@ -1152,10 +1153,11 @@ impl Horde {
                 Body::Ver => {
                     // Sous le sable : un sillon qui avance. Il jaillit anneau après anneau, la gueule en haut, se balance, puis replonge.
                     let t = f.phase; let rise = (if f.wind > 0.0 { wind } else if f.up > 0.0 { (f.up / 0.35).min(1.0) } else { 0.0 }) * (1.0 - fall);
-                    put("verMound", trs(f.p[0], f.p[1] + if f.speed > 0.0 { 0.03 * (t * 3.0).sin() } else { 0.0 }, f.p[2], f.yaw, 0.0, s.size));
+                    let lev = s.skin == "leviathan"; // le Léviathan : le même corps, en serpent de mer (des remous au lieu d'un sillon)
+                    put(if lev { "levMound" } else { "verMound" }, trs(f.p[0], f.p[1] + if f.speed > 0.0 { 0.03 * (t * 3.0).sin() } else { 0.0 } + if lev { 2.0 } else { 0.0 }, f.p[2], f.yaw, 0.0, s.size));
                     if rise > 0.02 { let top = 2.3 * rise - 0.5;
                         for i in 0..6 { let y = top - 0.4 * i as f64; if y < -0.45 { break; } let sway = 0.12 * (t * 0.8 + i as f64 * 0.7).sin() * rise;
-                            put(if i == 0 { "verHead" } else { "verSeg" }, trs(f.p[0] + sin(f.yaw) * sway, f.p[1] + y * s.size, f.p[2] + cos(f.yaw) * sway, f.yaw, if i == 0 { 0.25 * rise + 0.2 * strike } else { 0.0 }, s.size)); } }
+                            put(match (lev, i) { (true, 0) => "levHead", (true, _) => "levSeg", (false, 0) => "verHead", _ => "verSeg" }, trs(f.p[0] + sin(f.yaw) * sway, f.p[1] + y * s.size, f.p[2] + cos(f.yaw) * sway, f.yaw, if i == 0 { 0.25 * rise + 0.2 * strike } else { 0.0 }, s.size)); } }
                 }
                 Body::Harpie => {
                     // En vol : de grands battements ; en piqué : le corps penché, les ailes à demi repliées, les serres en avant.

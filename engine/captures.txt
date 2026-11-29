@@ -1,2 +1,2 @@
 # Captures prises par la compilation Windows : contrôle (spawn, jeu, creatif) + ce qui vient de changer.
-spawn jeu campagne_eldran sables_nayra givre_thoren givre_col givre_glace givre_forge givre_puits givre_gardien givre_sceau
+spawn jeu givre_gardien mer_lyra mer_phare mer_vannes mer_canal mer_leviathan mer_sceau

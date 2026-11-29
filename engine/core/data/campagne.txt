@@ -93,10 +93,29 @@ termine xp 900 ; donne cape_thoren 1 ; donne worn_coin 80 ; reputation 15 thoren
 quete ch4
 titre La cité engloutie
 chapitre Chapitre IV
-resume Le troisième sceau dort sous la mer, près d'une cité que les flots ont prise. Thoren parle d'un peuple de la côte qui ne sait peut-être plus ce qu'il garde. Ce chapitre n'est pas encore écrit dans cette version du jeu : le monde, lui, reste ouvert.
+resume Le troisième sceau dort sous la mer, près d'une cité que les flots ont prise. Sur la côte, une exploratrice, Lyra, cherche son frère Aren, descendu là-bas avec une expédition qui n'est jamais remontée.
 avec thoren
+avec lyra
+objectif lyra | dialogue | Trouver Lyra, l'exploratrice, à {village:lyra} @ lyra
+objectif phare | zone cite.S | Gagner le phare englouti, au large ({cite}) : en barque, ou à la nage @ cite ! scene phare
+objectif hall | zone cite.A | Descendre au pied du phare, jusqu'au hall des marées @ cite ! codex cite
+objectif vannes | meca cite.t1 | Ouvrir la grille haute de la salle des vannes @ cite
+objectif canal | zone cite.R3 | Remonter le canal des courants, sans manquer d'air @ cite
+objectif noyes | arene cite | Repousser les noyés des salles inondées @ cite
+objectif archives | objet journal_aren | Trouver ce qu'Aren a laissé dans les archives @ cite ! codex archives ; codex aren
+objectif leviathan | garde cite | Vaincre le Léviathan @ cite ! codex leviathan
+objectif chambre | zone cite.R6 | Atteindre le troisième sceau @ cite ! scene sceau3
+objectif sceau | scene sceau3 | Contempler le troisième sceau @ cite
+objectif retour | dialogue | Revenir auprès de Lyra, à {village:lyra} @ lyra
+termine xp 1100 ; donne worn_coin 100 ; reputation 15 lyra ; codex lyra ; quete ch5 disponible ; note Chapitre IV terminé : « La cité engloutie ». Le chapitre V n'est pas encore écrit dans cette version : le monde reste ouvert.
+
+quete ch5
+titre La forêt sans vie
+chapitre Chapitre V
+resume Aren a été emmené vers une forêt où rien ne vit plus. Le quatrième sceau y dort. Ce chapitre n'est pas encore écrit dans cette version du jeu : le monde, lui, reste ouvert.
+avec lyra
 a_venir
-objectif cote | dialogue | Rejoindre le peuple de la côte (à venir)
+objectif foret | dialogue | Gagner la forêt sans vie (à venir)
 
 # ------------------------------------------------------------------------------------------------------------ personnages
 perso eldran
@@ -129,6 +148,9 @@ entree nayra.inconnue
 perso thoren
 nom Thoren
 role Chef des montagnes
+entree thoren.ch4encours ? quete ch4 active
+entree thoren.ch4 ? quete ch4 disponible
+entree thoren.ch4 ? quete ch4 suspendue
 entree thoren.apres ? quete ch3 terminee
 entree thoren.retour ? quete ch3 active, objectif ch3.sceau
 entree thoren.encours ? quete ch3 active, objectif ch3.serment
@@ -136,6 +158,15 @@ entree thoren.serment ? quete ch3 active, objectif ch3.confiance
 entree thoren.mefiant ? quete ch3 active, objectif ch3.thoren
 entree thoren.accueil ? quete ch3 active
 entree thoren.inconnu
+
+perso lyra
+nom Lyra
+role Exploratrice
+entree lyra.apres ? quete ch4 terminee
+entree lyra.retour ? quete ch4 active, objectif ch4.sceau
+entree lyra.encours ? quete ch4 active, objectif ch4.lyra
+entree lyra.accueil ? quete ch4 active
+entree lyra.inconnue
 
 # -------------------------------------------------------------------------------------------------------------- dialogues
 noeud eldran.accueil
@@ -568,6 +599,99 @@ noeud thoren.neant
 dit Thoren | grave | Ce n'est pas une bête, ni un dieu. Mon grand-père disait : c'est ce qui reste quand on retire tout le reste. Il a faim de ce qui existe.
 dit Thoren | neutre | Les Aethériens l'ont enfermé sous cinq sceaux, et ils sont restés avec lui pour tenir les portes. Nous, nous gardons celle de la montagne. C'est tout ce que nous savons faire.
 
+noeud thoren.ch4
+dit Thoren | neutre | Te revoilà, frère d'armes. Mes guetteurs regardent la mer, maintenant. Ils voient de la lumière, la nuit, sous l'eau, au large de la côte.
+dit Thoren | grave | Il y a une cité là-dessous, que les flots ont prise. Et une femme, sur le port, qui veut y descendre. Elle s'appelle Lyra. Elle cherche son frère, et elle ne demande la permission à personne.
+choix J'irai la trouver. -> thoren.ch4ok ! quete ch4 acceptee ; place lyra ; relation thoren +1
+choix Pas maintenant. -> fin ! quete ch4 suspendue
+
+noeud thoren.ch4ok
+dit Thoren | sourire | Bien. Elle te plaira, ou elle te rendra fou. Les deux, sans doute. Elle est à {village:lyra}.
+
+noeud thoren.ch4encours
+dit Thoren | neutre | Lyra est à {village:lyra}. Sous l'eau, compte tes souffles. La mer ne rend jamais ce qu'elle prend deux fois.
+
+noeud lyra.inconnue
+dit Lyra | neutre | Tu bouches la vue. Si tu n'as pas de barque à vendre ni de nouvelles de l'Académie, pousse-toi.
+
+noeud lyra.accueil
+effet objectif ch4.lyra ; codex lyra ; site cite
+dit Lyra | neutre | Encore quelqu'un qui veut voir la cité engloutie ? Fais la queue. Ah non, il n'y a pas de queue : les autres sont morts, ou ils ont eu peur.
+dit Lyra | grave | Mon frère, Aren, est descendu là-bas il y a trois mois, avec une expédition de l'Académie. Personne n'est remonté. L'Académie a envoyé une lettre, et des condoléances.
+dit Lyra | grave | Je ne cherche pas à sauver le monde. Je cherche simplement quelqu'un qui compte pour moi.
+choix Je t'aiderai à le retrouver. -> lyra.aide ! relation lyra +2
+choix L'Académie ne vous aide pas ? -> lyra.academie ! relation lyra +1
+choix Je cherche le troisième sceau. Ton frère, c'est ton affaire. -> lyra.froid ! relation lyra -2
+choix Que sais-tu de la cité ? -> lyra.cite
+
+noeud lyra.aide
+dit Lyra | inquiet | Tu dis ça comme ça. Les gens disent beaucoup de choses. Mais d'accord : on verra ce que valent tes promesses quand tu auras de l'eau jusqu'au cou.
+apres lyra.plan
+
+noeud lyra.academie
+dit Lyra | grave | L'Académie ? Ils ont classé l'affaire. Une expédition perdue, ça fait désordre dans les registres. Ils m'ont dit de rentrer chez moi et d'attendre. J'ai attendu un jour.
+apres lyra.plan
+
+noeud lyra.froid
+dit Lyra | grave | Au moins, tu es honnête. C'est déjà plus que l'Académie. Ton sceau, mon frère, même route. Ne te mets pas en travers.
+apres lyra.plan
+
+noeud lyra.cite
+dit Lyra | neutre | Une cité aethérienne, prise par la mer il y a mille ans. On dit qu'elle respire encore : l'eau y monte et descend comme une marée, sans lune pour la tirer.
+apres lyra.plan
+
+noeud lyra.plan
+dit Lyra | neutre | La cité est {cite}. Un vieux phare sort de l'eau : c'est par là qu'Aren est entré. Dedans, c'est sec, un escalier descend sous la mer. Plus bas, ce n'est plus sec du tout.
+dit Lyra | sourire | Prends ma barque. Je n'en ai plus besoin depuis qu'il n'y a plus personne pour ramer avec moi. Et rapporte-la entière.
+effet donne boat 1
+
+noeud lyra.encours
+dit Lyra | neutre | La cité est {cite}. Tu as encore ma barque ? Bien.
+choix Comment respirer, en bas ? -> lyra.air
+choix Que sais-tu de l'expédition ? -> lyra.expedition
+choix J'y vais. -> fin
+
+noeud lyra.air
+dit Lyra | neutre | Aren disait : ne nage jamais plus loin que ton dernier souffle. Cherche les poches d'air, sous les voûtes, et respire avant d'en avoir besoin.
+dit Lyra | neutre | Et si l'eau te gêne, cherche les vannes : les Aethériens commandaient la mer comme on ouvre une porte.
+
+noeud lyra.expedition
+dit Lyra | grave | Six personnes. Des savants, deux plongeurs, et mon frère qui tenait le journal. Il écrit tout, Aren. Même ce qu'il mange. S'il est passé par là-dessous, il a laissé des traces.
+
+noeud lyra.retour
+dit Lyra | inquiet | Tu es remonté. Seul. Dis-moi. Ne prends pas de gants.
+choix Voici le journal d'Aren. Il était vivant quand il l'a écrit. -> lyra.journal ? objet journal_aren ! prend journal_aren 1 ; relation lyra +2 ; drapeau aren_vivant
+choix Je n'ai rien trouvé. -> lyra.mensonge ! relation lyra -2 ; drapeau lyra_trompee
+choix J'ai trouvé pire : la preuve de ce qu'a fait Vaelkar. -> lyra.tablette ? objet tablette_vaelkar
+
+noeud lyra.journal
+dit Lyra | inquiet | Son écriture. Elle penche quand il a peur. Là, elle penche beaucoup.
+dit Lyra | grave | « Ce ne sont pas des pillards. Ils portent le signe de Vaelkar, un cercle fendu. Ils disent que je verrai la forêt où rien ne vit, et que là-bas, on m'écoutera. » Il est vivant. Ils l'ont emmené.
+apres lyra.fin
+
+noeud lyra.mensonge
+dit Lyra | grave | Tu mens mal. Tu as regardé tes mains en le disant. Garde ton secret, si ça t'amuse : je trouverai sans toi.
+apres lyra.fin
+
+noeud lyra.tablette
+dit Lyra | grave | Vaelkar. Le gardien de l'Éther a ouvert la porte lui-même, pour vivre toujours, et les Aethériens se sont enfermés avec ce qui est entré. Mille ans qu'on se raconte qu'ils sont partis.
+dit Lyra | inquiet | Et mon frère, dans tout ça ? Tu ne l'as pas vu ? Rien, aucune trace ?
+choix Voici son journal. -> lyra.journal ? objet journal_aren ! prend journal_aren 1 ; relation lyra +2 ; drapeau aren_vivant
+choix Rien. -> lyra.mensonge ! relation lyra -2 ; drapeau lyra_trompee
+
+noeud lyra.fin
+effet objectif ch4.retour
+dit Lyra | neutre | Je pars. La forêt sans vie, au bout du monde ou à côté, je la trouverai. Si ta route croise la mienne, tant mieux. Sinon, tant pis pour toi.
+dit Lyra | sourire | Garde la barque. Tu l'as rapportée entière : c'est rare.
+
+noeud lyra.apres
+dit Lyra | neutre | Je fais mes sacs. La forêt sans vie n'attendra pas, et Aren non plus.
+choix Que sais-tu de la forêt ? -> lyra.foret
+choix À plus tard. -> fin
+
+noeud lyra.foret
+dit Lyra | grave | Rien de bon. Des arbres gris, des bêtes qui ne mangent plus, un silence qu'on entend. Les vieux du port disent qu'elle avance, d'un pas chaque hiver.
+
 # ------------------------------------------------------------------------------------------------------------------ codex
 codex aetheriens
 titre Les Aethériens
@@ -640,6 +764,30 @@ texte Sous la montagne, le deuxième sceau tient encore : quatre branches de cri
 codex connaissance
 titre Ceux qui savaient
 texte Le peuple de Thoren savait, depuis mille ans, ce que gardaient les sceaux : le Néant, que les Aethériens ont enfermé en s'enfermant avec lui. D'autres peuples le savent peut-être aussi, et se taisent. Le silence, lui aussi, était un serment.
+
+codex lyra
+titre Lyra
+texte Une exploratrice de la côte, courageuse, impulsive, sarcastique, qui ne fait confiance à aucune autorité. Elle cherche son frère Aren, disparu avec une expédition de l'Académie dans la cité engloutie.
+
+codex cite
+titre La cité engloutie
+texte Une cité aethérienne prise par la mer. Ses portes d'eau tiennent encore : l'Éther retient la mer sur le seuil des salles. On y commande l'eau par des vannes, et des courants y vont et viennent comme une respiration.
+
+codex aren
+titre Le journal d'Aren
+texte Le frère de Lyra tenait le journal de l'expédition. Ses dernières pages parlent d'hommes au signe de Vaelkar, un cercle fendu, qui l'ont emmené vers « la forêt où rien ne vit ».
+
+codex archives
+titre La faute de Vaelkar
+texte Les tablettes du conseil aethérien, dans les archives de la cité : Vaelkar, gardien de l'Éther, a ouvert la porte du Néant pour arracher à l'Éther le secret d'une vie sans fin. Quand le Néant est entré, le conseil a choisi de s'enfermer avec lui, sous cinq sceaux. Vaelkar, lui, n'a jamais été enfermé.
+
+codex leviathan
+titre Le Léviathan
+texte Un serpent de mer cuirassé de nacre, que les Aethériens avaient laissé à la garde du troisième sceau. Il nage sous le sable et se dresse pour frapper. La lance le perce mieux que l'épée.
+
+codex sceau3
+titre Le troisième sceau
+texte Sous la mer, le troisième sceau a deux branches noires. Vaelkar l'a fendu lui-même, il y a mille ans, et il le dit.
 
 codex sceaux
 titre Les cinq sceaux
@@ -725,4 +873,23 @@ dit Vaelkar | grave | Ils résistent tous, au début.
 plan 4 joueur fermeture
 dit Le sceau | inquiet | Sur le mur, les ancêtres de Thoren ont gravé une ombre enchaînée. Ils savaient. Retournez auprès de Thoren.
 fin codex sceau2
+
+scene phare
+titre Le phare englouti
+plan 5 orbite cite 14 6 0.1 ouverture
+dit Le phare | neutre | Une tour carrée sort de la mer, noire d'algues. Sous la surface, des colonnes, des dalles, toute une place engloutie.
+dit Lyra | neutre | (au loin, depuis la côte) Ne te noie pas. Je n'ai qu'une barque.
+plan 3 joueur fermeture
+
+scene sceau3
+titre Le troisième sceau
+musique fin
+plan 7 orbite cite.R6 2.6 2.4 0.12 ouverture
+dit Le sceau | grave | Cinq branches de cristal bleu. Deux sont noires, maintenant.
+plan 5 orbite cite.R6 2.0 1.6 -0.2 seisme
+dit Vaelkar | grave | Celui-ci, je l'ai fendu moi-même. Il y a mille ans. Ils ont mis mille ans à s'en apercevoir.
+dit Vaelkar | grave | Toi, tu vas plus vite. C'est bien.
+plan 4 joueur fermeture
+dit Le sceau | inquiet | Les archives ne mentaient pas. Retournez auprès de Lyra.
+fin codex sceau3
 

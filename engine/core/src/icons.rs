@@ -189,6 +189,12 @@ pub fn look(name: &str, x: f64, y: f64) -> Option<(C, f64)> {
                 return Some((if wing { [0.35 * k, 0.7 * k, 1.0 * k.min(1.0)] } else { [0.95 * k, 0.75 * k, 0.3 * k] }, FAT)); }
             if disc(x, y, 0.5, 0.2, 0.09, 0.07) < 1.0 { return Some(([0.85, 0.65, 0.25], FAT)); }
             for (py, sx) in [(0.4, 1.0), (0.52, 1.0), (0.64, 1.0), (0.4, -1.0), (0.52, -1.0), (0.64, -1.0)] { let (lx, ly) = (0.5 + sx * 0.27, py + 0.04); if (x - lx).abs() < 0.07 && (y - ly).abs() < 0.018 { return Some(([0.8, 0.6, 0.2], FAT)); } } None }
+        // Journal d'Aren : un carnet de cuir brun, une sangle, des pages gondolées.
+        "journal_aren" => { if (x - 0.5).abs() > 0.28 || y < 0.14 || y > 0.86 { return None; } if (x - 0.5).abs() > 0.24 && x > 0.5 { return Some(([0.9, 0.86, 0.72], FAT)); }
+            if (y - 0.5).abs() < 0.03 { return Some(([0.25, 0.15, 0.08], FAT)); } let k = 0.85 + 0.15 * ((y * 30.0).sin() * 0.5 + 0.5); Some(([0.45 * k, 0.28 * k, 0.15 * k], FAT)) }
+        // Tablette du conseil : une plaque de cristal pâle, des lignes de runes bleues.
+        "tablette_vaelkar" => { if (x - 0.5).abs() > 0.26 || y < 0.12 || y > 0.88 { return None; } if ((y - 0.2) * 10.0).fract() < 0.25 && (x - 0.5).abs() < 0.18 && y > 0.25 && y < 0.8 { return Some(([0.4, 0.75, 1.0], FAT)); }
+            Some(([0.75, 0.85, 0.9], FAT)) }
         // Rune du serment : une tablette d'ardoise, une silhouette enchaînée gravée, des runes qui luisent de bleu.
         "rune_serment" => { if (x - 0.5).abs() > 0.3 || y < 0.12 || y > 0.88 { return None; } let edge = (x - 0.5).abs() > 0.26 || y < 0.16 || y > 0.84;
             if edge { return Some(([0.24, 0.26, 0.3], FAT)); }
