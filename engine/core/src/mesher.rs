@@ -206,6 +206,9 @@ impl Mesher {
         self.greedy(&mut opaque, ymin, ymax.min(CHI - 1), lod);
         for y in ymin..=ymax { for z in 0..CX as i32 { for x in 0..CX as i32 {
             let k = at(x, y, z); let b = self.vol[k as usize];
+            // Un bloc de cristal à l'air libre : des prismes en sortent, dressés dessus, pendus dessous.
+            if lod < 2 && is_crystal_block(b) { for (n, up) in [(k + WW, true), (k - WW, false)] { if self.vol[n as usize] == 0 {
+                let (s, l) = (self.sky[n as usize] as f64 * 17.0, self.blk[n as usize] as f64 * 17.0); crystal_sprouts(&mut deco, BLOCKS[b as usize].faces[0] as f64, x as f64, y as f64 + if up { 1.0 } else { 0.0 }, z as f64, up, hash_int(cx * CX as i32 + x, y * 2 + up as i32, cz * CX as i32 + z, 77), s, l); } } }
             if b == 0 || is_opaque(b) { continue; }
             let (fx, fy, fz) = (x as f64, y as f64, z as f64);
             if is_wet(b) {
@@ -253,6 +256,15 @@ impl Mesher {
         let mut r = Rng::new(hash_int(wx, yi, wz, 91)); let m = BLOCKS[b as usize].model.unwrap_or("");
         let r_ = &mut r; let picked = BLOCKS[b as usize].name.ends_with("_picked"); // buisson cueilli : même forme, sans les baies
         let voxel = |dx: i32, dy: i32, dz: i32| self.vk(at(xi + dx, yi + dy, zi + dz));
+        // Les pointes de cristal : une grappe de vrais prismes hexagonaux, la grande au milieu, deux petites penchées.
+        { let n = BLOCKS[b as usize].name; if n.starts_with("crystal_") && n.contains("_point_") {
+            let up = n.contains("_up_"); let size = n.chars().last().and_then(|c| c.to_digit(10)).unwrap_or(1) as f64; let layer = BLOCKS[crate::shapes::material(b) as usize].faces[0] as f64;
+            let base = if up { y } else { y + 1.0 }; let d = if up { 1.0 } else { -1.0 }; let len = 0.55 + 0.2 * size;
+            let j = |k: u32| (hash_int(wx, yi + k as i32 * 7, wz, 31 + k as i32) as f64 / u32::MAX as f64) - 0.5;
+            crystal_prism(o, [x + 0.5 + 0.1 * j(1), base, z + 0.5 + 0.1 * j(2)], [0.12 * j(3), d, 0.12 * j(4)], len, 0.11 + 0.025 * size, layer, s, l);
+            for (k, a) in [(5u32, 0.0f64), (6, 2.4)] { let ang = a + 3.0 * j(k); let (ox, oz) = (ang.cos() * 0.24, ang.sin() * 0.24);
+                crystal_prism(o, [x + 0.5 + ox, base, z + 0.5 + oz], [ox * 1.6, d, oz * 1.6], len * (0.45 + 0.2 * (j(k + 4) + 0.5)), 0.09 + 0.02 * size, layer, s, l); }
+            return; } }
         match m {
             // Meubles et objets de décor : meubles.rs, tournés vers celui qui les a posés.
             // Les barrières (balustrades, garde-corps, palissade) se raccordent à leurs voisines : angles, T, croix.
@@ -1276,6 +1288,31 @@ fn wood_obox(o: &mut VBuf, c: [f64; 3], a: [[f64; 3]; 3], tex: [(f64, u8); 6], s
 /// Une forme de construction contre le bord de sa case : ses faces s'en écartent d'un rien, sans quoi elles se battraient
 /// avec celles du bloc voisin (qui reste dessiné, la forme n'étant pas opaque) et la texture scintillerait.
 fn inset(bb: [f64; 6]) -> [f64; 6] { let e = 0.0025; let f = |v: f64, lo: bool| if lo && v <= 0.0 { v + e } else if !lo && v >= 1.0 { v - e } else { v }; [f(bb[0], true), f(bb[1], true), f(bb[2], true), f(bb[3], false), f(bb[4], false), f(bb[5], false)] }
+/// Un bloc de cristal plein (pas une pointe).
+fn is_crystal_block(b: Id) -> bool { matches!(BLOCKS[b as usize].name, "crystal_violet" | "crystal_blue" | "crystal_pink" | "crystal_white") }
+/// Un prisme de cristal hexagonal : six pans depuis `base`, le long de `dir`, puis une pointe à six facettes.
+#[allow(clippy::too_many_arguments)]
+fn crystal_prism(o: &mut VBuf, base: [f64; 3], dir: [f64; 3], len: f64, rad: f64, layer: f64, s: f64, l: f64) {
+    let dl = (dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]).sqrt().max(1e-9); let d = [dir[0] / dl, dir[1] / dl, dir[2] / dl];
+    let a = if d[1].abs() < 0.9 { [0.0, 1.0, 0.0] } else { [1.0, 0.0, 0.0] }; let cr = |p: [f64; 3], q: [f64; 3]| [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+    let nz = |v: [f64; 3]| { let n = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt().max(1e-9); [v[0] / n, v[1] / n, v[2] / n] };
+    let u = nz(cr(d, a)); let v = cr(d, u); let at = |k: f64, r: f64, ang: f64| { let (c, sn) = (ang.cos(), ang.sin()); [base[0] + d[0] * k + (u[0] * c + v[0] * sn) * r, base[1] + d[1] * k + (u[1] * c + v[1] * sn) * r, base[2] + d[2] * k + (u[2] * c + v[2] * sn) * r] };
+    let tau = std::f64::consts::TAU; let sh = len * 0.7; let apex = [base[0] + d[0] * len, base[1] + d[1] * len, base[2] + d[2] * len];
+    for i in 0..6 { let (a0, a1, am) = (i as f64 * tau / 6.0, (i + 1) as f64 * tau / 6.0, (i as f64 + 0.5) * tau / 6.0); let side = [u[0] * am.cos() + v[0] * am.sin(), u[1] * am.cos() + v[1] * am.sin(), u[2] * am.cos() + v[2] * am.sin()];
+        let ao = 200.0 + 55.0 * (0.5 + 0.5 * side[1].max(-1.0)); // les pans tournés vers le bas un peu plus sombres
+        for p in [at(0.0, rad * 1.05, a0), at(0.0, rad * 1.05, a1), at(sh, rad, a1), at(sh, rad, a0)] { o.v(p[0], p[1], p[2], layer, side[0], side[1], side[2], 0.0, ao, s, l, kind::TEX, 1.0, 1.0, 1.0); }
+        let tn = nz([side[0] * 0.6 + d[0] * 0.8, side[1] * 0.6 + d[1] * 0.8, side[2] * 0.6 + d[2] * 0.8]);
+        for p in [at(sh, rad, a0), at(sh, rad, a1), apex, apex] { o.v(p[0], p[1], p[2], layer, tn[0], tn[1], tn[2], 0.0, 255.0, s, l, kind::TEX, 1.1, 1.1, 1.1); } }
+}
+/// Les prismes qui sortent d'un bloc de cristal à l'air libre (`y` : la face, dessus ou dessous) : pas sur tous les blocs, un à
+/// trois, de tailles et d'inclinaisons tirées au sort.
+#[allow(clippy::too_many_arguments)]
+fn crystal_sprouts(o: &mut VBuf, layer: f64, x: f64, y: f64, z: f64, up: bool, h: u32, s: f64, l: f64) {
+    let r = |k: u32| ((h.wrapping_mul(2654435761).wrapping_add(k.wrapping_mul(40503)) >> 8) & 0xffff) as f64 / 65535.0;
+    if r(0) > 0.62 { return; } let n = 1 + (r(1) * 2.99) as u32; let d = if up { 1.0 } else { -1.0 };
+    for i in 0..n { let (px, pz) = (0.2 + 0.6 * r(10 + i), 0.2 + 0.6 * r(20 + i)); let tilt = [(px - 0.5) * 0.9 + 0.3 * (r(30 + i) - 0.5), d, (pz - 0.5) * 0.9 + 0.3 * (r(40 + i) - 0.5)];
+        crystal_prism(o, [x + px, y - d * 0.05, z + pz], tilt, 0.18 + 0.32 * r(50 + i) * if i == 0 { 1.0 } else { 0.7 }, 0.05 + 0.05 * r(60 + i), layer, s, l); }
+}
 fn tbox(o: &mut VBuf, x: f64, y: f64, z: f64, bb: [f64; 6], layer: f64, s: f64, l: f64, tone: f64) {
     let (a, b, f, e, c, d) = (x + bb[0], x + bb[3], y + bb[1], y + bb[4], z + bb[2], z + bb[5]);
     let faces: [([[f64; 3]; 4], [f64; 3], f64); 6] = [
