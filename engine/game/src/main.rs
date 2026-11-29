@@ -48,6 +48,8 @@ fn draw(gpu: &mut gpu::Gpu, md: &Models, s: &Session, time: f64, w: f32, h: f32,
     // Bois : une brume légère s'attarde entre les arbres, surtout quand le soleil est bas ; les rayons s'y dessinent.
     let wd = s.woods as f32 * (1.0 - night) * (1.0 - 0.55 * ((sky.dir[1] - 0.3) / 0.4).clamp(0.0, 1.0)); env.mist += 0.0024 * wd;
     env.bright *= 1.0 - 0.42 * s.deep as f32; env.fog_k += 2.6 * s.deep as f32; env.mist += 0.0035 * s.deep as f32; for v in &mut sky.top { *v *= 1.0 - 0.3 * s.deep as f32; }
+    // La corruption du Néant (près des sceaux brisés, selon la phase du récit) : le ciel se voile de violet, la lumière baisse, la brume s'épaissit.
+    let vo = s.camp.void as f32; if vo > 0.01 { for k in 0..3 { sky.top[k] += ([0.3, 0.18, 0.38][k] * (0.3 + 0.7 * (1.0 - night)) - sky.top[k]) * 0.45 * vo; sky.hor[k] += ([0.5, 0.36, 0.55][k] * (0.3 + 0.7 * (1.0 - night)) - sky.hor[k]) * 0.45 * vo; sky.col[k] *= 1.0 - 0.25 * vo * [0.6, 1.0, 0.3][k]; } env.mist += 0.003 * vo; env.bright *= 1.0 - 0.25 * vo; }
     gpu.render(&vp, &vm, &proj, s.eye, time, &sky, env, s.target.map(|t| ([t.x, t.y, t.z], if alw_core::blocks::is_deco(t.id) { 0.0 } else { s.progress() as f32 })) /* fissures sur les blocs pleins seulement */, s.ghost(), &s.ghost_boxes(), s.target.map_or([0.0, 0.0, 0.0, 1.0, 1.0, 1.0], |t| t.bx), &draws, &ui)
 }
 /// Le nom d'une touche telle qu'elle est écrite dessus (disposition du clavier respectée, sans Maj) : c'est ce qu'on attribue aux actions.
@@ -1112,6 +1114,46 @@ fn capture(a: &[String]) {
             if k == "sceau" { s.player.fly = false; s.player.p = cell([-17, 3, -10]); wait(&mut s, 2); s.mech.guards.iter_mut().for_each(|g| g.state = 2); let _ = s.camp_do("scene sceau3"); wait(&mut s, 120); }
         }
         println!("{scene} : {:?} ; boussole {:?} ; personnages {:?} ; lieux {:?} ; vue {:?}", s.camp_line(), s.camp_pin().map(|p| p.1), s.camp.npcs, s.camp.sites, s.camp_view().map(|v| (v.title, v.who, v.choices.len()))); s.notes.clear();
+    }
+    // Les chapitres V à VII : Aren, la forêt sans vie, le gouffre et son pont de ronces, le Sylvain ancestral ; la dernière
+    // capitale, Vaelkar dans la salle du trône, la manifestation du Néant, la fin.
+    if let Some(k) = scene.strip_prefix("aube_") {
+        let dt = 1.0 / 30.0; s.set_creative(false); s.skip_guide(); s.third = false; s.sel = 8; s.notes.clear(); s.hour = 10.5;
+        let wait = |s: &mut Session, n: usize| for _ in 0..n { s.vit = [100.0; 3]; s.air = 100.0; s.tick(dt, none, Actions::default()); };
+        let look_at = |s: &mut Session, t: [f64; 3]| { let e = s.player.eye(); let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.eye = e; s.look = d; };
+        let settle = |s: &mut Session, g: &mut gpu::Gpu, secs: f64| { let t = Instant::now(); while t.elapsed().as_secs_f64() < secs { pump(s, g); std::thread::sleep(std::time::Duration::from_millis(40)); } };
+        let until = |s: &mut Session, who: &str, secs: f64| { let t = Instant::now(); while t.elapsed().as_secs_f64() < secs && s.npc(who).is_none() { s.tick(0.1, none, Actions::default()); std::thread::sleep(std::time::Duration::from_millis(50)); } };
+        let skip = |s: &mut Session| for _ in 0..8 { s.camp_skip(); for _ in 0..2 { s.tick(dt, none, Actions::default()); } };
+        s.camp_begin(); s.camp_skip(); s.horde.foes.clear(); until(&mut s, "eldran", 40.0);
+        let _ = s.camp_do("objectif prologue.eldran ; quete ch1 acceptee ; objectif ch1.retour"); until(&mut s, "nayra", 60.0);
+        let _ = s.camp_do("quete ch2 acceptee ; codex sceau1 ; objectif ch2.retour ; quete ch3 acceptee ; place thoren"); skip(&mut s); until(&mut s, "thoren", 60.0);
+        let _ = s.camp_do("relation thoren +5 ; objectif ch3.retour ; quete ch4 acceptee ; place lyra"); skip(&mut s); until(&mut s, "lyra", 60.0);
+        let _ = s.camp_do("objectif ch4.retour ; quete ch5 acceptee ; place aren"); skip(&mut s); until(&mut s, "aren", 60.0);
+        let near = |s: &mut Session, g: &mut gpu::Gpu, p: [f64; 3]| { s.player.fly = true; s.player.p = [p[0] + 3.0, p[1] + 3.0, p[2] + 1.5]; pump(s, g); for _ in 0..30 { s.tick(dt, none, Actions::default()); } let t = Instant::now(); while t.elapsed().as_secs_f64() < 1.0 { pump(s, g); std::thread::sleep(std::time::Duration::from_millis(40)); } s.horde.foes.clear(); };
+        let face = |s: &mut Session, who: &str| { let n = s.npc(who).unwrap_or(s.player.p); s.player.fly = false; let spot = [(3.0, 1.0), (-3.0, 1.0), (1.0, 3.0), (1.0, -3.0), (2.5, 2.5), (-2.5, -2.5)].into_iter().find_map(|(dx, dz)| s.ground_at(n[0] + dx, n[2] + dz, n[1]).filter(|y| (y - n[1]).abs() <= 1.0).map(|y| [n[0] + dx, y, n[2] + dz])).unwrap_or([n[0] + 3.0, n[1], n[2] + 1.0]);
+            s.player.p = spot; let e = s.player.eye(); let d = view::norm([n[0] - e[0], n[1] + 1.3 - e[1], n[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.eye = e; s.look = d; };
+        if k == "aren" { let a = s.npc("aren").unwrap_or(s.player.p); near(&mut s, &mut g, a); face(&mut s, "aren"); wait(&mut s, 5); s.talk_camp("aren"); wait(&mut s, 25); s.camp_next(); s.camp_next(); wait(&mut s, 60); }
+        else if ["clairiere", "gouffre", "sylvain"].contains(&k) {
+            let _ = s.camp_do("objectif ch5.aren ; site foret"); skip(&mut s); let o = s.site("foret").unwrap_or([0, 60, 0]); let cell = |q: [i32; 3]| { let c = alw_core::foret::at(o, q); [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5] };
+            s.player.fly = true; s.player.p = [o[0] as f64, o[1] as f64 + 10.0, o[2] as f64 - 10.0]; pump(&mut s, &mut g); let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && !s.site_built("foret") { wait(&mut s, 3); pump(&mut s, &mut g); }
+            let _ = s.camp_do("objectif ch5.foret"); skip(&mut s); settle(&mut s, &mut g, 4.0); s.horde.foes.clear(); s.inv[8] = Some(alw_core::session::Stack::new("lantern", Some(1)));
+            if k == "clairiere" { s.player.p = [o[0] as f64 + 11.5, o[1] as f64 + 6.0, o[2] as f64 - 24.5]; look_at(&mut s, [o[0] as f64 + 0.5, o[1] as f64 + 5.0, o[2] as f64 - 12.0]); }
+            if k == "gouffre" { let b = alw_core::foret::R1_BLOCK; let pl = alw_core::foret::R1_PLATE; let (bc, pc) = (alw_core::foret::at(o, b), alw_core::foret::at(o, [pl[0], 1, pl[2]])); s.world.edit(bc[0], bc[1], bc[2], 0); s.world.edit(pc[0], pc[1], pc[2], alw_core::blocks::by_name("push_block").unwrap_or(1)); wait(&mut s, 40); for _ in 0..4 { wait(&mut s, 30); } settle(&mut s, &mut g, 1.5);
+                s.player.p = cell([10, 4, 8]); look_at(&mut s, { let c = cell([14, 0, 1]); [c[0], c[1], c[2]] }); }
+            if k == "sylvain" { s.player.fly = false; s.player.p = cell([-17, 1, -9]); wait(&mut s, 40); if let Some(f) = s.horde.foes.iter_mut().find(|f| alw_core::hostile::bestiary().species[f.sp].id == alw_core::foret::BOSS) { f.p = cell([-22, 1, -9]); f.yaw = std::f64::consts::FRAC_PI_2; }
+                s.player.fly = true; s.player.p = cell([-15, 2, -9]); look_at(&mut s, { let c = cell([-22, 3, -9]); [c[0], c[1] + 1.6, c[2]] }); }
+        } else {
+            let _ = s.camp_do("objectif ch5.retour ; quete ch6 acceptee ; site capitale"); skip(&mut s); until(&mut s, "vaelkar", 60.0); let o = s.site("capitale").unwrap_or([0, 60, 0]); let cell = |q: [i32; 3]| { let c = alw_core::capitale::at(o, q); [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5] };
+            s.player.fly = true; s.player.p = [o[0] as f64 + 0.5, o[1] as f64 + 12.0, o[2] as f64 + 0.5]; pump(&mut s, &mut g); let t = Instant::now(); while t.elapsed().as_secs_f64() < 40.0 && !s.site_built("capitale") { wait(&mut s, 3); pump(&mut s, &mut g); }
+            let _ = s.camp_do("objectif ch6.capitale"); skip(&mut s); settle(&mut s, &mut g, 4.0); s.horde.foes.clear(); s.inv[8] = Some(alw_core::session::Stack::new("lantern", Some(1)));
+            if k == "ville" { s.player.p = [o[0] as f64 + 0.5, o[1] as f64 + 16.0, o[2] as f64 - 36.0]; look_at(&mut s, [o[0] as f64 + 0.5, o[1] as f64 + 4.0, o[2] as f64 + 4.0]); }
+            if k == "vaelkar" { let _ = s.camp_do("objectif ch6.sentinelle"); skip(&mut s); s.mech.guards.iter_mut().for_each(|g| g.state = 2); face(&mut s, "vaelkar"); wait(&mut s, 5); s.talk_camp("vaelkar"); wait(&mut s, 25); s.camp_next(); s.camp_next(); s.camp_next(); wait(&mut s, 60); }
+            if k == "neant" { s.mech.guards.iter_mut().filter(|g| g.species != alw_core::capitale::NEANT).for_each(|g| g.state = 2); s.player.fly = false; s.player.p = cell([3, -29, 25]); wait(&mut s, 40);
+                if let Some(f) = s.horde.foes.iter_mut().find(|f| alw_core::hostile::bestiary().species[f.sp].id == alw_core::capitale::NEANT) { f.p = cell([13, -29, 14]); }
+                s.player.fly = true; s.player.p = cell([4, -27, 26]); look_at(&mut s, { let c = cell([13, -27, 14]); [c[0], c[1] + 1.0, c[2]] }); }
+            if k == "fin" { s.player.fly = false; s.player.p = cell([0, alw_core::capitale::DEPTH + 1, -4]); let _ = s.camp_do("fin renaissance ; scene fin_renaissance"); wait(&mut s, 200); }
+        }
+        println!("{scene} : {:?} ; boussole {:?} ; lieux {:?} ; vue {:?} ; corruption {} (voile {:.2})", s.camp_line(), s.camp_pin().map(|p| p.1), s.camp.sites, s.camp_view().map(|v| (v.title, v.who, v.choices.len())), s.corruption_phase(), s.camp.void); s.notes.clear();
     }
     if scene == "chargement" {
         let w = WorldGen::new(SEED); let (x, z) = (s.player.p[0] + 700.0, s.player.p[2]); let h = w.column(x, z).h.max(w.column(x, z).water);

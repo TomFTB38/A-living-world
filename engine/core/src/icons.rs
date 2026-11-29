@@ -189,6 +189,8 @@ pub fn look(name: &str, x: f64, y: f64) -> Option<(C, f64)> {
                 return Some((if wing { [0.35 * k, 0.7 * k, 1.0 * k.min(1.0)] } else { [0.95 * k, 0.75 * k, 0.3 * k] }, FAT)); }
             if disc(x, y, 0.5, 0.2, 0.09, 0.07) < 1.0 { return Some(([0.85, 0.65, 0.25], FAT)); }
             for (py, sx) in [(0.4, 1.0), (0.52, 1.0), (0.64, 1.0), (0.4, -1.0), (0.52, -1.0), (0.64, -1.0)] { let (lx, ly) = (0.5 + sx * 0.27, py + 0.04); if (x - lx).abs() < 0.07 && (y - ly).abs() < 0.018 { return Some(([0.8, 0.6, 0.2], FAT)); } } None }
+        // Cœur du Néant : un éclat noir, cerclé de violet, une lueur au centre.
+        "coeur_neant" => { let d = disc(x, y, 0.5, 0.5, 0.26, 0.3); if d > 1.0 { return None; } if d < 0.25 { return Some(([0.8, 0.4, 1.0], FAT)); } if d > 0.8 { return Some(([0.4, 0.15, 0.55], FAT)); } Some(([0.06, 0.04, 0.1], FAT)) }
         // Journal d'Aren : un carnet de cuir brun, une sangle, des pages gondolées.
         "journal_aren" => { if (x - 0.5).abs() > 0.28 || y < 0.14 || y > 0.86 { return None; } if (x - 0.5).abs() > 0.24 && x > 0.5 { return Some(([0.9, 0.86, 0.72], FAT)); }
             if (y - 0.5).abs() < 0.03 { return Some(([0.25, 0.15, 0.08], FAT)); } let k = 0.85 + 0.15 * ((y * 30.0).sin() * 0.5 + 0.5); Some(([0.45 * k, 0.28 * k, 0.15 * k], FAT)) }

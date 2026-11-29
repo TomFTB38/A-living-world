@@ -193,6 +193,68 @@ pub fn parts() -> Vec<(&'static str, VBuf)> {
         for k in 0..6 { let y = 0.2 + k as f64 * 0.05; p.bm([-0.04, y, -0.04, 0.04, y + 0.035, 0.04], rope, Mat::Cloth); }
     });
 
+    // ---- Aren, le frère de Lyra : un jeune savant amaigri, la chemise déchirée, la veste de l'Académie (bleu sombre, un
+    // galon d'argent), des lunettes rondes ; sur le cou et les mains, des veines violettes où passe le Néant ; il tient son
+    // carnet et un crayon (sa « perche » : un bâton de marche sculpté).
+    let (askin, askin2, ahair, acad, acad2, vein) = ([0.84, 0.72, 0.64], [0.72, 0.6, 0.54], [0.24, 0.16, 0.1], [0.16, 0.2, 0.34], [0.1, 0.13, 0.24], [0.6, 0.25, 0.9]);
+    m("arnBody", Mat::Cloth, 0.03, &|p| {
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.09 - 0.06, 0.0, -0.08, sx * 0.09 + 0.06, 0.1, 0.12], [0.3, 0.2, 0.12], Mat::Leather); p.bm([sx * 0.09 - 0.055, 0.1, -0.055, sx * 0.09 + 0.055, 0.82, 0.065], [0.36, 0.32, 0.28], Mat::Cloth); }
+        p.column_m(&[(0.78, 0.2, 0.15), (1.05, 0.19, 0.14), (1.28, 0.23, 0.15), (1.42, 0.18, 0.13)], 0.0, acad2, acad, 0.75, Mat::Cloth); // la veste de l'Académie
+        for k in 0..5 { let y = 0.82 + k as f64 * 0.12; p.bm([-0.012, y, 0.15, 0.012, y + 0.05, 0.165], [0.75, 0.78, 0.82], Mat::Metal); } // les boutons d'argent
+        p.bm([0.06, 0.95, 0.14, 0.2, 1.25, 0.16], [0.85, 0.82, 0.74], Mat::Cloth); // la chemise déchirée
+        glow(p.q, [0.09, 1.0, 0.161, 0.12, 1.22, 0.166], vein); glow(p.q, [-0.02, 1.36, 0.13, 0.02, 1.44, 0.14], vein); // les veines du Néant
+    });
+    m("arnHead", Mat::Skin, 0.022, &|p| {
+        p.column_m(&[(0.0, 0.06, 0.06), (0.08, 0.095, 0.095), (0.21, 0.1, 0.1), (0.29, 0.086, 0.086)], 0.0, askin2, askin, 0.7, Mat::Skin);
+        p.bm([-0.014, 0.13, 0.095, 0.014, 0.17, 0.12], askin2, PLAIN);
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.04 - 0.026, 0.165, 0.1, sx * 0.04 + 0.026, 0.205, 0.108], [0.75, 0.75, 0.7], Mat::Metal); glow(p.q, [sx * 0.04 - 0.012, 0.178, 0.108, sx * 0.04 + 0.012, 0.192, 0.112], vein); } // les lunettes, les yeux qui luisent
+        p.blob_m([0.0, 0.25, -0.01], [0.115, 0.1, 0.12], ahair, [0.16, 0.1, 0.06], Mat::Cloth); for k in 0..4 { let x = -0.08 + k as f64 * 0.05; p.bm([x, 0.26, 0.08, x + 0.03, 0.31, 0.11], ahair, Mat::Cloth); } // les cheveux en désordre
+        glow(p.q, [0.08, 0.02, 0.0, 0.1, 0.12, 0.04], vein);
+    });
+    m("arnArm", Mat::Cloth, 0.028, &|p| { p.bm([-0.06, -0.3, -0.06, 0.06, 0.04, 0.06], acad, Mat::Cloth); p.bm([-0.05, -0.58, -0.05, 0.05, -0.3, 0.05], askin2, Mat::Skin); glow(p.q, [0.045, -0.5, -0.01, 0.052, -0.34, 0.01], vein); });
+    m("arnStaff", Mat::Grain, 0.03, &|p| { p.tube_m([0.0, -0.6, 0.0], [0.0, 0.85, 0.0], [0.02, 0.02], [0.017, 0.017], [0.5, 0.38, 0.24], [0.4, 0.3, 0.18], Mat::Grain); p.bm([-0.06, 0.85, -0.02, 0.06, 1.0, 0.02], [0.45, 0.3, 0.16], Mat::Leather); p.bm([-0.05, 0.86, 0.02, 0.05, 0.99, 0.025], [0.9, 0.88, 0.8], PLAIN); });
+
+    // ---- Vaelkar, le gardien de l'Éther : une haute silhouette dans une robe noire à liserés d'or, un masque d'or fendu en
+    // deux d'où s'échappe une lumière violette, une couronne de pointes de cristal noir ; un bâton d'Éther éteint. En
+    // personnage (vae…) il parle ; en boss (vak…) il combat.
+    let (robe_v, robe_v2, vgold, voidc) = ([0.08, 0.06, 0.1], [0.04, 0.03, 0.06], [0.85, 0.66, 0.28], [0.75, 0.3, 1.2]);
+    m("vaeBody", Mat::Cloth, 0.03, &|p| {
+        p.column_m(&[(0.0, 0.3, 0.24), (0.4, 0.26, 0.2), (0.9, 0.2, 0.16), (1.25, 0.24, 0.17), (1.45, 0.2, 0.14)], 0.0, robe_v2, robe_v, 0.8, Mat::Cloth);
+        for k in 0..8 { let y = 0.05 + k as f64 * 0.2; p.bm([-0.02, y, 0.2 - y * 0.03, 0.02, y + 0.14, 0.215 - y * 0.03], vgold, Mat::Metal); } // le liseré d'or
+        p.blob_m([0.0, 1.42, 0.0], [0.3, 0.08, 0.2], robe_v, robe_v2, Mat::Cloth); glow(p.q, [-0.05, 1.1, 0.165, 0.05, 1.2, 0.175], voidc); // l'éclat du Néant sur la poitrine
+    });
+    m("vaeHead", Mat::Skin, 0.022, &|p| {
+        p.column_m(&[(0.0, 0.06, 0.06), (0.1, 0.1, 0.1), (0.24, 0.105, 0.105), (0.32, 0.09, 0.09)], 0.0, robe_v2, robe_v, 0.7, Mat::Cloth); // la capuche
+        p.bm([-0.085, 0.06, 0.08, -0.005, 0.27, 0.11], vgold, Mat::Metal); p.bm([0.005, 0.06, 0.08, 0.085, 0.27, 0.11], [0.7, 0.52, 0.2], Mat::Metal); // le masque d'or, fendu
+        glow(p.q, [-0.004, 0.06, 0.09, 0.004, 0.27, 0.115], voidc); for sx in [-1.0f64, 1.0] { glow(p.q, [sx * 0.04 - 0.018, 0.17, 0.11, sx * 0.04 + 0.018, 0.19, 0.115], voidc); }
+        for k in 0..5 { let a = -0.8 + k as f64 * 0.4; p.tube_m([a.sin() * 0.1, 0.3, a.cos() * 0.06], [a.sin() * 0.14, 0.45 + 0.05 * (1.0 - a.abs()), a.cos() * 0.08], [0.02, 0.02], [0.004, 0.004], [0.1, 0.08, 0.14], [0.3, 0.2, 0.4], PLAIN); } // la couronne de cristal noir
+    });
+    m("vaeArm", Mat::Cloth, 0.028, &|p| { p.bm([-0.07, -0.34, -0.07, 0.07, 0.04, 0.07], robe_v, Mat::Cloth); p.bm([-0.08, -0.6, -0.08, 0.08, -0.34, 0.08], robe_v2, Mat::Cloth); p.bm([-0.04, -0.68, -0.04, 0.04, -0.6, 0.05], [0.6, 0.55, 0.62], Mat::Skin); });
+    m("vaeStaff", Mat::Grain, 0.03, &|p| { p.tube_m([0.0, -0.6, 0.0], [0.0, 1.05, 0.0], [0.024, 0.024], [0.02, 0.02], [0.12, 0.1, 0.12], [0.2, 0.16, 0.2], Mat::Metal); for k in 0..6 { let a = k as f64 * 1.047; p.bm([a.sin() * 0.06 - 0.01, 1.05, a.cos() * 0.06 - 0.01, a.sin() * 0.06 + 0.01, 1.2, a.cos() * 0.06 + 0.01], vgold, Mat::Metal); } glow(p.q, [-0.03, 1.1, -0.03, 0.03, 1.17, 0.03], voidc); });
+    m("vakTorso", Mat::Cloth, 0.02, &|p| { p.column_m(&[(-0.45, 0.3, 0.24), (0.0, 0.24, 0.18), (0.3, 0.26, 0.17), (0.62, 0.3, 0.18)], 0.0, robe_v2, robe_v, 0.8, Mat::Cloth); for k in 0..6 { let y = -0.4 + k as f64 * 0.18; p.bm([-0.02, y, 0.17, 0.02, y + 0.12, 0.19], vgold, Mat::Metal); } glow(p.q, [-0.05, 0.38, 0.17, 0.05, 0.48, 0.19], voidc); });
+    m("vakHead", Mat::Metal, 0.016, &|p| { p.bm([-0.1, 0.0, -0.1, 0.1, 0.25, 0.1], robe_v, Mat::Cloth); p.bm([-0.085, 0.04, 0.09, -0.005, 0.24, 0.115], vgold, Mat::Metal); p.bm([0.005, 0.04, 0.09, 0.085, 0.24, 0.115], [0.7, 0.52, 0.2], Mat::Metal); glow(p.q, [-0.004, 0.04, 0.1, 0.004, 0.24, 0.12], voidc); for sx in [-1.0f64, 1.0] { glow(p.q, [sx * 0.04 - 0.018, 0.15, 0.113, sx * 0.04 + 0.018, 0.17, 0.12], voidc); } });
+    m("vakArm", Mat::Cloth, 0.018, &|p| { p.bm([-0.07, -0.32, -0.07, 0.07, 0.04, 0.07], robe_v, Mat::Cloth); p.bm([-0.08, -0.62, -0.08, 0.08, -0.32, 0.08], robe_v2, Mat::Cloth); glow(p.q, [-0.03, -0.7, -0.03, 0.03, -0.62, 0.03], voidc); });
+    m("vakLeg", Mat::Cloth, 0.02, &|p| { p.bm([-0.1, -0.88, -0.1, 0.1, 0.0, 0.1], robe_v2, Mat::Cloth); });
+    m("vakStaff", Mat::Metal, 0.02, &|p| { p.tube_m([0.0, -0.2, 0.0], [0.0, 1.3, 0.0], [0.03, 0.03], [0.024, 0.024], [0.12, 0.1, 0.12], [0.2, 0.16, 0.2], Mat::Metal); glow(p.q, [-0.06, 1.3, -0.06, 0.06, 1.45, 0.06], voidc); });
+
+    // ---- Le Sylvain ancestral : un géant d'écorce morte, grise et fendue, d'où suinte une sève violette ; une couronne de
+    // branches nues, deux yeux de Néant ; il frappe d'un tronc arraché.
+    let (bark, bark2, sap) = ([0.34, 0.3, 0.27], [0.22, 0.19, 0.17], [0.55, 0.2, 0.85]);
+    m("syaTorso", Mat::Grain, 0.02, &|p| { p.column_m(&[(0.0, 0.24, 0.18), (0.3, 0.3, 0.22), (0.62, 0.36, 0.24)], 0.0, bark2, bark, 1.0, Mat::Grain); for (y, x) in [(0.15, -0.1), (0.35, 0.12), (0.52, -0.05)] { glow(p.q, [x - 0.02, y, 0.2, x + 0.02, y + 0.12, 0.25], sap); } for sx in [-1.0f64, 1.0] { p.blob_m([sx * 0.34, 0.6, 0.0], [0.14, 0.1, 0.16], bark, bark2, Mat::Grain); } });
+    m("syaHead", Mat::Grain, 0.016, &|p| { p.bm([-0.12, 0.0, -0.1, 0.12, 0.26, 0.12], bark, Mat::Grain); for sx in [-1.0f64, 1.0] { glow(p.q, [sx * 0.05 - 0.025, 0.14, 0.115, sx * 0.05 + 0.025, 0.17, 0.125], sap); } for k in 0..6 { let a = -1.2 + k as f64 * 0.48; p.tube_m([a.sin() * 0.08, 0.24, 0.0], [a.sin() * 0.3, 0.6 + 0.1 * (k % 2) as f64, a.cos() * 0.05], [0.03, 0.03], [0.008, 0.008], bark2, bark, Mat::Grain); } });
+    m("syaArm", Mat::Grain, 0.018, &|p| { p.bm([-0.09, -0.34, -0.09, 0.09, 0.04, 0.09], bark, Mat::Grain); p.bm([-0.08, -0.7, -0.08, 0.08, -0.34, 0.08], bark2, Mat::Grain); for k in 0..3 { let a = k as f64 * 0.6 - 0.6; p.tube_m([0.0, -0.7, 0.0], [a.sin() * 0.12, -0.92, a.cos() * 0.06], [0.025, 0.025], [0.006, 0.006], bark2, bark, Mat::Grain); } });
+    m("syaLeg", Mat::Grain, 0.02, &|p| { p.bm([-0.11, -0.9, -0.11, 0.11, 0.0, 0.11], bark2, Mat::Grain); for k in 0..4 { let a = k as f64 * 1.57; p.tube_m([0.0, -0.85, 0.0], [a.sin() * 0.22, -0.92, a.cos() * 0.22], [0.04, 0.04], [0.01, 0.01], bark2, bark, Mat::Grain); } });
+    m("syaClub", Mat::Grain, 0.02, &|p| { p.tube_m([0.0, -0.2, 0.0], [0.0, 1.3, 0.0], [0.06, 0.06], [0.1, 0.1], bark2, bark, Mat::Grain); glow(p.q, [-0.02, 0.6, 0.09, 0.02, 0.9, 0.11], sap); });
+
+    // ---- La Sentinelle aethérienne : une armure d'or et d'ivoire, haute de trois hommes, des jointures de lumière blanche,
+    // un heaume sans visage d'où rayonne une fente d'Éther ; une lance de lumière.
+    let (sg, sg2, ivory, light) = ([0.86, 0.68, 0.3], [0.66, 0.5, 0.2], [0.9, 0.88, 0.8], [1.6, 1.8, 2.2]);
+    m("senTorso", Mat::Metal, 0.02, &|p| { p.column_m(&[(0.0, 0.22, 0.16), (0.25, 0.26, 0.18), (0.5, 0.34, 0.21), (0.64, 0.36, 0.21)], 0.0, sg2, sg, 1.0, Mat::Metal); p.bm([-0.2, 0.2, 0.17, 0.2, 0.56, 0.22], ivory, Mat::Metal); glow(p.q, [-0.06, 0.32, 0.22, 0.06, 0.44, 0.235], light); for sx in [-1.0f64, 1.0] { p.blob_m([sx * 0.36, 0.62, 0.0], [0.14, 0.1, 0.15], sg, sg2, Mat::Metal); } });
+    m("senHead", Mat::Metal, 0.016, &|p| { p.bm([-0.11, 0.0, -0.11, 0.11, 0.28, 0.12], sg, Mat::Metal); glow(p.q, [-0.08, 0.15, 0.115, 0.08, 0.18, 0.13], light); p.bm([-0.02, 0.28, -0.1, 0.02, 0.42, 0.06], ivory, Mat::Metal); });
+    m("senArm", Mat::Metal, 0.018, &|p| { p.bm([-0.09, -0.32, -0.09, 0.09, 0.04, 0.09], sg, Mat::Metal); glow(p.q, [-0.085, -0.36, -0.085, 0.085, -0.32, 0.085], light); p.bm([-0.08, -0.66, -0.08, 0.08, -0.36, 0.08], ivory, Mat::Metal); });
+    m("senLeg", Mat::Metal, 0.02, &|p| { p.bm([-0.1, -0.44, -0.1, 0.1, 0.0, 0.1], sg2, Mat::Metal); glow(p.q, [-0.095, -0.48, -0.095, 0.095, -0.44, 0.095], light); p.bm([-0.1, -0.9, -0.1, 0.1, -0.48, 0.12], sg, Mat::Metal); });
+    m("senLance", Mat::Metal, 0.02, &|p| { p.tube_m([0.0, -0.3, 0.0], [0.0, 1.2, 0.0], [0.03, 0.03], [0.025, 0.025], sg2, sg, Mat::Metal); glow(p.q, [-0.04, 1.2, -0.02, 0.04, 1.6, 0.02], light); });
+
     // ---- Le Gardien du givre : une armure de géant, vide, que la glace a remplie ; les plaques de fer noirci couvertes de
     // givre, la glace bleue qui sort aux jointures, un heaume à cornes d'où luisent deux yeux d'Éther pâle ; il manie une
     // épée de glace aussi haute qu'un homme.

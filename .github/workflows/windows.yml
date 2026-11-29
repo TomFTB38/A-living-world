@@ -297,6 +297,14 @@ jobs:
           shot mer_canal -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 mer_canal
           shot mer_leviathan -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 mer_leviathan
           shot mer_sceau -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 mer_sceau
+          shot aube_aren -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 aube_aren
+          shot aube_clairiere -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 aube_clairiere
+          shot aube_gouffre -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 aube_gouffre
+          shot aube_sylvain -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 aube_sylvain
+          shot aube_ville -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 aube_ville
+          shot aube_vaelkar -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 aube_vaelkar
+          shot aube_neant -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 aube_neant
+          shot aube_fin -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 aube_fin
           shot plat_sanctuaire_idole -41 56.62 -40 -41 56.2 -30 10 4 1280 720 2048 plat_sanctuaire_idole
           shot plat_saut_loup -41 56.62 -40 -41 56.2 -30 10 4 1280 720 2048 plat_saut_loup
           shot faune_grotte 0 60 0 0 60 10 12 3 1280 720 2048 faune_grotte

@@ -510,7 +510,7 @@ fn le_chapitre_quatre_de_bout_en_bout() {
     // le retour : le journal ; Aren est vivant ; le chapitre V s'annonce
     let xp = s.prog.xp; go_to(&mut s, ly[0] + 3.0, ly[2] + 3.0); talk_to(&mut s, "lyra"); read(&mut s); answer(&mut s, "J'ai trouvé pire"); read(&mut s); answer(&mut s, "Voici son journal"); let l = read(&mut s); println!("{}", l.join("\n")); s.camp_next();
     assert_eq!(s.quest_state("ch4"), St::Terminee); assert!(s.flag("aren_vivant") && s.count("journal_aren") == 0 && s.prog.xp >= xp + 1100.0 && s.relation("lyra") == 4);
-    let (t5, now) = s.camp_line().unwrap(); println!("{t5} — {now}"); assert!(t5.contains("La forêt sans vie") && now.contains("à venir")); assert!(s.camp_pin().is_none());
+    let (t5, now) = s.camp_line().unwrap(); println!("{t5} — {now}"); assert!(t5.contains("La forêt sans vie") && now.starts_with("Parler à Lyra")); assert_eq!(s.camp_pin().unwrap().1, "Lyra");
     let t = s.save_text(); let mut l = Session::new(SEED, &Preset { radius: 1, lod1: 1.5, lod2: 2.5 }, 2, [0.5, 70.0, 0.5]); l.load_text(&t).unwrap(); assert_eq!(l.quest_state("ch4"), St::Terminee); assert_eq!(l.camp.npcs.len(), 4);
 }
 
@@ -526,4 +526,170 @@ fn l_eau_de_la_cite_ne_deborde_pas() {
     for (q, what) in [([0, 3, 9], "le hall"), ([14, 5, 9], "la salle des vannes"), ([8, 5, 10], "le couloir des vannes"), ([17, 6, -9], "une cloche d'air"), ([14, 3, -27], "les salles noyées"), ([-16, 3, -20], "la citerne"), ([0, 3, 3], "le pied du phare")] {
         assert_eq!(ename(&s, o, q), "air", "{what} reste au sec en {q:?}"); }
     assert!(ename(&s, o, [9, 2, 10]).starts_with("ladder"), "l'échelle des vannes");
+}
+
+// ------------------------------------------------------------------------------------------------- chapitres V à VII
+use alw_core::foret as fo;
+use alw_core::capitale as ca;
+fn flat_site(k: i32, build: &dyn Fn(&mut Session, [i32; 3]), l: &str) -> (Session, [i32; 3]) {
+    let seed = alw_core::gen::FLAT | k; let y = alw_core::gen::FLAT_Y;
+    let mut s = Session::new(seed, &Preset { radius: 3, lod1: 1.5, lod2: 2.5 }, 4, [0.5, y as f64 + 1.0, 0.5]); ready(&mut s); s.set_creative(false); s.hour = 12.0;
+    run(&mut s, 0.2); s.wild.all.clear(); s.horde.foes.clear(); let o = [0, y, 0]; build(&mut s, o); s.camp.sites.insert(l.into(), Site { o, built: true }); let _ = s.sync(); s.notes.clear(); (s, o)
+}
+fn fat(o: [i32; 3], q: [i32; 3]) -> [i32; 3] { fo::at(o, q) }
+fn fput(s: &mut Session, o: [i32; 3], q: [i32; 3]) { let c = fat(o, q); s.player.p = [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5]; s.player.v = [0.0; 3]; s.player.fly = false; }
+fn fname(s: &Session, o: [i32; 3], q: [i32; 3]) -> &'static str { name(s, fat(o, q)) }
+fn freach(s: &Session, o: [i32; 3], q: [i32; 3]) -> BTreeSet<[i32; 3]> { reach(&s.world, fat(o, q), fat(o, [-32, -8, -32]), fat(o, [24, fo::DEPTH + 6, 14])) }
+fn finto(set: &BTreeSet<[i32; 3]>, o: [i32; 3], r: fo::Room) -> bool { set.iter().any(|c| { let (u, v, w) = (c[0] - o[0], c[1] - (o[1] - fo::DEPTH), c[2] - o[2]); u >= r.0 && u <= r.1 && w >= r.2 && w <= r.3 && v >= 1 && v <= r.4 }) }
+fn fbars(s: &Session, o: [i32; 3], q: [i32; 3]) -> bool { fname(s, o, q).starts_with("iron_bars") }
+fn fpush(s: &mut Session, o: [i32; 3], from: [i32; 3], b: [i32; 3]) { fput(s, o, from); run(s, 0.05); fput(s, o, from); assert!(s.push_at(fat(o, b)), "pas de bloc en {b:?}"); run(s, 0.15); }
+/// Une arène : on y entre, on abat chaque vague.
+fn clear(s: &mut Session, name: &str, at: [f64; 3]) -> bool { for _ in 0..240 { s.player.p = at; s.player.v = [0.0; 3]; run(s, 0.25); if s.mech.arenas.iter().any(|a| a.name == name && a.state == 255) { return true; } slay(s); } false }
+/// Le seuil : les deux vagues ; le gouffre : le bloc sur la dalle de sève (cinq fois vers l'est), le pont pousse.
+fn solve_f1(s: &mut Session, o: [i32; 3]) { let c = fat(o, [0, 1, 5]); assert!(clear(s, "for:arene", [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5]), "le seuil"); let mut b = fo::R1_BLOCK; while b[0] < fo::R1_PLATE[0] { fpush(s, o, [b[0] - 1, 1, b[2]], b); b[0] += 1; } run(s, 3.0); }
+fn solve_f2(s: &mut Session, o: [i32; 3]) { fput(s, o, [19, 1, -8]); run(s, 0.1); assert!(s.lever_at(fat(o, fo::PURGE))); run(s, 0.3); }
+
+#[test]
+fn le_sanctuaire_forestier_salle_par_salle() {
+    let (mut s, o) = flat_site(0x325, &|s, o| s.build_grove(o), "foret");
+    let r = freach(&s, o, [0, fo::DEPTH + 1, -18]); assert!(finto(&r, o, fo::A) && finto(&r, o, fo::R1), "le seuil et le gouffre"); assert!(!finto(&r, o, fo::R2), "la grille tient");
+    assert_eq!(fname(&s, o, [0, fo::DEPTH + 5, -15]), "dead_log", "l'arbre géant"); assert_eq!(fname(&s, o, [13, 0, 2]), "air", "pas de pont au départ");
+    // le seuil : les créatures corrompues ; le gouffre : la sève fait pousser le pont ; lâchée, il se flétrit
+    solve_f1(&mut s, o); assert!(s.mech.is_on_pub("for:seve")); for w in 0..=3 { assert_eq!(fname(&s, o, [13, 0, w]), "oak_log", "le pont en w = {w}"); } assert!(!fbars(&s, o, [13, 1, -1]));
+    assert!(finto(&freach(&s, o, [12, 1, 6]), o, fo::R2), "par le pont, le bosquet"); fput(&mut s, o, [13, 1, -6]); run(&mut s, 2.0); assert_eq!(fname(&s, o, fo::R1_BLOCK), "push_block", "le bloc revient"); assert_eq!(fname(&s, o, [13, 0, 3]), "air", "le pont se flétrit");
+    // le bosquet : les spores brûlent ; la vanne de sève pure les chasse et lève la grille du couloir
+    fput(&mut s, o, [14, 1, -8]); s.vit = [100.0; 3]; for _ in 0..120 { s.tick(DT, Input::default(), Actions::default()); } println!("spores : {:.0} PV", s.vit[0]); assert!(s.vit[0] < 98.0, "les spores brûlent");
+    solve_f2(&mut s, o); assert!(s.mech.is_on_pub("for:purge") && !fbars(&s, o, [7, 1, -9])); fput(&mut s, o, [14, 1, -8]); s.vit = [100.0; 3]; for _ in 0..120 { s.tick(DT, Input::default(), Actions::default()); } assert!(s.vit[0] > 99.0, "purifié");
+    assert!(finto(&freach(&s, o, [12, 1, -8]), o, fo::R3), "les racines vivantes");
+    // les racines : la racine balaie la galerie, d'une place à l'autre ; elle frappe qui est dessous
+    let mut seen = BTreeSet::new(); for _ in 0..40 { run(&mut s, 0.1); for u in fo::ROOT_U { if fname(&s, o, [u, 1, -8]) == "dead_log" { seen.insert(u); } } } println!("racine : {seen:?}"); assert_eq!(seen.len(), 3, "elle va et vient");
+    // le Sylvain : les grilles retombent ; vaincu, elles se relèvent ; le sceau ; le raccourci
+    let sp = alw_core::hostile::species(fo::BOSS).expect("le Sylvain ancestral"); assert!(alw_core::hostile::bestiary().species[sp].boss);
+    fput(&mut s, o, [-17, 1, -9]); run(&mut s, 0.4); assert!(fbars(&s, o, [-13, 1, -9])); let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("il se lève"); println!("Sylvain ancestral : {:.0} PV", s.horde.foes[i].hp);
+    slay(&mut s); run(&mut s, 1.0); assert!(!fbars(&s, o, [-21, 1, -17])); assert!(finto(&freach(&s, o, [-21, 1, -10]), o, fo::R5), "le quatrième sceau");
+    fput(&mut s, o, [-23, 1, -3]); assert!(s.lever_at(fat(o, fo::R4_LEVER))); run(&mut s, 0.3); assert!(finto(&freach(&s, o, [-23, 1, -3]), o, fo::A), "le raccourci");
+    for q in fo::essentials(o) { let b = s.world.get(q[0], q[1], q[2]).unwrap(); assert!(s.sealed(q, b), "{} est protégé", BLOCKS[b as usize].name); }
+    let p = fo::carve_plan([0, 80, 0]); assert!(p.values().all(|b| *b != 0)); println!("sanctuaire forestier : {} cases", p.len());
+}
+
+fn cat(o: [i32; 3], q: [i32; 3]) -> [i32; 3] { ca::at(o, q) }
+fn cput(s: &mut Session, o: [i32; 3], q: [i32; 3]) { let c = cat(o, q); s.player.p = [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5]; s.player.v = [0.0; 3]; s.player.fly = false; }
+fn cname(s: &Session, o: [i32; 3], q: [i32; 3]) -> &'static str { name(s, cat(o, q)) }
+fn creach(s: &Session, o: [i32; 3], q: [i32; 3]) -> BTreeSet<[i32; 3]> { reach(&s.world, cat(o, q), cat(o, [-31, -32, -31]), cat(o, [31, ca::DEPTH + 6, 31])) }
+fn cinto(set: &BTreeSet<[i32; 3]>, o: [i32; 3], r: ca::Room) -> bool { set.iter().any(|c| { let (u, v, w) = (c[0] - o[0], c[1] - (o[1] - ca::DEPTH), c[2] - o[2]); u >= r.0 && u <= r.1 && w >= r.2 && w <= r.3 && v >= r.4 && v <= r.5 }) }
+fn cpush(s: &mut Session, o: [i32; 3], from: [i32; 3], b: [i32; 3]) { cput(s, o, from); run(s, 0.05); cput(s, o, from); assert!(s.push_at(cat(o, b)), "pas de bloc en {b:?}"); run(s, 0.15); }
+fn cbars(s: &Session, o: [i32; 3], q: [i32; 3]) -> bool { cname(s, o, q).starts_with("iron_bars") }
+/// La place : les automates ; la galerie d'énergie : deux miroirs ; le contrepoids : debout sur la dalle, puis sur la plate-forme.
+fn solve_c1(s: &mut Session, o: [i32; 3]) { let c = cat(o, [3, ca::DEPTH + 1, -3]); assert!(clear(s, "cap:automates", [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5]), "les automates"); }
+fn solve_c2(s: &mut Session, o: [i32; 3]) { cput(s, o, [-1, 1, 22]); for k in [0usize, 1] { assert!(s.turn_statue_at(cat(o, ca::MIRRORS[k].0)), "le miroir {k}"); } run(s, 0.8); let (p, hit) = s.beam_path(cat(o, ca::LAMP), (1, 0)); println!("rayon : {:?} -> {:?}", p.iter().map(|c| [c.0[0] - o[0], c.0[1] - o[1] + ca::DEPTH, c.0[2] - o[2]]).collect::<Vec<_>>(), hit); }
+fn solve_c3(s: &mut Session, o: [i32; 3]) { let pl = ca::LIFT_PLATE; for _ in 0..80 { cput(s, o, [pl[0], 1, pl[2]]); run(s, 0.1); } assert_eq!(cname(s, o, [13, 0, 21]), "polished_stone", "la plate-forme est montée");
+    cput(s, o, [13, 1, 21]); for _ in 0..80 { run(s, 0.1); } }
+fn solve_c4(s: &mut Session, o: [i32; 3]) { cput(s, o, [8, -9, 12]); run(s, 0.4); slay(s); run(s, 1.0); }
+
+#[test]
+fn la_derniere_capitale_et_le_sanctuaire_originel() {
+    let (mut s, o) = flat_site(0x326, &|s, o| s.build_capital(o), "capitale");
+    // la ville : l'avenue mène à la place ; le grand mécanisme tourne ; l'escalier descend à la galerie d'énergie
+    let r = creach(&s, o, [0, ca::DEPTH + 1, -20]); assert!(cinto(&r, o, ca::LIB) && cinto(&r, o, ca::THRONE), "la bibliothèque, la salle du trône"); assert!(cinto(&r, o, ca::U1), "la galerie d'énergie"); assert!(!cinto(&r, o, ca::U2), "la grille d'énergie tient");
+    let st0 = s.mech.dials.iter().find(|d| d.name == "cap:anneau").unwrap().state; run(&mut s, 3.2); assert_ne!(s.mech.dials.iter().find(|d| d.name == "cap:anneau").unwrap().state, st0, "le grand mécanisme tourne");
+    solve_c1(&mut s, o);
+    // l'énergie : la lumière jusqu'au réceptacle ; la grille de l'est
+    solve_c2(&mut s, o); assert!(s.mech.is_on_pub("cap:energie"), "l'énergie"); assert!(!cbars(&s, o, [7, 1, 21])); assert!(cinto(&creach(&s, o, [0, 1, 22]), o, ca::U2));
+    // le contrepoids : on monte la plate-forme par son poids, on monte dessus, elle descend en nous portant
+    assert_eq!(cname(&s, o, [13, ca::LIFT_LOW, 21]), "polished_stone", "la plate-forme est en bas"); solve_c3(&mut s, o); let y = s.player.p[1] - (o[1] - ca::DEPTH) as f64; println!("descendu à v = {y:.1}"); assert!(y < -6.0, "la plate-forme nous a portés en bas");
+    // la Sentinelle ; le portail ; la grande porte fermée
+    let sp = alw_core::hostile::species(ca::BOSS).expect("la Sentinelle"); cput(&mut s, o, [8, -9, 12]); run(&mut s, 0.4); let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("elle se lève"); println!("Sentinelle : {:.0} PV", s.horde.foes[i].hp);
+    slay(&mut s); run(&mut s, 1.0); assert!(s.mech.guards.iter().any(|g| g.species == ca::BOSS && g.state == 2)); assert!(!cinto(&creach(&s, o, [8, -9, 12]), o, ca::O1), "la grande porte est fermée");
+    cput(&mut s, o, [ca::PORTAL[0], ca::PORTAL[1] + 1, ca::PORTAL[2]]); run(&mut s, 1.5); let y = s.player.p[1] - o[1] as f64; assert!(y > 0.0, "le portail ramène à la surface ({y:.1})");
+    // le sanctuaire originel : la porte s'ouvre (le récit) ; la glace et le feu ; le puits ; le pont ; les gardiens
+    s.camp_do("ouvre capitale.porte").unwrap(); run(&mut s, 0.5); assert!(cinto(&creach(&s, o, [8, -9, 12]), o, ca::O1), "la grande porte s'ouvre");
+    s.add_item("spruce_log", 2); s.add_item("torch", 1); cput(&mut s, o, [-11, -9, 14]); run(&mut s, 0.1); cput(&mut s, o, [-11, -9, 14]); hold(&mut s, "spruce_log"); use_on(&mut s, cat(o, ca::O1_FIRE)); hold(&mut s, "torch");
+    for _ in 0..12 { if cname(&s, o, ca::O1_FIRE) == "campfire" { break; } use_on(&mut s, cat(o, ca::O1_FIRE)); } assert_eq!(cname(&s, o, ca::O1_FIRE), "campfire"); run(&mut s, 7.0); assert!(s.mech.is_on_pub("cap:degel"));
+    cput(&mut s, o, [-13, -9, 12]); assert!(s.lever_at(cat(o, ca::O1_LEVER))); run(&mut s, 0.3); assert!(s.mech.is_on_pub("cap:o1")); let r = creach(&s, o, [-10, -9, 15]); if !cinto(&r, o, ca::O2) { for q in [[-14, -9, 19], [-15, -9, 19], [-15, -8, 19], [-16, -9, 19], [-16, -10, 19], [-16, -19, 19], [-17, -19, 19], [-16, -20, 19]] { println!("{q:?} {} {}", cname(&s, o, q), r.contains(&cat(o, q))); } } assert!(cinto(&r, o, ca::O2), "le puits mène au pont des origines");
+    let mut b = ca::O2_BLOCK; while b[0] < ca::O2_PLATE[0] { cpush(&mut s, o, [b[0] - 1, -19, b[2]], b); b[0] += 1; } run(&mut s, 3.0); assert!(s.mech.is_on_pub("cap:seve")); assert_eq!(cname(&s, o, [-23, -20, 14]), "oak_log", "le pont pousse");
+    assert!(cinto(&creach(&s, o, [-24, -19, 20]), o, ca::O3), "les gardiens"); let c = cat(o, [-9, -19, 7]); assert!(clear(&mut s, "cap:gardiens", [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5]), "les gardiens vaincus");
+    assert!(cinto(&creach(&s, o, [-9, -19, 7]), o, ca::O4), "la salle de Vaelkar");
+    // Vaelkar ; le sol s'effondre ; la chute dans le bassin ; la manifestation du Néant ; le portail du fond
+    let vk = alw_core::hostile::species(ca::VAELKAR).expect("Vaelkar"); cput(&mut s, o, [4, -19, 10]); run(&mut s, 0.4); assert!(s.horde.foes.iter().any(|f| f.sp == vk && f.dead == 0.0), "Vaelkar se lève"); slay(&mut s); run(&mut s, 1.0);
+    s.camp_do("ouvre capitale.effondrement").unwrap(); run(&mut s, 0.5); assert_eq!(cname(&s, o, [13, -20, 15]), "air", "le sol s'effondre");
+    cput(&mut s, o, [13, -18, 15]); s.vit = [100.0; 3]; for _ in 0..180 { s.tick(DT, Input::default(), Actions::default()); } println!("après la chute : {:.0} PV, v = {:.1}", s.vit[0], s.player.p[1] - (o[1] - ca::DEPTH) as f64); assert!(s.vit[0] > 90.0, "l'eau amortit la chute");
+    let ne = alw_core::hostile::species(ca::NEANT).expect("le Néant"); assert!(s.horde.foes.iter().any(|f| f.sp == ne && f.dead == 0.0), "le Néant se lève"); slay(&mut s); run(&mut s, 1.0); assert!(s.mech.guards.iter().any(|g| g.species == ca::NEANT && g.state == 2));
+    // les soutiens : chacun selon ce qu'on a fait pour lui
+    let (mut t, _) = flat_site(0x327, &|s, o| s.build_capital(o), "capitale"); for (p, n) in [("thoren", 4), ("nayra", 2), ("lyra", 3), ("eldran", 1)] { *t.camp.rel.entry(p.into()).or_insert(0) = n; } t.camp.flags.insert("aren_sauve".into());
+    t.camp_do("soutiens").unwrap(); run(&mut t, 3.0); println!("soutiens : {:?}", t.notes.iter().rev().take(5).collect::<Vec<_>>());
+    assert!(t.mech.arenas.iter().any(|a| a.name == "cap:gardiens" && a.state == 255), "Thoren tient la salle des gardiens"); assert!(t.mech.is_on_pub("cap:degel") && cname(&t, o, [-13, -9, 12]) == "air", "Nayra : la glace fond");
+    assert_eq!(cname(&t, o, [-23, -20, 13]), "oak_log", "Lyra et Aren : le pont pousse de lui-même"); assert!(t.count("bandage") >= 6, "Eldran : des provisions");
+    for q in ca::essentials(o) { let b = s.world.get(q[0], q[1], q[2]).unwrap(); assert!(s.sealed(q, b), "{} est protégé", BLOCKS[b as usize].name); }
+    let p = ca::carve_plan([0, 90, 0]); assert!(p.values().all(|b| *b != 0)); println!("capitale : {} cases", p.len());
+}
+
+#[test]
+fn la_corruption_suit_le_recit_et_les_fins_changent_le_monde() {
+    let mut s = world(); assert_eq!(s.corruption_phase(), 1, "le calme"); s.skip_guide(); s.camp_begin(); s.camp_skip(); run(&mut s, 0.5); assert_eq!(s.corruption_phase(), 2, "le réveil");
+    // cent heures à bâtir sa maison ne changent rien : seule l'histoire fait avancer la corruption
+    s.hours += 100.0 * 24.0; run(&mut s, 0.5); assert_eq!(s.corruption_phase(), 2);
+    s.camp.quests.insert("ch4".into(), St::Terminee); run(&mut s, 0.5); assert_eq!(s.corruption_phase(), 3, "la propagation"); assert!(s.notes.iter().any(|n| n.contains("la propagation")));
+    let o = [s.player.p[0] as i32 + 40, s.player.p[1] as i32, s.player.p[2] as i32]; s.camp.sites.insert("temple".into(), Site { o, built: false });
+    let d0 = s.danger_here(); println!("danger près d'un sceau brisé : {:?}", d0); assert!(d0.event >= 1, "le danger monte près d'un sceau brisé"); for _ in 0..40 { run(&mut s, 0.5); } println!("voile : {:.2}", s.camp.void); assert!(s.camp.void > 0.3, "le ciel se voile");
+    s.camp.quests.insert("ch5".into(), St::Terminee); run(&mut s, 0.5); assert_eq!(s.corruption_phase(), 4, "la résistance"); assert!(s.politics.news.iter().any(|n| n.1.contains("guetteurs")), "les villages réagissent");
+    // les fins
+    let save = s.save_text();
+    s.camp_do("fin renaissance").unwrap(); for _ in 0..40 { run(&mut s, 0.5); } assert_eq!(s.corruption_phase(), 5); assert_eq!(s.danger_here().event, 0); assert!(s.camp.void < 0.05, "la corruption disparaît ({:.2})", s.camp.void);
+    let mut g = world(); g.load_text(&save).unwrap(); g.camp_do("fin gardien").unwrap(); run(&mut g, 0.5); assert!(g.flag("gardien_sceaux") && g.corruption_at(g.player.p) < 0.5);
+    let mut h = world(); h.load_text(&save).unwrap(); h.camp_do("fin heritier").unwrap(); run(&mut h, 0.5); assert!(h.count("coeur_neant") == 1 && h.flag("fin_heritier"));
+    h.mech.chills.push(alw_core::mecanismes::Chill { min: [-9999, -999, -9999], max: [9999, 999, 9999], drop: 30.0, until: String::new() }); assert_eq!(h.chill_here(), 0.0, "le froid ne mord plus l'héritier");
+    let t = h.save_text(); let mut l = world(); l.load_text(&t).unwrap(); assert!(l.flag("fin_heritier") && l.corruption_phase() == 5);
+}
+
+/// Parler à quelqu'un d'ici même (sous terre, où le sol d'au-dessus trompe `ground_at`).
+fn talk_here(s: &mut Session, who: &str) { let e = s.npc(who).unwrap(); s.third = false; s.player.p = [e[0] + 2.0, e[1], e[2]]; s.player.v = [0.0; 3];
+    for _ in 0..3 { let eye = s.player.eye(); let d = [e[0] - eye[0], e[1] + 1.2 - eye[1], e[2] - eye[2]]; s.player.yaw = d[0].atan2(d[2]); s.player.pitch = (d[1] / d[0].hypot(d[2])).atan(); s.tick(DT, Input::default(), Actions::default()); }
+    assert_eq!(s.aim_npc(), Some(who)); s.tick(DT, Input::default(), Actions { place: true, ..Actions::default() }); assert!(s.camp_talking()); }
+fn wait_npc(s: &mut Session, who: &str) { for _ in 0..800 { run(s, 0.05); if s.npc(who).is_some() { return; } std::thread::sleep(std::time::Duration::from_millis(25)); } panic!("{who} n'a pas de place"); }
+fn skip_all(s: &mut Session) { for _ in 0..12 { if s.camp.play.is_some() { s.camp_skip(); } run(s, 0.1); } for _ in 0..80 { if s.camp.play.is_none() { break; } if !s.camp_talking() { s.camp_next(); } run(s, 0.5); } }
+fn meet(s: &mut Session, who: &str) { let n = s.npc(who).unwrap(); go_to(s, n[0] + 3.0, n[2] + 3.0); run(s, 0.6); talk_to(s, who); }
+
+#[test]
+fn les_chapitres_cinq_six_et_sept_de_bout_en_bout() {
+    let mut s = world(); presage(&mut s); s.add_item("prisme_memoire", 1);
+    s.camp_do("objectif prologue.eldran ; quete ch1 acceptee ; objectif ch1.retour").unwrap(); wait_npc(&mut s, "nayra");
+    s.camp_do("quete ch2 acceptee ; codex sceau1 ; objectif ch2.retour ; quete ch3 acceptee ; place thoren").unwrap(); skip_all(&mut s); wait_npc(&mut s, "thoren");
+    s.camp_do("relation thoren +5 ; objectif ch3.retour ; quete ch4 acceptee ; place lyra").unwrap(); skip_all(&mut s); wait_npc(&mut s, "lyra");
+    s.camp_do("objectif ch4.retour ; relation lyra +3 ; relation nayra +2 ; relation eldran +2").unwrap(); skip_all(&mut s); assert_eq!(s.quest_state("ch5"), St::Disponible); assert_eq!(s.corruption_phase(), 3, "la propagation");
+    // V — Lyra part chercher Aren ; Aren, à la lisière, à demi pris par le Néant
+    meet(&mut s, "lyra"); let l = read(&mut s); println!("{}", l.join("\n")); answer(&mut s, "Je viens avec toi"); read(&mut s); s.camp_next(); assert_eq!(s.quest_state("ch5"), St::Acceptee); wait_npc(&mut s, "aren");
+    let a = s.npc("aren").unwrap(); println!("Aren en {a:?}"); meet(&mut s, "aren"); let l = read(&mut s); println!("{}", l.join("\n")); assert!(l.iter().any(|x| x.contains("signe de Vaelkar"))); answer(&mut s, "Je vais t'en délivrer"); read(&mut s); s.camp_next();
+    assert!(s.flag("site:foret")); let o = s.site("foret").unwrap(); println!("forêt en {o:?}, à {:.0} m d'Aren", (o[0] as f64 - a[0]).hypot(o[2] as f64 - a[2]));
+    go_to(&mut s, o[0] as f64 - 4.0, o[2] as f64 - 18.0); run(&mut s, 1.0); assert!(s.site_built("foret")); fput(&mut s, o, [0, fo::DEPTH + 1, -18]); run(&mut s, 0.6); assert_eq!(s.camp_view().expect("la cinématique").title, "La forêt sans vie"); s.camp_skip();
+    solve_f1(&mut s, o); run(&mut s, 0.6); assert!(s.camp.done.contains("ch5.seuil") && s.camp.done.contains("ch5.pont"), "{:?}", s.camp.done.iter().filter(|d| d.starts_with("ch5")).collect::<Vec<_>>());
+    fput(&mut s, o, [13, 1, -6]); run(&mut s, 0.5); solve_f2(&mut s, o); run(&mut s, 0.6); assert!(s.camp.done.contains("ch5.spores"));
+    fput(&mut s, o, [-17, 1, -9]); run(&mut s, 0.6); assert!(s.camp.done.contains("ch5.racines")); slay(&mut s); run(&mut s, 1.0); assert!(s.camp.done.contains("ch5.sylvain"));
+    fput(&mut s, o, [-21, 1, -21]); run(&mut s, 0.6); assert_eq!(s.camp_view().expect("le sceau").title, "Le quatrième sceau"); s.camp_skip(); assert_eq!(s.camp_pin().unwrap().1, "Aren");
+    meet(&mut s, "aren"); let l = read(&mut s); println!("{}", l.join("\n")); assert!(l.iter().any(|x| x.starts_with("Thoren")) && l.iter().any(|x| x.starts_with("Nayra")), "les voix divergent"); answer(&mut s, "Lyra a raison"); read(&mut s); s.camp_next();
+    assert_eq!(s.quest_state("ch5"), St::Terminee); assert!(s.flag("voie_gens") && s.flag("aren_sauve")); assert_eq!(s.corruption_phase(), 4, "la résistance"); assert_eq!(s.camp_pin().unwrap().1, "Eldran");
+    // VI — Eldran sait où est la capitale ; la ville, ses automates, sa chronique, l'énergie, le contrepoids, la Sentinelle ; Vaelkar parle
+    meet(&mut s, "eldran"); let l = read(&mut s); println!("{}", l.join("\n")); answer(&mut s, "Merci de me le dire"); read(&mut s); s.camp_next(); assert_eq!(s.quest_state("ch6"), St::Acceptee);
+    let o = s.site("capitale").expect("la capitale est connue"); let e = s.npc(ELDRAN).unwrap(); println!("capitale en {o:?}, à {:.0} m d'Eldran ; Vaelkar en {:?}", (o[0] as f64 - e[0]).hypot(o[2] as f64 - e[2]), s.npc("vaelkar"));
+    assert_eq!(s.camp_pin().unwrap().1, "Dernière capitale"); go_to(&mut s, o[0] as f64 + 0.5, o[2] as f64 + 0.5); run(&mut s, 1.0); assert!(s.site_built("capitale"), "bâtie");
+    cput(&mut s, o, [0, ca::DEPTH + 1, -20]); run(&mut s, 0.6); assert_eq!(s.camp_view().expect("la cinématique").title, "La dernière capitale"); s.camp_skip();
+    solve_c1(&mut s, o); run(&mut s, 0.6); assert!(s.camp.done.contains("ch6.automates")); cput(&mut s, o, [-18, ca::DEPTH + 1, 1]); run(&mut s, 0.6); assert!(s.camp.done.contains("ch6.chroniques"));
+    cput(&mut s, o, [0, 1, 20]); ready(&mut s); solve_c2(&mut s, o); run(&mut s, 0.6); assert!(s.camp.done.contains("ch6.energie")); solve_c3(&mut s, o); run(&mut s, 0.6); assert!(s.camp.done.contains("ch6.contrepoids"));
+    solve_c4(&mut s, o); run(&mut s, 0.6); assert!(s.camp.done.contains("ch6.sentinelle")); assert_eq!(s.camp_pin().unwrap().1, "Vaelkar");
+    let v = s.npc("vaelkar").unwrap(); s.player.p = [v[0], v[1], v[2] - 3.0]; s.player.v = [0.0; 3]; run(&mut s, 0.3); talk_to(&mut s, "vaelkar"); let l = read(&mut s); println!("{}", l.join("\n")); assert!(l.iter().any(|x| x.contains("Il ne doit pas être détruit")), "le dilemme");
+    answer(&mut s, "Et si tu avais raison"); read(&mut s); s.camp_next(); assert_eq!(s.quest_state("ch6"), St::Terminee); assert!(s.quest_state("ch7").active()); assert!(s.flag("soutiens") && s.npc("vaelkar").is_none());
+    println!("soutiens : {:?}", s.notes.iter().filter(|n| n.contains("Thoren") || n.contains("Nayra") || n.contains("Lyra") || n.contains("Eldran") || n.contains("Personne")).collect::<Vec<_>>());
+    assert!(s.mech.arenas.iter().any(|a| a.name == "cap:gardiens" && a.state == 255), "Thoren est venu"); assert!(s.mech.is_on_pub("cap:degel"), "Nayra est venue");
+    // VII — le sanctuaire originel ; Vaelkar ; la chute ; le Néant ; le choix
+    cput(&mut s, o, [-8, -9, 15]); ready(&mut s); cput(&mut s, o, [-8, -9, 15]); run(&mut s, 0.6); skip_all(&mut s); assert!(s.camp.done.contains("ch7.origine"));
+    cput(&mut s, o, [-13, -9, 12]); assert!(s.lever_at(cat(o, ca::O1_LEVER))); run(&mut s, 0.6); assert!(s.camp.done.contains("ch7.seuil"));
+    cput(&mut s, o, [-24, -19, 20]); ready(&mut s); run(&mut s, 3.0); assert!(cinto(&creach(&s, o, [-24, -19, 20]), o, ca::O3), "Lyra et Aren : le pont pousse seul"); cput(&mut s, o, [-9, -19, 7]); run(&mut s, 0.6); assert!(s.camp.done.contains("ch7.pont"));
+    cput(&mut s, o, [4, -19, 10]); ready(&mut s); cput(&mut s, o, [4, -19, 10]); run(&mut s, 0.6); assert!(s.camp.done.contains("ch7.gardiens")); slay(&mut s); run(&mut s, 1.0); assert!(s.camp.done.contains("ch7.vaelkar")); assert_eq!(cname(&s, o, [13, -20, 15]), "air", "le sol s'effondre");
+    cput(&mut s, o, [13, -18, 15]); for _ in 0..120 { s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); } slay(&mut s); run(&mut s, 1.0); assert!(s.camp.done.contains("ch7.neant")); skip_all(&mut s);
+    let v = s.npc("vaelkar").expect("Vaelkar, devant le cœur"); s.player.p = [v[0] + 2.0, v[1], v[2]]; s.player.v = [0.0; 3]; ready(&mut s); run(&mut s, 0.3); talk_here(&mut s, "vaelkar"); let l = read(&mut s); println!("{}", l.join("\n"));
+    let save = s.save_text(); answer(&mut s, "Je l'enferme"); read(&mut s); s.camp_next(); skip_all(&mut s);
+    assert_eq!(s.quest_state("ch7"), St::Terminee); assert!(s.flag("fin_gardien")); assert_eq!(s.corruption_phase(), 5); assert!(s.camp_line().is_none() || !s.camp_line().unwrap().0.contains("Chapitre VII"));
+    meet(&mut s, "thoren"); let l = read(&mut s); assert!(l[0].contains("le serment continue"), "{l:?}");
+    // les deux autres fins, depuis le même instant
+    for (k, f) in [("Je détruis", "fin_renaissance"), ("J'en prends", "fin_heritier")] { let mut t = Session::new(SEED, &Preset { radius: 1, lod1: 1.5, lod2: 2.5 }, 2, [v[0], v[1], v[2] - 2.5]); t.set_creative(false); t.load_text(&save).unwrap(); ground(&mut t); t.player.p = [v[0], v[1], v[2] - 2.5]; ready(&mut t); run(&mut t, 0.3);
+        talk_here(&mut t, "vaelkar"); read(&mut t); answer(&mut t, k); read(&mut t); t.camp_next(); skip_all(&mut t); assert!(t.flag(f) && t.quest_state("ch7") == St::Terminee, "{f}"); }
 }

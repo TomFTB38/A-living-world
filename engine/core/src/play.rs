@@ -599,7 +599,7 @@ impl Session {
         air_temp(Climate { biome: b, day_amp: a, altitude: self.player.p[1], sun: self.sun_height(), cloud: w.cloud, rain: w.rain, covered: self.covered(self.player.eye()), in_water: self.player.in_water, fire: self.fire_heat() }) - self.chill_here()
     }
     /// Le froid d'un lieu (un sanctuaire gelé) : un feu tout proche le tient à distance.
-    pub fn chill_here(&self) -> f64 { let c = self.mech_chill(self.player.p); if c <= 0.0 { return 0.0; } c * (1.0 - self.fire_heat() / 12.0).clamp(0.0, 1.0) }
+    pub fn chill_here(&self) -> f64 { let c = self.mech_chill(self.player.p); if c <= 0.0 || self.flag("fin_heritier") { return 0.0; } c * (1.0 - self.fire_heat() / 12.0).clamp(0.0, 1.0) }
     /// Le corps : faim, soif, fatigue, endurance, souffle, chaleur, chutes, blessures qui reviennent, guérison, sacs à reprendre.
     pub(crate) fn survive(&mut self, dt: f64, i: Input, jumped: bool, roll_start: bool, working: bool, was_ground: bool) {
         let pr = PROFILES[self.profile]; let swim = self.player.in_water && self.player.speed > 0.8;
@@ -618,7 +618,7 @@ impl Session {
         if self.spent_t > STAMINA_WAIT { let k = if self.vit[2] < 15.0 { 0.5 } else { 1.0 } * if self.fatigue > 70.0 { 0.6 } else { 1.0 } * if cold > 1.5 { 0.7 } else { 1.0 }; self.stamina += dt * STAMINA_REGEN * k; } self.stamina = self.stamina.min(cap);
         if self.stamina <= 0.0 { self.winded = true; } if self.winded && self.stamina >= WINDED_UNTIL { self.winded = false; }
         let h = self.player.eye(); let sub = self.world.get(h[0].floor() as i32, h[1].floor() as i32, h[2].floor() as i32).is_some_and(is_water);
-        self.air = if sub { (self.air - dt * 100.0 / (AIR_TIME * self.prog.lungs())).max(0.0) } else { (self.air + dt * 60.0).min(100.0) };
+        self.air = if sub { (self.air - dt * 100.0 / (AIR_TIME * self.prog.lungs() * if self.flag("fin_heritier") { 2.0 } else { 1.0 })).max(0.0) } else { (self.air + dt * 60.0).min(100.0) };
         // Chute : la vitesse la plus forte de la descente, lue au moment de toucher le sol ; l'eau amortit tout.
         if self.player.ground && !was_ground && !self.player.in_water && !self.player.fly { let v = -self.low_v; if v > SAFE_FALL { self.harm(((v - SAFE_FALL) * 4.0).round(), "Une chute", false); } }
         if self.player.ground || self.player.in_water || self.player.fly { self.low_v = 0.0; } else { self.low_v = self.low_v.min(self.player.v[1]); }
@@ -723,6 +723,7 @@ impl Session {
                 Some("chill") => self.chill_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("thaw") => self.thaw_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("flow") => self.flow_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
+                Some("mkey") => self.key_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("tide") => self.tide_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("portal") => self.portal_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("boulder") => self.boulder_load(&a.by_ref().collect::<Vec<_>>().join(" ")),

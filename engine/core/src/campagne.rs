@@ -27,7 +27,16 @@
 //! pas), qui cherche son frère Aren, perdu dans la cité engloutie. Elle prête sa barque ; la cité (`engloutie.rs`) est en mer,
 //! au large : le phare, la salle des vannes, le canal des courants et ses cloches d'air, les noyés, les archives (le journal
 //! d'Aren, la faute de Vaelkar), le Léviathan, le troisième sceau ; retour à Lyra (ce qu'on lui dit compte) ; le chapitre V
-//! s'annonce (pas encore écrit : il le dit). Les personnages (`PEOPLE`) et les lieux (`SITES`) sont des tables : un chapitre
+//! s'annonce.
+//!
+//! Le chapitre V : Lyra part chercher Aren, à demi pris par le Néant, à la lisière de la forêt sans vie (`foret.rs`) : le
+//! seuil des racines, le pont de ronces, les spores, les racines vivantes, le Sylvain ancestral, le quatrième sceau ; Aren
+//! délivré ; les alliés divergent (détruire, sceller, comprendre, les gens d'abord) et le joueur prend parti.
+//! Le chapitre VI : Eldran montre la dernière capitale (`capitale.rs`) : la ville, ses automates, sa chronique, la galerie
+//! d'énergie, le contrepoids, la Sentinelle aethérienne ; Vaelkar parle, sa version, le dilemme.
+//! Le chapitre VII : les soutiens (chacun selon ce qu'on a fait pour lui), le sanctuaire originel, Vaelkar, le sol qui
+//! s'effondre, la manifestation du Néant, le choix : la renaissance, le nouveau gardien, l'héritier du Néant. Après, le
+//! monde continue, et chacun parle de la fin choisie. La corruption (`corruption.rs`) suit le récit. Les personnages (`PEOPLE`) et les lieux (`SITES`) sont des tables : un chapitre
 //! de plus, c'est une ligne dans chacune, son lieu en Rust (ses salles), et son texte dans `campagne.txt`.
 //!
 //! Pendant une conversation ou une cinématique, le monde attend (`Session::tick` s'arrête là). Échap quitte une
@@ -49,25 +58,25 @@ pub const ELDRAN: &str = "eldran";
 pub const REACH: f64 = 4.5;
 /// Les lieux de la campagne : la première ruine (chapitre I), la cité ensevelie sous le désert (chapitre II), le sanctuaire
 /// gelé sous les montagnes (chapitre III).
-pub const SITES: [&str; 4] = ["ruine", "temple", "givre", "cite"];
+pub const SITES: [&str; 6] = ["ruine", "temple", "givre", "cite", "foret", "capitale"];
 /// Les personnages qui ont une place dans le monde : (id, le préfixe de leurs pièces sculptées, le lieu qu'ils font connaître).
-pub const PEOPLE: [(&str, &str, &str); 4] = [("eldran", "eld", "ruine"), ("nayra", "nay", "temple"), ("thoren", "tho", "givre"), ("lyra", "lyr", "cite")];
+pub const PEOPLE: [(&str, &str, &str); 6] = [("eldran", "eld", "ruine"), ("nayra", "nay", "temple"), ("thoren", "tho", "givre"), ("lyra", "lyr", "cite"), ("aren", "arn", "foret"), ("vaelkar", "vae", "capitale")];
 /// Les salles d'un lieu, que les objectifs reconnaissent.
-pub fn site_zones(l: &str) -> Vec<&'static str> { match l { "ruine" => crate::ruine::ZONES.iter().map(|z| z.0).collect(), "temple" => crate::sables::ZONES.iter().map(|z| z.0).collect(), "givre" => crate::givre::ZONES.iter().map(|z| z.0).collect(), "cite" => crate::engloutie::ZONES.iter().map(|z| z.0).collect(), _ => Vec::new() } }
+pub fn site_zones(l: &str) -> Vec<&'static str> { match l { "ruine" => crate::ruine::ZONES.iter().map(|z| z.0).collect(), "temple" => crate::sables::ZONES.iter().map(|z| z.0).collect(), "givre" => crate::givre::ZONES.iter().map(|z| z.0).collect(), "cite" => crate::engloutie::ZONES.iter().map(|z| z.0).collect(), "foret" => crate::foret::ZONES.iter().map(|z| z.0).collect(), "capitale" => crate::capitale::ZONES.iter().map(|z| z.0).collect(), _ => Vec::new() } }
 /// Les fils d'un lieu, que les objectifs attendent.
-pub fn site_wires(l: &str) -> Vec<&'static str> { match l { "ruine" => crate::ruine::WIRES.to_vec(), "temple" => crate::sables::WIRES.to_vec(), "givre" => crate::givre::WIRES.to_vec(), "cite" => crate::engloutie::WIRES.to_vec(), _ => Vec::new() } }
-fn site_tag(l: &str) -> &'static str { match l { "temple" => crate::sables::TAG, "givre" => crate::givre::TAG, "cite" => crate::engloutie::TAG, _ => crate::ruine::TAG } }
-fn site_boss(l: &str) -> &'static str { match l { "temple" => crate::sables::BOSS, "givre" => crate::givre::BOSS, "cite" => crate::engloutie::BOSS, _ => crate::ruine::BOSS } }
+pub fn site_wires(l: &str) -> Vec<&'static str> { match l { "ruine" => crate::ruine::WIRES.to_vec(), "temple" => crate::sables::WIRES.to_vec(), "givre" => crate::givre::WIRES.to_vec(), "cite" => crate::engloutie::WIRES.to_vec(), "foret" => crate::foret::WIRES.to_vec(), "capitale" => crate::capitale::WIRES.to_vec(), _ => Vec::new() } }
+fn site_tag(l: &str) -> &'static str { match l { "temple" => crate::sables::TAG, "givre" => crate::givre::TAG, "cite" => crate::engloutie::TAG, "foret" => crate::foret::TAG, "capitale" => crate::capitale::TAG, _ => crate::ruine::TAG } }
+fn site_boss(l: &str) -> &'static str { match l { "temple" => crate::sables::BOSS, "givre" => crate::givre::BOSS, "cite" => crate::engloutie::BOSS, "foret" => crate::foret::BOSS, "capitale" => crate::capitale::BOSS, _ => crate::ruine::BOSS } }
 /// Le nom d'un lieu, pour la boussole.
-pub fn site_label(l: &str) -> &'static str { match l { "temple" => "Cité ensevelie", "givre" => "Sanctuaire gelé", "cite" => "Cité engloutie", _ => "Ruine aethérienne" } }
+pub fn site_label(l: &str) -> &'static str { match l { "temple" => "Cité ensevelie", "givre" => "Sanctuaire gelé", "cite" => "Cité engloutie", "foret" => "Forêt sans vie", "capitale" => "Dernière capitale", _ => "Ruine aethérienne" } }
 /// L'emprise d'un lieu bâti en `o`, et ses cases indispensables.
-fn site_span(l: &str, o: [i32; 3]) -> ([i32; 3], [i32; 3]) { match l { "temple" => crate::sables::span(o), "givre" => crate::givre::span(o), "cite" => crate::engloutie::span(o), _ => crate::ruine::span(o) } }
-fn site_essentials(l: &str, o: [i32; 3]) -> Vec<[i32; 3]> { match l { "temple" => crate::sables::essentials(o), "givre" => crate::givre::essentials(o), "cite" => crate::engloutie::essentials(o), _ => crate::ruine::essentials(o) } }
+fn site_span(l: &str, o: [i32; 3]) -> ([i32; 3], [i32; 3]) { match l { "temple" => crate::sables::span(o), "givre" => crate::givre::span(o), "cite" => crate::engloutie::span(o), "foret" => crate::foret::span(o), "capitale" => crate::capitale::span(o), _ => crate::ruine::span(o) } }
+fn site_essentials(l: &str, o: [i32; 3]) -> Vec<[i32; 3]> { match l { "temple" => crate::sables::essentials(o), "givre" => crate::givre::essentials(o), "cite" => crate::engloutie::essentials(o), "foret" => crate::foret::essentials(o), "capitale" => crate::capitale::essentials(o), _ => crate::ruine::essentials(o) } }
 /// Le cœur visible d'un lieu (son esplanade), où pointe la boussole.
-pub fn site_anchor(l: &str, o: [i32; 3]) -> [f64; 3] { if l == "cite" { return [o[0] as f64 + 0.5, crate::gen::SEA + 1.0, o[2] as f64 + 0.5]; } let c = match l { "temple" => crate::sables::PLAZA, "givre" => crate::givre::PLAZA, _ => crate::ruine::PLAZA }; [o[0] as f64 + c.0 as f64 + 0.5, o[1] as f64 + 1.0, o[2] as f64 + c.1 as f64 + 0.5] }
+pub fn site_anchor(l: &str, o: [i32; 3]) -> [f64; 3] { if l == "cite" { return [o[0] as f64 + 0.5, crate::gen::SEA + 1.0, o[2] as f64 + 0.5]; } let c = match l { "temple" => crate::sables::PLAZA, "givre" => crate::givre::PLAZA, "foret" => crate::foret::PLAZA, "capitale" => crate::capitale::PLAZA, _ => crate::ruine::PLAZA }; [o[0] as f64 + c.0 as f64 + 0.5, o[1] as f64 + 1.0, o[2] as f64 + c.1 as f64 + 0.5] }
 /// La boîte d'une salle d'un lieu bâti en `o`.
 pub fn site_zone(l: &str, o: [i32; 3], z: &str) -> Option<([i32; 3], [i32; 3])> {
-    match l { "ruine" => crate::ruine::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::ruine::zone(o, *b)), "temple" => crate::sables::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::sables::zone(o, *b)), "givre" => crate::givre::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::givre::zone(o, *b)), "cite" => crate::engloutie::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::engloutie::zone(o, *b)), _ => None }
+    match l { "ruine" => crate::ruine::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::ruine::zone(o, *b)), "temple" => crate::sables::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::sables::zone(o, *b)), "givre" => crate::givre::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::givre::zone(o, *b)), "cite" => crate::engloutie::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::engloutie::zone(o, *b)), "foret" => crate::foret::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::foret::zone(o, *b)), "capitale" => crate::capitale::ZONES.iter().find(|x| x.0 == z).map(|(_, b)| crate::capitale::zone(o, *b)), _ => None }
 }
 
 /// Un personnage posé dans le monde : où il se tient (posé pour de bon une fois le monde chargé là), son village.
@@ -117,6 +126,8 @@ pub struct Camp {
     pub book: bool, pub book_at: f64, pub tab: usize, pub sel: usize,
     /// les pillards de l'assaut encore debout
     pub raid: u32,
+    /// la phase de la corruption vue au pas précédent ; le voile du ciel ici (0 à 1, lissé)
+    pub phase: u8, pub void: f64,
     seek: Vec<(String, Receiver<Found>)>, check_t: f64, music: Option<Option<crate::audio::Mood>>,
 }
 
@@ -193,6 +204,27 @@ pub fn sea_spot(g: &crate::gen::WorldGen, x: f64, z: f64) -> [i32; 3] {
         return [rx.floor() as i32, bed(&c), rz.floor() as i32]; } } }
     let c = g.column(x + 240.0, z); [(x + 240.0).floor() as i32, (c.h.ceil() as i32 - 1).min(crate::gen::SEA as i32 - 6), z.floor() as i32]
 }
+/// Où se tiendra Aren : au bord de la forêt la plus proche de (x, z) (une forêt profonde d'abord), en campement ; le
+/// sanctuaire forestier, dans la forêt, à deux ou trois cents pas.
+pub fn seek_forest(seed: i32, x: f64, z: f64) -> Found {
+    let g = crate::gen::WorldGen::new(seed); use crate::biome::Biome;
+    let mut at = None; 'k: for (b, lim) in [(Biome::DeepForest, 0.6), (Biome::Temperate, 0.6), (Biome::Taiga, 0.6)] { for k in 1..=40 { let d = k as f64 * 150.0; for j in 0..24 { let a = j as f64 * std::f64::consts::TAU / 24.0; let (px, pz) = (x + a.sin() * d, z + a.cos() * d); let c = g.column(px, pz);
+        if c.mix.strong(b) > lim && c.water == 0.0 && c.h > crate::gen::SEA + 1.0 && c.h < 150.0 { at = Some((px, pz)); break 'k; } } } }
+    let (px, pz) = at.unwrap_or((x + 600.0, z)); let npc = place_in(&g, None, px, pz);
+    Found { who: "aren".into(), site: spot(&g, npc.at[0], npc.at[2], 0), npc }
+}
+/// Où sera la dernière capitale : loin (neuf cents à dix-huit cents pas), sur une terre plate de soixante pas, au sec, loin
+/// des villages ; Vaelkar l'attend dans la salle du trône.
+pub fn seek_capital(seed: i32, x: f64, z: f64) -> Found {
+    let g = crate::gen::WorldGen::new(seed); let mut site = None;
+    'r: for tol in [3.0, 5.0, 8.0, 40.0] { for d in [1100.0, 1300.0, 900.0, 1500.0, 1800.0] { for k in 0..24 { let a = k as f64 * std::f64::consts::TAU / 24.0 + 0.1; let (rx, rz) = (x + a.sin() * d, z + a.cos() * d);
+        let c = g.column(rx, rz); if c.water != 0.0 || c.h < crate::gen::SEA + 4.0 || c.h > 150.0 { continue; }
+        if [(-28.0, -28.0), (28.0, -28.0), (-28.0, 28.0), (28.0, 28.0), (0.0, 28.0), (0.0, -28.0), (28.0, 0.0), (-28.0, 0.0)].iter().any(|(dx, dz)| { let n = g.column(rx + dx, rz + dz); n.water != 0.0 || (n.h - c.h).abs() > tol }) { continue; }
+        if tol < 40.0 && !g.villages_near(rx, rz, 220.0).is_empty() { continue; }
+        site = Some([rx.floor() as i32, c.h.ceil() as i32 - 1, rz.floor() as i32]); break 'r; } } }
+    let o = site.unwrap_or_else(|| { let c = g.column(x + 1100.0, z); [(x + 1100.0).floor() as i32, (c.h.ceil() as i32 - 1).max(crate::gen::SEA as i32 + 4), z.floor() as i32] });
+    Found { who: "vaelkar".into(), npc: Npc { at: crate::capitale::throne(o), fixed: true, village: None }, site: o }
+}
 /// Un personnage sur la place d'un village (ou, sans village, en campement à quarante pas de (x, z), sur la terre ferme).
 fn place_in(g: &crate::gen::WorldGen, v: Option<crate::village::Village>, x: f64, z: f64) -> Npc {
     match v { Some(v) => Npc { at: [v.c[0] as f64 + 0.5, v.c[1] as f64 + 1.0, v.c[2] as f64 + 0.5], fixed: false, village: Some((v.name, v.id)) },
@@ -252,7 +284,7 @@ impl Session {
     pub fn camp_text(&self, t: &str) -> String {
         if !t.contains('{') { return t.to_string(); }
         let mut t = t.to_string();
-        for (who, _, _) in PEOPLE { let v = match self.camp.npcs.get(who) { Some(Npc { village: Some((n, _)), .. }) => n.clone(), Some(_) => match who { "nayra" => "son campement, dans le désert".to_string(), "thoren" => "son camp, sur les hauteurs".to_string(), "lyra" => "son camp, sur la côte".to_string(), _ => "son campement".to_string() }, None => match who { "nayra" => "un village du désert".to_string(), "thoren" => "un village des montagnes".to_string(), "lyra" => "un port de la côte".to_string(), _ => "un village voisin".to_string() } };
+        for (who, _, _) in PEOPLE { let v = match self.camp.npcs.get(who) { Some(Npc { village: Some((n, _)), .. }) => n.clone(), Some(_) => match who { "nayra" => "son campement, dans le désert".to_string(), "thoren" => "son camp, sur les hauteurs".to_string(), "lyra" => "son camp, sur la côte".to_string(), "aren" => "son camp, à la lisière de la forêt".to_string(), "vaelkar" => "la salle du trône de la dernière capitale".to_string(), _ => "son campement".to_string() }, None => match who { "nayra" => "un village du désert".to_string(), "thoren" => "un village des montagnes".to_string(), "lyra" => "un port de la côte".to_string(), "aren" => "la lisière de la forêt sans vie".to_string(), "vaelkar" => "la dernière capitale".to_string(), _ => "un village voisin".to_string() } };
             t = t.replace(&format!("{{village:{who}}}"), &v); if who == ELDRAN { t = t.replace("{village}", &v); } }
         for l in SITES { let key = format!("{{{l}}}"); if !t.contains(&key) { continue; }
             let r = match self.site(l) { Some(o) => { let c = site_anchor(l, o); let (dx, dz) = (c[0] - self.player.p[0], c[2] - self.player.p[2]); let d = dx.hypot(dz); if d < 25.0 { "ici même".to_string() } else { format!("à {:.0} pas, {}", d, dir_word(dx, dz)) } } None => "non loin d'ici".to_string() };
@@ -288,9 +320,16 @@ impl Session {
             Fx::Spawn(sp, n) => self.camp_spawn(sp, *n),
             Fx::Place(who) => { if !self.camp.npcs.contains_key(who) && !self.camp.seek.iter().any(|x| &x.0 == who) {
                 let (seed, from, avoid) = (self.gen.seed, self.npc(ELDRAN).unwrap_or(self.player.p), self.camp.npcs.get(ELDRAN).and_then(|n| n.village.as_ref().map(|v| v.1))); let who2 = who.clone(); let (tx, rx) = channel(); self.camp.seek.push((who.clone(), rx));
-                let taken: Vec<(i32, i32)> = self.camp.npcs.values().filter_map(|n| n.village.as_ref().map(|v| v.1)).collect(); let from = match who.as_str() { "thoren" => self.npc("nayra").unwrap_or(from), "lyra" => self.npc("thoren").unwrap_or(from), _ => from };
-                std::thread::spawn(move || { let _ = tx.send(match who2.as_str() { "nayra" => seek_desert(seed, from[0], from[2], avoid), "thoren" => seek_mountain(seed, from[0], from[2], &taken), "lyra" => seek_coast(seed, from[0], from[2], &taken), _ => seek(seed, from[0], from[2]) }); }); } }
+                let taken: Vec<(i32, i32)> = self.camp.npcs.values().filter_map(|n| n.village.as_ref().map(|v| v.1)).collect(); let from = match who.as_str() { "thoren" => self.npc("nayra").unwrap_or(from), "lyra" => self.npc("thoren").unwrap_or(from), "aren" => self.npc("lyra").unwrap_or(from), "vaelkar" => self.npc("aren").unwrap_or(from), _ => from };
+                std::thread::spawn(move || { let _ = tx.send(match who2.as_str() { "nayra" => seek_desert(seed, from[0], from[2], avoid), "thoren" => seek_mountain(seed, from[0], from[2], &taken), "lyra" => seek_coast(seed, from[0], from[2], &taken), "aren" => seek_forest(seed, from[0], from[2]), "vaelkar" => seek_capital(seed, from[0], from[2]), _ => seek(seed, from[0], from[2]) }); }); } }
             Fx::Raid(sp, n) => self.camp_raid(sp, *n),
+            Fx::Open(l, w) => { let tag = site_tag(l); self.mech_open(&format!("{tag}{w}")); }
+            Fx::Remove(who) => { self.camp.npcs.remove(who); }
+            Fx::Move(who, at) => { if let Some((l, z)) = at.split_once('.') { if let Some((lo, hi)) = self.site(l).and_then(|o| site_zone(l, o, z)) {
+                let c = [(lo[0] + hi[0]) as f64 * 0.5 + 0.5, lo[1] as f64, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]; let at = if l == "capitale" && z == "O5" { let h = crate::capitale::at(self.site(l).unwrap(), crate::capitale::HEART); [h[0] as f64 + 0.5, h[1] as f64, h[2] as f64 - 2.5] } else { c };
+                self.camp.npcs.insert(who.clone(), Npc { at, fixed: true, village: None }); } } }
+            Fx::Support => self.camp_support(),
+            Fx::End(x) => self.camp_ending(x),
         }
         self.dirty = true;
     }
@@ -309,6 +348,8 @@ impl Session {
             ("thoren", None) => format!("Le camp de Thoren est dressé sur les hauteurs ({d:.0} pas, {w})"),
             ("lyra", Some((v, _))) => format!("Lyra, l'exploratrice, attend sur le port de {v} ({d:.0} pas, {w})"),
             ("lyra", None) => format!("Le camp de Lyra est dressé sur la côte ({d:.0} pas, {w})"),
+            ("aren", _) => format!("Aren a été vu à la lisière d'une forêt morte ({d:.0} pas, {w})"),
+            ("vaelkar", _) => format!("Loin d'ici, la dernière capitale attend ({d:.0} pas, {w})"),
             (_, Some((v, _))) => format!("Nayra, la gardienne des mémoires, vit à {v} ({d:.0} pas, {w})"),
             (_, None) => format!("La caravane de Nayra campe dans le désert ({d:.0} pas, {w})") }); }
         self.dirty = true;
@@ -316,8 +357,8 @@ impl Session {
     /// Le lieu d'un personnage, tout de suite (quand on ne peut pas attendre la recherche).
     fn camp_seek_now(&mut self, l: &str) {
         let Some(who) = PEOPLE.iter().find(|x| x.2 == l).map(|x| x.0) else { return };
-        match self.npc(who) { Some(e) => { let o = match l { "temple" => temple_spot(&self.gen, e[0], e[2]), "givre" => frost_spot(&self.gen, e[0], e[2]), "cite" => sea_spot(&self.gen, e[0], e[2]), _ => ruin_spot(&self.gen, e[0], e[2]) }; self.camp.sites.insert(l.into(), Site { o, built: false }); }
-            None => { let p = self.player.p; let f = match who { "nayra" => { let e = self.npc(ELDRAN).unwrap_or(p); seek_desert(self.gen.seed, e[0], e[2], None) } "thoren" => { let e = self.npc("nayra").unwrap_or(p); seek_mountain(self.gen.seed, e[0], e[2], &[]) } "lyra" => { let e = self.npc("thoren").unwrap_or(p); seek_coast(self.gen.seed, e[0], e[2], &[]) } _ => seek(self.gen.seed, p[0], p[2]) }; self.camp.seek.retain(|x| x.0 != who); self.camp_place(f); } }
+        match self.npc(who) { Some(e) => { let o = match l { "temple" => temple_spot(&self.gen, e[0], e[2]), "givre" => frost_spot(&self.gen, e[0], e[2]), "cite" => sea_spot(&self.gen, e[0], e[2]), "foret" => spot(&self.gen, e[0], e[2], 0), "capitale" => { let p = self.player.p; seek_capital(self.gen.seed, p[0], p[2]).site } _ => ruin_spot(&self.gen, e[0], e[2]) }; self.camp.sites.insert(l.into(), Site { o, built: false }); }
+            None => { let p = self.player.p; let f = match who { "nayra" => { let e = self.npc(ELDRAN).unwrap_or(p); seek_desert(self.gen.seed, e[0], e[2], None) } "thoren" => { let e = self.npc("nayra").unwrap_or(p); seek_mountain(self.gen.seed, e[0], e[2], &[]) } "lyra" => { let e = self.npc("thoren").unwrap_or(p); seek_coast(self.gen.seed, e[0], e[2], &[]) } "aren" => { let e = self.npc("lyra").unwrap_or(p); seek_forest(self.gen.seed, e[0], e[2]) } "vaelkar" => { let e = self.npc("aren").unwrap_or(p); seek_capital(self.gen.seed, e[0], e[2]) } _ => seek(self.gen.seed, p[0], p[2]) }; self.camp.seek.retain(|x| x.0 != who); self.camp_place(f); } }
     }
     /// Des créatures surgissent autour du joueur, à vingt pas environ.
     fn camp_spawn(&mut self, sp: &str, n: u32) {
@@ -335,6 +376,30 @@ impl Session {
             let f = &mut self.horde.foes[id]; f.kept = true; f.alert = 1.0; f.seen = Some(me); f.state = crate::hostile::Ai::Poursuite; put += 1; }
         self.camp.raid += put; self.camp.flags.remove("assaut_repousse");
         if put > 0 { self.notes.push("Des cors sonnent sur les hauteurs : des pillards descendent vers le village !".into()); }
+    }
+    /// Les soutiens, au seuil du dernier chapitre : chacun selon ce que le joueur a fait pour lui. Thoren et ses guerriers
+    /// tiennent la salle des gardiens ; Nayra a appris au joueur à lire la glace (le seuil originel dégèle) ; Lyra et Aren
+    /// trouvent la sève (le pont des origines pousse de lui-même) ; Eldran envoie des provisions.
+    fn camp_support(&mut self) {
+        let mut came = Vec::new();
+        if self.relation("thoren") >= 4 { self.mech_open("cap:gardiens"); came.push("Les guerriers de Thoren descendent avec vous : ils tiendront la salle des gardiens."); }
+        if self.relation("nayra") >= 1 { self.mech_open("cap:degel"); came.push("Nayra a lu la glace des origines : le levier du seuil est libre."); }
+        if self.relation("lyra") >= 3 && (self.flag("aren_sauve") || self.flag("aren_vivant")) { self.mech_open("cap:seve"); came.push("Lyra et Aren ont trouvé la source de la sève : le pont des origines pousse de lui-même."); }
+        if self.relation("eldran") >= 1 { for (k, n) in [("bandage", 6), ("cooked_meat", 6), ("torch", 4)] { let left = self.add_item(k, n); if left > 0 { let p = self.player.p; self.spill(k, left, [p[0], p[1] + 0.5, p[2]]); } } came.push("Eldran vous a fait porter des provisions, et une lettre : « Reviens. »"); }
+        if came.is_empty() { self.notes.push("Personne n'est venu. Vous descendrez seul.".into()); } else { for c in came { self.notes.push(c.into()); } }
+        self.camp.flags.insert("soutiens".into()); self.dirty = true;
+    }
+    /// La décision finale : ses conséquences sur le monde (la corruption suit d'elle-même) ; la campagne finie, le monde continue.
+    fn camp_ending(&mut self, x: &str) {
+        for f in ["fin_renaissance", "fin_gardien", "fin_heritier"] { self.camp.flags.remove(f); } self.camp.flags.insert(format!("fin_{x}"));
+        let rep = |s: &mut Session, who: &str, n: i32| { if let Some((_, id)) = s.camp.npcs.get(who).and_then(|x| x.village.clone()) { s.gain_rep(id, n); } };
+        match x {
+            "renaissance" => { self.camp.flags.insert("tech_perdue".into()); for who in ["eldran", "nayra", "thoren", "lyra"] { rep(self, who, 10); } self.notes.push("Le cœur du Néant est détruit. Les machines des Aethériens se taisent pour toujours.".into()); }
+            "gardien" => { self.camp.flags.insert("gardien_sceaux".into()); for who in ["nayra", "thoren"] { rep(self, who, 10); } self.notes.push("Le Néant est de nouveau enfermé. Il faudra garder les sceaux, et vous en êtes le gardien.".into()); }
+            _ => { let left = self.add_item("coeur_neant", 1); if left > 0 { let p = self.player.p; self.spill("coeur_neant", 1, [p[0], p[1] + 0.5, p[2]]); } for who in ["thoren", "nayra"] { rep(self, who, -25); } rep(self, "eldran", 10);
+                self.notes.push("Le Néant coule dans vos veines : vous respirez deux fois plus longtemps, le froid ne vous mord plus. Certains peuples vous craignent.".into()); }
+        }
+        self.dirty = true;
     }
     /// Une créature tombée : si c'était un pillard de l'assaut, près du village, un de moins.
     pub(crate) fn raid_kill(&mut self, p: [f64; 3]) {
@@ -379,6 +444,7 @@ impl Session {
                     When::Objet(k) => self.seen.contains(k.as_str()) || self.count(k) > 0,
                     When::Scene(s) => self.camp.seen.contains(s),
                     When::Trust(p, n) => self.relation(p) >= *n,
+                    When::Boss(_, sp) => self.mech.guards.iter().any(|g| &g.species == sp && g.state == 2),
                 };
                 if ok { hit.push(key); } } }
         for k in hit { self.camp_objective(&k); }
@@ -387,7 +453,7 @@ impl Session {
     // -------------------------------------------------------------------------------------------------------- le temps
     /// Chaque image (le monde tournant) : le présage, Eldran et la ruine qui se posent, les objectifs, la musique.
     pub(crate) fn camp_tick(&mut self, dt: f64) {
-        self.camp_music();
+        self.camp_music(); self.corruption_tick(dt);
         if self.creative || self.gen.flat { return; }
         if !self.camp.started {
             if self.guide < crate::guide::STEP_COUNT { return; }
@@ -399,14 +465,16 @@ impl Session {
         // Chacun se pose pour de bon quand le monde est chargé là : un coin plat, dégagé, près de la place.
         let me = self.player.p; let unfixed: Vec<String> = self.camp.npcs.iter().filter(|(_, n)| !n.fixed).map(|(k, _)| k.clone()).collect();
         for who in unfixed { let e = self.camp.npcs[&who].at; if (e[0] - me[0]).hypot(e[2] - me[2]) >= 150.0 || crate::player::Voxels::get(&self.world, e[0].floor() as i32, e[1].floor() as i32, e[2].floor() as i32).is_none() { continue; }
-            let base = self.ground_at(e[0], e[2], e[1]).unwrap_or(e[1]); let mut best = None; let (sx, sz) = match who.as_str() { ELDRAN => (1.0, 1.0), "thoren" => (1.0, -1.0), "lyra" => (-1.0, 1.0), _ => (-1.0, -1.0) }; // pas tous au même coin de la place
+            let base = self.ground_at(e[0], e[2], e[1]).unwrap_or(e[1]); let mut best = None; let (sx, sz) = match who.as_str() { ELDRAN => (1.0, 1.0), "thoren" => (1.0, -1.0), "lyra" => (-1.0, 1.0), "aren" => (0.0, 1.0), _ => (-1.0, -1.0) }; // pas tous au même coin de la place
             for (dx, dz) in [(5.0, 3.0), (-5.0, 3.0), (3.0, -5.0), (-4.0, -4.0), (6.0, 0.0), (0.0, 6.0), (-6.0, 0.0), (0.0, -6.0), (2.0, 2.0)] { if let Some(y) = self.ground_at(e[0] + dx * sx, e[2] + dz * sz, base) { if (y - base).abs() <= 1.0 { best = Some([e[0] + dx * sx, y, e[2] + dz * sz]); break; } } }
             if let Some(n) = self.camp.npcs.get_mut(&who) { n.at = best.unwrap_or([e[0], base, e[2]]); n.fixed = true; } self.dirty = true; }
         // Les lieux connus se bâtissent à l'approche.
         let todo: Vec<(String, [i32; 3])> = self.camp.sites.iter().filter(|(l, x)| !x.built && self.flag(&format!("site:{l}"))).map(|(l, x)| (l.clone(), x.o)).collect();
         for (l, o) in todo { if (o[0] as f64 - me[0]).hypot(o[2] as f64 - me[2]) >= 120.0 { continue; }
-            let ready = match l.as_str() { "temple" => self.temple_loaded(o), "givre" => self.frost_loaded(o), "cite" => self.sunken_loaded(o), _ => self.ruin_loaded(o) }; if !ready { continue; }
+            let ready = match l.as_str() { "temple" => self.temple_loaded(o), "givre" => self.frost_loaded(o), "cite" => self.sunken_loaded(o), "foret" => self.grove_loaded(o), "capitale" => self.capital_loaded(o), _ => self.ruin_loaded(o) }; if !ready { continue; }
             match l.as_str() { "temple" => { self.build_temple(o); self.notes.push("Dans les dunes, des sommets de colonnes et un obélisque : la cité ensevelie".into()); }
+                "foret" => { self.build_grove(o); self.notes.push("Les arbres sont gris, les feuilles sont tombées depuis longtemps : la forêt sans vie".into()); }
+                "capitale" => { self.build_capital(o); self.notes.push("Des remparts écroulés, des tours, un obélisque de cristal : la dernière capitale des Aethériens".into()); }
                 "cite" => { self.build_sunken(o); self.notes.push("Au large, une tour carrée sort de l'eau : le phare de la cité engloutie".into()); }
                 "givre" => { self.build_frost(o); self.notes.push("Sous la neige, un cercle de pierres levées et une arche de granit : le sanctuaire gelé".into()); }
                 _ => { self.build_ruin(o); self.notes.push("Entre les arbres, des colonnes brisées : la ruine aethérienne".into()); } }
@@ -651,7 +719,7 @@ impl Session {
         for (p, n) in &c.resume { s += &format!("campagne_reprise {p} {n}\n"); }
         for (who, n) in &c.npcs { s += &format!("campagne_pnj {who} {:.2} {:.2} {:.2} {}", n.at[0], n.at[1], n.at[2], n.fixed as u8); if let Some((v, id)) = &n.village { s += &format!(" {} {} {v}", id.0, id.1); } s += "\n"; }
         for (l, x) in &c.sites { s += &format!("campagne_site {l} {} {} {} {}\n", x.o[0], x.o[1], x.o[2], x.built as u8); }
-        if c.raid > 0 { s += &format!("campagne_assaut {}\n", c.raid); }
+        if c.raid > 0 { s += &format!("campagne_assaut {}\n", c.raid); } if c.phase > 0 { s += &format!("campagne_phase {}\n", c.phase); }
         s
     }
     pub(crate) fn camp_load(&mut self, k: &str, a: &[&str]) {
@@ -667,6 +735,7 @@ impl Session {
             "campagne_pnj" => { let g = |i: usize| a.get(i).and_then(|x| x.parse::<f64>().ok()); if let (Some(who), Some(x), Some(y), Some(z)) = (a.first(), g(1), g(2), g(3)) {
                 let village = match (a.get(5).and_then(|v| v.parse().ok()), a.get(6).and_then(|v| v.parse().ok())) { (Some(vx), Some(vz)) if a.len() > 7 => Some((a[7..].join(" "), (vx, vz))), _ => None };
                 c.npcs.insert(who.to_string(), Npc { at: [x, y, z], fixed: a.get(4) == Some(&"1"), village }); } }
+            "campagne_phase" => c.phase = a.first().and_then(|x| x.parse().ok()).unwrap_or(0),
             "campagne_assaut" => c.raid = a.first().and_then(|x| x.parse().ok()).unwrap_or(0),
             "campagne_site" => { let g = |i: usize| a.get(i).and_then(|x| x.parse::<i32>().ok()); if let (Some(l), Some(x), Some(y), Some(z)) = (a.first(), g(1), g(2), g(3)) { c.sites.insert(l.to_string(), Site { o: [x, y, z], built: a.get(4) == Some(&"1") }); } }
             // les sauvegardes d'avant : Eldran, son village, la ruine

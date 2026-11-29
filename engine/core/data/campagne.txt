@@ -107,20 +107,66 @@ objectif leviathan | garde cite | Vaincre le Léviathan @ cite ! codex leviathan
 objectif chambre | zone cite.R6 | Atteindre le troisième sceau @ cite ! scene sceau3
 objectif sceau | scene sceau3 | Contempler le troisième sceau @ cite
 objectif retour | dialogue | Revenir auprès de Lyra, à {village:lyra} @ lyra
-termine xp 1100 ; donne worn_coin 100 ; reputation 15 lyra ; codex lyra ; quete ch5 disponible ; note Chapitre IV terminé : « La cité engloutie ». Le chapitre V n'est pas encore écrit dans cette version : le monde reste ouvert.
+termine xp 1100 ; donne worn_coin 100 ; reputation 15 lyra ; codex lyra ; quete ch5 disponible ; note Chapitre IV terminé : « La cité engloutie ». Lyra a encore à te dire : la forêt sans vie attend.
 
 quete ch5
 titre La forêt sans vie
 chapitre Chapitre V
-resume Aren a été emmené vers une forêt où rien ne vit plus. Le quatrième sceau y dort. Ce chapitre n'est pas encore écrit dans cette version du jeu : le monde, lui, reste ouvert.
+resume La corruption se propage. Aren a été emmené vers une forêt où rien ne vit plus, et où dort le quatrième sceau. Lyra part le chercher ; elle ne demande pas qu'on la suive, mais elle l'espère.
 avec lyra
-a_venir
-objectif foret | dialogue | Gagner la forêt sans vie (à venir)
+avec aren
+objectif aren | dialogue | Retrouver Aren, à la lisière de la forêt sans vie @ aren
+objectif foret | zone foret.S | Entrer dans la forêt sans vie ({foret}) @ foret ! scene foret
+objectif seuil | arene foret | Survivre aux créatures du seuil des racines @ foret ! codex corruption
+objectif pont | meca foret.seve | Faire pousser le pont de ronces au-dessus du gouffre @ foret
+objectif spores | meca foret.purge | Purifier le bosquet des spores @ foret
+objectif racines | zone foret.R4 | Passer les racines vivantes @ foret
+objectif sylvain | garde foret | Vaincre le Sylvain ancestral @ foret ! codex sylvain
+objectif chambre | zone foret.R5 | Atteindre le quatrième sceau @ foret ! scene sceau4
+objectif sceau | scene sceau4 | Contempler le quatrième sceau @ foret
+objectif retour | dialogue | Revenir auprès d'Aren @ aren
+termine xp 1300 ; donne worn_coin 120 ; codex influence ; quete ch6 disponible ; note Chapitre V terminé : « La forêt sans vie ». Les vôtres ne sont plus d'accord. Eldran, lui, sait où aller.
+
+quete ch6
+titre La dernière capitale
+chapitre Chapitre VI
+resume Quatre sceaux ont cédé ou se fendent. Eldran a trouvé, dans ses vieux livres, le chemin de la capitale oubliée des Aethériens : c'est là que tout a commencé, et c'est là que Vaelkar attend.
+avec eldran
+avec vaelkar
+objectif capitale | zone capitale.S | Trouver la dernière capitale ({capitale}) @ capitale ! scene capitale
+objectif automates | meca capitale.automates | Repousser les automates de la place @ capitale
+objectif chroniques | zone capitale.B | Lire la chronique des derniers jours, dans la bibliothèque @ capitale ! codex chroniques
+objectif energie | meca capitale.energie | Rallumer la galerie d'énergie, sous la place @ capitale
+objectif contrepoids | zone capitale.U3 | Descendre par la plate-forme à contrepoids @ capitale
+objectif sentinelle | garde capitale | Vaincre la Sentinelle aethérienne @ capitale ! codex sentinelle
+objectif vaelkar | dialogue | Écouter Vaelkar, dans la salle du trône @ vaelkar
+termine xp 1500 ; donne worn_coin 150 ; quete ch7 acceptee ; ouvre capitale.porte ; retire vaelkar ; soutiens ; note Chapitre VI terminé : « La dernière capitale ». La grande porte de l'ouest s'ouvre, sous la salle de la Sentinelle.
+
+quete ch7
+titre L'aube d'un nouveau monde
+chapitre Chapitre VII
+resume Sous la dernière capitale, le sanctuaire originel : la porte que Vaelkar a ouverte il y a mille ans, et le cœur du Néant. Ceux que vous avez aidés vous aident à leur tour. Au bout, il faudra décider de l'avenir du monde.
+avec eldran
+avec vaelkar
+objectif origine | zone capitale.O1 | Descendre au sanctuaire originel, par la grande porte de l'ouest @ capitale ! scene origine
+objectif seuil | meca capitale.o1 | Libérer le levier du seuil originel, pris dans la glace, et ouvrir le puits @ capitale
+objectif pont | zone capitale.O3 | Franchir le gouffre par le pont des origines @ capitale
+objectif gardiens | zone capitale.O4 | Passer la salle des gardiens @ capitale
+objectif vaelkar | garde capitale vaelkar | Affronter Vaelkar @ capitale ! ouvre capitale.effondrement ; codex vaelkar2
+objectif neant | garde capitale neant | Vaincre la manifestation du Néant, au cœur du monde @ capitale ! deplace vaelkar capitale.O5 ; scene coeur
+objectif choix | dialogue | Décider de l'avenir du monde, devant le cœur du Néant @ vaelkar
+termine xp 3000 ; note La campagne « L'Héritage des Oubliés » est terminée. Le monde continue : bâtissez, explorez, commercez, et voyez ce que votre choix a changé.
 
 # ------------------------------------------------------------------------------------------------------------ personnages
 perso eldran
 nom Eldran
 role Érudit, gardien du savoir
+entree eldran.fin_renaissance ? drapeau fin_renaissance
+entree eldran.fin_gardien ? drapeau fin_gardien
+entree eldran.fin_heritier ? drapeau fin_heritier
+entree eldran.ch6encours ? quete ch6 active
+entree eldran.ch6 ? quete ch6 disponible
+entree eldran.ch6 ? quete ch6 suspendue
 entree eldran.ch2 ? quete ch2 active
 entree eldran.offre2 ? quete ch2 disponible
 entree eldran.offre2 ? quete ch2 suspendue
@@ -135,6 +181,9 @@ entree eldran.accueil
 perso nayra
 nom Nayra
 role Gardienne des mémoires
+entree nayra.fin_renaissance ? drapeau fin_renaissance
+entree nayra.fin_gardien ? drapeau fin_gardien
+entree nayra.fin_heritier ? drapeau fin_heritier
 entree nayra.ch3encours ? quete ch3 active
 entree nayra.ch3 ? quete ch3 disponible
 entree nayra.ch3 ? quete ch3 suspendue
@@ -148,6 +197,9 @@ entree nayra.inconnue
 perso thoren
 nom Thoren
 role Chef des montagnes
+entree thoren.fin_renaissance ? drapeau fin_renaissance
+entree thoren.fin_gardien ? drapeau fin_gardien
+entree thoren.fin_heritier ? drapeau fin_heritier
 entree thoren.ch4encours ? quete ch4 active
 entree thoren.ch4 ? quete ch4 disponible
 entree thoren.ch4 ? quete ch4 suspendue
@@ -162,11 +214,35 @@ entree thoren.inconnu
 perso lyra
 nom Lyra
 role Exploratrice
+entree lyra.fin_renaissance ? drapeau fin_renaissance
+entree lyra.fin_gardien ? drapeau fin_gardien
+entree lyra.fin_heritier ? drapeau fin_heritier
+entree lyra.ch5encours ? quete ch5 active
+entree lyra.ch5 ? quete ch5 disponible
+entree lyra.ch5 ? quete ch5 suspendue
 entree lyra.apres ? quete ch4 terminee
 entree lyra.retour ? quete ch4 active, objectif ch4.sceau
 entree lyra.encours ? quete ch4 active, objectif ch4.lyra
 entree lyra.accueil ? quete ch4 active
 entree lyra.inconnue
+
+perso aren
+nom Aren
+role Le frère de Lyra
+entree aren.apres ? quete ch5 terminee
+entree aren.retour ? quete ch5 active, objectif ch5.sceau
+entree aren.encours ? quete ch5 active, objectif ch5.aren
+entree aren.accueil ? quete ch5 active
+entree aren.inconnu
+
+perso vaelkar
+nom Vaelkar
+role Le gardien de l'Éther
+entree vaelkar.choix ? quete ch7 active, objectif ch7.neant
+entree vaelkar.apres ? quete ch7 terminee
+entree vaelkar.parle ? quete ch6 active, objectif ch6.sentinelle
+entree vaelkar.attente ? quete ch6 active
+entree vaelkar.silence
 
 # -------------------------------------------------------------------------------------------------------------- dialogues
 noeud eldran.accueil
@@ -692,6 +768,164 @@ choix À plus tard. -> fin
 noeud lyra.foret
 dit Lyra | grave | Rien de bon. Des arbres gris, des bêtes qui ne mangent plus, un silence qu'on entend. Les vieux du port disent qu'elle avance, d'un pas chaque hiver.
 
+noeud lyra.ch5
+dit Lyra | grave | Tu es revenu. Tant mieux. J'ai fait mes sacs, et je n'ai pas réussi à partir sans te le dire. Ça m'énerve.
+dit Lyra | neutre | La forêt sans vie. Les vieux du port disent qu'elle avance d'un pas chaque hiver. Ceux qui ont pris Aren l'y ont emmené : c'est écrit dans son journal.
+choix Je viens avec toi. -> lyra.ch5ok ! quete ch5 acceptee ; place aren ; relation lyra +1
+choix Pas maintenant. -> fin ! quete ch5 suspendue
+
+noeud lyra.ch5ok
+dit Lyra | sourire | Je savais que tu dirais ça. Non, c'est faux : je l'espérais. On se retrouve à la lisière. Ne traîne pas, c'est moi qui porte les provisions.
+
+noeud lyra.ch5encours
+dit Lyra | inquiet | Aren est à {village:aren}. Il n'est plus tout à fait lui-même. Je l'ai vu de loin : ses yeux brillent dans le noir.
+
+noeud aren.inconnu
+dit Aren | grave | Ne t'approche pas. Ils m'entendent. Ils entendent tout ce que j'entends.
+
+noeud aren.accueil
+effet objectif ch5.aren ; codex aren ; site foret
+dit Aren | inquiet | Tu es celui dont Lyra parlait ? Écoute-moi, vite, tant que c'est encore moi qui parle.
+dit Aren | grave | Ceux qui m'ont pris portent le signe de Vaelkar. Ils ne sont pas des monstres : ce sont des gens comme toi et moi. Le Néant leur a parlé, la nuit, et ils l'ont écouté. Maintenant, il me parle à moi.
+dit Aren | grave | Au cœur de la forêt, sous le grand arbre mort, il y a le quatrième sceau. Quelque chose le garde, et le Néant le nourrit. Tant qu'il vivra, je l'entendrai.
+choix Je vais t'en délivrer. -> aren.promesse ! relation aren +2 ; relation lyra +1
+choix Comment le Néant peut-il parler à un homme ? -> aren.voix
+choix Lyra t'attend. Viens avec moi. -> aren.refus
+
+noeud aren.promesse
+dit Aren | sourire | Lyra disait que tu étais têtu. Elle avait raison. Le sanctuaire est {foret}. Fais vite.
+
+noeud aren.voix
+dit Aren | grave | Il ne parle pas avec des mots. Il te donne ce que tu veux, en rêve : du temps, du savoir, une sœur qui ne pleure plus. Et il demande seulement que tu n'aies plus peur de lui.
+apres aren.promesse
+
+noeud aren.refus
+dit Aren | inquiet | Si je vois Lyra maintenant, elle verra ce que je deviens. Non. D'abord le sceau. Le sanctuaire est {foret}.
+
+noeud aren.encours
+dit Aren | grave | Le sanctuaire est {foret}. Plus tu t'approches du cœur, plus la voix se tait. C'est bon signe. Je crois.
+
+noeud aren.retour
+dit Aren | sourire | Le silence. Pour la première fois depuis des semaines, rien dans ma tête que moi. Merci.
+dit Aren | grave | Mais écoute : ce qui m'a parlé parlera à d'autres. Le Néant ne pousse pas seulement les sceaux : il pousse les gens. Chacun le combat comme il peut, et ils ne sont pas d'accord.
+dit Thoren | grave | (par la voix d'un messager) On ne discute pas avec un incendie : on l'éteint. Détruisons ce Néant, et tant pis pour ce qu'on perdra.
+dit Nayra | neutre | (dans une lettre) Les Aethériens ne l'ont pas détruit : ils l'ont enfermé. Peut-être savaient-ils pourquoi. Refaisons les sceaux.
+dit Eldran | neutre | (dans une lettre) Avant de détruire ou d'enfermer, il faut comprendre. La capitale oubliée garde la réponse, j'en suis sûr.
+dit Lyra | grave | Moi, je m'en fiche. J'ai mon frère. Les autres, qu'ils se battent pour leurs grandes idées.
+choix Thoren a raison : il faut le détruire. -> aren.voie ! drapeau voie_detruire ; relation thoren +1
+choix Nayra a raison : il faut le sceller. -> aren.voie ! drapeau voie_sceller ; relation nayra +1
+choix Eldran a raison : il faut comprendre. -> aren.voie ! drapeau voie_comprendre ; relation eldran +1
+choix Lyra a raison : les gens d'abord. -> aren.voie ! drapeau voie_gens ; relation lyra +1 ; relation aren +1
+
+noeud aren.voie
+effet objectif ch5.retour ; drapeau aren_sauve
+dit Aren | neutre | Je ne sais pas qui a raison. Mais je sais qui m'a sorti de là. Va voir Eldran : il a trouvé la capitale, Lyra me l'a dit. Moi, je rentre avec ma sœur.
+
+noeud aren.apres
+dit Aren | sourire | Lyra me fait recopier mon journal, au propre. Elle dit que c'est pour l'Académie. Je crois que c'est pour me garder à la maison.
+
+noeud eldran.ch6
+dit Eldran | grave | Te voilà. J'ai lu les lettres de Nayra, j'ai entendu parler de Thoren, et d'un jeune homme sauvé de la forêt. Le monde change trop vite pour un vieil homme.
+dit Eldran | neutre | Mais j'ai trouvé quelque chose. La capitale oubliée des Aethériens. Mes livres la placent loin d'ici, sur une terre plate que les peuples évitent sans savoir pourquoi.
+dit Eldran | grave | C'est là que Vaelkar a ouvert la porte. C'est là qu'il attend. Et j'ai un aveu à te faire : je l'ai su avant toi. J'ai cherché cette ville toute ma vie, pour savoir. Pas pour sauver qui que ce soit.
+choix J'irai. Mais vous auriez dû me le dire. -> eldran.ch6ok ! quete ch6 acceptee ; site capitale ; relation eldran -1
+choix Merci de me le dire, maintenant. -> eldran.ch6ok ! quete ch6 acceptee ; site capitale ; relation eldran +1
+choix Pas maintenant. -> fin ! quete ch6 suspendue
+
+noeud eldran.ch6ok
+dit Eldran | neutre | La capitale est {capitale}. Prends des provisions pour un long voyage. Et reviens, s'il te plaît. Je voudrais savoir ce que tu y auras trouvé.
+
+noeud eldran.ch6encours
+dit Eldran | neutre | La capitale est {capitale}. Méfie-toi des automates : les Aethériens les ont bâtis pour durer, et ils ont duré.
+
+noeud vaelkar.silence
+dit Vaelkar | grave | Pas encore.
+
+noeud vaelkar.attente
+dit Vaelkar | neutre | Tu es venu. Descends d'abord sous la place. Il y a une sentinelle qui garde ma ville comme si elle avait encore des habitants. Quand tu reviendras, nous parlerons.
+
+noeud vaelkar.parle
+dit Vaelkar | neutre | La Sentinelle est tombée. Bien. Assieds-toi, si tu veux. Je n'ai plus de corps pour te faire du mal, ici : seulement une voix.
+dit Vaelkar | grave | Ils t'ont dit que j'ai ouvert la porte pour vivre toujours. C'est vrai. Ils ne t'ont pas dit pourquoi le conseil voulait la refermer : le Néant n'est pas une bête. C'est la fin de toute chose. Sans lui, rien ne meurt, rien ne change, rien ne commence.
+dit Vaelkar | grave | Les Aethériens ont voulu l'éternité, et ils l'ont eue : mille ans enfermés sous la terre, sans mourir, sans vivre. Moi, j'ai choisi d'écouter le Néant. Il ne doit pas être détruit. Détruis-le, et le monde s'arrêtera comme une horloge sans ressort.
+choix Tu mens. Tu veux seulement sa puissance. -> vaelkar.mensonge ! drapeau vaelkar_rejete
+choix Et si tu avais raison ? -> vaelkar.raison ! drapeau vaelkar_ecoute
+choix Pourquoi as-tu brisé les sceaux ? -> vaelkar.sceaux
+
+noeud vaelkar.mensonge
+dit Vaelkar | sourire | Peut-être. On ne vit pas mille ans sans apprendre à mentir. Mais regarde autour de toi : ma ville est morte de n'avoir pas su mourir. Va au bout, et juge toi-même.
+apres vaelkar.fin6
+
+noeud vaelkar.raison
+dit Vaelkar | neutre | Alors tu es le premier à le demander. Le cœur du Néant est sous nos pieds. Détruis-le, scelle-le, ou prends-en une part : c'est ce que j'ai fait, et je suis encore là. À toi de décider ce que vaut l'éternité.
+apres vaelkar.fin6
+
+noeud vaelkar.sceaux
+dit Vaelkar | grave | Parce qu'un monde enfermé n'est pas un monde sauvé. Les sceaux ne retenaient pas le Néant : ils retenaient le temps. Sens-tu ces régions qui grisaillent ? C'est le monde qui reprend son souffle, mal, de travers, parce qu'on l'a empêché de respirer mille ans.
+apres vaelkar.fin6
+
+noeud vaelkar.fin6
+effet objectif ch6.vaelkar ; codex vaelkar2
+dit Vaelkar | neutre | La grande porte de l'ouest s'ouvre, sous la salle de la Sentinelle. Je t'attendrai en bas. Je ne te laisserai pas passer sans me battre : on ne renonce pas à mille ans d'un coup.
+
+noeud vaelkar.choix
+dit Vaelkar | grave | Tu as vaincu le Néant qui me tenait, et moi avec. Voilà le cœur. Il bat encore. Il battra toujours, sauf si tu l'arrêtes.
+dit Vaelkar | neutre | Détruis-le, et la corruption disparaîtra, et avec elle tout ce que l'Éther permettait. Enferme-le, et il faudra garder les sceaux pour toujours. Prends-en une part, et tu deviendras ce que je suis.
+choix Je détruis le cœur du Néant. -> vaelkar.renaissance ! fin renaissance ; objectif ch7.choix ; scene fin_renaissance
+choix Je l'enferme à nouveau, et je garderai les sceaux. -> vaelkar.gardien ! fin gardien ; objectif ch7.choix ; scene fin_gardien
+choix J'en prends une part. -> vaelkar.heritier ! fin heritier ; objectif ch7.choix ; scene fin_heritier
+
+noeud vaelkar.renaissance
+dit Vaelkar | sourire | Alors le monde mourra et renaîtra, comme avant nous. C'est peut-être mieux ainsi. Adieu.
+
+noeud vaelkar.gardien
+dit Vaelkar | grave | Un gardien. Comme eux. J'espère que tu sauras attendre mieux qu'ils ne l'ont fait.
+
+noeud vaelkar.heritier
+dit Vaelkar | sourire | Bienvenue. Tu verras : le temps devient très long, et les gens très petits. Ne les laisse pas te craindre trop vite.
+
+noeud vaelkar.apres
+dit Vaelkar | neutre | Il ne reste de moi qu'un écho. Va. Le monde est à toi, maintenant, pour ce qu'il vaut.
+
+noeud eldran.fin_renaissance
+dit Eldran | sourire | Les ruines se taisent, et mes livres ne me disent plus rien de neuf. C'est étrange : je n'ai jamais été aussi heureux de ne plus rien comprendre.
+choix À bientôt, Eldran. -> fin
+
+noeud eldran.fin_gardien
+dit Eldran | neutre | Un gardien. J'ai commencé un nouveau livre : la liste des sceaux, et de ce qu'il faut pour les tenir. Tu en seras le premier lecteur.
+choix À bientôt, Eldran. -> fin
+
+noeud eldran.fin_heritier
+dit Eldran | inquiet | Tes yeux ont changé. Je ne te juge pas : j'aurais peut-être fait pareil, pour savoir. Mais promets-moi de rester toi-même. Les autres ont peur.
+choix Je resterai moi-même. -> fin
+
+noeud nayra.fin_renaissance
+dit Nayra | sourire | Les dunes ne chantent plus la nuit. Mes enfants dormiront sans rêver de cités enfouies. Nos temples deviendront des ruines comme les autres. C'est bien.
+
+noeud nayra.fin_gardien
+dit Nayra | neutre | Les miens garderont les temples, comme avant. Et toi, tu garderas le reste. Nous voilà voisins, gardien.
+
+noeud nayra.fin_heritier
+dit Nayra | grave | Tu portes ce qu'ils ont enfermé. Ne t'attends pas à ce que le désert t'ouvre ses portes. Moi, je t'écoute encore. Les autres, non.
+
+noeud thoren.fin_renaissance
+dit Thoren | sourire | Le serment est tenu, et il n'y a plus rien à garder. Mes guerriers apprennent à labourer. Ils sont mauvais. Je ris beaucoup.
+
+noeud thoren.fin_gardien
+dit Thoren | neutre | Alors le serment continue. Bien. Mes ancêtres l'ont tenu mille ans, mes enfants le tiendront. Et cette fois, nous ne serons pas seuls.
+
+noeud thoren.fin_heritier
+dit Thoren | grave | Mes ancêtres ont juré de protéger cette montagne contre ce que tu portes maintenant. Je ne te tirerai pas l'épée dessus, frère d'armes. Mais ne monte plus au col.
+
+noeud lyra.fin_renaissance
+dit Lyra | sourire | Aren dort la nuit, maintenant. Moi aussi. On repart en expédition le mois prochain, juste pour le plaisir. Tu viens ?
+
+noeud lyra.fin_gardien
+dit Lyra | neutre | Gardien des sceaux. Ça sonne bien. Ne compte pas sur moi pour monter la garde, mais si un sceau grince, je viendrai voir.
+
+noeud lyra.fin_heritier
+dit Lyra | inquiet | Aren dit qu'il entend encore une voix quand tu es près de lui. Pas méchante. Juste... là. Je t'aime bien, tu sais. Mais ne reste pas trop longtemps.
+
 # ------------------------------------------------------------------------------------------------------------------ codex
 codex aetheriens
 titre Les Aethériens
@@ -788,6 +1022,34 @@ texte Un serpent de mer cuirassé de nacre, que les Aethériens avaient laissé 
 codex sceau3
 titre Le troisième sceau
 texte Sous la mer, le troisième sceau a deux branches noires. Vaelkar l'a fendu lui-même, il y a mille ans, et il le dit.
+
+codex corruption
+titre La corruption
+texte Le Néant ne pousse pas seulement les sceaux : il gagne les terres autour. Les arbres grisaillent, les bêtes deviennent folles, le ciel se voile de violet. Plus il y a de sceaux brisés, plus elle s'étend.
+
+codex sylvain
+titre Le Sylvain ancestral
+texte Le plus vieil arbre de la forêt, que le Néant a pris par les racines. Il gardait le quatrième sceau ; il le nourrissait sans le savoir. La hache le blesse mieux que l'épée.
+
+codex sceau4
+titre Le quatrième sceau
+texte Sous la forêt sans vie, le quatrième sceau a trois branches noires. La quatrième grisaille. Il n'en reste plus qu'un d'intact, et c'est le cœur.
+
+codex influence
+titre Ceux qui écoutent
+texte Le Néant parle aux hommes, la nuit, et leur promet ce qu'ils désirent. Ceux qui portent le signe de Vaelkar ne sont pas des monstres : ce sont des gens qui ont écouté. Aren en a été un, un temps.
+
+codex chroniques
+titre La chronique des derniers jours
+texte Gravée au mur de la bibliothèque : « Le gardien de l'Éther a ouvert la porte. Ce qui est entré n'avait pas de forme. Nous descendrons avec lui. Que nos enfants nous oublient. » Les Aethériens ne sont pas partis : ils sont descendus.
+
+codex sentinelle
+titre La Sentinelle aethérienne
+texte Une armure d'or et de lumière qui gardait encore la capitale, mille ans après la mort de ses maîtres. Le marteau la fend mieux que l'épée.
+
+codex vaelkar2
+titre Vaelkar, gardien de l'Éther
+texte Il a ouvert la porte du Néant pour vivre toujours, et il a vécu mille ans. Il dit que le Néant n'est pas une bête mais la fin de toute chose, et que sans fin, rien ne commence. Il ment peut-être. Peut-être pas.
 
 codex sceaux
 titre Les cinq sceaux
@@ -892,4 +1154,77 @@ dit Vaelkar | grave | Toi, tu vas plus vite. C'est bien.
 plan 4 joueur fermeture
 dit Le sceau | inquiet | Les archives ne mentaient pas. Retournez auprès de Lyra.
 fin codex sceau3
+
+scene foret
+titre La forêt sans vie
+musique suspense
+plan 5 orbite foret 14 8 0.08 ouverture
+dit La forêt | grave | Des arbres gris, sans feuilles. Pas un oiseau. Le silence a un goût de cendre.
+dit Lyra | inquiet | (derrière vous) Je reste à la lisière, avec Aren. Si tu ne reviens pas, je viendrai te chercher. Et je serai furieuse.
+plan 3 joueur fermeture
+
+scene sceau4
+titre Le quatrième sceau
+musique fin
+plan 7 orbite foret.R5 2.8 2.6 0.12 ouverture
+dit Le sceau | grave | Cinq branches de cristal violet. Trois sont noires. La quatrième grisaille.
+plan 5 orbite foret.R5 2.2 1.6 -0.2 seisme
+dit Vaelkar | grave | Quatre. Il ne reste que le cœur. Viens le voir. Je t'attends dans ma ville.
+plan 4 joueur fermeture
+dit Le sceau | inquiet | Le silence revient dans la forêt. Retournez auprès d'Aren.
+fin codex sceau4
+
+scene capitale
+titre La dernière capitale
+musique legende
+plan 6 orbite capitale 30 18 0.06 ouverture titre
+dit La capitale | neutre | Des remparts écroulés, une avenue de colonnes, des tours, et au milieu de la place, un obélisque de cristal autour duquel tourne encore, lentement, un mécanisme de cuivre.
+dit La capitale | grave | Mille ans. Personne n'est venu ici depuis mille ans. Pourtant, quelque chose bouge sur la place.
+plan 3 joueur fermeture
+
+scene origine
+titre Le sanctuaire originel
+musique suspense
+plan 5 orbite capitale.O1 3.0 2.0 0.1 ouverture
+dit Le sanctuaire | grave | La porte que Vaelkar a ouverte. Les Aethériens l'ont refermée derrière eux, puis ils ont attendu, mille ans.
+plan 3 joueur fermeture
+
+scene coeur
+titre Le cœur du monde
+musique fin
+plan 6 orbite capitale.O5 4.0 2.5 0.1 ouverture seisme
+dit Le cœur | grave | La manifestation du Néant se défait dans l'eau noire. Au fond de la salle, le cœur bat encore : un cristal violet, et Vaelkar à genoux devant lui.
+plan 3 joueur fermeture
+
+scene fin_renaissance
+titre La renaissance
+musique legende
+bloque
+plan 6 orbite capitale.O5 4.0 2.5 0.1 ouverture eclair
+dit Le monde | grave | Le cœur du Néant se brise. Une lumière blanche monte des profondeurs, traverse la capitale, et s'éteint.
+plan 6 orbite capitale 30 18 0.06
+dit Le monde | neutre | Région après région, la corruption reflue. Les arbres gris reverdiront. Les machines des Aethériens se taisent pour toujours.
+plan 5 joueur fermeture
+dit Le monde | sourire | Le monde continue, sans eux. Il recommence.
+
+scene fin_gardien
+titre Le nouveau gardien
+musique legende
+bloque
+plan 6 orbite capitale.O5 4.0 2.5 0.1 ouverture
+dit Le monde | grave | Le cœur se referme sous un sceau neuf, que vous avez forgé. Le Néant dort de nouveau.
+plan 6 orbite capitale 30 18 0.06
+dit Le monde | neutre | Les machines des Aethériens continuent de tourner. Les sceaux tiendront, tant qu'on les gardera. Et c'est vous, désormais, qui les gardez.
+plan 5 joueur fermeture
+
+scene fin_heritier
+titre L'héritier du Néant
+musique fin
+bloque
+plan 6 orbite capitale.O5 4.0 2.5 0.1 ouverture seisme
+dit Le monde | grave | Vous tendez la main vers le cœur. La nuit entre en vous, froide, puis tiède, puis familière.
+plan 6 orbite capitale 30 18 0.06 fantomes
+dit Vaelkar | sourire | Bienvenue, héritier.
+dit Le monde | grave | Certaines régions restent grises. Certains peuples ferment leurs portes. D'autres vous envoient des présents. Le monde continue, et il vous regarde.
+plan 5 joueur fermeture
 
