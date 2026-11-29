@@ -59,4 +59,5 @@ pub mod recit;
 pub mod campagne;
 pub mod ruine;
 pub mod sables;
+pub mod givre;
 pub mod personnages;

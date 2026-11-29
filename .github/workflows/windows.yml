@@ -284,6 +284,13 @@ jobs:
           shot sables_ensevelie -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 sables_ensevelie
           shot sables_colosse -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 sables_colosse
           shot sables_sceau -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 sables_sceau
+          shot givre_thoren -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 givre_thoren
+          shot givre_col -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 givre_col
+          shot givre_glace -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 givre_glace
+          shot givre_forge -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 givre_forge
+          shot givre_puits -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 givre_puits
+          shot givre_gardien -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 givre_gardien
+          shot givre_sceau -38.5 53 0.5 -20 52 -30 10 4 1280 720 2048 givre_sceau
           shot plat_sanctuaire_idole -41 56.62 -40 -41 56.2 -30 10 4 1280 720 2048 plat_sanctuaire_idole
           shot plat_saut_loup -41 56.62 -40 -41 56.2 -30 10 4 1280 720 2048 plat_saut_loup
           shot faune_grotte 0 60 0 0 60 10 12 3 1280 720 2048 faune_grotte

@@ -1,2 +1,2 @@
 # Captures prises par la compilation Windows : contrôle (spawn, jeu, creatif) + ce qui vient de changer.
-spawn jeu campagne_intro campagne_presage campagne_eldran campagne_dialogue campagne_offre campagne_journal campagne_codex campagne_ruine campagne_flammes campagne_coeur campagne_vision plat_cristaux sables_nayra sables_temple sables_miroirs sables_ensevelie sables_colosse sables_sceau
+spawn jeu campagne_eldran sables_nayra givre_thoren givre_col givre_glace givre_forge givre_puits givre_gardien givre_sceau

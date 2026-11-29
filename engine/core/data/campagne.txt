@@ -16,13 +16,14 @@
 #           (point : joueur, un lieu, un personnage, ou « lieu.salle » : le milieu d'une salle)
 #           · face <perso> · noir.     Effets visuels : eclair, seisme, vision, ouverture, fermeture, titre, fantomes.
 # Humeurs : neutre, grave, sourire, inquiet.
-# Quand (objectif) : dialogue (par un effet), zone <S|A|R1|R2|R3|R4> (une salle de la ruine), meca <fil>, arene, garde,
-#                    objet <objet>, scene <scène>.
+# Quand (objectif) : dialogue (par un effet), zone <lieu.salle>, meca <lieu.fil>, arene <lieu>, garde <lieu>,
+#                    objet <objet>, scene <scène>, confiance <perso> <N> (la relation atteint N).
 # Conditions (séparées par des virgules) : drapeau X, pas X, quete Q <etat|active>, objectif Q.O, pas_objectif Q.O, objet K,
-#   sans K, relation P >= N, relation P <= N, codex C.
+#   objet K N (au moins N), sans K, relation P >= N, relation P <= N, codex C, estime N P (l'estime du village de P).
 # États : indisponible, disponible, acceptee, en_cours, terminee, echouee, suspendue.
 # Effets (séparés par des points-virgules) : drapeau X, oublie X, relation P +N, quete Q <etat>, objectif Q.O, codex C, xp N,
-#   donne K N, prend K N, scene S, reputation N, note <texte>, rumeur <texte>, ruine, fuite, apparition <espèce> <n>, eldran.
+#   donne K N, prend K N, scene S, reputation N [P], note <texte>, rumeur <texte>, site L, fuite, apparition <espèce> <n>,
+#   place P, assaut <espèce> <n> (des pillards marchent sur le village de Thoren).
 # Dans les textes : {village} (le village d'Eldran), {ruine} (où est la ruine, depuis vous).
 
 # ----------------------------------------------------------------------------------------------------------------- quêtes
@@ -67,15 +68,35 @@ objectif colosse | garde temple | Vaincre le Colosse de grès @ temple ! codex c
 objectif chambre | zone temple.R5 | Descendre jusqu'au premier sceau @ temple ! scene sceau
 objectif sceau | scene sceau | Contempler le premier sceau @ temple
 objectif retour | dialogue | Revenir auprès de Nayra, à {village:nayra} @ nayra
-termine xp 700 ; donne voile_nayra 1 ; donne worn_coin 60 ; reputation 10 nayra ; codex nayra ; quete ch3 disponible ; note Chapitre II terminé : « La mémoire des sables ». Le chapitre III n'est pas encore écrit dans cette version : le monde reste ouvert.
+termine xp 700 ; donne voile_nayra 1 ; donne worn_coin 60 ; reputation 10 nayra ; codex nayra ; quete ch3 disponible ; note Chapitre II terminé : « La mémoire des sables ». Nayra a encore à te dire : les montagnes attendent.
 
 quete ch3
 titre Le serment des montagnes
 chapitre Chapitre III
-resume Le deuxième sceau dort sous les montagnes, gardé par un peuple qui a juré de ne jamais le laisser approcher. Nayra parle d'un forgeron, Thoren. Ce chapitre n'est pas encore écrit dans cette version du jeu : le monde, lui, reste ouvert.
+resume Le deuxième sceau dort sous les montagnes, gardé par un peuple qui a juré de ne jamais le laisser approcher. Leur chef, Thoren, voit en toi une menace : il faudra gagner sa confiance par des actes, avant qu'il te montre le chemin du sanctuaire gelé.
 avec nayra
+avec thoren
+objectif thoren | dialogue | Trouver Thoren, le chef des montagnes, à {village:thoren} @ thoren
+objectif confiance | confiance thoren 4 | Gagner la confiance de Thoren : aider les siens, défendre le village, apaiser leur querelle, apporter du bois, ou le convaincre @ thoren
+objectif serment | dialogue | Entendre le serment des montagnes @ thoren
+objectif sanctuaire | zone givre.S | Trouver le sanctuaire gelé ({givre}) @ givre ! scene col
+objectif vestibule | zone givre.A | Descendre dans le sanctuaire, et ne pas mourir de froid @ givre ! codex sanctuaire
+objectif glace | meca givre.t1 | Mener le bloc sur la dalle de cristal, dans la salle de glace @ givre
+objectif degel | meca givre.t2 | Dégeler les deux leviers de la forge, et les abaisser @ givre
+objectif puits | meca givre.t3 | Faire descendre le bloc jusqu'au fond du puits des terrasses @ givre
+objectif gardien | garde givre | Vaincre le Gardien du givre @ givre ! codex gardien
+objectif chambre | zone givre.R5 | Atteindre le deuxième sceau @ givre ! scene sceau2
+objectif sceau | scene sceau2 | Contempler le deuxième sceau @ givre
+objectif retour | dialogue | Revenir auprès de Thoren, à {village:thoren} @ thoren
+termine xp 900 ; donne cape_thoren 1 ; donne worn_coin 80 ; reputation 15 thoren ; codex connaissance ; quete ch4 disponible ; note Chapitre III terminé : « Le serment des montagnes ». Le chapitre IV n'est pas encore écrit dans cette version : le monde reste ouvert.
+
+quete ch4
+titre La cité engloutie
+chapitre Chapitre IV
+resume Le troisième sceau dort sous la mer, près d'une cité que les flots ont prise. Thoren parle d'un peuple de la côte qui ne sait peut-être plus ce qu'il garde. Ce chapitre n'est pas encore écrit dans cette version du jeu : le monde, lui, reste ouvert.
+avec thoren
 a_venir
-objectif thoren | dialogue | Gagner la confiance du peuple des montagnes (à venir)
+objectif cote | dialogue | Rejoindre le peuple de la côte (à venir)
 
 # ------------------------------------------------------------------------------------------------------------ personnages
 perso eldran
@@ -95,12 +116,26 @@ entree eldran.accueil
 perso nayra
 nom Nayra
 role Gardienne des mémoires
+entree nayra.ch3encours ? quete ch3 active
+entree nayra.ch3 ? quete ch3 disponible
+entree nayra.ch3 ? quete ch3 suspendue
 entree nayra.apres ? quete ch2 terminee
 entree nayra.retour ? quete ch2 active, objectif ch2.sceau
 entree nayra.encours ? quete ch2 active, objectif ch2.lecture
 entree nayra.accueil ? quete ch2 active
 entree nayra.envoye ? quete ch2 disponible
 entree nayra.inconnue
+
+perso thoren
+nom Thoren
+role Chef des montagnes
+entree thoren.apres ? quete ch3 terminee
+entree thoren.retour ? quete ch3 active, objectif ch3.sceau
+entree thoren.encours ? quete ch3 active, objectif ch3.serment
+entree thoren.serment ? quete ch3 active, objectif ch3.confiance
+entree thoren.mefiant ? quete ch3 active, objectif ch3.thoren
+entree thoren.accueil ? quete ch3 active
+entree thoren.inconnu
 
 # -------------------------------------------------------------------------------------------------------------- dialogues
 noeud eldran.accueil
@@ -349,6 +384,190 @@ noeud nayra.sceaux
 dit Nayra | neutre | Cinq sceaux, cinq régions : le désert, les montagnes, la mer, la forêt, et la dernière capitale. Chacun tient une part de la prison.
 dit Nayra | grave | Les Aethériens n'ont pas fui. Ils se sont enfermés avec le Néant pour qu'il ne sorte pas. Chaque sceau est un tombeau.
 
+noeud nayra.ch3
+dit Nayra | grave | Le chant des dunes ne s'est pas tu. Un sceau est brisé, et le prochain dort sous les montagnes du nord.
+dit Nayra | neutre | Un peuple le garde, depuis plus longtemps que nos livres. Leur chef s'appelle Thoren. Ses ancêtres et les miens se sont écrit, autrefois : des lettres prudentes, comme entre voisins qui gardent chacun une porte.
+dit Nayra | inquiet | Il ne te laissera pas approcher. Pas d'abord. Chez eux, un étranger n'a pas de parole : il n'a que ses actes.
+choix J'irai le trouver. -> nayra.ch3ok ! quete ch3 acceptee ; place thoren ; relation nayra +1
+choix Pourquoi ne pas venir avec moi ? -> nayra.ch3pourquoi
+choix Pas maintenant. -> fin ! quete ch3 suspendue
+
+noeud nayra.ch3pourquoi
+dit Nayra | sourire | Parce qu'une prêtresse du désert dans un village de montagne, c'est une querelle de plus, pas une amie de plus. Toi, ils ne te connaissent pas : c'est ta chance.
+choix Bien. J'irai. -> nayra.ch3ok ! quete ch3 acceptee ; place thoren
+choix Pas maintenant. -> fin ! quete ch3 suspendue
+
+noeud nayra.ch3ok
+dit Nayra | neutre | Prends des fourrures, et du bois. Là-haut, le froid tue plus sûrement que les bêtes. Thoren vit à {village:thoren}.
+
+noeud nayra.ch3encours
+dit Nayra | neutre | Thoren est à {village:thoren}. S'il te tient à distance, ne le prends pas mal : ceux qui gardent une porte apprennent à se méfier de ceux qui frappent.
+
+noeud thoren.inconnu
+dit Thoren | grave | Passe ton chemin, étranger. Le col n'aime pas les curieux, et moi non plus.
+
+noeud thoren.accueil
+effet objectif ch3.thoren ; codex thoren ; relation thoren -1
+dit Thoren | grave | Encore un étranger qui monte au col. Tu sens le sable et la poussière des tombes. Qu'est-ce que tu cherches ici ?
+dit Thoren | grave | Mes ancêtres ont juré de protéger cette montagne. Ils n'ont jamais juré de protéger ceux qui viendraient réveiller ce qu'elle renferme.
+choix Je viens de la part de Nayra, la gardienne des mémoires. -> thoren.nayra
+choix Je cherche le sceau qui dort sous la montagne. -> thoren.sceau ! relation thoren -1
+choix Écartez-vous, ou je passerai de force. -> thoren.menace ! relation thoren -2
+choix Je ne vous veux aucun mal. -> thoren.epreuve
+
+noeud thoren.nayra
+dit Thoren | neutre | La prêtresse des sables. Nos grands-pères se sont écrit, oui. Des lettres de voisins qui ne s'aiment pas. Ça ne fait pas de toi un ami.
+apres thoren.epreuve
+
+noeud thoren.sceau
+dit Thoren | grave | Tu dis ce mot à voix haute, sur mon col. Qui te l'a appris ? Non, ne réponds pas. Ce qu'un étranger sait du sceau est déjà de trop.
+apres thoren.epreuve
+
+noeud thoren.menace
+dit Thoren | grave | Essaie. Mes gens n'attendent qu'un prétexte, et la pente est raide pour ceux qui tombent.
+apres thoren.epreuve
+
+noeud thoren.mefiant
+dit Thoren | neutre | Toi encore. Mes gens parlent de toi. Pas encore assez.
+apres thoren.epreuve
+
+noeud thoren.epreuve
+dit Thoren | neutre | Ici, on juge quelqu'un à ce qu'il fait. Aide les miens. Défends ce village. Parle-moi franchement. Ensuite, on verra.
+choix Voici ce que j'ai fait pour les vôtres. -> thoren.preuves
+choix Parlons franchement. -> thoren.negocier
+choix Quels ennuis avez-vous, ici ? -> thoren.ennuis
+choix Plus tard. -> fin
+
+noeud thoren.preuves
+dit Thoren | neutre | J'écoute. Mais je n'entends que les actes.
+choix Vos gens me connaissent, maintenant. -> thoren.aide ? estime 12 thoren, pas preuve_aide ! relation thoren +2 ; drapeau preuve_aide
+choix Les pillards ne reviendront pas. -> thoren.defendu ? drapeau assaut_repousse, pas preuve_defense ! relation thoren +2 ; drapeau preuve_defense
+choix J'apporte du bois pour l'hiver. -> thoren.ressources ? pas preuve_bois
+choix Rien encore. -> thoren.conseil
+
+noeud thoren.aide
+dit Thoren | sourire | Oui. On parle de toi à la veillée : les bras que tu as prêtés, les services rendus. Un étranger qui travaille avec nous n'est plus tout à fait un étranger.
+
+noeud thoren.defendu
+dit Thoren | grave | Je t'ai vu te battre devant nos maisons. Tu aurais pu fuir : personne ne t'aurait reproché ce sang qui n'était pas le tien. Tu es resté.
+
+noeud thoren.ressources
+dit Thoren | neutre | Du bois ? L'hiver est long, ici, et la forêt est basse. Combien en portes-tu ?
+choix Seize bûches d'épicéa. -> thoren.bois ? objet spruce_log 16 ! prend spruce_log 16 ; relation thoren +1 ; drapeau preuve_bois ; reputation 4 thoren
+choix Seize bûches de chêne. -> thoren.bois ? objet oak_log 16 ! prend oak_log 16 ; relation thoren +1 ; drapeau preuve_bois ; reputation 4 thoren
+choix Je reviendrai avec le bois. -> fin
+
+noeud thoren.bois
+dit Thoren | sourire | Ça, c'est une parole qui tient chaud. Les miens s'en souviendront quand la neige montera jusqu'aux fenêtres.
+
+noeud thoren.conseil
+dit Thoren | neutre | Alors fais quelque chose. Mes gens ont des tâches à confier : demande-leur. Et si les cors sonnent, ne te cache pas.
+
+noeud thoren.ennuis
+dit Thoren | grave | Des ennuis ? Des pillards rôdent sur les cols depuis que la terre a tremblé. Et deux familles du village se querellent au point de sortir les haches.
+choix Je défendrai le village. -> thoren.assaut ? pas assaut_lance ! drapeau assaut_lance ; assaut brigand 4
+choix Parlez-moi de cette querelle. -> thoren.querelle ? pas querelle_reglee
+choix Comment aider les vôtres ? -> thoren.aider
+choix Je vois. -> fin
+
+noeud thoren.assaut
+dit Thoren | inquiet | Tu tombes bien, ou mal. Écoute : les cors. Mes guetteurs les ont vus au col. Ils seront là avant que la neige ait recouvert tes traces.
+dit Thoren | grave | Montre-moi ce que vaut ta parole. Tiens la place avec nous.
+
+noeud thoren.aider
+dit Thoren | neutre | Parle à mes gens. Chacun a une tâche, un service à demander. Quand on parlera de toi à la veillée, je l'entendrai.
+
+noeud thoren.querelle
+dit Thoren | grave | Haldis la bergère et Brannoc le chasseur. Brannoc a tué un bélier de Haldis qui s'était égaré dans ses pièges. Haldis lui a fermé le pâturage d'été, le seul où passe le gibier.
+dit Thoren | neutre | Depuis, chacun garde sa hache près de la porte. Si je tranche, l'une des deux familles me haïra. Toi, tu n'es de personne. Que ferais-tu ?
+choix Que Brannoc paie le bélier, et que Haldis ouvre le pâturage l'hiver. -> thoren.sage ! relation thoren +2 ; drapeau querelle_reglee ; reputation 3 thoren
+choix Que le plus fort garde le pâturage. -> thoren.brutal ! relation thoren -1 ; drapeau querelle_reglee
+choix C'est à vous de trancher : vous êtes le chef. -> thoren.trancher ! relation thoren +1 ; drapeau querelle_reglee
+choix Je n'en sais pas assez. -> fin
+
+noeud thoren.sage
+dit Thoren | sourire | Chacun perd un peu, chacun garde la face. Mon père aurait dit ça. Je le leur dirai comme venant de toi : qu'ils sachent qui a rendu la paix au village.
+
+noeud thoren.brutal
+dit Thoren | grave | Le plus fort. C'est ainsi qu'on parle dans les plaines, sans doute. Ici, le plus fort meurt seul quand vient l'avalanche.
+
+noeud thoren.trancher
+dit Thoren | neutre | Tu as raison, et c'est bien le problème. Soit. Je trancherai. Mais tu m'as rappelé mon devoir, et ça, je ne l'oublierai pas.
+
+noeud thoren.negocier
+dit Thoren | neutre | Franchement, alors. Pourquoi devrais-je laisser un étranger approcher de ce que mes ancêtres ont juré de garder ?
+choix Le premier sceau est brisé : j'ai vu la fêlure. -> thoren.argsceau ? codex sceau1, pas arg_sceau ! relation thoren +1 ; drapeau arg_sceau
+choix Nayra m'a confié le voile de sa mère. -> thoren.argvoile ? objet voile_nayra, pas arg_voile ! relation thoren +1 ; drapeau arg_voile
+choix Je peux payer votre aide. -> thoren.argor ? objet worn_coin 50, pas arg_or ! relation thoren -1 ; drapeau arg_or
+choix Je reviendrai. -> fin
+
+noeud thoren.argsceau
+dit Thoren | inquiet | Brisé. Alors ce que disaient les anciens n'était pas une histoire pour faire peur aux enfants. Si le sceau du désert a cédé, le nôtre est le prochain.
+
+noeud thoren.argvoile
+dit Thoren | neutre | Le voile de sa mère. Elle ne l'aurait pas donné à un pillard. Je ne sais pas encore ce que tu es, mais Nayra le sait, elle.
+
+noeud thoren.argor
+dit Thoren | grave | Garde ton or. On n'achète pas un serment. Et ceux qui essaient, on s'en souvient longtemps, ici.
+
+noeud thoren.serment
+effet objectif ch3.serment ; site givre ; codex serment ; donne spruce_log 8 ; donne torch 4
+dit Thoren | grave | Tu as gagné ce qu'aucun étranger n'avait gagné depuis mon grand-père. Alors écoute, et ne le répète pas en bas, dans les plaines.
+dit Thoren | neutre | Sous la montagne, il y a une porte. Mes ancêtres l'ont trouvée gardée par une armure de glace, et ils ont juré de ne jamais l'ouvrir, et de ne laisser personne l'ouvrir.
+dit Thoren | grave | Ils savaient ce qu'il y a derrière. Pas un dieu, pas un trésor : une ombre, qu'un peuple plus ancien avait enchaînée. Nous en gardons le nom, et nous ne le disons pas.
+dit Thoren | inquiet | Si le sceau du désert s'est brisé, le nôtre ne tiendra pas seul. Va. Le sanctuaire est {givre}. Prends ce bois et ces torches : là-dessous, le froid tue plus sûrement que l'épée.
+choix Venez avec moi. -> thoren.refus
+choix J'y vais. -> fin
+
+noeud thoren.refus
+dit Thoren | neutre | Un chef ne quitte pas les siens quand les cors peuvent sonner. Mais je t'attendrai, et le feu brûlera pour ton retour.
+
+noeud thoren.encours
+dit Thoren | neutre | Le sanctuaire est {givre}. Tu as du bois ? Des fourrures ? Ne descends pas sans.
+choix Comment se garder du froid ? -> thoren.froid
+choix Que garde le sanctuaire ? -> thoren.gardien
+choix J'y vais. -> fin
+
+noeud thoren.froid
+dit Thoren | neutre | Du feu, toujours. Les braseros des gardiens marchent encore, si on les nourrit : du bois, une torche ou un silex. Reste près d'eux quand tu trembles.
+dit Thoren | neutre | Mon grand-père disait que la glace, là-dessous, ne cède qu'au feu. Aucune pioche ne la mord.
+
+noeud thoren.gardien
+dit Thoren | grave | Une armure plus haute que deux hommes. Mon grand-père disait qu'il n'y avait personne dedans. Rien que le froid, et l'ordre de garder.
+
+noeud thoren.retour
+dit Thoren | inquiet | Tu es revenu. Je ne pensais pas te revoir, je l'avoue. Le sceau ?
+choix Il tient encore. Mais la glace se fend. -> thoren.tient ! relation thoren +1
+choix Vos ancêtres savaient. J'ai vu la fresque. -> thoren.fresque ! drapeau neant_connu
+choix Vous saviez tout, et vous ne m'avez rien dit. -> thoren.reproche ! relation thoren -1
+
+noeud thoren.tient
+dit Thoren | grave | Encore. Combien de temps ? Mes ancêtres ont tenu leur serment mille ans. Je ne veux pas être celui qui le voit tomber.
+apres thoren.fin
+
+noeud thoren.fresque
+dit Thoren | grave | Oui. Nous savions. Les Aethériens ne sont pas partis : ils se sont enfermés avec cette ombre, pour qu'elle ne sorte pas. Mes ancêtres les ont vus descendre.
+dit Thoren | neutre | Le Néant. Voilà le nom que nous ne disons pas. D'autres peuples le savent aussi, sans doute, et se taisent comme nous. Le silence aussi est un serment.
+apres thoren.fin
+
+noeud thoren.reproche
+dit Thoren | grave | Je t'ai dit ce que je pouvais dire. Le reste, il fallait le voir de tes yeux. Personne ne croit une histoire de fantômes : on croit une fresque, et le froid sur la nuque.
+apres thoren.fin
+
+noeud thoren.fin
+effet objectif ch3.retour
+dit Thoren | neutre | Deux sceaux sur cinq, et l'un est brisé. Prends ma cape. Chez nous, on ne la donne qu'à un frère d'armes.
+dit Thoren | grave | Le troisième sceau dort sous la mer, près d'une cité que les flots ont prise. Les gens de la côte le gardent, peut-être sans même savoir ce qu'ils gardent. Quand tu iras, je serai de ton côté.
+
+noeud thoren.apres
+dit Thoren | neutre | Le feu brûle au col, et mes guetteurs regardent la mer, maintenant. Que veux-tu savoir ?
+choix Parlez-moi du Néant. -> thoren.neant
+choix À plus tard. -> fin
+
+noeud thoren.neant
+dit Thoren | grave | Ce n'est pas une bête, ni un dieu. Mon grand-père disait : c'est ce qui reste quand on retire tout le reste. Il a faim de ce qui existe.
+dit Thoren | neutre | Les Aethériens l'ont enfermé sous cinq sceaux, et ils sont restés avec lui pour tenir les portes. Nous, nous gardons celle de la montagne. C'est tout ce que nous savons faire.
+
 # ------------------------------------------------------------------------------------------------------------------ codex
 codex aetheriens
 titre Les Aethériens
@@ -397,6 +616,30 @@ texte Sous le Temple des sables, un cercle de grès et d'obsidienne, cinq branch
 codex fonction
 titre La fonction des sceaux
 texte Les sceaux ne ferment pas une porte : ils tiennent une prison. Chacun garde une part du Néant, et le Néant ne se divise pas de lui-même. Quand un sceau cède, les autres portent son poids, et se fendent plus vite.
+
+codex thoren
+titre Thoren
+texte Le chef d'un peuple des montagnes, aux villages de pierre et de bois serrés sous les cols. Il voit en chaque étranger une menace possible : on ne gagne sa confiance que par des actes.
+
+codex serment
+titre Le serment des montagnes
+texte Les ancêtres de Thoren ont trouvé, sous la montagne, une porte gardée par une armure de glace. Ils ont juré de ne jamais l'ouvrir, et de ne laisser personne l'ouvrir. Ils savaient ce qu'elle retenait.
+
+codex sanctuaire
+titre Le sanctuaire gelé
+texte Un sanctuaire aethérien sous la montagne, pris par la glace. Le froid y tue : on avance de brasero en brasero. Ses mécanismes sont gelés, et seule la flamme les libère.
+
+codex gardien
+titre Le Gardien du givre
+texte Une armure de géant que la glace a remplie. Il n'y avait personne dedans : rien que le froid, et l'ordre de garder le deuxième sceau. Le marteau le brise mieux que l'épée.
+
+codex sceau2
+titre Le deuxième sceau
+texte Sous la montagne, le deuxième sceau tient encore : quatre branches de cristal bleu, une noire. Mais la glace se fend autour de lui, et Vaelkar a parlé.
+
+codex connaissance
+titre Ceux qui savaient
+texte Le peuple de Thoren savait, depuis mille ans, ce que gardaient les sceaux : le Néant, que les Aethériens ont enfermé en s'enfermant avec lui. D'autres peuples le savent peut-être aussi, et se taisent. Le silence, lui aussi, était un serment.
 
 codex sceaux
 titre Les cinq sceaux
@@ -462,4 +705,24 @@ dit Vaelkar | grave | Il en reste quatre.
 plan 4 joueur fermeture
 dit Le sceau | inquiet | La menace est réelle. Retournez auprès de Nayra.
 fin codex sceau1
+
+scene col
+titre Le col
+plan 5 orbite givre 15 8 0.1 ouverture
+dit Le col | neutre | Un cercle de pierres levées sous la neige, et une arche de granit qui s'ouvre sur la nuit de la montagne.
+plan 4 vol givre 4 12
+dit Le col | grave | Un souffle glacé monte de l'escalier. La pierre elle-même a froid.
+plan 3 joueur fermeture
+
+scene sceau2
+titre Le deuxième sceau
+musique fin
+plan 7 orbite givre.R5 2.8 2.6 0.12 ouverture
+dit Le sceau | grave | Cinq branches de cristal bleu autour d'un cœur blanc. Une seule est noire. Mais la glace se fend tout autour, en étoile.
+plan 5 orbite givre.R5 2.2 1.6 -0.2 seisme
+dit Vaelkar | grave | Celui-ci résiste.
+dit Vaelkar | grave | Ils résistent tous, au début.
+plan 4 joueur fermeture
+dit Le sceau | inquiet | Sur le mur, les ancêtres de Thoren ont gravé une ombre enchaînée. Ils savaient. Retournez auprès de Thoren.
+fin codex sceau2
 

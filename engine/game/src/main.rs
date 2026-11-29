@@ -1044,6 +1044,41 @@ fn capture(a: &[String]) {
         }
         println!("{scene} : {:?} ; boussole {:?} ; personnages {:?} ; lieux {:?} ; vue {:?}", s.camp_line(), s.camp_pin().map(|p| p.1), s.camp.npcs, s.camp.sites, s.camp_view().map(|v| (v.title, v.who, v.choices.len()))); s.notes.clear();
     }
+    // Le chapitre III : Thoren dans son village de montagne, le col et son arche, la salle de glace, la forge gelée et ses
+    // braseros, le puits des terrasses, le Gardien du givre, le deuxième sceau.
+    if let Some(k) = scene.strip_prefix("givre_") {
+        let dt = 1.0 / 30.0; s.set_creative(false); s.skip_guide(); s.third = false; s.sel = 8; s.notes.clear(); s.hour = 10.5;
+        let wait = |s: &mut Session, n: usize| for _ in 0..n { s.vit = [100.0; 3]; s.tick(dt, none, Actions::default()); };
+        let look_at = |s: &mut Session, t: [f64; 3]| { let e = s.player.eye(); let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.eye = e; s.look = d; };
+        let settle = |s: &mut Session, g: &mut gpu::Gpu, secs: f64| { let t = Instant::now(); while t.elapsed().as_secs_f64() < secs { pump(s, g); std::thread::sleep(std::time::Duration::from_millis(40)); } };
+        let until = |s: &mut Session, who: &str, secs: f64| { let t = Instant::now(); while t.elapsed().as_secs_f64() < secs && s.npc(who).is_none() { s.tick(0.1, none, Actions::default()); std::thread::sleep(std::time::Duration::from_millis(50)); } };
+        s.camp_begin(); s.camp_skip(); s.horde.foes.clear(); until(&mut s, "eldran", 40.0);
+        let _ = s.camp_do("objectif prologue.eldran ; quete ch1 acceptee ; objectif ch1.retour"); until(&mut s, "nayra", 60.0);
+        let _ = s.camp_do("quete ch2 acceptee ; codex sceau1 ; objectif ch2.retour"); for _ in 0..6 { s.camp_skip(); wait(&mut s, 2); }
+        let _ = s.camp_do("quete ch3 acceptee ; place thoren"); until(&mut s, "thoren", 60.0);
+        let n0 = s.npc("thoren").unwrap_or(s.player.p); s.player.fly = true; s.player.p = [n0[0] + 3.0, n0[1] + 3.0, n0[2] + 1.5]; pump(&mut s, &mut g); wait(&mut s, 30); settle(&mut s, &mut g, 1.0); s.horde.foes.clear();
+        if k == "thoren" { let n = s.npc("thoren").unwrap_or(n0); s.player.fly = false;
+            let seen = |s: &Session, e: [f64; 3]| { let (dx, dz) = (n[0] - e[0], n[2] - e[2]); let l = dx.hypot(dz).max(0.1); let (sx, sz) = (-dz / l, dx / l); [-0.45, 0.0, 0.45].iter().all(|&o| (1..40).all(|i| { let t = i as f64 / 40.0; let q = [e[0] + dx * t + sx * o * (1.0 - t), e[1] + (n[1] + 1.5 - e[1]) * t, e[2] + dz * t + sz * o * (1.0 - t)]; alw_core::player::Voxels::get(&s.world, q[0].floor() as i32, q[1].floor() as i32, q[2].floor() as i32).is_none_or(|b| !alw_core::blocks::is_solid(b)) })) };
+            let spot = [(3.0, 1.0), (-3.0, 1.0), (1.0, 3.0), (1.0, -3.0), (2.5, 2.5), (-2.5, 2.5), (2.5, -2.5), (-2.5, -2.5), (4.0, 0.0), (0.0, 4.0), (-4.0, 0.0), (0.0, -4.0)].into_iter().find_map(|(dx, dz)| s.ground_at(n[0] + dx, n[2] + dz, n[1]).filter(|y| (y - n[1]).abs() <= 1.0).map(|y| [n[0] + dx, y, n[2] + dz]).filter(|p| seen(&s, [p[0], p[1] + 1.62, p[2]]))).unwrap_or([n[0] + 3.0, n[1], n[2] + 1.0]);
+            s.player.p = spot; look_at(&mut s, [n[0], n[1] + 1.3, n[2]]); wait(&mut s, 5); s.talk_camp("thoren"); wait(&mut s, 25); s.camp_next(); wait(&mut s, 60); }
+        else {
+            let _ = s.camp_do("relation thoren +5 ; objectif ch3.serment ; site givre"); for _ in 0..4 { s.camp_skip(); wait(&mut s, 2); }
+            let o = s.site("givre").unwrap_or([0, 60, 0]); let cell = |q: [i32; 3]| { let c = alw_core::givre::at(o, q); [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5] };
+            s.player.fly = true; s.player.p = [o[0] as f64 - 4.0, o[1] as f64 + 8.0, o[2] as f64 - 18.0]; pump(&mut s, &mut g);
+            let t = Instant::now(); while t.elapsed().as_secs_f64() < 30.0 && !s.site_built("givre") { wait(&mut s, 3); pump(&mut s, &mut g); } for _ in 0..4 { s.camp_skip(); wait(&mut s, 2); } settle(&mut s, &mut g, 4.0); s.horde.foes.clear();
+            s.inv[8] = Some(alw_core::session::Stack::new("lantern", Some(1)));
+            let fire = |s: &mut Session, q: [i32; 3]| { let c = alw_core::givre::at(o, q); s.world.edit(c[0], c[1], c[2], alw_core::blocks::B::CAMPFIRE); };
+            if k == "col" { s.player.p = [o[0] as f64 + 9.5, o[1] as f64 + 5.0, o[2] as f64 - 25.5]; look_at(&mut s, [o[0] as f64 + 0.5, o[1] as f64 + 3.0, o[2] as f64 - 13.0]); }
+            if k == "glace" { fire(&mut s, alw_core::givre::BRAZIERS[1]); s.player.p = cell([17, 3, 10]); look_at(&mut s, { let c = cell([11, 0, 2]); [c[0], c[1], c[2]] }); }
+            if k == "forge" { fire(&mut s, alw_core::givre::R2_FIRES[0]); wait(&mut s, 60); for _ in 0..8 { wait(&mut s, 30); } settle(&mut s, &mut g, 1.5); s.player.p = cell([13, 3, -5]); look_at(&mut s, { let c = cell([13, 1, -11]); [c[0], c[1], c[2]] }); }
+            if k == "puits" { s.player.p = cell([-3, 2, -3]); look_at(&mut s, { let c = cell([-12, -5, -9]); [c[0], c[1], c[2]] }); }
+            if k == "gardien" { for b in [alw_core::givre::BRAZIERS[2], alw_core::givre::BRAZIERS[3]] { fire(&mut s, b); } s.player.fly = false; s.player.p = cell([-22, -5, -6]); wait(&mut s, 40);
+                if let Some(f) = s.horde.foes.iter_mut().find(|f| alw_core::hostile::bestiary().species[f.sp].id == alw_core::givre::BOSS) { f.p = cell([-28, -5, -6]); f.yaw = std::f64::consts::FRAC_PI_2; }
+                s.player.fly = true; s.player.p = cell([-21, -5, -6]); look_at(&mut s, { let c = cell([-28, -4, -6]); [c[0], c[1] + 1.8, c[2]] }); }
+            if k == "sceau" { s.player.fly = false; s.player.p = cell([-26, -5, -19]); wait(&mut s, 2); s.mech.guards.iter_mut().for_each(|g| g.state = 2); let _ = s.camp_do("scene sceau2"); wait(&mut s, 120); }
+        }
+        println!("{scene} : {:?} ; boussole {:?} ; personnages {:?} ; lieux {:?} ; vue {:?} ; froid {:.1} ; air {:.1}", s.camp_line(), s.camp_pin().map(|p| p.1), s.camp.npcs, s.camp.sites, s.camp_view().map(|v| (v.title, v.who, v.choices.len())), s.chill_here(), s.air_here()); s.notes.clear();
+    }
     if scene == "chargement" {
         let w = WorldGen::new(SEED); let (x, z) = (s.player.p[0] + 700.0, s.player.p[2]); let h = w.column(x, z).h.max(w.column(x, z).water);
         s.player.p = [x, h + 30.0, z]; let f = view::norm([1.0, -0.2, 0.35]); s.player.yaw = f[0].atan2(f[2]); s.player.pitch = f[1].asin();

@@ -153,9 +153,18 @@ pub struct Hint { pub min: [i32; 3], pub max: [i32; 3], pub text: String, pub sh
 /// lui ; vaincu, elles se relèvent pour de bon. Si le joueur s'en va (ou meurt), le gardien se rendort et tout se rouvre.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Guard { pub min: [i32; 3], pub max: [i32; 3], pub species: String, pub at: [f64; 3], pub doors: Vec<([i32; 3], Id)>, /** 0 endormi, 1 au combat, 2 vaincu */ pub state: u8 }
+/// Un froid mordant : de `min` à `max`, l'air est plus froid de `drop` degrés (tant que le fil `until` n'est pas enclenché) ;
+/// un feu tout proche le tient à distance (voir `Session::air_here`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Chill { pub min: [i32; 3], pub max: [i32; 3], pub drop: f64, pub until: String }
+/// Un mécanisme gelé : des cases de glace (`ice`) emprisonnent un levier, bouchent un passage. Qu'un feu de camp brûle en
+/// `fire` pendant `need` secondes (cumulées), la glace fond (ses cases deviennent de l'air) ; le dégel compte alors comme un
+/// fil enclenché (`name`). La pioche n'y mord pas (la glace est sous un sceau) : il faut du bois, et de quoi l'allumer.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Thaw { pub name: String, pub fire: [i32; 3], pub ice: Vec<[i32; 3]>, pub need: f64, pub t: f64, pub done: bool }
 /// Tous les mécanismes du monde.
 #[derive(Clone, Debug, Default)]
-pub struct Mech { pub wires: Vec<Wire>, pub pulses: Vec<Pulse>, pub seals: Vec<Seal>, pub homes: Vec<Home>, pub hints: Vec<Hint>, pub guards: Vec<Guard>, pub pools: Vec<Pool>, pub beams: Vec<Beam>, pub lifts: Vec<Lift>, pub dials: Vec<Dial>, pub miasmas: Vec<Miasma>, pub tides: Vec<Tide>, pub carts: Vec<Cart>, pub arenas: Vec<Arena>, pub boulders: Vec<Boulder>, pub portals: Vec<Portal>, /** les coffres au trésor d'un donjon, et ceux de ses salles secrètes */ pub chests: Vec<[i32; 3]>, pub secrets: Vec<[i32; 3]>, /** les coffres au trésor des donjons assemblés */ pub vaults: Vec<[i32; 3]>, crumble: BTreeMap<[i32; 3], f64>, hurt_t: f64, clock: f64, home_t: f64 }
+pub struct Mech { pub wires: Vec<Wire>, pub pulses: Vec<Pulse>, pub seals: Vec<Seal>, pub homes: Vec<Home>, pub hints: Vec<Hint>, pub guards: Vec<Guard>, pub pools: Vec<Pool>, pub beams: Vec<Beam>, pub lifts: Vec<Lift>, pub dials: Vec<Dial>, pub miasmas: Vec<Miasma>, pub tides: Vec<Tide>, pub carts: Vec<Cart>, pub arenas: Vec<Arena>, pub boulders: Vec<Boulder>, pub portals: Vec<Portal>, pub chills: Vec<Chill>, pub thaws: Vec<Thaw>, /** les coffres au trésor d'un donjon, et ceux de ses salles secrètes */ pub chests: Vec<[i32; 3]>, pub secrets: Vec<[i32; 3]>, /** les coffres au trésor des donjons assemblés */ pub vaults: Vec<[i32; 3]>, crumble: BTreeMap<[i32; 3], f64>, hurt_t: f64, clock: f64, home_t: f64 }
 
 /// Les dégâts des pics (par atteinte), d'une fléchette, et le temps que tient le sol friable.
 pub const SPIKE_DMG: f64 = 5.0; pub const DART_DMG: f64 = 7.0; pub const CRUMBLE_T: f64 = 0.6;
@@ -170,12 +179,12 @@ fn free(b: Id) -> bool { matches!(split(name(b)).0, "lever" | "lever_on" | "pres
 impl Mech {
     pub fn wire(&self, n: &str) -> Option<&Wire> { self.wires.iter().find(|w| w.name == n) }
     /// Un fil enclenché, ou un rouage sur son bon cran.
-    pub(crate) fn is_on(&self, n: &str) -> bool { self.wire(n).is_some_and(|w| w.on) || self.dials.iter().any(|d| d.name == n && d.state == d.goal) || self.tides.iter().any(|t| t.name == n && t.up()) || self.arenas.iter().any(|a| a.name == n && a.state == 255) || self.boulders.iter().any(|b| b.name == n && b.state == 3) }
+    pub(crate) fn is_on(&self, n: &str) -> bool { self.wire(n).is_some_and(|w| w.on) || self.dials.iter().any(|d| d.name == n && d.state == d.goal) || self.tides.iter().any(|t| t.name == n && t.up()) || self.arenas.iter().any(|a| a.name == n && a.state == 255) || self.boulders.iter().any(|b| b.name == n && b.state == 3) || self.thaws.iter().any(|t| t.name == n && t.done) }
     /// Un fil enclenché (pour les essais).
     pub fn is_on_pub(&self, n: &str) -> bool { self.is_on(n) }
     pub fn dial(&self, n: &str) -> Option<&Dial> { self.dials.iter().find(|d| d.name == n) }
     /// Ajoute les mécanismes d'un donjon.
-    pub fn absorb(&mut self, o: Mech) { self.wires.extend(o.wires); self.pulses.extend(o.pulses); self.seals.extend(o.seals); self.homes.extend(o.homes); self.hints.extend(o.hints); self.guards.extend(o.guards); self.pools.extend(o.pools); self.beams.extend(o.beams); self.lifts.extend(o.lifts); self.dials.extend(o.dials); self.miasmas.extend(o.miasmas); self.tides.extend(o.tides); self.arenas.extend(o.arenas); self.boulders.extend(o.boulders); self.portals.extend(o.portals); self.carts.extend(o.carts); self.chests.extend(o.chests); self.secrets.extend(o.secrets); self.vaults.extend(o.vaults); }
+    pub fn absorb(&mut self, o: Mech) { self.wires.extend(o.wires); self.pulses.extend(o.pulses); self.seals.extend(o.seals); self.homes.extend(o.homes); self.hints.extend(o.hints); self.guards.extend(o.guards); self.pools.extend(o.pools); self.beams.extend(o.beams); self.lifts.extend(o.lifts); self.dials.extend(o.dials); self.miasmas.extend(o.miasmas); self.tides.extend(o.tides); self.arenas.extend(o.arenas); self.boulders.extend(o.boulders); self.portals.extend(o.portals); self.carts.extend(o.carts); self.chills.extend(o.chills); self.thaws.extend(o.thaws); self.chests.extend(o.chests); self.secrets.extend(o.secrets); self.vaults.extend(o.vaults); }
 }
 fn at_f(a: [i32; 3], b: [i32; 3]) -> [f64; 3] { [(a[0] + b[0]) as f64 * 0.5, (a[1] + b[1]) as f64 * 0.5, (a[2] + b[2]) as f64 * 0.5] }
 fn inside(p: [i32; 3], min: [i32; 3], max: [i32; 3], m: i32) -> bool { (0..3).all(|i| p[i] >= min[i] - m && p[i] <= max[i] + m) }
@@ -287,6 +296,13 @@ impl Session {
                 if !here { self.mech.miasmas[k].was = false; self.mech.miasmas[k].t = 0.0; continue; }
                 if !m.was { self.notes.push("Des spores vous brûlent la gorge !".into()); self.mech.miasmas[k].t = 1.0; } self.mech.miasmas[k].was = true; self.mech.miasmas[k].t -= dt;
                 if self.mech.miasmas[k].t <= 0.0 { self.mech.miasmas[k].t += 1.0; self.harm(m.dps, "Les spores", false); } } }
+        // les mécanismes gelés : un feu allumé tout contre, et la glace finit par fondre
+        for k in 0..self.mech.thaws.len() { let th = &self.mech.thaws[k]; if th.done || self.world.get(th.fire[0], th.fire[1], th.fire[2]) != Some(crate::blocks::B::CAMPFIRE) { continue; }
+            let first = th.t == 0.0; let th = &mut self.mech.thaws[k]; th.t += dt; let (melt, ice, fire) = (th.t >= th.need, th.ice.clone(), th.fire);
+            let me = self.player.p; let near = (fire[0] as f64 + 0.5 - me[0]).hypot(fire[2] as f64 + 0.5 - me[2]) < 24.0;
+            if first && near { self.notes.push("La glace se met à suinter près du feu".into()); }
+            if melt { self.mech.thaws[k].done = true; for p in &ice { if self.world.get(p[0], p[1], p[2]).is_some_and(|b| b != 0) { self.world.edit(p[0], p[1], p[2], 0); } }
+                if near { self.notes.push("La glace fond et ruisselle : le mécanisme est libre".into()); self.sound.place("ice"); } self.dirty = true; } }
         // les inscriptions, lues en entrant
         let me = [self.player.p[0].floor() as i32, (self.player.p[1] + 0.1).floor() as i32, self.player.p[2].floor() as i32];
         for k in 0..self.mech.hints.len() { let h = &self.mech.hints[k]; if !h.shown && self.dead.is_none() && inside(me, h.min, h.max, 0) { let (t, xp) = (h.text.clone(), h.xp); self.mech.hints[k].shown = true; self.dirty = true; self.notes.push(t); if xp > 0.0 { self.earn(xp, "salle secrète découverte"); } } }
@@ -504,6 +520,8 @@ impl Session {
             o += &format!("arena {} {} {} {} {} {}\n", word(&a.name), if a.state == 255 { 255 } else { 0 }, pts(&[a.min]), pts(&[a.max]), doors, if waves.is_empty() { "-".into() } else { waves }); }
         for t in &self.mech.tides { o += &format!("tide {} {} {} {} {}\n", word(&t.name), t.period, t.high, t.t, pts(&[t.near])); }
         for m in &self.mech.miasmas { o += &format!("miasma {} {} {} {}\n", pts(&[m.min]), pts(&[m.max]), m.dps, word(&m.until)); }
+        for c in &self.mech.chills { o += &format!("chill {} {} {} {}\n", pts(&[c.min]), pts(&[c.max]), c.drop, word(&c.until)); }
+        for t in &self.mech.thaws { o += &format!("thaw {} {} {} {} {} {}\n", word(&t.name), pts(&[t.fire]), t.need, t.t, t.done as u8, pts(&t.ice)); }
         if !self.mech.chests.is_empty() { o += &format!("mchest {}\n", pts(&self.mech.chests)); }
         if !self.mech.secrets.is_empty() { o += &format!("msecret {}\n", pts(&self.mech.secrets)); }
         if !self.mech.vaults.is_empty() { o += &format!("mvault {}\n", pts(&self.mech.vaults)); }
@@ -555,6 +573,17 @@ impl Session {
         let a: Vec<&str> = rest.split_whitespace().collect(); if a.len() < 4 { return; } let (m, n) = (pts(a[0]), pts(a[1])); if m.is_empty() || n.is_empty() { return; }
         self.mech.miasmas.push(Miasma { min: m[0], max: n[0], dps: a[2].parse().unwrap_or(1.0), until: if a[3] == "-" { String::new() } else { a[3].to_string() }, t: 0.0, was: false });
     }
+    pub(crate) fn chill_load(&mut self, rest: &str) {
+        let a: Vec<&str> = rest.split_whitespace().collect(); if a.len() < 4 { return; } let (m, n) = (pts(a[0]), pts(a[1])); if m.is_empty() || n.is_empty() { return; }
+        self.mech.chills.push(Chill { min: m[0], max: n[0], drop: a[2].parse().unwrap_or(0.0), until: if a[3] == "-" { String::new() } else { a[3].to_string() } });
+    }
+    pub(crate) fn thaw_load(&mut self, rest: &str) {
+        let a: Vec<&str> = rest.split_whitespace().collect(); if a.len() < 6 { return; } let f = pts(a[1]); if f.is_empty() { return; }
+        self.mech.thaws.push(Thaw { name: a[0].to_string(), fire: f[0], need: a[2].parse().unwrap_or(5.0), t: a[3].parse().unwrap_or(0.0), done: a[4] == "1", ice: pts(a[5]) });
+    }
+    /// De combien le froid d'un lieu refroidit l'air ici (avant le feu).
+    pub fn mech_chill(&self, p: [f64; 3]) -> f64 { let q = [p[0].floor() as i32, (p[1] + 0.1).floor() as i32, p[2].floor() as i32];
+        self.mech.chills.iter().filter(|c| inside(q, c.min, c.max, 0) && (c.until.is_empty() || !self.mech.is_on(&c.until))).map(|c| c.drop).sum() }
     pub(crate) fn seal_load(&mut self, rest: &str) {
         let a: Vec<&str> = rest.split_whitespace().collect(); if a.len() < 3 { return; } let (m, n) = (pts(a[0]), pts(a[1])); if m.is_empty() || n.is_empty() { return; }
         self.mech.seals.push(Seal { min: m[0], max: n[0], until: if a[2] == "-" { String::new() } else { a[2].to_string() } });

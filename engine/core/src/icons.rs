@@ -189,6 +189,17 @@ pub fn look(name: &str, x: f64, y: f64) -> Option<(C, f64)> {
                 return Some((if wing { [0.35 * k, 0.7 * k, 1.0 * k.min(1.0)] } else { [0.95 * k, 0.75 * k, 0.3 * k] }, FAT)); }
             if disc(x, y, 0.5, 0.2, 0.09, 0.07) < 1.0 { return Some(([0.85, 0.65, 0.25], FAT)); }
             for (py, sx) in [(0.4, 1.0), (0.52, 1.0), (0.64, 1.0), (0.4, -1.0), (0.52, -1.0), (0.64, -1.0)] { let (lx, ly) = (0.5 + sx * 0.27, py + 0.04); if (x - lx).abs() < 0.07 && (y - ly).abs() < 0.018 { return Some(([0.8, 0.6, 0.2], FAT)); } } None }
+        // Rune du serment : une tablette d'ardoise, une silhouette enchaînée gravée, des runes qui luisent de bleu.
+        "rune_serment" => { if (x - 0.5).abs() > 0.3 || y < 0.12 || y > 0.88 { return None; } let edge = (x - 0.5).abs() > 0.26 || y < 0.16 || y > 0.84;
+            if edge { return Some(([0.24, 0.26, 0.3], FAT)); }
+            if disc(x, y, 0.5, 0.36, 0.06, 0.06) < 1.0 || ((x - 0.5).abs() < 0.05 && y > 0.4 && y < 0.62) { return Some(([0.08, 0.08, 0.1], FAT)); }
+            if (y - 0.5).abs() < 0.015 && (x - 0.5).abs() < 0.18 { return Some(([0.5, 0.5, 0.5], FAT)); }
+            if (y - 0.74).abs() < 0.025 && ((x * 20.0) as i32) % 2 == 0 { return Some(([0.5, 0.85, 1.0], FAT)); }
+            Some(([0.36, 0.38, 0.42], FAT)) }
+        // Cape du loup gris : une fourrure grise en trapèze, une broche de bronze au col.
+        "cape_thoren" => { let w = 0.2 + (y - 0.15) * 0.3; if y < 0.15 || y > 0.88 || (x - 0.5).abs() > w { return None; }
+            if disc(x, y, 0.5, 0.2, 0.06, 0.05) < 1.0 { return Some(([0.85, 0.6, 0.25], FAT)); }
+            let k = 0.8 + 0.2 * ((y * 40.0 + x * 7.0).sin() * 0.5 + 0.5); Some(([0.58 * k, 0.56 * k, 0.52 * k], FAT)) }
         // Voile des sables : une étoffe indigo qui tombe en pointe, bordée d'or, un éclat bleu au front.
         "voile_nayra" => { let w = 0.38 - (y - 0.15) * 0.25; if y < 0.15 || y > 0.88 || (x - 0.5).abs() > w { return None; }
             if disc(x, y, 0.5, 0.24, 0.05, 0.04) < 1.0 { return Some(([0.7, 0.95, 1.0], FAT)); }

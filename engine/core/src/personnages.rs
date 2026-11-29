@@ -123,6 +123,73 @@ pub fn parts() -> Vec<(&'static str, VBuf)> {
         p.bm([-0.06, 1.25, -0.06, 0.06, 1.35, 0.06], brz, Mat::Metal); p.bm([-0.03, 1.35, -0.03, 0.03, 1.45, 0.03], brz, Mat::Metal);
     });
 
+    // ---- Thoren, le chef des montagnes : un guerrier massif à la barbe rousse tressée, un casque de fer à nasal, une cape de
+    // loup gris jetée sur une broigne de mailles, un ceinturon à boucle de bronze, des bottes fourrées ; il tient une hache
+    // d'armes à long manche, la lame gravée de runes.
+    let (tskin, tskin2, beard, mail, mail2, fur, fur2, wool, iron, brz2) = ([0.86, 0.66, 0.54], [0.74, 0.54, 0.44], [0.62, 0.3, 0.14], [0.46, 0.48, 0.5], [0.34, 0.36, 0.38], [0.6, 0.58, 0.54], [0.44, 0.42, 0.38], [0.22, 0.32, 0.4], [0.5, 0.52, 0.55], [0.7, 0.5, 0.24]);
+    m("thoBody", Mat::Cloth, 0.03, &|p| {
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.11 - 0.075, 0.0, -0.09, sx * 0.11 + 0.075, 0.2, 0.13], fur2, Mat::Leather); p.bm([sx * 0.11 - 0.065, 0.2, -0.065, sx * 0.11 + 0.065, 0.8, 0.075], wool, Mat::Cloth); }
+        p.column_m(&[(0.72, 0.27, 0.2), (1.0, 0.29, 0.21), (1.25, 0.31, 0.21), (1.42, 0.24, 0.17)], 0.0, mail2, mail, 0.8, Mat::Metal); // la broigne
+        p.bm([-0.29, 0.62, -0.2, 0.29, 0.76, 0.2], mail2, Mat::Metal); // le bas de la broigne
+        p.bm([-0.28, 0.86, -0.2, 0.28, 0.94, 0.21], [0.3, 0.2, 0.12], Mat::Leather); p.bm([-0.06, 0.85, 0.2, 0.06, 0.95, 0.23], brz2, Mat::Metal); // le ceinturon
+        // la cape de loup : sur les épaules et dans le dos, jusqu'aux genoux ; la tête du loup sur l'épaule gauche
+        p.blob_m([0.0, 1.38, -0.02], [0.34, 0.1, 0.24], fur, fur2, Mat::Cloth); p.bm([-0.3, 0.45, -0.25, 0.3, 1.4, -0.18], fur2, Mat::Cloth);
+        for k in 0..7 { let x = -0.27 + k as f64 * 0.09; p.bm([x, 0.38, -0.26, x + 0.06, 0.5, -0.2], fur, Mat::Cloth); }
+        p.blob_m([0.24, 1.47, 0.05], [0.07, 0.06, 0.09], fur2, fur, Mat::Cloth); p.bm([0.22, 1.46, 0.13, 0.26, 1.49, 0.16], [0.1, 0.08, 0.07], PLAIN);
+    });
+    m("thoHead", Mat::Skin, 0.022, &|p| {
+        p.column_m(&[(0.0, 0.07, 0.07), (0.08, 0.11, 0.11), (0.22, 0.115, 0.115), (0.3, 0.1, 0.1)], 0.0, tskin2, tskin, 0.7, Mat::Skin);
+        p.bm([-0.016, 0.13, 0.105, 0.016, 0.19, 0.135], tskin2, PLAIN);
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.045 - 0.018, 0.185, 0.1, sx * 0.045 + 0.018, 0.2, 0.112], [0.25, 0.35, 0.5], PLAIN); p.bm([sx * 0.045 - 0.03, 0.205, 0.1, sx * 0.045 + 0.03, 0.22, 0.114], beard, PLAIN); }
+        // la barbe rousse en deux tresses, la moustache
+        p.blob_m([0.0, 0.08, 0.07], [0.1, 0.08, 0.06], beard, [0.5, 0.24, 0.1], Mat::Cloth);
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.035 - 0.022, -0.16, 0.08, sx * 0.035 + 0.022, 0.04, 0.12], beard, Mat::Cloth); p.bm([sx * 0.035 - 0.026, -0.12, 0.078, sx * 0.035 + 0.026, -0.1, 0.122], brz2, Mat::Metal); }
+        p.bm([-0.06, 0.13, 0.11, 0.06, 0.15, 0.13], beard, PLAIN);
+        // le casque de fer : une calotte, un bandeau, le nasal
+        p.blob_m([0.0, 0.27, -0.01], [0.125, 0.1, 0.13], iron, mail2, Mat::Metal); p.bm([-0.125, 0.22, -0.12, 0.125, 0.25, 0.125], mail2, Mat::Metal);
+        p.bm([-0.014, 0.13, 0.12, 0.014, 0.25, 0.14], iron, Mat::Metal);
+    });
+    m("thoArm", Mat::Cloth, 0.028, &|p| {
+        p.bm([-0.075, -0.3, -0.075, 0.075, 0.04, 0.075], mail, Mat::Metal); p.bm([-0.065, -0.58, -0.065, 0.065, -0.3, 0.065], [0.36, 0.25, 0.15], Mat::Leather);
+        p.bm([-0.07, -0.5, -0.07, 0.07, -0.44, 0.07], brz2, Mat::Metal); p.bm([-0.05, -0.68, -0.05, 0.05, -0.58, 0.06], tskin, Mat::Skin);
+    });
+    // la hache d'armes : un long manche de frêne bagué de fer, une large lame en croissant, gravée de runes
+    m("thoStaff", Mat::Grain, 0.03, &|p| {
+        p.tube_m([0.0, -0.55, 0.0], [0.0, 1.0, 0.0], [0.026, 0.026], [0.022, 0.022], [0.42, 0.3, 0.18], [0.34, 0.24, 0.14], Mat::Grain);
+        for y in [-0.5, 0.2, 0.86] { p.bm([-0.032, y, -0.032, 0.032, y + 0.05, 0.032], iron, Mat::Metal); }
+        for k in 0..7 { let t = k as f64 / 6.0; let h = 0.08 + 0.12 * (1.0 - (2.0 * t - 1.0).powi(2)); p.bm([0.03 + t * 0.2, 0.92 - h, -0.012, 0.06 + t * 0.2, 0.92 + h, 0.012], [0.62, 0.64, 0.68], Mat::Metal); }
+        glow(p.q, [0.1, 0.88, 0.013, 0.16, 0.96, 0.018], [0.6, 1.2, 1.8]);
+    });
+
+    // ---- Le Gardien du givre : une armure de géant, vide, que la glace a remplie ; les plaques de fer noirci couvertes de
+    // givre, la glace bleue qui sort aux jointures, un heaume à cornes d'où luisent deux yeux d'Éther pâle ; il manie une
+    // épée de glace aussi haute qu'un homme.
+    let (gi, gi2, frost, ice, ice2, glare) = ([0.28, 0.3, 0.34], [0.2, 0.22, 0.26], [0.82, 0.9, 0.96], [0.55, 0.78, 0.95], [0.4, 0.62, 0.86], [1.0, 1.7, 2.2]);
+    m("ggvTorso", Mat::Metal, 0.02, &|p| {
+        p.column_m(&[(0.0, 0.22, 0.16), (0.2, 0.25, 0.18), (0.45, 0.33, 0.21), (0.62, 0.35, 0.21)], 0.0, gi2, gi, 1.0, Mat::Metal);
+        for (y, w) in [(0.15, 0.24), (0.38, 0.3)] { p.bm([-w, y, -w * 0.7, w, y + 0.025, w * 0.72], frost, PLAIN); } // le givre sur les plaques
+        for sx in [-1.0f64, 1.0] { p.blob_m([sx * 0.33, 0.62, 0.0], [0.13, 0.09, 0.14], gi, gi2, Mat::Metal); p.bm([sx * 0.3 - 0.1, 0.69, -0.12, sx * 0.3 + 0.1, 0.72, 0.12], frost, PLAIN); } // les spalières
+        for x in [-0.12, 0.0, 0.12] { p.bm([x - 0.03, 0.3, 0.2, x + 0.03, 0.56, 0.235], ice, PLAIN); } glow(p.q, [-0.05, 0.42, 0.22, 0.05, 0.5, 0.24], glare); // la glace qui sort du plastron
+        p.bm([-0.24, -0.4, -0.12, 0.24, 0.0, 0.15], gi2, Mat::Metal); for x in [-0.18, -0.06, 0.06, 0.18] { p.bm([x - 0.05, -0.46, 0.12, x + 0.05, -0.1, 0.16], gi, Mat::Metal); } // la jupe de lames
+    });
+    m("ggvHead", Mat::Metal, 0.016, &|p| {
+        p.bm([-0.11, 0.0, -0.11, 0.11, 0.24, 0.12], gi, Mat::Metal); p.bm([-0.12, 0.2, -0.12, 0.12, 0.27, 0.13], frost, PLAIN);
+        p.bm([-0.09, 0.13, 0.115, 0.09, 0.15, 0.13], [0.05, 0.05, 0.07], PLAIN); for sx in [-1.0f64, 1.0] { glow(p.q, [sx * 0.045 - 0.025, 0.13, 0.12, sx * 0.045 + 0.025, 0.15, 0.135], glare); }
+        // les cornes, prises dans la glace
+        for sx in [-1.0f64, 1.0] { for k in 0..5 { let t = k as f64 / 4.0; let (x, y) = (sx * (0.12 + 0.08 * t), 0.2 + 0.2 * t - 0.06 * t * t); let r = 0.035 - 0.02 * t; p.bm([x - r, y - r, -r, x + r, y + r, r], if k > 2 { ice } else { frost }, PLAIN); } }
+    });
+    m("ggvArm", Mat::Metal, 0.018, &|p| {
+        p.bm([-0.09, -0.32, -0.09, 0.09, 0.04, 0.09], gi, Mat::Metal); p.bm([-0.08, -0.62, -0.08, 0.08, -0.32, 0.08], gi2, Mat::Metal);
+        p.bm([-0.095, -0.36, -0.095, 0.095, -0.3, 0.095], ice2, PLAIN); p.bm([-0.09, -0.76, -0.07, 0.09, -0.62, 0.1], gi, Mat::Metal); glow(p.q, [-0.06, -0.34, 0.09, 0.06, -0.32, 0.1], glare);
+    });
+    m("ggvLeg", Mat::Metal, 0.02, &|p| { p.bm([-0.1, -0.44, -0.1, 0.1, 0.0, 0.1], gi2, Mat::Metal); p.bm([-0.105, -0.5, -0.105, 0.105, -0.42, 0.105], ice2, PLAIN); p.bm([-0.09, -0.84, -0.09, 0.09, -0.48, 0.09], gi, Mat::Metal); p.bm([-0.1, -0.9, -0.1, 0.1, -0.84, 0.2], frost, Mat::Metal); });
+    // l'épée de glace : une garde de fer, une lame de glace bleue qui s'élargit, plus claire au fil
+    m("ggvBlade", PLAIN, 0.02, &|p| {
+        p.bm([-0.04, -0.2, -0.04, 0.04, 0.12, 0.04], gi2, Mat::Metal); p.bm([-0.16, 0.12, -0.04, 0.16, 0.18, 0.04], gi, Mat::Metal);
+        for k in 0..8 { let y = 0.18 + k as f64 * 0.16; let w = 0.07 - 0.006 * k as f64; p.bm([-w, y, -0.018, w, y + 0.16, 0.018], if k % 2 == 0 { ice } else { ice2 }, PLAIN); p.bm([w - 0.012, y, -0.02, w + 0.004, y + 0.16, 0.02], frost, PLAIN); }
+        glow(p.q, [-0.02, 0.2, -0.021, 0.02, 1.4, 0.021], [0.5, 0.9, 1.3]);
+    });
+
     // ---- Un Aethérien d'autrefois, dans la vision du prisme : une haute figure de lumière, sans pieds, dans une robe à capuche qui finit en volutes ; un
     // masque d'or aux yeux de feu ; des bandes de runes qui luisent ; un halo au-dessus de la tête ; de larges manches.
     let (robe, robe2, gold, rune, eye) = ([0.82, 0.88, 0.86], [0.55, 0.72, 0.78], [0.95, 0.78, 0.38], [0.9, 1.7, 1.8], [2.0, 1.6, 0.7]);

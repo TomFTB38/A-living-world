@@ -596,8 +596,10 @@ impl Session {
     pub fn air_here(&self) -> f64 {
         let m = self.mix(); const BASE: [f64; 7] = [15.0, 18.0, 13.0, -4.0, 20.0, 30.0, 6.0]; const AMP: [f64; 7] = [6.0, 7.0, 4.0, 5.0, 9.0, 15.0, 6.0];
         let (mut b, mut a) = (0.0, 0.0); for i in 0..7 { b += m.w[i] * BASE[i]; a += m.w[i] * AMP[i]; } let w = self.weather.state;
-        air_temp(Climate { biome: b, day_amp: a, altitude: self.player.p[1], sun: self.sun_height(), cloud: w.cloud, rain: w.rain, covered: self.covered(self.player.eye()), in_water: self.player.in_water, fire: self.fire_heat() })
+        air_temp(Climate { biome: b, day_amp: a, altitude: self.player.p[1], sun: self.sun_height(), cloud: w.cloud, rain: w.rain, covered: self.covered(self.player.eye()), in_water: self.player.in_water, fire: self.fire_heat() }) - self.chill_here()
     }
+    /// Le froid d'un lieu (un sanctuaire gelé) : un feu tout proche le tient à distance.
+    pub fn chill_here(&self) -> f64 { let c = self.mech_chill(self.player.p); if c <= 0.0 { return 0.0; } c * (1.0 - self.fire_heat() / 12.0).clamp(0.0, 1.0) }
     /// Le corps : faim, soif, fatigue, endurance, souffle, chaleur, chutes, blessures qui reviennent, guérison, sacs à reprendre.
     pub(crate) fn survive(&mut self, dt: f64, i: Input, jumped: bool, roll_start: bool, working: bool, was_ground: bool) {
         let pr = PROFILES[self.profile]; let swim = self.player.in_water && self.player.speed > 0.8;
@@ -718,6 +720,8 @@ impl Session {
                 Some("lift") => self.lift_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("dial") => self.dial_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("miasma") => self.miasma_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
+                Some("chill") => self.chill_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
+                Some("thaw") => self.thaw_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("tide") => self.tide_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("portal") => self.portal_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
                 Some("boulder") => self.boulder_load(&a.by_ref().collect::<Vec<_>>().join(" ")),
