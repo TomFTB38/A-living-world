@@ -25,7 +25,7 @@ fn main() { if std::env::var("JOUR").is_ok() { day(); return; }
         for (i, f) in s.horde.foes.iter().enumerate() { if f.dead != 0.0 { continue; } seen += 1; tot += 1;
             let under = s.world.get(f.p[0].floor() as i32, (f.p[1] - 0.5).floor() as i32, f.p[2].floor() as i32).unwrap_or(0); let b = &BLOCKS[under as usize];
             let h = hist.get(&(i, f.sp as i64, 0)).copied().unwrap_or_default(); let name = alw_core::hostile::bestiary().species[f.sp].id;
-            let on_tree = is_leaf(under) || b.name.contains("_log") || b.name.ends_with("_branch"); // un plancher de planches n'est pas un arbre let spinning = h.4 > 10.0 && h.0 / h.4 > 0.5 && h.1 / h.4 < 0.25; let stuck_ = h.4 > 20.0 && h.1 / h.4 < 0.05 && !matches!(f.state, alw_core::hostile::Ai::Repos);
+            let on_tree = is_leaf(under) || b.name.contains("_log") || b.name.ends_with("_branch"); /* un plancher de planches n'est pas un arbre */ let spinning = h.4 > 10.0 && h.0 / h.4 > 0.5 && h.1 / h.4 < 0.25; let stuck_ = h.4 > 20.0 && h.1 / h.4 < 0.05 && !matches!(f.state, alw_core::hostile::Ai::Repos);
             if on_tree { perch += 1; } if spinning { spin += 1; } if stuck_ { stuck += 1; }
             if on_tree || spinning || stuck_ { println!("  lieu {k} {name} {:?} sur {} ({}) : rot {:.2} rad/s, dépl {:.2} m/s, {:?}{}{}", [f.p[0] as i32, f.p[1] as i32, f.p[2] as i32], b.name, b.cat, h.0 / h.4.max(1.0), h.1 / h.4.max(1.0), f.state, if spinning { " TOUPIE" } else { "" }, if on_tree { " PERCHÉ" } else { "" }); }
         }
