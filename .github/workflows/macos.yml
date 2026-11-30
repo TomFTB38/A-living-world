@@ -70,6 +70,14 @@ jobs:
             perl -e 'alarm 300; exec @ARGV' "A Living World.app/Contents/MacOS/a-living-world" --capture capture/mac_$n.bmp $a 2>&1 | tail -20 || true; done
           cat "$HOME/Library/Application Support/A Living World/alw-erreur.txt" 2>/dev/null || true
           ls -la capture
+      - name: Dépose la capture sur la branche captures-mac
+        continue-on-error: true
+        run: |
+          cd capture
+          git init -q -b captures-mac
+          git -c user.name=ci -c user.email=ci@local add -A
+          git -c user.name=ci -c user.email=ci@local commit -qm "Capture Mac ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" captures-mac
       - uses: actions/upload-artifact@v4
         with:
           name: a-living-world-mac
