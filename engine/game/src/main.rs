@@ -1221,7 +1221,7 @@ fn capture(a: &[String]) {
         match k {
             "haut" => { s.player.fly = true; s.player.p = w([120, 105, 300]); /* au sud-est, au-dessus du vide : la colline entière, du rempart au palais */ }
             "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;
-                s.player.p = [b[0] as f64 + 0.5 - d[0] as f64 * 34.0 + d[1] as f64 * 14.0, alw_core::aetheria::L0 as f64 + 7.0, b[2] as f64 + 0.5 - d[1] as f64 * 34.0 - d[0] as f64 * 14.0]; }
+                s.player.p = [b[0] as f64 + 0.5 + d[0] as f64 * 42.0 + d[1] as f64 * 22.0, alw_core::aetheria::L0 as f64 + 16.0, b[2] as f64 + 0.5 + d[1] as f64 * 42.0 - d[0] as f64 * 22.0]; } // sur le pont, côté territoire : la porte et la ville derrière
             "rue" => { s.player.fly = true; s.player.p = w([80, alw_core::aetheria::L0 + 3, 163]); } // dans une grande rue de la ville basse, vers le palais
             "colline" => { s.player.fly = true; s.player.p = w([250, alw_core::aetheria::L0 + 6, 300]); } // de loin, à hauteur du rempart : falaises, murs et terrasses jusqu'au palais
             "terres" => { let l = alw_core::aetheria::LANDS[0].1; s.player.fly = true; s.player.p = w([l[0] + 150, alw_core::aetheria::L0 + 40, l[1] - 90]); }

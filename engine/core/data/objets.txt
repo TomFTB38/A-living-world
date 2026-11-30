@@ -737,3 +737,10 @@ brass_corner | Arêtier d'or ancien | batir | 1.2 | 64 | L'angle sortant d'un to
 brass_valley | Noue d'or ancien | batir | 1.2 | 64 | L'angle rentrant de deux pans de toit d'or. R : un quart de tour. |
 brass_ridge | Faîtage d'or ancien | batir | 0.8 | 64 | Le sommet en Λ d'un toit d'or à deux pans. |
 brass_peak | Épi d'or ancien | batir | 0.5 | 64 | La pointe qui coiffe un toit d'or en pyramide. |
+wisteria_leaves | Glycine | plantes | 0.2 | 64 | Un feuillage mauve qui retombe en grappes des terrasses d'Aethéria. |
+aether_blue | Émail bleu d'Aethéria | batir | 1.2 | 64 | Des tuiles vernissées bleu de ciel : les coupoles et les toits des maisons d'Aethéria. |
+aether_blue_slope | Pente d'émail bleu | batir | 0.9 | 64 | Une pente de toit bleue à 45°, posée vers où l'on regarde. |
+aether_blue_corner | Arêtier d'émail bleu | batir | 0.9 | 64 | L'angle sortant d'un toit bleu en croupe. R : un quart de tour. |
+aether_blue_valley | Noue d'émail bleu | batir | 0.9 | 64 | L'angle rentrant de deux pans de toit bleu. R : un quart de tour. |
+aether_blue_ridge | Faîtage d'émail bleu | batir | 0.6 | 64 | Le sommet en Λ d'un toit bleu à deux pans. |
+aether_blue_peak | Épi d'émail bleu | batir | 0.4 | 64 | La pointe qui coiffe un toit bleu en pyramide. |

@@ -4,7 +4,7 @@ use crate::blocks::{Block, Shape};
 pub const VARIANTS: u32 = 4;
 pub const MATERIALS: [&str; 119] = ["grass_top", "grass_side", "dirt", "path", "stone", "mossy_stone", "limestone", "granite", "gravel", "sand", "bark_oak", "bark_birch", "bark_beech", "leaf_oak", "leaf_birch", "leaf_beech", "planks", "forest_soil", "water_foam", "end_oak", "end_birch", "end_beech", "snow", "snow_side", "ice", "bark_spruce", "end_spruce", "leaf_spruce", "leaf_snow", "grass_dry_top", "grass_dry_side", "dry_earth", "bark_dead", "end_dead", "lichen", "bark_acacia", "end_acacia", "leaf_acacia", "bone", "wood_inner", "sandstone", "sandstone_top", "red_sandstone", "cactus_side", "cactus_top", "bark_palm", "end_palm", "leaf_palm", "ore_copper", "ore_tin", "ore_iron", "ore_coal", "clay", "stone_bricks", "bricks", "thatch", "planks_birch", "planks_spruce", "cobble", "farmland_top", "plaster", "dark_timber", "roof_tiles", "slate", "marble", "ashlar", "fieldstone", "setts", "polished_stone", "checker", "terracotta", "parquet", "shingles", "wool", "rug", "frame_square", "frame_cross", "frame_diag", "wattle", "books", "hay", "crate", "chiseled", "stained_glass", "iron_plate", "verdigris", "coral", "planks_wreck", "lime_masonry", "rubble", "beam_end", "boards", "tiles_moss", "path_top", "flowstone", "basalt", "obsidian", "lava", "magma", "crystal_violet", "crystal_blue", "crystal_pink", "crystal_white", "abyss_rock", "glow_moss", "mycelium", "mushroom_stem", "cap_red", "cap_violet", "cap_blue", "gills", "ice_blue", "rail_bed", "leaf_cherry", "leaf_maple_red", "leaf_maple_orange", "leaf_birch_gold", "turf", "aether_pane"];
 
-pub const BLOCKS: [Block; 1515] = [
+pub const BLOCKS: [Block; 1547] = [
     Block { id: 0, name: "air", shape: Shape::Air, hardness: 0.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "decor", drop: Some("air") },
     Block { id: 1, name: "grass", shape: Shape::Cube, hardness: 0.5, faces: [0,4,8], dir_faces: [4,0,8,4], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
     Block { id: 2, name: "dirt", shape: Shape::Cube, hardness: 0.45, faces: [8,8,8], dir_faces: [8,8,8,8], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
@@ -1520,6 +1520,38 @@ pub const BLOCKS: [Block; 1515] = [
     Block { id: 1512, name: "aether_marble_peak", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_marble_peak") },
     Block { id: 1513, name: "aether_marble_peak_top", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_marble_peak") },
     Block { id: 1514, name: "aether_glass", shape: Shape::Cube, hardness: 0.5, faces: [472,472,472], dir_faces: [472,472,472,472], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "rock", drop: Some("aether_glass") },
+    Block { id: 1515, name: "wisteria_leaves", shape: Shape::Leaf, hardness: 0.12, faces: [452,452,452], dir_faces: [452,452,452,452], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [0.78,0.62,1.35], model: None, cat: "foliage", drop: None },
+    Block { id: 1516, name: "aether_blue", shape: Shape::Cube, hardness: 1.8, faces: [256,256,256], dir_faces: [256,256,256,256], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [0.42,0.6,1.2], model: None, cat: "rock", drop: Some("aether_blue") },
+    Block { id: 1517, name: "aether_blue_slope", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_slope") },
+    Block { id: 1518, name: "aether_blue_slope_1", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_slope") },
+    Block { id: 1519, name: "aether_blue_slope_2", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_slope") },
+    Block { id: 1520, name: "aether_blue_slope_3", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_slope") },
+    Block { id: 1521, name: "aether_blue_slope_top", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_slope") },
+    Block { id: 1522, name: "aether_blue_slope_top_1", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_slope") },
+    Block { id: 1523, name: "aether_blue_slope_top_2", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_slope") },
+    Block { id: 1524, name: "aether_blue_slope_top_3", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_slope") },
+    Block { id: 1525, name: "aether_blue_corner", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_corner") },
+    Block { id: 1526, name: "aether_blue_corner_1", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_corner") },
+    Block { id: 1527, name: "aether_blue_corner_2", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_corner") },
+    Block { id: 1528, name: "aether_blue_corner_3", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_corner") },
+    Block { id: 1529, name: "aether_blue_corner_top", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_corner") },
+    Block { id: 1530, name: "aether_blue_corner_top_1", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_corner") },
+    Block { id: 1531, name: "aether_blue_corner_top_2", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_corner") },
+    Block { id: 1532, name: "aether_blue_corner_top_3", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_corner") },
+    Block { id: 1533, name: "aether_blue_valley", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_valley") },
+    Block { id: 1534, name: "aether_blue_valley_1", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_valley") },
+    Block { id: 1535, name: "aether_blue_valley_2", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_valley") },
+    Block { id: 1536, name: "aether_blue_valley_3", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_valley") },
+    Block { id: 1537, name: "aether_blue_valley_top", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_valley") },
+    Block { id: 1538, name: "aether_blue_valley_top_1", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_valley") },
+    Block { id: 1539, name: "aether_blue_valley_top_2", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_valley") },
+    Block { id: 1540, name: "aether_blue_valley_top_3", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_valley") },
+    Block { id: 1541, name: "aether_blue_ridge", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_ridge") },
+    Block { id: 1542, name: "aether_blue_ridge_1", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_ridge") },
+    Block { id: 1543, name: "aether_blue_ridge_top", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_ridge") },
+    Block { id: 1544, name: "aether_blue_ridge_top_1", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_ridge") },
+    Block { id: 1545, name: "aether_blue_peak", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_peak") },
+    Block { id: 1546, name: "aether_blue_peak_top", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_blue_peak") },
 ];
 
 #[allow(non_snake_case)]
@@ -2787,4 +2819,36 @@ pub mod B {
     pub const AETHER_MARBLE_PEAK: crate::blocks::Id = 1512;
     pub const AETHER_MARBLE_PEAK_TOP: crate::blocks::Id = 1513;
     pub const AETHER_GLASS: crate::blocks::Id = 1514;
+    pub const WISTERIA_LEAVES: crate::blocks::Id = 1515;
+    pub const AETHER_BLUE: crate::blocks::Id = 1516;
+    pub const AETHER_BLUE_SLOPE: crate::blocks::Id = 1517;
+    pub const AETHER_BLUE_SLOPE_1: crate::blocks::Id = 1518;
+    pub const AETHER_BLUE_SLOPE_2: crate::blocks::Id = 1519;
+    pub const AETHER_BLUE_SLOPE_3: crate::blocks::Id = 1520;
+    pub const AETHER_BLUE_SLOPE_TOP: crate::blocks::Id = 1521;
+    pub const AETHER_BLUE_SLOPE_TOP_1: crate::blocks::Id = 1522;
+    pub const AETHER_BLUE_SLOPE_TOP_2: crate::blocks::Id = 1523;
+    pub const AETHER_BLUE_SLOPE_TOP_3: crate::blocks::Id = 1524;
+    pub const AETHER_BLUE_CORNER: crate::blocks::Id = 1525;
+    pub const AETHER_BLUE_CORNER_1: crate::blocks::Id = 1526;
+    pub const AETHER_BLUE_CORNER_2: crate::blocks::Id = 1527;
+    pub const AETHER_BLUE_CORNER_3: crate::blocks::Id = 1528;
+    pub const AETHER_BLUE_CORNER_TOP: crate::blocks::Id = 1529;
+    pub const AETHER_BLUE_CORNER_TOP_1: crate::blocks::Id = 1530;
+    pub const AETHER_BLUE_CORNER_TOP_2: crate::blocks::Id = 1531;
+    pub const AETHER_BLUE_CORNER_TOP_3: crate::blocks::Id = 1532;
+    pub const AETHER_BLUE_VALLEY: crate::blocks::Id = 1533;
+    pub const AETHER_BLUE_VALLEY_1: crate::blocks::Id = 1534;
+    pub const AETHER_BLUE_VALLEY_2: crate::blocks::Id = 1535;
+    pub const AETHER_BLUE_VALLEY_3: crate::blocks::Id = 1536;
+    pub const AETHER_BLUE_VALLEY_TOP: crate::blocks::Id = 1537;
+    pub const AETHER_BLUE_VALLEY_TOP_1: crate::blocks::Id = 1538;
+    pub const AETHER_BLUE_VALLEY_TOP_2: crate::blocks::Id = 1539;
+    pub const AETHER_BLUE_VALLEY_TOP_3: crate::blocks::Id = 1540;
+    pub const AETHER_BLUE_RIDGE: crate::blocks::Id = 1541;
+    pub const AETHER_BLUE_RIDGE_1: crate::blocks::Id = 1542;
+    pub const AETHER_BLUE_RIDGE_TOP: crate::blocks::Id = 1543;
+    pub const AETHER_BLUE_RIDGE_TOP_1: crate::blocks::Id = 1544;
+    pub const AETHER_BLUE_PEAK: crate::blocks::Id = 1545;
+    pub const AETHER_BLUE_PEAK_TOP: crate::blocks::Id = 1546;
 }

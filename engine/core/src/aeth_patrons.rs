@@ -31,21 +31,21 @@ const fn corps(walls: f32, dome: bool, colonnade: bool, spires: bool, towers: bo
 use Inner::*;
 pub const MODELS: &[Model] = &[
     // Habitations et résidences
-    Model { name: "maison de citoyen", cat: "habitation", size: (13, 11, 12), arch: corps(0.62, true, false, true, false, false, false, false, Lits, false) },
-    Model { name: "maison à terrasse", cat: "habitation", size: (15, 13, 14), arch: corps(0.7, false, false, true, false, false, true, false, Lits, false) },
-    Model { name: "maison double", cat: "habitation", size: (17, 15, 15), arch: corps(0.72, true, false, true, false, false, false, false, Lits, false) },
-    Model { name: "maison résidentielle", cat: "habitation", size: (13, 11, 10), arch: corps(0.7, true, false, true, false, false, false, false, Lits, false) },
-    Model { name: "maisonnette", cat: "habitation", size: (9, 9, 11), arch: corps(0.7, false, false, false, false, false, false, false, Lits, false) },
-    Model { name: "maison étroite", cat: "habitation", size: (9, 11, 15), arch: corps(0.66, false, false, true, false, false, false, false, Lits, false) },
-    Model { name: "maison au toit-jardin", cat: "habitation", size: (11, 9, 10), arch: corps(0.7, false, false, false, false, false, true, false, Lits, false) },
-    Model { name: "atelier", cat: "commerce", size: (11, 9, 9), arch: corps(0.72, false, false, false, false, false, false, true, Etabli, false) },
-    Model { name: "immeuble résidentiel", cat: "habitation", size: (17, 15, 18), arch: corps(0.85, false, false, true, false, false, true, false, Lits, false) },
+    Model { name: "maison de citoyen", cat: "habitation", size: (15, 13, 16), arch: corps(0.62, true, false, true, false, false, false, false, Lits, false) },
+    Model { name: "maison à terrasse", cat: "habitation", size: (17, 15, 17), arch: corps(0.7, false, false, true, false, false, true, false, Lits, false) },
+    Model { name: "maison double", cat: "habitation", size: (21, 15, 17), arch: corps(0.72, true, false, true, false, false, false, false, Lits, false) },
+    Model { name: "maison résidentielle", cat: "habitation", size: (15, 13, 12), arch: corps(0.7, true, false, true, false, false, false, false, Lits, false) },
+    Model { name: "maisonnette", cat: "habitation", size: (11, 11, 11), arch: corps(0.7, false, false, false, false, false, false, false, Lits, false) },
+    Model { name: "maison étroite", cat: "habitation", size: (11, 13, 20), arch: corps(0.66, false, false, true, false, false, false, false, Lits, false) },
+    Model { name: "maison au toit-jardin", cat: "habitation", size: (13, 11, 12), arch: corps(0.7, false, false, false, false, false, true, false, Lits, false) },
+    Model { name: "atelier", cat: "commerce", size: (13, 11, 11), arch: corps(0.72, false, false, false, false, false, false, true, Etabli, false) },
+    Model { name: "immeuble résidentiel", cat: "habitation", size: (19, 17, 22), arch: corps(0.85, false, false, true, false, false, true, false, Lits, false) },
     Model { name: "résidence de notable", cat: "habitation", size: (21, 17, 19), arch: corps(0.62, true, true, true, false, false, false, false, Lits, false) },
     Model { name: "maison noble", cat: "habitation", size: (21, 17, 14), arch: corps(0.78, true, true, true, false, false, false, false, Lits, false) },
     Model { name: "villa suspendue", cat: "habitation", size: (29, 23, 26), arch: corps(0.55, true, true, true, true, false, true, false, Lits, false) },
     // Commerces et artisanat
-    Model { name: "boutique", cat: "commerce", size: (15, 11, 12), arch: corps(0.72, true, false, false, false, false, false, true, Tonneaux, false) },
-    Model { name: "échoppe d'artisan", cat: "commerce", size: (13, 9, 10), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
+    Model { name: "boutique", cat: "commerce", size: (17, 13, 14), arch: corps(0.72, true, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "échoppe d'artisan", cat: "commerce", size: (15, 11, 12), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
     Model { name: "taverne", cat: "commerce", size: (23, 19, 18), arch: corps(0.62, true, false, true, false, false, false, true, Tonneaux, false) },
     Model { name: "halle de marché", cat: "commerce", size: (35, 25, 18), arch: Arch::Halle },
     // Agriculture et nature
@@ -144,13 +144,15 @@ impl F<'_> {
         for (u, w) in [(u0, w0), (u1, w0), (u0, w1), (u1, w1)] { self.n(u, v + 1, w, "aether_carved"); self.n(u, v + 2, w, "brass_slab"); }
     }
     /// Un toit en croupe de pentes d'or (des pentes sur les quatre côtés, des arêtiers aux angles, un faîtage), posé en `v`.
-    fn roof(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32) {
+    fn roof(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32) { self.roof_of(u0, w0, u1, w1, v, "brass"); }
+    fn roof_of(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32, mat: &str) {
+        let (slope, corner, ridge, peak) = (format!("{mat}_slope"), format!("{mat}_corner"), format!("{mat}_ridge"), format!("{mat}_peak"));
         let (mut a0, mut b0, mut a1, mut b1, mut y) = (u0 - 1, w0 - 1, u1 + 1, w1 + 1, v);
         loop {
-            if a1 - a0 < 1 || b1 - b0 < 1 { if a1 - a0 >= 0 && b1 - b0 >= 0 { if a0 == a1 && b0 == b1 { self.n(a0, y, b0, "brass_peak"); self.n(a0, y + 1, b0, "crystal_blue_point_up_1"); } else if a0 == a1 { for w in b0..=b1 { self.t(a0, y, w, "brass_ridge", 1); } } else { for u in a0..=a1 { self.t(u, y, b0, "brass_ridge", 0); } } } break; }
-            for u in a0 + 1..a1 { self.t(u, y, b0, "brass_slope", 0); self.t(u, y, b1, "brass_slope", 2); }
-            for w in b0 + 1..b1 { self.t(a0, y, w, "brass_slope", 1); self.t(a1, y, w, "brass_slope", 3); }
-            self.t(a0, y, b0, "brass_corner", 0); self.t(a0, y, b1, "brass_corner", 1); self.t(a1, y, b1, "brass_corner", 2); self.t(a1, y, b0, "brass_corner", 3);
+            if a1 - a0 < 1 || b1 - b0 < 1 { if a1 - a0 >= 0 && b1 - b0 >= 0 { if a0 == a1 && b0 == b1 { self.n(a0, y, b0, &peak); self.n(a0, y + 1, b0, "crystal_blue_point_up_1"); } else if a0 == a1 { for w in b0..=b1 { self.t(a0, y, w, &ridge, 1); } } else { for u in a0..=a1 { self.t(u, y, b0, &ridge, 0); } } } break; }
+            for u in a0 + 1..a1 { self.t(u, y, b0, &slope, 0); self.t(u, y, b1, &slope, 2); }
+            for w in b0 + 1..b1 { self.t(a0, y, w, &slope, 1); self.t(a1, y, w, &slope, 3); }
+            self.t(a0, y, b0, &corner, 0); self.t(a0, y, b1, &corner, 1); self.t(a1, y, b1, &corner, 2); self.t(a1, y, b0, &corner, 3);
             if a1 - a0 >= 2 && b1 - b0 >= 2 { self.bx(a0 + 1, y, b0 + 1, a1 - 1, y, b1 - 1, "aether_marble"); }
             a0 += 1; b0 += 1; a1 -= 1; b1 -= 1; y += 1;
         }
@@ -186,9 +188,63 @@ impl F<'_> {
     /// Un perron : `n` marches qui descendent de `v = n` vers la façade.
     fn steps(&mut self, u0: i32, u1: i32, w: i32, n: i32) { for k in 0..n { for u in u0..=u1 { self.bx(u, 0, w + k, u, n - k - 1, w + k, "aether_marble"); self.t(u, n - k, w + k, "aether_marble_stairs", 2); } } }
 
+    /// Une maison des planches de patrons, composée au hasard (selon la graine) : un rez-de-chaussée, puis zéro à trois
+    /// étages ; les étages se retirent pour laisser des terrasses à balustrade, ou une aile reste plus basse, ou une
+    /// tourelle d'angle monte plus haut ; une loggia à colonnes en façade, parfois ; un toit en terrasse fleuri, un toit
+    /// en croupe d'émail bleu ou d'or, ou une coupole bleue ; des bannières, de la glycine qui retombe des terrasses, du
+    /// lierre, des jardinières. Une boutique a ses auvents et ses tonneaux.
+    fn villa(&mut self, m: &Model, shop: bool) {
+        let (wd, d, ht) = m.size; let (u0, u1, w1) = (-wd / 2 + 1, -wd / 2 + wd - 2, d - 2); const SH: i32 = 5;
+        let mut floors = (ht / SH).clamp(if wd >= 13 { 2 } else { 1 }, 4); if floors > 1 && self.h(1) < 0.2 { floors -= 1; } else if self.h(1) > 0.85 && ht >= 14 { floors += 1; }
+        floors = floors.min(if wd <= 11 { 2 } else if wd <= 15 { 3 } else { 4 }); // une maison étroite ne devient pas une tour
+        let kind = { let k = self.h(2); if k < 0.3 { 0 } else if k < 0.5 { 1 } else if k < 0.62 { 2 } else { 3 } }; // 0 en retraits, 1 avec une aile basse, 2 avec une tourelle, 3 avec une loggia
+        let loggia = kind == 3 && d >= 11 && !shop; let fw = if loggia { w1 - 3 } else { w1 }; // la façade du corps
+        // le corps, étage par étage
+        let mut box_ = (u0, 1, u1, fw); let wing = if kind == 1 && wd >= 13 && floors >= 2 { if self.h(3) < 0.5 { 1 } else { -1 } } else { 0 }; let split = (u0 + u1) / 2;
+        let mut tops: Vec<((i32, i32, i32, i32), i32)> = Vec::new();
+        for f in 0..floors { let v0 = f * SH; let b = box_;
+            if wing != 0 && f == floors - 1 { // l'aile basse : le dernier étage ne couvre qu'un côté
+                let (a0, a1) = if wing > 0 { (b.0, split) } else { (split, b.2) }; self.body(a0, b.1, a1, b.3, v0, v0 + SH, false); tops.push(((a0, b.1, a1, b.3), v0 + SH)); continue; }
+            self.body(b.0, b.1, b.2, b.3, v0, v0 + SH, shop && f == 0 && self.h(4) < 0.3);
+            tops.push((b, v0 + SH));
+            if kind == 0 && f + 1 < floors { let back = if b.3 - b.1 > 8 { 3 } else { 2 }; let side = if b.2 - b.0 > 12 && self.h(5 + f) < 0.5 { 2 } else { 0 };
+                // la terrasse devant l'étage : fleurs et glycine qui retombe
+                for u in b.0..=b.2 { if self.h(20 + u) < 0.45 { self.n(u, v0 + SH + 1, b.3 + 1, "wisteria_leaves"); self.n(u, v0 + SH, b.3 + 1, "wisteria_leaves"); if self.h(40 + u) < 0.4 { self.n(u, v0 + SH - 1, b.3 + 1, "wisteria_leaves"); } } }
+                for u in (b.0 + 1..b.2).step_by(3) { self.n(u, v0 + SH + 1, b.3 - 1, if self.h(60 + u) < 0.5 { "pink_flower" } else { "gentian" }); }
+                box_ = (b.0 + side, b.1, b.2 - side, b.3 - back); }
+        }
+        let top_v = floors * SH;
+        // la loggia : des colonnes devant le rez-de-chaussée, sous une terrasse
+        if loggia { self.colonnade(u0 + 1, u1 - 1, w1, 1, SH - 2, 3); self.bx(u0, SH - 1, fw + 1, u1, SH - 1, w1, "aether_marble"); self.bx(u0, 0, fw + 1, u1, 0, w1, "aether_carved");
+            for u in u0..=u1 { self.t(u, SH, w1, "balustrade_stone", 0); } }
+        // la porte, au milieu de la façade ; une boutique : ses auvents et ses tonneaux
+        self.door(0, fw, 0, 3, 3);
+        if shop { for u in u0 + 1..u1 { if u.abs() > 1 { self.t(u, 4, fw + 1, if (u / 2) % 2 == 0 { "awning_blue" } else { "awning_red" }, 0); } } for u in [u0 + 1, u1 - 1] { self.n(u, 1, fw + 1, "barrel"); } }
+        // la tourelle d'angle
+        if (kind == 2 || (wd >= 13 && self.h(10) < 0.3)) && wd >= 11 { let (tu, tw) = (if self.h(6) < 0.5 { u0 + 1 } else { u1 - 1 }, fw - 1); let th = top_v + SH + 1;
+            self.body(tu - 1, tw - 1, tu + 1, tw + 1, 0, th, false); self.dome(tu, tw, th + 2, 1, "aether_blue"); }
+        // les toits
+        let ((a0, b0, a1, b1), tv) = *tops.last().unwrap(); let r = self.h(7);
+        if r < 0.45 { // en terrasse : un jardin, un petit arbre, une pergola
+            self.bx(a0 + 1, tv, b0 + 1, a1 - 1, tv, b1 - 1, "grass"); for u in a0 + 1..a1 { for w in b0 + 1..b1 { let k = self.h(100 + u * 31 + w); if k < 0.12 { self.n(u, tv + 1, w, "pink_flower"); } else if k < 0.2 { self.n(u, tv + 1, w, "gentian"); } else if k < 0.24 { self.n(u, tv + 1, w, "lupine"); } } }
+            if a1 - a0 >= 8 && b1 - b0 >= 6 { self.tree(a0 + 3, b0 + 3, tv + 1); } }
+        else if r < 0.7 { self.roof_of(a0, b0, a1, b1, tv + 1, "aether_blue"); }
+        else if r < 0.9 { let rr = ((a1 - a0).min(b1 - b0) / 2 - 1).clamp(2, 5); let (cu, cw) = ((a0 + a1) / 2, (b0 + b1) / 2); self.body(cu - rr - 1, cw - rr - 1, cu + rr + 1, cw + rr + 1, tv, tv + 3, false); self.dome(cu, cw, tv + 4, rr, "aether_blue"); }
+        else { self.roof_of(a0, b0, a1, b1, tv + 1, "brass"); }
+        // l'aile basse et les retraits : leurs toits deviennent des terrasses fleuries
+        if wing != 0 && floors >= 2 { let v = (floors - 1) * SH; let (c0, c1) = if wing > 0 { (split + 1, u1) } else { (u0, split - 1) };
+            for u in c0..=c1 { for w in 2..fw { if self.h(200 + u * 17 + w) < 0.15 { self.n(u, v + 1, w, if self.h(300 + u) < 0.5 { "pink_flower" } else { "lupine" }); } } }
+            self.tree((c0 + c1) / 2, fw / 2, v + 1); }
+        // les bannières sur la façade, le lierre sur un côté
+        if floors >= 2 { for u in [u0 + 2, u1 - 2] { for k in 0..3 { self.t(u, SH + 1 + k, fw + 1, "banner_blue", 0); } } }
+        if self.h(8) < 0.5 { let u = if self.h(9) < 0.5 { u0 - 1 } else { u1 + 1 }; for w in (2..fw).step_by(2) { let n = 2 + (self.h(500 + w) * (top_v as f64 - 2.0)) as i32; for v in 1..=n.min(top_v) { self.n(u, v, w, "vine"); } } }
+        self.n(u0 + 2, 1, 2, "bed"); self.n(u1 - 2, 1, 2, if shop { "barrel" } else { "table" }); self.n(0, 1, 2, "chest");
+    }
+
     // -------- les modèles
     pub fn build(&mut self, m: &Model) {
         let (wd, d, ht) = m.size; let (u0, u1, w1) = (-wd / 2, -wd / 2 + wd - 1, d - 1);
+        if (m.cat == "habitation" || m.cat == "commerce") && matches!(m.arch, Arch::Corps { towers: false, .. }) && wd <= 23 { return self.villa(m, m.cat == "commerce"); }
         match m.arch {
             Arch::Corps { walls, dome, colonnade, spires, towers, glass, garden, awning, inner, portal } => {
                 let hw = ((ht as f32 * walls) as i32).max(6); let porch = if colonnade { 4 } else { 1 }; let base = if wd >= 25 { 2 } else { 0 };

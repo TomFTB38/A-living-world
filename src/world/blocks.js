@@ -500,6 +500,9 @@ for (const [n, t] of [['stained_glass_blue', [0.55, 0.7, 1.15]], ['stained_glass
 cube('aether_marble', 'marble', 1.8, 'rock', { tint: [1.16, 1.15, 1.17] }); cube('aether_carved', 'chiseled', 1.8, 'rock', { tint: [1.2, 1.18, 1.16] });
 forms('aether_marble', 1.8, 'rock'); forms('brass', 2.5, 'rock'); slopes('brass', 2.5, 'rock'); slopes('aether_marble', 1.8, 'rock');
 cube('aether_glass', 'aether_pane', 0.5, 'rock');
+// Aethéria, les maisons des planches de patrons : une glycine (feuillage mauve qui retombe), des tuiles d'émail bleu (coupoles, toits)
+defs.push(['wisteria_leaves', 'leaf', ['leaf_cherry', 'leaf_cherry', 'leaf_cherry'], 0.12, { cat: 'foliage', drop: null, tint: [0.78, 0.62, 1.35] }]);
+cube('aether_blue', 'marble', 1.8, 'rock', { tint: [0.42, 0.6, 1.2] }); slopes('aether_blue', 1.8, 'rock');
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

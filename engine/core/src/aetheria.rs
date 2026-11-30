@@ -139,7 +139,7 @@ fn place_of(m: &Model, cu: i32, cw: i32, rot: u8) -> ([i32; 4], [i32; 2]) {
 fn put_model(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32) { let mut f = F { b, o: [o[0], y + 1, o[1]], rot, seed }; f.build(m); }
 
 /// Les petits modèles qui comblent un lot quand ceux du quartier n'y tiennent pas.
-const SMALL: [&str; 13] = ["maison double", "immeuble résidentiel", "maison à terrasse", "boutique", "maison de citoyen", "maison résidentielle", "échoppe d'artisan", "tour de garde", "maison étroite", "maison au toit-jardin", "atelier", "maisonnette", "ascenseur aethérien"];
+const SMALL: [&str; 12] = ["maison double", "immeuble résidentiel", "maison à terrasse", "boutique", "maison de citoyen", "maison résidentielle", "échoppe d'artisan", "maison étroite", "maison au toit-jardin", "atelier", "maisonnette", "maison noble"];
 /// Pose un modèle tourné d'un huitième de tour, centré en `c` : on le construit à part, puis on le rééchantillonne case
 /// par case (chaque case prend le bloc de l'endroit du modèle qui tombe dessus, ou à défaut d'un de ses voisins proches,
 /// pour que les murs en biais restent étanches). Rend le demi-côté de l'emprise.
