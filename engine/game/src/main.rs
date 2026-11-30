@@ -63,9 +63,9 @@ fn draw(gpu: &mut gpu::Gpu, md: &Models, s: &Session, time: f64, w: f32, h: f32,
     env.bright *= 1.0 - 0.42 * s.deep as f32; env.fog_k += 2.6 * s.deep as f32; env.mist += 0.0035 * s.deep as f32; for v in &mut sky.top { *v *= 1.0 - 0.3 * s.deep as f32; }
     // La corruption du Néant (près des sceaux brisés, selon la phase du récit) : le ciel se voile de violet, la lumière baisse, la brume s'épaissit.
     let vo = s.camp.void as f32; if vo > 0.01 { for k in 0..3 { sky.top[k] += ([0.3, 0.18, 0.38][k] * (0.3 + 0.7 * (1.0 - night)) - sky.top[k]) * 0.45 * vo; sky.hor[k] += ([0.5, 0.36, 0.55][k] * (0.3 + 0.7 * (1.0 - night)) - sky.hor[k]) * 0.45 * vo; sky.col[k] *= 1.0 - 0.25 * vo * [0.6, 1.0, 0.3][k]; } env.mist += 0.003 * vo; env.bright *= 1.0 - 0.25 * vo; }
-    // Aethéria : ni pluie ni neige ; un ciel d'or pâle et de turquoise, une lumière chaude, une brume claire sur l'abîme.
-    let ae = s.aeth.here as f32; if ae > 0.01 { for k in 0..3 { sky.top[k] += ([0.36, 0.56, 0.78][k] * (0.25 + 0.75 * (1.0 - night)) - sky.top[k]) * 0.6 * ae; sky.hor[k] += ([1.0, 0.86, 0.66][k] * (0.25 + 0.75 * (1.0 - night)) - sky.hor[k]) * 0.6 * ae; sky.col[k] *= 1.0 + [0.08, 0.04, -0.02][k] * ae; }
-        env.rain *= 1.0 - ae; env.snow *= 1.0 - ae; env.aurora *= 1.0 - ae; env.valley *= 1.0 - ae; env.mist += 0.0018 * ae; }
+    // Aethéria : ni pluie ni neige ; un ciel d'or pâle et de turquoise, une lumière chaude, un air limpide.
+    let ae = s.aeth.here as f32; if ae > 0.01 { for k in 0..3 { sky.top[k] += ([0.3, 0.52, 0.86][k] * (0.25 + 0.75 * (1.0 - night)) - sky.top[k]) * 0.4 * ae; sky.hor[k] += ([0.92, 0.88, 0.8][k] * (0.25 + 0.75 * (1.0 - night)) - sky.hor[k]) * 0.3 * ae; sky.col[k] *= 1.0 + [0.08, 0.04, -0.02][k] * ae; }
+        env.rain *= 1.0 - ae; env.snow *= 1.0 - ae; env.aurora *= 1.0 - ae; env.valley *= 1.0 - ae; env.rainbow *= 1.0 - ae; env.cloud *= 1.0 - 0.6 * ae; env.mist *= 1.0 - 0.5 * ae; } // un ciel clair, peu de nuages : on voit loin
     gpu.render(&vp, &vm, &proj, s.eye, time, &sky, env, s.target.map(|t| ([t.x, t.y, t.z], if alw_core::blocks::is_deco(t.id) { 0.0 } else { s.progress() as f32 })) /* fissures sur les blocs pleins seulement */, s.ghost(), &s.ghost_boxes(), s.target.map_or([0.0, 0.0, 0.0, 1.0, 1.0, 1.0], |t| t.bx), &draws, &ui)
 }
 /// Le nom d'une touche telle qu'elle est écrite dessus (disposition du clavier respectée, sans Maj) : c'est ce qu'on attribue aux actions.
