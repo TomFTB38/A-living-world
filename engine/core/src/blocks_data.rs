@@ -1519,7 +1519,7 @@ pub const BLOCKS: [Block; 1515] = [
     Block { id: 1511, name: "aether_marble_ridge_top_1", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_marble_ridge") },
     Block { id: 1512, name: "aether_marble_peak", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_marble_peak") },
     Block { id: 1513, name: "aether_marble_peak_top", shape: Shape::Deco, hardness: 1.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("aether_marble_peak") },
-    Block { id: 1514, name: "aether_glass", shape: Shape::Cube, hardness: 0.5, faces: [472,472,472], dir_faces: [472,472,472,472], grain: [0,0,0,0], solid: true, opaque: true, light: 7, tint: [1.0,1.0,1.0], model: None, cat: "rock", drop: Some("aether_glass") },
+    Block { id: 1514, name: "aether_glass", shape: Shape::Cube, hardness: 0.5, faces: [472,472,472], dir_faces: [472,472,472,472], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "rock", drop: Some("aether_glass") },
 ];
 
 #[allow(non_snake_case)]
