@@ -383,8 +383,11 @@ fn le_chapitre_trois_de_bout_en_bout() {
     assert_eq!(s.relation("thoren"), 1); assert_eq!(s.count("spruce_log"), 0, "le bois est donné");
     // défendre le village : des pillards marchent sur la place ; tous tombés, le village est sauf
     talk_to(&mut s, "thoren"); read(&mut s); answer(&mut s, "Quels ennuis"); read(&mut s); answer(&mut s, "Je défendrai le village"); read(&mut s); s.camp_next();
-    let br = alw_core::hostile::species("brigand").unwrap(); let raiders = s.horde.foes.iter().filter(|f| f.sp == br && f.dead == 0.0).count(); println!("pillards : {raiders} (reste {})", s.camp.raid); assert!(raiders >= 3 && s.camp.raid as usize == raiders);
+    let br = alw_core::hostile::species("brigand").unwrap(); let raiders = s.horde.foes.iter().filter(|f| f.sp == br && f.assault && f.dead == 0.0).count(); println!("pillards : {raiders} (reste {})", s.camp.raid); assert!(raiders >= 3 && s.camp.raid as usize == raiders, "les pillards de l'assaut");
     let save = s.save_text(); assert!(save.contains("campagne_assaut"));
+    // les pillards ne sont pas sauvegardés : une partie rechargée (ici, simulée en les faisant disparaître) les voit revenir
+    let left = s.camp.raid; for f in s.horde.foes.iter_mut() { if f.assault { f.dead = 1.0; } } run(&mut s, 0.3);
+    assert_eq!(s.horde.foes.iter().filter(|f| f.assault && f.dead == 0.0).count(), left as usize, "les pillards reviennent"); assert_eq!(s.camp.raid, left);
     for _ in 0..10 { slay(&mut s); run(&mut s, 0.3); if s.flag("assaut_repousse") { break; } } assert!(s.flag("assaut_repousse") && s.camp.raid == 0, "le village est défendu");
     talk_to(&mut s, "thoren"); read(&mut s); answer(&mut s, "Voici ce que j'ai fait"); read(&mut s); answer(&mut s, "Les pillards ne reviendront pas"); read(&mut s); s.camp_next(); assert_eq!(s.relation("thoren"), 3);
     // aider les habitants : l'estime du village (les tâches des villageois) ouvre une preuve de plus

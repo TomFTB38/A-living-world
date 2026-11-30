@@ -373,7 +373,7 @@ impl Session {
         let Some(k) = crate::hostile::species(sp) else { return }; let c = self.npc("thoren").unwrap_or(self.player.p); let mut put = 0;
         for i in 0..32 { if put >= n { break; } let a = 0.9 + i as f64 * 0.41; let d = 28.0 + (i % 4) as f64 * 3.0; let (x, z) = (c[0] + a.sin() * d, c[2] + a.cos() * d);
             let Some(y) = self.ground_at(x, z, c[1]) else { continue }; let me = self.player.p; let id = self.horde.put(k, [x.floor() + 0.5, y, z.floor() + 0.5], (c[0] - x).atan2(c[2] - z), true);
-            let f = &mut self.horde.foes[id]; f.kept = true; f.alert = 1.0; f.seen = Some(me); f.state = crate::hostile::Ai::Poursuite; put += 1; }
+            let f = &mut self.horde.foes[id]; f.kept = true; f.assault = true; f.alert = 1.0; f.seen = Some(me); f.state = crate::hostile::Ai::Poursuite; put += 1; }
         self.camp.raid += put; self.camp.flags.remove("assaut_repousse");
         if put > 0 { self.notes.push("Des cors sonnent sur les hauteurs : des pillards descendent vers le village !".into()); }
     }
@@ -403,7 +403,7 @@ impl Session {
     }
     /// Une créature tombée : si c'était un pillard de l'assaut, près du village, un de moins.
     pub(crate) fn raid_kill(&mut self, p: [f64; 3]) {
-        if self.camp.raid == 0 { return; } let Some(c) = self.npc("thoren") else { return }; if (p[0] - c[0]).hypot(p[2] - c[2]) > 90.0 { return; }
+        if self.camp.raid == 0 { return; } let _ = p;
         self.camp.raid -= 1; self.dirty = true;
         if self.camp.raid == 0 { self.camp.flags.insert("assaut_repousse".into()); self.notes.push("Le dernier pillard est tombé : le village est sauf. Thoren voudra vous parler.".into()); self.camp_check(); }
         else { self.notes.push(format!("Pillard abattu ({} encore)", self.camp.raid)); }
@@ -454,6 +454,9 @@ impl Session {
     /// Chaque image (le monde tournant) : le présage, Eldran et la ruine qui se posent, les objectifs, la musique.
     pub(crate) fn camp_tick(&mut self, dt: f64) {
         self.camp_music(); self.corruption_tick(dt);
+        // une partie rechargée pendant l'assaut : les pillards (qui ne sont pas sauvegardés) reviennent, autant qu'il en restait
+        if self.camp.raid > 0 && !self.horde.foes.iter().any(|f| f.assault && f.dead == 0.0) && self.npc("thoren").is_some() {
+            let n = self.camp.raid; self.camp.raid = 0; self.camp_raid("brigand", n); if self.camp.raid == 0 { self.camp.raid = n; } }
         if self.creative || self.gen.flat { return; }
         if !self.camp.started {
             if self.guide < crate::guide::STEP_COUNT { return; }

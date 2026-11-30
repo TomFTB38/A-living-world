@@ -105,7 +105,7 @@ impl Ai { pub fn name(self) -> &'static str { match self { Ai::Repos => "repos",
 pub struct Foe {
     pub sp: usize, pub p: [f64; 3], pub yaw: f64, pub hp: f64, pub max: f64, pub state: Ai, t: f64, cd: f64,
     /// Attaque annoncée en cours : temps restant avant le coup (0 : pas d'attaque).
-    pub wind: f64, pub hit: f64, pub phase: f64, pub speed: f64, v: [f64; 3], gy: f64, /** gardien d'un lieu : le jour ne le chasse pas */ pub kept: bool,
+    pub wind: f64, pub hit: f64, pub phase: f64, pub speed: f64, v: [f64; 3], gy: f64, /** gardien d'un lieu : le jour ne le chasse pas */ pub kept: bool, /** un pillard de l'assaut du village (campagne) */ pub assault: bool,
     /// Où elle croit le joueur, et depuis quand elle ne l'a plus vu ; l'éveil monte avec ce qu'elle voit et entend.
     pub seen: Option<[f64; 3]>, lost: f64, pub alert: f64, pub(crate) home: [f64; 3],
     /// Mort en cours (s) ; variante d'équipement ; vétéran (un peu plus dur, meilleur butin) ; bond ou course en cours.
@@ -119,7 +119,7 @@ pub struct Foe {
     pub posture: f64, pub broken: f64, pub mv: u8, combo: u8, pub enraged: bool, pub lunge: f64, calm: f64,
 }
 /// Ce que font les créatures, pour la session (coups, sons, butin).
-#[derive(Clone, Debug)] pub enum FoeEv { Hit { from: [f64; 3], dmg: f64, cause: &'static str, push: f64 }, Growl([f64; 3], Body), Swing([f64; 3]), Blocked([f64; 3]), Die([f64; 3], usize, bool, Option<(i32, i32)>), /** une morsure qui englue : ralenti pendant tant de secondes */ Snare(f64), /** un pillard est arrivé à la réserve du village (sa bande) */ Loot([f64; 3], u32),
+#[derive(Clone, Debug)] pub enum FoeEv { Hit { from: [f64; 3], dmg: f64, cause: &'static str, push: f64 }, Growl([f64; 3], Body), Swing([f64; 3]), Blocked([f64; 3]), Die([f64; 3], usize, bool, Option<(i32, i32)>, bool), /** une morsure qui englue : ralenti pendant tant de secondes */ Snare(f64), /** un pillard est arrivé à la réserve du village (sa bande) */ Loot([f64; 3], u32),
     /** un coup qu'aucun bouclier n'arrête (seule la roulade l'évite) */ Crush { from: [f64; 3], dmg: f64, cause: &'static str, push: f64 },
     /** sa garde brisée : il chancelle */ Reel([f64; 3]), /** il entre dans sa seconde phase, et appelle ses hommes */ Rage([f64; 3], &'static str), /** le cavalier vide les étriers : son cheval s'enfuit */ Unhorse([f64; 3], f64) }
 
@@ -146,7 +146,7 @@ impl Horde {
     pub fn put(&mut self, sp: usize, p: [f64; 3], yaw: f64, vet: bool) -> usize {
         let s = &bestiary().species[sp]; let max = s.hp * if vet { 1.25 } else { 1.0 }; self.groups += 1; let variant = (self.rng.next() * 3.0) as u8;
         self.foes.push(Foe { sp, p, yaw, hp: max, max, state: if s.ambush { Ai::Embuscade } else { Ai::Repos }, t: self.rng.range(1.0, 4.0), cd: 0.5, wind: 0.0, hit: 0.0, phase: 0.0, speed: 0.0, v: [0.0; 3], gy: p[1],
-            seen: None, lost: 0.0, alert: 0.0, home: p, guard: 0.0, dead: 0.0, variant, vet, air: false, burst: 0.0, climbing: false, group: self.groups, up: 0.0, kept: false, raid: Vec::new(), camp: None, best: f64::MAX, stuck: 0.0, posture: 0.0, broken: 0.0, mv: 0, combo: 0, enraged: false, lunge: 0.0, calm: 0.0 });
+            seen: None, lost: 0.0, alert: 0.0, home: p, guard: 0.0, dead: 0.0, variant, vet, air: false, burst: 0.0, climbing: false, group: self.groups, up: 0.0, kept: false, assault: false, raid: Vec::new(), camp: None, best: f64::MAX, stuck: 0.0, posture: 0.0, broken: 0.0, mv: 0, combo: 0, enraged: false, lunge: 0.0, calm: 0.0 });
         self.spawned += 1; self.foes.len() - 1
     }
     /// Un coup porté : moins fort sur une armure, plus fort avec l'arme qui la blesse le mieux ; rend vrai si elle meurt.
@@ -165,7 +165,7 @@ impl Horde {
         // Le boss, lui, ne se laisse pas interrompre : il faut lire ses attaques.
         if !s.boss && (heavy || f.wind > s.windup * 0.5) { f.wind = 0.0; f.cd = f.cd.max(0.6); }
         f.seen = Some(from); f.alert = 1.0; f.lost = 0.0; if matches!(f.state, Ai::Repos | Ai::Patrouille | Ai::Soupcon | Ai::Embuscade | Ai::Retour | Ai::Recherche) { f.state = Ai::Poursuite; }
-        if f.hp <= 0.0 { f.dead = 1e-3; f.wind = 0.0; self.ev.push(FoeEv::Die(f.p, f.sp, f.vet, f.camp)); return true; }
+        if f.hp <= 0.0 { f.dead = 1e-3; f.wind = 0.0; self.ev.push(FoeEv::Die(f.p, f.sp, f.vet, f.camp, f.assault)); return true; }
         if s.flee > 0.0 && f.hp < f.max * s.flee { f.state = Ai::Fuite; f.t = 7.0; }
         false
     }
@@ -355,7 +355,7 @@ impl Horde {
         // ---- le rampant de magma : il sème des braises derrière lui, et l'eau l'éteint
         if s.ember {
             if f.speed > 0.5 && self.embers.last().is_none_or(|e| hypot2(e.0[0] - f.p[0], e.0[2] - f.p[2]) > 0.9) && self.embers.len() < 80 { self.embers.push(([f.p[0], f.gy, f.p[2]], 5.0)); }
-            if w.get(f.p[0].floor() as i32, (f.p[1] + 0.2).floor() as i32, f.p[2].floor() as i32).is_some_and(crate::blocks::is_water) { f.hp -= 9.0 * dt; f.hit = 0.2; if f.hp <= 0.0 { f.dead = 1e-3; f.wind = 0.0; self.ev.push(FoeEv::Die(f.p, f.sp, f.vet, f.camp)); return; } }
+            if w.get(f.p[0].floor() as i32, (f.p[1] + 0.2).floor() as i32, f.p[2].floor() as i32).is_some_and(crate::blocks::is_water) { f.hp -= 9.0 * dt; f.hit = 0.2; if f.hp <= 0.0 { f.dead = 1e-3; f.wind = 0.0; self.ev.push(FoeEv::Die(f.p, f.sp, f.vet, f.camp, f.assault)); return; } }
         }
         // ---- le mouvement : marcher sur le relief voxel, contourner, monter et descendre d'un bloc, grimper (rampant), bondir (bête)
         if f.state != Combat && f.state != Detection { f.phase += dt * (2.0 + f.speed * 1.8); } else { f.phase += dt * 1.5; }
@@ -1271,7 +1271,7 @@ impl Session {
                 FoeEv::Loot(_, g) => self.raid_loot(g),
                 FoeEv::Snare(t) => { if self.snare <= 0.0 { self.notes.push("Englué dans la soie : vous êtes ralenti".into()); } self.snare = self.snare.max(t); }
                 FoeEv::Blocked(p) => { self.sound.thump(p); if (p[0] - self.player.p[0]).hypot(p[2] - self.player.p[2]) < 8.0 { self.notes.push("Bloqué par son bouclier".into()); } }
-                FoeEv::Die(p, sp, vet, camp) => { let s = &bestiary().species[sp]; self.sound.thump(p); self.skills[2] += 2.0; if (p[0] - self.player.p[0]).hypot(p[2] - self.player.p[2]) < 32.0 { self.earn(Self::kill_xp(sp, vet), &format!("{} vaincu", s.name)); } /* près de soi : on y a pris part */ if let Some(c) = camp { self.camp_kill(c); } self.raid_kill(p); if s.id.starts_with("brigand") { self.brigand_down(p); } self.quest_kill(s.id); if self.creative { continue; }
+                FoeEv::Die(p, sp, vet, camp, assault) => { let s = &bestiary().species[sp]; self.sound.thump(p); self.skills[2] += 2.0; if (p[0] - self.player.p[0]).hypot(p[2] - self.player.p[2]) < 32.0 { self.earn(Self::kill_xp(sp, vet), &format!("{} vaincu", s.name)); } /* près de soi : on y a pris part */ if let Some(c) = camp { self.camp_kill(c); } if assault { self.raid_kill(p); } if s.id.starts_with("brigand") { self.brigand_down(p); } self.quest_kill(s.id); if self.creative { continue; }
                     for &(id, lo, hi, pr) in &s.loot { let roll = self.horde.roll(); let pr = if vet { (pr * 1.3).min(1.0) } else { pr }; if roll < pr { let n = lo + (self.horde.roll() * (hi - lo + 1) as f64) as u32; self.spill(id, n.min(hi).max(lo), [p[0], p[1] + 0.6, p[2]]); } } }
             }
         }
