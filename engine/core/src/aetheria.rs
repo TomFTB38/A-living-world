@@ -138,6 +138,29 @@ fn place_of(m: &Model, cu: i32, cw: i32, rot: u8) -> ([i32; 4], [i32; 2]) {
 /// Pose un modèle (origine en coordonnées locales, au niveau `y` du sol).
 fn put_model(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32) { let mut f = F { b, o: [o[0], y + 1, o[1]], rot, seed }; f.build(m); }
 
+/// Les petits modèles qui comblent un lot quand ceux du quartier n'y tiennent pas.
+const SMALL: [&str; 5] = ["maison à terrasse", "maison de citoyen", "maison résidentielle", "tour de garde", "boutique"];
+/// Pose un modèle tourné d'un huitième de tour, centré en `c` : on le construit à part, puis on le rééchantillonne case
+/// par case (chaque case prend le bloc de l'endroit du modèle qui tombe dessus, ou à défaut d'un de ses voisins proches,
+/// pour que les murs en biais restent étanches). Rend le demi-côté de l'emprise.
+fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32) -> i32 {
+    let mut t = B { p: Vec::new() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed }; f.build(m); }
+    let mut cells: std::collections::HashMap<(i32, i32, i32), Id> = Default::default();
+    for p in &t.p { for yy in p.a[1]..=p.b[1] { for z in p.a[2]..=p.b[2] { for x in p.a[0]..=p.b[0] { if p.id == 0 { cells.remove(&(x, yy, z)); } else { cells.insert((x, yy, z), p.id); } } } } }
+    let (mut x0, mut x1, mut z0, mut z1, mut y0m, mut y1) = (i32::MAX, i32::MIN, i32::MAX, i32::MIN, 0, 0); for &(x, yy, z) in cells.keys() { x0 = x0.min(x); x1 = x1.max(x); z0 = z0.min(z); z1 = z1.max(z); y0m = y0m.min(yy); y1 = y1.max(yy); }
+    let (mx, mz) = ((x0 + x1) as f64 / 2.0, (z0 + z1) as f64 / 2.0); let k = std::f64::consts::FRAC_1_SQRT_2;
+    let half = (((x1 - x0).pow(2) + (z1 - z0).pow(2)) as f64).sqrt() as i32 / 2 + 2;
+    for dz in -half..=half { for dx in -half..=half {
+        let src = |ox: f64, oz: f64| { let (fx, fz) = (dx as f64 + ox, dz as f64 + oz); ((mx + (fx + fz) * k).round() as i32, (mz + (fz - fx) * k).round() as i32) };
+        let mut run: Option<(i32, Id)> = None;
+        for yy in y0m..=y1 + 1 {
+            let mut id: Id = 0; for (ox, oz) in [(0.0, 0.0), (0.3, 0.0), (-0.3, 0.0), (0.0, 0.3), (0.0, -0.3)] { let (sx, sz) = src(ox, oz); if let Some(&v) = cells.get(&(sx, yy, sz)) { id = v; break; } }
+            match run { Some((y0, r)) if r == id => { let _ = y0; } Some((y0, r)) => { if r != 0 { b.put_id([c[0] + dx, y + 1 + y0, c[1] + dz], [c[0] + dx, y + yy, c[1] + dz], r); } run = Some((yy, id)); } None => run = Some((yy, id)) }
+        }
+    } }
+    half
+}
+
 /// La capitale : le palais au sommet, puis les quartiers, chacun avec ses modèles, posés au plus serré sur leur terrasse
 /// (sans chevaucher une avenue, une autre maison ou le vide), façade tournée vers le palais ; la place d'arrivée, son
 /// portail, la plate-forme ; les cascades d'Éther.
@@ -152,13 +175,10 @@ fn city(b: &mut B) {
     for (u, w) in [(PLAZA[0] - 20, PLAZA[1] + 8), (PLAZA[0] + 20, PLAZA[1] + 8)] { let m = model("fontaine monumentale"); let (_, o) = place_of(m, u, w, 2); put_model(b, m, o, L0, 2, 3); }
     // la carte des terrasses, une fois pour toutes (pas de 1 bloc), et l'occupation
     const R: i32 = 300; let n = (2 * R + 1) as usize; let mut lv = vec![-1i8; n * n]; let at = |u: i32, w: i32| ((u + R) as usize) + ((w + R) as usize) * n;
-    for w in -R..=R { for u in -R..=R { if let Some((t, av)) = capital_top(u as f64 + 0.5, w as f64 + 0.5) { lv[at(u, w)] = if av || diag_path(u, w) { -2 } else { t as i8 }; } } }
+    for w in -R..=R { for u in -R..=R { if let Some((t, av)) = capital_top(u as f64 + 0.5, w as f64 + 0.5) { lv[at(u, w)] = if av { -2 } else { t as i8 }; } } }
     let mut busy = vec![false; n * n];
     let mark = |busy: &mut Vec<bool>, r: [i32; 4]| { for w in r[1].max(-R)..=r[3].min(R) { for u in r[0].max(-R)..=r[2].min(R) { busy[at(u, w)] = true; } } };
     mark(&mut busy, [PALACE[0] - 52, PALACE[1] - 42, PALACE[0] + 52, PALACE[1] + 42]); mark(&mut busy, [PLAZA[0] - 30, PORTAL_O[2] - 4, PLAZA[0] + 30, PLATFORM[2] + 12]);
-    let free = |lv: &Vec<i8>, busy: &Vec<bool>, r: [i32; 4], y: i8| -> bool { if r[0] < -R || r[1] < -R || r[2] > R || r[3] > R { return false; }
-        let mut w = r[1]; while w <= r[3] { let mut u = r[0]; while u <= r[2] { let k = at(u, w); if lv[k] != y || busy[k] { return false; } u += if u + 2 > r[2] && u < r[2] { r[2] - u } else { 2 }; } w += if w + 2 > r[3] && w < r[3] { r[3] - w } else { 2 }; } true };
-    let clear = |busy: &Vec<bool>, r: [i32; 4]| -> bool { (r[1].max(-R)..=r[3].min(R)).all(|w| (r[0].max(-R)..=r[2].min(R)).all(|u| !busy[at(u, w)])) };
     // les quartiers : (niveau, secteur vu du palais en radians — 0 au sud, π/2 à l'ouest… —, les modèles, du plus grand au plus petit)
     // plus haut, plus riche : chaque terrasse a ses bâtiments (secteur vu du palais en radians — 0 au sud, croissant vers l'est —)
     let quarters: [(i32, f64, f64, &[&str]); 13] = [
@@ -176,22 +196,64 @@ fn city(b: &mut B) {
         (L0, 1.4, 3.2, &["immeuble résidentiel", "ferme suspendue", "maison de citoyen", "échoppe d'artisan", "maison résidentielle", "tour de garde"]),
         (L0, -3.2, -0.4, &["immeuble résidentiel", "serre aethérienne", "maison de citoyen", "boutique", "échoppe d'artisan", "tour de garde"]),
     ];
+    // Les îlots de maisons, tournés à 45° : chaque losange entre les grandes rues est coupé en quatre par deux ruelles ;
+    // en bas, une maison par lot (serré) ; plus haut, des demeures sur deux lots, au sommet un édifice sur le losange entier.
+    // Chaque bâtiment regarde vers une rue ; un lot qui n'est pas d'un seul niveau, ou qui touche une avenue, reste en jardin.
+    let lot_ok = |busy: &Vec<bool>, s0: i32, s1: i32, t0: i32, t1: i32, y: i8| -> bool {
+        let mut n = 0; for s in s0..s1 { for t in t0..t1 { if (s + t) % 2 != 0 { continue; } let (u, w) = ((s + t) / 2, (s - t) / 2); n += 1;
+            if u <= -R || w <= -R || u >= R || w >= R { return false; } let k = at(u, w); if lv[k] != y || busy[k] { return false; }
+            let a = (w as f64).atan2(u as f64); if (u as f64).hypot(w as f64) > capital_r(a) - 5.0 { return false; } } } n > 0 };
+    let mark_lot = |busy: &mut Vec<bool>, s0: i32, s1: i32, t0: i32, t1: i32| { for s in s0 - 1..s1 + 1 { for t in t0 - 1..t1 + 1 { for (ds, dt) in [(0, 0), (1, 0)] { let (s, t) = (s + ds, t + dt); if (s + t) % 2 != 0 { continue; } let (u, w) = ((s + t) / 2, (s - t) / 2); if u > -R && w > -R && u < R && w < R { busy[at(u, w)] = true; } } } } };
     let mut seed = 10;
-    for (y, a0, a1, list) in quarters.iter() {
-        for (mi, name) in list.iter().enumerate() { let m = model(name); let mut placed = 0; let cap = if mi == 0 { 2 } else { 40 };
-            let mut w = -R + 4; while w < R - 4 { let mut u = -R + 4 + ((w / 6) % 2) * 3; while u < R - 4 {
-                let (du, dw) = ((u - PALACE[0]) as f64, (w - PALACE[1]) as f64); let a = du.atan2(dw); // 0 au sud, croissant vers l'est
-                if a >= *a0 && a < *a1 && lv[at(u, w)] == *y as i8 && !busy[at(u, w)] {
-                    let rot = rot_to(-du, -dw); let (r, o) = place_of(m, u, w, rot); let r2 = [r[0] - 2, r[1] - 2, r[2] + 2, r[3] + 2];
-                    if free(&lv, &busy, r, *y as i8) && clear(&busy, r2) { put_model(b, m, o, *y, rot, seed); seed += 1; mark(&mut busy, r2); placed += 1; if placed >= cap { break; } }
-                }
-                u += 6; } if placed >= cap { break; } w += 6; }
+    for kp in -12i32..12 { for kq in -12i32..12 {
+        let (sb, tb) = (kp * 60, kq * 60); let (cs, ct) = (sb + 34, tb + 34); let (cu, cw) = ((cs + ct) / 2, (cs - ct) / 2);
+        if cu.abs() > R - 10 || cw.abs() > R - 10 { continue; } let y = lv[at(cu, cw)]; if y < 0 { continue; }
+        let (du, dw) = ((cu - PALACE[0]) as f64, (cw - PALACE[1]) as f64); let ang = du.atan2(dw);
+        let list: &[&str] = quarters.iter().find(|q| q.0 as i8 == y && ang >= q.1 && ang < q.2).map_or(&[], |q| q.3);
+        // les lots : (s0, s1, t0, t1) en unités de diagonale (un bloc = deux unités le long d'une diagonale... √2 en vrai)
+        let (a, m_, z) = ((sb + 7, sb + 32), (sb + 36, sb + 60), ()); let _ = z; let (ta, tm) = ((tb + 7, tb + 32), (tb + 36, tb + 60));
+        let quads = [(a.0, a.1, ta.0, ta.1), (m_.0, m_.1, ta.0, ta.1), (a.0, a.1, tm.0, tm.1), (m_.0, m_.1, tm.0, tm.1)];
+        let halves = [(sb + 7, sb + 60, ta.0, ta.1), (sb + 7, sb + 60, tm.0, tm.1)]; let whole = [(sb + 7, sb + 60, tb + 7, tb + 60)];
+        let rich = y as i32 >= L3; let mid = y as i32 == L2;
+        let mut lots: Vec<(i32, i32, i32, i32)> = Vec::new();
+        let try_lots = |set: &[(i32, i32, i32, i32)], busy: &Vec<bool>| -> Vec<bool> { set.iter().map(|l| lot_ok(busy, l.0, l.1, l.2, l.3, y)).collect() };
+        if rich && try_lots(&whole, &busy)[0] { lots.extend(whole); }
+        else if rich || mid { for (i, ok) in try_lots(&halves, &busy).iter().enumerate() { if *ok { lots.push(halves[i]); } else { for q in &quads[i * 2..i * 2 + 2] { if lot_ok(&busy, q.0, q.1, q.2, q.3, y) { lots.push(*q); } } } } }
+        else { for q in quads { if lot_ok(&busy, q.0, q.1, q.2, q.3, y) { lots.push(q); } } }
+        for (li, l) in lots.iter().enumerate() {
+            let (ls, lt) = ((l.1 - l.0) as f64 / std::f64::consts::SQRT_2, (l.3 - l.2) as f64 / std::f64::consts::SQRT_2); // la taille du lot, en blocs
+            // la façade vers la rue la plus proche du lot (hors du losange)
+            let (ms, mt) = ((l.0 + l.1) as f64 / 2.0 - cs as f64, (l.2 + l.3) as f64 / 2.0 - ct as f64);
+            let out = if ms.abs() > mt.abs() || (ms.abs() == mt.abs() && hash_float(kp, kq, li as i32, 61) < 0.5) { if ms > 0.0 { [1.0, 1.0] } else { [-1.0, -1.0] } } else if mt > 0.0 { [1.0, -1.0] } else { [-1.0, 1.0] };
+            let out = if ms == 0.0 && mt == 0.0 { [-du.signum(), -dw.signum()] } else { out };
+            let rot = rot_to(out[0] + out[1], out[1] - out[0]);
+            let fits = |n: &&str| { let m = model(n); let (a_, b_) = if rot % 2 == 0 { (m.size.0, m.size.1) } else { (m.size.1, m.size.0) }; (a_ as f64) + 2.0 <= ls && (b_ as f64) + 2.0 <= lt };
+            let mut pool: Vec<&str> = list.iter().copied().filter(|n| fits(n)).collect(); if pool.is_empty() { pool = SMALL.iter().copied().filter(|n| fits(n)).collect(); } if pool.is_empty() { continue; }
+            // le plus grand qui tienne, parfois un autre (pour varier)
+            let pick = if hash_float(kp, kq, li as i32, 67) < 0.55 { pool.iter().copied().max_by_key(|n| { let m = model(n); m.size.0 * m.size.1 }).unwrap() } else { pool[(hash_float(kp, kq, li as i32, 71) * pool.len() as f64) as usize % pool.len()] };
+            let (lcs, lct) = ((l.0 + l.1) / 2, (l.2 + l.3) / 2); let c = [(lcs + lct) / 2, (lcs - lct) / 2];
+            put_model_45(b, model(pick), c, y as i32, rot, seed); seed += 1; mark_lot(&mut busy, l.0, l.1, l.2, l.3);
         }
-    }
+    } }
+    // Sur les hautes terrasses, étroites et coupées par les murs, ce que les lots n'ont pas pris : des demeures tournées à
+    // 45° là où elles tiennent sur un seul niveau, hors des rues, regard tourné vers la ville basse.
+    let mut w = -R + 8; while w < R - 8 { let mut u = -R + 8; while u < R - 8 {
+        let y = lv[at(u, w)]; if y >= L2 as i8 && !busy[at(u, w)] && !diag_path(u, w) {
+            let (du, dw) = ((u - PALACE[0]) as f64, (w - PALACE[1]) as f64); let ang = du.atan2(dw);
+            let list: &[&str] = quarters.iter().find(|q| q.0 as i8 == y && ang >= q.1 && ang < q.2).map_or(&[], |q| q.3);
+            let out = [du.signum(), dw.signum()]; let rot = rot_to(out[0] + out[1], out[1] - out[0]);
+            let mut cands: Vec<&str> = list.iter().chain(SMALL.iter()).copied().collect(); cands.sort_by_key(|n| { let m = model(n); -(m.size.0 * m.size.1) });
+            for n in cands { let m = model(n); let (a_, b_) = if rot % 2 == 0 { (m.size.0, m.size.1) } else { (m.size.1, m.size.0) };
+                let (hs, ht) = (((a_ + 2) as f64 * std::f64::consts::FRAC_1_SQRT_2).ceil() as i32 + 1, ((b_ + 2) as f64 * std::f64::consts::FRAC_1_SQRT_2).ceil() as i32 + 1);
+                let (s, t) = (u + w, u - w); let (s0, s1, t0, t1) = (s - hs, s + hs, t - ht, t + ht);
+                let clear_path = (s0..s1).all(|a| (t0..t1).all(|c| (a + c) % 2 != 0 || !diag_path((a + c) / 2, (a - c) / 2)));
+                if clear_path && lot_ok(&busy, s0, s1, t0, t1, y) { put_model_45(b, m, [u, w], y as i32, rot, seed); seed += 1; mark_lot(&mut busy, s0, s1, t0, t1); break; } }
+        }
+        u += 4; } w += 4; }
     // La verdure : au bord de chaque terrasse, une bande d'herbe et de fleurs, des cyprès en rang, du lierre qui pend
     // le long du mur ; dans les espaces restés libres, des bosquets et des arbres en fleurs.
     let lvl = |u: i32, w: i32| if u < -R || w < -R || u > R || w > R { -1 } else { lv[at(u, w)] };
-    for w in -R + 1..R { for u in -R + 1..R { let y = lvl(u, w); if y < 0 || busy[at(u, w)] { continue; }
+    for w in -R + 1..R { for u in -R + 1..R { let y = lvl(u, w); if y < 0 || busy[at(u, w)] || diag_path(u, w) { continue; }
         let low = (1..=3).find_map(|k| [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().find(|(a, b)| { let l = lvl(u + a * k, w + b * k); l >= 0 && l < y - 3 }).map(|d| (k, *d)));
         let Some((k, (da, db))) = low else { continue }; let y = y as i32; let h = hash_float(u, w, 31, 1);
         b_grass(b, u, y, w);
@@ -201,13 +263,13 @@ fn city(b: &mut B) {
     } }
     let mut w = -R + 3; while w < R - 3 { let mut u = -R + 3 + (w / 8 % 2) * 4; while u < R - 3 {
         let y = lvl(u, w); let h = hash_float(u, w, 37, 1);
-        if y >= 0 && (-2..=2).all(|dw| (-2..=2).all(|du| lvl(u + du, w + dw) == y && !busy[at(u + du, w + dw)])) && h < 0.55 {
+        if y >= 0 && (-2..=2).all(|dw| (-2..=2).all(|du| lvl(u + du, w + dw) == y && !busy[at(u + du, w + dw)] && !diag_path(u + du, w + dw))) && h < 0.55 {
             let y = y as i32; for (du, dw) in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)] { b_grass(b, u + du, y, w + dw); }
             if h < 0.3 { cypress(b, u, y + 1, w, h); } else { blossom(b, u, y + 1, w, h); } mark(&mut busy, [u - 2, w - 2, u + 2, w + 2]); }
         u += 8; } w += 8; }
     // Les jardins : des haies basses le long des allées (avec des passages), des massifs de fleurs, des fougères.
-    for w in -R + 1..R { for u in -R + 1..R { let y = lvl(u, w); if y < 0 || busy[at(u, w)] { continue; } let (y, h) = (y as i32, hash_float(u, w, 53, 1));
-        let by_path = [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|(a, c)| lvl(u + a, w + c) == -2 && diag_path(u + a, w + c));
+    for w in -R + 1..R { for u in -R + 1..R { let y = lvl(u, w); if y < 0 || busy[at(u, w)] || diag_path(u, w) { continue; } let (y, h) = (y as i32, hash_float(u, w, 53, 1));
+        let by_path = [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|(a, c)| lvl(u + a, w + c) == y as i8 && diag_path(u + a, w + c));
         if by_path { if (u + 2 * w).rem_euclid(11) > 1 { b.n(u, y + 1, w, "oak_leaves"); } }
         else if h < 0.07 { b.n(u, y + 1, w, ["pink_flower", "yellow_flower", "pink_flower", "fern"][(h * 57.0) as usize % 4]); }
     } }
@@ -219,8 +281,9 @@ fn city(b: &mut B) {
     for (i, l) in islets().iter().enumerate() { let h = hash_float(i as i32, 0, 41, 1); if l.r > 9.0 { if h < 0.5 { cypress(b, l.c[0], l.y + 1, l.c[1], h); } else { blossom(b, l.c[0], l.y + 1, l.c[1], h); } } }
 }
 fn b_grass(b: &mut B, u: i32, y: i32, w: i32) { b.n(u, y, w, "grass"); }
-/// Les allées : un treillis de chemins en diagonale (à 45°), larges de quatre blocs, tous les soixante pas.
-fn diag_path(u: i32, w: i32) -> bool { (u + w).rem_euclid(60) < 4 || (u - w).rem_euclid(60) < 4 }
+/// Les rues : un treillis de grandes rues en diagonale (à 45°, cinq blocs de large) tous les soixante pas, et entre elles
+/// des ruelles (moins de trois blocs) qui coupent chaque losange en quatre.
+fn diag_path(u: i32, w: i32) -> bool { let (a, c) = ((u + w).rem_euclid(60), (u - w).rem_euclid(60)); a < 7 || c < 7 || (32..36).contains(&a) || (32..36).contains(&c) }
 /// Un cyprès : un fût étroit et sombre, plus large au milieu.
 fn cypress(b: &mut B, u: i32, y: i32, w: i32, h: f64) {
     let t = 7 + (h * 40.0) as i32 % 5; b.put([u, y, w], [u, y + 1, w], "oak_log");

@@ -1222,6 +1222,7 @@ fn capture(a: &[String]) {
             "haut" => { s.player.fly = true; s.player.p = w([120, 105, 300]); /* au sud-est, au-dessus du vide : la colline entière, du rempart au palais */ }
             "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;
                 s.player.p = [b[0] as f64 + 0.5 - d[0] as f64 * 34.0 + d[1] as f64 * 14.0, alw_core::aetheria::L0 as f64 + 7.0, b[2] as f64 + 0.5 - d[1] as f64 * 34.0 - d[0] as f64 * 14.0]; }
+            "rue" => { s.player.fly = true; s.player.p = w([80, alw_core::aetheria::L0 + 3, 163]); } // dans une grande rue de la ville basse, vers le palais
             "colline" => { s.player.fly = true; s.player.p = w([250, alw_core::aetheria::L0 + 6, 300]); } // de loin, à hauteur du rempart : falaises, murs et terrasses jusqu'au palais
             "terres" => { let l = alw_core::aetheria::LANDS[0].1; s.player.fly = true; s.player.p = w([l[0] + 150, alw_core::aetheria::L0 + 40, l[1] - 90]); }
             _ => {}
@@ -1229,6 +1230,7 @@ fn capture(a: &[String]) {
         let t = Instant::now(); while t.elapsed().as_secs_f64() < 12.0 { pump(&mut s, &mut g); for _ in 0..3 { s.vit = [100.0; 3]; s.tick(dt, none, Actions::default()); } if s.world.waiting() == 0 && t.elapsed().as_secs_f64() > 3.0 { break; } }
         match k { "pont" => { let b = alw_core::aetheria::gates()[2].barrier[alw_core::aetheria::gates()[2].barrier.len() / 2]; look_at(&mut s, [b[0] as f64 + 0.5, b[1] as f64, b[2] as f64 + 0.5]); }
             "terres" => { let l = alw_core::aetheria::LANDS[0].1; look_at(&mut s, w([l[0], alw_core::aetheria::L0 + 6, l[1]])); }
+            "rue" => look_at(&mut s, w([20, alw_core::aetheria::L0 + 9, 103])),
             _ => look_at(&mut s, palace) }
         println!("{scene} : Aethéria {} ; joueur {:?} ; chunks {} ; en attente {}", s.in_aetheria(), s.player.p, s.world.loaded(), s.world.waiting()); s.notes.clear();
     }
