@@ -78,7 +78,7 @@ impl Place {
             // deux pillards autour de la tour en ruine
             Lieu::Archimage => vec![("brigand", at(-8.0, 0.0, -9.0)), ("brigand", at(9.0, 0.0, 8.0))],
             // deux pillards de tombes devant le pylône, deux momies dans la salle hypostyle
-            Lieu::Tombeau => { let d = -(crate::tombeau::DEPTH as f64); vec![("brigand", at(-9.0, 0.0, -29.0)), ("brigand", at(9.0, 0.0, -25.0)), ("rodeur", at(-6.0, d, -15.0)), ("rodeur", at(6.0, d, -3.0))] }
+            Lieu::Tombeau => { let d = -(crate::tombeau::DEPTH as f64); vec![("brigand", at(-9.0, 0.0, -29.0)), ("brigand", at(9.0, 0.0, -29.0)) /* sur le parvis aplani (en -25, il pouvait être dans le talus) */, ("rodeur", at(-6.0, d, -15.0)), ("rodeur", at(6.0, d, -3.0))] }
             // deux pillards rôdent autour du Colisée
             Lieu::Arene => vec![("brigand", at(-22.0, 0.0, -10.0)), ("brigand", at(22.0, 0.0, 10.0))],
             // deux brigands devant la porte des nains, deux araignées des cavernes dans la gare
@@ -134,7 +134,7 @@ impl WorldGen {
         if self.flat { return None; } let s = self.seed; if hash_float(gx, gz, s, 171) > PLACE_ODDS { return None; }
         // le premier genre tiré : les lieux qui demandent un terrain rare (les ruines et la grotte, qui s'enfoncent loin sous terre ;
         // le temple de glace, si vaste) le sont plus souvent, pour qu'ils ne se fassent pas trop rares
-        let weight = |k: Lieu| match k { Lieu::Ruines => 5.0, Lieu::Grotte => 3.0, Lieu::Glace | Lieu::Arene | Lieu::Catacombes => 2.0, _ => 1.0 }; let total: f64 = LIEUX.iter().map(|k| weight(*k)).sum();
+        let weight = |k: Lieu| match k { Lieu::Ruines => 5.0, Lieu::Glace => 5.0, Lieu::Grotte => 3.0, Lieu::Arene | Lieu::Catacombes => 2.0, _ => 1.0 }; let total: f64 = LIEUX.iter().map(|k| weight(*k)).sum();
         let first = { let mut t = hash_float(gx, gz, s, 174) * total; let mut i = 0; while i + 1 < LIEUX.len() && t >= weight(LIEUX[i]) { t -= weight(LIEUX[i]); i += 1; } i }; let mut r = Rng::new(hash_int(gx, gz, s, 172));
         // si le premier genre ne trouve pas sa place, les autres sont essayés dans un ordre tiré au hasard (et non toujours le suivant de
         // la liste : sinon le genre placé juste après un genre exigeant ramasse toutes ses mailles, et les genres rares le restent)
