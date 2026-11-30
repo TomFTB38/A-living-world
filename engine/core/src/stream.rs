@@ -19,6 +19,10 @@ pub fn is_far(lod: u8) -> bool { lod >= TREES }
 pub struct Built { pub key: Key, pub lod: u8, pub mesh: Mesh, pub voxels: Arc<Vec<Id>>, pub ms: f64 }
 struct Shared { near: i32, queue: Mutex<Vec<(Key, u8)>>, wake: Condvar, voxels: Mutex<HashMap<Key, Arc<Vec<Id>>>>, edits: Mutex<HashMap<Key, HashMap<u32, Id>>>, stop: AtomicBool }
 pub struct Preset { pub radius: i32, pub lod1: f64, pub lod2: f64 }
+/// Pour un ordinateur portable ordinaire (une carte graphique intégrée) : 192 blocs de terrain détaillé autour du joueur.
+pub const LOW: Preset = Preset { radius: 6, lod1: 1.6, lod2: 3.2 };
+/// Pour un portable correct ou une petite carte dédiée.
+pub const MEDIUM: Preset = Preset { radius: 8, lod1: 2.0, lod2: 4.0 };
 /// Réglages du PC : plus loin que le Haut du prototype, puisque la marge est là.
 pub const HIGH: Preset = Preset { radius: 10, lod1: 2.3, lod2: 4.6 };
 /// Pour les cartes puissantes : 512 blocs de terrain détaillé autour du joueur.

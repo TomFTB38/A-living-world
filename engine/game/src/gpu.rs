@@ -13,7 +13,13 @@ const MAX_QUADS: u32 = 1_000_000; const MAX_SLOTS: u64 = 2048; pub const LIGHTS:
 const MASK: i32 = 40; const MASK_FLOATS: usize = (MASK * MASK / 20) as usize; const MAX_ACTORS: u64 = 512; const FALL_BYTES: u64 = 1500 * 24 * VSIZE as u64; const UI_VERTS: u64 = 400_000; pub const CASCADES: [f64; 3] = [26.0, 90.0, 300.0]; pub const CASCADES_ULTRA: [f64; 3] = [30.0, 120.0, 440.0]; const DECO_SHADOW: f32 = 72.0;
 pub const ICON_CELL: u32 = 104; pub const ICON_COLS: u32 = 30; // 900 icônes au plus (atlas 3120 × 3120) ; au-delà, tout l’atlas échouait (tests/icones.rs)
 const HDR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float; const LDR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm; const DEPTH: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
-pub struct Options { pub shadow: u32, pub fallback: bool, pub hole: f32, pub cascades: [f64; 3] }
+pub struct Options { pub shadow: u32, pub fallback: bool, pub hole: f32, pub cascades: [f64; 3], pub q: Quality }
+/// Ce que coûte une image : la résolution de rendu (le reste de l'image est agrandi et affiné à la fin), l'occlusion
+/// ambiante, la brume éclairée, les ombres des petites plantes, le rythme des cascades d'ombre lointaines.
+#[derive(Clone, Copy, Debug)]
+pub struct Quality { pub scale: f32, pub ssao: bool, pub volume: bool, pub deco_shadow: bool, pub steps: [u64; 3] }
+/// Tout, à pleine résolution (les captures, le Haut, l'Ultra).
+pub const FULL: Quality = Quality { scale: 1.0, ssao: true, volume: true, deco_shadow: true, steps: [1, 2, 4] };
 struct Part { buf: wgpu::Buffer, indices: u32 }
 struct ChunkGpu { opaque: Option<Part>, deco: Option<Part>, water: Option<Part>, slot: u64, min: [f32; 3], max: [f32; 3], c: [f32; 2] }
 struct Far { part: Part, slot: u64 }
@@ -35,7 +41,11 @@ pub struct Gpu {
     p: Pipes, t: Targets, fall_vb: wgpu::Buffer, fall_serial: u64, actor_vb: wgpu::Buffer, actor_inst: wgpu::Buffer, ui_buf: wgpu::Buffer, ui_u: wgpu::Buffer, ui_bind: wgpu::BindGroup, frame0: wgpu::BindGroup, geom1: wgpu::BindGroup, ubuf: wgpu::Buffer, ibuf: wgpu::Buffer, inst: wgpu::Buffer,
     shadow_views: Vec<wgpu::TextureView>, shadow_bind: Vec<wgpu::BindGroup>, shadow_buf: Vec<wgpu::Buffer>, shadow_vp: [M4; 3], shadow_size: u32, hole: f32, cascades: [f64; 3],
     chunks: HashMap<(i32, i32), ChunkGpu>, far: Option<Far>, groves: HashMap<(i32, i32), Grove>, free: Vec<u64>, frame: u64, prev_vp: M4, reset: bool, capture: Option<Rt>,
+    /// la qualité, et la taille de l'image rendue (avant l'agrandissement final)
+    q: Quality, iw: u32, ih: u32,
 }
+/// La taille de l'image rendue pour une fenêtre donnée.
+fn inner(w: u32, h: u32, scale: f32) -> (u32, u32) { (((w as f32 * scale).round() as u32).max(1), ((h as f32 * scale).round() as u32).max(1)) }
 fn bytes_f32(v: &[f32]) -> Vec<u8> { v.iter().flat_map(|f| f.to_le_bytes()).collect() }
 fn part(d: &wgpu::Device, data: &[u8], n: usize) -> Option<Part> {
     if n == 0 { return None; }
@@ -84,9 +94,18 @@ fn targets(d: &wgpu::Device, p: &Pipes, w: u32, h: u32) -> Targets {
 }
 fn clear_color(v: &wgpu::TextureView, load: wgpu::LoadOp<wgpu::Color>) -> Option<wgpu::RenderPassColorAttachment<'_>> { Some(wgpu::RenderPassColorAttachment { view: v, resolve_target: None, ops: wgpu::Operations { load, store: wgpu::StoreOp::Store } }) }
 const BLACK: wgpu::LoadOp<wgpu::Color> = wgpu::LoadOp::Clear(wgpu::Color::BLACK);
+/// Vide une cible (une passe sans dessin).
+fn clear(enc: &mut wgpu::CommandEncoder, out: &wgpu::TextureView, load: wgpu::LoadOp<wgpu::Color>) { let _ = enc.begin_render_pass(&wgpu::RenderPassDescriptor { label: None, color_attachments: &[clear_color(out, load)], depth_stencil_attachment: None, timestamp_writes: None, occlusion_query_set: None }); }
 fn fullscreen(enc: &mut wgpu::CommandEncoder, pipe: &wgpu::RenderPipeline, g0: &wgpu::BindGroup, g1: Option<&wgpu::BindGroup>, out: &wgpu::TextureView, load: wgpu::LoadOp<wgpu::Color>) {
     let mut p = enc.begin_render_pass(&wgpu::RenderPassDescriptor { label: None, color_attachments: &[clear_color(out, load)], depth_stencil_attachment: None, timestamp_writes: None, occlusion_query_set: None });
     p.set_pipeline(pipe); p.set_bind_group(0, g0, &[]); if let Some(g) = g1 { p.set_bind_group(1, g, &[]); } p.draw(0..3, 0..1);
+}
+/// Quelle carte graphique fera le rendu : son type (intégrée, dédiée, logicielle) et son nom, pour choisir la qualité au
+/// premier lancement.
+pub async fn probe() -> Option<(wgpu::DeviceType, String)> {
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor { backends: wgpu::Backends::PRIMARY, ..Default::default() });
+    let a = instance.request_adapter(&wgpu::RequestAdapterOptions { power_preference: wgpu::PowerPreference::HighPerformance, compatible_surface: None, force_fallback_adapter: false }).await?;
+    let i = a.get_info(); Some((i.device_type, i.name))
 }
 impl Gpu {
     pub async fn new(window: Option<Arc<Window>>, width: u32, height: u32, o: Options, models: &Models) -> Self {
@@ -209,7 +228,7 @@ impl Gpu {
             compose: full(include_str!("shaders/compose.wgsl"), "TTTD", "fs_compose", HDR, None), taa: full(include_str!("shaders/taa.wgsl"), "TTDT", "fs_taa", HDR, None),
             first: full(bloom, "T", "fs_first", HDR, None), down: full(bloom, "T", "fs_down", HDR, None), up: full(bloom, "T", "fs_up", HDR, add),
             last: full(include_str!("shaders/final.wgsl"), "TT", "fs_final", format, None) };
-        let t = targets(d, &p, config.width, config.height);
+        let (iw, ih) = inner(config.width, config.height, o.q.scale); let t = targets(d, &p, iw, ih);
         let actor_vb = d.create_buffer_init(&BufferInitDescriptor { label: Some("modèles"), contents: &models.data, usage: wgpu::BufferUsages::VERTEX });
         let actor_inst = d.create_buffer(&wgpu::BufferDescriptor { label: Some("morceaux"), size: MAX_ACTORS * 80, usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
         {
@@ -238,13 +257,13 @@ impl Gpu {
         let fall_vb = d.create_buffer(&wgpu::BufferDescriptor { label: Some("arbre qui tombe"), size: FALL_BYTES, usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
         let capture = if surface.is_none() { Some(rt(d, config.width, config.height, LDR, true)) } else { None };
         let free = (1..MAX_SLOTS).rev().collect();
-        Gpu { lights: Vec::new(), light_cap, surface, p, t, fall_vb, fall_serial: 0, actor_vb, actor_inst, ui_buf, ui_u, ui_bind, frame0, geom1, ubuf, ibuf, inst, shadow_views, shadow_bind, shadow_buf, shadow_vp: [[0.0; 16]; 3], shadow_size: o.shadow, hole: o.hole, cascades: o.cascades, chunks: HashMap::new(), far: None, groves: HashMap::new(), free, frame: 0, prev_vp: [0.0; 16], reset: true, capture, device, queue, config, format }
+        Gpu { lights: Vec::new(), light_cap, surface, p, t, fall_vb, fall_serial: 0, actor_vb, actor_inst, ui_buf, ui_u, ui_bind, frame0, geom1, ubuf, ibuf, inst, shadow_views, shadow_bind, shadow_buf, shadow_vp: [[0.0; 16]; 3], shadow_size: o.shadow, hole: o.hole, cascades: o.cascades, q: o.q, iw, ih, chunks: HashMap::new(), far: None, groves: HashMap::new(), free, frame: 0, prev_vp: [0.0; 16], reset: true, capture, device, queue, config, format }
     }
     pub fn resize(&mut self, w: u32, h: u32) {
         if w == 0 || h == 0 { return; }
         self.config.width = w; self.config.height = h;
         if let Some(s) = &self.surface { s.configure(&self.device, &self.config); }
-        self.t = targets(&self.device, &self.p, w, h); self.reset = true;
+        let (iw, ih) = inner(w, h, self.q.scale); self.iw = iw; self.ih = ih; self.t = targets(&self.device, &self.p, iw, ih); self.reset = true;
     }
     /// Envoie le tronc en train de tomber, une seule fois par chute.
     pub fn set_fall(&mut self, serial: u64, data: &[u8]) { if serial != self.fall_serial { self.fall_serial = serial; self.queue.write_buffer(&self.fall_vb, 0, &data[..data.len().min(FALL_BYTES as usize)]); } }
@@ -273,7 +292,7 @@ impl Gpu {
     pub fn render(&mut self, vp: &M4, view_m: &M4, proj: &M4, eye: [f64; 3], time: f64, s: &Sky, env: Env, aim: Option<([i32; 3], f32)>, ghost: Option<([i32; 3], bool)>, gbox: &[[f64; 6]], abox: [f64; 6], draws: &[Draw], ui: &hud::Ui) -> usize {
         let frame = match &self.surface { Some(sf) => match sf.get_current_texture() { Ok(f) => Some(f), Err(_) => { sf.configure(&self.device, &self.config); return 0; } }, None => None };
         let out_view = frame.as_ref().map(|f| f.texture.create_view(&Default::default()));
-        let (w, h) = (self.config.width as f32, self.config.height as f32); self.frame += 1; let fr = self.frame; let mut tris = 0usize;
+        let (w, h) = (self.iw as f32, self.ih as f32); let (ow, oh) = (self.config.width as f32, self.config.height as f32); self.frame += 1; let fr = self.frame; let mut tris = 0usize;
         let hal = |mut i: u64, b: u64| { let (mut f, mut x) = (1.0f32, 0.0f32); while i > 0 { f /= b as f32; x += f * (i % b) as f32; i /= b; } x };
         let jit = [(hal(fr % 8 + 1, 2) - 0.5) * 2.0 / w, (hal(fr % 8 + 1, 3) - 0.5) * 2.0 / h];
         let mut enc = self.device.create_command_encoder(&Default::default());
@@ -283,7 +302,7 @@ impl Gpu {
         // Ombres : la cascade proche à chaque image, les lointaines à tour de rôle.
         let list_all: Vec<&ChunkGpu> = self.chunks.values().collect();
         for i in 0..3usize {
-            let step = [1u64, 2, 4][i];
+            let step = self.q.steps[i];
             if !((fr + i as u64) % step == 0 || self.reset || fr < 6) { continue; }
             let sv = view::shadow_cascade(s.dir, eye, self.cascades[i], self.shadow_size as f64); self.shadow_vp[i] = sv;
             let mut data = sv.to_vec(); data.extend_from_slice(&[time as f32, 0.0, 0.0, 0.0]); self.queue.write_buffer(&self.shadow_buf[i], 0, &bytes_f32(&data));
@@ -296,8 +315,9 @@ impl Gpu {
                 p.set_pipeline(&self.p.actor_shadow); p.set_vertex_buffer(0, self.actor_vb.slice(..)); p.set_vertex_buffer(1, self.actor_inst.slice(..));
                 for (k, d) in draws.iter().enumerate() { if !d.view && !d.dynamic { p.draw_indexed(0..d.r.count, (d.r.first / 6 * 4) as i32, k as u32..k as u32 + 1); } }
                 p.set_vertex_buffer(0, self.fall_vb.slice(..)); for (k, d) in draws.iter().enumerate() { if d.dynamic { p.draw_indexed(0..d.r.count, (d.r.first / 6 * 4) as i32, k as u32..k as u32 + 1); } }
+                if self.q.deco_shadow {
                 p.set_pipeline(&self.p.shadow_d);
-                for c in &list_all { let (dx, dz) = (c.c[0] - ex, c.c[1] - ez); if dx * dx + dz * dz > DECO_SHADOW * DECO_SHADOW { continue; } if let Some(q) = &c.deco { p.set_vertex_buffer(0, q.buf.slice(..)); p.set_vertex_buffer(1, self.inst.slice(c.slot * 16..c.slot * 16 + 16)); p.draw_indexed(0..q.indices, 0, 0..1); tris += q.indices as usize / 3; } }
+                for c in &list_all { let (dx, dz) = (c.c[0] - ex, c.c[1] - ez); if dx * dx + dz * dz > DECO_SHADOW * DECO_SHADOW { continue; } if let Some(q) = &c.deco { p.set_vertex_buffer(0, q.buf.slice(..)); p.set_vertex_buffer(1, self.inst.slice(c.slot * 16..c.slot * 16 + 16)); p.draw_indexed(0..q.indices, 0, 0..1); tris += q.indices as usize / 3; } } }
             }
         }
         // Constantes de l'image
@@ -330,14 +350,16 @@ impl Gpu {
             for c in &list { if let Some(q) = &c.deco { p.set_vertex_buffer(0, q.buf.slice(..)); p.set_vertex_buffer(1, self.inst.slice(c.slot * 16..c.slot * 16 + 16)); p.draw_indexed(0..q.indices, 0, 0..1); tris += q.indices as usize / 3; } }
         }
         let wht = wgpu::LoadOp::Clear(wgpu::Color::WHITE);
-        fullscreen(&mut enc, &self.p.ssao.pipe, g0, Some(&t.b_ssao), &t.ao.view, wht);
-        fullscreen(&mut enc, &self.p.blur_h.pipe, g0, Some(&t.b_blur_h), &t.ao2.view, wht);
-        fullscreen(&mut enc, &self.p.blur_v.pipe, g0, Some(&t.b_blur_v), &t.ao.view, wht);
+        if self.q.ssao {
+            fullscreen(&mut enc, &self.p.ssao.pipe, g0, Some(&t.b_ssao), &t.ao.view, wht);
+            fullscreen(&mut enc, &self.p.blur_h.pipe, g0, Some(&t.b_blur_h), &t.ao2.view, wht);
+            fullscreen(&mut enc, &self.p.blur_v.pipe, g0, Some(&t.b_blur_v), &t.ao.view, wht);
+        } else { clear(&mut enc, &t.ao.view, wht); } // sans occlusion ambiante : rien n'est assombri
         fullscreen(&mut enc, &self.p.light.pipe, g0, Some(&t.b_light), &t.hdr.view, BLACK);
         fullscreen(&mut enc, &self.p.clouds, g0, None, &t.cl.view, BLACK);
-        fullscreen(&mut enc, &self.p.volume.pipe, g0, Some(&t.b_vol), &t.vol.view, BLACK);
+        if self.q.volume { fullscreen(&mut enc, &self.p.volume.pipe, g0, Some(&t.b_vol), &t.vol.view, BLACK); } else { clear(&mut enc, &t.vol.view, BLACK); }
         // Eau : elle lit une copie de la scène et de la profondeur.
-        let sz = wgpu::Extent3d { width: self.config.width, height: self.config.height, depth_or_array_layers: 1 };
+        let sz = wgpu::Extent3d { width: self.iw, height: self.ih, depth_or_array_layers: 1 };
         enc.copy_texture_to_texture(t.hdr.tex.as_image_copy(), t.scene.tex.as_image_copy(), sz);
         enc.copy_texture_to_texture(t.d.tex.as_image_copy(), t.d2.tex.as_image_copy(), sz);
         {
@@ -367,7 +389,7 @@ impl Gpu {
         }
         let verts = (ui.data.len() / 9).min(UI_VERTS as usize);
         if verts > 0 {
-            self.queue.write_buffer(&self.ui_u, 0, &bytes_f32(&[w, h, 0.0, 0.0])); self.queue.write_buffer(&self.ui_buf, 0, &bytes_f32(&ui.data[..verts * 9]));
+            self.queue.write_buffer(&self.ui_u, 0, &bytes_f32(&[ow, oh, 0.0, 0.0])); self.queue.write_buffer(&self.ui_buf, 0, &bytes_f32(&ui.data[..verts * 9]));
             let mut p = enc.begin_render_pass(&wgpu::RenderPassDescriptor { label: Some("interface"), color_attachments: &[clear_color(target, wgpu::LoadOp::Load)], depth_stencil_attachment: None, timestamp_writes: None, occlusion_query_set: None });
             p.set_pipeline(&self.p.ui); p.set_bind_group(0, &self.ui_bind, &[]); p.set_vertex_buffer(0, self.ui_buf.slice(..)); p.draw(0..verts as u32, 0..1);
         }
