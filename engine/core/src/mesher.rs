@@ -1089,6 +1089,7 @@ fn far_water(c: &crate::gen::Column) -> [f64; 3] {
 pub fn far_mesh(gen: &WorldGen, ccx: i32, ccz: i32, near: i32) -> (Vec<u8>, usize) {
     let mut o = VBuf::new(400_000); o.scale = FAR_SCALE;
     let (cx0, cz0) = (ccx as f64 * CX as f64, ccz as f64 * CX as f64);
+    if crate::aetheria::dim_at(cx0, cz0).is_some() { return (Vec::new(), 0); } // dans une autre dimension, pas de relief lointain : l'abîme et la brume
     // 1. Les colonnes.
     const S: i32 = 4; let n = 2 * near / S; let m = (n + 2) as usize; // une case de bord tout autour, pour les voisines
     let mut top = vec![0f64; m * m]; let mut blk = vec![(0 as Id, 0 as Id); m * m]; let mut wet = vec![None; m * m]; let mut shade = vec![255u8; m * m];
@@ -1185,6 +1186,7 @@ fn gen_stone(under: Id) -> Id { if under == B::SAND { B::SANDSTONE } else if und
 /// texturées (le tronc, la couronne par étages), là où il poussera. Le moteur l'efface chunk par chunk comme le relief.
 pub fn far_trees_mesh(gen: &WorldGen, tx: i32, tz: i32) -> (Vec<u8>, usize) {
     let (x0, z0) = (tx * TREE_TILE, tz * TREE_TILE); let mut o = VBuf::new(20_000); o.scale = TREE_SCALE;
+    if crate::aetheria::dim_at(x0 as f64, z0 as f64).is_some() { return (Vec::new(), 0); }
     for (b, id) in gen.far_trees(x0, z0, x0 + TREE_TILE, z0 + TREE_TILE) {
         let bb = [(b[0] - x0) as f64, b[1] as f64, (b[2] - z0) as f64, (b[3] - x0) as f64, b[4] as f64, (b[5] - z0) as f64];
         let leaf = is_leaf(id); let kd = if leaf { LEAF } else { TEX }; let t = block_tint(id); let bl = &BLOCKS[id as usize];

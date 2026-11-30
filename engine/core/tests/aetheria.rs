@@ -1,0 +1,82 @@
+//! Aethéria, phase 1 : la dimension (sa région, son générateur, ses règles), le portail aller et retour, l'abîme, les
+//! frontières (pas de pont improvisé, des portes qu'on ne creuse pas), l'ouverture d'un pont, la sauvegarde.
+use alw_core::aetheria::{self as ae, DIMS};
+use alw_core::{blocks::*, gen::WorldGen, player::{Input, Voxels}, session::*, stream::Preset};
+const DT: f64 = 1.0 / 30.0;
+const SEED: i32 = 20261104;
+fn ready(s: &mut Session) { for _ in 0..8000 { let p = s.player.p; s.world.update(p[0], p[2]); let _ = s.sync(); if s.world.waiting() == 0 && s.world.loaded() > 0 { return; } std::thread::sleep(std::time::Duration::from_millis(3)); } panic!("trop long"); }
+fn run(s: &mut Session, secs: f64) { for _ in 0..(secs / DT).ceil() as usize { s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); } }
+fn skip(s: &mut Session) { for _ in 0..400 { if s.camp_view().is_none() { return; } s.camp_next(); for _ in 0..3 { s.tick(DT, Input::default(), Actions::default()); } } }
+fn name(s: &Session, p: [i32; 3]) -> &'static str { BLOCKS[s.world.get(p[0], p[1], p[2]).unwrap_or(0) as usize].name }
+fn session() -> Session { let mut s = Session::new(SEED, &Preset { radius: 2, lod1: 1.5, lod2: 2.5 }, 4, [0.5, 90.0, 0.5]); ready(&mut s); s.set_creative(false); s }
+
+#[test]
+fn la_dimension_existe_a_part_du_monde() {
+    assert_eq!(DIMS.len(), 2); assert!(DIMS[0].ready && !DIMS[1].ready, "la troisième dimension est réservée, sans contenu");
+    let a = ae::arrival(); assert!(ae::inside(a[0], a[2]) && !ae::inside(0.0, 0.0) && ae::dim_at(DIMS[1].center[0] as f64, DIMS[1].center[1] as f64).is_some_and(|d| d.id == "au_dela"));
+    let g = WorldGen::new(SEED); let (cx, cz) = (DIMS[0].center[0] as f64, DIMS[0].center[1] as f64);
+    assert!(g.villages_near(cx, cz, 1500.0).is_empty() && g.places_near(cx, cz, 1500.0).is_empty(), "ni villages ni lieux du monde principal dans Aethéria");
+    // la capitale, l'abîme autour, et la dimension réservée vide
+    let solid = |v: &[Id]| v.iter().filter(|b| **b != 0).count();
+    let t = std::time::Instant::now(); let mid = g.gen_world((DIMS[0].center[0] - 50) / 32, (DIMS[0].center[1] - 80) / 32); let ms = t.elapsed().as_secs_f64() * 1000.0;
+    let void = g.gen_world((DIMS[0].center[0] + 1500) / 32, (DIMS[0].center[1] + 1500) / 32); let far = g.gen_world(DIMS[1].center[0] / 32, DIMS[1].center[1] / 32);
+    println!("chunk du palais : {} blocs pleins en {ms:.1} ms", solid(&mid)); assert!(solid(&mid) > 20_000 && solid(&void) == 0 && solid(&far) == 0);
+    let c = g.column(cx - 50.0, cz - 80.0); assert_eq!(c.h, ae::L3 as f64, "le sol du palais"); assert_eq!(g.column(cx + 1500.0, cz).h, 0.0, "au-dessus du vide");
+    // chaque territoire a son île, chaque pont sa porte
+    for (k, l) in ae::LANDS.iter().enumerate() { assert!(ae::ground(cx + l.1[0] as f64, cz + l.1[1] as f64).is_some(), "{}", l.0); assert!(ae::gates()[k].barrier.len() > 200, "la barrière du pont {k}"); }
+}
+
+#[test]
+fn aller_et_retour_par_les_portails() {
+    let mut s = session(); let home = s.player.p; assert!(!s.in_aetheria());
+    assert!(s.command("/aetheria").contains("Aethéria")); ready(&mut s); assert!(s.in_aetheria()); assert!(s.camp_view().is_some(), "la cinématique de la première arrivée");
+    skip(&mut s); run(&mut s, 1.0); let p = s.player.p; let pf = ae::world(ae::PLATFORM);
+    assert!((p[1] - pf[1] as f64).abs() < 0.6 && (p[0] - pf[0] as f64).hypot(p[2] - pf[2] as f64) < 3.0, "debout sur la plate-forme : {p:?}");
+    assert_eq!(name(&s, [pf[0], pf[1] - 1, pf[2]]), "polished_stone"); s.add_item("iron_ingot", 3);
+    // aucune créature errante, même la nuit
+    s.hour = 23.0; run(&mut s, 20.0); assert!(s.horde.foes.is_empty() && s.wild.all.is_empty(), "ni monstres ni bêtes errantes : {} {}", s.horde.foes.len(), s.wild.all.len());
+    // le portail de retour, sur la place : s'y tenir un instant ramène là d'où l'on venait, l'inventaire intact
+    let pad = ae::world(ae::RETURN_PAD); s.player.p = [pad[0] as f64 + 0.5, pad[1] as f64, pad[2] as f64 + 0.5]; ready(&mut s); run(&mut s, 1.5);
+    assert!(!s.in_aetheria() && (s.player.p[0] - home[0]).hypot(s.player.p[2] - home[2]) < 1.0, "de retour : {:?}", s.player.p); assert_eq!(s.count("iron_ingot"), 3);
+    // la seconde fois, pas de cinématique
+    s.command("/aetheria"); assert!(s.camp_view().is_none());
+}
+
+#[test]
+fn les_frontieres_ne_se_contournent_pas() {
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5);
+    let r = ae::capital_r(std::f64::consts::FRAC_PI_2); let over = ae::world([ae::PLATFORM[0] + 20, ae::L0 + 1, r as i32 + 12]); let on = ae::world(ae::PLAZA_SPOT);
+    assert!(s.aeth_refuse(over).is_some(), "pas de pont improvisé au-dessus de l'abîme"); assert!(s.aeth_refuse(on).is_none(), "sur l'île, on bâtit");
+    // au-dessus du vide, on ne bâtit pas ; sur l'île, si
+    let a = ae::world([0, ae::L0 + 1, 0]); let edge = ae::world([(ae::capital_r(0.0) + 6.0) as i32, ae::L0, 0]);
+    let g = ae::gates(); let z = g[0].zone; let c = [(z.0[0] + z.1[0]) / 2, ae::L0 + 3, (z.0[2] + z.1[2]) / 2];
+    s.player.p = [c[0] as f64 + 0.5, 100.0, c[2] as f64 + 0.5]; s.player.fly = true; ready(&mut s);
+    let pg = ae::world([ae::PLATFORM[0], ae::PLATFORM[1], ae::PLATFORM[2]]); let _ = pg;
+    assert!(s.aeth_refuse([c[0], c[1], c[2]]).is_none(), "sur le tablier, on peut poser (la porte, elle, le refuse)"); let sidev = [c[0], ae::L0 + 1, c[2]]; let _ = sidev;
+    // la porte d'un pont : sa barrière est là, on ne la creuse pas, ni rien autour
+    let b = g[0].barrier[0]; assert_eq!(name(&s, b), "stained_glass_blue"); assert!(s.aeth_protected(b) && s.sealed(b, s.world.get(b[0], b[1], b[2]).unwrap()), "la porte se creuse");
+    assert!(s.aeth_protected(c) && !s.aeth_protected(a), "la zone de la porte est gardée, pas le reste");
+    // la campagne ouvre la porte : elle s'efface peu à peu, puis la zone redevient libre
+    s.command("/pont 1"); for _ in 0..200 { run(&mut s, 0.1); if s.aeth_gate_open(0) { break; } }
+    assert!(s.aeth_gate_open(0) && g[0].barrier.iter().all(|p| s.world.get(p[0], p[1], p[2]) == Some(0)), "la porte s'est ouverte"); assert!(!s.aeth_protected(b));
+    // en créatif, rien de tout cela ne s'applique
+    s.set_creative(true); assert!(s.aeth_refuse(edge).is_none() && s.aeth_refuse(over).is_none() && !s.aeth_protected(g[1].barrier[0]));
+}
+
+#[test]
+fn l_abime_tue_et_le_sac_reste_accessible() {
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 1.0); s.add_item("iron_ingot", 5);
+    let safe = s.player.p; let void = ae::world([(ae::capital_r(0.0) + 30.0) as i32, 40, 0]); s.player.p = [void[0] as f64 + 0.5, 40.0, void[2] as f64 + 0.5]; s.player.fly = false; ready(&mut s);
+    for _ in 0..600 { s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); if s.dead.is_some() { break; } }
+    assert!(s.dead.is_some(), "la chute dans l'abîme est mortelle"); let st = s.stashes.last().expect("le sac");
+    assert!(st.items.iter().any(|i| i.item == "iron_ingot") && (st.p[0] - safe[0]).hypot(st.p[2] - safe[2]) < 2.0 && (st.p[1] - safe[1]).abs() < 1.0, "le sac attend au dernier endroit sûr : {:?}", st.p);
+}
+
+#[test]
+fn la_sauvegarde_garde_aetheria() {
+    let mut s = session(); let home = s.player.p; s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5); s.command("/pont 3");
+    let p = ae::world(ae::PLAZA_SPOT); s.player.p = [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5]; ready(&mut s); run(&mut s, 0.5);
+    let t = s.save_text(); assert!(t.lines().any(|l| l.starts_with("aetheria ")));
+    let mut l = Session::new(SEED, &Preset { radius: 2, lod1: 1.5, lod2: 2.5 }, 4, [0.5, 90.0, 0.5]); l.load_text(&t).unwrap(); ready(&mut l);
+    assert!(l.in_aetheria() && l.flag("aetheria_vue") && l.flag("aeth_pont3"), "la partie reprend dans Aethéria"); assert_eq!(l.aeth.back.map(|b| (b[0] - home[0]).abs() < 1.0), Some(true), "et sait où revenir");
+}

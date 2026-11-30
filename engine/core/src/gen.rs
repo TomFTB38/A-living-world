@@ -135,6 +135,7 @@ impl WorldGen {
     /// Sommet de la chute qui tombe dans cette colonne : le palier voisin plus haut, s'il s'y déverse.
     fn fall_top(&self, x: f64, z: f64, water: f64) -> f64 { let mut t = 0.0f64; for (a, b) in [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)] { if let Some((l, k)) = self.river_level(x + a, z + b) { if l > water && k < LIP { t = t.max(l); } } } t }
     pub fn column(&self, x: f64, z: f64) -> Column {
+        if crate::aetheria::dim_at(x, z).is_some() { return Column { mix: self.climate.at(x, z), wet: false, h: crate::aetheria::ground(x, z).unwrap_or(0.0), water: 0.0, still: false, forest: 0.0, path: 0.0, bank: 0.0, cliff: 0.0 }; } // une autre dimension
         if self.flat { return Column { mix: self.climate.at(x, z), wet: false, h: FLAT_Y as f64, water: 0.0, still: false, forest: 0.0, path: 0.0, bank: 0.0, cliff: 0.0 }; }
         let Raw { wx, wz, low, hs, massif } = self.raw_height(x, z); let mix = self.climate.at(x, z); let steppe = mix.strong(Biome::Steppe);
         let step_n = self.n_hill.n2(x / 52.0 + 11.0, z / 52.0 - 7.0); let s = 4.0;

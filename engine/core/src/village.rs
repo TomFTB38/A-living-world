@@ -80,12 +80,14 @@ const FIRST: [&str; 24] = ["Anselme", "Berthe", "Colin", "Denise", "Étienne", "
 impl WorldGen {
     /// Le village de cette case de la grille, s'il y en a un.
     pub fn site(&self, gx: i32, gz: i32) -> Option<Rc<Site>> {
-        if self.flat { return None; }
+        if self.flat || crate::aetheria::dim_at((gx as f64 + 0.5) * CELL as f64, (gz as f64 + 0.5) * CELL as f64).is_some() { return None; }
         if let Some(s) = self.towns.borrow().get(&(gx, gz)) { return s.clone(); }
         let s = self.trace(gx, gz).map(Rc::new); self.towns.borrow_mut().insert((gx, gz), s.clone()); s
     }
     /// Un chunk complet : le terrain du prototype, puis les villages qui le touchent.
     pub fn gen_world(&self, cx: i32, cz: i32) -> Vec<Id> {
+        if let Some(v) = crate::aetheria::chunk(cx, cz) { return v; } // une autre dimension (Aethéria)
+        if crate::aetheria::dim_at(cx as f64 * CX as f64 + 16.0, cz as f64 * CX as f64 + 16.0).is_some() { return vec![0; crate::blocks::CA]; } // une dimension réservée : le vide
         let mut v = self.gen_chunk(cx, cz); let (ox, oz) = (cx * CX as i32, cz * CX as i32);
         for gx in (ox - SPAN).div_euclid(CELL)..=(ox + CX as i32 + SPAN).div_euclid(CELL) { for gz in (oz - SPAN).div_euclid(CELL)..=(oz + CX as i32 + SPAN).div_euclid(CELL) {
             if let Some(s) = self.site(gx, gz) { s.stamp(self, cx, cz, &mut v); }

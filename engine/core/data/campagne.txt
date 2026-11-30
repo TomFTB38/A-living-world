@@ -1228,3 +1228,14 @@ dit Vaelkar | sourire | Bienvenue, héritier.
 dit Le monde | grave | Certaines régions restent grises. Certains peuples ferment leurs portes. D'autres vous envoient des présents. Le monde continue, et il vous regarde.
 plan 5 joueur fermeture
 
+scene aetheria
+titre AETHÉRIA — la cité de l'Éternité
+musique legende
+plan 3 noir
+dit Une voix ancienne | neutre | Quand le Néant dévora le monde, une partie de notre peuple s'arracha à lui. Nous avons bâti une terre que rien ne touche.
+plan 8 orbite aetheria 230 70 0.05 ouverture
+dit Une voix ancienne | neutre | Ses terrasses, ses palais, ses jardins suspendus au-dessus de l'abîme. Mille ans ont passé chez vous ; ici, à peine quelques années.
+dit Une voix ancienne | grave | La plupart ignorent que leur monde a disparu. Certains le savent, et se taisent.
+plan 6 vol joueur 40 70
+dit Une voix ancienne | neutre | Quatre ponts mènent au-delà de la cité. Tous sont fermés.
+plan 5 orbite joueur 7 2.5 0.12 titre

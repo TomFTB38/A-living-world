@@ -57,6 +57,7 @@ impl Session {
         }
         if self.inv[self.sel].map(|s| s.item) != Some("flying_machine") { return None; }
         self.use_t = 0.4; let Some(t) = self.target else { return Some(true) };
+        if self.in_aetheria() && !self.creative { self.notes.push("L'air d'Aethéria, au-dessus de l'abîme, ne porte pas les ailes de toile".into()); return Some(true); }
         let p = [t.px as f64 + 0.5, t.py as f64, t.pz as f64 + 0.5]; let yaw = self.player.yaw;
         let floor = self.world.get(t.px, t.py - 1, t.pz).is_some_and(is_solid);
         if !floor || blocked(&self.world, p, yaw) || self.flyers.iter().any(|f| (f.p[0] - p[0]).hypot(f.p[2] - p[2]) < 5.0) { self.notes.push("La machine volante se pose sur un sol dégagé, ailes comprises".into()); return Some(true); }

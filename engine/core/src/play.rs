@@ -548,7 +548,7 @@ impl Session {
     /// Rougeur de l'écran juste après une blessure, de 1 à 0.
     pub fn flash(&self) -> f64 { (1.0 - (self.elapsed - self.hurt_at) / 0.6).clamp(0.0, 1.0) }
     /// La mort : tout ce que l'on portait, équipement compris, reste dans un sac, là où l'on est tombé.
-    fn die(&mut self, cause: &'static str) {
+    pub(crate) fn die(&mut self, cause: &'static str) {
         let p = self.player.p; let mut items: Vec<Stack> = self.inv.iter_mut().chain(self.equip.iter_mut()).filter_map(|s| s.take()).collect(); if let Some(c) = self.cursor.take() { items.push(c); }
         if !items.is_empty() { self.stashes.push(Stash { p, items, born: self.hours }); }
         self.dead = Some(Death { cause, at: p }); self.inv_open = false; self.chest = None; self.from = None; self.mine_key = None; self.mine_t = 0.0; self.felling = None; self.prey = None; self.dirty = true;
@@ -693,6 +693,7 @@ impl Session {
         for stv in &self.stashes { s += &format!("stash {} {} {} {}", stv.p[0], stv.p[1], stv.p[2], stv.born); for v in &stv.items { s += &format!(" {}:{}:{}", v.item, v.n.map_or(-1, |n| n as i64), v.wear); } s.push('\n'); }
         for (k, e) in self.world.edits() { s += &format!("chunk {} {}", k.0, k.1); let mut l: Vec<_> = e.into_iter().collect(); l.sort(); for (i, id) in l { s += &format!(" {i}:{id}"); } s.push('\n'); }
         // la dernière ligne : une sauvegarde qui ne la porte pas a été coupée en cours d'écriture
+        s += &self.aeth_save();
         s += "fin\n"; s
     }
     pub fn load_text(&mut self, t: &str) -> Result<(), String> {
@@ -706,6 +707,7 @@ impl Session {
         for l in lines {
             let mut a = l.split(' ');
             match a.next() {
+                Some("aetheria") => { let v: Vec<&str> = a.collect(); self.aeth_load(&v); }
                 Some("player") => { for k in 0..3 { self.player.p[k] = num(a.next())?; } self.player.yaw = num(a.next())?; self.player.pitch = num(a.next())?; }
                 Some("hour") => self.hour = num(a.next())?, Some("creative") => self.creative = num(a.next())? != 0.0, Some("sel") => self.sel = (num(a.next())? as usize).min(INV_SIZE - 1),
                 Some("weather") => self.weather.t = num(a.next())?,

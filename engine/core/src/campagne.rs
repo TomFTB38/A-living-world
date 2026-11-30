@@ -392,6 +392,7 @@ impl Session {
     /// La décision finale : ses conséquences sur le monde (la corruption suit d'elle-même) ; la campagne finie, le monde continue.
     fn camp_ending(&mut self, x: &str) {
         for f in ["fin_renaissance", "fin_gardien", "fin_heritier"] { self.camp.flags.remove(f); } self.camp.flags.insert(format!("fin_{x}"));
+        self.notes.push("Au nord de la place de la capitale, l'arche du grand mécanisme s'est mise à luire : un portail aethérien s'est éveillé.".into());
         let rep = |s: &mut Session, who: &str, n: i32| { if let Some((_, id)) = s.camp.npcs.get(who).and_then(|x| x.village.clone()) { s.gain_rep(id, n); } };
         match x {
             "renaissance" => { self.camp.flags.insert("tech_perdue".into()); for who in ["eldran", "nayra", "thoren", "lyra"] { rep(self, who, 10); } self.notes.push("Le cœur du Néant est détruit. Les machines des Aethériens se taisent pour toujours.".into()); }
@@ -606,6 +607,7 @@ impl Session {
     }
     /// Un point de la scène : le joueur, la ruine (son esplanade), Eldran.
     fn camp_anchor(&self, a: &str) -> [f64; 3] {
+        if a == "aetheria" { let p = crate::aetheria::world([crate::aetheria::PALACE[0], crate::aetheria::L3, crate::aetheria::PALACE[1]]); return [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5]; } // le palais d'Aethéria
         if let Some(o) = self.site(a) { return site_anchor(a, o); }
         // « lieu.salle » : le milieu du sol d'une salle (pour tourner autour, sous terre, sans entrer dans les murs)
         if let Some((l, z)) = a.split_once('.') { if let Some((lo, hi)) = self.site(l).and_then(|o| site_zone(l, o, z)) { return [(lo[0] + hi[0]) as f64 * 0.5 + 0.5, lo[1] as f64, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]; } }

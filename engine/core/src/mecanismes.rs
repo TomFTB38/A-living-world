@@ -427,7 +427,7 @@ impl Session {
     fn near(&self, l: &[[i32; 3]], r: f64) -> bool { l.iter().any(|p| (p[0] as f64 + 0.5 - self.player.p[0]).hypot(p[2] as f64 + 0.5 - self.player.p[2]) < r) }
     /// Une case scellée : on n'y creuse ni n'y bâtit (sauf ce qui est fait pour être manipulé, et en créatif).
     pub fn sealed(&self, p: [i32; 3], b: Id) -> bool {
-        if self.creative { return false; } if self.camp_protected(p, b) { return true; } if free(b) { return false; }
+        if self.creative { return false; } if self.camp_protected(p, b) || self.aeth_protected(p) { return true; } if free(b) { return false; }
         self.mech.seals.iter().any(|s| (0..3).all(|i| p[i] >= s.min[i] && p[i] <= s.max[i]) && (s.until.is_empty() || !self.mech.is_on(&s.until)))
     }
     /// Un lance-fléchettes tire, par sa face libre la plus proche du joueur.

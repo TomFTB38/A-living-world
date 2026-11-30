@@ -36,6 +36,10 @@ impl Session {
             "village" => self.village_report(),
             "brigands" => if self.raid_now() { "Une bande de brigands marche sur le village pilote.".into() } else { "Pas de bande possible ici (approchez du village pilote).".into() },
             "lieu" | "lieux" => self.goto_place(arg),
+            // Aethéria (outils de développement) : y aller, en revenir, ouvrir la porte d'un pont
+            "aetheria" => { if self.in_aetheria() { return "Vous êtes déjà à Aethéria.".into(); } self.camp.flags.insert("aeth_portail".into()); let back = self.player.p; self.aeth_enter(back); "Le portail s'ouvre : Aethéria.".into() }
+            "retour" => if self.in_aetheria() { self.aeth_leave(); "Retour au monde principal.".into() } else { "Vous êtes dans le monde principal.".into() },
+            "pont" => match arg.and_then(|a| a.parse::<usize>().ok()).filter(|k| (1..=4).contains(k)) { Some(k) => { self.camp.flags.insert(format!("aeth_pont{k}")); format!("La porte du pont {k} ({}) s'ouvrira à votre approche.", crate::aetheria::LANDS[k - 1].0) } None => "/pont 1 à 4 : ouvre la porte d'un pont d'Aethéria".into() },
             "fils" | "mecanismes" => self.wires_report(48.0).join("\n"),
             "coin1" => self.set_corner(0), "coin2" => self.set_corner(1),
             "annuler" | "undo" => self.undo_last(), "retablir" | "refaire" | "redo" => self.redo_last(),

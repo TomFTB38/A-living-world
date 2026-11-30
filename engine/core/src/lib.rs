@@ -1,4 +1,5 @@
 //! A Living World, cœur du jeu : monde, génération et maillage. Aucune dépendance, aucun accès au système.
+pub mod aetheria;
 pub mod blocks;
 mod blocks_data;
 pub mod det;

@@ -280,7 +280,7 @@ impl Gpu {
     pub fn upload(&mut self, b: Built) {
         let m = &b.mesh; let (x, z) = (b.key.0 as f32 * 32.0, b.key.1 as f32 * 32.0);
         if b.lod == FAR {
-            if let Some(part) = part(&self.device, &m.opaque, m.n_o) { self.set_origin(0, [x, 0.0, z, 1.0 / alw_core::mesher::FAR_SCALE as f32]); self.far = Some(Far { part, slot: 0 }); self.reset = true; }
+            if let Some(part) = part(&self.device, &m.opaque, m.n_o) { self.set_origin(0, [x, 0.0, z, 1.0 / alw_core::mesher::FAR_SCALE as f32]); self.far = Some(Far { part, slot: 0 }); self.reset = true; } else { self.far = None; } // un relief lointain vide (une autre dimension) efface l'ancien
             return;
         }
         if b.lod == TREES {

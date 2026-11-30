@@ -219,7 +219,7 @@ impl Book {
         }
         for (id, s) in &self.scenes { if s.shots.is_empty() { e.push(format!("scène {id} sans plan")); } for f in s.start.iter().chain(&s.end) { fx_ok(f, &mut e, id); }
             if let Some(m) = &s.music { if !["legende", "fin", "suspense"].contains(&m.as_str()) { e.push(format!("scène {id} : musique inconnue {m}")); } }
-            for sh in &s.shots { let at = match &sh.cam { Cam::Orbite { at, .. } | Cam::Vol { at, .. } => Some(at.as_str()), _ => None }; if let Some(a) = at { let room = a.split_once('.').is_some_and(|(l, z)| crate::campagne::site_zones(l).contains(&z)); if a != "joueur" && !room && !crate::campagne::SITES.contains(&a) && !crate::campagne::PEOPLE.iter().any(|x| x.0 == a) { e.push(format!("scène {id} : point inconnu {a}")); } }
+            for sh in &s.shots { let at = match &sh.cam { Cam::Orbite { at, .. } | Cam::Vol { at, .. } => Some(at.as_str()), _ => None }; if let Some(a) = at { let room = a.split_once('.').is_some_and(|(l, z)| crate::campagne::site_zones(l).contains(&z)); if a != "joueur" && a != "aetheria" && !room && !crate::campagne::SITES.contains(&a) && !crate::campagne::PEOPLE.iter().any(|x| x.0 == a) { e.push(format!("scène {id} : point inconnu {a}")); } }
                 if let Cam::Face(p) = &sh.cam { if self.perso(p).is_none() { e.push(format!("scène {id} : personnage inconnu {p}")); } } } }
         e
     }

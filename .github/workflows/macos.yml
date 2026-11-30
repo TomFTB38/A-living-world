@@ -66,7 +66,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p capture
-          for sc in jeu:"-38.5 53 0.5 -20 52 -30 16.4 6 1280 720 1536 basse"; do n=${sc%%:*}; a=${sc#*:}
+          for sc in jeu:"-38.5 53 0.5 -20 52 -30 16.4 6 1280 720 1536 basse" aeth:"-38.5 53 0.5 -20 52 -30 16.5 6 1280 720 1536 aeth_vue"; do n=${sc%%:*}; a=${sc#*:}
             perl -e 'alarm 300; exec @ARGV' "A Living World.app/Contents/MacOS/a-living-world" --capture capture/mac_$n.bmp $a 2>&1 | tail -20 || true; done
           cat "$HOME/Library/Application Support/A Living World/alw-erreur.txt" 2>/dev/null || true
           ls -la capture
