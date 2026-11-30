@@ -79,14 +79,14 @@ fn worlds_dir() -> std::path::PathBuf { beside_exe("mondes") }
 fn world_path(name: &str) -> std::path::PathBuf { worlds_dir().join(format!("{name}.alw")) }
 /// La copie de secours : la sauvegarde d'avant, gardée à chaque enregistrement.
 fn backup_path(name: &str) -> std::path::PathBuf { worlds_dir().join(format!("{name}.alw.bak")) }
-fn seed_of(t: &str) -> Option<i32> { t.lines().find_map(|l| l.strip_prefix("seed ").and_then(|v| v.trim().parse().ok())) }
+fn saved_seed(t: &str) -> Option<i32> { t.lines().find_map(|l| l.strip_prefix("seed ").and_then(|v| v.trim().parse().ok())) }
 /// Les règles de lieux d'une sauvegarde : écrites depuis la version 2 ; avant, les premières.
 fn places_of(t: &str) -> u8 { t.lines().take(3).find_map(|l| l.strip_prefix("gen ").and_then(|v| v.trim().parse().ok())).unwrap_or(1) }
 /// Ouvre un monde : sa sauvegarde, sinon sa copie de secours. Rend la session, si on peut la réenregistrer, un message
 /// pour l'écran, et si le monde existait. Une sauvegarde illisible n'est jamais réécrite : le fichier reste tel quel.
 fn open_world(name: &str, seed: Option<i32>, preset: &Preset, threads: usize) -> (Session, bool, Option<String>, bool) {
     let read = |p: std::path::PathBuf| if name.is_empty() { None } else { std::fs::read_to_string(p).ok() };
-    let fresh = |t: Option<&str>| { alw_core::gen::set_places_version(t.map_or(alw_core::gen::PLACES_V, places_of)); let seed = t.and_then(seed_of).or(seed).unwrap_or(SEED); Session::new(seed, preset, threads, spawn_point(seed)) };
+    let fresh = |t: Option<&str>| { alw_core::gen::set_places_version(t.map_or(alw_core::gen::PLACES_V, places_of)); let seed = t.and_then(saved_seed).or(seed).unwrap_or(SEED); Session::new(seed, preset, threads, spawn_point(seed)) };
     let Some(t) = read(world_path(name)) else { return (fresh(None), true, None, false) };
     let mut s = fresh(Some(&t)); let Err(e) = s.load_text(&t) else { return (s, true, None, true) };
     report(&format!("Sauvegarde illisible ({name}) : {e}"));
