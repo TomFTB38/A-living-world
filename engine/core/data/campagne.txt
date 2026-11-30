@@ -1229,7 +1229,7 @@ dit Le monde | grave | Certaines régions restent grises. Certains peuples ferme
 plan 5 joueur fermeture
 
 scene aetheria
-titre AETHÉRIA — la cité de l'Éternité
+titre AETHÉRIA, la cité de l'Éternité
 musique legende
 plan 3 noir
 dit Une voix ancienne | neutre | Quand le Néant dévora le monde, une partie de notre peuple s'arracha à lui. Nous avons bâti une terre que rien ne touche.
