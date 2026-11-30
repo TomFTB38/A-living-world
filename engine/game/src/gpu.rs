@@ -17,9 +17,9 @@ pub struct Options { pub shadow: u32, pub fallback: bool, pub hole: f32, pub cas
 /// Ce que coûte une image : la résolution de rendu (le reste de l'image est agrandi et affiné à la fin), l'occlusion
 /// ambiante, la brume éclairée, les ombres des petites plantes, le rythme des cascades d'ombre lointaines.
 #[derive(Clone, Copy, Debug)]
-pub struct Quality { pub scale: f32, pub ssao: bool, pub volume: bool, pub deco_shadow: bool, pub steps: [u64; 3] }
+pub struct Quality { pub scale: f32, /** hauteur de rendu maximale (0 : aucune) : un écran Retina ou 4K n'écrase pas une petite puce */ pub max_h: u32, pub ssao: bool, pub volume: bool, pub deco_shadow: bool, pub steps: [u64; 3], /** pixels par bloc des matières (256 : 320 Mo ; 128 : 80 Mo) */ pub tex: usize }
 /// Tout, à pleine résolution (les captures, le Haut, l'Ultra).
-pub const FULL: Quality = Quality { scale: 1.0, ssao: true, volume: true, deco_shadow: true, steps: [1, 2, 4] };
+pub const FULL: Quality = Quality { scale: 1.0, max_h: 0, ssao: true, volume: true, deco_shadow: true, steps: [1, 2, 4], tex: 256 };
 struct Part { buf: wgpu::Buffer, indices: u32 }
 struct ChunkGpu { opaque: Option<Part>, deco: Option<Part>, water: Option<Part>, slot: u64, min: [f32; 3], max: [f32; 3], c: [f32; 2] }
 struct Far { part: Part, slot: u64 }
@@ -45,7 +45,7 @@ pub struct Gpu {
     q: Quality, iw: u32, ih: u32,
 }
 /// La taille de l'image rendue pour une fenêtre donnée.
-fn inner(w: u32, h: u32, scale: f32) -> (u32, u32) { (((w as f32 * scale).round() as u32).max(1), ((h as f32 * scale).round() as u32).max(1)) }
+fn inner(w: u32, h: u32, q: &Quality) -> (u32, u32) { let mut scale = q.scale; if q.max_h > 0 && h as f32 * scale > q.max_h as f32 { scale = q.max_h as f32 / h as f32; } (((w as f32 * scale).round() as u32).max(1), ((h as f32 * scale).round() as u32).max(1)) }
 fn bytes_f32(v: &[f32]) -> Vec<u8> { v.iter().flat_map(|f| f.to_le_bytes()).collect() }
 fn part(d: &wgpu::Device, data: &[u8], n: usize) -> Option<Part> {
     if n == 0 { return None; }
@@ -111,7 +111,10 @@ impl Gpu {
     pub async fn new(window: Option<Arc<Window>>, width: u32, height: u32, o: Options, models: &Models) -> Self {
         let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor { backends: wgpu::Backends::PRIMARY, ..Default::default() });
         let surface = window.map(|w| instance.create_surface(w).expect("surface de rendu"));
-        let adapter = instance.request_adapter(&wgpu::RequestAdapterOptions { power_preference: wgpu::PowerPreference::HighPerformance, compatible_surface: surface.as_ref(), force_fallback_adapter: o.fallback }).await.expect("aucune carte graphique compatible");
+        let adapter = instance.request_adapter(&wgpu::RequestAdapterOptions { power_preference: wgpu::PowerPreference::HighPerformance, compatible_surface: surface.as_ref(), force_fallback_adapter: o.fallback }).await;
+        // pas de carte graphique utilisable : le rendu logiciel du système (WARP sous Windows), lent mais il dessine ; et
+        // inversement (un Mac n'a pas de rendu logiciel : les captures y prennent la vraie puce)
+        let adapter = match adapter { Some(a) => a, None => instance.request_adapter(&wgpu::RequestAdapterOptions { power_preference: wgpu::PowerPreference::HighPerformance, compatible_surface: surface.as_ref(), force_fallback_adapter: !o.fallback }).await.expect("aucune carte graphique compatible") };
         println!("Carte : {:?}", adapter.get_info()); let light_cap = if adapter.get_info().device_type == wgpu::DeviceType::Cpu { 8 } else { LIGHTS };
         let (device, queue) = adapter.request_device(&wgpu::DeviceDescriptor { label: None, required_features: wgpu::Features::empty(), required_limits: wgpu::Limits { max_texture_array_layers: adapter.limits().max_texture_array_layers.max(256), ..wgpu::Limits::default() } /* plus de 256 couches de matériaux */, memory_hints: wgpu::MemoryHints::Performance }, None).await.expect("ouverture de la carte graphique");
         device.on_uncaptured_error(Box::new(|e: wgpu::Error| crate::report(&format!("Erreur graphique : {e}"))));
@@ -122,7 +125,7 @@ impl Gpu {
         let d = &device;
         // 256 pixels par bloc : un grain de roche net de près. Sur un rendu sans carte graphique (le rendu logiciel des
         // captures), 128 : les 450 calques de matières tiennent alors en 80 Mo au lieu de 320.
-        let cpu = adapter.get_info().device_type == wgpu::DeviceType::Cpu; let tex = textures::build_textures(if cpu { 128 } else { 256 });
+        let cpu = adapter.get_info().device_type == wgpu::DeviceType::Cpu; let tex = textures::build_textures(if cpu { 128 } else { o.q.tex });
         let alb = texture_array(d, &queue, &tex.albedo, tex.size, tex.layers); let nrm = texture_array(d, &queue, &tex.nrm, tex.size, tex.layers);
         const NZ: u32 = 40;
         let noise_t = d.create_texture(&wgpu::TextureDescriptor { label: Some("bruit"), size: wgpu::Extent3d { width: NZ, height: NZ, depth_or_array_layers: NZ }, mip_level_count: 1, sample_count: 1, dimension: wgpu::TextureDimension::D3, format: wgpu::TextureFormat::R8Unorm, usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST, view_formats: &[] });
@@ -228,7 +231,7 @@ impl Gpu {
             compose: full(include_str!("shaders/compose.wgsl"), "TTTD", "fs_compose", HDR, None), taa: full(include_str!("shaders/taa.wgsl"), "TTDT", "fs_taa", HDR, None),
             first: full(bloom, "T", "fs_first", HDR, None), down: full(bloom, "T", "fs_down", HDR, None), up: full(bloom, "T", "fs_up", HDR, add),
             last: full(include_str!("shaders/final.wgsl"), "TT", "fs_final", format, None) };
-        let (iw, ih) = inner(config.width, config.height, o.q.scale); let t = targets(d, &p, iw, ih);
+        let (iw, ih) = inner(config.width, config.height, &o.q); let t = targets(d, &p, iw, ih);
         let actor_vb = d.create_buffer_init(&BufferInitDescriptor { label: Some("modèles"), contents: &models.data, usage: wgpu::BufferUsages::VERTEX });
         let actor_inst = d.create_buffer(&wgpu::BufferDescriptor { label: Some("morceaux"), size: MAX_ACTORS * 80, usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
         {
@@ -263,7 +266,7 @@ impl Gpu {
         if w == 0 || h == 0 { return; }
         self.config.width = w; self.config.height = h;
         if let Some(s) = &self.surface { s.configure(&self.device, &self.config); }
-        let (iw, ih) = inner(w, h, self.q.scale); self.iw = iw; self.ih = ih; self.t = targets(&self.device, &self.p, iw, ih); self.reset = true;
+        let (iw, ih) = inner(w, h, &self.q); self.iw = iw; self.ih = ih; self.t = targets(&self.device, &self.p, iw, ih); self.reset = true;
     }
     /// Envoie le tronc en train de tomber, une seule fois par chute.
     pub fn set_fall(&mut self, serial: u64, data: &[u8]) { if serial != self.fall_serial { self.fall_serial = serial; self.queue.write_buffer(&self.fall_vb, 0, &data[..data.len().min(FALL_BYTES as usize)]); } }

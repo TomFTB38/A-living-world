@@ -1,0 +1,85 @@
+# Fabrique le jeu pour Mac (puces Apple et Mac Intel, dans un seul programme) et le publie dans la version « moteur-mac ».
+name: Moteur Mac
+on:
+  push:
+    branches: [main]
+    paths: ['engine/**', '.github/workflows/macos.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: moteur-mac
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            engine/game/target
+          key: mac-cargo-${{ hashFiles('engine/**/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            mac-cargo-${{ hashFiles('engine/**/Cargo.lock') }}-
+            mac-cargo-
+      - name: Compilation (Apple et Intel)
+        working-directory: engine/game
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          cargo build --release --target aarch64-apple-darwin
+          cargo build --release --target x86_64-apple-darwin
+          lipo -create -output a-living-world target/aarch64-apple-darwin/release/a-living-world target/x86_64-apple-darwin/release/a-living-world
+          lipo -info a-living-world
+      - name: Application Mac
+        run: |
+          A="A Living World.app/Contents"; mkdir -p "$A/MacOS" "$A/Resources"
+          cp engine/game/a-living-world "$A/MacOS/a-living-world"
+          # l'icône : du logo 512 px à un .icns
+          mkdir icone.iconset
+          for s in 16 32 64 128 256 512; do sips -z $s $s engine/game/assets/logo.png --out icone.iconset/icon_${s}x${s}.png >/dev/null; done
+          for s in 16 32 128 256; do cp icone.iconset/icon_$((s*2))x$((s*2)).png icone.iconset/icon_${s}x${s}@2x.png; done
+          rm -f icone.iconset/icon_64x64.png
+          iconutil -c icns icone.iconset -o "$A/Resources/icone.icns" || echo "icône non créée"
+          cat > "$A/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>A Living World</string>
+            <key>CFBundleDisplayName</key><string>A Living World</string>
+            <key>CFBundleIdentifier</key><string>com.tomftb38.alivingworld</string>
+            <key>CFBundleExecutable</key><string>a-living-world</string>
+            <key>CFBundleIconFile</key><string>icone</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>0.9.0</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict></plist>
+          PLIST
+          # signature locale (sans compte développeur) : sans elle, une puce Apple refuse de lancer le programme
+          codesign --force --deep --sign - "A Living World.app"
+          ditto -c -k --keepParent "A Living World.app" A-Living-World-Mac.zip
+          ls -la A-Living-World-Mac.zip
+      - name: Capture réelle sur le Mac de compilation
+        continue-on-error: true
+        run: |
+          mkdir -p capture
+          for sc in jeu:"-38.5 53 0.5 -20 52 -30 16.4 6 1280 720 1536 basse"; do n=${sc%%:*}; a=${sc#*:}
+            perl -e 'alarm 300; exec @ARGV' "A Living World.app/Contents/MacOS/a-living-world" --capture capture/mac_$n.bmp $a 2>&1 | tail -20 || true; done
+          cat "$HOME/Library/Application Support/A Living World/alw-erreur.txt" 2>/dev/null || true
+          ls -la capture
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a-living-world-mac
+          path: |
+            A-Living-World-Mac.zip
+            capture
+      - name: Publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete moteur-mac --yes --cleanup-tag || true
+          printf '%s\n' "Commit ${GITHUB_SHA::7}. Téléchargez A-Living-World-Mac.zip, ouvrez-le, puis glissez « A Living World » dans Applications." "" "Premier lancement : le jeu n'est pas signé par Apple. Faites un clic droit (ou Ctrl+clic) sur l'application, choisissez « Ouvrir », puis confirmez « Ouvrir ». Si macOS refuse encore : Réglages Système, Confidentialité et sécurité, « Ouvrir quand même »." > notes.md
+          gh release create moteur-mac A-Living-World-Mac.zip --title "Moteur final pour Mac, version de développement" --notes-file notes.md --prerelease

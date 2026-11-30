@@ -5,7 +5,7 @@ mod gpu;
 mod hud;
 mod needs;
 mod sound;
-use alw_core::{actors::Models, audio::{Mood, SoundScape}, gen::WorldGen, player::Input, session::{Actions, Session}, stream::{Preset, HIGH, LOW, MEDIUM, ULTRA}, view, weather::{self, Kind, KINDS}};
+use alw_core::{actors::Models, audio::{Mood, SoundScape}, gen::WorldGen, player::Input, session::{Actions, Session}, stream::{Preset, HIGH, LOW, MEDIUM, MINIMAL, ULTRA}, view, weather::{self, Kind, KINDS}};
 use std::collections::HashSet;
 use winit::keyboard::{Key, NamedKey};
 use winit::platform::modifier_supplement::KeyEventExtModifierSupplement;
@@ -14,7 +14,12 @@ use std::time::Instant;
 use winit::{application::ApplicationHandler, event::{DeviceEvent, DeviceId, ElementState, MouseButton, MouseScrollDelta, WindowEvent}, event_loop::{ActiveEventLoop, ControlFlow, EventLoop}, keyboard::{KeyCode, PhysicalKey}, window::{CursorGrabMode, Window, WindowId}};
 
 const SEED: i32 = 20261104;
-fn beside_exe(name: &str) -> std::path::PathBuf { std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join(name))).unwrap_or_else(|| name.into()) }
+fn beside_exe(name: &str) -> std::path::PathBuf {
+    // Sur Mac, un programme téléchargé tourne depuis un dossier en lecture seule : les mondes et réglages vont dans
+    // « ~/Library/Application Support/A Living World ».
+    #[cfg(target_os = "macos")] if let Some(h) = std::env::var_os("HOME") { let d = std::path::PathBuf::from(h).join("Library/Application Support/A Living World"); let _ = std::fs::create_dir_all(&d); return d.join(name); }
+    std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join(name))).unwrap_or_else(|| name.into())
+}
 pub fn report(msg: &str) { eprintln!("{msg}"); let _ = std::fs::write(beside_exe("alw-erreur.txt"), msg); }
 /// Un point de départ au sec : sur un chemin si possible, en spirale autour de l'origine.
 fn spawn_point(seed: i32) -> [f64; 3] {
@@ -102,9 +107,10 @@ fn seed_of(t: &str) -> i32 {
 /// coûteux. Basse et Moyenne font tourner le jeu sur un portable ordinaire ; Haute et Ultra sont l'image complète.
 fn quality(q: usize) -> (Preset, u32, gpu::Quality, [f64; 3]) {
     match q {
-        0 => (LOW, 1536, gpu::Quality { scale: 0.67, ssao: false, volume: false, deco_shadow: false, steps: [1, 4, 8] }, gpu::CASCADES),
-        1 => (MEDIUM, 2048, gpu::Quality { scale: 0.85, ssao: true, volume: false, deco_shadow: true, steps: [1, 3, 6] }, gpu::CASCADES),
-        2 => (HIGH, 4096, gpu::FULL, gpu::CASCADES),
+        0 => (MINIMAL, 1024, gpu::Quality { scale: 0.6, max_h: 600, ssao: false, volume: false, deco_shadow: false, steps: [1, 6, 12], tex: 128 }, gpu::CASCADES),
+        1 => (LOW, 1536, gpu::Quality { scale: 0.67, max_h: 720, ssao: false, volume: false, deco_shadow: false, steps: [1, 4, 8], tex: 128 }, gpu::CASCADES),
+        2 => (MEDIUM, 2048, gpu::Quality { scale: 0.85, max_h: 1080, ssao: true, volume: false, deco_shadow: true, steps: [1, 3, 6], tex: 256 }, gpu::CASCADES),
+        3 => (HIGH, 4096, gpu::FULL, gpu::CASCADES),
         _ => (ULTRA, 6144, gpu::FULL, gpu::CASCADES_ULTRA),
     }
 }
@@ -113,8 +119,8 @@ fn quality(q: usize) -> (Preset, u32, gpu::Quality, [f64; 3]) {
 /// logiciel, la Basse.
 fn first_quality() -> usize {
     match pollster::block_on(gpu::probe()) {
-        Some((wgpu::DeviceType::DiscreteGpu, _)) => 2,
-        Some((wgpu::DeviceType::IntegratedGpu, n)) => { let n = n.to_lowercase(); if ["iris xe", "radeon", "arc", "apple"].iter().any(|k| n.contains(k)) { 1 } else { 0 } }
+        Some((wgpu::DeviceType::DiscreteGpu, _)) => 3,
+        Some((wgpu::DeviceType::IntegratedGpu, n)) => { let n = n.to_lowercase(); if ["iris xe", "radeon", "arc", "apple"].iter().any(|k| n.contains(k)) { 2 } else { 1 } }
         _ => 0,
     }
 }
@@ -123,7 +129,7 @@ fn read_settings() -> hud::Menu {
     let Ok(t) = std::fs::read_to_string(beside_exe("reglages.alw")) else { m.quality = first_quality(); return m }; let first = t.lines().next().unwrap_or(""); let v: Vec<f32> = first.split_whitespace().filter_map(|x| x.parse().ok()).collect();
     // Seconde ligne : les touches, deux par action, « - » pour une case vide.
     if let Some(l) = t.lines().nth(1) { let k: Vec<&str> = l.split_whitespace().collect(); if k.len() % 2 == 0 && k.len() <= hud::ACTIONS.len() * 2 { for (i, b) in m.binds.iter_mut().enumerate().take(k.len() / 2) { for sl in 0..2 { b[sl] = if k[i * 2 + sl] == "-" { String::new() } else { k[i * 2 + sl].to_string() }; } } } }
-    if v.len() >= 5 { m.vol[0] = v[0].clamp(0.0, 1.0); m.vol[1] = v[1].clamp(0.0, 1.0); m.vol[2] = v[2].clamp(0.0, 1.0); m.vol[3] = v.get(5).copied().unwrap_or(0.5).clamp(0.0, 1.0); m.weather = (v[3] as usize).min(hud::WEATHERS.len() - 1); m.mood = (v[4] as usize).min(hud::MOODS.len() - 1); m.quality = v.get(6).map_or(2, |q| { let q = *q as usize; if q >= 10 { (q - 10).min(hud::QUALITIES.len() - 1) } else if q == 1 { 3 } else { 2 } }); // anciens réglages : 0 Haute, 1 Ultra
+    if v.len() >= 5 { m.vol[0] = v[0].clamp(0.0, 1.0); m.vol[1] = v[1].clamp(0.0, 1.0); m.vol[2] = v[2].clamp(0.0, 1.0); m.vol[3] = v.get(5).copied().unwrap_or(0.5).clamp(0.0, 1.0); m.weather = (v[3] as usize).min(hud::WEATHERS.len() - 1); m.mood = (v[4] as usize).min(hud::MOODS.len() - 1); m.quality = v.get(6).map_or(2, |q| { let q = *q as usize; if q >= 20 { (q - 20).min(hud::QUALITIES.len() - 1) } else if q >= 10 { (q - 9).min(4) } else if q == 1 { 4 } else { 3 } }); // anciens réglages : 0 Haute, 1 Ultra ; puis 10 à 13 (sans la Minimale)
         // Indicateurs de survie : mode d'affichage, animations réduites, marqueur de la dépouille.
         if let Some(x) = v.get(7) { m.hud = (*x as usize).min(needs::MODES.len() - 1); } if let Some(x) = v.get(8) { m.reduce = *x > 0.5; } if let Some(x) = v.get(9) { m.marker = *x > 0.5; } if let Some(x) = v.get(10) { m.tips = *x > 0.5; } if let Some(x) = v.get(11) { m.vol[4] = x.clamp(0.0, 1.0); } if let Some(x) = v.get(12) { m.vol[5] = x.clamp(0.0, 1.0); } if let Some(x) = v.get(13) { m.autostep = *x > 0.5; } }
     m
@@ -137,7 +143,7 @@ fn debug_lines(s: &Session, fps: f64, tris: usize, quality: &str) -> Vec<String>
         format!("Heure {:02}:{:02}  ·  météo {}", s.hour as u32, (s.hour.fract() * 60.0) as u32, s.weather.kind.name()), format!("Visé : {t}"), format!("Animaux : {} cerfs, {} oiseaux", s.fauna.deer.len(), s.fauna.birds.len()),
         format!("Vie {:.0}  ·  faim {:.0}  ·  soif {:.0}  ·  endurance {:.0}  ·  souffle {:.0}", s.vit[0], s.vit[1], s.vit[2], s.stamina, s.air)]
 }
-struct Game { /** la grande carte qu'on fait glisser : dernière position de la souris */ map_drag: Option<[f32; 2]>, held: HashSet<String>, preset: Preset, threads: usize, world: String, debug: bool, fps: f64, menu: hud::Menu, drag: Option<usize>, half: Option<usize>, window: Arc<Window>, gpu: gpu::Gpu, md: Models, mouse: [f32; 2], s: Session, keys: HashSet<KeyCode>, grabbed: bool, time: f64, run_time: bool, lmb: bool, rmb: bool, place_t: f64, msg: Option<(String, f64)>, save_t: f64, last: Instant, frames: u32, fps_t: f64, tris: usize }
+struct Game { /** secondes de jeu trop lent, d'affilée ou presque ; le conseil a-t-il été donné */ slow: f64, slow_told: bool, /** la grande carte qu'on fait glisser : dernière position de la souris */ map_drag: Option<[f32; 2]>, held: HashSet<String>, preset: Preset, threads: usize, world: String, debug: bool, fps: f64, menu: hud::Menu, drag: Option<usize>, half: Option<usize>, window: Arc<Window>, gpu: gpu::Gpu, md: Models, mouse: [f32; 2], s: Session, keys: HashSet<KeyCode>, grabbed: bool, time: f64, run_time: bool, lmb: bool, rmb: bool, place_t: f64, msg: Option<(String, f64)>, save_t: f64, last: Instant, frames: u32, fps_t: f64, tris: usize }
 #[derive(Default)]
 struct App { game: Option<Game> }
 impl Game {
@@ -155,7 +161,7 @@ impl Game {
     }
     fn write_settings(&self) {
         let m = &self.menu; let keys: Vec<&str> = m.binds.iter().flat_map(|b| b.iter().map(|x| if x.is_empty() { "-" } else { x.as_str() })).collect();
-        let _ = std::fs::write(beside_exe("reglages.alw"), format!("{} {} {} {} {} {} {} {} {} {} {} {} {} {}\n{}\n", m.vol[0], m.vol[1], m.vol[2], m.weather, m.mood, m.vol[3], 10 + m.quality, m.hud, m.reduce as u8, m.marker as u8, m.tips as u8, m.vol[4], m.vol[5], m.autostep as u8, keys.join(" ")));
+        let _ = std::fs::write(beside_exe("reglages.alw"), format!("{} {} {} {} {} {} {} {} {} {} {} {} {} {}\n{}\n", m.vol[0], m.vol[1], m.vol[2], m.weather, m.mood, m.vol[3], 20 + m.quality, m.hud, m.reduce as u8, m.marker as u8, m.tips as u8, m.vol[4], m.vol[5], m.autostep as u8, keys.join(" ")));
     }
     fn slide(&mut self, i: usize) {
         let sz = self.window.inner_size(); let r = hud::menu_layout(sz.width as f32, sz.height as f32, &self.menu).into_iter().find(|x| x.0 == hud::M::Vol(i)).map(|x| x.1);
@@ -225,11 +231,14 @@ impl Game {
         for g in gone { self.gpu.forget(g); }
         self.save_t += real; if self.save_t > 30.0 { self.save_t = 0.0; self.save(); }
         if let Some(m) = &mut self.msg { m.1 -= real; if m.1 <= 0.0 { self.msg = None; } }
-        let size = self.window.inner_size(); let info = if self.debug { let mut v = debug_lines(&self.s, self.fps, self.tris, hud::QUALITIES[self.menu.quality.min(3)]); v.extend(self.s.hostile_report()); v.push("F6 : faire naître une créature · F7 : passer à la nuit".into()); v } else { Vec::new() };
+        let size = self.window.inner_size(); let info = if self.debug { let mut v = debug_lines(&self.s, self.fps, self.tris, hud::QUALITIES[self.menu.quality.min(4)]); v.extend(self.s.hostile_report()); v.push("F6 : faire naître une créature · F7 : passer à la nuit".into()); v } else { Vec::new() };
         self.tris = draw(&mut self.gpu, &self.md, &self.s, self.time, size.width.max(1) as f32, size.height.max(1) as f32, self.msg.as_ref().map(|m| m.0.as_str()), self.mouse, &self.menu, &info);
         self.frames += 1; self.fps_t += real;
         if self.fps_t >= 0.5 {
             let fps = self.frames as f64 / self.fps_t; self.fps = fps; self.frames = 0; self.fps_t = 0.0;
+            // trop lent, longtemps (hors menu et hors chargement) : un conseil, une fois par partie
+            if !self.menu.open && self.menu.title.is_none() && self.s.world.waiting() == 0 && self.menu.quality > 0 { self.slow = if fps < 24.0 { self.slow + 0.5 } else { (self.slow - 0.5).max(0.0) }; }
+            if self.slow >= 12.0 && !self.slow_told { self.slow_told = true; self.msg = Some(("Le jeu manque de fluidité : baisse la qualité graphique dans les options (Échap), puis relance le jeu.".into(), 9.0)); }
             self.window.set_title(&format!("A Living World  |  {fps:.0} FPS  |  {:.1} M triangles  |  {} chunks  |  {} en attente", self.tris as f64 / 1e6, self.s.world.loaded(), self.s.world.waiting()));
         }
     }
@@ -250,7 +259,7 @@ impl ApplicationHandler for App {
         if let Some(t) = &text { if let Err(e) = s.load_text(t) { report(&format!("Sauvegarde illisible : {e}")); } }
         s.sound = SoundScape::new(sound::start());
         let mut menu = menu; menu.title = Some(hud::Title::new(worlds, &last));
-        let mut g = Game { map_drag: None, held: HashSet::new(), preset, threads, world: last, debug: false, fps: 0.0, menu, drag: None, half: None, window, gpu, md, mouse: [0.0; 2], s, keys: HashSet::new(), grabbed: false, time: 0.0, run_time: true, lmb: false, rmb: false, place_t: 0.0, msg: None, save_t: 0.0, last: Instant::now(), frames: 0, fps_t: 0.0, tris: 0 };
+        let mut g = Game { map_drag: None, held: HashSet::new(), preset, threads, world: last, debug: false, fps: 0.0, slow: 0.0, slow_told: false, menu, drag: None, half: None, window, gpu, md, mouse: [0.0; 2], s, keys: HashSet::new(), grabbed: false, time: 0.0, run_time: true, lmb: false, rmb: false, place_t: 0.0, msg: None, save_t: 0.0, last: Instant::now(), frames: 0, fps_t: 0.0, tris: 0 };
         g.menu.profile = g.s.profile; g.apply(); g.grab(false); self.game = Some(g);
     }
     fn window_event(&mut self, _: &ActiveEventLoop, _: WindowId, e: WindowEvent) {
@@ -435,7 +444,7 @@ fn capture(a: &[String]) {
     let (eye, look) = ([n(1, -38.5), n(2, 51.4), n(3, 0.5)], [n(4, -20.0), n(5, 52.0), n(6, -30.0)]);
     let (radius, w, h, shadow) = (n(8, 6.0) as i32, n(9, 1280.0) as u32, n(10, 720.0) as u32, n(11, 2048.0) as u32);
     let md = Models::build(); let scene = a.get(12).cloned().unwrap_or_default();
-    let mut g = pollster::block_on(gpu::Gpu::new(None, w, h, gpu::Options { shadow, fallback: true, hole: (radius as f32 - 0.6) * 32.0, cascades: if scene == "ultra" { gpu::CASCADES_ULTRA } else { gpu::CASCADES }, q: if scene == "basse" { quality(0).2 } else { gpu::FULL } }, &md));
+    let mut g = pollster::block_on(gpu::Gpu::new(None, w, h, gpu::Options { shadow, fallback: true, hole: (radius as f32 - 0.6) * 32.0, cascades: if scene == "ultra" { gpu::CASCADES_ULTRA } else { gpu::CASCADES }, q: match scene.as_str() { "minimale" => quality(0).2, "basse" => quality(1).2, _ => gpu::FULL } }, &md));
     let seed = if scene.starts_with("plat") { alw_core::gen::FLAT | 1 } else { SEED }; let mut s = Session::new(seed, &(if scene == "ultra" { Preset { radius, ..ULTRA } } else { Preset { radius, lod1: 2.3, lod2: 4.6 } }), 4, [eye[0], eye[1] - 1.62, eye[2]]); s.hour = n(7, 16.4); s.player.fly = true; s.give_kit(); // les captures gardent l'ancien équipement
     let pump = |s: &mut Session, g: &mut gpu::Gpu| loop { let (b, f) = s.sync(); for c in b { g.upload(c); } for k in f { g.forget(k); } if s.world.waiting() == 0 { break; } std::thread::sleep(std::time::Duration::from_millis(5)); };
     let t0 = Instant::now(); pump(&mut s, &mut g); println!("{} chunks chargés en {:.1} s", s.world.loaded(), t0.elapsed().as_secs_f64());
@@ -1805,7 +1814,7 @@ fn capture(a: &[String]) {
             let (x, z) = (3..12).map(|d| (p0[0] + fx * d as f64 + fz * side, p0[2] + fz * d as f64 - fx * side)).find(|(x, z)| { let y = gy(&s, *x, *z) as i32; !s.world.get(x.floor() as i32, y, z.floor() as i32).is_some_and(alw_core::blocks::is_water) }).unwrap_or((p0[0] + fx * 4.5, p0[2] + fz * 4.5)); let sp = alw_core::hostile::species(id).unwrap(); let i = s.horde.put(sp, [x, gy(&s, x, z) as f64, z], s.player.yaw + 3.14, false); s.horde.foes[i].state = alw_core::hostile::Ai::Detection; } s.tick(0.0, none, Actions::default()); println!("créatures : {} {:?}", s.horde.foes.len(), s.horde.foes.iter().map(|f| f.p).collect::<Vec<_>>()); }
         if scene == "combat" { let (x, z) = at(3.2, 0.3); s.wild.put(alw_core::wild::Kind::Wolf, [x, gy(&s, x, z) as f64, z], s.player.yaw + 3.14, false); s.guard_t = 0.12; s.anim.guard = 1.0; s.charge = 0.5; s.guide = 99; println!("combat : {} bêtes", s.wild.all.len()); } println!("{scene} : établi et feu {:?}, prey {:?}, mort {:?}", s.stations(), s.prey, s.dead);
     }
-    let mut menu = hud::Menu { open: scene == "menu" || scene == "commandes", controls: scene == "commandes", weather: 3, quality: 3, hud: 2, ..hud::Menu::new() };
+    let mut menu = hud::Menu { open: scene == "menu" || scene == "commandes", controls: scene == "commandes", weather: 3, quality: 4, hud: 2, ..hud::Menu::new() };
     if scene == "titre" { menu.title = Some(hud::Title::new(vec![hud::WorldInfo { name: "Premier monde".into(), seed: SEED, profile: 1, hours: 130.0, age: "il y a 2 h".into() }], "Premier monde")); }
     let info = if scene == "f3" || scene == "foret" { debug_lines(&s, 240.0, 5_200_000, "Ultra") } else { Vec::new() };
     let t1 = Instant::now(); let mut tris = 0;

@@ -86,7 +86,7 @@ pub fn hit_at(s: &Session, w: f32, h: f32, m: [f32; 2]) -> Option<Hit> { layout(
 /// La recette montrée en détail : celle sous la souris, sinon la dernière choisie.
 pub fn shown(s: &Session, w: f32, h: f32, m: [f32; 2]) -> Option<usize> { match hit_at(s, w, h, m) { Some(Hit::Book(r)) => Some(r), _ => s.book.sel } }
 pub const WEATHERS: [&str; 5] = ["Auto", "Clair", "Nuageux", "Pluie", "Brouillard"];
-pub const QUALITIES: [&str; 4] = ["Basse", "Moyenne", "Haute", "Ultra"];
+pub const QUALITIES: [&str; 5] = ["Minimale", "Basse", "Moyenne", "Haute", "Ultra"];
 pub const MOODS: [&str; 6] = ["Auto", "Calme", "Nuit", "Construction", "Suspense", "Danger"];
 const VOLS: [&str; 6] = ["Volume général", "Effets", "Musique", "Luminosité", "Sensibilité de la souris", "Champ de vision"];
 /// Curseur de luminosité vers exposition : au milieu, l'image validée, plus sobre que la première version.
