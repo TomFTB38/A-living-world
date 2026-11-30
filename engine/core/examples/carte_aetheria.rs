@@ -12,5 +12,5 @@ fn main() {
                 let k = 0.35 + 0.65 * (y as f32 / 110.0).min(1.0); col = [(base[0] * k * 255.0) as u8, (base[1] * k * 255.0) as u8, (base[2] * k * 255.0) as u8]; break; } }
             let i = (pz as usize * n + px as usize) * 3; img[i..i + 3].copy_from_slice(&col); } } } }
     println!("{chunks} chunks en {:.1} s ({:.2} ms par chunk)", t.elapsed().as_secs_f64(), t.elapsed().as_secs_f64() * 1000.0 / chunks as f64);
-    let mut out = format!("P6\n{n} {n}\n255\n").into_bytes(); out.extend(img); std::fs::write("aetheria.ppm", out).unwrap();
+    println!("bâtiments : {}", ae::HOUSES.load(std::sync::atomic::Ordering::Relaxed)); let mut out = format!("P6\n{n} {n}\n255\n").into_bytes(); out.extend(img); std::fs::write("aetheria.ppm", out).unwrap();
 }

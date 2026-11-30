@@ -164,6 +164,8 @@ fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32) -
 /// La capitale : le palais au sommet, puis les quartiers, chacun avec ses modèles, posés au plus serré sur leur terrasse
 /// (sans chevaucher une avenue, une autre maison ou le vide), façade tournée vers le palais ; la place d'arrivée, son
 /// portail, la plate-forme ; les cascades d'Éther.
+/// Le nombre de bâtiments posés par le plan de la ville (pour les mesures).
+pub static HOUSES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 fn city(b: &mut B) {
     // le palais de l'Éternité, façade au sud
     let pal = model("palais de l'Éternité"); let (_, o) = place_of(pal, PALACE[0], PALACE[1], 0); put_model(b, pal, o, L5, 0, 1);
@@ -202,16 +204,19 @@ fn city(b: &mut B) {
     // des rues, des canaux et des autres maisons, à un pas de ses voisines ; sa façade regarde la rue la plus proche.
     // Un îlot sur huit est un jardin ; un seul grand édifice par îlot.
     let lvl = |u: i32, w: i32| if u < -R || w < -R || u > R || w > R { -1 } else { lv[at(u, w)] };
-    let mut pts: Vec<(f64, i32, i32)> = Vec::new(); let mut w = -R + 6; while w < R - 6 { let mut u = -R + 6; while u < R - 6 { if lv[at(u, w)] >= 0 && !busy[at(u, w)] { let (a, b) = near2(u as f64 + 0.5, w as f64 + 0.5); pts.push(((b.0 - a.0 - 15.0).abs() + 4.0 * hash_float(u, w, 73, 1), u, w)); } u += 2; } w += 2; }
+    // les rues et les canaux, relevés une fois pour toutes (0 rien, 1 rue ou ruelle, 2 canal)
+    let mut way = vec![0u8; ((2 * R + 1) * (2 * R + 1)) as usize]; for w in -R..=R { for u in -R..=R { if lv[at(u, w)] >= 0 { way[at(u, w)] = if street(u, w) > 0 { 1 } else if canal(u, w) { 2 } else { 0 }; } } }
+    let open = |u: i32, w: i32| u > -R && w > -R && u < R && w < R && way[at(u, w)] == 0;
+    let mut pts: Vec<(f64, i32, i32)> = Vec::new(); let mut w = -R + 6; while w < R - 6 { let mut u = -R + 6; while u < R - 6 { if lv[at(u, w)] >= 0 && !busy[at(u, w)] { let (a, b) = near2(u as f64 + 0.5, w as f64 + 0.5); pts.push(((b.0 - a.0 - 15.0).abs() + 4.0 * hash_float(u, w, 73, 1), u, w)); } u += 1; } w += 1; }
     pts.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
     let mut count: std::collections::HashMap<&str, i32> = Default::default(); let mut landmark: std::collections::HashSet<i32> = Default::default(); let mut seed = 10;
     for pass in 0..2 { for &(_, u, w) in &pts {
-        let y = lv[at(u, w)]; if y < 0 || busy[at(u, w)] || street(u, w) > 0 { continue; } let (bid, bs) = block_of(u, w); if garden_block(bid) { continue; }
+        let y = lv[at(u, w)]; if y < 0 || busy[at(u, w)] || way[at(u, w)] != 0 { continue; } let (bid, bs) = block_of(u, w); if garden_block(bid) { continue; }
         let (du, dw) = ((u - PALACE[0]) as f64, (w - PALACE[1]) as f64); let ang = du.atan2(dw);
-        let list: &[&str] = if pass == 0 { quarters.iter().find(|q| q.0 as i8 == y && ang >= q.1 && ang < q.2).map_or(&[], |q| q.3) } else { &SMALL };
+        let list: &[&str] = if pass == 0 && (y as i32 >= L2 || hash_float(bid, 0, 109, 1) < 0.35) { quarters.iter().find(|q| q.0 as i8 == y && ang >= q.1 && ang < q.2).map_or(&[], |q| q.3) } else if pass == 0 { &[] } else { &SMALL };
         let diag = hash_float(bid, 0, 79, 1) < 0.45; let (ox, oz) = (u as f64 - bs[0], w as f64 - bs[1]); let (ox, oz) = if ox.hypot(oz) < 2.0 { (du, dw) } else { (ox, oz) };
         let rot = if diag { rot_to(ox + oz, oz - ox) } else { rot_to(ox, oz) };
-        let mut order: Vec<&str> = list.to_vec(); order.sort_by_key(|n| { let m = model(n); -(m.size.0 * m.size.1) });
+        let mut order: Vec<&str> = list.to_vec(); if pass == 0 { order.sort_by_key(|n| { let m = model(n); -(m.size.0 * m.size.1) }); } else { order.sort_by_key(|n| (hash_float(u, w, n.len() as i32, 107) * 1000.0) as i32); } // pour combler, des maisons de toutes tailles, au hasard
         for (mi, n) in order.iter().enumerate() { let m = model(n); if pass == 0 && ((mi == 0 && list.len() > 2 && *count.get(n).unwrap_or(&0) >= 2) || landmark.contains(&bid)) { continue; }
             // l'emprise (et sa marge) : une liste de cases
             let area = |pad: i32| -> Vec<(i32, i32)> { let mut v = Vec::new();
@@ -220,18 +225,26 @@ fn city(b: &mut B) {
                     for s in s0 - hs..=s0 + hs { for t in t0 - ht..=t0 + ht { if (s + t).rem_euclid(2) == 0 { v.push(((s + t) / 2, (s - t) / 2)); } else { v.push(((s + t - 1) / 2, (s - t + 1) / 2)); } } } }
                 else { let (r, _) = place_of(m, u, w, rot); for ww in r[1] - pad..=r[3] + pad { for uu in r[0] - pad..=r[2] + pad { v.push((uu, ww)); } } }
                 v };
-            let inner = area(0); if !inner.iter().all(|&(a_, c_)| lvl(a_, c_) == y && !busy[at(a_, c_)]) { continue; }
-            if !area(1).iter().all(|&(a_, c_)| street(a_, c_) == 0 && !canal(a_, c_)) { continue; }
-            if !area(1).iter().all(|&(a_, c_)| lvl(a_, c_) == y) { continue; }
-            if !inner.iter().all(|&(a_, c_)| { let r = (a_ as f64).hypot(c_ as f64); r < capital_r((c_ as f64).atan2(a_ as f64)) - 5.0 }) { continue; }
+            // un tri rapide sur neuf points de l'emprise avant de la parcourir en entier
+            let (ea, eb) = { let (a_, b_) = if rot % 2 == 0 { (m.size.0, m.size.1) } else { (m.size.1, m.size.0) }; (a_ / 2 + 1, b_ / 2 + 1) };
+            let probe = |i: i32, j: i32| -> (i32, i32) { if diag { let (ds, dt) = (((i * ea) as f64 * std::f64::consts::SQRT_2) as i32, ((j * eb) as f64 * std::f64::consts::SQRT_2) as i32); let (s_, t_) = (u + w + ds, u - w + dt); ((s_ + t_).div_euclid(2), (s_ - t_).div_euclid(2)) } else { (u + i * ea, w + j * eb) } };
+            if !(-1..=1).all(|i| (-1..=1).all(|j| { let (a_, c_) = probe(i, j); lvl(a_, c_) >= 0 && open(a_, c_) && !busy[at(a_, c_)] })) { continue; }
+            let inner = area(0); if !inner.iter().all(|&(a_, c_)| lvl(a_, c_) >= 0 && !busy[at(a_, c_)]) { continue; }
+            // sur un seul niveau, ou à cheval sur le mur d'une terrasse (la moitié au moins en haut) : alors la maison se pose
+            // en haut, sur un soubassement de marbre qui descend jusqu'à la terrasse d'en dessous
+            let top = inner.iter().map(|&(a_, c_)| lvl(a_, c_)).max().unwrap_or(-1); let high = inner.iter().filter(|&&(a_, c_)| lvl(a_, c_) == top).count();
+            if !inner.iter().all(|&(a_, c_)| { let l = lvl(a_, c_); l == top || l as i32 == top as i32 - 9 }) || high * 2 < inner.len() { continue; } let y = top;
+            if !inner.iter().all(|&(a_, c_)| open(a_, c_)) { continue; }
+            if !inner.iter().all(|&(a_, c_)| { let r = (a_ as f64).hypot(c_ as f64); r < capital_r((c_ as f64).atan2(a_ as f64)) - 3.0 }) { continue; }
+            for &(a_, c_) in &inner { let l = lvl(a_, c_) as i32; if l < y as i32 { b.put([a_, l + 1, c_], [a_, y as i32, c_], if (a_ + c_) % 5 == 0 { "aether_carved" } else { "aether_marble" }); } }
             if diag { put_model_45(b, m, [u, w], y as i32, rot, seed); } else { let (_, o) = place_of(m, u, w, rot); put_model(b, m, o, y as i32, rot, seed); }
-            seed += 1; *count.entry(n).or_default() += 1; if pass == 0 { landmark.insert(bid); } for &(a_, c_) in &inner { busy[at(a_, c_)] = true; } break;
+            HOUSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed); seed += 1; *count.entry(n).or_default() += 1; if pass == 0 { landmark.insert(bid); } for &(a_, c_) in &inner { busy[at(a_, c_)] = true; } break;
         }
     } }
     // La verdure : au bord de chaque terrasse, des cyprès en rang et du lierre qui pend le long du mur ; dans les
     // jardins, des massifs de fleurs (roses, bleues, violettes, blanches), des cerisiers en fleurs et une fontaine ou un
     // pavillon ; ailleurs, des fleurs çà et là et de petits cerisiers dans les espaces libres.
-    let free_cell = |busy: &Vec<bool>, u: i32, w: i32, y: i8| lvl(u, w) == y && !busy[at(u, w)] && street(u, w) == 0 && !canal(u, w);
+    let free_cell = |busy: &Vec<bool>, u: i32, w: i32, y: i8| lvl(u, w) == y && !busy[at(u, w)] && open(u, w);
     for w in -R + 1..R { for u in -R + 1..R { let y = lvl(u, w); if y < 0 || !free_cell(&busy, u, w, y) { continue; }
         let low = (1..=3).find_map(|k| [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().find(|(a, b)| { let l = lvl(u + a * k, w + b * k); l >= 0 && l < y - 3 }).map(|d| (k, *d)));
         let Some((k, (da, db))) = low else { continue }; let y = y as i32; let h = hash_float(u, w, 31, 1);
@@ -260,9 +273,9 @@ fn city(b: &mut B) {
     // Les îlots : des rochers flottants autour de la cité, couverts d'herbe, certains avec un arbre.
     for (i, l) in islets().iter().enumerate() { let h = hash_float(i as i32, 0, 41, 1); if l.r > 9.0 { if h < 0.5 { cypress(b, l.c[0], l.y + 1, l.c[1], h); } else { blossom(b, l.c[0], l.y + 1, l.c[1], h); } } }
 }
-/// Les îlots : des cellules irrégulières (un point jeté au hasard dans chaque carreau de quarante-six pas, chaque case
+/// Les îlots : des cellules irrégulières (un point jeté au hasard dans chaque carreau de soixante-deux pas, chaque case
 /// appartenant au plus proche) ; leur identifiant et leur centre.
-const G: f64 = 46.0;
+const G: f64 = 62.0;
 fn seed_of(i: i32, j: i32) -> [f64; 2] { [(i as f64 + 0.15 + 0.7 * hash_float(i, j, 89, 1)) * G, (j as f64 + 0.15 + 0.7 * hash_float(i, j, 89, 2)) * G] }
 fn near2(u: f64, w: f64) -> ((f64, i32, [f64; 2]), (f64, i32)) {
     let (ci, cj) = ((u / G).floor() as i32, (w / G).floor() as i32); let mut a = (f64::MAX, 0, [0.0, 0.0]); let mut b = (f64::MAX, 0);
@@ -273,11 +286,11 @@ fn near2(u: f64, w: f64) -> ((f64, i32, [f64; 2]), (f64, i32)) {
 pub(crate) fn block_of(u: i32, w: i32) -> (i32, [f64; 2]) { let (a, _) = near2(u as f64 + 0.5, w as f64 + 0.5); (a.1, a.2) }
 /// Les rues entre les îlots, qui suivent leurs bords : 2 une rue (cinq blocs), 1 une ruelle (deux à trois), 0 dedans.
 pub(crate) fn street(u: i32, w: i32) -> u8 {
-    let (a, b) = near2(u as f64 + 0.5, w as f64 + 0.5); let (x, y) = (a.1.min(b.1), a.1.max(b.1)); let wide = hash_float(x, y, 97, 1) < 0.3;
-    let gap = b.0 - a.0; if wide && gap < 5.0 { 2 } else if gap < 2.4 { 1 } else { 0 }
+    let (a, b) = near2(u as f64 + 0.5, w as f64 + 0.5); let (x, y) = (a.1.min(b.1), a.1.max(b.1)); let wide = hash_float(x, y, 97, 1) < 0.22;
+    let gap = b.0 - a.0; if wide && gap < 5.0 { 2 } else if gap < 1.9 { 1 } else { 0 }
 }
-/// Un îlot sur huit est un jardin.
-fn garden_block(id: i32) -> bool { hash_float(id, 0, 101, 1) < 0.12 }
+/// Un îlot sur seize est un jardin.
+fn garden_block(id: i32) -> bool { hash_float(id, 0, 101, 1) < 0.06 }
 /// Les canaux : deux anneaux d'eau qui suivent les terrasses de la ville basse et de la ville moyenne, loin des bords et
 /// des avenues (l'eau y est retenue de partout).
 pub(crate) fn canal(u: i32, w: i32) -> bool {
