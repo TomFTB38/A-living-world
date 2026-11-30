@@ -64,7 +64,7 @@ fn draw(gpu: &mut gpu::Gpu, md: &Models, s: &Session, time: f64, w: f32, h: f32,
     // La corruption du Néant (près des sceaux brisés, selon la phase du récit) : le ciel se voile de violet, la lumière baisse, la brume s'épaissit.
     let vo = s.camp.void as f32; if vo > 0.01 { for k in 0..3 { sky.top[k] += ([0.3, 0.18, 0.38][k] * (0.3 + 0.7 * (1.0 - night)) - sky.top[k]) * 0.45 * vo; sky.hor[k] += ([0.5, 0.36, 0.55][k] * (0.3 + 0.7 * (1.0 - night)) - sky.hor[k]) * 0.45 * vo; sky.col[k] *= 1.0 - 0.25 * vo * [0.6, 1.0, 0.3][k]; } env.mist += 0.003 * vo; env.bright *= 1.0 - 0.25 * vo; }
     // Aethéria : ni pluie ni neige ; un ciel d'or pâle et de turquoise, une lumière chaude, un air limpide.
-    let ae = s.aeth.here as f32; if ae > 0.01 { for k in 0..3 { sky.top[k] += ([0.3, 0.52, 0.86][k] * (0.25 + 0.75 * (1.0 - night)) - sky.top[k]) * 0.4 * ae; sky.hor[k] += ([0.92, 0.88, 0.8][k] * (0.25 + 0.75 * (1.0 - night)) - sky.hor[k]) * 0.3 * ae; sky.col[k] *= 1.0 + [0.08, 0.04, -0.02][k] * ae; }
+    let ae = s.aeth.here as f32; if ae > 0.01 { for k in 0..3 { sky.top[k] += ([0.26, 0.5, 0.92][k] * (0.25 + 0.75 * (1.0 - night)) - sky.top[k]) * 0.55 * ae; sky.hor[k] += ([0.84, 0.9, 1.0][k] * (0.25 + 0.75 * (1.0 - night)) - sky.hor[k]) * 0.5 * ae; sky.col[k] *= 1.0 + [0.08, 0.04, -0.02][k] * ae; }
         env.rain *= 1.0 - ae; env.snow *= 1.0 - ae; env.aurora *= 1.0 - ae; env.valley *= 1.0 - ae; env.rainbow *= 1.0 - ae; env.cloud *= 1.0 - 0.6 * ae; env.mist *= 1.0 - 0.5 * ae; } // un ciel clair, peu de nuages : on voit loin
     gpu.render(&vp, &vm, &proj, s.eye, time, &sky, env, s.target.map(|t| ([t.x, t.y, t.z], if alw_core::blocks::is_deco(t.id) { 0.0 } else { s.progress() as f32 })) /* fissures sur les blocs pleins seulement */, s.ghost(), &s.ghost_boxes(), s.target.map_or([0.0, 0.0, 0.0, 1.0, 1.0, 1.0], |t| t.bx), &draws, &ui)
 }
@@ -1213,7 +1213,7 @@ fn capture(a: &[String]) {
     }
     // Aethéria : la vue depuis la plate-forme d'arrivée, la cité vue du ciel, une porte de pont, un territoire.
     if let Some(k) = scene.strip_prefix("aeth_") {
-        let dt = 1.0 / 30.0; s.set_creative(false); s.skip_guide(); s.third = false; s.sel = 8; s.notes.clear(); s.hour = 16.5;
+        let dt = 1.0 / 30.0; s.set_creative(false); s.skip_guide(); s.third = false; s.sel = 8; s.notes.clear(); s.hour = 13.5; s.weather.snap(Kind::Clair);
         let look_at = |s: &mut Session, t: [f64; 3]| { let e = s.player.eye(); let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.eye = e; s.look = d; };
         let w = |q: [i32; 3]| { let c = alw_core::aetheria::world(q); [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5] };
         let _ = s.command("/aetheria"); for _ in 0..12 { s.camp_skip(); s.tick(dt, none, Actions::default()); }

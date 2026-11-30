@@ -236,7 +236,7 @@ pub fn chunk(cx: i32, cz: i32) -> Option<Vec<Id>> {
                 // la ville est pavée (des joints de marbre tous les huit pas) ; les jardins suspendus, à l'ouest de la ville moyenne, restent en herbe
                 let a = (u - PALACE[0] as f64).atan2(w - PALACE[1] as f64); let garden = t as i32 == L1 && (a > 1.6 || a < -2.4);
                 (t, if avenue { pav } else if garden || e < 3.0 { grass } else if x.rem_euclid(8) == 0 || z.rem_euclid(8) == 0 { marble } else { pav }, marble, e) }
-            else if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let e = (land_r(k, dw.atan2(du)) - du.hypot(dw)).max(0.0); (t, [dirt, basalt, grass, dark][k], [stone, basalt, ash, dark][k], e) }
+            else if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let e = (land_r(k, dw.atan2(du)) - du.hypot(dw)).max(0.0); (t, [id("mycelium"), basalt, grass, dark][k], [stone, basalt, ash, dark][k], e) }
             else { continue };
         let yt = top.floor() as i32; let half = top - yt as f64 >= 0.5;
         let depth = 6.0 + (edge_r / 2.2).min(70.0) + 10.0 * (noise().n2(u / 9.0, w / 9.0) * 0.5 + 0.5) * (edge_r / 30.0).min(1.0);
