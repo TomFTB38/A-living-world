@@ -390,7 +390,9 @@ fn le_chapitre_trois_de_bout_en_bout() {
     assert_eq!(s.horde.foes.iter().filter(|f| f.assault && f.dead == 0.0).count(), left as usize, "les pillards reviennent"); assert_eq!(s.camp.raid, left);
     for _ in 0..10 { slay(&mut s); run(&mut s, 0.3); if s.flag("assaut_repousse") { break; } } assert!(s.flag("assaut_repousse") && s.camp.raid == 0, "le village est défendu");
     talk_to(&mut s, "thoren"); read(&mut s); answer(&mut s, "Voici ce que j'ai fait"); read(&mut s); answer(&mut s, "Les pillards ne reviendront pas"); read(&mut s); s.camp_next(); assert_eq!(s.relation("thoren"), 3);
-    // aider les habitants : l'estime du village (les tâches des villageois) ouvre une preuve de plus
+    // aider les habitants : l'estime du village (les tâches des villageois) ouvre une preuve de plus ; les pillards abattus en
+    // ont déjà donné un peu, plus ou moins selon combien sont tombés près du village : on part d'une estime connue
+    if let Some((_, id)) = &v { s.town.rep.insert(*id, 6); }
     talk_to(&mut s, "thoren"); read(&mut s); answer(&mut s, "Voici ce que j'ai fait"); read(&mut s); let had = s.camp_view().unwrap().choices.iter().any(|c| c.starts_with("Vos gens me connaissent")); if let Some((_, id)) = &v { println!("estime du village : {}", s.rep(*id)); } answer(&mut s, "Rien encore"); read(&mut s); s.camp_next();
     assert!(!had, "pas encore d'estime"); if v.is_some() { s.camp_do("reputation 6 thoren").unwrap(); talk_to(&mut s, "thoren"); read(&mut s); answer(&mut s, "Voici ce que j'ai fait"); read(&mut s); assert!(s.camp_view().unwrap().choices.iter().any(|c| c.starts_with("Vos gens me connaissent")), "l'estime du village"); answer(&mut s, "Rien encore"); read(&mut s); s.camp_next(); }
     // négocier : le voile de Nayra ; la confiance est gagnée, le serment est dit
