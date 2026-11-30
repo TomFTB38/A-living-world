@@ -120,6 +120,9 @@ impl Plan {
     pub(crate) fn turn(&mut self, x: i32, y: i32, z: i32, n: &'static str, dx: i32, dz: i32) { let b = self.id(n); self.put(x, y, z, variant(b, facing_of(dx as f64, dz as f64), false, false, false)); }
 }
 
+/// La part des mailles de 168 blocs qui portent un lieu (donjon, ruine, camp, tour…). Il y en avait 60 % : un lieu tous les
+/// 240 m environ, beaucoup trop ; à 20 %, un tous les 420 m environ, qu'on prend le temps de chercher.
+pub const PLACE_ODDS: f64 = 0.2;
 impl WorldGen {
     /// Le lieu de cette maille, s'il y en a un (décidé une fois, retenu).
     pub fn place(&self, gx: i32, gz: i32) -> Option<Place> {
@@ -128,7 +131,7 @@ impl WorldGen {
     }
     /// On tire d'abord le genre du lieu, puis on lui cherche une place dans la maille : plusieurs essais, sinon le genre suivant.
     fn place_find(&self, gx: i32, gz: i32) -> Option<Place> {
-        if self.flat { return None; } let s = self.seed; if hash_float(gx, gz, s, 171) > 0.6 { return None; }
+        if self.flat { return None; } let s = self.seed; if hash_float(gx, gz, s, 171) > PLACE_ODDS { return None; }
         // le premier genre tiré : les lieux qui demandent un terrain rare (les ruines et la grotte, qui s'enfoncent loin sous terre ;
         // le temple de glace, si vaste) le sont plus souvent, pour qu'ils ne se fassent pas trop rares
         let weight = |k: Lieu| match k { Lieu::Ruines => 5.0, Lieu::Grotte => 3.0, Lieu::Glace | Lieu::Arene | Lieu::Catacombes => 2.0, _ => 1.0 }; let total: f64 = LIEUX.iter().map(|k| weight(*k)).sum();
