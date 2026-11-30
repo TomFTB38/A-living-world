@@ -5,7 +5,7 @@
 use crate::actors::{b as flat, Draw, Models};
 use crate::blocks::*;
 use crate::det::{cos, hypot2, sin};
-use crate::fauna::{fits, ground};
+use crate::fauna::{fits, ground, rescue, way_out};
 use crate::mesher::VBuf;
 use crate::noise::Rng;
 use crate::player::Voxels;
@@ -255,6 +255,8 @@ impl Horde {
         let s = &bestiary().species[f.sp]; let r = &mut self.rng; f.hit = (f.hit - dt).max(0.0);
         if f.dead > 0.0 { f.dead += dt; f.speed = 0.0; settle(f, dt, w); return; }
         if s.fly { self.fly_think(f, dt, w, c); return; } if s.burrow { self.worm_think(f, dt, w, c); return; }
+        // perchée dans un arbre (une créature d'avant la correction, une poussée) : reposée au pied de l'arbre
+        if !s.climb && !f.air && !f.climbing { if let Some(g) = rescue(w, f.p, if matches!(s.body, Body::Rampant | Body::Bete | Body::Araignee) { 1 } else { 2 }) { f.p[1] = g; f.gy = g; } }
         let me = c.feet; let dist = hypot2(f.p[0] - me[0], f.p[2] - me[2]); let dy = me[1] - f.p[1];
         // Loin du joueur, une créature ne pense qu'une image sur trois.
         if dist > 40.0 && f.state != Ai::Poursuite { f.phase += dt; if r.next() > 0.34 { return; } }
@@ -316,7 +318,7 @@ impl Horde {
                 if s.bow && (dist < 3.5 || !see) && f.wind <= 0.0 { if dist < 3.5 { f.state = Fuite; f.t = 2.2; } else { f.state = Poursuite; } } // l'archer rompt quand on le serre, et cherche une ligne de tir
                 if !c.alive { f.state = Retour; }
             }
-            Recherche => { if let Some(q) = f.seen { if hypot2(q[0] - f.p[0], q[2] - f.p[2]) > 1.5 { f.yaw = turn(f.yaw, (q[0] - f.p[0]).atan2(q[2] - f.p[2]), dt * 4.0); f.speed = s.walk * 1.5; } else { f.speed = 0.0; f.yaw += dt * 1.2; } }
+            Recherche => { if let Some(q) = f.seen { if hypot2(q[0] - f.p[0], q[2] - f.p[2]) > 1.5 { f.yaw = turn(f.yaw, (q[0] - f.p[0]).atan2(q[2] - f.p[2]), dt * 4.0); f.speed = s.walk * 1.5; } else { f.speed = 0.0; f.yaw += dt * 1.1 * cos(f.t * 0.9); } } // arrivée : elle regarde à gauche, à droite (pas un tour complet)
                 if see && f.alert > 0.6 { f.state = Poursuite; } else if f.t <= 0.0 { f.state = Retour; f.seen = None; } }
             Retour => { f.speed = s.walk; f.yaw = turn(f.yaw, (f.home[0] - f.p[0]).atan2(f.home[2] - f.p[2]), dt * 3.0); if hypot2(f.p[0] - f.home[0], f.p[2] - f.home[2]) < 2.0 { f.state = Repos; f.t = r.range(2.0, 5.0); } if f.alert > 0.6 && see { f.state = Poursuite; } }
             Fuite => { f.speed = s.run * 0.9; f.yaw = turn(f.yaw, (f.p[0] - me[0]).atan2(f.p[2] - me[2]), dt * 6.0); if f.t <= 0.0 { f.state = Retour; f.home = f.p; } }
@@ -364,7 +366,13 @@ impl Horde {
             if let Some(g) = ground(w, f.p[0], f.p[2], f.p[1] + 1.0) { if f.v[1] < 0.0 && f.p[1] <= g { f.p[1] = g; f.gy = g; f.air = false; f.v = [0.0; 3]; if dist < s.reach + 1.0 { f.state = Combat; } } } else if f.v[1] < -20.0 { f.air = false; }
             return; }
         knock(f, dt, w);
-        if f.speed > 0.0 { let step = f.speed * dt; if !walk(f, w, step, s.climb, s.body, !f.raid.is_empty()) && matches!(f.state, Patrouille | Retour) { f.yaw += r.range(1.0, 2.5); } }
+        // Le pas barré : un seul virage vers le passage libre le plus proche (et non un grand angle à chaque image : la
+        // toupie) ; qui flâne adopte l'endroit pour nouveau domicile ; enfermée, la créature s'arrête et attend.
+        if f.speed > 0.0 { let step = f.speed * dt; if !walk(f, w, step, s.climb, s.body, !f.raid.is_empty()) && matches!(f.state, Patrouille | Retour | Recherche) {
+            let tall = match s.body { Body::Rampant | Body::Bete | Body::Araignee => 1, _ => 2 };
+            match way_out(w, f.p, f.gy, f.yaw, tall, if r.next() < 0.5 { 1.0 } else { -1.0 }) {
+                Some((y, q)) => { f.yaw = y; if !walk(f, w, step, s.climb, s.body, !f.raid.is_empty()) { f.p = q; f.gy = q[1]; } /* coincée dans un recoin : elle s'en dégage d'un pas */ if f.state == Patrouille || f.state == Retour && r.next() < dt * 0.5 { f.state = Patrouille; f.home = f.p; } }
+                None => { f.state = Repos; f.t = r.range(3.0, 6.0); f.home = f.p; f.speed = 0.0; } } } }
         settle(f, dt, w);
     }
     /// Les volants. La harpie tourne au-dessus du joueur, plonge serres en avant, frappe et remonte ; le fantôme dérive droit sur lui,

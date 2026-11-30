@@ -39,6 +39,25 @@ pub(crate) fn cave_floor(w: &impl Voxels, x: f64, z: f64, y0: f64) -> Option<(f6
     if !w.get(fx, hi + 1, fz).is_some_and(is_solid) { return None; }
     Some((lo as f64, (hi + 1) as f64))
 }
+/// Un perchoir : feuillage, tronc, branche, chapeau de champignon géant, haut d'une clôture ou d'un muret. Une bête de
+/// terre n'y naît pas et n'y reste pas.
+pub(crate) fn perch(b: Id) -> bool { is_leaf(b) || { let n = BLOCKS[b as usize].name; n.contains("_log") || n.ends_with("_branch") || n.starts_with("mushroom_cap") || n.starts_with("fence") || n.starts_with("stone_wall") || n == "iron_railing" } }
+/// Quand le pas devant est barré : la direction praticable la plus proche du cap (seize essais tout autour, à un pas),
+/// de préférence du côté `side` (±1), et l'endroit libre à un pas dans cette direction ; rien si la bête est enfermée.
+/// Sans cela, une bête bloquée tournait d'un grand angle à chaque image et faisait la toupie.
+pub(crate) fn way_out(w: &impl Voxels, p: [f64; 3], gy: f64, yaw: f64, tall: i32, side: f64) -> Option<(f64, [f64; 3])> {
+    for i in 1..=8 { for s in [side, -side] { let a = yaw + s * i as f64 * std::f64::consts::PI / 8.0; let (nx, nz) = (p[0] + sin(a) * 0.8, p[2] + cos(a) * 0.8);
+        if let Some(y) = ground(w, nx, nz, gy + 1.0) { if y - gy <= 1.05 && gy - y <= 3.0 && fits(w, nx, y.max(gy - 1.0), nz, a, tall) { return Some((a, [nx, y, nz])); } } } }
+    None
+}
+/// Une bête de terre perchée dans un arbre (née sur la cime, ou poussée là) : le sol sous l'arbre, où la reposer.
+pub(crate) fn rescue(w: &impl Voxels, p: [f64; 3], tall: i32) -> Option<f64> {
+    let (fx, fz) = (p[0].floor() as i32, p[2].floor() as i32); let under = w.get(fx, (p[1] - 0.5).floor() as i32, fz)?; if !perch(under) { return None; }
+    let mut y = (p[1] - 0.5).floor() as i32 - 1;
+    while y > p[1] as i32 - 48 && y > 1 { let b = w.get(fx, y, fz)?; if is_water(b) { return None; }
+        if is_solid(b) && !perch(b) { let g = (y + 1) as f64; return fits(w, p[0], g, p[2], 0.0, tall).then_some(g); } y -= 1; }
+    None
+}
 pub(crate) fn fits(w: &impl Voxels, x: f64, y: f64, z: f64, yaw: f64, h: i32) -> bool {
     let (s, c, yy) = (sin(yaw), cos(yaw), (y + 0.05).floor() as i32);
     for (f, l) in [(0.75, 0.0), (0.5, 0.25), (0.5, -0.25), (0.0, 0.25), (0.0, -0.25), (-0.6, 0.25), (-0.6, -0.25)] {
@@ -108,7 +127,7 @@ impl Fauna {
                     let mut moved = false;
                     for k in [0.44, -0.44, 0.87, -0.87, 1.31, -1.31, 1.75, -1.75] { let yaw = d.yaw + k; let (nx, nz) = (d.p[0] + sin(yaw) * sp * dt, d.p[2] + cos(yaw) * sp * dt);
                         if let Some(y) = ground(w, nx, nz, base) { if (y - base).abs() <= 1.0 && fits(w, nx, y, nz, yaw, 2) { d.p[0] = nx; d.p[2] = nz; d.gy = y; d.yaw += k * 0.6; d.blocked = 0; moved = true; break; } } }
-                    if !moved { d.blocked += 1; for _ in 0..6 { let y = d.yaw + r.range(0.6, 3.2); if turn(d, w, y) { break; } } } if d.blocked > 40 { d.state = DeerState::Graze; d.t = r.range(1.0, 3.0); d.blocked = 0; } }
+                    if !moved { d.blocked += 1; if let Some((y, q)) = way_out(w, d.p, d.gy, d.yaw, 2, if r.next() < 0.5 { 1.0 } else { -1.0 }) { if !fits(w, d.p[0], d.gy, d.p[2], y, 2) { d.p = q; d.gy = q[1]; } d.yaw = y; } else { d.blocked = d.blocked.max(40); } } if d.blocked > 40 { d.state = DeerState::Graze; d.t = r.range(1.0, 3.0); d.blocked = 0; } }
             }
             d.p[1] += (d.gy - d.p[1]) * (dt * 9.0).min(1.0);
         }

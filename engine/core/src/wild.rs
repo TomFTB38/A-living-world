@@ -3,7 +3,7 @@
 use crate::actors::{b, Draw, Models};
 use crate::blocks::*;
 use crate::det::{cos, hypot2, sin};
-use crate::fauna::{fits, ground};
+use crate::fauna::{fits, ground, rescue, perch, way_out};
 use crate::mesher::VBuf;
 use crate::noise::Rng;
 use crate::player::Voxels;
@@ -54,7 +54,8 @@ fn knock(c: &mut Critter, dt: f64, w: &impl Voxels) {
 }
 fn surface(w: &impl Voxels, x: f64, z: f64, from: f64) -> Option<f64> {
     let (fx, fz) = (x.floor() as i32, z.floor() as i32); let mut y = from.floor() as i32;
-    while y > 1 && y > from as i32 - 60 { let b = w.get(fx, y, fz)?; if is_water(b) { return None; } if is_solid(b) { return Some((y + 1) as f64); } y -= 1; } None
+    // le feuillage se traverse ; un tronc ou une branche : pas ici (une bête de terre ne naît pas dans un arbre)
+    while y > 1 && y > from as i32 - 60 { let b = w.get(fx, y, fz)?; if is_water(b) { return None; } if is_solid(b) && !is_leaf(b) { return if perch(b) { None } else { Some((y + 1) as f64) }; } y -= 1; } None
 }
 pub fn snow_at(w: &impl Voxels, x: f64, y: f64, z: f64) -> Option<f64> {
     let (fx, fy, fz) = (x.floor() as i32, (y + 0.05).floor() as i32, z.floor() as i32);
@@ -144,7 +145,10 @@ impl Wild {
         let mut schools: Vec<(u32, [f64; 3], [f64; 2], f64)> = Vec::new();
         for c in all.iter().filter(|c| c.school != 0) { let (sy, cy) = (sin(c.yaw), cos(c.yaw)); match schools.iter_mut().find(|s| s.0 == c.school) { Some(s) => { for k in 0..3 { s.1[k] += c.p[k]; } s.2[0] += sy; s.2[1] += cy; s.3 += 1.0; } None => schools.push((c.school, c.p, [sy, cy], 1.0)) } }
         for s in schools.iter_mut() { for k in 0..3 { s.1[k] /= s.3; } }
-        for c in all.iter_mut() { c.hit = (c.hit - dt).max(0.0); match c.kind { Kind::Fish | Kind::Reef | Kind::Dolphin | Kind::Shark | Kind::Whale => { let sc = schools.iter().find(|s| s.0 == c.school).map(|s| (s.1, s.2)); self.swim(c, dt, w, p, sc) } Kind::Fox | Kind::Hare | Kind::Ibex | Kind::Lizard | Kind::Crab | Kind::Glowbug => self.walker(c, dt, w, p), Kind::Crow | Kind::Gull => self.crow(c, dt, w, p), Kind::Tumble => self.tumble(c, dt, w), Kind::Wolf if c.farm.tame => if !c.farm.ridden { self.pet(c, dt, w, p) }, Kind::Wolf | Kind::Boar | Kind::Bear => self.beast(c, dt, w, p), Kind::Cow | Kind::Sheep | Kind::Pig | Kind::Horse | Kind::Chicken | Kind::Camel => if !c.farm.ridden { self.grazer(c, dt, w, p) }, Kind::Bat => self.bat(c, dt, w, p) } c.farm.ridden = false; }
+        for c in all.iter_mut() { c.hit = (c.hit - dt).max(0.0);
+            // une bête de terre perchée dans un arbre (une ancienne partie, une poussée) : reposée au pied de l'arbre
+            if !c.farm.tame && c.state != State::Fly && !matches!(c.kind, Kind::Fish | Kind::Reef | Kind::Dolphin | Kind::Shark | Kind::Whale | Kind::Crow | Kind::Gull | Kind::Glowbug | Kind::Bat | Kind::Tumble) { if let Some(g) = rescue(w, c.p, 1) { c.p[1] = g; c.gy = g; } }
+            match c.kind { Kind::Fish | Kind::Reef | Kind::Dolphin | Kind::Shark | Kind::Whale => { let sc = schools.iter().find(|s| s.0 == c.school).map(|s| (s.1, s.2)); self.swim(c, dt, w, p, sc) } Kind::Fox | Kind::Hare | Kind::Ibex | Kind::Lizard | Kind::Crab | Kind::Glowbug => self.walker(c, dt, w, p), Kind::Crow | Kind::Gull => self.crow(c, dt, w, p), Kind::Tumble => self.tumble(c, dt, w), Kind::Wolf if c.farm.tame => if !c.farm.ridden { self.pet(c, dt, w, p) }, Kind::Wolf | Kind::Boar | Kind::Bear => self.beast(c, dt, w, p), Kind::Cow | Kind::Sheep | Kind::Pig | Kind::Horse | Kind::Chicken | Kind::Camel => if !c.farm.ridden { self.grazer(c, dt, w, p) }, Kind::Bat => self.bat(c, dt, w, p) } c.farm.ridden = false; }
         all.retain(|c| c.farm.tame || (c.state != State::Gone && hypot2(c.p[0] - p[0], c.p[2] - p[2]) < 90.0 && w.get(c.p[0].floor() as i32, c.p[1].floor() as i32, c.p[2].floor() as i32).is_some())); self.all = all; // un compagnon ne se perd jamais
         // Les pas du joueur s'impriment dans la neige, en alternant pied gauche et pied droit.
         if player_ground { self.foot(w, p, None, false); } else { self.last_print = None; }
@@ -220,7 +224,7 @@ impl Wild {
         let sp = match (c.state, c.kind) { (State::Flee, Kind::Horse) => 8.5, (State::Flee, Kind::Camel) => 7.5, (State::Walk, Kind::Camel) => if c.farm.tame && dist > 8.0 { 3.2 } else { 1.1 }, (State::Flee, Kind::Chicken) => 3.5, (State::Flee, _) => 4.5, (State::Walk, Kind::Horse) => if c.farm.tame && dist > 8.0 { 3.5 } else { 1.4 }, (State::Walk, Kind::Chicken) => 0.8, (State::Walk, _) => 0.9, _ => 0.0 };
         c.speed = sp; if sp == 0.0 { c.phase = 0.0; c.p[1] += (c.gy - c.p[1]) * (dt * 9.0).min(1.0); return; }
         c.phase += dt * (4.0 + sp * 2.2);
-        if !steer(c, w, sp * dt) { c.yaw += r.range(1.6, 2.6); c.t = c.t.max(0.6); }
+        if !steer(c, w, sp * dt) { unstick(c, w, r, sp * dt); }
         c.p[1] += (c.gy - c.p[1]) * (dt * 9.0).min(1.0);
     }
     /// Le loup apprivoisé : il suit à quelques pas, s'assoit quand on le lui dit, saute contre le monstre le plus proche et
@@ -272,7 +276,7 @@ impl Wild {
         let sp = match c.state { State::Flee => run, State::Walk => amble, _ => 0.0 }; c.speed = sp;
         if sp == 0.0 { c.phase = 0.0; c.p[1] += (c.gy - c.p[1]) * (dt * 9.0).min(1.0); return; }
         c.phase += dt * (4.0 + sp * 2.2);
-        if !steer(c, w, sp * dt) { c.yaw += if c.hit > 0.0 { 0.0 } else { r.range(1.6, 2.6) }; c.t = c.t.max(0.6); }
+        if !steer(c, w, sp * dt) && c.hit <= 0.0 { unstick(c, w, r, sp * dt); }
         c.p[1] += (c.gy - c.p[1]) * (dt * 9.0).min(1.0);
         c.step += dt * sp; if c.step > 0.55 { c.step = 0.0; c.foot = !c.foot; let (q, y) = (c.p, c.yaw); let saved = (self.last_print, self.left); self.last_print = None; self.foot(w, q, Some(y), true); (self.last_print, self.left) = saved; }
     }
@@ -298,7 +302,7 @@ impl Wild {
         let sp = match c.state { State::Chase => if dist < if bear { 1.6 } else { 1.2 } { 0.0 } else if wolf { 6.6 } else if bear { 5.4 } else { 6.2 }, State::Flee => if bear { 4.5 } else { 6.0 }, State::Walk => if wolf { 1.9 } else if bear { 1.0 } else { 1.1 }, _ => 0.0 }; c.speed = sp;
         if sp == 0.0 { c.phase = 0.0; c.p[1] += (c.gy - c.p[1]) * (dt * 9.0).min(1.0); return; }
         c.phase += dt * (4.0 + sp * 2.0);
-        if !steer(c, w, sp * dt) && c.state != State::Chase { c.yaw += r.range(1.0, 3.0); }
+        if !steer(c, w, sp * dt) && c.state != State::Chase { unstick(c, w, r, sp * dt); }
         c.p[1] += (c.gy - c.p[1]) * (dt * 9.0).min(1.0);
     }
     /// La faune des grottes : chauves-souris sous les voûtes, lézards des salles sèches et chaudes, crabes des salles d'eau.
@@ -466,6 +470,11 @@ impl Wild {
     }
 }
 
+/// Le pas est barré : un seul virage, vers le passage libre le plus proche ; enfermée, la bête s'arrête (au lieu de
+/// tourner sur elle-même) et repart plus tard.
+fn unstick(c: &mut Critter, w: &impl Voxels, r: &mut Rng, step: f64) {
+    match way_out(w, c.p, c.gy, c.yaw, 1, if r.next() < 0.5 { 1.0 } else { -1.0 }) { Some((y, q)) => { c.yaw = y; c.t = c.t.max(0.6); if !steer(c, w, step) { c.p[0] = q[0]; c.p[2] = q[2]; c.gy = q[1]; } /* coincée dans un recoin : elle s'en dégage d'un pas */ } None => { if c.state != State::Chase { c.state = State::Idle; } c.t = r.range(3.0, 7.0); } }
+}
 /// Avancer de `step` dans le sens voulu ; si un mur barre la route, longer l'obstacle par le cap libre le plus proche
 /// (de 25° en 25°, d'un côté puis de l'autre), en montant ou descendant d'un bloc s'il le faut. Faux si tout est bouché.
 fn steer(c: &mut Critter, w: &impl Voxels, step: f64) -> bool {
