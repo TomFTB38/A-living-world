@@ -1,2 +1,2 @@
 # Captures prises par la compilation Windows : contrôle (spawn, jeu, creatif) + ce qui vient de changer.
-spawn jeu aube_aren aube_clairiere aube_gouffre aube_sylvain aube_ville aube_vaelkar aube_neant aube_fin
+spawn jeu aube_clairiere

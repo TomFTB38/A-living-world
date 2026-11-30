@@ -73,9 +73,40 @@ impl S<'_> {
         for u in u0 - 1..=u1 + 1 { for w in w0 - 1..=w1 + 1 { for v in 0..=h + 1 { if u >= u0 && u <= u1 && w >= w0 && w <= w1 && v >= 1 && v <= h { self.air(u, v, w); } else { self.wall(u, v, w); } } } }
     }
     fn bars(&mut self, l: &[[i32; 3]], along_z: bool) { for q in l { if along_z { self.t(q[0], q[1], q[2], "iron_bars", 1, 0); } else { self.n(q[0], q[1], q[2], "iron_bars"); } } }
-    /// Un arbre mort : un tronc gris, deux ou trois branches nues.
-    fn dead_tree(&mut self, u: i32, w: i32, v0: i32, hgt: i32) { for v in v0..v0 + hgt { self.n(u, v, w, "dead_log"); } let top = v0 + hgt - 1;
-        for (du, dw, k) in [(1, 0, 1), (-1, 0, 2), (0, 1, 3), (0, -1, 4)] { if self.h(u, w, k) < 0.55 { self.n(u + du, top - 1, w + dw, "dead_log"); if self.h(u, w, k + 9) < 0.5 { self.n(u + 2 * du, top, w + 2 * dw, "dead_log"); } } } }
+    /// Une branche, d'un point à l'autre : des bûches couchées dans le sens de la branche (debout si elle monte raide).
+    fn limb(&mut self, a: [f64; 3], b: [f64; 3]) {
+        let d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; let len = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt(); let n = (len * 2.0).ceil().max(1.0) as i32;
+        let log = if d[1].abs() > d[0].abs().max(d[2].abs()) * 0.9 { "dead_log" } else if d[0].abs() > d[2].abs() { "dead_log_x" } else { "dead_log_z" };
+        for i in 0..=n { let t = i as f64 / n as f64; let (u, v, w) = ((a[0] + d[0] * t).round() as i32, (a[1] + d[1] * t).round() as i32, (a[2] + d[2] * t).round() as i32); self.n(u, v, w, log); }
+    }
+    /// Un arbre mort : un tronc gris un peu penché, deux ou trois branches nues qui montent en biais, des rameaux au bout.
+    fn dead_tree(&mut self, u: i32, w: i32, v0: i32, hgt: i32) {
+        let (lu, lw) = ((self.h(u, w, 5) - 0.5) * 1.6, (self.h(u, w, 6) - 0.5) * 1.6); let top = [u as f64 + lu, (v0 + hgt) as f64, w as f64 + lw];
+        self.limb([u as f64, v0 as f64, w as f64], top); self.n(u, v0, w, "dead_log");
+        let k = 2 + (self.h(u, w, 7) * 2.0) as i32;
+        for j in 0..k { let a = self.h(u, w, 10 + j) * std::f64::consts::TAU; let h0 = v0 as f64 + hgt as f64 * (0.45 + 0.4 * self.h(u, w, 20 + j)); let l = 2.0 + self.h(u, w, 30 + j) * 2.5;
+            let s0 = [u as f64 + lu * (h0 - v0 as f64) / hgt as f64, h0, w as f64 + lw * (h0 - v0 as f64) / hgt as f64]; let e = [s0[0] + a.sin() * l, h0 + l * 0.7, s0[2] + a.cos() * l]; self.limb(s0, e);
+            if self.h(u, w, 40 + j) < 0.6 { let b = a + 0.9; self.limb(e, [e[0] + b.sin() * 1.3, e[1] + 1.0, e[2] + b.cos() * 1.3]); } }
+    }
+    /// L'arbre géant, creux, mort depuis mille ans : un tronc rond qui s'évase en racines et s'amincit vers le haut, une
+    /// gueule ouverte au nord sur l'escalier, une cime brisée, de grosses branches tordues, des racines qui courent au sol.
+    fn giant(&mut self, cu: f64, cw: f64, g: i32) {
+        let hh = 16; let (cu_i, cw_i) = (cu.round() as i32, cw.round() as i32);
+        for h in 1..=hh { let t = h as f64 / hh as f64; let flare = if h <= 2 { 1.1 - 0.45 * h as f64 } else { 0.0 }; let ro = 3.6 - 1.7 * t + flare; let ri = if h <= 4 { 2.4 } else { (ro - 1.15).max(0.6) };
+            for u in cu_i - 5..=cu_i + 5 { for w in cw_i - 5..=cw_i + 5 { let (du, dw) = (u as f64 - cu, w as f64 - cw); let d = (du * du + dw * dw).sqrt() + (self.h(u, w, 50 + h) - 0.5) * 0.5;
+                if d > ro || d < ri { continue; }
+                if dw < -1.0 && du.abs() <= 1.2 && h <= 3 { continue; } // la gueule du nord
+                if h > hh - 4 && self.h(u, w, 70 + h) < (h - (hh - 4)) as f64 * 0.24 { continue; } // la cime brisée
+                self.n(u, g + h, w, "dead_log"); } } }
+        self.n(cu_i, g + 4, cw_i - 3, "dead_log"); // le haut de l'arche
+        for k in 0..7 { let a = k as f64 * std::f64::consts::TAU / 7.0 + 0.3; if (a.cos() < -0.85) && a.sin().abs() < 0.5 { continue; } let l = 4.5 + self.h(cu_i, k, 80) * 3.0;
+            let s0 = [cu + a.sin() * 2.8, (g + 2) as f64, cw + a.cos() * 2.8]; let e = [cu + a.sin() * (2.8 + l), g as f64 + 0.6, cw + a.cos() * (2.8 + l)]; self.limb(s0, e); let (eu, ew) = (e[0].round() as i32, e[2].round() as i32); self.n(eu, g + 1, ew, "roots"); }
+        for (k, (a, h0, l, rise)) in [(0.6f64, 10.0f64, 7.0f64, 0.55f64), (2.4, 12.0, 6.5, 0.7), (3.9, 9.0, 6.0, 0.45), (5.2, 13.0, 5.5, 0.8), (1.5, 14.5, 4.5, 0.9f64)].into_iter().enumerate() {
+            let r0 = 3.6 - 1.7 * h0 / hh as f64; let s0 = [cu + a.sin() * r0, g as f64 + h0, cw + a.cos() * r0]; let e = [s0[0] + a.sin() * l, s0[1] + l * rise, s0[2] + a.cos() * l]; self.limb(s0, e);
+            for j in [-0.8, 0.7] { let b = a + j; let m = [s0[0] + a.sin() * l * 0.6, s0[1] + l * rise * 0.6, s0[2] + a.cos() * l * 0.6]; if self.h(k as i32, (j * 10.0) as i32, 90) < 0.75 { self.limb(m, [m[0] + b.sin() * 2.5, m[1] + 1.8, m[2] + b.cos() * 2.5]); } }
+            if self.h(k as i32, 0, 95) < 0.6 { let (eu, ev, ew) = (e[0].round() as i32, e[1].round() as i32, e[2].round() as i32); self.n(eu, ev - 1, ew, "cobweb"); } }
+        for (du, dw) in [(-3, -1), (3, 1), (-2, 3), (2, -3)] { self.n(cu_i + du, g + 1, cw_i + dw, "glowcap_violet"); }
+    }
 }
 
 /// Pose le sanctuaire dans le plan : `o` est le sol de l'entrée (en surface) ; les salles sont dessous.
@@ -85,12 +116,10 @@ pub(crate) fn carve(p: &mut Plan, o: [i32; 3]) {
     let (pu, pw, pr) = PLAZA;
     for du in -pr - 2..=pr + 2 { for dw in -pr - 2..=pr + 2 { let d = ((du * du + dw * dw) as f64).sqrt(); if d > pr as f64 + 2.5 { continue; } let (u, w) = (pu + du, pw + dw);
         for v in top - 3..top { s.n(u, v, w, "dirt"); } let g = s.h(u, w, 1); s.n(u, top, w, if g < 0.35 { "mycelium" } else if g < 0.5 { "gravel" } else { "dirt" });
-        for v in top + 1..top + 14 { s.air(u, v, w); } let k = s.h(u, w, 2); if d < pr as f64 - 1.0 && k < 0.06 { s.n(u, top + 1, w, "dead_bush"); } else if d < pr as f64 - 1.0 && k < 0.08 { s.n(u, top + 1, w, "glowcap_violet"); } } }
-    for (u, w, hgt) in [(-9, -16, 6), (8, -18, 7), (-10, -4, 5), (9, -3, 6), (-4, -21, 5), (5, -8, 4), (-7, -11, 5)] { s.dead_tree(u, w, top + 1, hgt); }
-    // l'arbre géant, creux : un tronc de trois sur trois, autour de l'escalier, haut de douze ; ses racines
-    for u in -2..=2i32 { for w in -15..=-9i32 { let rim = u.abs() == 2 || w == -15 || w == -9; let door = w == -15 && u.abs() <= 1; if rim { for v in top + 1..=top + 12 { if !(door && v <= top + 3) { s.n(u, v, w, "dead_log"); } } } } }
-    for (u, w) in [(-3, -13), (3, -13), (0, -16), (-3, -15), (3, -11)] { s.n(u, top + 1, w, "dead_log"); }
-    for u in -2..=2 { for w in -15..=-9 { s.n(u, top + 13, w, "dead_log"); } } for (u, w) in [(-3, -13), (3, -12), (0, -16), (1, -10)] { s.n(u, top + 13, w, "dead_log"); s.n(u + u.signum(), top + 14, w, "dead_log"); }
+        for v in top + 1..top + 26 { s.air(u, v, w); } let k = s.h(u, w, 2); if d < pr as f64 - 1.0 && k < 0.06 { s.n(u, top + 1, w, "dead_bush"); } else if d < pr as f64 - 1.0 && k < 0.08 { s.n(u, top + 1, w, "glowcap_violet"); } } }
+    for (u, w, hgt) in [(-9, -16, 6), (8, -18, 7), (-10, -4, 5), (9, -3, 6), (-4, -21, 5), (5, -8, 4), (-8, -10, 5)] { s.dead_tree(u, w, top + 1, hgt); }
+    // l'arbre géant, creux, autour de la tête de l'escalier
+    s.giant(0.0, -12.0, top);
     // l'escalier (sous l'arbre), vers le sud, jusqu'au seuil
     s.room((-1, 1, -1, 1, 3));
     for k in 0..DEPTH { let w = -(DEPTH + 1) + k; let st = DEPTH - 1 - k;

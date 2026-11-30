@@ -553,7 +553,7 @@ fn solve_f2(s: &mut Session, o: [i32; 3]) { fput(s, o, [19, 1, -8]); run(s, 0.1)
 fn le_sanctuaire_forestier_salle_par_salle() {
     let (mut s, o) = flat_site(0x325, &|s, o| s.build_grove(o), "foret");
     let r = freach(&s, o, [0, fo::DEPTH + 1, -18]); assert!(finto(&r, o, fo::A) && finto(&r, o, fo::R1), "le seuil et le gouffre"); assert!(!finto(&r, o, fo::R2), "la grille tient");
-    assert_eq!(fname(&s, o, [0, fo::DEPTH + 5, -15]), "dead_log", "l'arbre géant"); assert_eq!(fname(&s, o, [13, 0, 2]), "air", "pas de pont au départ");
+    assert!((0..3).any(|du| fname(&s, o, [du, fo::DEPTH + 5, -15]).starts_with("dead_log")), "l'arbre géant"); assert_eq!(fname(&s, o, [13, 0, 2]), "air", "pas de pont au départ");
     // le seuil : les créatures corrompues ; le gouffre : la sève fait pousser le pont ; lâchée, il se flétrit
     solve_f1(&mut s, o); assert!(s.mech.is_on_pub("for:seve")); for w in 0..=3 { assert_eq!(fname(&s, o, [13, 0, w]), "oak_log", "le pont en w = {w}"); } assert!(!fbars(&s, o, [13, 1, -1]));
     assert!(finto(&freach(&s, o, [12, 1, 6]), o, fo::R2), "par le pont, le bosquet"); fput(&mut s, o, [13, 1, -6]); run(&mut s, 2.0); assert_eq!(fname(&s, o, fo::R1_BLOCK), "push_block", "le bloc revient"); assert_eq!(fname(&s, o, [13, 0, 3]), "air", "le pont se flétrit");
