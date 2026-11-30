@@ -495,6 +495,11 @@ for (const [n, h, cat, p] of [['sedari', 0.5, 'wood', { solid: true }], ['tray_t
   ['dresser', 0.8, 'wood', { solid: true }], ['writing_desk', 0.6, 'wood', { solid: true }], ['wine_rack', 0.8, 'wood', { solid: true }]]) turner(n, h, cat, p);
 deco('pouf', 0.3, 'wood', { solid: true }); deco('moroccan_lantern', 0.5, 'light', { light: 13 }); deco('berber_rug', 0.2, 'wood', {}); deco('storm_lantern', 0.5, 'light', { light: 12 }); deco('rope_coil', 0.3, 'wood', {}); deco('long_hearth', 1.2, 'light', { light: 14 });
 for (const [n, t] of [['stained_glass_blue', [0.55, 0.7, 1.15]], ['stained_glass_red', [1.2, 0.55, 0.5]], ['stained_glass_green', [0.6, 1.1, 0.6]], ['stained_glass_amber', [1.2, 0.95, 0.45]]]) cube(n, 'stained_glass', 0.5, 'rock', { tint: t });
+// Aethéria : le marbre aethérien (plus blanc), sa pierre sculptée et ses formes ; l'or ancien en formes (escaliers, dalles,
+// dalles verticales, pentes de toit) pour des corniches, des toits et des coupoles en relief ; un verre d'Éther lumineux.
+cube('aether_marble', 'marble', 1.8, 'rock', { tint: [1.16, 1.15, 1.17] }); cube('aether_carved', 'chiseled', 1.8, 'rock', { tint: [1.2, 1.18, 1.16] });
+forms('aether_marble', 1.8, 'rock'); forms('brass', 2.5, 'rock'); slopes('brass', 2.5, 'rock'); slopes('aether_marble', 1.8, 'rock');
+cube('aether_glass', 'stained_glass', 0.5, 'rock', { tint: [0.55, 0.85, 1.25], light: 9 });
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

@@ -274,13 +274,13 @@ impl Mesher {
             _ if crate::meubles::has(m) => { crate::meubles::draw(o, m, BLOCKS[b as usize].name, x, y, z, s, l, r_); return; }
             // Construction : la géométrie vient de shapes.rs (la même que les collisions), texturée dans sa matière.
             "slab" | "stairs" | "pillar" | "wall" | "dripstone" => {
-                let Some(i) = crate::shapes::info(b) else { return }; let layer = BLOCKS[crate::shapes::material(b) as usize].faces[0] as f64;
-                for bb in crate::shapes::geometry(i) { tbox(o, x, y, z, inset(bb), layer, s, l, 1.0); }
+                let Some(i) = crate::shapes::info(b) else { return }; let mat = &BLOCKS[crate::shapes::material(b) as usize]; let layer = mat.faces[0] as f64; let t = mat.tint; // la teinte de la matière (l'or ancien : un marbre doré)
+                for bb in crate::shapes::geometry(i) { tbox_rgb(o, x, y, z, inset(bb), layer, s, l, t); }
                 return;
             }
             // Couverture : pentes, arêtiers, noues, faîtages et épis, en vraies faces inclinées et en triangles, dans la matière du toit.
             "slope" => {
-                let Some(i) = crate::shapes::info(b) else { return }; let layer = BLOCKS[crate::shapes::material(b) as usize].faces[0] as f64; let (faces, inner) = crate::shapes::roof_faces(i);
+                let Some(i) = crate::shapes::info(b) else { return }; let mat = &BLOCKS[crate::shapes::material(b) as usize]; let layer = mat.faces[0] as f64; let t = mat.tint; let (faces, inner) = crate::shapes::roof_faces(i);
                 o.rot = if i.facing % 2 == 0 { 2 } else { 1 }; // les rangs de tuiles courent parallèles au faîte, sans tourner d'un bloc à l'autre
                 for q in faces {
                     let (e1, e2) = ([q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]], [q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]]);
@@ -288,7 +288,7 @@ impl Mesher {
                     let c = [(q[0][0] + q[1][0] + q[2][0]) / 3.0 - inner[0], (q[0][1] + q[1][1] + q[2][1]) / 3.0 - inner[1], (q[0][2] + q[1][2] + q[2][2]) / 3.0 - inner[2]];
                     if n[0] * c[0] + n[1] * c[1] + n[2] * c[2] < 0.0 { n = n.map(|v| -v); }
                     let ao = if n[1] > 0.3 { 255.0 } else if n[1] < -0.5 { 170.0 } else { 220.0 };
-                    for p in q { o.v(x + p[0], y + p[1], z + p[2], layer, n[0], n[1], n[2], 0.0, ao, s, l, kind::TEX, 1.0, 1.0, 1.0); }
+                    for p in q { o.v(x + p[0], y + p[1], z + p[2], layer, n[0], n[1], n[2], 0.0, ao, s, l, kind::TEX, t[0], t[1], t[2]); }
                 }
                 o.rot = 0; return;
             }
@@ -1315,12 +1315,13 @@ fn crystal_sprouts(o: &mut VBuf, layer: f64, x: f64, y: f64, z: f64, up: bool, h
     for i in 0..n { let (px, pz) = (0.2 + 0.6 * r(10 + i), 0.2 + 0.6 * r(20 + i)); let tilt = [(px - 0.5) * 0.9 + 0.3 * (r(30 + i) - 0.5), d, (pz - 0.5) * 0.9 + 0.3 * (r(40 + i) - 0.5)];
         crystal_prism(o, [x + px, y - d * 0.05, z + pz], tilt, 0.18 + 0.32 * r(50 + i) * if i == 0 { 1.0 } else { 0.7 }, 0.05 + 0.05 * r(60 + i), layer, s, l); }
 }
-fn tbox(o: &mut VBuf, x: f64, y: f64, z: f64, bb: [f64; 6], layer: f64, s: f64, l: f64, tone: f64) {
+fn tbox(o: &mut VBuf, x: f64, y: f64, z: f64, bb: [f64; 6], layer: f64, s: f64, l: f64, tone: f64) { tbox_rgb(o, x, y, z, bb, layer, s, l, [tone; 3]) }
+fn tbox_rgb(o: &mut VBuf, x: f64, y: f64, z: f64, bb: [f64; 6], layer: f64, s: f64, l: f64, t: [f64; 3]) {
     let (a, b, f, e, c, d) = (x + bb[0], x + bb[3], y + bb[1], y + bb[4], z + bb[2], z + bb[5]);
     let faces: [([[f64; 3]; 4], [f64; 3], f64); 6] = [
         ([[a, e, d], [b, e, d], [b, e, c], [a, e, c]], [0.0, 1.0, 0.0], 255.0), ([[a, f, c], [b, f, c], [b, f, d], [a, f, d]], [0.0, -1.0, 0.0], 170.0),
         ([[a, f, d], [b, f, d], [b, e, d], [a, e, d]], [0.0, 0.0, 1.0], 225.0), ([[b, f, c], [a, f, c], [a, e, c], [b, e, c]], [0.0, 0.0, -1.0], 225.0),
         ([[b, f, d], [b, f, c], [b, e, c], [b, e, d]], [1.0, 0.0, 0.0], 215.0), ([[a, f, c], [a, f, d], [a, e, d], [a, e, c]], [-1.0, 0.0, 0.0], 215.0),
     ];
-    for (p, n, ao) in faces { for v in p { o.v(v[0], v[1], v[2], layer, n[0], n[1], n[2], 0.0, ao, s, l, kind::TEX, tone, tone, tone); } }
+    for (p, n, ao) in faces { for v in p { o.v(v[0], v[1], v[2], layer, n[0], n[1], n[2], 0.0, ao, s, l, kind::TEX, t[0], t[1], t[2]); } }
 }

@@ -1217,7 +1217,7 @@ fn capture(a: &[String]) {
         let look_at = |s: &mut Session, t: [f64; 3]| { let e = s.player.eye(); let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.eye = e; s.look = d; };
         let w = |q: [i32; 3]| { let c = alw_core::aetheria::world(q); [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5] };
         let _ = s.command("/aetheria"); for _ in 0..12 { s.camp_skip(); s.tick(dt, none, Actions::default()); }
-        let palace = { let p = alw_core::aetheria::PALACE; w([p[0], alw_core::aetheria::L3 + 14, p[1]]) };
+        let palace = { let p = alw_core::aetheria::PALACE; w([p[0], alw_core::aetheria::L5 + 14, p[1]]) };
         match k {
             "haut" => { s.player.fly = true; s.player.p = w([330, 112, 330]); }
             "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;

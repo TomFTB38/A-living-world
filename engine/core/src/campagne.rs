@@ -607,7 +607,7 @@ impl Session {
     }
     /// Un point de la scène : le joueur, la ruine (son esplanade), Eldran.
     fn camp_anchor(&self, a: &str) -> [f64; 3] {
-        if a == "aetheria" { let p = crate::aetheria::world([crate::aetheria::PALACE[0], crate::aetheria::L3, crate::aetheria::PALACE[1]]); return [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5]; } // le palais d'Aethéria
+        if a == "aetheria" { let p = crate::aetheria::world([crate::aetheria::PALACE[0], crate::aetheria::L5, crate::aetheria::PALACE[1]]); return [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5]; } // le palais d'Aethéria
         if let Some(o) = self.site(a) { return site_anchor(a, o); }
         // « lieu.salle » : le milieu du sol d'une salle (pour tourner autour, sous terre, sans entrer dans les murs)
         if let Some((l, z)) = a.split_once('.') { if let Some((lo, hi)) = self.site(l).and_then(|o| site_zone(l, o, z)) { return [(lo[0] + hi[0]) as f64 * 0.5 + 0.5, lo[1] as f64, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]; } }

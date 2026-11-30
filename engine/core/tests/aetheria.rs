@@ -21,7 +21,7 @@ fn la_dimension_existe_a_part_du_monde() {
     let t = std::time::Instant::now(); let mid = g.gen_world((DIMS[0].center[0] - 50) / 32, (DIMS[0].center[1] - 80) / 32); let ms = t.elapsed().as_secs_f64() * 1000.0;
     let void = g.gen_world((DIMS[0].center[0] + 1500) / 32, (DIMS[0].center[1] + 1500) / 32); let far = g.gen_world(DIMS[1].center[0] / 32, DIMS[1].center[1] / 32);
     println!("chunk du palais : {} blocs pleins en {ms:.1} ms", solid(&mid)); assert!(solid(&mid) > 20_000 && solid(&void) == 0 && solid(&far) == 0);
-    let c = g.column(cx - 50.0, cz - 80.0); assert_eq!(c.h, ae::L3 as f64, "le sol du palais"); assert_eq!(g.column(cx + 1500.0, cz).h, 0.0, "au-dessus du vide");
+    let c = g.column(cx - 50.0, cz - 80.0); assert_eq!(c.h, ae::L5 as f64, "le sol du palais"); assert_eq!(g.column(cx + 1500.0, cz).h, 0.0, "au-dessus du vide");
     // chaque territoire a son île, chaque pont sa porte
     for (k, l) in ae::LANDS.iter().enumerate() { assert!(ae::ground(cx + l.1[0] as f64, cz + l.1[1] as f64).is_some(), "{}", l.0); assert!(ae::gates()[k].barrier.len() > 100, "la barrière du pont {k} : {}", ae::gates()[k].barrier.len()); }
 }

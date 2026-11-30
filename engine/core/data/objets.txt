@@ -717,3 +717,23 @@ turf_corner | Arêtier de gazon | batir | 0.6 | 64 | L'angle sortant d'une croup
 turf_valley | Noue de gazon | batir | 0.6 | 64 | L'angle rentrant, là où deux pans de toit se rencontrent. R : un quart de tour. |
 turf_ridge | Faîtage de gazon | batir | 0.4 | 64 | Le sommet en Λ d'un toit à deux pans, dans le sens du regard. |
 turf_peak | Épi de gazon | batir | 0.3 | 64 | La pointe qui coiffe un toit en pyramide ou une tour. |
+# Aethéria : le marbre aethérien, l'or ancien en formes, le verre d'Éther.
+aether_marble | Marbre aethérien | batir | 1.2 | 64 | Le marbre d'Aethéria, plus blanc que la neige, à peine veiné. |
+aether_carved | Pierre sculptée aethérienne | batir | 1.2 | 64 | Des frises et des rinceaux taillés dans le marbre blanc : bandeaux, socles, chaînes d'angle. |
+aether_glass | Verre d'Éther | batir | 0.8 | 64 | Un verre bleuté qui garde en lui une lueur douce. |
+aether_marble_stairs | Escalier de marbre aethérien | batir | 0.9 | 64 | Se pose dans le sens du regard ; contre un plafond, il se renverse : un corbeau sous une corniche. |
+aether_marble_slab | Dalle de marbre aethérien | batir | 0.5 | 64 | Un demi-bloc ; deux dalles l'une sur l'autre font un bloc plein. |
+aether_marble_vslab | Dalle verticale de marbre aethérien | batir | 0.5 | 64 | Un demi-bloc debout, contre le côté opposé à soi : un pilastre contre un mur. |
+aether_marble_slope | Pente de marbre aethérien | batir | 0.9 | 64 | Une pente de toit à 45°, posée vers où l'on regarde ; sous un plafond, elle se renverse. On y marche. |
+aether_marble_corner | Arêtier de marbre aethérien | batir | 0.9 | 64 | L'angle sortant d'une croupe ou d'une pyramide : il monte vers le coin opposé à soi. R : un quart de tour. |
+aether_marble_valley | Noue de marbre aethérien | batir | 0.9 | 64 | L'angle rentrant, là où deux pans de toit se rencontrent. R : un quart de tour. |
+aether_marble_ridge | Faîtage de marbre aethérien | batir | 0.6 | 64 | Le sommet en Λ d'un toit à deux pans, dans le sens du regard. |
+aether_marble_peak | Épi de marbre aethérien | batir | 0.4 | 64 | La pointe qui coiffe un toit en pyramide ou une tour. |
+brass_stairs | Escalier d'or ancien | batir | 1.2 | 64 | Se pose dans le sens du regard ; contre un plafond, il se renverse. |
+brass_slab | Dalle d'or ancien | batir | 0.7 | 64 | Un demi-bloc d'or : larmiers, corniches, couronnements. |
+brass_vslab | Dalle verticale d'or ancien | batir | 0.7 | 64 | Un demi-bloc d'or debout, contre le côté opposé à soi. |
+brass_slope | Pente d'or ancien | batir | 1.2 | 64 | Une pente de toit dorée à 45°, posée vers où l'on regarde. |
+brass_corner | Arêtier d'or ancien | batir | 1.2 | 64 | L'angle sortant d'un toit d'or en croupe ou en pyramide. R : un quart de tour. |
+brass_valley | Noue d'or ancien | batir | 1.2 | 64 | L'angle rentrant de deux pans de toit d'or. R : un quart de tour. |
+brass_ridge | Faîtage d'or ancien | batir | 0.8 | 64 | Le sommet en Λ d'un toit d'or à deux pans. |
+brass_peak | Épi d'or ancien | batir | 0.5 | 64 | La pointe qui coiffe un toit d'or en pyramide. |
