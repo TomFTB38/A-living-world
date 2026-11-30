@@ -54,7 +54,7 @@ fn les_frontieres_ne_se_contournent_pas() {
     let pg = ae::world([ae::PLATFORM[0], ae::PLATFORM[1], ae::PLATFORM[2]]); let _ = pg;
     assert!(s.aeth_refuse([c[0], c[1], c[2]]).is_none(), "sur le tablier, on peut poser (la porte, elle, le refuse)"); let sidev = [c[0], ae::L0 + 1, c[2]]; let _ = sidev;
     // la porte d'un pont : sa barrière est là, on ne la creuse pas, ni rien autour
-    let b = g[0].barrier[0]; assert_eq!(name(&s, b), "stained_glass_blue"); assert!(s.aeth_protected(b) && s.sealed(b, s.world.get(b[0], b[1], b[2]).unwrap()), "la porte se creuse");
+    let b = g[0].barrier[0]; assert_eq!(name(&s, b), "aether_glass"); assert!(s.aeth_protected(b) && s.sealed(b, s.world.get(b[0], b[1], b[2]).unwrap()), "la porte se creuse");
     assert!(s.aeth_protected(c) && !s.aeth_protected(a), "la zone de la porte est gardée, pas le reste");
     // la campagne ouvre la porte : elle s'efface peu à peu, puis la zone redevient libre
     s.command("/pont 1"); for _ in 0..200 { run(&mut s, 0.1); if s.aeth_gate_open(0) { break; } }

@@ -23,7 +23,7 @@ export const MATERIALS = ['grass_top', 'grass_side', 'dirt', 'path', 'stone', 'm
   'coral', 'planks_wreck',
   // Refonte des villages : pierre calcaire appareillée, moellons gris, bout de poutre, bardage de grange, tuiles moussues, chemin de terre.
   'lime_masonry', 'rubble', 'beam_end', 'boards', 'tiles_moss', 'path_top', 'flowstone',
-  'basalt', 'obsidian', 'lava', 'magma', 'crystal_violet', 'crystal_blue', 'crystal_pink', 'crystal_white', 'abyss_rock', 'glow_moss', 'mycelium', 'mushroom_stem', 'cap_red', 'cap_violet', 'cap_blue', 'gills', 'ice_blue', 'rail_bed', 'leaf_cherry', 'leaf_maple_red', 'leaf_maple_orange', 'leaf_birch_gold', 'turf'];
+  'basalt', 'obsidian', 'lava', 'magma', 'crystal_violet', 'crystal_blue', 'crystal_pink', 'crystal_white', 'abyss_rock', 'glow_moss', 'mycelium', 'mushroom_stem', 'cap_red', 'cap_violet', 'cap_blue', 'gills', 'ice_blue', 'rail_bed', 'leaf_cherry', 'leaf_maple_red', 'leaf_maple_orange', 'leaf_birch_gold', 'turf', 'aether_pane'];
 export const matLayer = (name) => MATERIALS.indexOf(name) * VARIANTS;
 
 const defs = [
@@ -499,7 +499,7 @@ for (const [n, t] of [['stained_glass_blue', [0.55, 0.7, 1.15]], ['stained_glass
 // dalles verticales, pentes de toit) pour des corniches, des toits et des coupoles en relief ; un verre d'Éther lumineux.
 cube('aether_marble', 'marble', 1.8, 'rock', { tint: [1.16, 1.15, 1.17] }); cube('aether_carved', 'chiseled', 1.8, 'rock', { tint: [1.2, 1.18, 1.16] });
 forms('aether_marble', 1.8, 'rock'); forms('brass', 2.5, 'rock'); slopes('brass', 2.5, 'rock'); slopes('aether_marble', 1.8, 'rock');
-cube('aether_glass', 'stained_glass', 0.5, 'rock', { tint: [0.55, 0.85, 1.25], light: 9 });
+cube('aether_glass', 'aether_pane', 0.5, 'rock', { light: 7 });
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

@@ -627,6 +627,15 @@ fn stained(t: &Tile, x: f64, y: f64) -> S {
     let cols: [C; 5] = [[0.75, 0.12, 0.1], [0.12, 0.25, 0.7], [0.85, 0.65, 0.15], [0.15, 0.5, 0.25], [0.5, 0.18, 0.55]];
     let c = cols[(t.pi(iu * 7 + iv * 13 + 300) * 5.0) as usize % 5]; let n = t.fbm(x, y, 8, 2); S { c: mul(c, 0.8 + 0.4 * n), h: 0.4, r: 0.15 }
 }
+/// Verre d'Éther : une vitre claire d'un bleu de ciel, sertie d'un fin cadre d'or et d'une croisée, des reflets obliques
+/// et une lueur plus pâle vers le haut ; aucune mosaïque.
+fn aether_pane(t: &Tile, x: f64, y: f64) -> S {
+    let e = x.min(63.99 - x).min(y).min(63.99 - y); let (mx, my) = ((x - 32.0).abs(), (y - 32.0).abs());
+    if e < 2.2 || mx < 1.0 || my < 1.0 { let n = t.fbm(x, y, 8, 2); return S { c: mul([0.86, 0.68, 0.3], 0.85 + 0.25 * n), h: 0.95, r: 0.25 }; }
+    let sheen = { let d = ((x + y * 0.6) % 22.0) / 22.0; smooth(0.0, 0.08, d) * smooth(0.22, 0.12, d) };
+    let n = t.fbm(x, y, 4, 2); let up = 1.0 - y / 64.0; let c = [0.55 + 0.1 * up, 0.78 + 0.08 * up, 0.95];
+    S { c: [c[0] + 0.3 * sheen + 0.04 * (n - 0.5), c[1] + 0.2 * sheen + 0.04 * (n - 0.5), (c[2] + 0.06 * sheen).min(1.0)], h: 0.5, r: 0.05 }
+}
 /// Tôle de fer forgé, plaques rivetées.
 fn iron_plate(t: &Tile, x: f64, y: f64) -> S {
     let (fx, fy) = (x % 32.0, y % 32.0); let seam = 1.0 - smooth(0.4, 1.2, fx.min(32.0 - fx).min(fy.min(32.0 - fy)));
@@ -698,7 +707,7 @@ fn gen(name: &str, t: &Tile, x: f64, y: f64) -> S {
         "checker" => checker(t, x, y), "terracotta" => terracotta(t, x, y), "parquet" => parquet(t, x, y), "shingles" => shingles(t, x, y), "wool" => wool(t, x, y),
         "rug" => rug(t, x, y), "frame_square" => frame(t, x, y, 0), "frame_cross" => frame(t, x, y, 1), "frame_diag" => frame(t, x, y, 2),
         "wattle" => wattle(t, x, y), "books" => books(t, x, y), "hay" => hay(t, x, y), "crate" => crate_tex(t, x, y), "chiseled" => chiseled(t, x, y),
-        "stained_glass" => stained(t, x, y), "iron_plate" => iron_plate(t, x, y), "verdigris" => verdigris(t, x, y),
+        "stained_glass" => stained(t, x, y), "aether_pane" => aether_pane(t, x, y), "iron_plate" => iron_plate(t, x, y), "verdigris" => verdigris(t, x, y),
         "snow" => snow(t, x, y), "snow_side" => snow_side(t, x, y), "ice" => ice(t, x, y),
         "bark_spruce" => bark(t, x, y, &SPRUCE, 0.7), "end_spruce" => wood_end(t, x, y, &SPRUCE_W, 0.8, &|a: &Tile, b: f64, c: f64| bark(a, b, c, &SPRUCE, 0.7)),
         "leaf_spruce" => needles(t, x, y), "leaf_snow" => leaf_snow(t, x, y),

@@ -37,10 +37,10 @@ pub fn inside(x: f64, z: f64) -> bool { dim_at(x, z).is_some_and(|d| d.id == "ae
 const C: [i32; 2] = DIMS[0].center;
 
 /// Les niveaux de la capitale : la ville basse (et les ponts), la ville moyenne, la ville haute, le palais.
-/// La cité est une pyramide de six terrasses de neuf blocs : plus on monte, plus le quartier est riche. L0 la ville
+/// La cité est une pyramide de six terrasses de onze blocs : plus on monte, plus le quartier est riche. L0 la ville
 /// basse (le peuple, les marchés, le port des ponts), L1 les artisans et les citoyens, L2 les notables et les jardins,
 /// L3 le savoir et les temples, L4 le pouvoir et les grandes demeures, L5 le palais.
-pub const L0: i32 = 30; pub const L1: i32 = 39; pub const L2: i32 = 48; pub const L3: i32 = 57; pub const L4: i32 = 66; pub const L5: i32 = 75;
+pub const L0: i32 = 20; pub const L1: i32 = 31; pub const L2: i32 = 42; pub const L3: i32 = 53; pub const L4: i32 = 64; pub const L5: i32 = 75;
 /// Les limites des terrasses : la distance au palais (déformée en lobes), de la plus haute à la plus basse.
 const TIERS: [(f64, i32); 5] = [(88.0, L5), (152.0, L4), (216.0, L3), (280.0, L2), (345.0, L1)];
 /// Le centre du palais, en coordonnées locales (le centre de la dimension en 0, 0 ; le nord vers les z négatifs).
@@ -76,7 +76,7 @@ fn terrace_d(u: f64, w: f64) -> f64 { let (du, dw) = (u - PALACE[0] as f64, w - 
 fn level_of(d: f64) -> i32 { TIERS.iter().find(|t| d < t.0).map_or(L0, |t| t.1) }
 fn ramp_of(d: f64) -> f64 {
     // une rampe de dix-huit pas (un demi-bloc par pas) de part et d'autre de chaque mur de terrasse
-    for (k, (at, hi)) in TIERS.iter().enumerate() { let lo = TIERS.get(k + 1).map_or(L0, |t| t.1); let t = (at + 9.0 - d) / 18.0; if (0.0..=1.0).contains(&t) { return lo as f64 + (hi - lo) as f64 * t; } }
+    for (k, (at, hi)) in TIERS.iter().enumerate() { let lo = TIERS.get(k + 1).map_or(L0, |t| t.1); let t = (at + 11.0 - d) / 22.0; if (0.0..=1.0).contains(&t) { return lo as f64 + (hi - lo) as f64 * t; } }
     level_of(d) as f64
 }
 /// Sur une avenue ? (à moins de `half` blocs de son axe, au-delà du palais)
@@ -225,7 +225,7 @@ fn bridge(b: &mut B, k: usize) -> Gate {
     let m = model("porte monumentale"); let gs = start + 14; let c = p(gs, 0); let (_, o) = place_of(m, c[0], c[1], face); put_model(b, m, o, y, face, 50 + k as i32);
     let f = F { b, o: [o[0], y + 1, o[1]], rot: face, seed: 0 }; let (wd, dd, ht) = m.size; let (u0, u1) = (-wd / 2, -wd / 2 + wd - 1); let r = 5; let mid = (dd - 1) / 2;
     let mut barrier = Vec::new(); for u in u0 + 2 * r + 1..u1 - 2 * r { let x = u as f64 / (u1 - 2 * r) as f64; let top = 12 + ((1.0 - x * x) * 5.0) as i32; for v in 0..top { barrier.push(f.at(u, v, mid)); } }
-    let _ = ht; let b = f.b; for c in &barrier { b.n(c[0], c[1], c[2], "stained_glass_blue"); }
+    let _ = ht; let b = f.b; for c in &barrier { b.n(c[0], c[1], c[2], "aether_glass"); }
     let (z0, z1) = (p(gs - 18, -24), p(gs + 18, 24)); let lo = [z0[0].min(z1[0]), y - 8, z0[1].min(z1[1])]; let hi = [z0[0].max(z1[0]), CH as i32 - 1, z0[1].max(z1[1])];
     Gate { barrier: barrier.iter().map(|c| world(*c)).collect(), zone: (world(lo), world(hi)) }
 }
