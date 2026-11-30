@@ -32,7 +32,7 @@ fn aller_et_retour_par_les_portails() {
     assert!(s.command("/aetheria").contains("Aethéria")); ready(&mut s); assert!(s.in_aetheria()); assert!(s.camp_view().is_some(), "la cinématique de la première arrivée");
     skip(&mut s); run(&mut s, 1.0); let p = s.player.p; let pf = ae::world(ae::PLATFORM);
     assert!((p[1] - pf[1] as f64).abs() < 0.6 && (p[0] - pf[0] as f64).hypot(p[2] - pf[2] as f64) < 3.0, "debout sur la plate-forme : {p:?}");
-    assert_eq!(name(&s, [pf[0], pf[1] - 1, pf[2]]), "polished_stone"); s.add_item("iron_ingot", 3);
+    assert_eq!(name(&s, [pf[0], pf[1] - 1, pf[2]]), "aether_marble"); s.add_item("iron_ingot", 3);
     // aucune créature errante, même la nuit
     s.hour = 23.0; run(&mut s, 20.0); assert!(s.horde.foes.is_empty() && s.wild.all.is_empty(), "ni monstres ni bêtes errantes : {} {}", s.horde.foes.len(), s.wild.all.len());
     // le portail de retour, sur la place : s'y tenir un instant ramène là d'où l'on venait, l'inventaire intact
@@ -79,4 +79,12 @@ fn la_sauvegarde_garde_aetheria() {
     let t = s.save_text(); assert!(t.lines().any(|l| l.starts_with("aetheria ")));
     let mut l = Session::new(SEED, &Preset { radius: 2, lod1: 1.5, lod2: 2.5 }, 4, [0.5, 90.0, 0.5]); l.load_text(&t).unwrap(); ready(&mut l);
     assert!(l.in_aetheria() && l.flag("aetheria_vue") && l.flag("aeth_pont3"), "la partie reprend dans Aethéria"); assert_eq!(l.aeth.back.map(|b| (b[0] - home[0]).abs() < 1.0), Some(true), "et sait où revenir");
+}
+
+#[test]
+fn un_cristal_au_plafond_du_monde_se_maille() {
+    // un bloc de cristal tout en haut (la flèche du palais touche le plafond) : le maillage ne lit pas au-delà du volume
+    let mut v = vec![0 as Id; CA]; let c = by_name("crystal_blue").unwrap(); v[idx(3, CH - 1, 3)] = c; v[idx(5, 0, 5)] = c; let v = std::sync::Arc::new(v);
+    let empty = std::sync::Arc::new(vec![0 as Id; CA]); let mut m = alw_core::mesher::Mesher::new();
+    let _ = m.mesh_chunk(&mut |x, z| if x == 0 && z == 0 { v.clone() } else { empty.clone() }, 0, 0, 0);
 }

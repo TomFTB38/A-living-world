@@ -207,7 +207,7 @@ impl Mesher {
         for y in ymin..=ymax { for z in 0..CX as i32 { for x in 0..CX as i32 {
             let k = at(x, y, z); let b = self.vol[k as usize];
             // Un bloc de cristal à l'air libre : des prismes en sortent, dressés dessus, pendus dessous.
-            if lod < 2 && is_crystal_block(b) { for (n, up) in [(k + WW, true), (k - WW, false)] { if self.vol[n as usize] == 0 {
+            if lod < 2 && is_crystal_block(b) { for (n, up) in [(k + WW, true), (k - WW, false)] { if n >= 0 && (n as usize) < self.vol.len() && self.vol[n as usize] == 0 { // (pas au-dessus du plafond du monde ni sous le fond)
                 let (s, l) = (self.sky[n as usize] as f64 * 17.0, self.blk[n as usize] as f64 * 17.0); crystal_sprouts(&mut deco, BLOCKS[b as usize].faces[0] as f64, x as f64, y as f64 + if up { 1.0 } else { 0.0 }, z as f64, up, hash_int(cx * CX as i32 + x, y * 2 + up as i32, cz * CX as i32 + z, 77), s, l); } } }
             if b == 0 || is_opaque(b) { continue; }
             let (fx, fy, fz) = (x as f64, y as f64, z as f64);
