@@ -37,26 +37,27 @@ pub fn inside(x: f64, z: f64) -> bool { dim_at(x, z).is_some_and(|d| d.id == "ae
 const C: [i32; 2] = DIMS[0].center;
 
 /// Les niveaux de la capitale : la ville basse (et les ponts), la ville moyenne, la ville haute, le palais.
-/// La cité est une pyramide de six terrasses de onze blocs : plus on monte, plus le quartier est riche. L0 la ville
+/// La cité est une colline : six terrasses de neuf blocs, serrées, chacune tenue par un haut mur blanc et or, qui montent
+/// jusqu'au palais adossé à la falaise nord ; plus on monte, plus le quartier est riche. L0 la ville
 /// basse (le peuple, les marchés, le port des ponts), L1 les artisans et les citoyens, L2 les notables et les jardins,
 /// L3 le savoir et les temples, L4 le pouvoir et les grandes demeures, L5 le palais.
-pub const L0: i32 = 20; pub const L1: i32 = 31; pub const L2: i32 = 42; pub const L3: i32 = 53; pub const L4: i32 = 64; pub const L5: i32 = 75;
+pub const L0: i32 = 32; pub const L1: i32 = 41; pub const L2: i32 = 50; pub const L3: i32 = 59; pub const L4: i32 = 68; pub const L5: i32 = 77;
 /// Les limites des terrasses : la distance au palais (déformée en lobes), de la plus haute à la plus basse.
-const TIERS: [(f64, i32); 5] = [(88.0, L5), (152.0, L4), (216.0, L3), (280.0, L2), (345.0, L1)];
+const TIERS: [(f64, i32); 5] = [(64.0, L5), (102.0, L4), (138.0, L3), (174.0, L2), (210.0, L1)];
 /// Le centre du palais, en coordonnées locales (le centre de la dimension en 0, 0 ; le nord vers les z négatifs).
-pub const PALACE: [i32; 2] = [-50, -80];
+pub const PALACE: [i32; 2] = [-10, -55];
 /// La place d'arrivée (au sud-est), la plate-forme qui la domine, le portail dimensionnel (son origine : le milieu de son
 /// bord nord, au sol ; il regarde vers le sud) et la case où l'on se tient sous son arche.
-pub const PLAZA: [i32; 2] = [300, 245];
-pub const PLATFORM: [i32; 3] = [300, L0 + 14, 300];
-pub const PORTAL_O: [i32; 3] = [300, L0 + 1, 196];
+pub const PLAZA: [i32; 2] = [10, 200];
+pub const PLATFORM: [i32; 3] = [10, L0 + 14, 255];
+pub const PORTAL_O: [i32; 3] = [10, L0 + 1, 151];
 pub const RETURN_PAD: [i32; 3] = [PORTAL_O[0], PORTAL_O[1] + 4, PORTAL_O[2] + 19];
 /// Un endroit de la place, à l'écart du portail.
 pub const PLAZA_SPOT: [i32; 3] = [PLAZA[0] + 8, L0 + 1, PLAZA[1] + 4];
 /// Les quatre territoires : nom, centre local, rayon moyen.
 /// Chacun au bout d'un pont droit, à l'ouest, au nord, à l'est et au sud de la capitale (les ponts suivent les axes :
 /// leurs balustrades, leurs portes restent droites).
-pub const LANDS: [(&str, [i32; 2], f64); 4] = [("les terres corrompues", [-880, 75], 175.0), ("la forge des Titans", [-140, -860], 160.0), ("la citadelle rebelle", [920, -110], 170.0), ("le sanctuaire interdit", [95, 900], 180.0)];
+pub const LANDS: [(&str, [i32; 2], f64); 4] = [("les terres corrompues", [-570, 60], 125.0), ("la forge des Titans", [-110, -580], 115.0), ("la citadelle rebelle", [590, -80], 120.0), ("le sanctuaire interdit", [-50, 590], 125.0)];
 /// Le décalage de chaque pont par rapport au centre, en travers de son cap : les quatre ponts ne se croisent pas en étoile.
 pub const BRIDGE_OFF: [i32; 4] = [-60, -120, -90, 80];
 /// Le cap de chaque pont depuis le centre (0 : ouest, 1 : nord, 2 : est, 3 : sud).
@@ -68,15 +69,15 @@ fn noise() -> &'static Noise { static N: OnceLock<Noise> = OnceLock::new(); N.ge
 pub(crate) fn id(n: &str) -> Id { by_name(n).unwrap_or_else(|| panic!("bloc inconnu : {n}")) }
 
 /// Le rayon de la capitale dans la direction `a` (vue du centre) : une masse irrégulière, plus longue d'est en ouest.
-pub fn capital_r(a: f64) -> f64 { 420.0 + 46.0 * (2.0 * a + 0.6).sin() + 28.0 * (3.0 * a + 2.2).sin() + 14.0 * (7.0 * a + 1.0).sin() }
+pub fn capital_r(a: f64) -> f64 { 250.0 + 22.0 * (2.0 * a + 0.6).sin() + 14.0 * (3.0 * a + 2.2).sin() + 7.0 * (7.0 * a + 1.0).sin() }
 fn land_r(k: usize, a: f64) -> f64 { let r = LANDS[k].2; r * (1.0 + 0.16 * (2.0 * a + k as f64).sin() + 0.1 * (3.0 * a + 1.7 * k as f64).sin() + 0.05 * (6.0 * a + k as f64 * 0.5).sin()) }
 /// Distance au palais, déformée : les terrasses dessinent des lobes, pas des anneaux.
-fn terrace_d(u: f64, w: f64) -> f64 { let (du, dw) = (u - PALACE[0] as f64, w - PALACE[1] as f64); let a = dw.atan2(du); du.hypot(dw) * (1.0 + 0.17 * (3.0 * a + 0.8).sin() + 0.08 * (5.0 * a + 2.0).sin()) + 6.0 * noise().n2(u / 40.0, w / 40.0) }
+fn terrace_d(u: f64, w: f64) -> f64 { let (du, dw) = (u - PALACE[0] as f64, w - PALACE[1] as f64); let a = dw.atan2(du); du.hypot(dw) * (1.0 + 0.07 * (3.0 * a + 0.8).sin() + 0.03 * (5.0 * a + 2.0).sin()) + 3.0 * noise().n2(u / 40.0, w / 40.0) }
 /// Le niveau en marches (hors avenues) et en rampe douce (sur les avenues : un demi-bloc par pas).
 fn level_of(d: f64) -> i32 { TIERS.iter().find(|t| d < t.0).map_or(L0, |t| t.1) }
 fn ramp_of(d: f64) -> f64 {
     // une rampe de dix-huit pas (un demi-bloc par pas) de part et d'autre de chaque mur de terrasse
-    for (k, (at, hi)) in TIERS.iter().enumerate() { let lo = TIERS.get(k + 1).map_or(L0, |t| t.1); let t = (at + 11.0 - d) / 22.0; if (0.0..=1.0).contains(&t) { return lo as f64 + (hi - lo) as f64 * t; } }
+    for (k, (at, hi)) in TIERS.iter().enumerate() { let lo = TIERS.get(k + 1).map_or(L0, |t| t.1); let t = (at + 9.0 - d) / 18.0; if (0.0..=1.0).contains(&t) { return lo as f64 + (hi - lo) as f64 * t; } }
     level_of(d) as f64
 }
 /// Sur une avenue ? (à moins de `half` blocs de son axe, au-delà du palais)
@@ -150,7 +151,7 @@ fn city(b: &mut B) {
     for k in 0..26 { let (z, h2) = (pf[2] - 8 - k, (pf[1] - 1) * 2 - k); for x in pf[0] - 2..=pf[0] + 2 { b.put([x, L0 + 1, z], [x, h2 / 2 - if h2 % 2 == 1 { 0 } else { 1 }, z], "marble"); if h2 % 2 == 1 { b.n(x, h2 / 2, z, "marble_slab"); } } }
     for (u, w) in [(PLAZA[0] - 20, PLAZA[1] + 8), (PLAZA[0] + 20, PLAZA[1] + 8)] { let m = model("fontaine monumentale"); let (_, o) = place_of(m, u, w, 2); put_model(b, m, o, L0, 2, 3); }
     // la carte des terrasses, une fois pour toutes (pas de 1 bloc), et l'occupation
-    const R: i32 = 470; let n = (2 * R + 1) as usize; let mut lv = vec![-1i8; n * n]; let at = |u: i32, w: i32| ((u + R) as usize) + ((w + R) as usize) * n;
+    const R: i32 = 300; let n = (2 * R + 1) as usize; let mut lv = vec![-1i8; n * n]; let at = |u: i32, w: i32| ((u + R) as usize) + ((w + R) as usize) * n;
     for w in -R..=R { for u in -R..=R { if let Some((t, av)) = capital_top(u as f64 + 0.5, w as f64 + 0.5) { lv[at(u, w)] = if av { -2 } else { t as i8 }; } } }
     let mut busy = vec![false; n * n];
     let mark = |busy: &mut Vec<bool>, r: [i32; 4]| { for w in r[1].max(-R)..=r[3].min(R) { for u in r[0].max(-R)..=r[2].min(R) { busy[at(u, w)] = true; } } };
@@ -161,11 +162,11 @@ fn city(b: &mut B) {
     // plus haut, plus riche : chaque terrasse a ses bâtiments (secteur vu du palais en radians — 0 au sud, croissant vers l'est —)
     let quarters: [(i32, f64, f64, &[&str]); 13] = [
         (L5, -3.2, 3.2, &["jardin suspendu monumental", "pavillon de jardin", "fontaine monumentale"]),
-        (L4, -3.2, 0.0, &["hôtel du Conseil", "tribunal", "archives centrales", "ambassade", "pavillon de jardin"]),
-        (L4, 0.0, 3.2, &["villa suspendue", "centrale d'Éther", "réservoir d'Éther", "résidence de notable", "fontaine monumentale"]),
-        (L3, -1.6, 0.6, &["temple de l'Éther", "sanctuaire", "cloître", "autel céleste"]),
-        (L3, 0.6, 3.2, &["académie", "bibliothèque", "musée des reliques", "théâtre", "observatoire"]),
-        (L3, -3.2, -1.6, &["centre de recherche", "laboratoire", "observatoire", "atelier d'automates"]),
+        (L4, -3.2, 0.0, &["hôtel du Conseil", "tribunal", "archives centrales", "ambassade", "résidence de notable", "pavillon de jardin", "autel céleste"]),
+        (L4, 0.0, 3.2, &["villa suspendue", "centrale d'Éther", "réservoir d'Éther", "résidence de notable", "maison noble", "fontaine monumentale"]),
+        (L3, -1.6, 0.6, &["temple de l'Éther", "sanctuaire", "cloître", "autel céleste", "pavillon de jardin"]),
+        (L3, 0.6, 3.2, &["académie", "bibliothèque", "musée des reliques", "théâtre", "observatoire", "maison noble", "autel céleste"]),
+        (L3, -3.2, -1.6, &["centre de recherche", "laboratoire", "observatoire", "atelier d'automates", "maison noble"]),
         (L2, -3.2, 3.2, &["place monumentale", "jardin botanique", "résidence de notable", "maison noble", "bains publics", "serre aethérienne", "pavillon de jardin", "fontaine monumentale"]),
         (L1, -1.0, 1.3, &["caserne des Gardiens", "arsenal", "bastion d'angle", "tour de garde"]),
         (L1, 1.3, 3.2, &["maison double", "maison à terrasse", "relais de transport", "taverne", "maison résidentielle", "ascenseur aethérien"]),
@@ -180,15 +181,65 @@ fn city(b: &mut B) {
             let mut w = -R + 4; while w < R - 4 { let mut u = -R + 4 + ((w / 6) % 2) * 3; while u < R - 4 {
                 let (du, dw) = ((u - PALACE[0]) as f64, (w - PALACE[1]) as f64); let a = du.atan2(dw); // 0 au sud, croissant vers l'est
                 if a >= *a0 && a < *a1 && lv[at(u, w)] == *y as i8 && !busy[at(u, w)] {
-                    let rot = rot_to(-du, -dw); let (r, o) = place_of(m, u, w, rot); let r2 = [r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3];
+                    let rot = rot_to(-du, -dw); let (r, o) = place_of(m, u, w, rot); let r2 = [r[0] - 2, r[1] - 2, r[2] + 2, r[3] + 2];
                     if free(&lv, &busy, r2, *y as i8) { put_model(b, m, o, *y, rot, seed); seed += 1; mark(&mut busy, r2); placed += 1; if placed >= cap { break; } }
                 }
                 u += 6; } if placed >= cap { break; } w += 6; }
         }
     }
+    // La verdure : au bord de chaque terrasse, une bande d'herbe et de fleurs, des cyprès en rang, du lierre qui pend
+    // le long du mur ; dans les espaces restés libres, des bosquets et des arbres en fleurs.
+    let lvl = |u: i32, w: i32| if u < -R || w < -R || u > R || w > R { -1 } else { lv[at(u, w)] };
+    for w in -R + 1..R { for u in -R + 1..R { let y = lvl(u, w); if y < 0 || busy[at(u, w)] { continue; }
+        let low = (1..=3).find_map(|k| [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().find(|(a, b)| { let l = lvl(u + a * k, w + b * k); l >= 0 && l < y - 3 }).map(|d| (k, *d)));
+        let Some((k, (da, db))) = low else { continue }; let y = y as i32; let h = hash_float(u, w, 31, 1);
+        b_grass(b, u, y, w);
+        if k == 2 && (u * 3 + w * 5).rem_euclid(9) == 0 { cypress(b, u, y + 1, w, h); }
+        else if k == 1 { if h < 0.5 { let lo = lvl(u + da, w + db) as i32; let n = 2 + (h * 12.0) as i32; b.put([u + da, (y - n).max(lo + 1), w + db], [u + da, y - 1, w + db], "vine"); } }
+        else if h < 0.3 { b.n(u, y + 1, w, ["pink_flower", "yellow_flower", "fern", "pink_flower"][(h * 13.0) as usize % 4]); }
+    } }
+    let mut w = -R + 3; while w < R - 3 { let mut u = -R + 3 + (w / 8 % 2) * 4; while u < R - 3 {
+        let y = lvl(u, w); let h = hash_float(u, w, 37, 1);
+        if y >= 0 && (-2..=2).all(|dw| (-2..=2).all(|du| lvl(u + du, w + dw) == y && !busy[at(u + du, w + dw)])) && h < 0.55 {
+            let y = y as i32; for (du, dw) in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)] { b_grass(b, u + du, y, w + dw); }
+            if h < 0.3 { cypress(b, u, y + 1, w, h); } else { blossom(b, u, y + 1, w, h); } mark(&mut busy, [u - 2, w - 2, u + 2, w + 2]); }
+        u += 8; } w += 8; }
     // Les cascades d'Éther : des rideaux de lumière qui tombent du bord dans l'abîme.
     for k in 0..12 { let a = k as f64 * 0.52 + 0.3; if BRIDGE_DIR.iter().any(|d| ((d[1] as f64).atan2(d[0] as f64) - a).rem_euclid(std::f64::consts::TAU).min((a - (d[1] as f64).atan2(d[0] as f64)).rem_euclid(std::f64::consts::TAU)) < 0.12) { continue; }
-        let r = capital_r(a) + 1.0; let (x, z) = ((a.cos() * r) as i32, (a.sin() * r) as i32); for dx in -2..=2 { b.put([x + dx, 4, z], [x + dx, L0 - 1, z], "light_beam"); } }
+        let r = capital_r(a) + 1.0; let (x, z) = ((a.cos() * r) as i32, (a.sin() * r) as i32); let top = capital_top(a.cos() * (r - 4.0), a.sin() * (r - 4.0)).map_or(L0, |t| t.0 as i32);
+        for dx in -2..=2 { b.put([x + dx, 4, z], [x + dx, top - 3, z], "light_beam"); } }
+    // Les îlots : des rochers flottants autour de la cité, couverts d'herbe, certains avec un arbre.
+    for (i, l) in islets().iter().enumerate() { let h = hash_float(i as i32, 0, 41, 1); if l.r > 9.0 { if h < 0.5 { cypress(b, l.c[0], l.y + 1, l.c[1], h); } else { blossom(b, l.c[0], l.y + 1, l.c[1], h); } } }
+}
+fn b_grass(b: &mut B, u: i32, y: i32, w: i32) { b.n(u, y, w, "grass"); }
+/// Un cyprès : un fût étroit et sombre, plus large au milieu.
+fn cypress(b: &mut B, u: i32, y: i32, w: i32, h: f64) {
+    let t = 7 + (h * 40.0) as i32 % 5; b.put([u, y, w], [u, y + 1, w], "oak_log");
+    b.put([u, y + 1, w], [u, y + t, w], "spruce_leaves"); b.put([u - 1, y + 2, w], [u + 1, y + t - 2, w], "spruce_leaves"); b.put([u, y + 2, w - 1], [u, y + t - 2, w + 1], "spruce_leaves");
+}
+/// Un arbre en fleurs, en boule.
+fn blossom(b: &mut B, u: i32, y: i32, w: i32, h: f64) {
+    let t = 3 + (h * 30.0) as i32 % 3; let leaf = if h > 0.8 { "oak_leaves" } else { "cherry_leaves" }; b.put([u, y, w], [u, y + t, w], "oak_log");
+    b.put([u - 2, y + t, w - 1], [u + 2, y + t + 1, w + 1], leaf); b.put([u - 1, y + t, w - 2], [u + 1, y + t + 1, w + 2], leaf); b.put([u - 1, y + t + 2, w - 1], [u + 1, y + t + 2, w + 1], leaf);
+}
+/// Un îlot flottant : son centre (local), son rayon, la hauteur de son dessus.
+pub struct Islet { pub c: [i32; 2], pub r: f64, pub y: i32 }
+/// Les îlots, tirés une fois : autour de la capitale, loin des ponts et des territoires.
+pub fn islets() -> &'static [Islet] {
+    static I: OnceLock<Vec<Islet>> = OnceLock::new();
+    I.get_or_init(|| { let mut v: Vec<Islet> = Vec::new();
+        for i in 0..400 { if v.len() >= 26 { break; }
+            let (a, d) = (hash_float(i, 1, 43, 1) * std::f64::consts::TAU, 300.0 + hash_float(i, 1, 43, 2) * 420.0); let r = 5.0 + hash_float(i, 1, 43, 3).powi(2) * 20.0;
+            let c = [(a.cos() * d) as i32, (a.sin() * d) as i32]; let y = 12 + (hash_float(i, 1, 43, 4) * 60.0) as i32;
+            if d < capital_r(a) + r + 25.0 || LANDS.iter().any(|l| ((c[0] - l.1[0]) as f64).hypot((c[1] - l.1[1]) as f64) < l.2 * 1.35 + r + 20.0) { continue; }
+            if (0..4).any(|k| (0..80).any(|s| { let p = bridge_pt(k, s * 10, 0); ((c[0] - p[0]) as f64).hypot((c[1] - p[1]) as f64) < r + 28.0 })) { continue; }
+            if v.iter().any(|o| ((c[0] - o.c[0]) as f64).hypot((c[1] - o.c[1]) as f64) < r + o.r + 14.0) { continue; }
+            v.push(Islet { c, r, y }); }
+        v })
+}
+fn islet_top(u: f64, w: f64) -> Option<(f64, f64)> {
+    islets().iter().find_map(|l| { let (du, dw) = (u - l.c[0] as f64, w - l.c[1] as f64); let rr = l.r * (1.0 + 0.2 * (3.0 * dw.atan2(du) + l.y as f64).sin()); let d = du.hypot(dw);
+        (d < rr).then(|| (l.y as f64 + ((1.0 - d / rr) * 3.0).floor(), rr - d)) })
 }
 /// Un territoire : son relief est dans `land_top` ; ici, ce qui le distingue, et quelques bâtiments tournés vers son pont.
 fn land(b: &mut B, k: usize) {
@@ -234,7 +285,8 @@ pub fn chunk(cx: i32, cz: i32) -> Option<Vec<Id>> {
     let (ox, oz) = (cx * CX as i32, cz * CX as i32); if !inside(ox as f64 + 16.0, oz as f64 + 16.0) { return None; }
     let mut v = vec![0 as Id; CA]; let n = CX as i32;
     let (ae_marble, ae_carved, balus, arched, pillar, brass_slab) = (id("aether_marble"), id("aether_carved"), id("balustrade_stone"), id("window_arched"), id("stone_pillar"), id("brass_slab"));
-    let (grass, _dirt, stone, marble, pav, slab, dark, basalt, ash) = (id("grass"), id("dirt"), id("stone"), id("marble"), id("polished_stone"), id("marble_slab"), id("marble_black"), id("basalt"), id("ashlar"));
+    let (grass, _dirt, stone, _marble, pav, slab, dark, basalt, ash) = (id("grass"), id("dirt"), id("stone"), id("marble"), id("polished_stone"), id("marble_slab"), id("marble_black"), id("basalt"), id("ashlar"));
+    let (mossy, granite, ae_slab) = (id("mossy_stone"), id("granite"), id("aether_marble_slab"));
     for lz in 0..n { for lx in 0..n {
         let (x, z) = (ox + lx, oz + lz); let (u, w) = ((x - C[0]) as f64 + 0.5, (z - C[1]) as f64 + 0.5);
         let set = |v: &mut Vec<Id>, y: i32, b: Id| if (0..CH as i32).contains(&y) { v[crate::blocks::idx(lx as usize, y as usize, lz as usize)] = b; };
@@ -244,14 +296,21 @@ pub fn chunk(cx: i32, cz: i32) -> Option<Vec<Id>> {
                 let a = (u - PALACE[0] as f64).atan2(w - PALACE[1] as f64); let garden = t as i32 == L1 && (a > 1.6 || a < -2.4);
                 (t, if avenue { pav } else if garden || e < 3.0 { grass } else if x.rem_euclid(8) == 0 || z.rem_euclid(8) == 0 { ae_marble } else { pav }, ae_marble, e) }
             else if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let e = (land_r(k, dw.atan2(du)) - du.hypot(dw)).max(0.0); (t, [id("mycelium"), basalt, grass, dark][k], [stone, basalt, ash, dark][k], e) }
+            else if let Some((t, e)) = islet_top(u, w) { (t, grass, stone, e) }
             else { continue };
         let yt = top.floor() as i32; let half = top - yt as f64 >= 0.5;
-        let depth = 6.0 + (edge_r / 2.2).min(70.0) + 10.0 * (noise().n2(u / 9.0, w / 9.0) * 0.5 + 0.5) * (edge_r / 30.0).min(1.0);
-        let bottom = (yt as f64 - depth).max(3.0) as i32;
-        for y in bottom..=yt { set(&mut v, y, if y == yt { under } else if yt - y <= 12 { cover } else { stone }); }
+        // le dessous : une falaise qui plonge en pointes (des aiguilles de roche), moussue
+        let spikes = (noise().n2(u / 11.0, w / 11.0) * 0.5 + 0.5).powi(2) * 30.0 * (edge_r / 12.0).min(1.0);
+        let depth = 8.0 + (edge_r * 0.9).min(90.0) + spikes + 6.0 * (noise().n2(u / 5.0, w / 5.0) * 0.5 + 0.5);
+        let bottom = (yt as f64 - depth).max(2.0) as i32; let band = if cover == ae_marble { 10 } else { 3 };
+        let moss = |y: i32| noise().n2(u / 7.0 + y as f64 / 9.0, w / 7.0) > 0.15;
+        for y in bottom..=yt { set(&mut v, y, if y == yt { under } else if yt - y <= band { cover } else if moss(y) { mossy } else if (y + x + z).rem_euclid(7) == 0 { granite } else { stone }); }
         if half { set(&mut v, yt + 1, slab); }
         // le parapet au bord de la capitale (sauf au départ des ponts et devant la plate-forme)
-        if cover == ae_marble && edge_r < 1.5 && !on_bridge_start(u, w) && (u - PLATFORM[0] as f64).hypot(w - PLATFORM[2] as f64) > 12.0 { set(&mut v, yt + 1, marble); if (x + z).rem_euclid(12) == 0 { set(&mut v, yt + 2, id("crystal_white")); } }
+        // le rempart au bord de la capitale : trois blocs de mur, un chemin de ronde, des créneaux
+        if cover == ae_marble && edge_r < 2.5 && !on_bridge_start(u, w) && (u - PLATFORM[0] as f64).hypot(w - PLATFORM[2] as f64) > 12.0 {
+            if edge_r < 1.2 { for y in yt + 1..=yt + 3 { set(&mut v, y, ae_marble); } set(&mut v, yt + 3, ae_carved); if (x + z).rem_euclid(2) == 0 { set(&mut v, yt + 4, ae_marble); } if (x + z).rem_euclid(24) == 0 { set(&mut v, yt + 5, id("crystal_white")); } }
+            else { set(&mut v, yt + 1, ae_marble); set(&mut v, yt + 2, ae_slab); } }
         // Les murs de terrasse, sculptés : en haut, une bordure de pierre sculptée et une balustrade ; dans le mur, des
         // fenêtres cintrées tous les six pas (les maisons creusées dans la terrasse) ; au pied, des pilastres d'or et de marbre.
         if cover == ae_marble && edge_r >= 1.5 && capital_top(u, w).is_some_and(|t| !t.1) {
@@ -279,7 +338,7 @@ pub fn bridge_pt(k: usize, s: i32, q: i32) -> [i32; 2] { let d = BRIDGE_DIR[k]; 
 fn bridge_start(k: usize) -> i32 { static S: OnceLock<[i32; 4]> = OnceLock::new(); S.get_or_init(|| [0, 1, 2, 3].map(bridge_start_of))[k] }
 fn bridge_start_of(k: usize) -> i32 { let mut s = 0; while s < 600 { let c = bridge_pt(k, s, 0); if capital_top(c[0] as f64 + 0.5, c[1] as f64 + 0.5).is_none() { break; } s += 1; } s - 6 }
 /// La hauteur du sol (pour le relief lointain, la carte) : `None` au-dessus du vide.
-pub fn ground(x: f64, z: f64) -> Option<f64> { let (u, w) = (x - C[0] as f64, z - C[1] as f64); capital_top(u, w).map(|t| t.0).or_else(|| (0..4).find_map(|k| land_top(k, u, w))) }
+pub fn ground(x: f64, z: f64) -> Option<f64> { let (u, w) = (x - C[0] as f64, z - C[1] as f64); capital_top(u, w).map(|t| t.0).or_else(|| (0..4).find_map(|k| land_top(k, u, w))).or_else(|| islet_top(u, w).map(|t| t.0)) }
 
 // --------------------------------------------------------------------------------------------- dans la partie
 /// Ce que la partie retient d'Aethéria (enregistré) : d'où l'on est venu, le dernier endroit sûr, les portes ouvertes.

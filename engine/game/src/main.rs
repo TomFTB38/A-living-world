@@ -1219,7 +1219,7 @@ fn capture(a: &[String]) {
         let _ = s.command("/aetheria"); for _ in 0..12 { s.camp_skip(); s.tick(dt, none, Actions::default()); }
         let palace = { let p = alw_core::aetheria::PALACE; w([p[0], alw_core::aetheria::L5 + 14, p[1]]) };
         match k {
-            "haut" => { s.player.fly = true; s.player.p = w([260, alw_core::aetheria::L0 + 44, 235]); /* de biais, au-dessus de la ville basse : les terrasses montent vers le palais */ }
+            "haut" => { s.player.fly = true; s.player.p = w([120, 105, 300]); /* au sud-est, au-dessus du vide : la colline entière, du rempart au palais */ }
             "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;
                 s.player.p = [b[0] as f64 + 0.5 - d[0] as f64 * 34.0 + d[1] as f64 * 14.0, alw_core::aetheria::L0 as f64 + 7.0, b[2] as f64 + 0.5 - d[1] as f64 * 34.0 - d[0] as f64 * 14.0]; }
             "terres" => { let l = alw_core::aetheria::LANDS[0].1; s.player.fly = true; s.player.p = w([l[0] + 150, alw_core::aetheria::L0 + 40, l[1] - 90]); }
