@@ -1,0 +1,246 @@
+//! Les patrons de bâtiments d'Aethéria, d'après les deux planches « Patrons de bâtiments » : plus de quarante modèles, en
+//! dix familles (habitations, commerces, nature, recherche, culture, défense, spirituel, gouvernance, vie de la cité,
+//! structures majeures), chacun à ses dimensions (largeur × profondeur × hauteur, en blocs).
+//!
+//! Le style commun : marbre blanc sur un socle de pierre sculptée, chaînes d'angle, corniches et coupoles d'or (le laiton),
+//! fenêtres cintrées, portes en arc, colonnes cannelées, balustrades, bannières bleues, flèches couronnées d'un cristal
+//! d'Éther, lanternes, jardinières, arbres en fleurs, verdure sur les toits. Les modèles se composent de quelques
+//! archétypes (un corps de bâtiment, une halle, une serre, une rotonde, une tour, un théâtre, une place, un cloître, un
+//! portail, une porte de pont, un jardin en terrasses, le palais) réglés par leurs dimensions et leurs options : on en
+//! ajoute un en une ligne de `MODELS`.
+//!
+//! Chaque modèle se dessine dans son repère : largeur `u` (centrée sur 0), profondeur `w` (de 0 au fond jusqu'à la façade
+//! en `d - 1`), hauteur `v` (0 : le sol) ; la façade regarde vers `+w`, et le repère se tourne d'un quart de tour à la fois.
+use crate::aetheria::{id, B};
+use crate::blocks::Id;
+use crate::shapes::variant;
+
+/// L'archétype d'un modèle et ses options.
+#[derive(Clone, Copy, Debug)]
+pub enum Arch {
+    /// Un corps de bâtiment : sa hauteur de murs (en part de la hauteur), une coupole, une colonnade en façade, des flèches,
+    /// des tours d'angle, des verrières, un toit-jardin, des auvents de boutique, et ce qu'on met dedans.
+    Corps { walls: f32, dome: bool, colonnade: bool, spires: bool, towers: bool, glass: bool, garden: bool, awning: bool, inner: Inner, portal: bool },
+    Halle, Serre { farm: bool }, Rotonde { water: bool, ring: bool, beam: bool }, Tour { wide: bool, beam: bool }, Theatre, Place, Cloitre, Portail, Porte, Jardin, Palais,
+}
+/// Ce qui meuble l'intérieur.
+#[derive(Clone, Copy, Debug, PartialEq)] pub enum Inner { Rien, Livres, Tonneaux, Trone, Lits, Etabli, Cristaux }
+/// Un modèle : son nom, sa famille, ses dimensions (largeur, profondeur, hauteur) et son archétype.
+pub struct Model { pub name: &'static str, pub cat: &'static str, pub size: (i32, i32, i32), pub arch: Arch }
+const fn corps(walls: f32, dome: bool, colonnade: bool, spires: bool, towers: bool, glass: bool, garden: bool, awning: bool, inner: Inner, portal: bool) -> Arch { Arch::Corps { walls, dome, colonnade, spires, towers, glass, garden, awning, inner, portal } }
+use Inner::*;
+pub const MODELS: &[Model] = &[
+    // Habitations et résidences
+    Model { name: "maison de citoyen", cat: "habitation", size: (13, 11, 12), arch: corps(0.62, true, false, true, false, false, false, false, Lits, false) },
+    Model { name: "maison à terrasse", cat: "habitation", size: (15, 13, 14), arch: corps(0.7, false, false, true, false, false, true, false, Lits, false) },
+    Model { name: "maison double", cat: "habitation", size: (17, 15, 15), arch: corps(0.72, true, false, true, false, false, false, false, Lits, false) },
+    Model { name: "maison résidentielle", cat: "habitation", size: (13, 11, 10), arch: corps(0.7, true, false, true, false, false, false, false, Lits, false) },
+    Model { name: "immeuble résidentiel", cat: "habitation", size: (17, 15, 18), arch: corps(0.85, false, false, true, false, false, true, false, Lits, false) },
+    Model { name: "résidence de notable", cat: "habitation", size: (21, 17, 19), arch: corps(0.62, true, true, true, false, false, false, false, Lits, false) },
+    Model { name: "maison noble", cat: "habitation", size: (21, 17, 14), arch: corps(0.78, true, true, true, false, false, false, false, Lits, false) },
+    Model { name: "villa suspendue", cat: "habitation", size: (29, 23, 26), arch: corps(0.55, true, true, true, true, false, true, false, Lits, false) },
+    // Commerces et artisanat
+    Model { name: "boutique", cat: "commerce", size: (15, 11, 12), arch: corps(0.72, true, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "échoppe d'artisan", cat: "commerce", size: (13, 9, 10), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
+    Model { name: "taverne", cat: "commerce", size: (23, 19, 18), arch: corps(0.62, true, false, true, false, false, false, true, Tonneaux, false) },
+    Model { name: "halle de marché", cat: "commerce", size: (35, 25, 18), arch: Arch::Halle },
+    // Agriculture et nature
+    Model { name: "serre aethérienne", cat: "nature", size: (21, 17, 16), arch: Arch::Serre { farm: false } },
+    Model { name: "jardin botanique", cat: "nature", size: (29, 25, 22), arch: Arch::Serre { farm: false } },
+    Model { name: "ferme suspendue", cat: "nature", size: (25, 21, 18), arch: Arch::Serre { farm: true } },
+    Model { name: "pavillon de jardin", cat: "nature", size: (19, 19, 18), arch: Arch::Rotonde { water: true, ring: false, beam: false } },
+    // Recherche et technologie
+    Model { name: "laboratoire", cat: "recherche", size: (29, 25, 26), arch: corps(0.5, true, false, true, false, true, false, false, Cristaux, false) },
+    Model { name: "observatoire", cat: "recherche", size: (27, 27, 30), arch: Arch::Rotonde { water: false, ring: true, beam: false } },
+    Model { name: "atelier d'automates", cat: "recherche", size: (23, 19, 17), arch: corps(0.7, false, false, true, false, false, false, false, Etabli, false) },
+    Model { name: "centre de recherche", cat: "recherche", size: (41, 31, 34), arch: corps(0.5, true, true, true, true, true, false, false, Cristaux, false) },
+    // Culture et savoir
+    Model { name: "bibliothèque", cat: "culture", size: (39, 29, 32), arch: corps(0.5, true, true, true, false, false, false, false, Livres, false) },
+    Model { name: "académie", cat: "culture", size: (45, 35, 28), arch: corps(0.58, true, true, true, true, false, false, false, Livres, false) },
+    Model { name: "théâtre", cat: "culture", size: (37, 27, 24), arch: Arch::Theatre },
+    Model { name: "musée des reliques", cat: "culture", size: (31, 25, 20), arch: corps(0.65, true, true, false, false, false, false, false, Cristaux, false) },
+    // Puissance et défense
+    Model { name: "caserne des Gardiens", cat: "defense", size: (35, 29, 25), arch: corps(0.6, false, false, true, true, false, false, false, Lits, false) },
+    Model { name: "arsenal", cat: "defense", size: (27, 21, 18), arch: corps(0.7, false, false, false, true, false, false, true, Etabli, false) },
+    Model { name: "tour de garde", cat: "defense", size: (13, 13, 35), arch: Arch::Tour { wide: false, beam: false } },
+    Model { name: "bastion d'angle", cat: "defense", size: (25, 25, 28), arch: Arch::Tour { wide: true, beam: false } },
+    // Spirituel et philosophie
+    Model { name: "temple de l'Éther", cat: "spirituel", size: (41, 35, 40), arch: corps(0.5, true, true, true, true, false, false, false, Rien, true) },
+    Model { name: "sanctuaire", cat: "spirituel", size: (25, 21, 24), arch: corps(0.55, true, true, true, false, false, false, false, Rien, true) },
+    Model { name: "cloître", cat: "spirituel", size: (29, 23, 20), arch: Arch::Cloitre },
+    Model { name: "autel céleste", cat: "spirituel", size: (19, 19, 16), arch: Arch::Rotonde { water: false, ring: false, beam: true } },
+    // Gouvernance et institutions
+    Model { name: "hôtel du Conseil", cat: "gouvernance", size: (45, 33, 30), arch: corps(0.55, true, true, true, true, false, false, false, Trone, false) },
+    Model { name: "ambassade", cat: "gouvernance", size: (31, 23, 22), arch: corps(0.65, true, true, true, false, false, false, false, Rien, false) },
+    Model { name: "tribunal", cat: "gouvernance", size: (33, 25, 24), arch: corps(0.6, false, true, true, true, false, false, false, Trone, false) },
+    Model { name: "archives centrales", cat: "gouvernance", size: (39, 31, 30), arch: corps(0.55, true, true, true, false, false, false, false, Livres, false) },
+    // Infrastructures et vie de la cité
+    Model { name: "fontaine monumentale", cat: "cite", size: (17, 17, 18), arch: Arch::Rotonde { water: true, ring: false, beam: true } },
+    Model { name: "bains publics", cat: "cite", size: (27, 21, 18), arch: corps(0.65, true, true, false, false, false, false, false, Rien, false) },
+    Model { name: "place monumentale", cat: "cite", size: (45, 45, 12), arch: Arch::Place },
+    Model { name: "relais de transport", cat: "cite", size: (23, 19, 16), arch: corps(0.7, true, true, false, false, false, false, true, Tonneaux, false) },
+    // Structures majeures et uniques
+    Model { name: "centrale d'Éther", cat: "majeur", size: (45, 35, 38), arch: corps(0.45, true, true, true, true, true, false, false, Cristaux, true) },
+    Model { name: "portail dimensionnel", cat: "majeur", size: (39, 39, 35), arch: Arch::Portail },
+    Model { name: "porte monumentale", cat: "majeur", size: (31, 15, 32), arch: Arch::Porte },
+    Model { name: "ascenseur aethérien", cat: "majeur", size: (11, 11, 28), arch: Arch::Tour { wide: false, beam: true } },
+    Model { name: "réservoir d'Éther", cat: "majeur", size: (27, 21, 24), arch: Arch::Rotonde { water: true, ring: true, beam: true } },
+    Model { name: "jardin suspendu monumental", cat: "majeur", size: (61, 45, 32), arch: Arch::Jardin },
+    Model { name: "palais de l'Éternité", cat: "majeur", size: (95, 75, 58), arch: Arch::Palais },
+];
+pub fn model(name: &str) -> &'static Model { MODELS.iter().find(|m| m.name == name).unwrap_or_else(|| panic!("modèle inconnu : {name}")) }
+
+/// Un repère posé : origine (le milieu du bord du fond, au sol), quart de tour (0 : façade vers +z, 1 : +x, 2 : -z, 3 : -x).
+pub struct F<'a> { pub(crate) b: &'a mut B, pub o: [i32; 3], pub rot: u8, pub seed: i32 }
+impl F<'_> {
+    fn xz(&self, u: i32, w: i32) -> (i32, i32) { let (x, z) = match self.rot % 4 { 0 => (u, w), 1 => (w, -u), 2 => (-u, -w), _ => (-w, u) }; (self.o[0] + x, self.o[2] + z) }
+    pub(crate) fn at(&self, u: i32, v: i32, w: i32) -> [i32; 3] { let (x, z) = self.xz(u, w); [x, self.o[1] + v, z] }
+    fn bx(&mut self, u0: i32, v0: i32, w0: i32, u1: i32, v1: i32, w1: i32, n: &str) { let (a, b) = (self.at(u0, v0, w0), self.at(u1, v1, w1)); self.b.put(a, b, n); }
+    fn air(&mut self, u0: i32, v0: i32, w0: i32, u1: i32, v1: i32, w1: i32) { let (a, b) = (self.at(u0, v0, w0), self.at(u1, v1, w1)); self.b.air(a, b); }
+    fn n(&mut self, u: i32, v: i32, w: i32, n: &str) { self.bx(u, v, w, u, v, w, n); }
+    /// Un bloc orienté (escalier, balustrade, fenêtre cintrée, bannière…) : `f` est son sens dans le repère du modèle.
+    fn t(&mut self, u: i32, v: i32, w: i32, n: &str, f: u8) { let id: Id = variant(id(n), (f + self.rot) % 4, false, false, false); let p = self.at(u, v, w); self.b.put_id(p, p, id); }
+    fn h(&self, k: i32) -> f64 { crate::noise::hash_float(self.o[0], self.o[2], self.seed, k) }
+
+    // -------- les éléments du style
+    /// Un corps de bâtiment : socle sculpté, murs de marbre, plancher, chaînes d'angle, fenêtres cintrées sur les quatre faces,
+    /// corniche d'or et balustrade.
+    fn body(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v0: i32, v1: i32, glass: bool) {
+        self.bx(u0, v0, w0, u1, v1, w1, "marble"); self.air(u0 + 1, v0 + 1, w0 + 1, u1 - 1, v1 - 1, w1 - 1);
+        self.bx(u0, v0, w0, u1, v0, w1, "chiseled_stone"); self.bx(u0 + 1, v0, w0 + 1, u1 - 1, v0, w1 - 1, "polished_stone");
+        let mut v = v0 + 2; while v + 2 < v1 { let top = (v + 2).min(v1 - 1);
+            for u in (u0 + 2..u1 - 1).step_by(3) { for (w, f) in [(w0, 2u8), (w1, 0)] { for y in v..top { if glass { self.n(u, y, w, "stained_glass"); } else { self.t(u, y, w, "window_arched", f); } } } }
+            for w in (w0 + 2..w1 - 1).step_by(3) { for (u, f) in [(u0, 3u8), (u1, 1)] { for y in v..top { if glass { self.n(u, y, w, "stained_glass"); } else { self.t(u, y, w, "window_arched", f); } } } }
+            if v > v0 + 2 { self.bx(u0, v - 1, w0, u1, v - 1, w0, "chiseled_stone"); self.bx(u0, v - 1, w1, u1, v - 1, w1, "chiseled_stone"); } // le bandeau entre deux étages
+            v += 4; }
+        for u in [u0, u1] { for w in [w0, w1] { self.bx(u, v0 + 1, w, u, v1 - 1, w, "chiseled_stone"); } }
+        self.cornice(u0, w0, u1, w1, v1);
+    }
+    /// La corniche d'or qui déborde d'un bloc, et la balustrade du toit en terrasse par-dessus.
+    fn cornice(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32) {
+        self.bx(u0 - 1, v, w0 - 1, u1 + 1, v, w1 + 1, "brass"); self.bx(u0, v, w0, u1, v, w1, "marble");
+        for u in u0..=u1 { self.t(u, v + 1, w0, "balustrade_stone", 0); self.t(u, v + 1, w1, "balustrade_stone", 0); }
+        for w in w0 + 1..w1 { self.t(u0, v + 1, w, "balustrade_stone", 1); self.t(u1, v + 1, w, "balustrade_stone", 1); }
+    }
+    /// Une porte cintrée de `wd` blocs de large dans la façade `w`, son perron (`v0` marches), une bannière et une lanterne de chaque côté.
+    fn door(&mut self, u: i32, w: i32, v0: i32, wd: i32, h: i32) {
+        let r = wd / 2; self.air(u - r, v0 + 1, w, u + r, v0 + h, w); for k in -r..=r { self.t(u + k, v0 + h + 1, w, "stone_arch", 0); }
+        for k in 1..=v0 { self.bx(u - r - 1, v0 - k, w + k, u + r + 1, v0 - k, w + k, "marble"); for x in u - r - 1..=u + r + 1 { self.t(x, v0 - k + 1, w + k, "marble_stairs", 2); } }
+        if h >= 4 { for s in [-r - 2, r + 2] { self.t(u + s, v0 + h - 1, w + 1, "banner_blue", 0); self.t(u + s, v0 + h, w + 1, "banner_blue", 0); self.t(u + s, v0 + h + 1, w + 1, "wall_lantern", 0); } }
+    }
+    /// Une coupole (demi-sphère de rayon `r`) posée en `v`, couronnée d'une pointe de cristal d'Éther.
+    fn dome(&mut self, cu: i32, cw: i32, v: i32, r: i32, mat: &str) {
+        for k in 0..=r { let rr = ((r * r - k * k) as f64).sqrt() + 0.35; let ri = rr.floor() as i32; let inner = rr - 1.5;
+            for du in -ri..=ri { for dw in -ri..=ri { let d = ((du * du + dw * dw) as f64).sqrt(); if d <= rr && d > inner { self.n(cu + du, v + k, cw + dw, if k == 0 { "brass" } else { mat }); } } } }
+        self.n(cu, v + r + 1, cw, "brass"); self.n(cu, v + r + 2, cw, "crystal_blue"); self.n(cu, v + r + 3, cw, "crystal_blue_point_up_2");
+    }
+    /// Une flèche (un pinacle) de `h` blocs : un fût, un chapeau d'or, une pointe de cristal.
+    fn spire(&mut self, u: i32, w: i32, v0: i32, h: i32) {
+        let h = h.max(4); self.bx(u, v0, w, u, v0 + h - 4, w, "stone_pillar"); self.n(u, v0 + h - 3, w, "brass"); self.n(u, v0 + h - 2, w, "crystal_blue"); self.n(u, v0 + h - 1, w, "crystal_blue_point_up_2");
+    }
+    /// Une colonnade : des colonnes cannelées sur une rangée, un entablement de marbre et d'or.
+    fn colonnade(&mut self, u0: i32, u1: i32, w: i32, v0: i32, h: i32, step: i32) {
+        let mut u = u0; while u <= u1 { self.n(u, v0, w, "column_base"); if h > 2 { self.bx(u, v0 + 1, w, u, v0 + h - 2, w, "column_shaft"); } self.n(u, v0 + h - 1, w, "column_capital"); u += step.max(1); }
+        self.bx(u0, v0 + h, w, u1, v0 + h, w, "lintel"); self.bx(u0 - 1, v0 + h + 1, w, u1 + 1, v0 + h + 1, w, "brass");
+    }
+    /// Une tour carrée de côté `2r + 1`, haute de `h`, couronnée d'une corniche et d'une petite coupole.
+    fn tower(&mut self, u: i32, w: i32, v0: i32, r: i32, h: i32) { self.body(u - r, w - r, u + r, w + r, v0, v0 + h, false); self.dome(u, w, v0 + h + 1, (r - 1).max(1), "brass"); }
+    /// Un arbre en fleurs.
+    fn tree(&mut self, u: i32, w: i32, v: i32) { let t = 3 + (self.h(u * 7 + w) * 3.0) as i32; self.bx(u, v, w, u, v + t, w, "oak_log"); self.bx(u - 2, v + t, w - 2, u + 2, v + t + 1, w + 2, "cherry_leaves"); self.bx(u - 1, v + t + 2, w - 1, u + 1, v + t + 2, w + 1, "cherry_leaves"); }
+    /// Des jardinières sous les fenêtres d'une façade.
+    fn boxes(&mut self, u0: i32, u1: i32, w: i32, v: i32) { for u in (u0..=u1).step_by(3) { self.t(u, v, w + 1, "flower_box", 0); } }
+    /// Un perron : `n` marches qui descendent de `v = n` vers la façade.
+    fn steps(&mut self, u0: i32, u1: i32, w: i32, n: i32) { for k in 0..n { for u in u0..=u1 { self.bx(u, 0, w + k, u, n - k - 1, w + k, "marble"); self.t(u, n - k, w + k, "marble_stairs", 2); } } }
+
+    // -------- les modèles
+    pub fn build(&mut self, m: &Model) {
+        let (wd, d, ht) = m.size; let (u0, u1, w1) = (-wd / 2, -wd / 2 + wd - 1, d - 1);
+        match m.arch {
+            Arch::Corps { walls, dome, colonnade, spires, towers, glass, garden, awning, inner, portal } => {
+                let hw = ((ht as f32 * walls) as i32).max(6); let porch = if colonnade { 4 } else { 1 }; let base = if wd >= 25 { 2 } else { 0 };
+                let (bu0, bu1, bw1) = (u0 + 1, u1 - 1, w1 - porch);
+                if base > 0 { self.bx(u0, 0, 0, u1, base - 1, w1, "chiseled_stone"); self.steps(-wd / 4, wd / 4, w1 - base + 1, base); }
+                self.body(bu0, 0, bu1, bw1, base, base + hw, glass);
+                if colonnade { self.colonnade(-wd / 3, wd / 3, w1 - 1, base + 1, (hw - 3).max(4), 3); }
+                self.door(0, bw1, base, if wd >= 25 { 5 } else { 3 }, (hw / 2).clamp(4, 9));
+                if awning { for u in bu0 + 1..bu1 { if u.abs() > 1 { self.t(u, base + 4, bw1 + 1, if (u / 2) % 2 == 0 { "awning_blue" } else { "awning_red" }, 0); } } }
+                if !garden && hw < 20 { self.boxes(bu0 + 2, bu1 - 2, bw1, base + 3); }
+                let top = base + hw + 1; let (cw, rmax) = (bw1 / 2, ((bu1 - bu0).min(bw1) / 2 - 1).max(2));
+                if garden { self.bx(bu0 + 1, top - 1, 1, bu1 - 1, top - 1, bw1 - 1, "grass"); for (u, w) in [(bu0 + 3, 3), (bu1 - 3, bw1 - 3)] { self.tree(u, w, top); } }
+                if towers { let r = (wd / 10).clamp(2, 4); let th = (ht - 6).max(hw + 4); for (u, w) in [(bu0 + r, r), (bu1 - r, r), (bu0 + r, bw1 - r), (bu1 - r, bw1 - r)] { self.tower(u, w, base, r, th - base); } }
+                if dome { let r = rmax.min((ht - hw - base - 4).max(2)).min(9); if ht - base - hw > r + 8 { self.body(-r - 1, cw - r - 1, r + 1, cw + r + 1, top - 1, top + 3, glass); self.dome(0, cw, top + 4, r, if glass { "stained_glass" } else { "brass" }); } else { self.dome(0, cw, top, r, if glass { "stained_glass" } else { "brass" }); } }
+                if spires { for (u, w) in [(bu0, 0), (bu1, 0), (bu0, bw1), (bu1, bw1)] { self.spire(u, w, top + 1, ((ht - top) / 2).max(4)); } }
+                match inner { Livres => { for w in (3..bw1 - 2).step_by(4) { self.bx(bu0 + 2, base + 1, w, -3, base + (hw - 2).min(7), w, "bookshelf"); self.bx(3, base + 1, w, bu1 - 2, base + (hw - 2).min(7), w, "bookshelf"); } }
+                    Tonneaux => { for u in (bu0 + 2..bu1 - 1).step_by(2) { self.n(u, base + 1, 2, "barrel"); } self.n(0, base + 1, 3, "chest"); }
+                    Trone => { self.n(0, base + 1, 2, "throne"); self.bx(-1, base, 3, 1, base, bw1 - 1, "banner_red"); }
+                    Lits => { self.n(bu0 + 2, base + 1, 2, "bed"); self.n(bu1 - 2, base + 1, 2, "table"); self.n(0, base + 1, 2, "chest"); }
+                    Etabli => { self.n(bu0 + 2, base + 1, 2, "workbench"); self.n(bu0 + 4, base + 1, 2, "anvil"); self.n(bu1 - 2, base + 1, 2, "barrel"); }
+                    Cristaux => { for (u, w) in [(-3, 3), (3, 3), (0, bw1 / 2)] { self.bx(u, base + 1, w, u, base + 3, w, "crystal_blue"); self.n(u, base + 4, w, "crystal_blue_point_up_2"); } }
+                    Rien => {} }
+                if portal { let (pc, r) = (bw1 / 2, (hw / 3).clamp(2, 5)); for v in base + 1..base + 1 + 2 * r { for u in -r..=r { if (u * u) as f64 + ((v - base - r) as f64).powi(2) < (r * r) as f64 { self.n(u, v, pc, "light_beam"); } } } self.bx(-r - 1, base + 2 * r + 1, pc, r + 1, base + 2 * r + 1, pc, "crystal_blue"); }
+                if wd >= 15 && !towers { self.tree(u0, w1, 0); self.tree(u1, w1, 0); }
+            }
+            Arch::Halle => { self.bx(u0, 0, 0, u1, 0, w1, "chiseled_stone"); self.bx(u0 + 1, 0, 1, u1 - 1, 0, w1 - 1, "polished_stone"); let hc = ht - 7;
+                let mut u = u0; while u <= u1 { for w in [0, w1 / 2, w1] { self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, hc - 1, w, "column_shaft"); self.n(u, hc, w, "column_capital"); } u += 6; }
+                for w in 0..=w1 { let k = (w - w1 / 2).abs() as f64 / (w1 / 2).max(1) as f64; let v = hc + 1 + ((1.0 - k * k) * 5.0) as i32; self.bx(u0 - 1, v, w, u1 + 1, v, w, if w % 4 == 2 { "stained_glass" } else { "brass" }); }
+                let mut u = u0 + 3; let mut k = 0; while u < u1 - 3 { for w in [4, w1 - 4] { self.t(u, 3, w, if k % 2 == 0 { "awning_blue" } else { "awning_red" }, 0); self.n(u, 1, w, "barrel"); self.n(u + 1, 1, w, "chest"); } u += 5; k += 1; }
+                for u in [u0 + 2, u1 - 2] { self.t(u, hc - 2, w1 + 1, "banner_blue", 0); self.t(u, hc - 3, w1 + 1, "banner_blue", 0); } self.spire(u0, w1, hc + 1, 7); self.spire(u1, w1, hc + 1, 7); self.spire(u0, 0, hc + 1, 7); self.spire(u1, 0, hc + 1, 7); }
+            Arch::Serre { farm } => { self.bx(u0, 0, 0, u1, 0, w1, "chiseled_stone"); let hw = ht / 2;
+                for u in [u0, u1] { for w in (0..=w1).step_by(4) { self.bx(u, 1, w, u, hw, w, "marble"); } } for w in [0, w1] { for u in (u0..=u1).step_by(4) { self.bx(u, 1, w, u, hw, w, "marble"); } }
+                for v in 1..=hw { for u in u0..=u1 { for w in [0, w1] { if (u - u0) % 4 != 0 { self.n(u, v, w, "stained_glass"); } } } for w in 1..w1 { for u in [u0, u1] { if w % 4 != 0 { self.n(u, v, w, "stained_glass"); } } } }
+                let half = wd / 2; for k in 0..=half { let v = hw + 1 + ((half * half - k * k) as f64).sqrt() as i32 * (ht - hw - 2) / half.max(1); for w in 0..=w1 { for u in [-k, k] { self.n(u, v.min(ht), w, if w % 5 == 0 { "brass" } else { "stained_glass" }); } } }
+                self.door(0, w1, 0, 3, 4);
+                if farm { for (i, w) in (2..w1 - 1).step_by(3).enumerate() { self.bx(u0 + 2, 0, w, u1 - 2, 0, w, if i % 2 == 0 { "farmland" } else { "water" }); if i % 2 == 0 { for u in (u0 + 2..=u1 - 2).step_by(1) { self.n(u, 1, w, "wheat_3"); } } } }
+                else { self.bx(u0 + 1, 0, 1, u1 - 1, 0, w1 - 1, "grass"); for (u, w) in [(u0 + 4, 4), (u1 - 4, 4), (0, w1 / 2), (u0 + 4, w1 - 4), (u1 - 4, w1 - 4)] { self.tree(u, w, 1); } self.bx(-2, 0, w1 / 2 - 6, 2, 0, w1 / 2 - 3, "water"); } }
+            Arch::Rotonde { water, ring, beam } => { let c = w1 / 2; let r = (wd / 2 - 2).max(3);
+                self.bx(u0, 0, 0, u1, 0, w1, "chiseled_stone"); if water { self.bx(-(r - 3), 0, c - (r - 3), r - 3, 0, c + (r - 3), "water"); self.bx(-(r - 3), -1, c - (r - 3), r - 3, -1, c + (r - 3), "marble"); }
+                let hc = (ht / 2).max(6); let n = (r * 2).max(8);
+                for k in 0..n { let a = k as f64 / n as f64 * std::f64::consts::TAU; let (u, w) = ((a.cos() * r as f64).round() as i32, c + (a.sin() * r as f64).round() as i32); self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, hc - 1, w, "column_shaft"); self.n(u, hc, w, "column_capital"); if k % 3 == 0 { self.n(u, 2, w, "vine"); } }
+                for k in 0..(n * 6) { let a = k as f64 / (n * 6) as f64 * std::f64::consts::TAU; self.n((a.cos() * (r as f64 + 0.5)) as i32, hc + 1, c + (a.sin() * (r as f64 + 0.5)) as i32, "brass"); }
+                if ring { for k in 0..96 { let a = k as f64 / 96.0 * std::f64::consts::TAU; self.n((a.cos() * (r as f64 - 1.0)) as i32, hc + 3 + ((a.sin() * (r as f64 - 1.0)) as i32).max(-(hc + 1)), c, "brass"); } self.bx(0, hc + 2, c, 0, hc + 4, c, "crystal_blue"); }
+                else { self.dome(0, c, hc + 1, r.min(ht - hc - 4).max(3), "brass"); }
+                if beam { self.bx(0, 1, c, 0, hc - 1, c, "light_beam"); self.n(0, 0, c, "crystal_blue"); for (du, dw) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { self.n(du, 1, c + dw, "crystal_blue_point_up_1"); } }
+                if !water { for (u, w) in [(u0 + 1, 1), (u1 - 1, 1), (u0 + 1, w1 - 1), (u1 - 1, w1 - 1)] { self.spire(u, w, 1, 6); } } }
+            Arch::Tour { wide, beam } => { let r = if wide { wd / 2 - 2 } else { wd / 2 - 1 }; let c = w1 / 2; let h = ht - if wide { 4 } else { 6 };
+                self.body(-r, c - r, r, c + r, 0, h, false); self.door(0, c + r, 0, 3, 4);
+                if wide { for u in (-r..=r).step_by(2) { for w in [c - r, c + r] { self.n(u, h + 1, w, "marble"); } } for w in (c - r..=c + r).step_by(2) { for u in [-r, r] { self.n(u, h + 1, w, "marble"); } } for (u, w) in [(-r, c - r), (r, c - r), (-r, c + r), (r, c + r)] { self.spire(u, w, h + 1, 5); } }
+                else { self.bx(-r + 1, h - 4, c - r + 1, r - 1, h - 1, c + r - 1, "stained_glass_blue"); self.dome(0, c, h + 1, (r - 1).max(2), "brass"); for v in [h - 8, h - 7] { self.t(0, v, c + r + 1, "banner_blue", 0); } }
+                if beam { self.air(-r + 1, 1, c - r + 1, r - 1, h - 1, c + r - 1); self.bx(0, 1, c, 0, h - 1, c, "light_beam"); for (du, dw) in [(-1, -1), (1, -1), (-1, 1), (1, 1)] { self.bx(du, 1, c + dw, du, h - 1, c + dw, "light_beam"); } } }
+            Arch::Theatre => { let c = 0; let r = (wd / 2 - 1) as f64;
+                for k in 0..8 { let rk = r - k as f64 * 1.6; if rk < 5.0 { break; } for a in 0..96 { let t = a as f64 / 96.0 * std::f64::consts::PI; let (u, w) = ((t.cos() * rk).round() as i32, c + (t.sin() * rk).round() as i32); self.bx(u, 0, w, u, 8 - k, w, "marble"); self.t(u, 9 - k, w, "marble_stairs", 2); } }
+                self.bx(-8, 0, w1 - 6, 8, 2, w1, "chiseled_stone"); self.colonnade(-8, 8, w1, 3, 10, 2); for u in [-9, 9] { self.spire(u, w1, 3, 14); self.t(u, 9, w1 - 1, "banner_blue", 2); }
+                for k in 0..48 { let t = k as f64 / 48.0 * std::f64::consts::PI; let (u, w) = ((t.cos() * (r + 0.5)) as i32, c + (t.sin() * (r + 0.5)) as i32); self.bx(u, 0, w, u, 12, w, "marble"); if k % 4 == 0 { self.t(u, 13, w, "balustrade_stone", 0); } } }
+            Arch::Place => { self.bx(u0, 0, 0, u1, 0, w1, "polished_stone"); let c = w1 / 2;
+                for u in (u0..=u1).step_by(4) { self.bx(u, 0, 0, u, 0, w1, "chiseled_stone"); } for w in (0..=w1).step_by(4) { self.bx(u0, 0, w, u1, 0, w, "chiseled_stone"); }
+                self.bx(-6, 0, c - 6, 6, 1, c + 6, "marble"); self.bx(-5, 1, c - 5, 5, 1, c + 5, "water"); self.bx(-1, 2, c - 1, 1, 6, c + 1, "marble"); self.n(0, 7, c, "crystal_blue"); self.n(0, 8, c, "crystal_blue_point_up_2");
+                for (u, w) in [(u0 + 2, 2), (u1 - 2, 2), (u0 + 2, w1 - 2), (u1 - 2, w1 - 2)] { self.spire(u, w, 1, ht - 1); self.tree(u + if u < 0 { 4 } else { -4 }, w, 1); }
+                for u in (u0 + 6..=u1 - 6).step_by(8) { for w in [2, w1 - 2] { self.n(u, 1, w, "statue_base"); self.n(u, 2, w, "statue_top"); } } }
+            Arch::Cloitre => { self.body(u0 + 1, 0, u1 - 1, w1 - 1, 0, ht - 6, false); let (cu, cw) = (0, w1 / 2); let (ru, rw) = (wd / 2 - 5, d / 2 - 5);
+                self.air(cu - ru, 1, cw - rw, cu + ru, ht, cw + rw); self.bx(cu - ru, 0, cw - rw, cu + ru, 0, cw + rw, "grass"); self.tree(0, cw, 1); self.bx(-1, 0, cw + 3, 1, 0, cw + 5, "water");
+                self.colonnade(cu - ru, cu + ru, cw - rw, 1, 6, 2); self.colonnade(cu - ru, cu + ru, cw + rw, 1, 6, 2); self.door(0, w1 - 1, 0, 3, 4); self.spire(u0 + 1, 0, ht - 5, 8); self.dome(0, 2, ht - 5, 2, "brass"); }
+            Arch::Portail => { let c = w1 / 2; for k in 0..4 { self.bx(u0 + 4 + k, k, 4 + k, u1 - 4 - k, k, w1 - 4 - k, "chiseled_stone"); } for k in 0..4 { for u in -6..=6 { self.t(u, 3 - k, w1 - 7 + k + 4, "marble_stairs", 2); } }
+                let (rr, v0) = (11.0, 4); for a in 0..=80 { let t = a as f64 / 80.0 * std::f64::consts::PI; let (u, v) = ((t.cos() * rr).round() as i32, v0 + (t.sin() * (rr + 5.0)).round() as i32); for dw in -1..=1 { self.n(u, v, c + dw, if dw == 0 && a % 5 == 0 { "crystal_blue" } else if dw == 0 { "brass" } else { "marble" }); } }
+                for v in v0..v0 + 16 { for u in -10..=10 { if (u as f64 / 10.6).powi(2) + ((v - v0) as f64 / 15.6).powi(2) < 1.0 { self.n(u, v, c, "light_beam"); } } }
+                for (u, w) in [(u0 + 4, 4), (u1 - 4, 4), (u0 + 4, w1 - 4), (u1 - 4, w1 - 4)] { self.tower(u, w, 0, 2, 14); self.spire(u, w, 18, ht - 18); } for u in [-14, 14] { self.colonnade(u, u, c, 4, 12, 1); } }
+            Arch::Porte => { let r = 5; for u in [u0 + r, u1 - r] { self.tower(u, w1 / 2, 0, r, ht - 8); for v in [ht / 2, ht / 2 + 1] { self.t(u, v, w1 / 2 + r + 1, "banner_blue", 0); } }
+                let span = u1 - r - (u0 + r) - 2 * r - 1; let _ = span; for u in u0 + 2 * r + 1..u1 - 2 * r { let x = u as f64 / (u1 - 2 * r) as f64; let v = 12 + ((1.0 - x * x) * 5.0) as i32; self.bx(u, v, w1 / 2 - 2, u, ht - 10, w1 / 2 + 2, "marble"); self.n(u, ht - 9, w1 / 2, "brass"); }
+                self.bx(u0 + 2 * r + 1, ht - 9, w1 / 2 - 3, u1 - 2 * r - 1, ht - 9, w1 / 2 + 3, "brass"); }
+            Arch::Jardin => { // trois terrasses de jardins sur des arcades, des cascades d'Éther, des arbres en fleurs, un pavillon au sommet
+                for (k, (inset, top)) in [(0, 8), (6, 16), (12, 24)].iter().enumerate() { let (a0, a1, b1) = (u0 + inset, u1 - inset, w1 - inset * 2 / 3);
+                    self.bx(a0, 0, 0, a1, *top, b1, "marble"); self.bx(a0, *top, 0, a1, *top, b1, "grass"); for u in (a0 + 2..a1 - 1).step_by(5) { self.air(u, top - 7, b1, u + 2, top - 3, b1); self.t(u + 1, top - 2, b1, "stone_arch", 0); }
+                    for u in (a0..=a1).step_by(2) { self.t(u, top + 1, b1, "balustrade_stone", 0); } for (u, w) in [(a0 + 3, 3), (a1 - 3, 3), (a0 + 3, b1 - 3), (a1 - 3, b1 - 3)] { self.tree(u, w, top + 1); }
+                    self.bx(-1 - k as i32, 1, b1, 1 + k as i32, top - 1, b1, "light_beam"); }
+                let c = 6; self.dome(0, c, 25 + 6, 5, "brass"); for k in 0..10 { let a = k as f64 / 10.0 * std::f64::consts::TAU; let (u, w) = ((a.cos() * 5.0) as i32, c + (a.sin() * 5.0) as i32); self.bx(u, 25, w, u, 30, w, "column_shaft"); } }
+            Arch::Palais => { // un grand corps à terrasses, une cour d'honneur, quatre tours d'angle, le donjon central et sa flèche de cristal
+                let mid = (14 + w1 - 30) / 2;
+                self.body(u0 + 2, 0, u1 - 2, w1 - 12, 0, 18, false); self.body(u0 + 12, 6, u1 - 12, w1 - 22, 18, 30, false); self.body(-12, 14, 12, w1 - 30, 30, 42, false);
+                self.colonnade(-14, 14, w1 - 10, 1, 14, 2); self.door(0, w1 - 12, 0, 7, 10); self.steps(-16, 16, w1 - 11, 5);
+                self.dome(0, mid, 43, 9, "brass"); self.bx(0, 54, mid, 0, ht - 1, mid, "crystal_blue"); self.n(0, ht, mid, "crystal_blue_point_up_2");
+                for (u, w, h) in [(u0 + 6, 4, 36), (u1 - 6, 4, 36), (u0 + 6, w1 - 16, 32), (u1 - 6, w1 - 16, 32)] { self.tower(u, w, 0, 5, h); for v in [h / 2, h / 2 + 1] { self.t(u, v, w + 6, "banner_blue", 0); } }
+                for (u, w) in [(u0 + 12, 6), (u1 - 12, 6), (u0 + 12, w1 - 22), (u1 - 12, w1 - 22)] { self.spire(u, w, 31, 9); } for (u, w) in [(-12, 14), (12, 14), (-12, w1 - 30), (12, w1 - 30)] { self.spire(u, w, 43, 10); }
+                for u in [-24, -12, 12, 24] { self.t(u, 14, w1 - 11, "banner_blue", 0); self.t(u, 15, w1 - 11, "banner_blue", 0); }
+                self.n(0, 1, 14, "throne"); self.bx(-1, 0, 15, 1, 0, w1 - 14, "banner_red"); for u in [-6, 6] { for w in (16..w1 - 14).step_by(6) { self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, 15, w, "column_shaft"); self.n(u, 16, w, "column_capital"); } }
+                for (u, w) in [(u0 + 2, w1), (u1 - 2, w1), (u0 + 14, w1 - 3), (u1 - 14, w1 - 3)] { self.tree(u, w, 0); } }
+        }
+    }
+}

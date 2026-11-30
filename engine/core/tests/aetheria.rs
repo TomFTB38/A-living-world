@@ -23,7 +23,7 @@ fn la_dimension_existe_a_part_du_monde() {
     println!("chunk du palais : {} blocs pleins en {ms:.1} ms", solid(&mid)); assert!(solid(&mid) > 20_000 && solid(&void) == 0 && solid(&far) == 0);
     let c = g.column(cx - 50.0, cz - 80.0); assert_eq!(c.h, ae::L3 as f64, "le sol du palais"); assert_eq!(g.column(cx + 1500.0, cz).h, 0.0, "au-dessus du vide");
     // chaque territoire a son île, chaque pont sa porte
-    for (k, l) in ae::LANDS.iter().enumerate() { assert!(ae::ground(cx + l.1[0] as f64, cz + l.1[1] as f64).is_some(), "{}", l.0); assert!(ae::gates()[k].barrier.len() > 200, "la barrière du pont {k}"); }
+    for (k, l) in ae::LANDS.iter().enumerate() { assert!(ae::ground(cx + l.1[0] as f64, cz + l.1[1] as f64).is_some(), "{}", l.0); assert!(ae::gates()[k].barrier.len() > 100, "la barrière du pont {k} : {}", ae::gates()[k].barrier.len()); }
 }
 
 #[test]
@@ -45,7 +45,7 @@ fn aller_et_retour_par_les_portails() {
 #[test]
 fn les_frontieres_ne_se_contournent_pas() {
     let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5);
-    let r = ae::capital_r(std::f64::consts::FRAC_PI_2); let over = ae::world([ae::PLATFORM[0] + 20, ae::L0 + 1, r as i32 + 12]); let on = ae::world(ae::PLAZA_SPOT);
+    let over = ae::world([316, ae::L0 + 1, 316]); assert!(ae::ground(over[0] as f64, over[2] as f64).is_none(), "au-dessus du vide"); let on = ae::world(ae::PLAZA_SPOT);
     assert!(s.aeth_refuse(over).is_some(), "pas de pont improvisé au-dessus de l'abîme"); assert!(s.aeth_refuse(on).is_none(), "sur l'île, on bâtit");
     // au-dessus du vide, on ne bâtit pas ; sur l'île, si
     let a = ae::world([0, ae::L0 + 1, 0]); let edge = ae::world([(ae::capital_r(0.0) + 6.0) as i32, ae::L0, 0]);

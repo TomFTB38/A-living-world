@@ -471,8 +471,8 @@ fn capture(a: &[String]) {
     let (eye, look) = ([n(1, -38.5), n(2, 51.4), n(3, 0.5)], [n(4, -20.0), n(5, 52.0), n(6, -30.0)]);
     let (radius, w, h, shadow) = (n(8, 6.0) as i32, n(9, 1280.0) as u32, n(10, 720.0) as u32, n(11, 2048.0) as u32);
     let md = Models::build(); let scene = a.get(12).cloned().unwrap_or_default();
-    let mut g = pollster::block_on(gpu::Gpu::new(None, w, h, gpu::Options { shadow, fallback: true, hole: (radius as f32 - 0.6) * 32.0, cascades: if scene == "ultra" { gpu::CASCADES_ULTRA } else { gpu::CASCADES }, q: match scene.as_str() { "minimale" => quality(0).2, "basse" => quality(1).2, _ => gpu::FULL } }, &md));
-    let seed = if scene.starts_with("plat") { alw_core::gen::FLAT | 1 } else { SEED }; let mut s = Session::new(seed, &(if scene == "ultra" { Preset { radius, ..ULTRA } } else { Preset { radius, lod1: 2.3, lod2: 4.6 } }), 4, [eye[0], eye[1] - 1.62, eye[2]]); s.hour = n(7, 16.4); s.player.fly = true; s.give_kit(); // les captures gardent l'ancien équipement
+    let mut g = pollster::block_on(gpu::Gpu::new(None, w, h, gpu::Options { shadow, fallback: true, hole: (radius as f32 - 0.6) * 32.0, cascades: if scene == "ultra" || scene.starts_with("aeth_") { gpu::CASCADES_ULTRA } else { gpu::CASCADES }, q: match scene.as_str() { "minimale" => quality(0).2, "basse" => quality(1).2, _ => gpu::FULL } }, &md));
+    let seed = if scene.starts_with("plat") { alw_core::gen::FLAT | 1 } else { SEED }; let mut s = Session::new(seed, &(if scene == "ultra" || scene.starts_with("aeth_") { Preset { radius, ..ULTRA } } else { Preset { radius, lod1: 2.3, lod2: 4.6 } }), 4, [eye[0], eye[1] - 1.62, eye[2]]); s.hour = n(7, 16.4); s.player.fly = true; s.give_kit(); // les captures gardent l'ancien équipement
     let pump = |s: &mut Session, g: &mut gpu::Gpu| loop { let (b, f) = s.sync(); for c in b { g.upload(c); } for k in f { g.forget(k); } if s.world.waiting() == 0 { break; } std::thread::sleep(std::time::Duration::from_millis(5)); };
     let t0 = Instant::now(); pump(&mut s, &mut g); println!("{} chunks chargés en {:.1} s", s.world.loaded(), t0.elapsed().as_secs_f64());
     let f = view::norm([look[0] - eye[0], look[1] - eye[1], look[2] - eye[2]]); s.player.yaw = f[0].atan2(f[2]); s.player.pitch = f[1].asin();
@@ -1219,10 +1219,10 @@ fn capture(a: &[String]) {
         let _ = s.command("/aetheria"); for _ in 0..12 { s.camp_skip(); s.tick(dt, none, Actions::default()); }
         let palace = { let p = alw_core::aetheria::PALACE; w([p[0], alw_core::aetheria::L3 + 14, p[1]]) };
         match k {
-            "haut" => { s.player.fly = true; s.player.p = w([140, 118, 360]); }
-            "pont" => { let _ = s.command("/pont 2"); let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let z = g.zone; let mid = [(z.0[0] + z.1[0]) as f64 * 0.5, alw_core::aetheria::L0 as f64 + 6.0, (z.0[2] + z.1[2]) as f64 * 0.5];
-                let d = [b[0] as f64 - mid[0], b[2] as f64 - mid[2]]; let _ = d; s.player.fly = true; s.player.p = [b[0] as f64 - 26.0, alw_core::aetheria::L0 as f64 + 8.0, b[2] as f64 - 8.0]; }
-            "terres" => { let l = alw_core::aetheria::LANDS[0].1; s.player.fly = true; s.player.p = w([l[0] + 120, alw_core::aetheria::L0 + 30, l[1] + 120]); }
+            "haut" => { s.player.fly = true; s.player.p = w([330, 112, 330]); }
+            "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;
+                s.player.p = [b[0] as f64 + 0.5 - d[0] as f64 * 34.0 + d[1] as f64 * 14.0, alw_core::aetheria::L0 as f64 + 7.0, b[2] as f64 + 0.5 - d[1] as f64 * 34.0 - d[0] as f64 * 14.0]; }
+            "terres" => { let l = alw_core::aetheria::LANDS[0].1; s.player.fly = true; s.player.p = w([l[0] + 150, alw_core::aetheria::L0 + 40, l[1] - 90]); }
             _ => {}
         }
         let t = Instant::now(); while t.elapsed().as_secs_f64() < 12.0 { pump(&mut s, &mut g); for _ in 0..3 { s.vit = [100.0; 3]; s.tick(dt, none, Actions::default()); } if s.world.waiting() == 0 && t.elapsed().as_secs_f64() > 3.0 { break; } }
