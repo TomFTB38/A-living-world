@@ -1,0 +1,2 @@
+//! Empreinte des textures calculées (pour vérifier qu'un changement de méthode donne exactement les mêmes images).
+fn main() { let t = std::time::Instant::now(); let x = alw_core::textures::build_textures(128); let h = |v: &[u8]| v.iter().fold(0xcbf29ce484222325u64, |a, b| (a ^ *b as u64).wrapping_mul(0x100000001b3)); println!("{:016x} {:016x} en {:.1} s", h(&x.albedo), h(&x.nrm), t.elapsed().as_secs_f64()); }

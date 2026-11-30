@@ -131,10 +131,10 @@ impl WorldGen {
     }
     /// On tire d'abord le genre du lieu, puis on lui cherche une place dans la maille : plusieurs essais, sinon le genre suivant.
     fn place_find(&self, gx: i32, gz: i32) -> Option<Place> {
-        if self.flat { return None; } let s = self.seed; if hash_float(gx, gz, s, 171) > PLACE_ODDS { return None; }
+        if self.flat { return None; } let s = self.seed; if hash_float(gx, gz, s, 171) > if self.places_v < 2 { 0.6 } else { PLACE_ODDS } { return None; }
         // le premier genre tiré : les lieux qui demandent un terrain rare (les ruines et la grotte, qui s'enfoncent loin sous terre ;
         // le temple de glace, si vaste) le sont plus souvent, pour qu'ils ne se fassent pas trop rares
-        let weight = |k: Lieu| match k { Lieu::Ruines => 5.0, Lieu::Glace => 5.0, Lieu::Grotte => 3.0, Lieu::Arene | Lieu::Catacombes => 2.0, _ => 1.0 }; let total: f64 = LIEUX.iter().map(|k| weight(*k)).sum();
+        let old = self.places_v < 2; let weight = |k: Lieu| match k { Lieu::Ruines => 5.0, Lieu::Glace => if old { 2.0 } else { 5.0 }, Lieu::Grotte => 3.0, Lieu::Arene | Lieu::Catacombes => 2.0, _ => 1.0 }; let total: f64 = LIEUX.iter().map(|k| weight(*k)).sum();
         let first = { let mut t = hash_float(gx, gz, s, 174) * total; let mut i = 0; while i + 1 < LIEUX.len() && t >= weight(LIEUX[i]) { t -= weight(LIEUX[i]); i += 1; } i }; let mut r = Rng::new(hash_int(gx, gz, s, 172));
         // si le premier genre ne trouve pas sa place, les autres sont essayés dans un ordre tiré au hasard (et non toujours le suivant de
         // la liste : sinon le genre placé juste après un genre exigeant ramasse toutes ses mailles, et les genres rares le restent)

@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 const DT: f64 = 1.0 / 60.0;
 
 fn ready(s: &mut Session) { for _ in 0..8000 { let p = s.player.p; s.world.update(p[0], p[2]); let _ = s.sync(); if s.world.waiting() == 0 && s.world.loaded() > 0 { return; } std::thread::sleep(std::time::Duration::from_millis(3)); } panic!("trop long"); }
-fn name_is(b: u16, n: &str) -> bool { BLOCKS[b as usize].name == n }
+#[allow(dead_code)] fn name_is(b: u16, n: &str) -> bool { BLOCKS[b as usize].name == n }
 fn run(s: &mut Session, secs: f64) { for _ in 0..(secs / DT).ceil() as usize { s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); } }
 fn put(s: &mut Session, c: [i32; 3]) { s.player.p = [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5]; s.player.v = [0.0; 3]; }
 

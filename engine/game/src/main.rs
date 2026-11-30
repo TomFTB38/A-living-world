@@ -20,6 +20,14 @@ fn beside_exe(name: &str) -> std::path::PathBuf {
     #[cfg(target_os = "macos")] if let Some(h) = std::env::var_os("HOME") { let d = std::path::PathBuf::from(h).join("Library/Application Support/A Living World"); let _ = std::fs::create_dir_all(&d); return d.join(name); }
     std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join(name))).unwrap_or_else(|| name.into())
 }
+/// Une fenêtre d'erreur du système (une seule fois) : Windows et Mac. Ailleurs, le message reste dans le terminal.
+fn alert(msg: &str) {
+    static SHOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false); if SHOWN.swap(true, std::sync::atomic::Ordering::SeqCst) { return; }
+    #[cfg(windows)] { #[link(name = "user32")] extern "system" { fn MessageBoxW(h: *mut std::ffi::c_void, text: *const u16, caption: *const u16, kind: u32) -> i32; }
+        let w = |t: &str| t.encode_utf16().chain(Some(0)).collect::<Vec<u16>>(); let (t, c) = (w(msg), w("A Living World")); unsafe { MessageBoxW(std::ptr::null_mut(), t.as_ptr(), c.as_ptr(), 0x10); } }
+    #[cfg(target_os = "macos")] { let q = msg.replace('\\', "/").replace('"', "'"); let _ = std::process::Command::new("osascript").arg("-e").arg(format!("display alert \"A Living World\" message \"{q}\" as critical")).status(); }
+    #[cfg(not(any(windows, target_os = "macos")))] { let _ = msg; }
+}
 pub fn report(msg: &str) { eprintln!("{msg}"); let _ = std::fs::write(beside_exe("alw-erreur.txt"), msg); }
 /// Un point de départ au sec : sur un chemin si possible, en spirale autour de l'origine.
 fn spawn_point(seed: i32) -> [f64; 3] {
@@ -69,6 +77,22 @@ fn key_name(e: &winit::event::KeyEvent) -> String {
 /// Les mondes vivent dans le dossier « mondes », un fichier par monde, nommé comme lui.
 fn worlds_dir() -> std::path::PathBuf { beside_exe("mondes") }
 fn world_path(name: &str) -> std::path::PathBuf { worlds_dir().join(format!("{name}.alw")) }
+/// La copie de secours : la sauvegarde d'avant, gardée à chaque enregistrement.
+fn backup_path(name: &str) -> std::path::PathBuf { worlds_dir().join(format!("{name}.alw.bak")) }
+fn seed_of(t: &str) -> Option<i32> { t.lines().find_map(|l| l.strip_prefix("seed ").and_then(|v| v.trim().parse().ok())) }
+/// Les règles de lieux d'une sauvegarde : écrites depuis la version 2 ; avant, les premières.
+fn places_of(t: &str) -> u8 { t.lines().take(3).find_map(|l| l.strip_prefix("gen ").and_then(|v| v.trim().parse().ok())).unwrap_or(1) }
+/// Ouvre un monde : sa sauvegarde, sinon sa copie de secours. Rend la session, si on peut la réenregistrer, un message
+/// pour l'écran, et si le monde existait. Une sauvegarde illisible n'est jamais réécrite : le fichier reste tel quel.
+fn open_world(name: &str, seed: Option<i32>, preset: &Preset, threads: usize) -> (Session, bool, Option<String>, bool) {
+    let read = |p: std::path::PathBuf| if name.is_empty() { None } else { std::fs::read_to_string(p).ok() };
+    let fresh = |t: Option<&str>| { alw_core::gen::set_places_version(t.map_or(alw_core::gen::PLACES_V, places_of)); let seed = t.and_then(seed_of).or(seed).unwrap_or(SEED); Session::new(seed, preset, threads, spawn_point(seed)) };
+    let Some(t) = read(world_path(name)) else { return (fresh(None), true, None, false) };
+    let mut s = fresh(Some(&t)); let Err(e) = s.load_text(&t) else { return (s, true, None, true) };
+    report(&format!("Sauvegarde illisible ({name}) : {e}"));
+    if let Some(b) = read(backup_path(name)) { let mut s2 = fresh(Some(&b)); if s2.load_text(&b).is_ok() { return (s2, true, Some(format!("La sauvegarde de « {name} » était abîmée ({e}) : la copie de secours, un peu plus ancienne, a été chargée.")), true); } }
+    (s, false, Some(format!("La sauvegarde de « {name} » est illisible ({e}) : ce monde ne sera pas réenregistré, le fichier est gardé tel quel.")), true)
+}
 /// L'ancien monde unique (monde.alw) devient « Premier monde » au premier lancement de cette version.
 fn migrate_worlds() {
     let _ = std::fs::create_dir_all(worlds_dir()); let old = beside_exe("monde.alw");
@@ -143,7 +167,7 @@ fn debug_lines(s: &Session, fps: f64, tris: usize, quality: &str) -> Vec<String>
         format!("Heure {:02}:{:02}  ·  météo {}", s.hour as u32, (s.hour.fract() * 60.0) as u32, s.weather.kind.name()), format!("Visé : {t}"), format!("Animaux : {} cerfs, {} oiseaux", s.fauna.deer.len(), s.fauna.birds.len()),
         format!("Vie {:.0}  ·  faim {:.0}  ·  soif {:.0}  ·  endurance {:.0}  ·  souffle {:.0}", s.vit[0], s.vit[1], s.vit[2], s.stamina, s.air)]
 }
-struct Game { /** secondes de jeu trop lent, d'affilée ou presque ; le conseil a-t-il été donné */ slow: f64, slow_told: bool, /** la grande carte qu'on fait glisser : dernière position de la souris */ map_drag: Option<[f32; 2]>, held: HashSet<String>, preset: Preset, threads: usize, world: String, debug: bool, fps: f64, menu: hud::Menu, drag: Option<usize>, half: Option<usize>, window: Arc<Window>, gpu: gpu::Gpu, md: Models, mouse: [f32; 2], s: Session, keys: HashSet<KeyCode>, grabbed: bool, time: f64, run_time: bool, lmb: bool, rmb: bool, place_t: f64, msg: Option<(String, f64)>, save_t: f64, last: Instant, frames: u32, fps_t: f64, tris: usize }
+struct Game { /** la sauvegarde de ce monde a été bien relue : on peut la réécrire */ writable: bool, /** secondes de jeu trop lent, d'affilée ou presque ; le conseil a-t-il été donné */ slow: f64, slow_told: bool, /** la grande carte qu'on fait glisser : dernière position de la souris */ map_drag: Option<[f32; 2]>, held: HashSet<String>, preset: Preset, threads: usize, world: String, debug: bool, fps: f64, menu: hud::Menu, drag: Option<usize>, half: Option<usize>, window: Arc<Window>, gpu: gpu::Gpu, md: Models, mouse: [f32; 2], s: Session, keys: HashSet<KeyCode>, grabbed: bool, time: f64, run_time: bool, lmb: bool, rmb: bool, place_t: f64, msg: Option<(String, f64)>, save_t: f64, last: Instant, frames: u32, fps_t: f64, tris: usize }
 #[derive(Default)]
 struct App { game: Option<Game> }
 impl Game {
@@ -168,17 +192,20 @@ impl Game {
         if let Some(r) = r { self.menu.vol[i] = ((self.mouse[0] - r[0]) / r[2]).clamp(0.0, 1.0); self.apply(); }
     }
     fn close_menu(&mut self) { self.menu.open = false; self.menu.credits = false; self.menu.controls = false; self.menu.listen = None; self.drag = None; self.write_settings(); if self.menu.title.is_none() { self.grab(true); } }
-    fn save(&mut self) { if self.world.is_empty() { return; } let _ = std::fs::create_dir_all(worlds_dir()); if std::fs::write(world_path(&self.world), self.s.save_text()).is_err() { self.say("Sauvegarde impossible".into()); } self.s.dirty = false; }
+    /// Enregistrer sans jamais laisser un fichier à moitié écrit : on écrit à côté, on garde l'ancienne sauvegarde en copie de
+    /// secours, puis on remplace d'un coup. Un monde à la sauvegarde illisible n'est pas réécrit.
+    fn save(&mut self) { if self.world.is_empty() || !self.writable { return; } let _ = std::fs::create_dir_all(worlds_dir()); let p = world_path(&self.world); let tmp = p.with_extension("alw.tmp");
+        let ok = std::fs::write(&tmp, self.s.save_text()).is_ok() && { if p.exists() { let _ = std::fs::copy(&p, backup_path(&self.world)); } std::fs::rename(&tmp, &p).is_ok() };
+        if !ok { self.say("Sauvegarde impossible".into()); } self.s.dirty = false; }
     /// L'écran titre, avec la liste des mondes à jour.
     fn open_title(&mut self) { self.save(); self.menu.open = false; self.menu.title = Some(hud::Title::new(list_worlds(), &self.world)); self.grab(false); }
     /// Quitter le monde en cours pour un autre (existant, ou neuf avec sa graine et son profil).
     fn switch_world(&mut self, name: &str, seed: Option<i32>, profile: Option<usize>) {
-        self.save(); let text = std::fs::read_to_string(world_path(name)).ok();
-        let seed = text.as_ref().and_then(|t| t.lines().find_map(|l| l.strip_prefix("seed ").and_then(|v| v.trim().parse().ok()))).or(seed).unwrap_or(SEED);
-        let mut s = Session::new(seed, &self.preset, self.threads, spawn_point(seed));
-        match &text { Some(t) => if let Err(e) = s.load_text(t) { report(&format!("Sauvegarde illisible : {e}")); }, None => { if let Some(p) = profile { s.profile = p; } if alw_core::gen::is_flat(s.seed) { s.set_creative(true); s.hour = 10.0; } } } // un monde plat commence en créatif, en plein jour
-        std::mem::swap(&mut s.sound, &mut self.s.sound); self.gpu.forget_all(); self.s = s; self.world = name.to_string(); self.menu.profile = self.s.profile; self.apply();
-        if text.is_none() { self.s.camp_intro(); self.save(); } let _ = std::fs::write(worlds_dir().join("dernier.txt"), name); // une partie neuve s'ouvre sur la cinématique
+        self.save(); let (mut s, writable, note, existed) = open_world(name, seed, &self.preset, self.threads);
+        if !existed { if let Some(p) = profile { s.profile = p; } if alw_core::gen::is_flat(s.seed) { s.set_creative(true); s.hour = 10.0; } } // un monde plat commence en créatif, en plein jour
+        std::mem::swap(&mut s.sound, &mut self.s.sound); self.gpu.forget_all(); self.s = s; self.world = name.to_string(); self.writable = writable; self.menu.profile = self.s.profile; self.apply();
+        if let Some(m) = note { self.msg = Some((m, 12.0)); }
+        if !existed { self.s.camp_intro(); self.save(); } let _ = std::fs::write(worlds_dir().join("dernier.txt"), name); // une partie neuve s'ouvre sur la cinématique
         self.menu.title = None; self.held.clear(); self.keys.clear(); self.grab(true);
     }
     fn title_click(&mut self, a: hud::T) {
@@ -196,7 +223,7 @@ impl Game {
                 if !t.confirm { t.confirm = true; return; }
                 // Rien ne s'efface vraiment : le fichier part dans « mondes/corbeille ».
                 let n = t.worlds[t.sel].name.clone(); let bin = worlds_dir().join("corbeille"); let _ = std::fs::create_dir_all(&bin);
-                let _ = std::fs::rename(world_path(&n), bin.join(format!("{n}.alw"))); if n == self.world { self.world.clear(); }
+                let _ = std::fs::rename(world_path(&n), bin.join(format!("{n}.alw"))); let _ = std::fs::rename(backup_path(&n), bin.join(format!("{n}.alw.bak"))); if n == self.world { self.world.clear(); }
                 let cur = self.world.clone(); let page = t.page; *t = hud::Title::new(list_worlds(), &cur); t.page = page;
             }
             hud::T::Back => { t.page = hud::TPage::Main; }
@@ -253,14 +280,11 @@ impl ApplicationHandler for App {
         // Le dernier monde joué tourne derrière l'écran titre ; sans monde, celui de départ, qui ne s'enregistre pas.
         migrate_worlds(); let worlds = list_worlds();
         let last = std::fs::read_to_string(worlds_dir().join("dernier.txt")).ok().map(|t| t.trim().to_string()).filter(|n| worlds.iter().any(|w| &w.name == n)).or(worlds.first().map(|w| w.name.clone())).unwrap_or_default();
-        let text = if last.is_empty() { None } else { std::fs::read_to_string(world_path(&last)).ok() };
-        let seed = text.as_ref().and_then(|t| t.lines().find_map(|l| l.strip_prefix("seed ").and_then(|v| v.trim().parse().ok()))).unwrap_or(SEED);
-        let mut s = Session::new(seed, &preset, threads, spawn_point(seed));
-        if let Some(t) = &text { if let Err(e) = s.load_text(t) { report(&format!("Sauvegarde illisible : {e}")); } }
+        let (mut s, writable, note, _) = open_world(&last, None, &preset, threads);
         s.sound = SoundScape::new(sound::start());
         let mut menu = menu; menu.title = Some(hud::Title::new(worlds, &last));
-        let mut g = Game { map_drag: None, held: HashSet::new(), preset, threads, world: last, debug: false, fps: 0.0, slow: 0.0, slow_told: false, menu, drag: None, half: None, window, gpu, md, mouse: [0.0; 2], s, keys: HashSet::new(), grabbed: false, time: 0.0, run_time: true, lmb: false, rmb: false, place_t: 0.0, msg: None, save_t: 0.0, last: Instant::now(), frames: 0, fps_t: 0.0, tris: 0 };
-        g.menu.profile = g.s.profile; g.apply(); g.grab(false); self.game = Some(g);
+        let mut g = Game { map_drag: None, held: HashSet::new(), preset, threads, world: last, debug: false, fps: 0.0, slow: 0.0, slow_told: false, writable, menu, drag: None, half: None, window, gpu, md, mouse: [0.0; 2], s, keys: HashSet::new(), grabbed: false, time: 0.0, run_time: true, lmb: false, rmb: false, place_t: 0.0, msg: None, save_t: 0.0, last: Instant::now(), frames: 0, fps_t: 0.0, tris: 0 };
+        g.menu.profile = g.s.profile; g.apply(); g.grab(false); if let Some(m) = note { g.msg = Some((m, 12.0)); } self.game = Some(g);
     }
     fn window_event(&mut self, _: &ActiveEventLoop, _: WindowId, e: WindowEvent) {
         let Some(g) = self.game.as_mut() else { return };
@@ -1845,6 +1869,8 @@ fn main() {
     std::panic::set_hook(Box::new(|i| report(&format!("Erreur : {i}"))));
     let args: Vec<String> = std::env::args().collect();
     if args.get(1).map(String::as_str) == Some("--capture") { capture(&args[2..]); return; }
+    // en jeu (pas pendant les captures, où personne ne cliquerait) : un plantage s'affiche dans une fenêtre, au lieu de fermer en silence
+    std::panic::set_hook(Box::new(|i| { let m = format!("Erreur : {i}"); report(&m); alert(&format!("Le jeu a rencontré une erreur et doit s'arrêter.\n\n{m}\n\nLe détail est enregistré dans {}", beside_exe("alw-erreur.txt").display())); }));
     load_structures();
     let el = EventLoop::new().expect("boucle d'évènements"); el.set_control_flow(ControlFlow::Poll);
     let mut app = App::default();

@@ -172,7 +172,7 @@ fn les_champignons_lumineux_eclairent() {
 
 #[test]
 fn la_sauvegarde_retrouve_les_blocs_par_leur_nom() {
-    let mut s = session(); let t = s.save_text(); assert!(t.lines().nth(1).unwrap().starts_with("palette air "));
+    let mut s = session(); let t = s.save_text(); assert!(t.lines().any(|l| l.starts_with("palette air ")));
     // une ancienne liste où « stone » portait le numéro 1 : le bloc revient en pierre, quel que soit son numéro actuel
     let old = "A Living World 1\npalette air stone\nseed 20261104\nchunk 0 0 5:1\n"; s.load_text(old).unwrap(); assert_eq!(s.world.edits()[&(0, 0)][&5], B::STONE);
 }

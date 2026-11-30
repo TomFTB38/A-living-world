@@ -669,7 +669,7 @@ impl Session {
     /// Sauvegarde lisible : l'état du joueur, puis seulement ce qui diffère du monde généré.
     pub fn save_text(&self) -> String {
         let hm = self.home(); let st = |v: &Stack| format!("{} {} {}", v.item, v.n.map_or(-1, |n| n as i64), v.wear);
-        let mut s = format!("A Living World 1\npalette {}\nseed {}\nplayer {} {} {} {} {}\nhour {}\ncreative {}\nsel {}\nvit {} {} {}\nweather {}\n", BLOCKS.iter().map(|b| b.name).collect::<Vec<_>>().join(" "), self.seed, hm.p[0], hm.p[1], hm.p[2], hm.yaw, hm.pitch, self.hour, hm.creative as u8, self.sel, self.vit[0], self.vit[1], self.vit[2], self.weather.t);
+        let mut s = format!("A Living World 2\ngen {}\npalette {}\nseed {}\nplayer {} {} {} {} {}\nhour {}\ncreative {}\nsel {}\nvit {} {} {}\nweather {}\n", crate::gen::places_version(), BLOCKS.iter().map(|b| b.name).collect::<Vec<_>>().join(" "), self.seed, hm.p[0], hm.p[1], hm.p[2], hm.yaw, hm.pitch, self.hour, hm.creative as u8, self.sel, self.vit[0], self.vit[1], self.vit[2], self.weather.t);
         s += &format!("body {} {} {} {}\nprofile {}\nskills {}\n", self.stamina, self.fatigue, self.body, self.air, self.profile, self.skills.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" ")); s += &self.prog.save(); s += &self.mech_save();
         for (i, it) in self.inv.iter().enumerate() { if let Some(v) = it { s += &format!("inv {} {}\n", i, st(v)); } }
         for (i, it) in self.equip.iter().enumerate() { if let Some(v) = it { s += &format!("equip {} {}\n", i, st(v)); } }
@@ -692,10 +692,14 @@ impl Session {
         s += &self.loose_save(); s += &self.regions_save(); s += &self.pets_save(); s += &self.econ_save(); s += &self.camps_save();
         for stv in &self.stashes { s += &format!("stash {} {} {} {}", stv.p[0], stv.p[1], stv.p[2], stv.born); for v in &stv.items { s += &format!(" {}:{}:{}", v.item, v.n.map_or(-1, |n| n as i64), v.wear); } s.push('\n'); }
         for (k, e) in self.world.edits() { s += &format!("chunk {} {}", k.0, k.1); let mut l: Vec<_> = e.into_iter().collect(); l.sort(); for (i, id) in l { s += &format!(" {i}:{id}"); } s.push('\n'); }
-        s
+        // la dernière ligne : une sauvegarde qui ne la porte pas a été coupée en cours d'écriture
+        s += "fin\n"; s
     }
     pub fn load_text(&mut self, t: &str) -> Result<(), String> {
-        let mut lines = t.lines(); if lines.next() != Some("A Living World 1") { return Err("format inconnu".into()); }
+        let mut lines = t.lines(); let v2 = match lines.next() { Some("A Living World 1") => false, Some("A Living World 2") => true, _ => return Err("format inconnu".into()) };
+        // depuis la version 2, la sauvegarde finit par « fin » : sans elle, elle a été coupée (coupure de courant, plantage) et on ne la
+        // relit pas, plutôt que d'ouvrir une partie à moitié vide
+        if v2 && !t.lines().any(|l| l.trim() == "fin") { return Err("sauvegarde incomplète".into()); }
         let mut edits: HashMap<(i32, i32), HashMap<u32, Id>> = HashMap::new(); let mut remap: Option<Vec<Id>> = None; let mut inv = [None; INV_SIZE]; let mut stashes = Vec::new(); let mut stash_v1 = false;
         let num = |v: Option<&str>| v.and_then(|x| x.parse::<f64>().ok()).ok_or("nombre illisible");
         let stack = |id: &str, n: f64, w: f64| item(id).map(|it| Stack { item: it.id, n: if n < 0.0 { None } else { Some(n as u32) }, wear: w.max(0.0) as u32 });

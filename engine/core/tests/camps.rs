@@ -1,6 +1,6 @@
 //! Les camps de brigands grandissent si on les laisse : plus d'hommes au camp, des bandes plus nombreuses et plus souvent, des coups
 //! plus forts sur les murailles. Détruit (tous ses gardiens à terre), le camp est dispersé : plus de bandes pendant dix jours.
-use alw_core::{camps::{self, Camp}, economie::*, gen::WorldGen, player::{Input, Voxels}, raids, session::*, sites::Lieu, stream::Preset};
+use alw_core::{camps::{self, Camp}, gen::WorldGen, player::{Input, Voxels}, raids, session::*, sites::Lieu, stream::Preset};
 const SEED: i32 = 20261104;
 fn ready(s: &mut Session) { for _ in 0..12000 { let p = s.player.p; s.world.update(p[0], p[2]); if s.world.waiting() == 0 && s.world.loaded() > 0 { return; } std::thread::sleep(std::time::Duration::from_millis(3)); } panic!("trop long"); }
 fn idle(s: &mut Session, n: usize) { for _ in 0..n { s.tick(0.05, Input::default(), Actions::default()); } }

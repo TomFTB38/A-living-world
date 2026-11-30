@@ -1,6 +1,6 @@
 //! Les douze biomes souterrains : chacun existe et se reconnaît à ses blocs ; chaque salle se génère à l'identique dans
 //! n'importe quel ordre ; les mines et les bouches mènent de la surface à la salle par une pente praticable ; la lave brûle.
-use alw_core::{blocks::*, gen::WorldGen, karst::*, player::{Input, Voxels}, session::*, stream::Preset};
+use alw_core::{blocks::*, gen::WorldGen, karst::*, player::Input, session::*, stream::Preset};
 const SEED: i32 = 20261104;
 fn ready(s: &mut Session) { for _ in 0..6000 { let p = s.player.p; s.world.update(p[0], p[2]); if s.world.waiting() == 0 && s.world.loaded() > 0 { return; } std::thread::sleep(std::time::Duration::from_millis(3)); } panic!("trop long"); }
 fn around(w: &WorldGen, h: &Hall) -> Vec<Id> { let (cx, cz) = ((h.x as i32).div_euclid(32), (h.z as i32).div_euclid(32)); let mut v = Vec::new(); for dz in -1..=1 { for dx in -1..=1 { v.extend(w.gen_chunk(cx + dx, cz + dz)); } } v }

@@ -32,11 +32,18 @@ pub const FLAT: i32 = 0x2F1A_7000; const FLAT_MASK: i32 = 0x7FFF_F000;
 /// Un bâtiment de la galerie du monde plat.
 #[derive(Clone, Copy, Debug)]
 pub struct Exhibit { pub kind: crate::patrons::Kind, pub var: u8, pub lot: crate::batisse::Lot, pub y0: i32, /** emprise [x0, z0, x1, z1] dans le repère du patron */ pub ext: [i32; 4] }
+/// La version des règles qui placent les lieux. 1 : un lieu dans 60 % des mailles (jusqu'au 30 novembre 2026) ; 2 : dans
+/// 20 %. Un monde garde les règles avec lesquelles il est né (sa sauvegarde le dit), sinon ses lieux bougeraient. Réglée par
+/// le jeu avant d'ouvrir un monde ; chaque générateur la retient à sa naissance.
+pub const PLACES_V: u8 = 2;
+static PLACES_NOW: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(PLACES_V);
+pub fn set_places_version(v: u8) { PLACES_NOW.store(v.clamp(1, PLACES_V), std::sync::atomic::Ordering::Relaxed); }
+pub fn places_version() -> u8 { PLACES_NOW.load(std::sync::atomic::Ordering::Relaxed) }
 pub fn is_flat(seed: i32) -> bool { seed & FLAT_MASK == FLAT }
 /// La hauteur du sol d'herbe d'un monde plat.
 pub const FLAT_Y: i32 = 54;
 pub struct WorldGen {
-    pub seed: i32, /** monde plat : une prairie sans fin, sans relief, sans villages */ pub flat: bool, gallery: std::cell::OnceCell<(Vec<(i32, i32, i32, Id)>, Vec<Exhibit>)>,
+    pub seed: i32, /** monde plat : une prairie sans fin, sans relief, sans villages */ pub flat: bool, /** les règles des lieux (`PLACES_V`) */ pub places_v: u8, gallery: std::cell::OnceCell<(Vec<(i32, i32, i32, Id)>, Vec<Exhibit>)>,
     n_base: Noise, n_hill: Noise, n_warp: Noise, n_river: Noise, n_path: Noise, n_forest: Noise, n_cliff: Noise, pub(crate) n_cave: Noise, pub n_deco: Noise,
     pub climate: Climate,
     ponds: RefCell<HashMap<(i32, i32), Option<Pond>>>,
@@ -50,7 +57,7 @@ pub struct WorldGen {
 impl WorldGen {
     pub fn new(seed: i32) -> Self {
         let s = seed; let n = |k: i32| Noise::new(s.wrapping_add(k));
-        WorldGen { places: Default::default(), site_rot: Default::default(), seed: s, flat: is_flat(s), gallery: std::cell::OnceCell::new(), n_base: n(1), n_hill: n(2), n_warp: n(3), n_river: n(4), n_path: n(5), n_forest: n(6), n_cliff: n(7), n_cave: n(8), n_deco: n(9), climate: Climate::new(s), ponds: RefCell::new(HashMap::new()), stamps: RefCell::new(HashMap::new()), towns: RefCell::new(HashMap::new()), halls: RefCell::new(HashMap::new()) }
+        WorldGen { places_v: places_version(), places: Default::default(), site_rot: Default::default(), seed: s, flat: is_flat(s), gallery: std::cell::OnceCell::new(), n_base: n(1), n_hill: n(2), n_warp: n(3), n_river: n(4), n_path: n(5), n_forest: n(6), n_cliff: n(7), n_cave: n(8), n_deco: n(9), climate: Climate::new(s), ponds: RefCell::new(HashMap::new()), stamps: RefCell::new(HashMap::new()), towns: RefCell::new(HashMap::new()), halls: RefCell::new(HashMap::new()) }
     }
     fn raw_height(&self, x: f64, z: f64) -> Raw { let m = self.climate.at(x, z); let r = self.raw_land(x, z, &m); self.seafloor(r, &m) }
     /// Mer et océan : la côte se relève d'abord un peu (pas de terre sous le niveau de la mer qui resterait sèche à côté de l'eau),

@@ -10,6 +10,7 @@ impl Voxels for Land { fn get(&self, x: i32, y: i32, z: i32) -> Option<u16> {
     if y <= 10 { return Some(B::STONE); }
     if x == 8 && z == 8 && y <= 15 { return Some(B::OAK_LOG); }
     if (x - 8).abs() <= 2 && (z - 8).abs() <= 2 && (13..=16).contains(&y) { return Some(B::OAK_LEAVES); }
+    if x == -6 && (-3..=3).contains(&z) && y == 11 { return Some(alw_core::blocks::by_name("fence").unwrap()); } // une clôture
     let wall = (x == -1 || x == 1) && (-1..=2).contains(&z) || (z == 2 || z == -1) && (-1..=1).contains(&x); if wall && y <= 13 { return Some(B::STONE); }
     Some(0)
 } }
@@ -39,6 +40,9 @@ fn une_creature_perchee_dans_un_arbre_en_redescend() {
     let mut wd = Wild::new(3); wd.put(Kind::Cow, [9.5, 17.0, 6.5], 0.0, false); wd.put(Kind::Fox, [7.5, 17.0, 9.5], 0.0, false);
     wd.update(DT, &Land, FAR, 1.0, 0.0, 0.0, 0.0, false, [0.0; 6], 0.0);
     for c in &wd.all { assert!((c.p[1] - 11.0).abs() < 0.01, "{:?} est resté sur la cime : {:?}", c.kind, c.p); }
+    // une bête posée sur une clôture est reposée à côté
+    let mut wd = Wild::new(4); wd.put(Kind::Sheep, [-5.5, 12.0, 0.5], 0.0, false); wd.update(DT, &Land, FAR, 1.0, 0.0, 0.0, 0.0, false, [0.0; 6], 0.0);
+    let c = &wd.all[0]; assert!((c.p[1] - 11.0).abs() < 0.01 && c.p[0].floor() as i32 != -6, "le mouton est resté sur la clôture : {:?}", c.p);
 }
 
 #[test]

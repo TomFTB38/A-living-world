@@ -113,7 +113,7 @@ pub struct Foe {
     /** ver des sables : secondes pendant lesquelles il reste dressé hors du sable (on peut alors le frapper) */ pub up: f64,
     /** une bande qui attaque un village : les points par où elle passe (devant la porte, le passage, la réserve) */ pub raid: Vec<[f64; 3]>,
     /** l'homme d'un camp de brigands (sa maille) : sa mort compte pour la dispersion du camp */ pub camp: Option<(i32, i32)>,
-    /** sa marche : la plus courte distance atteinte vers le point suivant, et depuis combien de temps elle n'avance plus */ best: f64, stuck: f64,
+    /** sa marche : la plus courte distance atteinte vers le point suivant, et depuis combien de temps elle n'avance plus */ best: f64, stuck: f64, /** le cap vers lequel elle se tourne en flânant (sans virage sec) */ want: Option<f64>,
     /** combat de boss : sa garde entamée (0 à `POSTURE`), le temps qu'il chancelle, l'attaque en cours, les coups qui restent à son
     enchaînement, sa rage (seconde phase), sa ruée (s), le temps depuis la dernière atteinte à sa garde */
     pub posture: f64, pub broken: f64, pub mv: u8, combo: u8, pub enraged: bool, pub lunge: f64, calm: f64,
@@ -146,7 +146,7 @@ impl Horde {
     pub fn put(&mut self, sp: usize, p: [f64; 3], yaw: f64, vet: bool) -> usize {
         let s = &bestiary().species[sp]; let max = s.hp * if vet { 1.25 } else { 1.0 }; self.groups += 1; let variant = (self.rng.next() * 3.0) as u8;
         self.foes.push(Foe { sp, p, yaw, hp: max, max, state: if s.ambush { Ai::Embuscade } else { Ai::Repos }, t: self.rng.range(1.0, 4.0), cd: 0.5, wind: 0.0, hit: 0.0, phase: 0.0, speed: 0.0, v: [0.0; 3], gy: p[1],
-            seen: None, lost: 0.0, alert: 0.0, home: p, guard: 0.0, dead: 0.0, variant, vet, air: false, burst: 0.0, climbing: false, group: self.groups, up: 0.0, kept: false, assault: false, raid: Vec::new(), camp: None, best: f64::MAX, stuck: 0.0, posture: 0.0, broken: 0.0, mv: 0, combo: 0, enraged: false, lunge: 0.0, calm: 0.0 });
+            seen: None, lost: 0.0, alert: 0.0, home: p, guard: 0.0, dead: 0.0, variant, vet, air: false, burst: 0.0, climbing: false, group: self.groups, up: 0.0, kept: false, assault: false, raid: Vec::new(), camp: None, best: f64::MAX, stuck: 0.0, want: None, posture: 0.0, broken: 0.0, mv: 0, combo: 0, enraged: false, lunge: 0.0, calm: 0.0 });
         self.spawned += 1; self.foes.len() - 1
     }
     /// Un coup porté : moins fort sur une armure, plus fort avec l'arme qui la blesse le mieux ; rend vrai si elle meurt.
@@ -256,7 +256,7 @@ impl Horde {
         if f.dead > 0.0 { f.dead += dt; f.speed = 0.0; settle(f, dt, w); return; }
         if s.fly { self.fly_think(f, dt, w, c); return; } if s.burrow { self.worm_think(f, dt, w, c); return; }
         // perchée dans un arbre (une créature d'avant la correction, une poussée) : reposée au pied de l'arbre
-        if !s.climb && !f.air && !f.climbing { if let Some(g) = rescue(w, f.p, if matches!(s.body, Body::Rampant | Body::Bete | Body::Araignee) { 1 } else { 2 }) { f.p[1] = g; f.gy = g; } }
+        if !s.climb && !f.air && !f.climbing { if let Some(g) = rescue(w, f.p, if matches!(s.body, Body::Rampant | Body::Bete | Body::Araignee) { 1 } else { 2 }) { f.p = g; f.gy = g[1]; } }
         let me = c.feet; let dist = hypot2(f.p[0] - me[0], f.p[2] - me[2]); let dy = me[1] - f.p[1];
         // Loin du joueur, une créature ne pense qu'une image sur trois.
         if dist > 40.0 && f.state != Ai::Poursuite { f.phase += dt; if r.next() > 0.34 { return; } }
@@ -277,9 +277,11 @@ impl Horde {
         // ---- l'état
         use Ai::*;
         match f.state {
-            Repos => { f.speed = 0.0; if f.alert > 0.25 { f.state = Soupcon; f.t = 6.0; } else if f.t <= 0.0 { f.state = Patrouille; f.t = r.range(3.0, 7.0); f.yaw += r.range(-1.4, 1.4); } }
+            Repos => { f.speed = 0.0; if f.alert > 0.25 { f.state = Soupcon; f.t = 6.0; } else if f.t <= 0.0 { f.state = Patrouille; f.t = r.range(3.0, 7.0); f.want = Some(f.yaw + r.range(-1.4, 1.4)); } }
             Patrouille => { f.speed = s.walk; if f.alert > 0.25 { f.state = Soupcon; f.t = 6.0; } else if f.t <= 0.0 { f.state = Repos; f.t = r.range(2.0, 6.0); }
-                if hypot2(f.p[0] - f.home[0], f.p[2] - f.home[2]) > 14.0 { f.yaw = (f.home[0] - f.p[0]).atan2(f.home[2] - f.p[2]); } }
+                if hypot2(f.p[0] - f.home[0], f.p[2] - f.home[2]) > 14.0 { f.want = Some((f.home[0] - f.p[0]).atan2(f.home[2] - f.p[2])); }
+                // la flânerie tourne peu à peu vers son nouveau cap (environ un demi-tour en deux secondes), sans virage sec
+                if let Some(a) = f.want { f.yaw = turn(f.yaw, a, dt * 1.6); if ((a - f.yaw + std::f64::consts::PI).rem_euclid(std::f64::consts::TAU) - std::f64::consts::PI).abs() < 0.02 { f.want = None; } } }
             Embuscade => { f.speed = 0.0; if see && dist < 9.0 || f.alert > 0.8 || f.hit > 0.0 { f.state = Detection; f.t = 0.25; self.ev.push(FoeEv::Growl(f.p, s.body)); } }
             Soupcon => { if let Some(q) = f.seen { f.yaw = turn(f.yaw, (q[0] - f.p[0]).atan2(q[2] - f.p[2]), dt * 3.0); f.speed = if hypot2(q[0] - f.p[0], q[2] - f.p[2]) > 2.0 { s.walk } else { 0.0 }; }
                 if f.alert >= 1.0 { f.state = Detection; f.t = 0.55; self.ev.push(FoeEv::Growl(f.p, s.body)); } else if f.t <= 0.0 && f.alert < 0.2 { f.state = Retour; } }
@@ -371,7 +373,7 @@ impl Horde {
         if f.speed > 0.0 { let step = f.speed * dt; if !walk(f, w, step, s.climb, s.body, !f.raid.is_empty()) && matches!(f.state, Patrouille | Retour | Recherche) {
             let tall = match s.body { Body::Rampant | Body::Bete | Body::Araignee => 1, _ => 2 };
             match way_out(w, f.p, f.gy, f.yaw, tall, if r.next() < 0.5 { 1.0 } else { -1.0 }) {
-                Some((y, q)) => { f.yaw = y; if !walk(f, w, step, s.climb, s.body, !f.raid.is_empty()) { f.p = q; f.gy = q[1]; } /* coincée dans un recoin : elle s'en dégage d'un pas */ if f.state == Patrouille || f.state == Retour && r.next() < dt * 0.5 { f.state = Patrouille; f.home = f.p; } }
+                Some((y, q)) => { f.yaw = y; f.want = None; if !walk(f, w, step, s.climb, s.body, !f.raid.is_empty()) { f.p = q; f.gy = q[1]; } /* coincée dans un recoin : elle s'en dégage d'un pas */ if f.state == Patrouille || f.state == Retour && r.next() < dt * 0.5 { f.state = Patrouille; f.home = f.p; } }
                 None => { f.state = Repos; f.t = r.range(3.0, 6.0); f.home = f.p; f.speed = 0.0; } } } }
         settle(f, dt, w);
     }

@@ -50,12 +50,15 @@ pub(crate) fn way_out(w: &impl Voxels, p: [f64; 3], gy: f64, yaw: f64, tall: i32
         if let Some(y) = ground(w, nx, nz, gy + 1.0) { if y - gy <= 1.05 && gy - y <= 3.0 && fits(w, nx, y.max(gy - 1.0), nz, a, tall) { return Some((a, [nx, y, nz])); } } } }
     None
 }
-/// Une bête de terre perchée dans un arbre (née sur la cime, ou poussée là) : le sol sous l'arbre, où la reposer.
-pub(crate) fn rescue(w: &impl Voxels, p: [f64; 3], tall: i32) -> Option<f64> {
-    let (fx, fz) = (p[0].floor() as i32, p[2].floor() as i32); let under = w.get(fx, (p[1] - 0.5).floor() as i32, fz)?; if !perch(under) { return None; }
-    let mut y = (p[1] - 0.5).floor() as i32 - 1;
-    while y > p[1] as i32 - 48 && y > 1 { let b = w.get(fx, y, fz)?; if is_water(b) { return None; }
-        if is_solid(b) && !perch(b) { let g = (y + 1) as f64; return fits(w, p[0], g, p[2], 0.0, tall).then_some(g); } y -= 1; }
+/// Une bête de terre perchée dans un arbre ou sur une clôture (née là, ou poussée là) : l'endroit au sol, au pied du
+/// perchoir ou juste à côté (une clôture n'a pas de place dessous), où la reposer.
+pub(crate) fn rescue(w: &impl Voxels, p: [f64; 3], tall: i32) -> Option<[f64; 3]> {
+    let under = w.get(p[0].floor() as i32, (p[1] - 0.5).floor() as i32, p[2].floor() as i32)?; if !perch(under) { return None; }
+    for (dx, dz) in [(0.0, 0.0), (1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0), (1.0, 1.0), (-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0)] {
+        let (x, z) = (p[0] + dx, p[2] + dz); let (fx, fz) = (x.floor() as i32, z.floor() as i32); let mut y = (p[1] - 0.5).floor() as i32 - if dx == 0.0 && dz == 0.0 { 1 } else { 0 };
+        while y > p[1] as i32 - 48 && y > 1 { let Some(b) = w.get(fx, y, fz) else { break }; if is_water(b) { break; }
+            if is_solid(b) && !perch(b) { let g = (y + 1) as f64; if fits(w, x, g, z, 0.0, tall) && !w.get(fx, y + 1, fz).is_some_and(is_solid) { return Some([x, g, z]); } break; } y -= 1; }
+    }
     None
 }
 pub(crate) fn fits(w: &impl Voxels, x: f64, y: f64, z: f64, yaw: f64, h: i32) -> bool {

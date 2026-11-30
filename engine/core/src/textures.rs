@@ -723,11 +723,14 @@ pub fn build_textures(size: usize) -> Textures {
     let (mut albedo, mut nrm) = (vec![0u8; n], vec![0u8; n]);
     let k = TEX / size as f64; let gain = 0.62 * size as f64 / TEX;
     let b8 = |v: f64| (clamp(v, 0.0, 1.0) * 255.0) as u8;
-    let mut hh = vec![0f64; size * size]; let mut sm = vec![0f64; size * size];
     let wrap = |v: usize, d: i32| (v as i32 + d).rem_euclid(size as i32) as usize;
-    for (m, name) in MATERIALS.iter().enumerate() {
-        for v in 0..VARIANTS as usize {
-            let mut t = Tile::new((1000 + m * 17 + v * 3) as u32); t.v = v; let layer = m * VARIANTS as usize + v; let base = layer * size * size * 4;
+    // Une couche (une variante d'une matière) ne dépend d'aucune autre : elles se calculent sur tous les cœurs à la fois (le
+    // démarrage passait 12 s sur un seul cœur en qualité Haute). Le résultat est identique, texel pour texel.
+    let one = |layer: usize, albedo: &mut [u8], nrm: &mut [u8]| {
+        let (m, v) = (layer / VARIANTS as usize, layer % VARIANTS as usize); let name = &MATERIALS[m]; let base = 0;
+        let mut hh = vec![0f64; size * size]; let mut sm = vec![0f64; size * size];
+        {
+            let mut t = Tile::new((1000 + m * 17 + v * 3) as u32); t.v = v;
             let amp = grain(name);
             for y in 0..size { for x in 0..size { let (lx, ly) = ((x as f64 + 0.5) * k, (y as f64 + 0.5) * k); let mut c = gen(name, &t, lx, ly); let p = base + (x + y * size) * 4;
                 // Un grain doux de la matière (cellules de deux texels, pas de bruit texel par texel) : de la vie de près, sans duvet.
@@ -739,7 +742,11 @@ pub fn build_textures(size: usize) -> Textures {
                 let dx = sm[wrap(x, 1) + y * size] - sm[wrap(x, -1) + y * size]; let dy = sm[x + wrap(y, 1) * size] - sm[x + wrap(y, -1) * size];
                 nrm[p] = b8(0.5 - dx * gain); nrm[p + 1] = b8(0.5 - dy * gain); } }
         }
-    }
+    };
+    let per = size * size * 4; let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).clamp(1, 16);
+    let mut buckets: Vec<Vec<(usize, (&mut [u8], &mut [u8]))>> = (0..threads).map(|_| Vec::new()).collect();
+    for (i, c) in albedo.chunks_mut(per).zip(nrm.chunks_mut(per)).enumerate() { buckets[i % threads].push((i, c)); }
+    std::thread::scope(|sc| { for b in buckets { let one = &one; sc.spawn(move || for (layer, (a, n)) in b { one(layer, a, n); }); } });
     Textures { albedo, nrm, layers: layers as u32, size: size as u32 }
 }
 /// Le grain fin de chaque matière : marqué pour l'herbe, les feuilles, l'écorce, la roche brute, le sable ; discret pour la

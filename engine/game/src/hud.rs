@@ -940,9 +940,16 @@ impl Ui {
         let x = w * 0.5 - (rel / std::f64::consts::FRAC_PI_2).clamp(-1.0, 1.0) as f32 * w * 0.3; let y = 26.0 * k; // regarder vers +z place +x à gauche
         self.diamond(x, y, 7.0 * k, [0.95, 0.78, 0.36, 0.9]); let t = format!("{:.0} m", dist); self.text(&t, x - Ui::text_width(&t, 14.0 * k) * 0.5, y + 10.0 * k, 14.0 * k, [0.95, 0.9, 0.8, 0.85]);
     }
+    /// Un message au centre de l'écran, coupé en lignes s'il est plus large que les trois quarts de l'écran.
+    fn notice(&mut self, m: &str, w: f32, y: f32, z: f32, col: [f32; 4]) {
+        let mut lines: Vec<String> = Vec::new(); let mut cur = String::new();
+        for word in m.split(' ') { let t = if cur.is_empty() { word.to_string() } else { format!("{cur} {word}") }; if !cur.is_empty() && Ui::text_width(&t, z) > w * 0.75 { lines.push(std::mem::take(&mut cur)); cur = word.to_string(); } else { cur = t; } }
+        if !cur.is_empty() { lines.push(cur); }
+        for (i, l) in lines.iter().enumerate() { self.text(l, (w - Ui::text_width(l, z)) * 0.5, y + i as f32 * z * 1.35, z, col); }
+    }
     pub fn build(s: &Session, w: f32, h: f32, msg: Option<&str>, mouse: [f32; 2], menu: &Menu, info: &[String]) -> Ui {
         let mut u = Ui { data: Vec::with_capacity(12000), w, h }; let k = scale(h); let w1 = [1.0, 1.0, 1.0, 0.9];
-        if let Some(t) = &menu.title { u.title(t, w, h, mouse, menu.open); if menu.open { u.menu(menu, w, h, mouse); } if let Some(m) = msg { let z = 20.0 * k; u.text(m, (w - Ui::text_width(m, z)) * 0.5, h * 0.08, z, w1); } return u; }
+        if let Some(t) = &menu.title { u.title(t, w, h, mouse, menu.open); if menu.open { u.menu(menu, w, h, mouse); } if let Some(m) = msg { u.notice(m, w, h * 0.08, 20.0 * k, w1); } return u; }
         // Une conversation ou une cinématique de la campagne : rien d'autre à l'écran.
         if let Some(v) = s.camp_view() { u.camp_scene(&v, w, h, menu.reduce, mouse); if menu.open { u.menu(menu, w, h, mouse); } return u; }
         // Blessure : l'écran rougit un instant ; à bout de forces, les bords restent rouges et battent.
@@ -1015,7 +1022,7 @@ impl Ui {
         if s.camp.book && s.dead.is_none() && !s.inv_open && !s.map.open { u.camp_journal(s, w, h, menu.reduce); }
         if let Some(d) = &s.dead { u.death(s, d, w, h, k, mouse); }
         if menu.open { u.menu(menu, w, h, mouse); }
-        if let Some(m) = msg { let z = 20.0 * k; u.text(m, (w - Ui::text_width(m, z)) * 0.5, h * 0.16, z, w1); }
+        if let Some(m) = msg { u.notice(m, w, h * 0.16, 20.0 * k, w1); }
         // Le chat des commandes, en bas à gauche, au-dessus de la barre d'objets.
         if let Some(c) = &s.chat { let z = 20.0 * k; let line = format!("{c}_"); let (x, y) = (16.0 * k, h - 150.0 * k); let tw = Ui::text_width(&line, z).max(360.0 * k);
             u.rect(x - 8.0 * k, y - 6.0 * k, tw + 16.0 * k, z + 12.0 * k, [0.0, 0.0, 0.0, 0.62]); u.text(&line, x, y, z, w1);

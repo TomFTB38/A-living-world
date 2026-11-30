@@ -1,6 +1,6 @@
 //! Discrétion : accroupi, on se sait caché ou repéré ; frapper par surprise une créature qui ne vous a pas vu porte triple, et un
 //! coup porté accroupi, à pas de loup, l'abat net (sauf un boss, qui encaisse double).
-use alw_core::{hostile::{self as h, Ai}, player::*, session::*, stream::*, survival::*};
+use alw_core::{hostile::{self as h, Ai}, player::*, session::*, stream::*};
 const DT: f64 = 1.0 / 60.0;
 fn ready(s: &mut Session) { for _ in 0..6000 { let p = s.player.p; s.world.update(p[0], p[2]); let _ = s.sync(); if s.world.waiting() == 0 && s.world.loaded() > 0 { return; } std::thread::sleep(std::time::Duration::from_millis(4)); } }
 fn look_at(s: &mut Session, q: [f64; 3]) { let e = s.player.eye(); let d = [q[0] - e[0], q[1] - e[1], q[2] - e[2]]; s.player.yaw = d[0].atan2(d[2]); s.player.pitch = (d[1] / d[0].hypot(d[2])).atan(); }

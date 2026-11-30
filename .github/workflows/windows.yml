@@ -29,7 +29,7 @@ jobs:
             windows-cargo-${{ hashFiles('engine/**/Cargo.lock') }}-
             windows-cargo-
       - name: Tests du cœur
-        run: cargo test --release
+        run: cargo test --release --no-fail-fast
         working-directory: engine/core
       - name: Compilation
         run: cargo build --release
