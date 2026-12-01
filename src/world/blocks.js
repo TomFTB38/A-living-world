@@ -497,7 +497,7 @@ deco('pouf', 0.3, 'wood', { solid: true }); deco('moroccan_lantern', 0.5, 'light
 for (const [n, t] of [['stained_glass_blue', [0.55, 0.7, 1.15]], ['stained_glass_red', [1.2, 0.55, 0.5]], ['stained_glass_green', [0.6, 1.1, 0.6]], ['stained_glass_amber', [1.2, 0.95, 0.45]]]) cube(n, 'stained_glass', 0.5, 'rock', { tint: t });
 // Aethéria : le marbre aethérien (plus blanc), sa pierre sculptée et ses formes ; l'or ancien en formes (escaliers, dalles,
 // dalles verticales, pentes de toit) pour des corniches, des toits et des coupoles en relief ; un verre d'Éther lumineux.
-cube('aether_marble', 'marble', 1.8, 'rock', { tint: [1.16, 1.15, 1.17] }); cube('aether_carved', 'chiseled', 1.8, 'rock', { tint: [1.2, 1.18, 1.16] });
+cube('aether_marble', 'marble', 1.8, 'rock', { tint: [0.97, 0.95, 0.92] }); cube('aether_carved', 'chiseled', 1.8, 'rock', { tint: [1.0, 0.94, 0.84] });
 forms('aether_marble', 1.8, 'rock'); forms('brass', 2.5, 'rock'); slopes('brass', 2.5, 'rock'); slopes('aether_marble', 1.8, 'rock');
 cube('aether_glass', 'aether_pane', 0.5, 'rock');
 // Aethéria, les maisons des planches de patrons : une glycine (feuillage mauve qui retombe), des tuiles d'émail bleu (coupoles, toits)

@@ -48,6 +48,12 @@ pub const MODELS: &[Model] = &[
     Model { name: "échoppe d'artisan", cat: "commerce", size: (15, 11, 12), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
     Model { name: "taverne", cat: "commerce", size: (23, 19, 18), arch: corps(0.62, true, false, true, false, false, false, true, Tonneaux, false) },
     Model { name: "halle de marché", cat: "commerce", size: (35, 25, 18), arch: Arch::Halle },
+    Model { name: "galerie marchande", cat: "commerce", size: (45, 25, 22), arch: Arch::Halle },
+    Model { name: "entrepôt", cat: "industrie", size: (25, 19, 17), arch: corps(0.8, false, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "forge technologique", cat: "industrie", size: (23, 19, 17), arch: corps(0.7, false, false, true, false, true, false, false, Etabli, false) },
+    Model { name: "centre médical", cat: "recherche", size: (29, 25, 22), arch: corps(0.6, true, true, false, false, true, true, false, Lits, false) },
+    Model { name: "prison", cat: "defense", size: (35, 29, 25), arch: corps(0.85, false, false, false, true, false, false, false, Rien, false) },
+    Model { name: "mausolée", cat: "spirituel", size: (27, 23, 25), arch: corps(0.6, true, true, true, false, false, false, false, Rien, true) },
     // Agriculture et nature
     Model { name: "serre aethérienne", cat: "nature", size: (21, 17, 16), arch: Arch::Serre { farm: false } },
     Model { name: "jardin botanique", cat: "nature", size: (29, 25, 22), arch: Arch::Serre { farm: false } },
@@ -95,19 +101,40 @@ pub const MODELS: &[Model] = &[
 pub fn model(name: &str) -> &'static Model { MODELS.iter().find(|m| m.name == name).unwrap_or_else(|| panic!("modèle inconnu : {name}")) }
 
 /// Un repère posé : origine (le milieu du bord du fond, au sol), quart de tour (0 : façade vers +z, 1 : +x, 2 : -z, 3 : -x).
-pub struct F<'a> { pub(crate) b: &'a mut B, pub o: [i32; 3], pub rot: u8, pub seed: i32 }
+pub struct F<'a> { pub(crate) b: &'a mut B, pub o: [i32; 3], pub rot: u8, pub seed: i32, pub st: u8 }
+/// Le style d'un quartier : les matériaux qui remplacent ceux du marbre aethérien (murs, et leurs dalles, escaliers et
+/// pilastres ; pierre sculptée ; larmier), ceux des toits (à la place de l'émail bleu et de l'or), la couleur des
+/// bannières, et ce que préfère le quartier (toits en pente, coupoles, verrières, étages).
+pub struct Style { pub name: &'static str, pub walls: &'static [[&'static str; 4]], pub carved: &'static str, pub trim: &'static str, pub roofs: [&'static str; 2], pub banner: &'static str,
+    /// la part des toits en pente, des coupoles, des toits-terrasses (le reste) ; le plus d'étages ; des verrières
+    pub slope: f64, pub domes: f64, pub max_floors: i32, pub glass: bool }
+const AE: [&str; 4] = ["aether_marble", "aether_marble_slab", "aether_marble_stairs", "aether_marble_vslab"];
+pub const STYLES: [Style; 7] = [
+    Style { name: "noble", walls: &[AE], carved: "aether_carved", trim: "brass_slab", roofs: ["aether_blue", "brass"], banner: "banner_blue", slope: 0.3, domes: 0.25, max_floors: 4, glass: false },
+    Style { name: "populaire", walls: &[["plaster", "plaster_slab", "plaster_stairs", "plaster_vslab"], ["plaster_ochre", "limestone_slab", "limestone_stairs", "limestone_vslab"], ["plaster_rose", "plaster_slab", "plaster_stairs", "plaster_vslab"], ["limestone", "limestone_slab", "limestone_stairs", "limestone_vslab"]],
+        carved: "limestone_masonry", trim: "limestone_slab", roofs: ["roof_tiles", "roof_tiles"], banner: "banner_green", slope: 0.62, domes: 0.0, max_floors: 3, glass: false },
+    Style { name: "commerçant", walls: &[["sandstone", "sandstone_slab", "sandstone_stairs", "sandstone_vslab"], ["plaster_ochre", "sandstone_slab", "sandstone_stairs", "sandstone_vslab"], ["plaster_rose", "plaster_slab", "plaster_stairs", "plaster_vslab"]],
+        carved: "limestone_masonry", trim: "sandstone_slab", roofs: ["roof_tiles", "copper_roof"], banner: "banner_gold", slope: 0.5, domes: 0.05, max_floors: 3, glass: false },
+    Style { name: "savant", walls: &[AE, ["limestone", "limestone_slab", "limestone_stairs", "limestone_vslab"]], carved: "aether_blue", trim: "aether_marble_slab", roofs: ["aether_blue", "aether_blue"], banner: "banner_blue", slope: 0.15, domes: 0.5, max_floors: 4, glass: true },
+    Style { name: "militaire", walls: &[["stone_bricks", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"], ["ashlar", "ashlar_slab", "ashlar_stairs", "ashlar_vslab"]], carved: "stone_bricks_dark", trim: "stone_bricks_slab", roofs: ["slate", "slate"], banner: "banner_red", slope: 0.45, domes: 0.0, max_floors: 3, glass: false },
+    Style { name: "sacré", walls: &[["limestone_masonry", "limestone_masonry_slab", "limestone_masonry_stairs", "limestone_masonry_vslab"], AE], carved: "aether_carved", trim: "brass_slab", roofs: ["copper_roof", "brass"], banner: "banner_gold", slope: 0.3, domes: 0.45, max_floors: 3, glass: false },
+    Style { name: "industriel", walls: &[["clay_bricks", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"], ["stone_bricks_dark", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"]], carved: "brass_dark", trim: "stone_bricks_slab", roofs: ["copper_roof", "slate"], banner: "banner_gold", slope: 0.55, domes: 0.0, max_floors: 3, glass: true },
+];
 impl F<'_> {
+    /// Le matériau du style du quartier à la place de celui du marbre aethérien (les murs changent d'une maison à l'autre).
+    fn m<'x>(&self, n: &'x str) -> &'x str { if self.st == 0 { return n; } let st = &STYLES[self.st as usize]; let w = &st.walls[(self.h(77) * st.walls.len() as f64) as usize % st.walls.len()];
+        match n { "aether_marble" => w[0], "aether_marble_slab" => w[1], "aether_marble_stairs" => w[2], "aether_marble_vslab" => w[3], "aether_carved" => st.carved, "brass_slab" => st.trim, "aether_blue" => st.roofs[0], "brass" => st.roofs[1], "banner_blue" => st.banner, _ => n } }
     fn xz(&self, u: i32, w: i32) -> (i32, i32) { let (x, z) = match self.rot % 4 { 0 => (u, w), 1 => (w, -u), 2 => (-u, -w), _ => (-w, u) }; (self.o[0] + x, self.o[2] + z) }
     pub(crate) fn at(&self, u: i32, v: i32, w: i32) -> [i32; 3] { let (x, z) = self.xz(u, w); [x, self.o[1] + v, z] }
-    fn bx(&mut self, u0: i32, v0: i32, w0: i32, u1: i32, v1: i32, w1: i32, n: &str) { let (a, b) = (self.at(u0, v0, w0), self.at(u1, v1, w1)); self.b.put(a, b, n); }
+    fn bx(&mut self, u0: i32, v0: i32, w0: i32, u1: i32, v1: i32, w1: i32, n: &str) { let n = self.m(n); let (a, b) = (self.at(u0, v0, w0), self.at(u1, v1, w1)); self.b.put(a, b, n); }
     fn air(&mut self, u0: i32, v0: i32, w0: i32, u1: i32, v1: i32, w1: i32) { let (a, b) = (self.at(u0, v0, w0), self.at(u1, v1, w1)); self.b.air(a, b); }
     fn n(&mut self, u: i32, v: i32, w: i32, n: &str) { self.bx(u, v, w, u, v, w, n); }
     /// Un bloc orienté (escalier, balustrade, fenêtre cintrée, bannière…) : `f` est son sens dans le repère du modèle.
-    fn t(&mut self, u: i32, v: i32, w: i32, n: &str, f: u8) { let id: Id = variant(id(n), (f + self.rot) % 4, false, false, false); let p = self.at(u, v, w); self.b.put_id(p, p, id); }
+    fn t(&mut self, u: i32, v: i32, w: i32, n: &str, f: u8) { let id: Id = variant(id(self.m(n)), (f + self.rot) % 4, false, false, false); let p = self.at(u, v, w); self.b.put_id(p, p, id); }
     fn h(&self, k: i32) -> f64 { crate::noise::hash_float(self.o[0], self.o[2], self.seed, k) }
 
     /// Un bloc orienté posé à l'envers (un escalier renversé sous une corniche : un corbeau).
-    fn tt(&mut self, u: i32, v: i32, w: i32, n: &str, f: u8) { let id: Id = variant(id(n), (f + self.rot) % 4, true, false, false); let p = self.at(u, v, w); self.b.put_id(p, p, id); }
+    fn tt(&mut self, u: i32, v: i32, w: i32, n: &str, f: u8) { let id: Id = variant(id(self.m(n)), (f + self.rot) % 4, true, false, false); let p = self.at(u, v, w); self.b.put_id(p, p, id); }
 
     // -------- les éléments du style
     /// Un corps de bâtiment, en relief : soubassement de pierre sculptée qui déborde d'un demi-bloc, murs de marbre
@@ -146,7 +173,7 @@ impl F<'_> {
     /// Un toit en croupe de pentes d'or (des pentes sur les quatre côtés, des arêtiers aux angles, un faîtage), posé en `v`.
     fn roof(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32) { self.roof_of(u0, w0, u1, w1, v, "brass"); }
     fn roof_of(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32, mat: &str) {
-        let (slope, corner, ridge, peak) = (format!("{mat}_slope"), format!("{mat}_corner"), format!("{mat}_ridge"), format!("{mat}_peak"));
+        let mat = self.m(mat); let (slope, corner, ridge, peak) = (format!("{mat}_slope"), format!("{mat}_corner"), format!("{mat}_ridge"), format!("{mat}_peak"));
         let (mut a0, mut b0, mut a1, mut b1, mut y) = (u0 - 1, w0 - 1, u1 + 1, w1 + 1, v);
         loop {
             if a1 - a0 < 1 || b1 - b0 < 1 { if a1 - a0 >= 0 && b1 - b0 >= 0 { if a0 == a1 && b0 == b1 { self.n(a0, y, b0, &peak); self.n(a0, y + 1, b0, "crystal_blue_point_up_1"); } else if a0 == a1 { for w in b0..=b1 { self.t(a0, y, w, &ridge, 1); } } else { for u in a0..=a1 { self.t(u, y, b0, &ridge, 0); } } } break; }
@@ -166,8 +193,18 @@ impl F<'_> {
     }
     /// Une coupole (demi-sphère de rayon `r`) posée en `v`, couronnée d'une pointe de cristal d'Éther.
     fn dome(&mut self, cu: i32, cw: i32, v: i32, r: i32, mat: &str) {
-        for k in 0..=r { let rr = ((r * r - k * k) as f64).sqrt() + 0.35; let ri = rr.floor() as i32; let inner = rr - 1.5;
-            for du in -ri..=ri { for dw in -ri..=ri { let d = ((du * du + dw * dw) as f64).sqrt(); if d <= rr && d > inner { self.n(cu + du, v + k, cw + dw, if k == 0 { "brass" } else { mat }); } } } }
+        // une coupole lissée : chaque assise est un anneau ; là où l'assise du dessus ne la couvre pas, une pente (ou un
+        // arêtier en biais) qui monte vers le centre, pour que la courbe ne fasse pas d'escalier
+        let mat = self.m(mat); let sl = format!("{mat}_slope"); let co = format!("{mat}_corner"); let smooth = crate::blocks::by_name(&sl).is_some() && crate::blocks::by_name(&co).is_some();
+        let rad = |k: i32| if k > r { -1.0 } else { ((r * r - k * k) as f64).sqrt() + 0.35 };
+        for k in 0..=r { let rr = rad(k); let ri = rr.floor() as i32; let inner = rr - 1.5; let up = rad(k + 1);
+            for du in -ri..=ri { for dw in -ri..=ri { let d = ((du * du + dw * dw) as f64).sqrt(); if !(d <= rr && d > inner) { continue; }
+                let open = d > up; // l'assise du dessus ne couvre pas cette case
+                if k == 0 { self.n(cu + du, v, cw + dw, "brass"); }
+                else if smooth && open && (du, dw) != (0, 0) { let (a, c) = (du.abs(), dw.abs());
+                    if a > 0 && c > 0 && (a - c).abs() <= ((a.max(c)) / 3).max(0) { let f = match (du > 0, dw > 0) { (true, true) => 2, (false, true) => 1, (false, false) => 0, (true, false) => 3 }; self.t(cu + du, v + k, cw + dw, &co, f); }
+                    else if a >= c { self.t(cu + du, v + k, cw + dw, &sl, if du > 0 { 3 } else { 1 }); } else { self.t(cu + du, v + k, cw + dw, &sl, if dw > 0 { 2 } else { 0 }); } }
+                else { self.n(cu + du, v + k, cw + dw, mat); } } } }
         self.n(cu, v + r + 1, cw, "brass"); self.n(cu, v + r + 2, cw, "crystal_blue"); self.n(cu, v + r + 3, cw, "crystal_blue_point_up_2");
     }
     /// Une flèche (un pinacle) de `h` blocs : un fût, un chapeau d'or, une pointe de cristal.
@@ -196,7 +233,7 @@ impl F<'_> {
     fn villa(&mut self, m: &Model, shop: bool) {
         let (wd, d, ht) = m.size; let (u0, u1, w1) = (-wd / 2 + 1, -wd / 2 + wd - 2, d - 2); const SH: i32 = 5;
         let mut floors = (ht / SH).clamp(if wd >= 13 { 2 } else { 1 }, 4); if floors > 1 && self.h(1) < 0.2 { floors -= 1; } else if self.h(1) > 0.85 && ht >= 14 { floors += 1; }
-        floors = floors.min(if wd <= 11 { 2 } else if wd <= 15 { 3 } else { 4 }); // une maison étroite ne devient pas une tour
+        floors = floors.min(if wd <= 11 { 2 } else if wd <= 15 { 3 } else { 4 }).min(STYLES[self.st as usize].max_floors); // une maison étroite ne devient pas une tour
         let kind = { let k = self.h(2); if k < 0.3 { 0 } else if k < 0.5 { 1 } else if k < 0.62 { 2 } else { 3 } }; // 0 en retraits, 1 avec une aile basse, 2 avec une tourelle, 3 avec une loggia
         let loggia = kind == 3 && d >= 11 && !shop; let fw = if loggia { w1 - 3 } else { w1 }; // la façade du corps
         // le corps, étage par étage
@@ -205,7 +242,7 @@ impl F<'_> {
         for f in 0..floors { let v0 = f * SH; let b = box_;
             if wing != 0 && f == floors - 1 { // l'aile basse : le dernier étage ne couvre qu'un côté
                 let (a0, a1) = if wing > 0 { (b.0, split) } else { (split, b.2) }; self.body(a0, b.1, a1, b.3, v0, v0 + SH, false); tops.push(((a0, b.1, a1, b.3), v0 + SH)); continue; }
-            self.body(b.0, b.1, b.2, b.3, v0, v0 + SH, shop && f == 0 && self.h(4) < 0.3);
+            self.body(b.0, b.1, b.2, b.3, v0, v0 + SH, (shop && f == 0 && self.h(4) < 0.3) || (STYLES[self.st as usize].glass && f > 0 && self.h(11) < 0.45));
             tops.push((b, v0 + SH));
             if kind == 0 && f + 1 < floors { let back = if b.3 - b.1 > 8 { 3 } else { 2 }; let side = if b.2 - b.0 > 12 && self.h(5 + f) < 0.5 { 2 } else { 0 };
                 // la terrasse devant l'étage : fleurs et glycine qui retombe
@@ -224,13 +261,12 @@ impl F<'_> {
         if (kind == 2 || (wd >= 13 && self.h(10) < 0.3)) && wd >= 11 { let (tu, tw) = (if self.h(6) < 0.5 { u0 + 1 } else { u1 - 1 }, fw - 1); let th = top_v + SH + 1;
             self.body(tu - 1, tw - 1, tu + 1, tw + 1, 0, th, false); self.dome(tu, tw, th + 2, 1, "aether_blue"); }
         // les toits
-        let ((a0, b0, a1, b1), tv) = *tops.last().unwrap(); let r = self.h(7);
-        if r < 0.45 { // en terrasse : un jardin, un petit arbre, une pergola
+        let ((a0, b0, a1, b1), tv) = *tops.last().unwrap(); let r = self.h(7); let st = &STYLES[self.st as usize];
+        if r >= st.slope + st.domes { // en terrasse : un jardin, un petit arbre, une pergola
             self.bx(a0 + 1, tv, b0 + 1, a1 - 1, tv, b1 - 1, "grass"); for u in a0 + 1..a1 { for w in b0 + 1..b1 { let k = self.h(100 + u * 31 + w); if k < 0.12 { self.n(u, tv + 1, w, "pink_flower"); } else if k < 0.2 { self.n(u, tv + 1, w, "gentian"); } else if k < 0.24 { self.n(u, tv + 1, w, "lupine"); } } }
             if a1 - a0 >= 8 && b1 - b0 >= 6 { self.tree(a0 + 3, b0 + 3, tv + 1); } }
-        else if r < 0.7 { self.roof_of(a0, b0, a1, b1, tv + 1, "aether_blue"); }
-        else if r < 0.9 { let rr = ((a1 - a0).min(b1 - b0) / 2 - 1).clamp(2, 5); let (cu, cw) = ((a0 + a1) / 2, (b0 + b1) / 2); self.body(cu - rr - 1, cw - rr - 1, cu + rr + 1, cw + rr + 1, tv, tv + 3, false); self.dome(cu, cw, tv + 4, rr, "aether_blue"); }
-        else { self.roof_of(a0, b0, a1, b1, tv + 1, "brass"); }
+        else if r < st.slope { self.roof_of(a0, b0, a1, b1, tv + 1, if self.h(12) < 0.7 { "aether_blue" } else { "brass" }); }
+        else { let rr = ((a1 - a0).min(b1 - b0) / 2 - 1).clamp(2, 5); let (cu, cw) = ((a0 + a1) / 2, (b0 + b1) / 2); self.body(cu - rr - 1, cw - rr - 1, cu + rr + 1, cw + rr + 1, tv, tv + 3, false); self.dome(cu, cw, tv + 4, rr, "aether_blue"); }
         // l'aile basse et les retraits : leurs toits deviennent des terrasses fleuries
         if wing != 0 && floors >= 2 { let v = (floors - 1) * SH; let (c0, c1) = if wing > 0 { (split + 1, u1) } else { (u0, split - 1) };
             for u in c0..=c1 { for w in 2..fw { if self.h(200 + u * 17 + w) < 0.15 { self.n(u, v + 1, w, if self.h(300 + u) < 0.5 { "pink_flower" } else { "lupine" }); } } }

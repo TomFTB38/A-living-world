@@ -136,15 +136,26 @@ fn place_of(m: &Model, cu: i32, cw: i32, rot: u8) -> ([i32; 4], [i32; 2]) {
     let o = [cu - bu, cw - bw]; let (hw, hd) = if rot % 2 == 0 { (wd / 2 + 1, d / 2 + 1) } else { (d / 2 + 1, wd / 2 + 1) }; ([cu - hw, cw - hd, cu + hw, cw + hd], o)
 }
 /// Pose un modèle (origine en coordonnées locales, au niveau `y` du sol).
-fn put_model(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32) { let mut f = F { b, o: [o[0], y + 1, o[1]], rot, seed }; f.build(m); }
+fn put_model(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32) { put_model_st(b, m, o, y, rot, seed, 0) }
+/// Pareil, dans le style d'un quartier (voir `STYLES`).
+fn put_model_st(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) { let mut f = F { b, o: [o[0], y + 1, o[1]], rot, seed, st }; f.build(m); }
 
-/// Les petits modèles qui comblent un lot quand ceux du quartier n'y tiennent pas.
-const SMALL: [&str; 12] = ["maison double", "immeuble résidentiel", "maison à terrasse", "boutique", "maison de citoyen", "maison résidentielle", "échoppe d'artisan", "maison étroite", "maison au toit-jardin", "atelier", "maisonnette", "maison noble"];
+/// Les maisons qui comblent chaque quartier, selon son style (noble, populaire, commerçant, savant, militaire, sacré,
+/// industriel).
+const FILL: [&[&str]; 7] = [
+    &["résidence de notable", "maison noble", "maison à terrasse", "maison double", "maison au toit-jardin"],
+    &["maison double", "maison de citoyen", "maison résidentielle", "maison étroite", "maisonnette", "maison au toit-jardin", "atelier", "immeuble résidentiel"],
+    &["boutique", "échoppe d'artisan", "atelier", "maison étroite", "maison de citoyen", "immeuble résidentiel", "maison double"],
+    &["maison à terrasse", "maison noble", "atelier", "maison au toit-jardin", "maison double"],
+    &["maison double", "maison de citoyen", "atelier", "maison résidentielle", "maison étroite"],
+    &["maison à terrasse", "maison au toit-jardin", "maisonnette", "maison noble"],
+    &["atelier", "échoppe d'artisan", "maison étroite", "maison de citoyen", "immeuble résidentiel"],
+];
 /// Pose un modèle tourné d'un huitième de tour, centré en `c` : on le construit à part, puis on le rééchantillonne case
 /// par case (chaque case prend le bloc de l'endroit du modèle qui tombe dessus, ou à défaut d'un de ses voisins proches,
 /// pour que les murs en biais restent étanches). Rend le demi-côté de l'emprise.
-fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32) -> i32 {
-    let mut t = B { p: Vec::new() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed }; f.build(m); }
+fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) -> i32 {
+    let mut t = B { p: Vec::new() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
     let mut cells: std::collections::HashMap<(i32, i32, i32), Id> = Default::default();
     for p in &t.p { for yy in p.a[1]..=p.b[1] { for z in p.a[2]..=p.b[2] { for x in p.a[0]..=p.b[0] { if p.id == 0 { cells.remove(&(x, yy, z)); } else { cells.insert((x, yy, z), p.id); } } } } }
     let (mut x0, mut x1, mut z0, mut z1, mut y0m, mut y1) = (i32::MAX, i32::MIN, i32::MAX, i32::MIN, 0, 0); for &(x, yy, z) in cells.keys() { x0 = x0.min(x); x1 = x1.max(x); z0 = z0.min(z); z1 = z1.max(z); y0m = y0m.min(yy); y1 = y1.max(yy); }
@@ -183,20 +194,22 @@ fn city(b: &mut B) {
     mark(&mut busy, [PALACE[0] - 52, PALACE[1] - 42, PALACE[0] + 52, PALACE[1] + 42]); mark(&mut busy, [PLAZA[0] - 30, PORTAL_O[2] - 4, PLAZA[0] + 30, PLATFORM[2] + 12]);
     // les quartiers : (niveau, secteur vu du palais en radians — 0 au sud, π/2 à l'ouest… —, les modèles, du plus grand au plus petit)
     // plus haut, plus riche : chaque terrasse a ses bâtiments (secteur vu du palais en radians — 0 au sud, croissant vers l'est —)
-    let quarters: [(i32, f64, f64, &[&str]); 13] = [
-        (L5, -3.2, 3.2, &["jardin suspendu monumental", "pavillon de jardin", "fontaine monumentale"]),
-        (L4, -3.2, 0.0, &["hôtel du Conseil", "tribunal", "archives centrales", "ambassade", "résidence de notable", "pavillon de jardin", "autel céleste"]),
-        (L4, 0.0, 3.2, &["villa suspendue", "centrale d'Éther", "réservoir d'Éther", "résidence de notable", "maison noble", "fontaine monumentale"]),
-        (L3, -1.6, 0.6, &["temple de l'Éther", "sanctuaire", "cloître", "autel céleste", "pavillon de jardin"]),
-        (L3, 0.6, 3.2, &["académie", "bibliothèque", "musée des reliques", "théâtre", "observatoire", "maison noble", "autel céleste"]),
-        (L3, -3.2, -1.6, &["centre de recherche", "laboratoire", "observatoire", "atelier d'automates", "maison noble"]),
-        (L2, -3.2, 3.2, &["place monumentale", "jardin botanique", "résidence de notable", "maison noble", "bains publics", "serre aethérienne", "pavillon de jardin", "fontaine monumentale"]),
-        (L1, -1.0, 1.3, &["caserne des Gardiens", "arsenal", "bastion d'angle", "tour de garde"]),
-        (L1, 1.3, 3.2, &["maison double", "maison à terrasse", "relais de transport", "taverne", "maison résidentielle", "ascenseur aethérien"]),
-        (L1, -3.2, -1.0, &["maison double", "maison à terrasse", "bains publics", "atelier d'automates", "maison résidentielle"]),
-        (L0, -0.4, 1.4, &["halle de marché", "taverne", "relais de transport", "boutique", "échoppe d'artisan", "maison de citoyen"]),
-        (L0, 1.4, 3.2, &["immeuble résidentiel", "ferme suspendue", "maison de citoyen", "échoppe d'artisan", "maison résidentielle", "tour de garde"]),
-        (L0, -3.2, -0.4, &["immeuble résidentiel", "serre aethérienne", "maison de citoyen", "boutique", "échoppe d'artisan", "tour de garde"]),
+    // les quartiers : (niveau, de l'angle, à l'angle — vu du palais —, les édifices propres au quartier, son style)
+    // styles : 0 noble, 1 populaire, 2 commerçant, 3 savant, 4 militaire, 5 sacré, 6 industriel (voir `STYLES`)
+    let quarters: [(i32, f64, f64, &[&str], u8); 13] = [
+        (L5, -3.2, 3.2, &["jardin suspendu monumental", "pavillon de jardin", "fontaine monumentale"], 0),
+        (L4, -3.2, 0.0, &["hôtel du Conseil", "tribunal", "archives centrales", "ambassade", "résidence de notable", "pavillon de jardin", "autel céleste"], 0),
+        (L4, 0.0, 3.2, &["villa suspendue", "centrale d'Éther", "réservoir d'Éther", "résidence de notable", "maison noble", "fontaine monumentale"], 0),
+        (L3, -1.6, 0.6, &["temple de l'Éther", "sanctuaire", "cloître", "autel céleste", "pavillon de jardin", "mausolée"], 5),
+        (L3, 0.6, 3.2, &["académie", "bibliothèque", "musée des reliques", "théâtre", "observatoire", "maison noble", "autel céleste"], 3),
+        (L3, -3.2, -1.6, &["centre de recherche", "laboratoire", "observatoire", "atelier d'automates", "centre médical"], 3),
+        (L2, -3.2, 3.2, &["place monumentale", "jardin botanique", "résidence de notable", "maison noble", "bains publics", "serre aethérienne", "pavillon de jardin", "fontaine monumentale"], 0),
+        (L1, -1.0, 1.3, &["caserne des Gardiens", "arsenal", "bastion d'angle", "tour de garde", "prison"], 4),
+        (L1, 1.3, 3.2, &["maison double", "maison à terrasse", "relais de transport", "taverne", "maison résidentielle"], 1),
+        (L1, -3.2, -1.0, &["forge technologique", "entrepôt", "atelier d'automates", "réservoir d'Éther", "bains publics"], 6),
+        (L0, -0.4, 1.4, &["halle de marché", "galerie marchande", "taverne", "relais de transport", "boutique", "échoppe d'artisan"], 2),
+        (L0, 1.4, 3.2, &["immeuble résidentiel", "ferme suspendue", "maison de citoyen", "échoppe d'artisan", "maison résidentielle"], 1),
+        (L0, -3.2, -0.4, &["immeuble résidentiel", "serre aethérienne", "entrepôt", "maison de citoyen", "boutique", "échoppe d'artisan"], 1),
     ];
     // Les maisons, serrées : chaque îlot (une cellule entre les rues) a son alignement, droit ou en biais (45°) ; on y
     // essaie, en des points pris le long des rues d'abord (à une demi-maison du bord), les modèles du quartier (du plus grand au plus petit), puis des petites
@@ -213,7 +226,8 @@ fn city(b: &mut B) {
     for pass in 0..2 { for &(_, u, w) in &pts {
         let y = lv[at(u, w)]; if y < 0 || busy[at(u, w)] || way[at(u, w)] != 0 { continue; } let (bid, bs) = block_of(u, w); if garden_block(bid) { continue; }
         let (du, dw) = ((u - PALACE[0]) as f64, (w - PALACE[1]) as f64); let ang = du.atan2(dw);
-        let list: &[&str] = if pass == 0 && (y as i32 >= L2 || hash_float(bid, 0, 109, 1) < 0.35) { quarters.iter().find(|q| q.0 as i8 == y && ang >= q.1 && ang < q.2).map_or(&[], |q| q.3) } else if pass == 0 { &[] } else { &SMALL };
+        let q = quarters.iter().find(|q| q.0 as i8 == y && ang >= q.1 && ang < q.2); let style = q.map_or(if (y as i32) < L2 { 1 } else { 0 }, |q| q.4);
+        let list: &[&str] = if pass == 0 && (y as i32 >= L2 || hash_float(bid, 0, 109, 1) < 0.35) { q.map_or(&[], |q| q.3) } else if pass == 0 { &[] } else { FILL[style as usize] };
         let diag = hash_float(bid, 0, 79, 1) < 0.45; let (ox, oz) = (u as f64 - bs[0], w as f64 - bs[1]); let (ox, oz) = if ox.hypot(oz) < 2.0 { (du, dw) } else { (ox, oz) };
         let rot = if diag { rot_to(ox + oz, oz - ox) } else { rot_to(ox, oz) };
         let mut order: Vec<&str> = list.to_vec(); if pass == 0 { order.sort_by_key(|n| { let m = model(n); -(m.size.0 * m.size.1) }); } else { order.sort_by_key(|n| (hash_float(u, w, n.len() as i32, 107) * 1000.0) as i32); } // pour combler, des maisons de toutes tailles, au hasard
@@ -229,7 +243,8 @@ fn city(b: &mut B) {
             let (ea, eb) = { let (a_, b_) = if rot % 2 == 0 { (m.size.0, m.size.1) } else { (m.size.1, m.size.0) }; (a_ / 2 + 1, b_ / 2 + 1) };
             let probe = |i: i32, j: i32| -> (i32, i32) { if diag { let (ds, dt) = (((i * ea) as f64 * std::f64::consts::SQRT_2) as i32, ((j * eb) as f64 * std::f64::consts::SQRT_2) as i32); let (s_, t_) = (u + w + ds, u - w + dt); ((s_ + t_).div_euclid(2), (s_ - t_).div_euclid(2)) } else { (u + i * ea, w + j * eb) } };
             if !(-1..=1).all(|i| (-1..=1).all(|j| { let (a_, c_) = probe(i, j); lvl(a_, c_) >= 0 && open(a_, c_) && !busy[at(a_, c_)] })) { continue; }
-            let inner = area(0); if !inner.iter().all(|&(a_, c_)| lvl(a_, c_) >= 0 && !busy[at(a_, c_)]) { continue; }
+            // dans les quartiers populaires et commerçants, les maisons se touchent (mitoyennes) ; ailleurs, un passage étroit
+            let inner = area(if style == 1 || style == 2 { -2 } else { -1 }); if !inner.iter().all(|&(a_, c_)| lvl(a_, c_) >= 0 && !busy[at(a_, c_)]) { continue; }
             // sur un seul niveau, ou à cheval sur le mur d'une terrasse (la moitié au moins en haut) : alors la maison se pose
             // en haut, sur un soubassement de marbre qui descend jusqu'à la terrasse d'en dessous
             let top = inner.iter().map(|&(a_, c_)| lvl(a_, c_)).max().unwrap_or(-1); let high = inner.iter().filter(|&&(a_, c_)| lvl(a_, c_) == top).count();
@@ -237,7 +252,7 @@ fn city(b: &mut B) {
             if !inner.iter().all(|&(a_, c_)| open(a_, c_)) { continue; }
             if !inner.iter().all(|&(a_, c_)| { let r = (a_ as f64).hypot(c_ as f64); r < capital_r((c_ as f64).atan2(a_ as f64)) - 3.0 }) { continue; }
             for &(a_, c_) in &inner { let l = lvl(a_, c_) as i32; if l < y as i32 { b.put([a_, l + 1, c_], [a_, y as i32, c_], if (a_ + c_) % 5 == 0 { "aether_carved" } else { "aether_marble" }); } }
-            if diag { put_model_45(b, m, [u, w], y as i32, rot, seed); } else { let (_, o) = place_of(m, u, w, rot); put_model(b, m, o, y as i32, rot, seed); }
+            if diag { put_model_45(b, m, [u, w], y as i32, rot, seed, style); } else { let (_, o) = place_of(m, u, w, rot); put_model_st(b, m, o, y as i32, rot, seed, style); }
             HOUSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed); seed += 1; *count.entry(n).or_default() += 1; if pass == 0 { landmark.insert(bid); } for &(a_, c_) in &inner { busy[at(a_, c_)] = true; } break;
         }
     } }
@@ -291,10 +306,10 @@ pub(crate) fn street(u: i32, w: i32) -> u8 {
 }
 /// Un îlot sur seize est un jardin.
 fn garden_block(id: i32) -> bool { hash_float(id, 0, 101, 1) < 0.06 }
-/// Les canaux : deux anneaux d'eau qui suivent les terrasses de la ville basse et de la ville moyenne, loin des bords et
+/// Les canaux : deux anneaux d'eau au pied des murs des terrasses de la ville basse et de la ville moyenne, loin des bords et
 /// des avenues (l'eau y est retenue de partout).
 pub(crate) fn canal(u: i32, w: i32) -> bool {
-    let (fu, fw) = (u as f64 + 0.5, w as f64 + 0.5); let d = terrace_d(fu, fw); if !((228.0..232.5).contains(&d) || (190.0..194.5).contains(&d)) { return false; }
+    let (fu, fw) = (u as f64 + 0.5, w as f64 + 0.5); let d = terrace_d(fu, fw); if !((213.5..217.0).contains(&d) || (177.5..181.0).contains(&d)) { return false; }
     let Some((t, av)) = capital_top(fu, fw) else { return false }; if av || !(t as i32 == L0 || t as i32 == L1) { return false; }
     if fu.hypot(fw) > capital_r(fw.atan2(fu)) - 8.0 { return false; }
     [(3.0, 0.0), (-3.0, 0.0), (0.0, 3.0), (0.0, -3.0)].iter().all(|(a, b)| capital_top(fu + a, fw + b).is_some_and(|n| !n.1 && n.0 == t))
@@ -361,7 +376,7 @@ fn bridge(b: &mut B, k: usize) -> Gate {
     }
     // la porte monumentale, tournée vers le territoire, à quatorze blocs du bord de la capitale
     let m = model("porte monumentale"); let gs = start + 14; let c = p(gs, 0); let (_, o) = place_of(m, c[0], c[1], face); put_model(b, m, o, y, face, 50 + k as i32);
-    let f = F { b, o: [o[0], y + 1, o[1]], rot: face, seed: 0 }; let (wd, dd, ht) = m.size; let (u0, u1) = (-wd / 2, -wd / 2 + wd - 1); let r = 5; let mid = (dd - 1) / 2;
+    let f = F { b, o: [o[0], y + 1, o[1]], rot: face, seed: 0, st: 0 }; let (wd, dd, ht) = m.size; let (u0, u1) = (-wd / 2, -wd / 2 + wd - 1); let r = 5; let mid = (dd - 1) / 2;
     let mut barrier = Vec::new(); for u in u0 + 2 * r + 1..u1 - 2 * r { let x = u as f64 / (u1 - 2 * r) as f64; let top = 12 + ((1.0 - x * x) * 5.0) as i32; for v in 0..top { barrier.push(f.at(u, v, mid)); } }
     let _ = ht; let b = f.b; for c in &barrier { b.n(c[0], c[1], c[2], "aether_glass"); }
     let (z0, z1) = (p(gs - 18, -24), p(gs + 18, 24)); let lo = [z0[0].min(z1[0]), y - 8, z0[1].min(z1[1])]; let hi = [z0[0].max(z1[0]), CH as i32 - 1, z0[1].max(z1[1])];
