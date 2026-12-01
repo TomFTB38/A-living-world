@@ -64,7 +64,7 @@ fn draw(gpu: &mut gpu::Gpu, md: &Models, s: &Session, time: f64, w: f32, h: f32,
     // La corruption du Néant (près des sceaux brisés, selon la phase du récit) : le ciel se voile de violet, la lumière baisse, la brume s'épaissit.
     let vo = s.camp.void as f32; if vo > 0.01 { for k in 0..3 { sky.top[k] += ([0.3, 0.18, 0.38][k] * (0.3 + 0.7 * (1.0 - night)) - sky.top[k]) * 0.45 * vo; sky.hor[k] += ([0.5, 0.36, 0.55][k] * (0.3 + 0.7 * (1.0 - night)) - sky.hor[k]) * 0.45 * vo; sky.col[k] *= 1.0 - 0.25 * vo * [0.6, 1.0, 0.3][k]; } env.mist += 0.003 * vo; env.bright *= 1.0 - 0.25 * vo; }
     // Aethéria : ni pluie ni neige ; un ciel d'or pâle et de turquoise, une lumière chaude, un air limpide.
-    let ae = s.aeth.here as f32; if ae > 0.01 { for k in 0..3 { sky.top[k] += ([0.26, 0.5, 0.92][k] * (0.25 + 0.75 * (1.0 - night)) - sky.top[k]) * 0.55 * ae; sky.hor[k] += ([0.84, 0.9, 1.0][k] * (0.25 + 0.75 * (1.0 - night)) - sky.hor[k]) * 0.5 * ae; sky.col[k] *= 1.0 + [-0.04, 0.0, 0.06][k] * ae; /* un soleil plus blanc, moins doré : la ville ne baigne plus dans le jaune */ sky.ground[k] += ([0.66, 0.74, 0.9][k] * (0.06 + 0.94 * (1.0 - night)) - sky.ground[k]) * 0.9 * ae; } // sous l'horizon, une mer de nuages bleutée, pas une terre
+    let ae = s.aeth.here as f32; if ae > 0.01 { for k in 0..3 { sky.top[k] += ([0.26, 0.5, 0.92][k] * (0.25 + 0.75 * (1.0 - night)) - sky.top[k]) * 0.55 * ae; sky.hor[k] += ([0.84, 0.9, 1.0][k] * (0.25 + 0.75 * (1.0 - night)) - sky.hor[k]) * 0.5 * ae; sky.col[k] *= 1.0 + [-0.1, -0.02, 0.1][k] * ae; /* un soleil plus blanc, moins doré : la ville ne baigne plus dans le jaune */ sky.ground[k] += ([0.66, 0.74, 0.9][k] * (0.06 + 0.94 * (1.0 - night)) - sky.ground[k]) * 0.9 * ae; } // sous l'horizon, une mer de nuages bleutée, pas une terre
         env.rain *= 1.0 - ae; env.snow *= 1.0 - ae; env.aurora *= 1.0 - ae; env.valley *= 1.0 - ae; env.rainbow *= 1.0 - ae; env.cloud *= 1.0 - 0.6 * ae; env.mist *= 1.0 - 0.95 * ae; env.fog_k *= 1.0 - 0.5 * ae; env.bright *= 1.0 - 0.2 * ae; /* une ville de marbre blanc sous un grand soleil : on baisse l'exposition pour que les couleurs ne brûlent pas */ } // un ciel clair, peu de nuages : on voit loin
     gpu.render(&vp, &vm, &proj, s.eye, time, &sky, env, s.target.map(|t| ([t.x, t.y, t.z], if alw_core::blocks::is_deco(t.id) { 0.0 } else { s.progress() as f32 })) /* fissures sur les blocs pleins seulement */, s.ghost(), &s.ghost_boxes(), s.target.map_or([0.0, 0.0, 0.0, 1.0, 1.0, 1.0], |t| t.bx), &draws, &ui)
 }
@@ -1222,7 +1222,7 @@ fn capture(a: &[String]) {
             "haut" => { s.player.fly = true; s.player.p = w([120, 105, 300]); /* au sud-est, au-dessus du vide : la colline entière, du rempart au palais */ }
             "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;
                 s.player.p = [b[0] as f64 + 0.5 + d[0] as f64 * 42.0 + d[1] as f64 * 22.0, alw_core::aetheria::L0 as f64 + 16.0, b[2] as f64 + 0.5 + d[1] as f64 * 42.0 - d[0] as f64 * 22.0]; } // sur le pont, côté territoire : la porte et la ville derrière
-            "rue" => { s.player.fly = true; s.player.p = w([80, alw_core::aetheria::L0 + 3, 163]); } // dans une grande rue de la ville basse, vers le palais
+            "rue" => { s.player.fly = true; let (e, _) = alw_core::aetheria::street_view(); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // dans une grande rue de la ville basse, vers le palais
             "colline" => { s.player.fly = true; s.player.p = w([250, alw_core::aetheria::L0 + 6, 300]); } // de loin, à hauteur du rempart : falaises, murs et terrasses jusqu'au palais
             "terres" => { let l = alw_core::aetheria::LANDS[0].1; s.player.fly = true; s.player.p = w([l[0] + 150, alw_core::aetheria::L0 + 40, l[1] - 90]); }
             _ => {}
@@ -1230,7 +1230,7 @@ fn capture(a: &[String]) {
         let t = Instant::now(); while t.elapsed().as_secs_f64() < 12.0 { pump(&mut s, &mut g); for _ in 0..3 { s.vit = [100.0; 3]; s.tick(dt, none, Actions::default()); } if s.world.waiting() == 0 && t.elapsed().as_secs_f64() > 3.0 { break; } }
         match k { "pont" => { let b = alw_core::aetheria::gates()[2].barrier[alw_core::aetheria::gates()[2].barrier.len() / 2]; look_at(&mut s, [b[0] as f64 + 0.5, b[1] as f64, b[2] as f64 + 0.5]); }
             "terres" => { let l = alw_core::aetheria::LANDS[0].1; look_at(&mut s, w([l[0], alw_core::aetheria::L0 + 6, l[1]])); }
-            "rue" => look_at(&mut s, w([20, alw_core::aetheria::L0 + 9, 103])),
+            "rue" => { let (_, f) = alw_core::aetheria::street_view(); look_at(&mut s, [f[0] as f64 + 0.5, f[1] as f64, f[2] as f64 + 0.5]); }
             _ => look_at(&mut s, palace) }
         println!("{scene} : Aethéria {} ; joueur {:?} ; chunks {} ; en attente {}", s.in_aetheria(), s.player.p, s.world.loaded(), s.world.waiting()); s.notes.clear();
     }

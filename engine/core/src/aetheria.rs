@@ -288,6 +288,18 @@ fn city(b: &mut B) {
     // Les îlots : des rochers flottants autour de la cité, couverts d'herbe, certains avec un arbre.
     for (i, l) in islets().iter().enumerate() { let h = hash_float(i as i32, 0, 41, 1); if l.r > 9.0 { if h < 0.5 { cypress(b, l.c[0], l.y + 1, l.c[1], h); } else { blossom(b, l.c[0], l.y + 1, l.c[1], h); } } }
 }
+/// Un point au milieu d'une grande rue de la ville basse, près de la place, et un point plus loin dans la même rue
+/// (pour les captures et les essais) ; coordonnées du monde.
+pub fn street_view() -> ([i32; 3], [i32; 3]) {
+    let mut best = None; 'o: for r in 20..160 { for k in 0..64 { let a = k as f64 / 64.0 * std::f64::consts::TAU; let (u, w) = (PLAZA[0] + (a.cos() * r as f64) as i32, PLAZA[1] - 30 + (a.sin() * r as f64) as i32);
+        let ok = |u: i32, w: i32| street(u, w) == 2 && capital_top(u as f64 + 0.5, w as f64 + 0.5).is_some_and(|t| !t.1 && t.0 as i32 == L0);
+        if !(-2..=2).all(|d| ok(u + d, w) && ok(u, w + d)) { continue; }
+        // la direction de la rue : celle où elle se prolonge le plus loin
+        let dir = (0..16).map(|j| { let b = j as f64 / 16.0 * std::f64::consts::TAU; let n = (1..40).take_while(|t| ok(u + (b.cos() * *t as f64) as i32, w + (b.sin() * *t as f64) as i32)).count(); (n, b) }).max_by_key(|x| x.0).unwrap();
+        if dir.0 >= 18 { best = Some(((u, w), dir.1, dir.0)); break 'o; } } }
+    let ((u, w), b, n) = best.unwrap_or(((PLAZA[0], PLAZA[1]), 0.0, 10)); let far = (u + (b.cos() * n as f64) as i32, w + (b.sin() * n as f64) as i32);
+    (world([u, L0 + 3, w]), world([far.0, L0 + 4, far.1]))
+}
 /// Les îlots : des cellules irrégulières (un point jeté au hasard dans chaque carreau de soixante-deux pas, chaque case
 /// appartenant au plus proche) ; leur identifiant et leur centre.
 const G: f64 = 62.0;
