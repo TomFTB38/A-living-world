@@ -344,7 +344,7 @@ jobs:
           shot bouche 0 60 0 0 60 10 15 4 1280 720 2048 bouche
           shot ultra -38.5 53 0.5 -20 52 -30 16.4 8 1280 720 2048 ultra
           shot basse -38.5 53 0.5 -20 52 -30 16.4 6 1280 720 1536 basse
-          shot aeth_vue -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 6144 aeth_vue
+          shot aeth_vue -38.5 53 0.5 -20 52 -30 16.5 12 1280 720 4096 aeth_vue
           shot aeth_haut -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 6144 aeth_haut
           shot aeth_pont -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 6144 aeth_pont
           shot aeth_terres -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 6144 aeth_terres
