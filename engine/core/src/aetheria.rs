@@ -140,6 +140,8 @@ fn put_model(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32) { pu
 /// Pareil, dans le style d'un quartier (voir `STYLES`).
 fn put_model_st(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) { let mut f = F { b, o: [o[0], y + 1, o[1]], rot, seed, st }; f.build(m); }
 
+/// Pour finir, dans les petits espaces restés libres : des kiosques, des fontaines, des étals, des loges.
+const TINY: [&[&str]; 7] = [&["kiosque", "petite fontaine", "loge"], &["loge", "étal", "petite fontaine", "maisonnette"], &["étal", "kiosque", "loge", "petite fontaine"], &["kiosque", "loge", "petite fontaine"], &["loge", "étal", "kiosque"], &["kiosque", "petite fontaine", "loge"], &["étal", "loge", "kiosque"]];
 /// Les maisons qui comblent chaque quartier, selon son style (noble, populaire, commerçant, savant, militaire, sacré,
 /// industriel).
 const FILL: [&[&str]; 7] = [
@@ -223,11 +225,11 @@ fn city(b: &mut B) {
     let mut pts: Vec<(f64, i32, i32)> = Vec::new(); let mut w = -R + 6; while w < R - 6 { let mut u = -R + 6; while u < R - 6 { if lv[at(u, w)] >= 0 && !busy[at(u, w)] { let (a, b) = near2(u as f64 + 0.5, w as f64 + 0.5); pts.push(((b.0 - a.0 - 15.0).abs() + 4.0 * hash_float(u, w, 73, 1), u, w)); } u += 1; } w += 1; }
     pts.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
     let mut count: std::collections::HashMap<&str, i32> = Default::default(); let mut landmark: std::collections::HashSet<i32> = Default::default(); let mut seed = 10;
-    for pass in 0..2 { for &(_, u, w) in &pts {
+    for pass in 0..3 { for &(_, u, w) in &pts {
         let y = lv[at(u, w)]; if y < 0 || busy[at(u, w)] || way[at(u, w)] != 0 { continue; } let (bid, bs) = block_of(u, w); if garden_block(bid) { continue; }
         let (du, dw) = ((u - PALACE[0]) as f64, (w - PALACE[1]) as f64); let ang = du.atan2(dw);
         let q = quarters.iter().find(|q| q.0 as i8 == y && ang >= q.1 && ang < q.2); let style = q.map_or(if (y as i32) < L2 { 1 } else { 0 }, |q| q.4);
-        let list: &[&str] = if pass == 0 && (y as i32 >= L2 || hash_float(bid, 0, 109, 1) < 0.35) { q.map_or(&[], |q| q.3) } else if pass == 0 { &[] } else { FILL[style as usize] };
+        let list: &[&str] = if pass == 0 && (y as i32 >= L2 || hash_float(bid, 0, 109, 1) < 0.35) { q.map_or(&[], |q| q.3) } else if pass == 0 { &[] } else if pass == 1 { FILL[style as usize] } else { TINY[style as usize] };
         let diag = hash_float(bid, 0, 79, 1) < 0.45; let (ox, oz) = (u as f64 - bs[0], w as f64 - bs[1]); let (ox, oz) = if ox.hypot(oz) < 2.0 { (du, dw) } else { (ox, oz) };
         let rot = if diag { rot_to(ox + oz, oz - ox) } else { rot_to(ox, oz) };
         let mut order: Vec<&str> = list.to_vec(); if pass == 0 { order.sort_by_key(|n| { let m = model(n); -(m.size.0 * m.size.1) }); } else { order.sort_by_key(|n| (hash_float(u, w, n.len() as i32, 107) * 1000.0) as i32); } // pour combler, des maisons de toutes tailles, au hasard

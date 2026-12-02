@@ -35,6 +35,10 @@ pub const MODELS: &[Model] = &[
     Model { name: "maison à terrasse", cat: "habitation", size: (17, 15, 17), arch: corps(0.7, false, false, true, false, false, true, false, Lits, false) },
     Model { name: "maison double", cat: "habitation", size: (21, 15, 17), arch: corps(0.72, true, false, true, false, false, false, false, Lits, false) },
     Model { name: "maison résidentielle", cat: "habitation", size: (15, 13, 12), arch: corps(0.7, true, false, true, false, false, false, false, Lits, false) },
+    Model { name: "kiosque", cat: "cite", size: (9, 9, 10), arch: Arch::Rotonde { water: false, ring: false, beam: false } },
+    Model { name: "petite fontaine", cat: "cite", size: (9, 9, 8), arch: Arch::Rotonde { water: true, ring: false, beam: false } },
+    Model { name: "étal", cat: "commerce", size: (9, 7, 7), arch: corps(0.7, false, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "loge", cat: "habitation", size: (9, 9, 9), arch: corps(0.7, false, false, false, false, false, false, false, Lits, false) },
     Model { name: "maisonnette", cat: "habitation", size: (11, 11, 11), arch: corps(0.7, false, false, false, false, false, false, false, Lits, false) },
     Model { name: "maison étroite", cat: "habitation", size: (11, 13, 20), arch: corps(0.66, false, false, true, false, false, false, false, Lits, false) },
     Model { name: "maison au toit-jardin", cat: "habitation", size: (13, 11, 12), arch: corps(0.7, false, false, false, false, false, true, false, Lits, false) },
@@ -271,6 +275,24 @@ impl F<'_> {
         if wing != 0 && floors >= 2 { let v = (floors - 1) * SH; let (c0, c1) = if wing > 0 { (split + 1, u1) } else { (u0, split - 1) };
             for u in c0..=c1 { for w in 2..fw { if self.h(200 + u * 17 + w) < 0.15 { self.n(u, v + 1, w, if self.h(300 + u) < 0.5 { "pink_flower" } else { "lupine" }); } } }
             self.tree((c0 + c1) / 2, fw / 2, v + 1); }
+        // les balcons : aux étages, une travée sur deux a son balcon (un plancher sur corbeaux, une balustrade, des pots de
+        // fleurs) ; les autres fenêtres, une jardinière
+        for (fi, (b, vt)) in tops.iter().enumerate() { let v0 = vt - SH; if v0 < SH { continue; } let len = b.2 - b.0; let n = ((len - 2) / 4).max(1); let start = (len - (n - 1) * 4) / 2;
+            for k in 0..n { let u = b.0 + start + k * 4; let w = b.3 + 1;
+                if (k + fi as i32) % 2 == 0 && u - 1 > b.0 && u + 1 < b.2 { for du in -1..=1 { self.n(u + du, v0, w, "aether_marble_slab"); self.tt(u + du, v0 - 1, w, "aether_marble_stairs", 2); self.t(u + du, v0 + 1, w, "balustrade_stone", 0); } if self.h(600 + u + v0) < 0.6 { self.n(u - 1, v0 + 2, w, "flower_pot"); } }
+                else { self.t(u, v0 + 1, w, "flower_box", 0); } } }
+        // le porche : deux colonnes devant la porte, un linteau et un fronton
+        if !loggia && !shop && wd >= 11 && self.h(13) < 0.75 { let w = fw + 1;
+            for u in [-2, 2] { self.n(u, 1, w, "column_base"); self.n(u, 2, w, "column_shaft"); self.n(u, 3, w, "column_capital"); }
+            self.bx(-2, 4, w, 2, 4, w, "aether_carved"); self.t(-2, 5, w, "aether_marble_stairs", 1); self.bx(-1, 5, w, 1, 5, w, "aether_marble"); self.t(2, 5, w, "aether_marble_stairs", 3);
+            self.t(-1, 6, w, "aether_marble_stairs", 1); self.n(0, 6, w, "aether_carved"); self.t(1, 6, w, "aether_marble_stairs", 3); self.n(0, 7, w, "brass_slab"); }
+        else if !shop { for u in [-2, 2] { self.t(u, 3, fw + 1, "wall_lantern", 0); } }
+        // sur le toit en terrasse : une pergola couverte de glycine, des lanternes aux angles ; des pointes de cristal sur
+        // les maisons nobles et savantes
+        if r >= st.slope + st.domes && a1 - a0 >= 7 && b1 - b0 >= 5 { let (p0, q0) = (a1 - 5, b0 + 1);
+            for (u, w) in [(p0, q0), (p0 + 4, q0), (p0, q0 + 3), (p0 + 4, q0 + 3)] { self.bx(u, tv + 1, w, u, tv + 3, w, "stone_pillar"); }
+            self.bx(p0, tv + 4, q0, p0 + 4, tv + 4, q0 + 3, "wisteria_leaves"); self.n(p0 + 2, tv + 1, q0 + 1, "bench"); }
+        for (u, w) in [(a0, b0), (a1, b0), (a0, b1), (a1, b1)] { if r >= st.slope + st.domes { self.n(u, tv + 2, w, if self.st == 0 || self.st == 3 { "crystal_blue_point_up_1" } else { "lantern" }); } }
         // les bannières sur la façade, le lierre sur un côté
         if floors >= 2 { for u in [u0 + 2, u1 - 2] { for k in 0..3 { self.t(u, SH + 1 + k, fw + 1, "banner_blue", 0); } } }
         if self.h(8) < 0.5 { let u = if self.h(9) < 0.5 { u0 - 1 } else { u1 + 1 }; for w in (2..fw).step_by(2) { let n = 2 + (self.h(500 + w) * (top_v as f64 - 2.0)) as i32; for v in 1..=n.min(top_v) { self.n(u, v, w, "vine"); } } }
