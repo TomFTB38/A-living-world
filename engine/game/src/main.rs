@@ -1249,7 +1249,8 @@ fn capture(a: &[String]) {
             "puits" => look_at(&mut s, w([0, alw_core::aetheria::L0 - 8, alw_core::aetheria::PLAZA[1] - 4])),
             "chute" => look_at(&mut s, w([8, alw_core::aetheria::L0 - 14, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 - 6])),
             _ => look_at(&mut s, palace) }
-        println!("{scene} : Aethéria {} ; joueur {:?} ; chunks {} ; en attente {}", s.in_aetheria(), s.player.p, s.world.loaded(), s.world.waiting()); s.notes.clear();
+        let fondu = s.aeth.here; if s.in_aetheria() { s.aeth.here = 1.0; s.tick(0.0, none, Actions::default()); } // la lumière d'Aethéria telle qu'on la voit passé les deux premières secondes (elle s'installe en fondu)
+        println!("{scene} : Aethéria {} (fondu {fondu:.2}) ; joueur {:?} ; chunks {} ; en attente {}", s.in_aetheria(), s.player.p, s.world.loaded(), s.world.waiting()); s.notes.clear();
     }
     if scene == "chargement" {
         let w = WorldGen::new(SEED); let (x, z) = (s.player.p[0] + 700.0, s.player.p[2]); let h = w.column(x, z).h.max(w.column(x, z).water);
