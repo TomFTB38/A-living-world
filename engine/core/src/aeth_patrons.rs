@@ -21,11 +21,22 @@ pub enum Arch {
     /// Un corps de bâtiment : sa hauteur de murs (en part de la hauteur), une coupole, une colonnade en façade, des flèches,
     /// des tours d'angle, des verrières, un toit-jardin, des auvents de boutique, et ce qu'on met dedans.
     Corps { walls: f32, dome: bool, colonnade: bool, spires: bool, towers: bool, glass: bool, garden: bool, awning: bool, inner: Inner, portal: bool },
-    Halle, Serre { farm: bool }, Rotonde { water: bool, ring: bool, beam: bool }, Tour { wide: bool, beam: bool }, Theatre, Place, Cloitre, Portail, Porte, Jardin, Palais,
+    Serre { kind: u8 }, Rotonde { water: bool, ring: bool, beam: bool }, Tour { wide: bool, beam: bool }, Theatre, Place, Cloitre, Portail, Porte, Jardin, Palais,
     /// Un bassin grec : une margelle de marbre, l'eau, des colonnes aux angles coiffées d'or et de cristal, une statue.
     Bassin,
     /// Un obélisque de marbre sur un socle à degrés, pointe d'or et cristal, un anneau d'or qui flotte autour.
     Obelisque,
+    /// La grande halle du marché : une nef de verre et d'or en arc brisé, des bas-côtés, un transept, une coupole à la
+    /// croisée, un portique à fronton et deux tours.
+    GrandeHalle,
+    /// Le Puits d'Éther, cœur énergétique de la cité : un bassin creusé et sa chambre énergétique, la colonne d'Éther et la
+    /// grande gemme suspendue sous deux arches d'or croisées, une promenade à colonnade, une couronne de jardins.
+    Puits,
+    /// Une statue d'un dieu (0 Zeus et sa foudre, 1 Athéna, sa lance et son bouclier, 2 Poséidon et son trident, 3 Apollon et
+    /// son soleil), à l'échelle `scale` (1 : une vingtaine de blocs ; 2 : un colosse).
+    Statue { pose: u8, scale: i32 },
+    /// Une fontaine : à vasques étagées, ou un grand bassin autour de la statue d'un dieu, avec des jets.
+    Fontaine { statue: bool },
 }
 /// Ce qui meuble l'intérieur.
 #[derive(Clone, Copy, Debug, PartialEq)] pub enum Inner { Rien, Livres, Tonneaux, Trone, Lits, Etabli, Cristaux }
@@ -80,24 +91,32 @@ pub const MODELS: &[Model] = &[
     Model { name: "maison des guildes", cat: "gouvernance", size: (31, 23, 26), arch: corps(0.62, true, true, true, false, false, false, true, Etabli, false) },
     Model { name: "hospice", cat: "cite", size: (27, 21, 18), arch: corps(0.7, false, true, false, false, false, true, false, Lits, false) },
     Model { name: "école", cat: "culture", size: (25, 19, 18), arch: corps(0.66, true, false, true, false, false, false, false, Livres, false) },
-    Model { name: "halle aux grains", cat: "commerce", size: (31, 21, 16), arch: Arch::Halle },
     // Commerces et artisanat
     Model { name: "boutique", cat: "commerce", size: (17, 13, 14), arch: corps(0.72, true, false, false, false, false, false, true, Tonneaux, false) },
     Model { name: "échoppe d'artisan", cat: "commerce", size: (15, 11, 12), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
     Model { name: "taverne", cat: "commerce", size: (23, 19, 18), arch: corps(0.62, true, false, true, false, false, false, true, Tonneaux, false) },
-    Model { name: "halle de marché", cat: "commerce", size: (35, 25, 18), arch: Arch::Halle },
-    Model { name: "galerie marchande", cat: "commerce", size: (45, 25, 22), arch: Arch::Halle },
+    Model { name: "puits d'Éther", cat: "majeur", size: (51, 51, 16), arch: Arch::Puits },
+    Model { name: "grande halle", cat: "commerce", size: (55, 37, 50), arch: Arch::GrandeHalle },
     Model { name: "entrepôt", cat: "industrie", size: (25, 19, 17), arch: corps(0.8, false, false, false, false, false, false, true, Tonneaux, false) },
     Model { name: "forge technologique", cat: "industrie", size: (23, 19, 17), arch: corps(0.7, false, false, true, false, true, false, false, Etabli, false) },
     Model { name: "centre médical", cat: "recherche", size: (29, 25, 22), arch: corps(0.6, true, true, false, false, true, true, false, Lits, false) },
     Model { name: "prison", cat: "defense", size: (35, 29, 25), arch: corps(0.85, false, false, false, true, false, false, false, Rien, false) },
     Model { name: "mausolée", cat: "spirituel", size: (27, 23, 25), arch: corps(0.6, true, true, true, false, false, false, false, Rien, true) },
     // Agriculture et nature
-    Model { name: "serre aethérienne", cat: "nature", size: (21, 17, 16), arch: Arch::Serre { farm: false } },
-    Model { name: "jardin botanique", cat: "nature", size: (29, 25, 22), arch: Arch::Serre { farm: false } },
-    Model { name: "ferme suspendue", cat: "nature", size: (25, 21, 18), arch: Arch::Serre { farm: true } },
+    Model { name: "serre aethérienne", cat: "nature", size: (21, 17, 16), arch: Arch::Serre { kind: 0 } },
+    Model { name: "jardin botanique", cat: "nature", size: (31, 25, 26), arch: Arch::Serre { kind: 1 } },
+    Model { name: "ferme suspendue", cat: "nature", size: (27, 23, 18), arch: Arch::Serre { kind: 2 } },
     Model { name: "obélisque", cat: "monument", size: (5, 5, 15), arch: Arch::Obelisque },
     Model { name: "colonne votive", cat: "monument", size: (3, 3, 9), arch: Arch::Obelisque },
+    Model { name: "statue de Zeus", cat: "monument", size: (9, 9, 24), arch: Arch::Statue { pose: 0, scale: 1 } },
+    Model { name: "statue d'Athéna", cat: "monument", size: (11, 9, 24), arch: Arch::Statue { pose: 1, scale: 1 } },
+    Model { name: "statue de Poséidon", cat: "monument", size: (11, 9, 24), arch: Arch::Statue { pose: 2, scale: 1 } },
+    Model { name: "statue d'Apollon", cat: "monument", size: (9, 11, 24), arch: Arch::Statue { pose: 3, scale: 1 } },
+    Model { name: "colosse de Zeus", cat: "monument", size: (15, 15, 50), arch: Arch::Statue { pose: 0, scale: 2 } },
+    Model { name: "colosse d'Athéna", cat: "monument", size: (17, 15, 50), arch: Arch::Statue { pose: 1, scale: 2 } },
+    Model { name: "colosse de Poséidon", cat: "monument", size: (17, 15, 50), arch: Arch::Statue { pose: 2, scale: 2 } },
+    Model { name: "fontaine à vasques", cat: "monument", size: (13, 13, 14), arch: Arch::Fontaine { statue: false } },
+    Model { name: "fontaine des dieux", cat: "monument", size: (21, 21, 26), arch: Arch::Fontaine { statue: true } },
     Model { name: "bassin grec", cat: "nature", size: (15, 11, 7), arch: Arch::Bassin },
     Model { name: "grand bassin", cat: "nature", size: (21, 15, 8), arch: Arch::Bassin },
     Model { name: "pavillon de jardin", cat: "nature", size: (19, 19, 18), arch: Arch::Rotonde { water: true, ring: false, beam: false } },
@@ -137,9 +156,9 @@ pub const MODELS: &[Model] = &[
     Model { name: "porte monumentale", cat: "majeur", size: (31, 15, 32), arch: Arch::Porte },
     Model { name: "ascenseur aethérien", cat: "majeur", size: (11, 11, 28), arch: Arch::Tour { wide: false, beam: true } },
     Model { name: "réservoir d'Éther", cat: "majeur", size: (27, 21, 24), arch: Arch::Rotonde { water: true, ring: true, beam: true } },
-    Model { name: "jardin suspendu monumental", cat: "majeur", size: (61, 45, 32), arch: Arch::Jardin },
-    Model { name: "jardin suspendu", cat: "nature", size: (31, 23, 26), arch: Arch::Jardin },
-    Model { name: "petit jardin suspendu", cat: "nature", size: (23, 19, 20), arch: Arch::Jardin },
+    Model { name: "jardin suspendu monumental", cat: "majeur", size: (61, 45, 34), arch: Arch::Jardin },
+    Model { name: "jardin suspendu", cat: "nature", size: (35, 27, 28), arch: Arch::Jardin },
+    Model { name: "petit jardin suspendu", cat: "nature", size: (25, 21, 22), arch: Arch::Jardin },
     Model { name: "palais de l'Éternité", cat: "majeur", size: (95, 75, 64), arch: Arch::Palais },
 ];
 pub fn model(name: &str) -> &'static Model { MODELS.iter().find(|m| m.name == name).unwrap_or_else(|| panic!("modèle inconnu : {name}")) }
@@ -310,6 +329,29 @@ impl F<'_> {
     fn tree(&mut self, u: i32, w: i32, v: i32) { let t = 3 + (self.h(u * 7 + w) * 3.0) as i32; self.bx(u, v, w, u, v + t, w, "oak_log"); self.bx(u - 2, v + t, w - 2, u + 2, v + t + 1, w + 2, "cherry_leaves"); self.bx(u - 1, v + t + 2, w - 1, u + 1, v + t + 2, w + 1, "cherry_leaves"); }
     /// Des jardinières sous les fenêtres d'une façade.
     fn boxes(&mut self, u0: i32, u1: i32, w: i32, v: i32) { for u in (u0..=u1).step_by(3) { if u.abs() > 3 { self.t(u, v, w + 1, "flower_box", 0); } } } // pas devant la porte
+    /// Une rangée de marches d'escalier (montant vers -w) de `u0` à `u1`, en `w`, au niveau `v`.
+    fn t_row(&mut self, u0: i32, u1: i32, v: i32, w: i32, k: i32) { let _ = k; for u in u0..=u1 { self.t(u, v, w, "aether_marble_stairs", 2); } }
+    /// Un dieu grec en marbre, debout, face à +w, sur la case (cu, v0, cw), à l'échelle `s` (chaque cube du dessin en fait s × s × s) :
+    /// la robe (le chiton), la ceinture et la bretelle d'or, les épaules, la tête couronnée, un bras le long du corps, l'autre
+    /// selon le dieu — Zeus lève la foudre de cristal, Athéna tient sa lance et son bouclier d'or sous son casque, Poséidon
+    /// tient son trident, Apollon tend un soleil d'or ; un manteau dans le dos.
+    fn statue(&mut self, cu: i32, cw: i32, v0: i32, s: i32, pose: u8) {
+        let q = |me: &mut Self, a: [i32; 3], b: [i32; 3], m: &str| me.bx(cu + a[0] * s, v0 + a[1] * s, cw + a[2] * s, cu + b[0] * s + s - 1, v0 + b[1] * s + s - 1, cw + b[2] * s + s - 1, m);
+        let (mar, gold) = ("aether_marble", "brass");
+        q(self, [-2, 0, -1], [2, 0, 1], "aether_carved"); q(self, [-2, 1, -1], [2, 6, 1], mar); q(self, [-1, 0, 2], [1, 3, 2], mar); // la robe et son pan, jusqu'au socle
+        q(self, [-2, 7, -1], [2, 7, 1], gold); q(self, [-2, 8, -1], [2, 10, 1], mar); for k in 0..3 { q(self, [-1 + k, 8 + k, 1], [-1 + k, 8 + k, 1], gold); }
+        q(self, [-3, 11, -1], [3, 11, 1], mar); q(self, [0, 12, 0], [0, 12, 0], mar); q(self, [-1, 13, -1], [1, 15, 1], mar); q(self, [-1, 14, -1], [1, 15, -1], "aether_carved");
+        let cloak = ["aether_blue", "aether_gold", "aether_alloy", "aether_gold"][pose as usize % 4]; q(self, [-2, 0, -2], [2, 11, -2], cloak);
+        q(self, [-3, 7, 0], [-3, 10, 0], mar); // le bras gauche
+        match pose { 0 => { q(self, [3, 12, 0], [3, 16, 0], mar); q(self, [3, 17, 0], [3, 18, 0], "crystal_blue"); q(self, [4, 18, 0], [4, 20, 0], "crystal_blue"); q(self, [3, 20, 0], [3, 21, 0], "crystal_blue"); // la foudre, en zigzag
+                q(self, [-1, 16, -1], [1, 16, 1], gold); q(self, [0, 16, 0], [0, 16, 0], mar); }
+            1 => { q(self, [3, 8, 0], [3, 10, 0], mar); q(self, [4, 0, 0], [4, 19, 0], gold); q(self, [4, 20, 0], [4, 20, 0], "crystal_blue"); // la lance
+                q(self, [-4, 6, -2], [-4, 11, 2], gold); q(self, [-4, 8, 0], [-4, 9, 0], "crystal_blue"); // le bouclier
+                q(self, [-1, 16, -1], [1, 16, 1], gold); q(self, [0, 17, -1], [0, 17, 1], "aether_carved"); } // le casque et son cimier
+            2 => { q(self, [3, 11, 0], [3, 14, 0], mar); q(self, [4, 0, 0], [4, 18, 0], gold); q(self, [3, 18, 0], [5, 18, 0], gold); for u in [3, 4, 5] { q(self, [u, 19, 0], [u, 20, 0], gold); } q(self, [4, 21, 0], [4, 21, 0], "crystal_blue");
+                q(self, [-1, 16, -1], [1, 16, 1], gold); }
+            _ => { q(self, [3, 11, 0], [3, 11, 3], mar); q(self, [2, 11, 4], [4, 13, 4], gold); q(self, [3, 12, 5], [3, 12, 5], "crystal_white"); q(self, [-1, 16, -1], [1, 16, 1], gold); } }
+    }
     /// Un perron : `n` marches qui descendent de `v = n` vers la façade.
     fn steps(&mut self, u0: i32, u1: i32, w: i32, n: i32) { for k in 0..n { for u in u0..=u1 { self.bx(u, 0, w + k, u, n - k - 1, w + k, "aether_marble"); self.t(u, n - k, w + k, "aether_marble_stairs", 2); } } }
 
@@ -457,20 +499,125 @@ impl F<'_> {
                 if portal { let (pc, r) = (bw1 / 2, (hw / 3).clamp(2, 5)); for v in base + 1..base + 1 + 2 * r { for u in -r..=r { if (u * u) as f64 + ((v - base - r) as f64).powi(2) < (r * r) as f64 { self.n(u, v, pc, "light_beam"); } } } self.bx(-r - 1, base + 2 * r + 1, pc, r + 1, base + 2 * r + 1, pc, "crystal_blue"); for u in [-r - 1, r + 1] { self.bx(u, base + 1, pc, u, base + 2 * r, pc, "stone_pillar"); } }
                 if wd >= 15 && !towers { self.tree(u0, w1, 0); self.tree(u1, w1, 0); }
             }
-            Arch::Halle => { self.bx(u0, 0, 0, u1, 0, w1, "aether_carved"); self.bx(u0 + 1, 0, 1, u1 - 1, 0, w1 - 1, "polished_stone"); let hc = ht - 7;
-                let mut u = u0; while u <= u1 { for w in [0, w1 / 2, w1] { self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, hc - 1, w, "column_shaft"); self.n(u, hc, w, "column_capital"); } u += 6; }
-                let vault = |w: i32| { let k = (w - w1 / 2).abs() as f64 / (w1 / 2).max(1) as f64; hc + 1 + ((1.0 - k * k) * 5.0) as i32 };
-                for w in 0..=w1 { let v = vault(w); let lo = if w == 0 { v } else { v.min(vault(w - 1)) }; let lo = if w < w1 { lo.min(vault(w + 1)) } else { lo }; self.bx(u0 - 1, lo, w, u1 + 1, v, w, if w % 4 == 2 { "aether_glass" } else { "brass" }); }
-                let mut u = u0 + 3; let mut k = 0; while u < u1 - 3 { for w in [4, w1 - 4] { self.t(u, 2, w, if k % 2 == 0 { "awning_blue" } else { "awning_red" }, 0); self.n(u + 1, 2, w, "crate"); self.n(u, 1, w, "barrel"); self.n(u + 1, 1, w, "chest"); } u += 5; k += 1; }
-                for u in [u0, u0 + (u1 - u0) / 6 * 6] { self.t(u, hc - 2, w1 + 1, "banner_blue", 0); self.t(u, hc - 3, w1 + 1, "banner_blue", 0); } self.spire(u0, w1, hc + 1, 7); self.spire(u1, w1, hc + 1, 7); self.spire(u0, 0, hc + 1, 7); self.spire(u1, 0, hc + 1, 7); }
-            Arch::Serre { farm } => { self.bx(u0, 0, 0, u1, 0, w1, "aether_carved"); let hw = ht / 2;
+            Arch::Puits => { self.st = 0; let c = w1 / 2; let (r0, r1, r2) = (8.5f64, 16.5f64, 25.0f64);
+                // Les proportions de la coupe de la planche : la couronne au niveau de la ville (v = -1), la promenade neuf blocs
+                // plus bas (-10), le bassin six blocs plus bas encore (fond -16), la chambre énergétique dessous (-21 à -17) ;
+                // l'arche culmine vingt-six blocs au-dessus du fond du bassin.
+                let (pr, bf) = (-10, -16);
+                let dist = |u: i32, w: i32| ((u * u + (w - c) * (w - c)) as f64).sqrt(); let axis = |u: i32, w: i32, half: i32| u.abs() <= half || (w - c).abs() <= half;
+                // la fosse : tout ce qui est sous la couronne est creusé jusqu'au niveau de la promenade
+                for w in 0..=w1 { for u in u0..=u1 { let d = dist(u, w); if d <= r1 + 1.0 { self.air(u, pr + 1, w, u, 4, w); self.n(u, pr, w, "polished_stone"); self.n(u, pr - 1, w, "aether_marble"); } } }
+                // la chambre énergétique : murs d'alliage à circuits, sol d'alliage, la colonne de lumière, quatre cristaux
+                for w in 0..=w1 { for u in u0..=u1 { let d = dist(u, w); if d > r0 - 0.5 { continue; } if d > r0 - 2.0 { self.bx(u, -21, w, u, bf - 1, w, "aether_alloy_circuit"); } else { self.air(u, -20, w, u, bf - 2, w); self.n(u, -21, w, "aether_alloy"); self.n(u, bf - 1, w, "aether_alloy_lattice"); } } }
+                self.bx(0, -20, c, 0, bf - 1, c, "light_beam"); for (du, dw) in [(3, 0), (-3, 0), (0, 3), (0, -3)] { self.bx(du, -20, c + dw, du, -18, c + dw, "crystal_blue"); }
+                // le bassin : paroi de marbre, fond sculpté de frises runiques, l'eau jusqu'à un bloc sous la promenade
+                for w in 0..=w1 { for u in u0..=u1 { let d = dist(u, w); if d > r0 + 1.0 { continue; }
+                    if d > r0 { self.bx(u, bf, w, u, pr - 1, w, "aether_marble"); self.n(u, pr, w, "aether_carved"); self.t(u, pr + 1, w, "balustrade_stone", if (w - c).abs() > u.abs() { 0 } else { 1 }); }
+                    else { self.n(u, bf, w, if (u + w) % 3 == 0 { "aether_rune" } else { "aether_carved" }); self.bx(u, bf + 1, w, u, pr - 1, w, "water"); self.air(u, pr, w, u, pr + 1, w); } } }
+                // le socle central à degrés qui sort de l'eau, couronné d'or, et la colonne d'Éther
+                for w in c - 4..=c + 4 { for u in -4i32..=4 { let d = dist(u, w); if d <= 3.6 { self.bx(u, bf + 1, w, u, pr - 3, w, "aether_carved"); } if d <= 2.6 { self.bx(u, pr - 2, w, u, pr + 1, w, "aether_marble"); } if d <= 2.6 && d > 1.6 { self.n(u, pr + 2, w, "brass"); } } }
+                self.bx(0, pr + 2, c, 0, 0, c, "light_beam");
+                // la grande gemme, un losange de cristal d'Éther de onze blocs, pointe en bas sur la colonne de lumière
+                let (g0, g1) = (1, 11); for v in g0..=g1 { let k = (v - g0).min(g1 - v); let rr = (k as f64 * 0.8).min(3.5); for du in -4i32..=4 { for dw in -4i32..=4 { if ((du * du + dw * dw) as f64).sqrt() <= rr + 0.3 { self.n(du, v, c + dw, if du.abs() + dw.abs() <= 1 { "crystal_white" } else { "crystal_blue" }); } } } }
+                // deux arches d'or croisées, en arc brisé, posées sur la promenade ; leur clef tient la gemme
+                let span = 13; let ogive = |x: i32| { let big = span as f64 * 1.6; let off = big - span as f64; ((big * big - (x as f64 + off).powi(2)).max(0.0)).sqrt() };
+                let (spring, apex) = (-1, bf + 26); let hmax = ogive(0); let av = |x: i32| spring + (ogive(x.abs()) * (apex - spring) as f64 / hmax) as i32;
+                for dir in 0..2 { for x in -span..=span { let v = av(x); let lo = if x.abs() == span { pr + 1 } else { v.min(av(x - 1)).min(av(x + 1)) }; for t in -1..=1 {
+                        let (u, w) = if dir == 0 { (x, c + t) } else { (t, c + x) }; self.bx(u, lo, w, u, v, w, if t == 0 { "aether_marble" } else { "brass" }); } }
+                    for side in [-span, span] { let (u, w) = if dir == 0 { (side, c) } else { (0, c + side) }; self.bx(u - 1, pr + 1, w - 1, u + 1, pr + 2, w + 1, "aether_carved"); for v in [pr + 4, pr + 5, pr + 6] { self.n(u, v, w, "banner_violet"); } } }
+                self.bx(-1, g1 + 1, c - 1, 1, apex - 1, c + 1, "brass"); self.n(0, apex + 1, c, "brass"); self.n(0, apex + 2, c, "crystal_blue"); self.n(0, apex + 3, c, "crystal_blue_point_up_2");
+                // la promenade : un dallage à cercles d'or et de marbre ; huit becs d'or d'où l'eau tombe dans le bassin
+                for w in 0..=w1 { for u in u0..=u1 { let d = dist(u, w); if d <= r0 + 1.0 || d > r1 { continue; } self.n(u, pr, w, if (d * 2.0) as i32 % 5 == 0 { "aether_carved" } else if axis(u, w, 2) { "aether_rune" } else { "polished_stone" }); } }
+                for k in 0..8 { let a = (k as f64 + 0.5) / 8.0 * std::f64::consts::TAU; let (u, w) = ((a.cos() * (r0 + 1.0)).round() as i32, c + (a.sin() * (r0 + 1.0)).round() as i32); self.n(u, pr + 1, w, "brass"); let (iu, iw) = ((a.cos() * r0).round() as i32, c + (a.sin() * r0).round() as i32); self.bx(iu, pr - 1, iw, iu, pr + 1, iw, "water"); }
+                // l'arcade : le mur de la fosse, neuf blocs, percé d'arcs entre des pilastres, qui porte la couronne ; des bannières
+                for w in 0..=w1 { for u in u0..=u1 { let d = dist(u, w); if d <= r1 || d > r1 + 1.0 { continue; } if axis(u, w, 3) { continue; }
+                    let a = ((w - c) as f64).atan2(u as f64).rem_euclid(std::f64::consts::TAU); let k = (a / std::f64::consts::TAU * 36.0) as i32; let bay = (a / std::f64::consts::TAU * 36.0).fract();
+                    self.bx(u, pr + 1, w, u, -1, w, if k % 3 == 0 && bay < 0.35 { "aether_carved" } else { "aether_marble" });
+                    if k % 3 != 0 && (0.2..0.8).contains(&bay) { self.air(u, pr + 1, w, u, pr + 5, w); self.n(u, pr + 6, w, "aether_carved"); } if k % 6 == 3 && bay < 0.2 { for v in pr + 3..pr + 6 { self.n(u, v, w, "banner_violet"); } } } }
+                // les escaliers des quatre axes, de la couronne à la promenade
+                for (du, dw) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { for k in 0..9 { let rad = r1 as i32 + 8 - k; let v = -1 - k - 1; let f = if du > 0 { 3u8 } else if du < 0 { 1 } else if dw > 0 { 2 } else { 0 };
+                        for t in -3..=3 { let (u, w) = if du != 0 { (du * rad, c + t) } else { (t, c + dw * rad) }; self.air(u, v + 1, w, u, -1, w); self.bx(u, pr, w, u, v, w, "aether_marble"); self.t(u, v + 1, w, "aether_marble_stairs", f); } }
+                    for side in [-4, 4] { for k in 0..10 { let rad = r1 as i32 + 9 - k; let (u, w) = if du != 0 { (du * rad, c + side) } else { (side, c + dw * rad) }; self.bx(u, pr, w, u, -1 - k + 1, w, "aether_marble"); self.n(u, -k + 1, w, "balustrade_stone"); } } }
+                // la couronne, au niveau de la ville : un anneau de jardins, des arbres, des fleurs, des lanternes de cristal, la balustrade au bord de la fosse
+                for w in 0..=w1 { for u in u0..=u1 { let d = dist(u, w); if d <= r1 + 1.0 || d > r2 { continue; } if axis(u, w, 3) { if d > r1 + 9.0 { self.n(u, -1, w, "aether_rune"); } continue; }
+                    let edge = d <= r1 + 2.0 || d > r2 - 1.0; self.n(u, -1, w, if edge { "aether_carved" } else { "grass" });
+                    if d <= r1 + 2.0 { self.t(u, 0, w, "balustrade_stone", if (w - c).abs() > u.abs() { 0 } else { 1 }); }
+                    else if !edge { let h = self.h(1000 + u * 31 + w); if h < 0.05 { self.tree(u, w, 0); } else if h < 0.2 { self.n(u, 0, w, ["pink_flower", "gentian", "lupine", "edelweiss"][(h * 80.0) as usize % 4]); } } } }
+                for k in 0..24 { let a = (k as f64 + 0.5) / 24.0 * std::f64::consts::TAU; let (u, w) = ((a.cos() * (r1 + 1.5)).round() as i32, c + (a.sin() * (r1 + 1.5)).round() as i32); if axis(u, w, 4) { continue; } self.n(u, 0, w, "aether_carved"); self.n(u, 1, w, "stone_pillar"); self.n(u, 2, w, "crystal_blue"); }
+                // les entrées sur les quatre axes : des piliers à bannières, coiffés d'or et de cristal
+                for (du, dw) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { for side in [-4, 4] { let (u, w) = if du != 0 { (du * 25, c + side) } else { (side, c + dw * 25) }; self.bx(u, 0, w, u, 6, w, "aether_marble"); self.n(u, 7, w, "brass"); self.n(u, 8, w, "crystal_blue_point_up_2"); self.t(u, 4, w, "banner_violet", if du != 0 { if du > 0 { 1 } else { 3 } } else if dw > 0 { 0 } else { 2 }); } } }
+            Arch::GrandeHalle => { self.st = 0; // toujours de marbre et d'or
+                let (a, hc, ha) = (8, 14, 10); let wf = w1 - 5; let c = wf / 2 + 1; let (e0, e1) = (u0 + 1, u1 - 1);
+                // l'arc brisé d'une voûte de demi-largeur `h` : la hauteur au-dessus de la naissance à la distance x de l'axe
+                let ogive = |x: i32, h: i32| { let big = h as f64 * 1.6; let off = big - h as f64; ((big * big - (x as f64 + off).powi(2)).max(0.0)).sqrt() as i32 };
+                // le socle, le dallage, les marches du portique
+                self.bx(u0, 0, 0, u1, 0, w1, "aether_carved"); self.bx(e0, 0, 1, e1, 0, wf, "polished_stone");
+                // les murs des bas-côtés, percés de fenêtres cintrées entre des pilastres ; le chevet
+                for (u, f) in [(e0, 3u8), (e1, 1)] { self.bx(u, 1, 1, u, ha, wf, "aether_marble"); for w in (3..wf - 1).step_by(3) { for v in 3..ha - 2 { self.t(u, v, w, "window_arched", f); } } self.bx(u, ha, 1, u, ha, wf, "aether_carved"); }
+                self.bx(e0, 1, 1, e1, ha, 1, "aether_marble");
+                // les arcades de la nef : des colonnes, puis le mur haut percé de verrières (la claire-voie)
+                for u in [-a, a] { for w in (3..wf - 1).step_by(4) { self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, hc - 1, w, "column_shaft"); self.n(u, hc, w, "column_capital"); }
+                    self.bx(u, hc + 1, 1, u, hc + 5, wf, "aether_marble"); for w in (3..wf - 1).step_by(2) { self.bx(u, hc + 2, w, u, hc + 4, w, "aether_glass"); } self.bx(u, hc + 1, 1, u, hc + 1, wf, "aether_carved"); }
+                // la voûte de la nef, en arc brisé : nervures d'or tous les quatre blocs, verre d'Éther entre elles
+                let vn = |u: i32| hc + 6 + ogive(u.abs(), a + 1);
+                for u in -(a + 1)..=a + 1 { let v = vn(u); let lo = v.min(vn(u - 1)).min(vn(u + 1)).min(v); let lo = if u.abs() == a + 1 { hc + 5 } else { lo };
+                    for w in 1..=wf { self.bx(u, lo, w, u, v, w, if w % 4 == 1 { "brass" } else { "aether_glass" }); } }
+                // les toits des bas-côtés : des pentes de verre et d'or du mur (ha) à la claire-voie
+                let span = (e1 - a - 1).max(1); let va = |u: i32| ha + ((e1 - u.abs()) * (hc + 1 - ha) / span).clamp(0, hc + 1 - ha);
+                for u in e0..=e1 { if u.abs() <= a { continue; } let v = va(u); let lo = v.min(va(u - 1)).min(va(u + 1)); for w in 1..=wf { self.bx(u, lo, w, u, v, w, if w % 4 == 1 { "brass" } else { "aether_glass" }); } }
+                // le transept : une seconde voûte en travers, aussi haute, et ses pignons de marbre percés d'une rose de cristal
+                let vt = |w: i32| hc + 6 + ogive((w - c).abs(), a + 1);
+                for w in c - a - 1..=c + a + 1 { let v = vt(w); let lo = v.min(vt(w - 1)).min(vt(w + 1)); let lo = if (w - c).abs() == a + 1 { hc + 5 } else { lo }; for u in e0..=e1 { if u.abs() <= a { continue; } self.bx(u, lo, w, u, v, w, if u % 4 == 0 { "brass" } else { "aether_glass" }); } }
+                for u in [e0, e1] { for w in c - a - 1..=c + a + 1 { self.bx(u, ha, w, u, vt(w), w, "aether_marble"); } self.bx(u, ha + 1, c - a, u, hc + 5, c + a, "aether_marble"); for dw in -3i32..=3 { for dv in -3i32..=3 { let d = ((dw * dw + dv * dv) as f64).sqrt(); if d <= 3.3 { self.n(u, hc + 6 + dv, c + dw, if d > 2.3 || dw == 0 || dv == 0 { "crystal_blue" } else { "aether_glass" }); } } } }
+                for w in c - a..=c + a { for u in [e0, e1] { self.n(u, ha - 1, w, "aether_marble"); } }
+                // la croisée : un tambour vitré, une coupole d'or en ogive, son anneau
+                let top = hc + 6 + ogive(0, a + 1); self.body(-6, c - 6, 6, c + 6, top - 2, top + 3, true); self.dome(0, c, top + 4, 6, "brass");
+                // la façade : le pignon de la nef qui suit la voûte, la rose, le grand portail ; le portique à colonnes et son fronton
+                for u in -(a + 1)..=a + 1 { self.bx(u, ha + 1, wf, u, vn(u), wf, "aether_marble"); } self.bx(e0, 1, wf, e1, ha, wf, "aether_marble");
+                for du in -4i32..=4 { for dv in -4i32..=4 { let d = ((du * du + dv * dv) as f64).sqrt(); if d <= 4.4 { self.n(du, hc + 6 + dv, wf, if d > 3.4 || du == 0 || dv == 0 || du == dv || du == -dv { "crystal_blue" } else { "aether_glass" }); } } }
+                self.air(-2, 1, wf, 2, 8, wf); for k in -2..=2 { self.t(k, 9, wf, "stone_arch", 0); }
+                self.bx(-15, 0, wf + 1, 15, 0, w1, "aether_marble"); for k in 0..3 { self.t_row(-15, 15, 0, w1 - k, k); }
+                let mut u = -15; while u <= 15 { self.n(u, 1, w1 - 2, "column_base"); self.bx(u, 2, w1 - 2, u, hc - 1, w1 - 2, "column_shaft"); self.n(u, hc, w1 - 2, "column_capital"); u += 3; }
+                self.bx(-16, hc + 1, wf + 1, 16, hc + 1, w1 - 1, "lintel"); self.bx(-16, hc + 2, wf + 1, 16, hc + 2, w1 - 1, "brass");
+                for k in 0..8 { let (l, r) = (-16 + 2 * k, 16 - 2 * k); if l > r { break; } self.bx(l, hc + 3 + k, wf + 1, r, hc + 3 + k, w1 - 1, "aether_marble"); for w in wf + 1..w1 { self.t(l, hc + 3 + k, w, "aether_marble_stairs", 1); self.t(r, hc + 3 + k, w, "aether_marble_stairs", 3); } }
+                self.n(0, hc + 4, w1, "aether_carved"); self.n(0, hc + 5, w1, "crystal_blue"); self.n(0, hc + 11, w1 - 2, "crystal_blue_point_up_2");
+                // deux tours de façade, coiffées de coupoles, et les bannières
+                for u in [e0 + 3, e1 - 3] { self.tower(u, wf - 3, 1, 3, hc + 14); for v in [hc - 2, hc - 1, hc] { self.t(u, v, wf + 1, "banner_violet", 0); } }
+                // dedans : les étals sous leurs auvents le long des bas-côtés, une fontaine de cristal sous la coupole
+                let mut w = 4; let mut k = 0; while w < wf - 3 { for u in [e0 + 3, e1 - 3] { self.n(u, 1, w, "barrel"); self.n(u + if u < 0 { 1 } else { -1 }, 1, w, "crate"); self.t(u, 2, w, if k % 2 == 0 { "awning_blue" } else { "awning_red" }, 0); } w += 4; k += 1; }
+                self.bx(-2, 1, c - 2, 2, 1, c + 2, "aether_carved"); self.bx(-1, 1, c - 1, 1, 1, c + 1, "water"); self.n(0, 2, c, "crystal_blue"); self.n(0, 3, c, "crystal_blue_point_up_2"); }
+            Arch::Serre { kind: 0 } => { self.bx(u0, 0, 0, u1, 0, w1, "aether_carved"); let hw = ht / 2; // la serre : une nef de verre en berceau, des pignons vitrés
                 for u in [u0, u1] { for w in (0..=w1).step_by(4) { self.bx(u, 1, w, u, hw, w, "aether_marble"); } } for w in [0, w1] { for u in (u0..=u1).step_by(4) { self.bx(u, 1, w, u, hw, w, "aether_marble"); } }
                 for v in 1..=hw { for u in u0..=u1 { for w in [0, w1] { if (u - u0) % 4 != 0 { self.n(u, v, w, "aether_glass"); } } } for w in 1..w1 { for u in [u0, u1] { if w % 4 != 0 { self.n(u, v, w, "aether_glass"); } } } }
                 let half = wd / 2; let vk = |k: i32| (hw + 1 + ((half * half - k * k) as f64).sqrt() as i32 * (ht - hw - 2) / half.max(1)).min(ht);
                 for k in 0..=half { let v = vk(k); let lo = if k == half { hw + 1 } else { vk(k + 1).min(v) }; for w in 0..=w1 { for u in [-k, k] { self.bx(u, lo, w, u, v, w, if w % 5 == 0 { "brass" } else { "aether_glass" }); } } }
-                self.door(0, w1, 0, 3, 4);
-                if farm { for (i, w) in (2..w1 - 1).step_by(3).enumerate() { self.bx(u0 + 2, 0, w, u1 - 2, 0, w, if i % 2 == 0 { "farmland" } else { "water" }); if i % 2 == 0 { for u in (u0 + 2..=u1 - 2).step_by(1) { self.n(u, 1, w, "wheat_3"); } } } }
-                else { self.bx(u0 + 1, 0, 1, u1 - 1, 0, w1 - 1, "grass"); for (u, w) in [(u0 + 4, 4), (u1 - 4, 4), (0, w1 / 2), (u0 + 4, w1 - 4), (u1 - 4, w1 - 4)] { self.tree(u, w, 1); } self.bx(-2, 0, w1 / 2 - 6, 2, 0, w1 / 2 - 3, "water"); } }
+                for w in [0, w1] { for u in -half..=half { let v = vk(u.abs()); self.bx(u, hw + 1, w, u, v, w, if u % 3 == 0 { "brass" } else { "aether_glass" }); } }
+                self.door(0, w1, 0, 3, 4); self.bx(u0 + 1, 0, 1, u1 - 1, 0, w1 - 1, "grass");
+                for w in (3..w1 - 2).step_by(4) { for u in [u0 + 3, u1 - 3] { self.tree(u, w, 1); } } self.bx(-1, 0, 2, 1, 0, w1 - 3, "water"); }
+            Arch::Serre { kind: 1 } => { // le jardin botanique : une grande coupole de verre sur un tambour, deux ailes basses en berceau, un bassin
+                self.bx(u0, 0, 0, u1, 0, w1, "aether_carved"); self.bx(u0 + 1, 0, 1, u1 - 1, 0, w1 - 1, "grass"); let c = w1 / 2; let r = (d / 2 - 2).min(wd / 3); let (a, hw) = ((d / 4).max(3), 5);
+                for du in -r..=r { for dw in -r..=r { let dd = ((du * du + dw * dw) as f64).sqrt(); if dd > r as f64 - 0.7 && dd <= r as f64 + 0.3 { self.bx(du, 1, c + dw, du, hw + 2, c + dw, if (du + dw).rem_euclid(3) == 0 { "aether_marble" } else { "aether_glass" }); } } }
+                self.dome(0, c, hw + 3, r, "aether_glass"); self.ring(0, c, hw + 3, r as f64 + 0.5, true);
+                let vk = |k: i32| hw + 1 + ((a * a - k * k).max(0) as f64).sqrt() as i32;
+                for side in [-1, 1] { let (ua, ub) = (r - 1, wd / 2 - 1);
+                    for u in ua..=ub { let uu = u * side; for w in [c - a, c + a] { self.bx(uu, 1, w, uu, hw, w, if u % 3 == 0 { "aether_marble" } else { "aether_glass" }); }
+                        for k in 0..=a { let v = vk(k); let lo = if k == a { hw + 1 } else { vk(k + 1).min(v) }; for w in [c - k, c + k] { self.bx(uu, lo, w, uu, v, w, if u % 4 == 0 { "brass" } else { "aether_glass" }); } } }
+                    for k in -a..=a { self.bx(ub * side, 1, c + k, ub * side, vk(k.abs()), c + k, if k % 2 == 0 { "aether_marble" } else { "aether_glass" }); }
+                    for u in (ua + 2..ub - 1).step_by(4) { self.tree(u * side, c, 1); } }
+                self.bx(-2, 0, c - 2, 2, 0, c + 2, "water"); self.n(0, 1, c, "crystal_blue"); self.n(0, 2, c, "crystal_blue_point_up_2"); self.tree(-r + 3, c, 1); self.tree(r - 3, c, 1);
+                self.air(-1, 1, c + r, 1, 4, c + r); self.bx(-1, 0, c + r + 1, 1, 0, w1, "aether_marble"); }
+            Arch::Serre { .. } => { // la ferme suspendue : trois terrasses de champs décalées sur des arcades, des rigoles d'eau, un silo, une ferme
+                self.bx(u0, 0, 0, u1, 0, w1, "aether_carved");
+                let terr = [(u0, 0, u1, w1, 1), (u0, 0, u0 + wd * 3 / 5, w1 * 3 / 5, 6), (u1 - wd * 2 / 5, 0, u1, w1 * 2 / 5, 11)];
+                for (k, &(a0, b0, a1, b1, top)) in terr.iter().enumerate() {
+                    if k > 0 { self.bx(a0, 1, b0, a1, top - 1, b1, "aether_marble"); for u in (a0 + 2..a1 - 1).step_by(4) { self.air(u, 1, b1, u + 1, top - 3, b1); self.t(u, top - 2, b1, "stone_arch", 0); self.t(u + 1, top - 2, b1, "stone_arch", 0); } }
+                    for (i, w) in (b0 + 1..b1).enumerate() { self.bx(a0 + 1, top - 1, w, a1 - 1, top - 1, w, if i % 3 == 2 { "water" } else { "farmland" }); if i % 3 != 2 { for u in a0 + 1..a1 { self.n(u, top, w, if (u + k as i32) % 7 == 0 { "hay_bale" } else { "wheat_3" }); } } }
+                    for u in a0..=a1 { self.t(u, top, b1, "balustrade_stone", 0); } }
+                // l'eau descend de terrasse en terrasse
+                let (tx, tw) = (u1 - wd * 2 / 5 + 1, w1 * 2 / 5 + 1); self.bx(tx, 1, tw, tx, 10, tw, "water");
+                // le silo : une tour ronde de marbre coiffée d'une coupole ; la ferme : un petit corps à toit en croupe
+                let (su, sw) = (u0 + 3, w1 - 3); for du in -2i32..=2 { for dw in -2i32..=2 { if du * du + dw * dw <= 5 { self.bx(su + du, 1, sw + dw, su + du, 12, sw + dw, if (du + dw).rem_euclid(2) == 0 { "aether_marble" } else { "aether_carved" }); } } } self.dome(su, sw, 13, 2, "brass");
+                self.body(u1 - 7, w1 - 7, u1 - 1, w1 - 1, 1, 6, false); self.roof_of(u1 - 7, w1 - 7, u1 - 1, w1 - 1, 7, "aether_blue"); self.n(u1 - 4, 1, w1 - 7, "hay_bale"); self.t(u1 - 2, 1, w1 - 8, "cart", 1); }
             Arch::Rotonde { water, ring, beam } => { let c = w1 / 2; let r = (wd / 2 - 2).max(3);
                 self.bx(u0, 0, 0, u1, 0, w1, "aether_carved"); if water { self.bx(-(r - 3), 0, c - (r - 3), r - 3, 0, c + (r - 3), "water"); self.bx(-(r - 3), -1, c - (r - 3), r - 3, -1, c + (r - 3), "aether_marble"); }
                 let hc = (ht / 2).max(6); let n = (r * 2).max(8);
@@ -496,7 +643,7 @@ impl F<'_> {
                 for u in (u0..=u1).step_by(4) { self.bx(u, 0, 0, u, 0, w1, "aether_carved"); } for w in (0..=w1).step_by(4) { self.bx(u0, 0, w, u1, 0, w, "aether_carved"); }
                 self.bx(-6, 0, c - 6, 6, 1, c + 6, "aether_marble"); self.bx(-5, 1, c - 5, 5, 1, c + 5, "water"); self.bx(-1, 2, c - 1, 1, 6, c + 1, "aether_marble"); self.n(0, 7, c, "crystal_blue"); self.n(0, 8, c, "crystal_blue_point_up_2");
                 for (u, w) in [(u0 + 2, 2), (u1 - 2, 2), (u0 + 2, w1 - 2), (u1 - 2, w1 - 2)] { self.spire(u, w, 1, ht - 1); self.tree(u + if u < 0 { 4 } else { -4 }, w, 1); }
-                for u in (u0 + 6..=u1 - 6).step_by(8) { for w in [2, w1 - 2] { self.n(u, 1, w, "statue_base"); self.n(u, 2, w, "statue_top"); } } }
+                for u in (u0 + 10..=u1 - 10).step_by(8) { for w in [2, w1 - 2] { self.n(u, 1, w, "statue_base"); self.n(u, 2, w, "statue_top"); } } }
             Arch::Cloitre => { self.body(u0 + 1, 0, u1 - 1, w1 - 1, 0, ht - 6, false); let (cu, cw) = (0, w1 / 2); let (ru, rw) = (wd / 2 - 5, d / 2 - 5);
                 self.air(cu - ru, 1, cw - rw, cu + ru, ht, cw + rw); self.bx(cu - ru, 0, cw - rw, cu + ru, 0, cw + rw, "grass"); self.tree(0, cw, 1); self.bx(-1, 0, cw + 3, 1, 0, cw + 5, "water");
                 self.colonnade(cu - ru, cu + ru, cw - rw, 1, 6, 2); self.colonnade(cu - ru, cu + ru, cw + rw, 1, 6, 2); self.door(0, w1 - 1, 0, 3, 4); self.spire(u0 + 1, 0, ht - 5, 8); self.dome(0, 2, ht - 5, 2, "brass"); }
@@ -507,15 +654,51 @@ impl F<'_> {
             Arch::Porte => { let r = 5; for u in [u0 + r, u1 - r] { self.tower(u, w1 / 2, 0, r, ht - 8); for v in [ht / 2, ht / 2 + 1] { self.t(u, v, w1 / 2 + r + 1, "banner_blue", 0); } }
                 let span = u1 - r - (u0 + r) - 2 * r - 1; let _ = span; for u in u0 + 2 * r + 1..u1 - 2 * r { let x = u as f64 / (u1 - 2 * r) as f64; let v = 12 + ((1.0 - x * x) * 5.0) as i32; self.bx(u, v, w1 / 2 - 2, u, ht - 10, w1 / 2 + 2, "aether_marble"); self.n(u, ht - 9, w1 / 2, "brass"); }
                 self.bx(u0 + 2 * r + 1, ht - 9, w1 / 2 - 3, u1 - 2 * r - 1, ht - 9, w1 / 2 + 3, "brass"); }
-            Arch::Jardin => { // trois terrasses de jardins sur des arcades, des cascades d'Éther, des arbres en fleurs, un pavillon au sommet
-                let (st, si) = ((ht - 8) / 3, wd / 10); let big = wd >= 50;
-                for (k, (inset, top)) in [(0, st), (si, 2 * st), (2 * si, 3 * st)].iter().enumerate() { let (a0, a1, b1) = (u0 + inset, u1 - inset, w1 - inset * 2 / 3);
-                    self.bx(a0, 0, 0, a1, *top, b1, "aether_marble"); self.bx(a0, *top, 0, a1, *top, b1, "grass"); for u in (a0 + 2..a1 - 1).step_by(5) { self.air(u, top - 7, b1, u + 2, top - 3, b1); self.t(u + 1, top - 2, b1, "stone_arch", 0); }
-                    for u in (a0..=a1).step_by(2) { self.t(u, top + 1, b1, "balustrade_stone", 0); } for (u, w) in [(a0 + 3, 3), (a1 - 3, 3), (a0 + 3, b1 - 3), (a1 - 3, b1 - 3)] { self.tree(u, w, top + 1); }
-                    self.bx(-1 - k as i32, 1, b1, 1 + k as i32, top - 1, b1, "light_beam"); }
-                // au sommet, un pavillon : une coupole sur une couronne de colonnes ; des glycines qui retombent des arcades
-                let (c, r, v) = (if big { 6 } else { 4 }, if big { 5 } else { 3 }, 3 * st + 1); self.dome(0, c, v + 6, r, "brass"); for k in 0..10 { let a = k as f64 / 10.0 * std::f64::consts::TAU; let (u, w) = ((a.cos() * r as f64) as i32, c + (a.sin() * r as f64) as i32); self.bx(u, v, w, u, v + 5, w, "column_shaft"); }
-                for k in 0..3 { let (inset, top) = (k * si, (k + 1) * st); for u in (u0 + inset..=u1 - inset).step_by(3) { if self.h(300 + u + k * 7) < 0.5 { let b1 = w1 - inset * 2 / 3; let n = 2 + (self.h(400 + u) * 4.0) as i32; self.bx(u, top - n, b1 + 1, u, top - 1, b1 + 1, "wisteria_leaves"); } } } }
+            Arch::Jardin => { // des plateaux arrondis de tailles et de hauteurs différentes, décalés les uns sur les autres, portés par
+                // des colonnes et un pilier ; des glycines qui retombent de leurs bords, des cascades, des arbres, un pavillon au plus haut
+                let np = if wd >= 50 { 6 } else if wd >= 30 { 5 } else { 4 };
+                let mut plats: Vec<(f64, f64, f64, f64, i32)> = (0..np).map(|k| { let k = k as i32;
+                    let rx = wd as f64 * (0.2 + 0.13 * self.h(500 + k)); let rz = d as f64 * (0.22 + 0.13 * self.h(510 + k));
+                    let cu = u0 as f64 + rx + 1.0 + (wd as f64 - 2.0 * rx - 2.0).max(0.0) * self.h(520 + k); let cw = rz + 1.0 + (d as f64 - 2.0 * rz - 2.0).max(0.0) * self.h(530 + k);
+                    let top = (ht as f64 * 0.2) as i32 + k * ((ht as f64 * 0.6 / np as f64) as i32).max(5); (cu, cw, rx, rz, top) }).collect();
+                plats.sort_by_key(|p| p.4);
+                for (k, &(cu, cw, rx, rz, top)) in plats.iter().enumerate() { let k = k as i32;
+                    let e = |u: i32, w: i32| ((u as f64 - cu) / rx).powi(2) + ((w as f64 - cw) / rz).powi(2);
+                    for w in 0..=w1 { for u in u0..=u1 { let q = e(u, w); if q > 1.0 { continue; }
+                        let rim = e(u + 1, w) > 1.0 || e(u - 1, w) > 1.0 || e(u, w + 1) > 1.0 || e(u, w - 1) > 1.0;
+                        self.bx(u, top - 1, w, u, top - 1, w, "aether_marble"); self.n(u, top, w, if rim { "aether_carved" } else { "grass" });
+                        if rim { let f = if e(u, w + 1) > 1.0 || e(u, w - 1) > 1.0 { 0u8 } else { 1 }; self.t(u, top + 1, w, "balustrade_stone", f);
+                            let hh = self.h(600 + u * 13 + w * 7 + k); if hh < 0.35 { let n = 2 + (hh * 12.0) as i32; self.bx(u, top - 1 - n, w, u, top - 2, w, "wisteria_leaves"); }
+                            if hh > 0.86 { self.n(u, 0, w, "column_base"); self.bx(u, 1, w, u, top - 3, w, "column_shaft"); self.n(u, top - 2, w, "column_capital"); } }
+                        else { let hh = self.h(700 + u * 11 + w * 5 + k); if hh < 0.1 { self.n(u, top + 1, w, ["pink_flower", "gentian", "lupine", "edelweiss"][(hh * 40.0) as usize % 4]); } } } }
+                    // le pilier qui porte le plateau, et des arbres dessus
+                    let (pu, pw) = (cu.round() as i32, cw.round() as i32); self.bx(pu - 1, 0, pw - 1, pu + 1, top - 2, pw + 1, "aether_marble"); self.bx(pu - 1, top - 3, pw - 1, pu + 1, top - 3, pw + 1, "aether_carved");
+                    for t in 0..(rx.min(rz) / 3.0) as i32 { let (tu, tw) = (pu + ((self.h(800 + t + k * 9) - 0.5) * rx) as i32, pw + ((self.h(810 + t + k * 9) - 0.5) * rz) as i32); let covered = plats.iter().any(|p| p.4 > top && ((tu as f64 - p.0) / p.2).powi(2) + ((tw as f64 - p.1) / p.3).powi(2) <= 1.3); if e(tu, tw) < 0.5 && !covered { self.tree(tu, tw, top + 1); } }
+                    // une cascade d'Éther qui tombe du bord vers le sol
+                    if k > 0 { let a = self.h(900 + k) * std::f64::consts::TAU; let (fu, fw) = ((cu + a.cos() * (rx + 0.6)).round() as i32, (cw + a.sin() * (rz + 0.6)).round() as i32);
+                        if e(fu, fw) > 1.0 && fu >= u0 && fu <= u1 && fw >= 0 && fw <= w1 { let (iu, iw) = ((cu + a.cos() * (rx - 0.8)).round() as i32, (cw + a.sin() * (rz - 0.8)).round() as i32); self.n(iu, top, iw, "water"); self.bx(fu, 1, fw, fu, top, fw, "water"); self.n(fu, 0, fw, "water"); } } }
+                // au plus haut, un pavillon : une couronne de colonnes sous une coupole
+                let &(cu, cw, rx, rz, top) = plats.last().unwrap(); let r = ((rx.min(rz) / 2.0) as i32).clamp(2, 4); let (pu, pw) = (cu.round() as i32, cw.round() as i32);
+                for k in 0..10 { let a = k as f64 / 10.0 * std::f64::consts::TAU; let (u, w) = (pu + (a.cos() * r as f64).round() as i32, pw + (a.sin() * r as f64).round() as i32); self.bx(u, top + 1, w, u, top + 5, w, "column_shaft"); }
+                self.ring_of(pu, pw, top + 6, r as f64, false, "brass"); self.dome(pu, pw, top + 6, r, "brass"); }
+            Arch::Statue { pose, scale } => { let c = w1 / 2; let p = 3 * scale; // le socle à degrés, puis le dieu
+                self.bx(-p - 1, 0, c - p - 1, p + 1, 0, c + p + 1, "aether_carved"); self.bx(-p, 1, c - p, p, 2 * scale + 1, c + p, "aether_marble"); self.bx(-p - 1, 2 * scale + 2, c - p - 1, p + 1, 2 * scale + 2, c + p + 1, "brass_slab");
+                for u in [-p, p] { for w in [c - p, c + p] { self.n(u, 2 * scale + 3, w, "brass_peak"); } }
+                self.statue(0, c, 2 * scale + 3, scale, pose); }
+            Arch::Fontaine { statue } => { let c = w1 / 2; let r = wd / 2 - 1;
+                // le bassin : octogonal pour la fontaine à vasques, rond pour celle des dieux ; une margelle sculptée, l'eau
+                let inside = |du: i32, dw: i32, rr: i32| if statue { du * du + dw * dw <= rr * rr } else { du.abs() <= rr && dw.abs() <= rr && du.abs() + dw.abs() <= rr * 3 / 2 };
+                for du in -r - 1..=r + 1 { for dw in -r - 1..=r + 1 { if !inside(du, dw, r + 1) { continue; } let edge = !inside(du, dw, r);
+                    if edge { self.bx(du, 0, c + dw, du, 1, c + dw, "aether_carved"); self.n(du, 2, c + dw, "brass_slab"); } else { self.n(du, -1, c + dw, "aether_marble"); self.n(du, 0, c + dw, "water"); } } }
+                if statue { // l'îlot, le dieu, quatre jets d'eau sortis de becs d'or
+                    self.bx(-2, 0, c - 2, 2, 2, c + 2, "aether_carved"); self.bx(-3, 0, c - 1, 3, 1, c + 1, "aether_marble"); self.bx(-1, 0, c - 3, 1, 1, c + 3, "aether_marble");
+                    self.statue(0, c, 3, 1, (self.h(5) * 4.0) as u8 % 4);
+                    for (du, dw) in [(r - 3, 0), (-(r - 3), 0), (0, r - 3), (0, -(r - 3))] { self.n(du, 1, c + dw, "brass"); self.bx(du, 2, c + dw, du, 5, c + dw, "water"); self.n(du, 6, c + dw, "crystal_blue_point_up_1"); } }
+                else { // la colonne et trois vasques d'or étagées ; l'eau retombe de chacune par quatre filets
+                    self.n(0, 0, c, "aether_carved"); self.n(0, 1, c, "column_base"); self.bx(0, 2, c, 0, ht - 4, c, "column_shaft");
+                    for (rb, hv) in [(3, ht * 2 / 5), (2, ht * 3 / 5), (1, ht * 4 / 5)] { for du in -rb..=rb { for dw in -rb..=rb { let dd = du * du + dw * dw; if dd > rb * rb + 1 { continue; } self.n(du, hv - 1, c + dw, "brass"); if dd < rb * rb && (du, dw) != (0, 0) { self.n(du, hv, c + dw, "water"); } } }
+                        self.ring_of(0, c, hv, rb as f64 + 0.4, false, "brass_slab"); for (du, dw) in [(rb + 1, 0), (-rb - 1, 0), (0, rb + 1), (0, -rb - 1)] { self.bx(du, 1, c + dw, du, hv, c + dw, "water"); } }
+                    self.n(0, ht - 3, c, "brass"); self.n(0, ht - 2, c, "crystal_blue"); self.n(0, ht - 1, c, "crystal_blue_point_up_2"); } }
             Arch::Bassin => { // la margelle, l'eau (deux blocs de fond), un escalier qui y descend, les colonnes, la statue
                 self.bx(u0, 0, 0, u1, 0, w1, "aether_carved"); self.bx(u0 + 1, -1, 1, u1 - 1, 0, w1 - 1, "water"); self.bx(u0 + 1, -2, 1, u1 - 1, -2, w1 - 1, "aether_marble");
                 for u in u0..=u1 { self.n(u, 1, 0, "aether_marble_slab"); self.n(u, 1, w1, "aether_marble_slab"); } for w in 1..w1 { self.n(u0, 1, w, "aether_marble_slab"); self.n(u1, 1, w, "aether_marble_slab"); }

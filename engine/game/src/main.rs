@@ -1219,14 +1219,15 @@ fn capture(a: &[String]) {
         let _ = s.command("/aetheria"); for _ in 0..12 { s.camp_skip(); s.tick(dt, none, Actions::default()); }
         let palace = { let p = alw_core::aetheria::PALACE; w([p[0], alw_core::aetheria::L5 + 14, p[1]]) };
         match k {
-            "haut" => { s.player.fly = true; s.player.p = w([120, 105, 300]); /* au sud-est, au-dessus du vide : la colline entière, du rempart au palais */ }
+            "haut" => { s.player.fly = true; s.player.p = w([140, 105, 360]); /* au sud-est, au-dessus du vide : la colline entière, du rempart au palais */ }
             "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;
                 s.player.p = [b[0] as f64 + 0.5 + d[0] as f64 * 42.0 + d[1] as f64 * 22.0, alw_core::aetheria::L0 as f64 + 16.0, b[2] as f64 + 0.5 + d[1] as f64 * 42.0 - d[0] as f64 * 22.0]; } // sur le pont, côté territoire : la porte et la ville derrière
             "rue" => { s.player.fly = true; let (e, _) = alw_core::aetheria::street_view(); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // dans une grande rue de la ville basse, vers le palais
             "ruelle" => { s.player.fly = true; let (e, _) = alw_core::aetheria::street_view_of(1, 1); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // dans une ruelle de la ville basse, entre les échoppes
-            "palais" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L2 + 10, 125]); } // sur la grande avenue du sud, face au palais
-            "chute" => { s.player.fly = true; s.player.p = w([48, alw_core::aetheria::L0 - 4, 292]); } // hors de l'île, au sud : les canaux qui tombent dans le vide
-            "colline" => { s.player.fly = true; s.player.p = w([250, alw_core::aetheria::L0 + 6, 300]); }
+            "palais" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L2 + 10, 150]); } // sur la grande avenue du sud, face au palais
+            "puits" => { s.player.fly = true; s.player.p = w([-24, alw_core::aetheria::L0 + 14, alw_core::aetheria::PLAZA[1] + 40]); } // le Puits d'Éther, au milieu de la place
+            "chute" => { s.player.fly = true; s.player.p = w([48, alw_core::aetheria::L0 - 4, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 + 50]); } // hors de l'île, au sud : les canaux qui tombent dans le vide
+            "colline" => { s.player.fly = true; s.player.p = w([300, alw_core::aetheria::L0 + 6, 360]); }
             // le catalogue des patrons (ALW_CATALOGUE) : de trois quarts face, assez loin pour tout voir
             c if c.starts_with("cat_") => { let i: usize = c[4..].parse().unwrap_or(0); let m = &alw_core::aeth_patrons::MODELS[i]; let (wd, d, ht) = m.size; let o = alw_core::aetheria::catalogue_spot(i);
                 let dd = wd.max(d).max(ht) as f64 * 1.15 + 10.0; s.player.fly = true; let b = w(o); s.player.p = [b[0] - dd * 0.55, b[1] + ht as f64 * 0.35 + dd * 0.3, b[2] + dd * 0.9]; } // de loin, à hauteur du rempart : falaises, murs et terrasses jusqu'au palais
@@ -1240,7 +1241,8 @@ fn capture(a: &[String]) {
             "ruelle" => { let (_, f) = alw_core::aetheria::street_view_of(1, 1); look_at(&mut s, [f[0] as f64 + 0.5, f[1] as f64 + 1.0, f[2] as f64 + 0.5]); }
             "palais" => look_at(&mut s, w([0, alw_core::aetheria::L5 + 40, 0])),
             c if c.starts_with("cat_") => { let i: usize = c[4..].parse().unwrap_or(0); let ht = alw_core::aeth_patrons::MODELS[i].size.2; let o = alw_core::aetheria::catalogue_spot(i); look_at(&mut s, w([o[0], o[1] + ht * 2 / 5, o[2]])); }
-            "chute" => look_at(&mut s, w([8, alw_core::aetheria::L0 - 14, 236])),
+            "puits" => look_at(&mut s, w([0, alw_core::aetheria::L0 + 2, alw_core::aetheria::PLAZA[1]])),
+            "chute" => look_at(&mut s, w([8, alw_core::aetheria::L0 - 14, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 - 6])),
             _ => look_at(&mut s, palace) }
         println!("{scene} : Aethéria {} ; joueur {:?} ; chunks {} ; en attente {}", s.in_aetheria(), s.player.p, s.world.loaded(), s.world.waiting()); s.notes.clear();
     }
