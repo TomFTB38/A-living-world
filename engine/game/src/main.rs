@@ -1231,6 +1231,7 @@ fn capture(a: &[String]) {
             "ruelle" => { s.player.fly = true; let (e, _) = alw_core::aetheria::street_view_of(1, 1); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // dans une ruelle de la ville basse, entre les échoppes
             "palais" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L2 + 10, 150]); } // sur la grande avenue du sud, face au palais
             "puits" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L0 + 24, alw_core::aetheria::PLAZA[1] + 44]); } // le Puits d'Éther, au milieu de la place : de haut, dans l'axe de l'avenue (rien ne cache la fosse)
+            "dessous" => { s.player.fly = true; s.player.p = w([260, 12, 640]); } // loin de l'île, en dessous de son bord : la pointe renversée et la mer de nuages
             "chute" => { s.player.fly = true; s.player.p = w([48, alw_core::aetheria::L0 - 4, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 + 50]); } // hors de l'île, au sud : les canaux qui tombent dans le vide
             "colline" => { s.player.fly = true; s.player.p = w([300, alw_core::aetheria::L0 + 6, 360]); }
             // le catalogue des patrons (ALW_CATALOGUE) : de trois quarts face, assez loin pour tout voir
@@ -1247,6 +1248,7 @@ fn capture(a: &[String]) {
             "palais" => look_at(&mut s, w([0, alw_core::aetheria::L5 + 40, 0])),
             c if c.starts_with("cat_") => { let i: usize = c[4..].parse().unwrap_or(0); let ht = alw_core::aeth_patrons::MODELS[i].size.2; let o = alw_core::aetheria::catalogue_spot(i); look_at(&mut s, w([o[0], o[1] + ht * 2 / 5, o[2]])); }
             "puits" => look_at(&mut s, w([0, alw_core::aetheria::L0 - 8, alw_core::aetheria::PLAZA[1] - 4])),
+            "dessous" => look_at(&mut s, w([0, -170, 0])),
             "chute" => look_at(&mut s, w([8, alw_core::aetheria::L0 - 14, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 - 6])),
             _ => look_at(&mut s, palace) }
         let fondu = s.aeth.here; if s.in_aetheria() { s.aeth.here = 1.0; s.tick(0.0, none, Actions::default()); } // la lumière d'Aethéria telle qu'on la voit passé les deux premières secondes (elle s'installe en fondu)

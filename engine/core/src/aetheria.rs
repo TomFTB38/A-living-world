@@ -31,6 +31,23 @@ pub const DIMS: [Dim; 2] = [
     Dim { id: "aetheria", name: "Aethéria", center: [24576, 24576], half: 2048, ready: true },
     Dim { id: "au_dela", name: "Au-delà (chapitre III, à venir)", center: [-24576, 24576], half: 2048, ready: false },
 ];
+/// La profondeur du dessous d'une terre d'Aethéria sous son dessus, à `edge_r` blocs de son bord : une pointe renversée,
+/// qui plonge de plus en plus vers le cœur et s'y effile en aiguille (la capitale descend à plus de 600 blocs sous son
+/// palais), hérissée d'aiguilles plus petites ; `radius` est le rayon de la terre.
+pub fn under_depth(u: f64, w: f64, edge_r: f64, radius: f64) -> f64 {
+    let spikes = (noise().n2(u / 11.0, w / 11.0) * 0.5 + 0.5).powi(2) * 30.0 * (edge_r / 12.0).min(1.0);
+    let needle = 0.8 * radius * (edge_r / radius).min(1.0).powi(4); // l'aiguille du cœur : la pointe s'effile au milieu
+    8.0 + edge_r * 0.9 + edge_r * edge_r * 0.0009 + needle + spikes + 6.0 * (noise().n2(u / 5.0, w / 5.0) * 0.5 + 0.5)
+}
+/// Le fond de la pointe sous ce point du monde (y, sans limite basse), s'il est sous une terre d'Aethéria. Le monde s'arrête
+/// à y = 0 : ce qui est plus bas, le moteur le dessine en relief lointain (`mesher::far_mesh`).
+pub fn under_tip(x: f64, z: f64) -> Option<f64> {
+    let (u, w) = (x - C[0] as f64, z - C[1] as f64);
+    let (t, e, r) = if let Some((t, _)) = capital_top(u, w) { let r = capital_r(w.atan2(u)); (t, (r - u.hypot(w)).max(0.0), r) }
+        else if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = land_r(k, dw.atan2(du)); (t, (r - du.hypot(dw)).max(0.0), r) }
+        else { let (t, e) = islet_top(u, w)?; (t, e, 30.0) };
+    Some(t.floor() - under_depth(u, w, e, r))
+}
 /// La dimension de ce point, s'il n'est pas dans le monde principal.
 pub fn dim_at(x: f64, z: f64) -> Option<&'static Dim> { DIMS.iter().find(|d| (x - d.center[0] as f64).abs() < d.half as f64 && (z - d.center[1] as f64).abs() < d.half as f64) }
 pub fn inside(x: f64, z: f64) -> bool { dim_at(x, z).is_some_and(|d| d.id == "aetheria") }
@@ -504,9 +521,7 @@ pub fn chunk(cx: i32, cz: i32) -> Option<Vec<Id>> {
             else { continue };
         let yt = top.floor() as i32; let half = top - yt as f64 >= 0.5;
         // le dessous : une falaise qui plonge en pointes (des aiguilles de roche), moussue
-        let spikes = (noise().n2(u / 11.0, w / 11.0) * 0.5 + 0.5).powi(2) * 30.0 * (edge_r / 12.0).min(1.0);
-        let depth = 8.0 + (edge_r * 0.9).min(90.0) + spikes + 6.0 * (noise().n2(u / 5.0, w / 5.0) * 0.5 + 0.5);
-        let bottom = (yt as f64 - depth).max(2.0) as i32; let band = if cover == ae_marble { 10 } else { 3 };
+        let bottom = under_tip(x as f64 + 0.5, z as f64 + 0.5).unwrap_or(yt as f64 - 8.0).max(2.0) as i32; let band = if cover == ae_marble { 10 } else { 3 }; // plus bas que le fond du monde, la pointe continue en relief lointain (`under_tip`) let band = if cover == ae_marble { 10 } else { 3 };
         let moss = |y: i32| noise().n2(u / 7.0 + y as f64 / 9.0, w / 7.0) > 0.15;
         for y in bottom..=yt { set(&mut v, y, if y == yt { under } else if yt - y <= band { cover } else if moss(y) { mossy } else if (y + x + z).rem_euclid(7) == 0 { granite } else { stone }); }
         if half { set(&mut v, yt + 1, if cover == ae_marble { ae_slab } else { slab }); }

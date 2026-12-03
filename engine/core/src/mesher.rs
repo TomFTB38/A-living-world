@@ -1079,6 +1079,30 @@ fn far_water(c: &crate::gen::Column) -> [f64; 3] {
     else { [0.05, 0.12, 0.16] }
 }
 
+/// Sous les terres d'Aethéria, ce qui descend plus bas que le fond du monde (y = 0, où les chunks s'arrêtent) : la pointe
+/// rocheuse renversée, en colonnes de 4 × 4 blocs qui pendent de y = 2 jusqu'à leur fond (`aetheria::under_tip`), avec
+/// leurs tranches en gradins. On ne peut pas l'atteindre (c'est l'abîme), on la voit seulement, comme le relief lointain.
+fn aeth_tips(cx0: f64, cz0: f64) -> (Vec<u8>, usize) {
+    let mut o = VBuf::new(120_000); o.scale = FAR_SCALE;
+    let c = crate::aetheria::DIMS[0].center; const S: i32 = 4; const R: i32 = 920; let n = 2 * R / S; let m = (n + 2) as usize;
+    let (bx0, bz0) = (c[0] as f64 - R as f64, c[1] as f64 - R as f64); // coin de la grille, dans le monde
+    let mut tip = vec![f64::NAN; m * m]; // le fond de chaque colonne, NAN là où il n'y a rien à dessiner (pas de terre, ou les chunks y suffisent)
+    for j in 0..m { for i in 0..m { let (x, z) = (bx0 + (i as f64 - 1.0) * S as f64 + 2.0, bz0 + (j as f64 - 1.0) * S as f64 + 2.0);
+        if let Some(b) = crate::aetheria::under_tip(x, z) { if b < 1.0 { tip[i + j * m] = b.floor(); } } } }
+    let id = |s: &str| by_name(s).unwrap_or(B::STONE); let mats = [id("stone"), id("granite"), id("mossy_stone"), id("stone"), id("basalt")];
+    let x_of = |i: i32| bx0 + i as f64 * S as f64 - cx0; let z_of = |j: i32| bz0 + j as f64 * S as f64 - cz0; const TOP: f64 = 10.0; // jusque dans la roche des chunks : pas de jour entre les deux
+    for j in 0..n { for i in 0..n { let k = (i + 1) as usize + (j + 1) as usize * m; let b = tip[k]; if b.is_nan() { continue; }
+        let h = crate::noise::hash_float(i, j, 41, 3); let mat = mats[(h * mats.len() as f64) as usize % mats.len()]; let l = BLOCKS[mat as usize].dir_faces[0] as f64;
+        let bx = [x_of(i), b, z_of(j), x_of(i + 1), TOP, z_of(j + 1)];
+        far_face(&mut o, 1, bx, l, TEX, block_tint(mat), 180.0); // le dessous
+        for (f, di, dj) in [(2usize, 0i32, 1i32), (3, 0, -1), (4, 1, 0), (5, -1, 0)] { // les tranches, vers chaque voisine moins profonde
+            let nb = tip[(i + 1 + di) as usize + (j + 1 + dj) as usize * m]; let lo = if nb.is_nan() { TOP } else { nb.min(TOP) }; if lo <= b { continue; }
+            let mut y = b; while y < lo { let y1 = (y + 24.0).min(lo); let hb = crate::noise::hash_float(i * 7 + f as i32, j, (y as i32).div_euclid(24), 5); let mt = mats[(hb * mats.len() as f64) as usize % mats.len()];
+                far_face(&mut o, f, [bx[0], y, bx[2], bx[3], y1, bx[5]], BLOCKS[mt as usize].dir_faces[0] as f64, TEX, block_tint(mt), 205.0); y = y1; } }
+    } }
+    let n = o.n; (o.data, n)
+}
+
 /// Le relief lointain, centré sur un chunk : ce qui se voit au-delà des chunks chargés, et à la place de ceux qui ne le
 /// sont pas encore (le moteur l'efface chunk par chunk, là où le vrai terrain est arrivé : il n'y a plus de trou).
 /// - Jusqu'à `near` blocs du centre, des colonnes de 4 × 4 blocs à la hauteur du terrain, avec les vraies textures du
@@ -1089,7 +1113,7 @@ fn far_water(c: &crate::gen::Column) -> [f64; 3] {
 pub fn far_mesh(gen: &WorldGen, ccx: i32, ccz: i32, near: i32) -> (Vec<u8>, usize) {
     let mut o = VBuf::new(400_000); o.scale = FAR_SCALE;
     let (cx0, cz0) = (ccx as f64 * CX as f64, ccz as f64 * CX as f64);
-    if crate::aetheria::dim_at(cx0, cz0).is_some() { return (Vec::new(), 0); } // dans une autre dimension, pas de relief lointain : l'abîme et la brume
+    if crate::aetheria::dim_at(cx0, cz0).is_some() { return aeth_tips(cx0, cz0); } // dans une autre dimension, pas de relief lointain : l'abîme, et la pointe sous les îles
     // 1. Les colonnes.
     const S: i32 = 4; let n = 2 * near / S; let m = (n + 2) as usize; // une case de bord tout autour, pour les voisines
     let mut top = vec![0f64; m * m]; let mut blk = vec![(0 as Id, 0 as Id); m * m]; let mut wet = vec![None; m * m]; let mut shade = vec![255u8; m * m];

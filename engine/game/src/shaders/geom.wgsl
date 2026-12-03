@@ -45,7 +45,7 @@ fn loaded_at(p: vec3f) -> bool {
   return ((u32(f) >> u32(b % 20)) & 1u) == 1u;
 }
 @fragment fn fs_geom(i: VOut, @builtin(front_facing) ff: bool) -> GOut {
-  let hide = i.far > 0.5 && loaded_at(i.w - normalize(i.n) * 0.05); // (écarté à la fin : les dérivées veulent tout le monde)
+  let hide = i.far > 0.5 && u.cascade.w < 0.01 && loaded_at(i.w - normalize(i.n) * 0.05); // (dans Aethéria, le relief lointain n'est que la pointe sous les îles, sous le fond du monde : elle reste) // (écarté à la fin : les dérivées veulent tout le monde)
   var n = normalize(i.n); let kind = i.data.y; let layer0 = i.data.x; let rot = i.data.z;
   if (!ff && kind >= 2) { n = vec3f(n.x, abs(n.y), n.z); }
   let held = i.flags.y > 0.5; let pp = select(i.w, i.local, held); let ln = select(n, normalize(i.nl), held); let ax = abs(ln);
