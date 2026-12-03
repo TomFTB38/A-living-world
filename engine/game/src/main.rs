@@ -1226,7 +1226,10 @@ fn capture(a: &[String]) {
             "ruelle" => { s.player.fly = true; let (e, _) = alw_core::aetheria::street_view_of(1, 1); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // dans une ruelle de la ville basse, entre les échoppes
             "palais" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L2 + 10, 125]); } // sur la grande avenue du sud, face au palais
             "chute" => { s.player.fly = true; s.player.p = w([48, alw_core::aetheria::L0 - 4, 292]); } // hors de l'île, au sud : les canaux qui tombent dans le vide
-            "colline" => { s.player.fly = true; s.player.p = w([250, alw_core::aetheria::L0 + 6, 300]); } // de loin, à hauteur du rempart : falaises, murs et terrasses jusqu'au palais
+            "colline" => { s.player.fly = true; s.player.p = w([250, alw_core::aetheria::L0 + 6, 300]); }
+            // le catalogue des patrons (ALW_CATALOGUE) : de trois quarts face, assez loin pour tout voir
+            c if c.starts_with("cat_") => { let i: usize = c[4..].parse().unwrap_or(0); let m = &alw_core::aeth_patrons::MODELS[i]; let (wd, d, ht) = m.size; let o = alw_core::aetheria::catalogue_spot(i);
+                let dd = wd.max(d).max(ht) as f64 * 1.15 + 10.0; s.player.fly = true; let b = w(o); s.player.p = [b[0] - dd * 0.55, b[1] + ht as f64 * 0.35 + dd * 0.3, b[2] + dd * 0.9]; } // de loin, à hauteur du rempart : falaises, murs et terrasses jusqu'au palais
             "terres" => { let l = alw_core::aetheria::LANDS[0].1; s.player.fly = true; s.player.p = w([l[0] + 150, alw_core::aetheria::L0 + 40, l[1] - 90]); }
             _ => {}
         }
@@ -1236,6 +1239,7 @@ fn capture(a: &[String]) {
             "rue" => { let (_, f) = alw_core::aetheria::street_view(); look_at(&mut s, [f[0] as f64 + 0.5, f[1] as f64, f[2] as f64 + 0.5]); }
             "ruelle" => { let (_, f) = alw_core::aetheria::street_view_of(1, 1); look_at(&mut s, [f[0] as f64 + 0.5, f[1] as f64 + 1.0, f[2] as f64 + 0.5]); }
             "palais" => look_at(&mut s, w([0, alw_core::aetheria::L5 + 40, 0])),
+            c if c.starts_with("cat_") => { let i: usize = c[4..].parse().unwrap_or(0); let ht = alw_core::aeth_patrons::MODELS[i].size.2; let o = alw_core::aetheria::catalogue_spot(i); look_at(&mut s, w([o[0], o[1] + ht * 2 / 5, o[2]])); }
             "chute" => look_at(&mut s, w([8, alw_core::aetheria::L0 - 14, 236])),
             _ => look_at(&mut s, palace) }
         println!("{scene} : Aethéria {} ; joueur {:?} ; chunks {} ; en attente {}", s.in_aetheria(), s.player.p, s.world.loaded(), s.world.waiting()); s.notes.clear();

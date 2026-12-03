@@ -135,7 +135,7 @@ fn layout() -> &'static Layout {
     static L: OnceLock<Layout> = OnceLock::new();
     L.get_or_init(|| {
         let mut b = B { p: Vec::new() }; let mut gates = Vec::new();
-        city(&mut b); for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
+        city(&mut b); if catalogue_on() { catalogue(&mut b); } for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
         let mut grid: std::collections::HashMap<(i32, i32), Vec<u32>> = Default::default();
         for (i, p) in b.p.iter().enumerate() { for gx in (p.a[0] + C[0]).div_euclid(CX as i32)..=(p.b[0] + C[0]).div_euclid(CX as i32) { for gz in (p.a[2] + C[1]).div_euclid(CX as i32)..=(p.b[2] + C[1]).div_euclid(CX as i32) { grid.entry((gx, gz)).or_default().push(i as u32); } } }
         Layout { pieces: b.p, grid, gates }
@@ -153,6 +153,21 @@ fn rot_to(du: f64, dw: f64) -> u8 { crate::shapes::facing_of(du, dw) }
 fn place_of(m: &Model, cu: i32, cw: i32, rot: u8) -> ([i32; 4], [i32; 2]) {
     let (wd, d, _) = m.size; let half = (d - 1) / 2; let (bu, bw) = match rot % 4 { 0 => (0, half), 1 => (half, 0), 2 => (0, -half), _ => (-half, 0) };
     let o = [cu - bu, cw - bw]; let (hw, hd) = if rot % 2 == 0 { (wd / 2 + 1, d / 2 + 1) } else { (d / 2 + 1, wd / 2 + 1) }; ([cu - hw, cw - hd, cu + hw, cw + hd], o)
+}
+/// Le catalogue des patrons, pour les captures seulement (si la variable d'environnement ALW_CATALOGUE est posée ; jamais
+/// en jeu) : chaque modèle seul sur un socle de marbre, en rangées de douze, loin au sud de la capitale.
+pub fn catalogue_on() -> bool { std::env::var("ALW_CATALOGUE").is_ok() }
+/// Le centre du socle du modèle `i` (coordonnées locales, au niveau du sol).
+pub fn catalogue_spot(i: usize) -> [i32; 3] { [(i % 12) as i32 * 120 - 660, L0, 1000 + (i / 12) as i32 * 120] }
+/// Le style de quartier où l'on trouve d'abord ce modèle (voir `STYLES`).
+pub fn catalogue_style(n: &str) -> u8 {
+    for (k, l) in FILL.iter().enumerate() { if l.contains(&n) { return k as u8; } } for (k, l) in ROW.iter().enumerate() { if l.contains(&n) { return k as u8; } }
+    match model(n).cat { "spirituel" => 5, "recherche" | "culture" => 3, "defense" => 4, "industrie" => 6, "commerce" => 2, _ => 0 }
+}
+fn catalogue(b: &mut B) {
+    for (i, m) in crate::aeth_patrons::MODELS.iter().enumerate() { let c = catalogue_spot(i); let (wd, d, _) = m.size; let (hw, hd) = (wd / 2 + 5, d / 2 + 5);
+        b.put([c[0] - hw, L0 - 3, c[2] - hd], [c[0] + hw, L0, c[2] + hd], "aether_marble"); b.put([c[0] - hw, L0, c[2] - hd], [c[0] + hw, L0, c[2] - hd], "aether_carved"); b.put([c[0] - hw, L0, c[2] + hd], [c[0] + hw, L0, c[2] + hd], "aether_carved");
+        let (_, o) = place_of(m, c[0], c[2], 0); put_model_st(b, m, o, L0, 0, 7 + i as i32, catalogue_style(m.name)); }
 }
 /// Pose un modèle (origine en coordonnées locales, au niveau `y` du sol).
 fn put_model(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32) { put_model_st(b, m, o, y, rot, seed, 0) }

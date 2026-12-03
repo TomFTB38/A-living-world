@@ -1,0 +1,50 @@
+# Le catalogue des patrons d'Aethéria : une vraie capture (carte logicielle Windows) de chaque modèle, seul sur son socle.
+# Lancé à la main ; six machines se partagent les modèles ; les images sont jointes au résultat (« catalogue-0 » à « -5 »).
+name: Catalogue Aethéria
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            engine/core/target
+            engine/game/target
+          key: windows-cargo-${{ hashFiles('engine/**/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            windows-cargo-${{ hashFiles('engine/**/Cargo.lock') }}-
+            windows-cargo-
+      - name: Compilation
+        run: cargo build --release
+        working-directory: engine/game
+      - name: Captures du catalogue
+        shell: bash
+        env:
+          ALW_CATALOGUE: "1"
+        run: |
+          set +e
+          mkdir -p catalogue
+          n=$(grep -c 'Model { name:' engine/core/src/aeth_patrons.rs)
+          for i in $(seq 0 $((n - 1))); do
+            [ $((i % 6)) = ${{ matrix.part }} ] || continue
+            for essai in 1 2; do
+              timeout 300 engine/game/target/release/a-living-world.exe --capture catalogue/cat_$i.bmp 0 60 0 0 60 10 13.5 5 960 540 2048 aeth_cat_$i 2>&1 | tail -2
+              [ -s catalogue/cat_$i.bmp ] && break
+            done
+          done
+          ls catalogue | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalogue-${{ matrix.part }}
+          path: catalogue
