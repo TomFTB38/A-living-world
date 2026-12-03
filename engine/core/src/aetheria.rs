@@ -145,13 +145,25 @@ const TINY: [&[&str]; 7] = [&["kiosque", "petite fontaine", "loge"], &["loge", "
 /// Les maisons qui comblent chaque quartier, selon son style (noble, populaire, commerçant, savant, militaire, sacré,
 /// industriel).
 const FILL: [&[&str]; 7] = [
-    &["résidence de notable", "maison noble", "maison à terrasse", "maison double", "maison au toit-jardin"],
-    &["maison double", "maison de citoyen", "maison résidentielle", "maison étroite", "maisonnette", "maison au toit-jardin", "atelier", "immeuble résidentiel"],
-    &["boutique", "échoppe d'artisan", "atelier", "maison étroite", "maison de citoyen", "immeuble résidentiel", "maison double"],
-    &["maison à terrasse", "maison noble", "atelier", "maison au toit-jardin", "maison double"],
-    &["maison double", "maison de citoyen", "atelier", "maison résidentielle", "maison étroite"],
-    &["maison à terrasse", "maison au toit-jardin", "maisonnette", "maison noble"],
-    &["atelier", "échoppe d'artisan", "maison étroite", "maison de citoyen", "immeuble résidentiel"],
+    &["résidence de notable", "maison noble", "maison à terrasse", "maison double", "maison au toit-jardin", "hôtel particulier", "maison de change", "librairie", "horlogerie", "cristallerie"],
+    &["maison double", "maison de citoyen", "maison résidentielle", "maison étroite", "maisonnette", "maison au toit-jardin", "atelier", "immeuble résidentiel",
+      "boulangerie", "auberge", "menuiserie", "teinturerie", "atelier de tisserand", "grainetier", "herboristerie", "brasserie"],
+    &["boutique", "échoppe d'artisan", "atelier", "maison étroite", "maison de citoyen", "immeuble résidentiel", "maison double",
+      "grand magasin", "auberge", "boulangerie", "apothicairerie", "librairie", "maison de change", "atelier de tisserand", "poterie", "horlogerie"],
+    &["maison à terrasse", "maison noble", "atelier", "maison au toit-jardin", "maison double", "librairie", "alchimiste", "apothicairerie", "horlogerie", "cristallerie"],
+    &["maison double", "maison de citoyen", "atelier", "maison résidentielle", "maison étroite", "armurerie", "forge d'artisan", "auberge", "brasserie"],
+    &["maison à terrasse", "maison au toit-jardin", "maisonnette", "maison noble", "apothicairerie", "librairie", "herboristerie", "fleuriste"],
+    &["atelier", "échoppe d'artisan", "maison étroite", "maison de citoyen", "immeuble résidentiel", "forge d'artisan", "poterie", "menuiserie", "brasserie", "teinturerie", "grainetier"],
+];
+/// Pour serrer les rangs le long des ruelles : des maisons de rang étroites et de petites échoppes.
+const ROW: [&[&str]; 7] = [
+    &["maison-tour", "maison de rang large", "fleuriste", "cristallerie"],
+    &["maison de rang", "maison de rang large", "maison-tour", "boulangerie", "herboristerie", "fleuriste", "grainetier"],
+    &["maison de rang", "maison de rang large", "fleuriste", "herboristerie", "boulangerie", "horlogerie"],
+    &["maison-tour", "maison de rang large", "alchimiste", "cristallerie", "horlogerie"],
+    &["maison de rang", "maison de rang large", "armurerie", "forge d'artisan"],
+    &["maison-tour", "maison de rang large", "fleuriste", "herboristerie"],
+    &["maison de rang", "maison de rang large", "forge d'artisan", "poterie", "menuiserie"],
 ];
 /// Pose un modèle tourné d'un huitième de tour, centré en `c` : on le construit à part, puis on le rééchantillonne case
 /// par case (chaque case prend le bloc de l'endroit du modèle qui tombe dessus, ou à défaut d'un de ses voisins proches,
@@ -207,10 +219,10 @@ fn city(b: &mut B) {
         (L3, -3.2, -1.6, &["centre de recherche", "laboratoire", "observatoire", "atelier d'automates", "centre médical"], 3),
         (L2, -3.2, 3.2, &["place monumentale", "jardin botanique", "résidence de notable", "maison noble", "bains publics", "serre aethérienne", "pavillon de jardin", "fontaine monumentale"], 0),
         (L1, -1.0, 1.3, &["caserne des Gardiens", "arsenal", "bastion d'angle", "tour de garde", "prison"], 4),
-        (L1, 1.3, 3.2, &["maison double", "maison à terrasse", "relais de transport", "taverne", "maison résidentielle"], 1),
-        (L1, -3.2, -1.0, &["forge technologique", "entrepôt", "atelier d'automates", "réservoir d'Éther", "bains publics"], 6),
-        (L0, -0.4, 1.4, &["halle de marché", "galerie marchande", "taverne", "relais de transport", "boutique", "échoppe d'artisan"], 2),
-        (L0, 1.4, 3.2, &["immeuble résidentiel", "ferme suspendue", "maison de citoyen", "échoppe d'artisan", "maison résidentielle"], 1),
+        (L1, 1.3, 3.2, &["maison double", "maison à terrasse", "relais de transport", "taverne", "maison des guildes", "hospice", "maison résidentielle"], 1),
+        (L1, -3.2, -1.0, &["forge technologique", "entrepôt", "atelier d'automates", "réservoir d'Éther", "halle aux grains", "bains publics"], 6),
+        (L0, -0.4, 1.4, &["halle de marché", "galerie marchande", "halle aux grains", "maison des guildes", "taverne", "relais de transport", "boutique", "échoppe d'artisan"], 2),
+        (L0, 1.4, 3.2, &["immeuble résidentiel", "ferme suspendue", "école", "hospice", "maison de citoyen", "échoppe d'artisan", "maison résidentielle"], 1),
         (L0, -3.2, -0.4, &["immeuble résidentiel", "serre aethérienne", "entrepôt", "maison de citoyen", "boutique", "échoppe d'artisan"], 1),
     ];
     // Les maisons, serrées : chaque îlot (une cellule entre les rues) a son alignement, droit ou en biais (45°) ; on y
@@ -222,15 +234,26 @@ fn city(b: &mut B) {
     // les rues et les canaux, relevés une fois pour toutes (0 rien, 1 rue ou ruelle, 2 canal)
     let mut way = vec![0u8; ((2 * R + 1) * (2 * R + 1)) as usize]; for w in -R..=R { for u in -R..=R { if lv[at(u, w)] >= 0 { way[at(u, w)] = if street(u, w) > 0 { 1 } else if canal(u, w) { 2 } else { 0 }; } } }
     let open = |u: i32, w: i32| u > -R && w > -R && u < R && w < R && way[at(u, w)] == 0;
+    // la distance de chaque case à la rue, la ruelle, le canal ou l'avenue la plus proche, et cette case-là (pour tourner les
+    // façades vers elle)
+    let mut dist = vec![u16::MAX; n * n]; let mut src = vec![0usize; n * n]; let mut q = std::collections::VecDeque::new();
+    for i in 0..n * n { if lv[i] == -2 || (lv[i] >= 0 && way[i] != 0) { dist[i] = 0; src[i] = i; q.push_back(i); } }
+    while let Some(i) = q.pop_front() { let (iu, iw) = (i % n, i / n); for (du, dw) in [(1i32, 0i32), (-1, 0), (0, 1), (0, -1)] { let (a, c) = (iu as i32 + du, iw as i32 + dw); if a < 0 || c < 0 || a >= n as i32 || c >= n as i32 { continue; }
+        let j = a as usize + c as usize * n; if lv[j] >= 0 && dist[j] == u16::MAX { dist[j] = dist[i] + 1; src[j] = src[i]; q.push_back(j); } } }
     let mut pts: Vec<(f64, i32, i32)> = Vec::new(); let mut w = -R + 6; while w < R - 6 { let mut u = -R + 6; while u < R - 6 { if lv[at(u, w)] >= 0 && !busy[at(u, w)] { let (a, b) = near2(u as f64 + 0.5, w as f64 + 0.5); pts.push(((b.0 - a.0 - 15.0).abs() + 4.0 * hash_float(u, w, 73, 1), u, w)); } u += 1; } w += 1; }
     pts.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+    // pour les maisons : d'abord les points à une demi-maison d'une rue ou d'une ruelle, pour qu'elles s'alignent sur elle
+    let mut pts2: Vec<(f64, i32, i32)> = pts.iter().map(|&(_, u, w)| { let d = dist[at(u, w)] as f64; ((d - 6.0).abs() + 3.0 * hash_float(u, w, 71, 1), u, w) }).collect();
+    pts2.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
     let mut count: std::collections::HashMap<&str, i32> = Default::default(); let mut landmark: std::collections::HashSet<i32> = Default::default(); let mut seed = 10;
-    for pass in 0..3 { for &(_, u, w) in &pts {
+    for pass in 0..4 { for &(_, u, w) in if pass == 0 { &pts } else { &pts2 } {
         let y = lv[at(u, w)]; if y < 0 || busy[at(u, w)] || way[at(u, w)] != 0 { continue; } let (bid, bs) = block_of(u, w); if garden_block(bid) { continue; }
         let (du, dw) = ((u - PALACE[0]) as f64, (w - PALACE[1]) as f64); let ang = du.atan2(dw);
         let q = quarters.iter().find(|q| q.0 as i8 == y && ang >= q.1 && ang < q.2); let style = q.map_or(if (y as i32) < L2 { 1 } else { 0 }, |q| q.4);
-        let list: &[&str] = if pass == 0 && (y as i32 >= L2 || hash_float(bid, 0, 109, 1) < 0.35) { q.map_or(&[], |q| q.3) } else if pass == 0 { &[] } else if pass == 1 { FILL[style as usize] } else { TINY[style as usize] };
+        let list: &[&str] = if pass == 0 && (y as i32 >= L2 || hash_float(bid, 0, 109, 1) < 0.6) { q.map_or(&[], |q| q.3) } else if pass == 0 { &[] } else if pass == 1 { FILL[style as usize] } else if pass == 2 { ROW[style as usize] } else { TINY[style as usize] };
         let diag = hash_float(bid, 0, 79, 1) < 0.45; let (ox, oz) = (u as f64 - bs[0], w as f64 - bs[1]); let (ox, oz) = if ox.hypot(oz) < 2.0 { (du, dw) } else { (ox, oz) };
+        // les maisons regardent la rue ou la ruelle la plus proche
+        let (ox, oz) = { let i = at(u, w); let d = dist[i]; if pass > 0 && d > 0 && d < 40 { ((src[i] % n) as f64 - (u + R) as f64, (src[i] / n) as f64 - (w + R) as f64) } else { (ox, oz) } };
         let rot = if diag { rot_to(ox + oz, oz - ox) } else { rot_to(ox, oz) };
         let mut order: Vec<&str> = list.to_vec(); if pass == 0 { order.sort_by_key(|n| { let m = model(n); -(m.size.0 * m.size.1) }); } else { order.sort_by_key(|n| (hash_float(u, w, n.len() as i32, 107) * 1000.0) as i32); } // pour combler, des maisons de toutes tailles, au hasard
         for (mi, n) in order.iter().enumerate() { let m = model(n); if pass == 0 && ((mi == 0 && list.len() > 2 && *count.get(n).unwrap_or(&0) >= 2) || landmark.contains(&bid)) { continue; }
@@ -246,7 +269,7 @@ fn city(b: &mut B) {
             let probe = |i: i32, j: i32| -> (i32, i32) { if diag { let (ds, dt) = (((i * ea) as f64 * std::f64::consts::SQRT_2) as i32, ((j * eb) as f64 * std::f64::consts::SQRT_2) as i32); let (s_, t_) = (u + w + ds, u - w + dt); ((s_ + t_).div_euclid(2), (s_ - t_).div_euclid(2)) } else { (u + i * ea, w + j * eb) } };
             if !(-1..=1).all(|i| (-1..=1).all(|j| { let (a_, c_) = probe(i, j); lvl(a_, c_) >= 0 && open(a_, c_) && !busy[at(a_, c_)] })) { continue; }
             // dans les quartiers populaires et commerçants, les maisons se touchent (mitoyennes) ; ailleurs, un passage étroit
-            let inner = area(if style == 1 || style == 2 { -2 } else { -1 }); if !inner.iter().all(|&(a_, c_)| lvl(a_, c_) >= 0 && !busy[at(a_, c_)]) { continue; }
+            let inner = area(if style == 1 || style == 2 || pass >= 2 { -2 } else { -1 }); if !inner.iter().all(|&(a_, c_)| lvl(a_, c_) >= 0 && !busy[at(a_, c_)]) { continue; }
             // sur un seul niveau, ou à cheval sur le mur d'une terrasse (la moitié au moins en haut) : alors la maison se pose
             // en haut, sur un soubassement de marbre qui descend jusqu'à la terrasse d'en dessous
             let top = inner.iter().map(|&(a_, c_)| lvl(a_, c_)).max().unwrap_or(-1); let high = inner.iter().filter(|&&(a_, c_)| lvl(a_, c_) == top).count();
@@ -258,6 +281,14 @@ fn city(b: &mut B) {
             HOUSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed); seed += 1; *count.entry(n).or_default() += 1; if pass == 0 { landmark.insert(bid); } for &(a_, c_) in &inner { busy[at(a_, c_)] = true; } break;
         }
     } }
+    // Les ruelles : là où deux maisons ne laissent entre elles qu'un passage de deux à cinq blocs, on le pave (de pierre
+    // claire en ville basse, de marbre plus haut) ; plus d'herbe ni de fleurs dans ces passages.
+    let mut alley = vec![false; n * n];
+    for w in -R + 6..R - 6 { for u in -R + 6..R - 6 { let i = at(u, w); if lv[i] < 0 || busy[i] || way[i] != 0 { continue; }
+        let hit = |du: i32, dw: i32| (1..=5).find(|k| { let j = at(u + du * k, w + dw * k); busy[j] || way[j] == 1 }).map_or(99, |k| k);
+        if hit(1, 0) + hit(-1, 0) <= 7 || hit(0, 1) + hit(0, -1) <= 7 { alley[i] = true; } } }
+    for w in -R + 6..R - 6 { let mut u = -R + 6; while u < R - 6 { let i = at(u, w); if !alley[i] { u += 1; continue; } let y = lv[i]; let mut e = u; while e + 1 < R - 6 && alley[at(e + 1, w)] && lv[at(e + 1, w)] == y { e += 1; }
+        b.put([u, y as i32, w], [e, y as i32, w], if (y as i32) < L2 { "limestone" } else { "aether_marble" }); for k in u..=e { busy[at(k, w)] = true; } u = e + 1; } }
     // La verdure : au bord de chaque terrasse, des cyprès en rang et du lierre qui pend le long du mur ; dans les
     // jardins, des massifs de fleurs (roses, bleues, violettes, blanches), des cerisiers en fleurs et une fontaine ou un
     // pavillon ; ailleurs, des fleurs çà et là et de petits cerisiers dans les espaces libres.

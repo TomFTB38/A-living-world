@@ -47,6 +47,36 @@ pub const MODELS: &[Model] = &[
     Model { name: "résidence de notable", cat: "habitation", size: (21, 17, 19), arch: corps(0.62, true, true, true, false, false, false, false, Lits, false) },
     Model { name: "maison noble", cat: "habitation", size: (21, 17, 14), arch: corps(0.78, true, true, true, false, false, false, false, Lits, false) },
     Model { name: "villa suspendue", cat: "habitation", size: (29, 23, 26), arch: corps(0.55, true, true, true, true, false, true, false, Lits, false) },
+    // les maisons de rang : étroites et hautes, collées les unes aux autres le long des ruelles
+    Model { name: "maison de rang", cat: "habitation", size: (7, 11, 15), arch: corps(0.7, false, false, false, false, false, false, false, Lits, false) },
+    Model { name: "maison de rang large", cat: "habitation", size: (9, 11, 15), arch: corps(0.7, false, false, false, false, false, false, false, Lits, false) },
+    Model { name: "maison-tour", cat: "habitation", size: (9, 9, 18), arch: corps(0.7, false, false, false, false, false, false, false, Lits, false) },
+    Model { name: "hôtel particulier", cat: "habitation", size: (23, 19, 22), arch: corps(0.62, true, true, true, false, false, false, false, Lits, false) },
+    // les métiers : chacun se reconnaît depuis la rue à ce qu'il pose devant sa façade (voir `F::trade`)
+    Model { name: "boulangerie", cat: "commerce", size: (11, 11, 12), arch: corps(0.7, false, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "forge d'artisan", cat: "commerce", size: (13, 11, 12), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
+    Model { name: "atelier de tisserand", cat: "commerce", size: (13, 11, 13), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
+    Model { name: "teinturerie", cat: "commerce", size: (13, 11, 12), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
+    Model { name: "apothicairerie", cat: "commerce", size: (11, 11, 13), arch: corps(0.7, false, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "herboristerie", cat: "commerce", size: (9, 11, 11), arch: corps(0.7, false, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "librairie", cat: "commerce", size: (11, 13, 15), arch: corps(0.7, false, false, false, false, false, false, true, Livres, false) },
+    Model { name: "poterie", cat: "commerce", size: (13, 11, 11), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
+    Model { name: "menuiserie", cat: "commerce", size: (13, 13, 12), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
+    Model { name: "brasserie", cat: "commerce", size: (15, 13, 13), arch: corps(0.7, false, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "auberge", cat: "commerce", size: (17, 15, 18), arch: corps(0.66, false, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "horlogerie", cat: "commerce", size: (11, 11, 14), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
+    Model { name: "fleuriste", cat: "commerce", size: (9, 9, 10), arch: corps(0.7, false, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "cristallerie", cat: "commerce", size: (11, 11, 13), arch: corps(0.7, false, false, false, false, false, false, true, Cristaux, false) },
+    Model { name: "alchimiste", cat: "commerce", size: (11, 11, 14), arch: corps(0.7, false, false, false, false, false, false, true, Cristaux, false) },
+    Model { name: "armurerie", cat: "commerce", size: (13, 11, 12), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
+    Model { name: "grainetier", cat: "commerce", size: (11, 11, 11), arch: corps(0.7, false, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "maison de change", cat: "commerce", size: (15, 13, 16), arch: corps(0.7, false, false, false, false, false, false, true, Tonneaux, false) },
+    Model { name: "grand magasin", cat: "commerce", size: (23, 17, 18), arch: corps(0.7, false, false, false, false, false, false, true, Tonneaux, false) },
+    // de grands édifices de quartier
+    Model { name: "maison des guildes", cat: "gouvernance", size: (31, 23, 26), arch: corps(0.62, true, true, true, false, false, false, true, Etabli, false) },
+    Model { name: "hospice", cat: "cite", size: (27, 21, 18), arch: corps(0.7, false, true, false, false, false, true, false, Lits, false) },
+    Model { name: "école", cat: "culture", size: (25, 19, 18), arch: corps(0.66, true, false, true, false, false, false, false, Livres, false) },
+    Model { name: "halle aux grains", cat: "commerce", size: (31, 21, 16), arch: Arch::Halle },
     // Commerces et artisanat
     Model { name: "boutique", cat: "commerce", size: (17, 13, 14), arch: corps(0.72, true, false, false, false, false, false, true, Tonneaux, false) },
     Model { name: "échoppe d'artisan", cat: "commerce", size: (15, 11, 12), arch: corps(0.7, false, false, false, false, false, false, true, Etabli, false) },
@@ -237,7 +267,8 @@ impl F<'_> {
     fn villa(&mut self, m: &Model, shop: bool) {
         let (wd, d, ht) = m.size; let (u0, u1, w1) = (-wd / 2 + 1, -wd / 2 + wd - 2, d - 2); const SH: i32 = 5;
         let mut floors = (ht / SH).clamp(if wd >= 13 { 2 } else { 1 }, 4); if floors > 1 && self.h(1) < 0.2 { floors -= 1; } else if self.h(1) > 0.85 && ht >= 14 { floors += 1; }
-        floors = floors.min(if wd <= 11 { 2 } else if wd <= 15 { 3 } else { 4 }).min(STYLES[self.st as usize].max_floors); // une maison étroite ne devient pas une tour
+        let tall = m.name.starts_with("maison de rang") || m.name == "maison-tour"; // les maisons de rang montent sur trois étages
+        floors = floors.min(if tall { 3 } else if wd <= 11 { 2 } else if wd <= 15 { 3 } else { 4 }).min(STYLES[self.st as usize].max_floors.max(if tall { 3 } else { 0 })); // une maison étroite ne devient pas une tour
         let kind = { let k = self.h(2); if k < 0.3 { 0 } else if k < 0.5 { 1 } else if k < 0.62 { 2 } else { 3 } }; // 0 en retraits, 1 avec une aile basse, 2 avec une tourelle, 3 avec une loggia
         let loggia = kind == 3 && d >= 11 && !shop; let fw = if loggia { w1 - 3 } else { w1 }; // la façade du corps
         // le corps, étage par étage
@@ -297,6 +328,44 @@ impl F<'_> {
         if floors >= 2 { for u in [u0 + 2, u1 - 2] { for k in 0..3 { self.t(u, SH + 1 + k, fw + 1, "banner_blue", 0); } } }
         if self.h(8) < 0.5 { let u = if self.h(9) < 0.5 { u0 - 1 } else { u1 + 1 }; for w in (2..fw).step_by(2) { let n = 2 + (self.h(500 + w) * (top_v as f64 - 2.0)) as i32; for v in 1..=n.min(top_v) { self.n(u, v, w, "vine"); } } }
         self.n(u0 + 2, 1, 2, "bed"); self.n(u1 - 2, 1, 2, if shop { "barrel" } else { "table" }); self.n(0, 1, 2, "chest");
+        if shop { self.trade(m.name, u0, u1, fw, top_v); }
+    }
+
+    /// Les métiers : ce qui se voit d'une échoppe depuis la rue — son enseigne pendue au mur, les objets du métier posés
+    /// devant la façade de part et d'autre de la porte, et pour les fours et les forges une cheminée de briques.
+    fn trade(&mut self, name: &str, u0: i32, u1: i32, fw: i32, top_v: i32) {
+        let w = fw + 1; let spots: Vec<i32> = (u0 + 1..=u1 - 1).filter(|u| u.abs() >= 3).collect(); if spots.is_empty() { return; }
+        let (first, last) = (spots[0], *spots.last().unwrap());
+        let chimney = |s: &mut Self| { let u = u1 - 1; s.bx(u, 1, 2, u, top_v + 3, 3, "clay_bricks"); s.n(u, top_v + 4, 2, "chimney_pot"); s.n(u, top_v + 4, 3, "chimney_pot"); };
+        let colours = ["banner_red", "banner_blue", "banner_gold", "banner_green"];
+        let mut sign = true;
+        match name {
+            "boulangerie" => { chimney(self); self.n(first, 1, w, "table"); self.n(first, 2, w, "bread_basket"); self.n(last, 1, w, "sack"); self.n(u0 + 1, 1, 2, "furnace_lit"); }
+            "forge d'artisan" | "armurerie" => { chimney(self); self.n(first, 1, w, "anvil"); self.t(last, 1, w, "grindstone", 0); if spots.len() > 2 { self.n(spots[1], 1, w, "log_pile"); } self.n(u0 + 1, 1, 2, "furnace_lit");
+                if name == "armurerie" { for &u in &spots { self.t(u, 2, w, "weapon_rack", 0); } self.t(first, 3, w, "banner_red", 0); self.t(last, 3, w, "banner_red", 0); } }
+            "atelier de tisserand" | "teinturerie" => { self.t(first, 1, w, if name == "teinturerie" { "cauldron" } else { "loom" }, 0); self.t(last, 1, w, "spinning_wheel", 0);
+                // les étoffes teintes qui sèchent sur la façade
+                for (k, &u) in spots.iter().enumerate() { for v in 2..=3 { self.t(u, v, w, colours[(k + (self.h(30) * 4.0) as usize) % 4], 0); } } }
+            "apothicairerie" | "herboristerie" => { for (k, &u) in spots.iter().enumerate() { self.n(u, 1, w, if k % 2 == 0 { "potted_fern" } else { "flower_pot" }); self.t(u, 2, w, "lattice_roses", 0); }
+                self.n(first, 1, w, "table"); self.n(first, 2, w, "bottles"); }
+            "librairie" => { self.n(first, 1, w, "table"); self.n(first, 2, w, "books_pile"); self.n(last, 1, w, "table"); self.n(last, 2, w, "candle");
+                self.bx(u0 + 1, 1, 2, u1 - 1, 3, 2, "bookshelf"); }
+            "poterie" => { chimney(self); for (k, &u) in spots.iter().enumerate() { self.n(u, 1, w, if k % 2 == 0 { "amphora" } else { "flower_pot" }); } self.n(u0 + 1, 1, 2, "furnace_lit"); }
+            "menuiserie" => { self.n(first, 1, w, "log_pile"); self.n(first, 2, w, "log_pile"); self.t(last, 1, w, "workbench", 0); if spots.len() > 2 { self.n(spots[1], 1, w, "crate"); self.n(spots[1], 2, w, "crate"); } self.t(last, 2, w, "tool_rack", 0); }
+            "brasserie" => { chimney(self); for &u in &spots { self.n(u, 1, w, "barrel"); if self.h(70 + u) < 0.5 { self.n(u, 2, w, "barrel"); } } self.t(last, 1, w, "cart", 1); }
+            "auberge" => { for (k, &u) in spots.iter().enumerate() { if k % 2 == 0 { self.n(u, 1, w, "round_table"); self.n(u, 2, w, "candle"); } else { self.t(u, 1, w, "stool", 0); } }
+                for &u in &[first, last] { self.t(u, 3, w, "wall_lantern", 0); } }
+            "horlogerie" => { self.t(0, 7, w, "clock_face", 0); self.n(first, 1, w, "table"); self.n(last, 1, w, "crate"); self.n(0, top_v + 2, 3, "bell"); }
+            "fleuriste" => { for (k, &u) in spots.iter().enumerate() { self.n(u, 1, w, ["flower_pot", "potted_fern"][k % 2]); self.t(u, 2, w, "flower_box", 0); self.t(u, 3, w, "lattice_roses", 0); } }
+            "cristallerie" | "alchimiste" => { for (k, &u) in spots.iter().enumerate() { let c = ["blue", "pink", "violet"][(k + (self.h(31) * 3.0) as usize) % 3];
+                    if name == "cristallerie" { self.n(u, 1, w, "aether_carved"); self.n(u, 2, w, &format!("crystal_{c}_point_up_1")); } else if k % 2 == 0 { self.n(u, 1, w, "cauldron"); } else { self.n(u, 1, w, "table"); self.n(u, 2, w, "bottles"); } }
+                if name == "alchimiste" { chimney(self); self.n(u0 + 1, 1, 2, "brazier"); } }
+            "grainetier" => { for (k, &u) in spots.iter().enumerate() { self.n(u, 1, w, if k % 2 == 0 { "hay_bale" } else { "sack" }); } self.n(first, 2, w, "hay_bale"); self.t(last, 1, w, "cart", 1); }
+            "maison de change" => { for &u in &spots { self.t(u, 2, w, "banner_gold", 0); self.t(u, 3, w, "banner_gold", 0); } self.n(first, 1, w, "chest"); self.n(last, 1, w, "chest"); }
+            "grand magasin" => { for (k, &u) in spots.iter().enumerate() { self.n(u, 1, w, ["barrel", "crate", "sack", "amphora"][k % 4]); } }
+            _ => sign = false,
+        }
+        if sign { self.t(-2, 4, w, "hanging_sign", 0); }
     }
 
     // -------- les modèles
