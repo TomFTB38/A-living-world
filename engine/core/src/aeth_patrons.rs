@@ -222,6 +222,14 @@ impl F<'_> {
         for w in (w0 + 2..w1 - 1).step_by(4) { for u in [u0, u1] { self.n(u, v + 1, w, "aether_carved"); self.n(u, v + 2, w, "brass_peak"); } }
         for (u, w) in [(u0, w0), (u1, w0), (u0, w1), (u1, w1)] { self.bx(u, v + 1, w, u, v + 2, w, "aether_carved"); self.n(u, v + 3, w, "brass"); self.n(u, v + 4, w, "stone_pillar"); self.n(u, v + 5, w, "crystal_blue_point_up_1"); }
     }
+    /// Un anneau d'or posé à plat, de rayon `r`, d'un seul tenant (chaque case touche sa voisine par un côté) ; un cristal
+    /// tous les `gem` huitièmes de tour.
+    fn ring(&mut self, cu: i32, cw: i32, v: i32, r: f64, gem: bool) { self.ring_of(cu, cw, v, r, gem, "brass_slab") }
+    fn ring_of(&mut self, cu: i32, cw: i32, v: i32, r: f64, gem: bool, mat: &str) {
+        // un cercle tracé finement ; là où deux cases ne se touchent que par un coin, on ajoute la case qui les relie
+        let n = (r * 16.0) as i32; let pt = |k: i32| { let a = k as f64 / n as f64 * std::f64::consts::TAU; ((a.cos() * r).round() as i32, (a.sin() * r).round() as i32) };
+        let mut prev = pt(0); for k in 1..=n { let p = pt(k); if p.0 != prev.0 && p.1 != prev.1 { self.n(cu + p.0, v, cw + prev.1, mat); } self.n(cu + p.0, v, cw + p.1, if gem && k % (n / 8).max(1) == 0 { "crystal_blue" } else { mat }); prev = p; }
+    }
     /// Une aiguille : un fût fin, une bague d'or, une pointe de cristal.
     fn needle(&mut self, u: i32, w: i32, v: i32, h: i32) { if h > 2 { self.bx(u, v, w, u, v + h - 3, w, "stone_pillar"); } self.n(u, v + h - 2, w, "brass"); self.n(u, v + h - 1, w, "crystal_blue_point_up_2"); }
     /// Un toit pointu : deux blocs de montée pour chaque bloc de retrait (une pente raide, presque gothique), le faîte
@@ -258,7 +266,7 @@ impl F<'_> {
     }
     /// Une porte cintrée de `wd` blocs de large dans la façade `w`, son perron (`v0` marches), une bannière et une lanterne de chaque côté.
     fn door(&mut self, u: i32, w: i32, v0: i32, wd: i32, h: i32) {
-        let r = wd / 2; self.air(u - r, v0 + 1, w, u + r, v0 + h, w); for k in -r..=r { self.t(u + k, v0 + h + 1, w, "stone_arch", 0); }
+        let r = wd / 2; self.air(u - r, v0 + 1, w, u + r, v0 + h, w); self.air(u - r, v0 + 1, w + 1, u + r, v0 + h + 1, w + 1); for k in -r..=r { self.t(u + k, v0 + h + 1, w, "stone_arch", 0); }
         for k in [-r - 1, r + 1] { for y in v0 + 1..=v0 + h + 1 { self.t(u + k, y, w + 1, "aether_marble_vslab", 2); } } self.n(u, v0 + h + 2, w + 1, "aether_carved"); self.n(u, v0 + h + 3, w + 1, "brass_slab"); // les jambages et la clé
         for k in 1..=v0 { self.bx(u - r - 1, v0 - k, w + k, u + r + 1, v0 - k, w + k, "aether_marble"); for x in u - r - 1..=u + r + 1 { self.t(x, v0 - k + 1, w + k, "aether_marble_stairs", 2); } }
         if h >= 4 { for s in [-r - 2, r + 2] { self.t(u + s, v0 + h - 1, w + 1, "banner_blue", 0); self.t(u + s, v0 + h, w + 1, "banner_blue", 0); self.t(u + s, v0 + h + 1, w + 1, "wall_lantern", 0); } }
@@ -271,7 +279,7 @@ impl F<'_> {
         // en ogive (un arc brisé : deux cercles de rayon 1,6 r), plus haute qu'une demi-sphère et pointue
         let big = r as f64 * 1.6; let off = big - r as f64; let top = (big * big - off * off).sqrt().round() as i32;
         let rad = |k: i32| if k > top { -1.0 } else { ((big * big - (k * k) as f64).max(0.0)).sqrt() - off + 0.35 };
-        for k in 0..=top { let rr = rad(k); if rr < 0.6 { continue; } let ri = rr.floor() as i32; let inner = rr - 1.5; let up = rad(k + 1);
+        for k in 0..=top { let rr = rad(k); if rr < 0.6 { continue; } let ri = rr.floor() as i32; let up = rad(k + 1); let inner = if up >= 0.6 { (rr - 1.5).min(up - 0.6) } else { -1.0 };
             for du in -ri..=ri { for dw in -ri..=ri { let d = ((du * du + dw * dw) as f64).sqrt(); if !(d <= rr && d > inner) { continue; }
                 let open = d > up; // l'assise du dessus ne couvre pas cette case
                 if k == 0 { self.n(cu + du, v, cw + dw, "brass"); }
@@ -283,7 +291,9 @@ impl F<'_> {
         // l'Antiquité qui rencontre l'avenir : au-dessus d'une grande coupole, un anneau d'or qui flotte sans appui, serti de
         // cristaux
         if r >= 3 && self.h(900 + r) < 0.6 { let rr = r as f64 + 1.5; let n = (rr * 8.0) as i32; let hv = v + top / 2 + 2;
-            for k in 0..n { let a = k as f64 / n as f64 * std::f64::consts::TAU; self.n(cu + (a.cos() * rr).round() as i32, hv, cw + (a.sin() * rr).round() as i32, if k % (n / 6).max(1) == 0 { "crystal_blue" } else { "brass_slab" }); } }
+            let _ = n; self.ring(cu, cw, hv, rr, true);
+            // quatre rayons d'or le tiennent à la coupole (rien ne flotte)
+            let from = rad(hv - v).max(0.0).floor() as i32; for (du, dw) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { for t in from..=rr.round() as i32 { self.n(cu + du * t, hv, cw + dw * t, "brass_slab"); } } }
     }
     /// Une flèche (un pinacle) de `h` blocs : un fût, un chapeau d'or, une pointe de cristal.
     fn spire(&mut self, u: i32, w: i32, v0: i32, h: i32) {
@@ -299,7 +309,7 @@ impl F<'_> {
     /// Un arbre en fleurs.
     fn tree(&mut self, u: i32, w: i32, v: i32) { let t = 3 + (self.h(u * 7 + w) * 3.0) as i32; self.bx(u, v, w, u, v + t, w, "oak_log"); self.bx(u - 2, v + t, w - 2, u + 2, v + t + 1, w + 2, "cherry_leaves"); self.bx(u - 1, v + t + 2, w - 1, u + 1, v + t + 2, w + 1, "cherry_leaves"); }
     /// Des jardinières sous les fenêtres d'une façade.
-    fn boxes(&mut self, u0: i32, u1: i32, w: i32, v: i32) { for u in (u0..=u1).step_by(3) { self.t(u, v, w + 1, "flower_box", 0); } }
+    fn boxes(&mut self, u0: i32, u1: i32, w: i32, v: i32) { for u in (u0..=u1).step_by(3) { if u.abs() > 3 { self.t(u, v, w + 1, "flower_box", 0); } } } // pas devant la porte
     /// Un perron : `n` marches qui descendent de `v = n` vers la façade.
     fn steps(&mut self, u0: i32, u1: i32, w: i32, n: i32) { for k in 0..n { for u in u0..=u1 { self.bx(u, 0, w + k, u, n - k - 1, w + k, "aether_marble"); self.t(u, n - k, w + k, "aether_marble_stairs", 2); } } }
 
@@ -404,7 +414,7 @@ impl F<'_> {
             "brasserie" => { chimney(self); for &u in &spots { self.n(u, 1, w, "barrel"); if self.h(70 + u) < 0.5 { self.n(u, 2, w, "barrel"); } } self.t(last, 1, w, "cart", 1); }
             "auberge" => { for (k, &u) in spots.iter().enumerate() { if k % 2 == 0 { self.n(u, 1, w, "round_table"); self.n(u, 2, w, "candle"); } else { self.t(u, 1, w, "stool", 0); } }
                 for &u in &[first, last] { self.t(u, 3, w, "wall_lantern", 0); } }
-            "horlogerie" => { self.t(0, 7, w, "clock_face", 0); self.n(first, 1, w, "table"); self.n(last, 1, w, "crate"); self.n(0, top_v + 2, 3, "bell"); }
+            "horlogerie" => { self.t(0, 7, w, "clock_face", 0); self.n(first, 1, w, "table"); self.n(last, 1, w, "crate"); self.n(0, top_v + 1, 3, "bell"); }
             "fleuriste" => { for (k, &u) in spots.iter().enumerate() { self.n(u, 1, w, ["flower_pot", "potted_fern"][k % 2]); self.t(u, 2, w, "flower_box", 0); self.t(u, 3, w, "lattice_roses", 0); } }
             "cristallerie" | "alchimiste" => { for (k, &u) in spots.iter().enumerate() { let c = ["blue", "pink", "violet"][(k + (self.h(31) * 3.0) as usize) % 3];
                     if name == "cristallerie" { self.n(u, 1, w, "aether_carved"); self.n(u, 2, w, &format!("crystal_{c}_point_up_1")); } else if k % 2 == 0 { self.n(u, 1, w, "cauldron"); } else { self.n(u, 1, w, "table"); self.n(u, 2, w, "bottles"); } }
@@ -427,7 +437,7 @@ impl F<'_> {
                 let (bu0, bu1, bw1) = (u0 + 1, u1 - 1, w1 - porch);
                 if base > 0 { self.bx(u0, 0, 0, u1, base - 1, w1, "aether_carved"); self.steps(-wd / 4, wd / 4, w1 - base + 1, base); }
                 self.body(bu0, 0, bu1, bw1, base, base + hw, glass);
-                if colonnade { self.colonnade(-wd / 3, wd / 3, w1 - 1, base + 1, (hw - 3).max(4), 3); }
+                if colonnade { self.colonnade(-wd / 3, wd / 3, w1 - 1, base, (hw - 2).max(5), 3); }
                 self.door(0, bw1, base, if wd >= 25 { 5 } else { 3 }, (hw / 2).clamp(4, 9));
                 if awning { for u in bu0 + 1..bu1 { if u.abs() > 1 { self.t(u, base + 4, bw1 + 1, if (u / 2) % 2 == 0 { "awning_blue" } else { "awning_red" }, 0); } } }
                 if !garden && hw < 20 { self.boxes(bu0 + 2, bu1 - 2, bw1, base + 3); }
@@ -444,18 +454,20 @@ impl F<'_> {
                     Etabli => { self.n(bu0 + 2, base + 1, 2, "workbench"); self.n(bu0 + 4, base + 1, 2, "anvil"); self.n(bu1 - 2, base + 1, 2, "barrel"); }
                     Cristaux => { for (u, w) in [(-3, 3), (3, 3), (0, bw1 / 2)] { self.bx(u, base + 1, w, u, base + 3, w, "crystal_blue"); self.n(u, base + 4, w, "crystal_blue_point_up_2"); } }
                     Rien => {} }
-                if portal { let (pc, r) = (bw1 / 2, (hw / 3).clamp(2, 5)); for v in base + 1..base + 1 + 2 * r { for u in -r..=r { if (u * u) as f64 + ((v - base - r) as f64).powi(2) < (r * r) as f64 { self.n(u, v, pc, "light_beam"); } } } self.bx(-r - 1, base + 2 * r + 1, pc, r + 1, base + 2 * r + 1, pc, "crystal_blue"); }
+                if portal { let (pc, r) = (bw1 / 2, (hw / 3).clamp(2, 5)); for v in base + 1..base + 1 + 2 * r { for u in -r..=r { if (u * u) as f64 + ((v - base - r) as f64).powi(2) < (r * r) as f64 { self.n(u, v, pc, "light_beam"); } } } self.bx(-r - 1, base + 2 * r + 1, pc, r + 1, base + 2 * r + 1, pc, "crystal_blue"); for u in [-r - 1, r + 1] { self.bx(u, base + 1, pc, u, base + 2 * r, pc, "stone_pillar"); } }
                 if wd >= 15 && !towers { self.tree(u0, w1, 0); self.tree(u1, w1, 0); }
             }
             Arch::Halle => { self.bx(u0, 0, 0, u1, 0, w1, "aether_carved"); self.bx(u0 + 1, 0, 1, u1 - 1, 0, w1 - 1, "polished_stone"); let hc = ht - 7;
                 let mut u = u0; while u <= u1 { for w in [0, w1 / 2, w1] { self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, hc - 1, w, "column_shaft"); self.n(u, hc, w, "column_capital"); } u += 6; }
-                for w in 0..=w1 { let k = (w - w1 / 2).abs() as f64 / (w1 / 2).max(1) as f64; let v = hc + 1 + ((1.0 - k * k) * 5.0) as i32; self.bx(u0 - 1, v, w, u1 + 1, v, w, if w % 4 == 2 { "aether_glass" } else { "brass" }); }
-                let mut u = u0 + 3; let mut k = 0; while u < u1 - 3 { for w in [4, w1 - 4] { self.t(u, 3, w, if k % 2 == 0 { "awning_blue" } else { "awning_red" }, 0); self.n(u, 1, w, "barrel"); self.n(u + 1, 1, w, "chest"); } u += 5; k += 1; }
-                for u in [u0 + 2, u1 - 2] { self.t(u, hc - 2, w1 + 1, "banner_blue", 0); self.t(u, hc - 3, w1 + 1, "banner_blue", 0); } self.spire(u0, w1, hc + 1, 7); self.spire(u1, w1, hc + 1, 7); self.spire(u0, 0, hc + 1, 7); self.spire(u1, 0, hc + 1, 7); }
+                let vault = |w: i32| { let k = (w - w1 / 2).abs() as f64 / (w1 / 2).max(1) as f64; hc + 1 + ((1.0 - k * k) * 5.0) as i32 };
+                for w in 0..=w1 { let v = vault(w); let lo = if w == 0 { v } else { v.min(vault(w - 1)) }; let lo = if w < w1 { lo.min(vault(w + 1)) } else { lo }; self.bx(u0 - 1, lo, w, u1 + 1, v, w, if w % 4 == 2 { "aether_glass" } else { "brass" }); }
+                let mut u = u0 + 3; let mut k = 0; while u < u1 - 3 { for w in [4, w1 - 4] { self.t(u, 2, w, if k % 2 == 0 { "awning_blue" } else { "awning_red" }, 0); self.n(u + 1, 2, w, "crate"); self.n(u, 1, w, "barrel"); self.n(u + 1, 1, w, "chest"); } u += 5; k += 1; }
+                for u in [u0, u0 + (u1 - u0) / 6 * 6] { self.t(u, hc - 2, w1 + 1, "banner_blue", 0); self.t(u, hc - 3, w1 + 1, "banner_blue", 0); } self.spire(u0, w1, hc + 1, 7); self.spire(u1, w1, hc + 1, 7); self.spire(u0, 0, hc + 1, 7); self.spire(u1, 0, hc + 1, 7); }
             Arch::Serre { farm } => { self.bx(u0, 0, 0, u1, 0, w1, "aether_carved"); let hw = ht / 2;
                 for u in [u0, u1] { for w in (0..=w1).step_by(4) { self.bx(u, 1, w, u, hw, w, "aether_marble"); } } for w in [0, w1] { for u in (u0..=u1).step_by(4) { self.bx(u, 1, w, u, hw, w, "aether_marble"); } }
                 for v in 1..=hw { for u in u0..=u1 { for w in [0, w1] { if (u - u0) % 4 != 0 { self.n(u, v, w, "aether_glass"); } } } for w in 1..w1 { for u in [u0, u1] { if w % 4 != 0 { self.n(u, v, w, "aether_glass"); } } } }
-                let half = wd / 2; for k in 0..=half { let v = hw + 1 + ((half * half - k * k) as f64).sqrt() as i32 * (ht - hw - 2) / half.max(1); for w in 0..=w1 { for u in [-k, k] { self.n(u, v.min(ht), w, if w % 5 == 0 { "brass" } else { "aether_glass" }); } } }
+                let half = wd / 2; let vk = |k: i32| (hw + 1 + ((half * half - k * k) as f64).sqrt() as i32 * (ht - hw - 2) / half.max(1)).min(ht);
+                for k in 0..=half { let v = vk(k); let lo = if k == half { hw + 1 } else { vk(k + 1).min(v) }; for w in 0..=w1 { for u in [-k, k] { self.bx(u, lo, w, u, v, w, if w % 5 == 0 { "brass" } else { "aether_glass" }); } } }
                 self.door(0, w1, 0, 3, 4);
                 if farm { for (i, w) in (2..w1 - 1).step_by(3).enumerate() { self.bx(u0 + 2, 0, w, u1 - 2, 0, w, if i % 2 == 0 { "farmland" } else { "water" }); if i % 2 == 0 { for u in (u0 + 2..=u1 - 2).step_by(1) { self.n(u, 1, w, "wheat_3"); } } } }
                 else { self.bx(u0 + 1, 0, 1, u1 - 1, 0, w1 - 1, "grass"); for (u, w) in [(u0 + 4, 4), (u1 - 4, 4), (0, w1 / 2), (u0 + 4, w1 - 4), (u1 - 4, w1 - 4)] { self.tree(u, w, 1); } self.bx(-2, 0, w1 / 2 - 6, 2, 0, w1 / 2 - 3, "water"); } }
@@ -463,9 +475,12 @@ impl F<'_> {
                 self.bx(u0, 0, 0, u1, 0, w1, "aether_carved"); if water { self.bx(-(r - 3), 0, c - (r - 3), r - 3, 0, c + (r - 3), "water"); self.bx(-(r - 3), -1, c - (r - 3), r - 3, -1, c + (r - 3), "aether_marble"); }
                 let hc = (ht / 2).max(6); let n = (r * 2).max(8);
                 for k in 0..n { let a = k as f64 / n as f64 * std::f64::consts::TAU; let (u, w) = ((a.cos() * r as f64).round() as i32, c + (a.sin() * r as f64).round() as i32); self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, hc - 1, w, "column_shaft"); self.n(u, hc, w, "column_capital"); if k % 3 == 0 { self.n(u, 2, w, "vine"); } }
-                for k in 0..(n * 6) { let a = k as f64 / (n * 6) as f64 * std::f64::consts::TAU; self.n((a.cos() * (r as f64 + 0.5)) as i32, hc + 1, c + (a.sin() * (r as f64 + 0.5)) as i32, "brass"); }
-                if ring { for k in 0..96 { let a = k as f64 / 96.0 * std::f64::consts::TAU; self.n((a.cos() * (r as f64 - 1.0)) as i32, hc + 3 + ((a.sin() * (r as f64 - 1.0)) as i32).max(-(hc + 1)), c, "brass"); } self.bx(0, hc + 2, c, 0, hc + 4, c, "crystal_blue"); }
-                else { self.dome(0, c, hc + 1, r.min(ht - hc - 4).max(3), "brass"); }
+                self.ring_of(0, c, hc + 1, r as f64, false, "brass");
+                if ring { let rr = (r - 1) as f64; let cv = hc + 1 + r - 1; let n = (rr * 16.0) as i32; let pt = |k: i32| { let a = k as f64 / n as f64 * std::f64::consts::TAU; ((a.cos() * rr).round() as i32, cv + (a.sin() * rr).round() as i32) };
+                    let mut prev = pt(0); for k in 1..=n { let p = pt(k); if p.0 != prev.0 && p.1 != prev.1 { self.n(p.0, prev.1, c, "brass"); } self.n(p.0, p.1, c, "brass"); prev = p; }
+                    // l'axe : une colonne de cristal du sol au cœur de l'anneau, qui le porte
+                    self.bx(0, 1, c, 0, cv - r + 1, c, "column_shaft"); self.bx(0, cv - r + 2, c, 0, cv + r - 2, c, "crystal_blue"); self.n(0, cv, c, "crystal_white"); }
+                else { let r2 = r.min(ht - hc - 4).max(3); for du in -r - 1..=r + 1 { for dw in -r - 1..=r + 1 { let d = ((du * du + dw * dw) as f64).sqrt(); if d > r2 as f64 - 0.8 && d <= r as f64 + 0.6 { self.n(du, hc + 1, c + dw, "brass"); } } } self.dome(0, c, hc + 1, r2, "brass"); }
                 if beam { self.bx(0, 1, c, 0, hc - 1, c, "light_beam"); self.n(0, 0, c, "crystal_blue"); for (du, dw) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { self.n(du, 1, c + dw, "crystal_blue_point_up_1"); } }
                 if !water { for (u, w) in [(u0 + 1, 1), (u1 - 1, 1), (u0 + 1, w1 - 1), (u1 - 1, w1 - 1)] { self.spire(u, w, 1, 6); } } }
             Arch::Tour { wide, beam } => { let r = if wide { wd / 2 - 2 } else { wd / 2 - 1 }; let c = w1 / 2; let h = ht - if wide { 4 } else { 6 };
@@ -485,10 +500,10 @@ impl F<'_> {
             Arch::Cloitre => { self.body(u0 + 1, 0, u1 - 1, w1 - 1, 0, ht - 6, false); let (cu, cw) = (0, w1 / 2); let (ru, rw) = (wd / 2 - 5, d / 2 - 5);
                 self.air(cu - ru, 1, cw - rw, cu + ru, ht, cw + rw); self.bx(cu - ru, 0, cw - rw, cu + ru, 0, cw + rw, "grass"); self.tree(0, cw, 1); self.bx(-1, 0, cw + 3, 1, 0, cw + 5, "water");
                 self.colonnade(cu - ru, cu + ru, cw - rw, 1, 6, 2); self.colonnade(cu - ru, cu + ru, cw + rw, 1, 6, 2); self.door(0, w1 - 1, 0, 3, 4); self.spire(u0 + 1, 0, ht - 5, 8); self.dome(0, 2, ht - 5, 2, "brass"); }
-            Arch::Portail => { let c = w1 / 2; for k in 0..4 { self.bx(u0 + 4 + k, k, 4 + k, u1 - 4 - k, k, w1 - 4 - k, "aether_carved"); } for k in 0..4 { for u in -6..=6 { self.t(u, 3 - k, w1 - 7 + k + 4, "aether_marble_stairs", 2); } }
+            Arch::Portail => { let c = w1 / 2; for k in 0..4 { self.bx(u0 + 4 + k, k, 4 + k, u1 - 4 - k, k, w1 - 4 - k, "aether_carved"); } for k in 0..4 { for u in -6..=6 { self.t(u, 3 - k, w1 - 6 + k, "aether_marble_stairs", 2); } }
                 let (rr, v0) = (11.0, 4); for a in 0..=80 { let t = a as f64 / 80.0 * std::f64::consts::PI; let (u, v) = ((t.cos() * rr).round() as i32, v0 + (t.sin() * (rr + 5.0)).round() as i32); for dw in -1..=1 { self.n(u, v, c + dw, if dw == 0 && a % 5 == 0 { "crystal_blue" } else if dw == 0 { "brass" } else { "aether_marble" }); } }
                 for v in v0..v0 + 16 { for u in -10..=10 { if (u as f64 / 10.6).powi(2) + ((v - v0) as f64 / 15.6).powi(2) < 1.0 { self.n(u, v, c, "light_beam"); } } }
-                for (u, w) in [(u0 + 4, 4), (u1 - 4, 4), (u0 + 4, w1 - 4), (u1 - 4, w1 - 4)] { self.tower(u, w, 0, 2, 14); self.spire(u, w, 18, ht - 18); } for u in [-14, 14] { self.colonnade(u, u, c, 4, 12, 1); } }
+                for (u, w) in [(u0 + 4, 4), (u1 - 4, 4), (u0 + 4, w1 - 4), (u1 - 4, w1 - 4)] { self.tower(u, w, 0, 2, 14); self.spire(u, w, 18, ht - 18); } for u in [-14, 14] { self.colonnade(u, u, c, 2, 14, 1); } }
             Arch::Porte => { let r = 5; for u in [u0 + r, u1 - r] { self.tower(u, w1 / 2, 0, r, ht - 8); for v in [ht / 2, ht / 2 + 1] { self.t(u, v, w1 / 2 + r + 1, "banner_blue", 0); } }
                 let span = u1 - r - (u0 + r) - 2 * r - 1; let _ = span; for u in u0 + 2 * r + 1..u1 - 2 * r { let x = u as f64 / (u1 - 2 * r) as f64; let v = 12 + ((1.0 - x * x) * 5.0) as i32; self.bx(u, v, w1 / 2 - 2, u, ht - 10, w1 / 2 + 2, "aether_marble"); self.n(u, ht - 9, w1 / 2, "brass"); }
                 self.bx(u0 + 2 * r + 1, ht - 9, w1 / 2 - 3, u1 - 2 * r - 1, ht - 9, w1 / 2 + 3, "brass"); }
@@ -511,7 +526,7 @@ impl F<'_> {
             Arch::Obelisque => { let c = w1 / 2;
                 if wd >= 5 { self.bx(-2, 0, c - 2, 2, 0, c + 2, "aether_carved"); self.bx(-1, 1, c - 1, 1, 2, c + 1, "aether_marble"); for (u, w, f) in [(0, c + 2, 2u8), (0, c - 2, 0), (2, c, 3), (-2, c, 1)] { self.t(u, 1, w, "aether_marble_stairs", f); }
                     self.bx(0, 3, c, 0, ht - 4, c, if self.h(16) < 0.5 { "aether_alloy_chevron" } else { "aether_marble" }); self.n(0, 3, c, "aether_carved"); self.n(0, ht - 3, c, "brass"); self.n(0, ht - 2, c, "crystal_blue"); self.n(0, ht - 1, c, "crystal_blue_point_up_2");
-                    for (k, (du, dw)) in [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0)].iter().enumerate() { self.n(*du * 2 / if k % 2 == 0 { 2 } else { 1 }, ht - 7, c + dw * 2 / if k % 2 == 0 { 2 } else { 1 }, if k % 2 == 0 { "brass_slab" } else { "crystal_blue" }); } }
+                    for (k, (du, dw)) in [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0)].iter().enumerate() { self.n(*du, ht - 7, c + dw, if k % 2 == 0 { "crystal_blue" } else { "brass_slab" }); } }
                 else { self.n(0, 0, c, "aether_carved"); self.n(0, 1, c, "column_base"); self.bx(0, 2, c, 0, ht - 3, c, "column_shaft"); self.n(0, ht - 2, c, "column_capital"); self.n(0, ht - 1, c, "brass"); self.n(0, ht, c, "crystal_blue_point_up_1"); } }
             Arch::Palais => { // un grand corps à terrasses, une cour d'honneur, quatre tours d'angle, le donjon central et sa flèche de cristal
                 let mid = (14 + w1 - 30) / 2;
@@ -521,10 +536,11 @@ impl F<'_> {
                 // cristal au plafond du monde ; autour, des anneaux d'or qui flottent sans appui, sertis de cristaux, et quatre
                 // colonnes de lumière
                 self.body(-9, mid - 9, 9, mid + 9, 34, 48, true); self.body(-6, mid - 6, 6, mid + 6, 48, 52, false); for (a, b) in [(-6, mid - 6), (6, mid + 6)] { self.bx(-6, 49, b, 6, 51, b, "aether_alloy_circuit"); self.bx(a, 49, mid - 6, a, 51, mid + 6, "aether_alloy_circuit"); } self.dome(0, mid, 53, 5, "brass");
-                for (r, v) in [(15.5, 40), (12.5, 47), (9.5, 52)] { let n = (r * 8.0) as i32; for k in 0..n { let a = k as f64 / n as f64 * std::f64::consts::TAU; let (u, w) = ((a.cos() * r).round() as i32, mid + (a.sin() * r).round() as i32); self.n(u, v, w, if k % (n / 8) == 0 { "crystal_blue" } else { "brass_slab" }); } }
+                for (r, v, from) in [(15.5, 40, 9), (12.5, 47, 9), (9.5, 52, 6)] { for (du, dw) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { for t in from..=r as i32 { self.n(du * t, v, mid + dw * t, "brass_slab"); } } self.ring(0, mid, v, r, true); }
                 for (u, w) in [(-11, mid - 11), (11, mid - 11), (-11, mid + 11), (11, mid + 11)] { self.bx(u, 35, w, u, 46, w, "light_beam"); self.n(u, 34, w, "crystal_blue"); self.n(u, 47, w, "crystal_blue_point_up_2"); }
                 for (u, w, h) in [(u0 + 6, 4, 44), (u1 - 6, 4, 44), (u0 + 6, w1 - 16, 38), (u1 - 6, w1 - 16, 38)] { self.tower(u, w, 0, 5, h); for v in [h / 2, h / 2 + 1, h / 2 + 2] { self.t(u, v, w + 6, "banner_blue", 0); }
-                    let n = 48; for k in 0..n { let a = k as f64 / n as f64 * std::f64::consts::TAU; self.n(u + (a.cos() * 7.5).round() as i32, h - 3, w + (a.sin() * 7.5).round() as i32, if k % 6 == 0 { "crystal_blue" } else { "brass_slab" }); } }
+                    for (du, dw) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { for t in 5..=7 { self.n(u + du * t, h - 3, w + dw * t, "brass_slab"); } }
+                    self.ring(u, w, h - 3, 7.5, true); }
                 for (u, w) in [(u0 + 12, 6), (u1 - 12, 6), (u0 + 12, w1 - 22), (u1 - 12, w1 - 22)] { self.spire(u, w, 26, 14); } for (u, w) in [(-12, 14), (12, 14), (-12, w1 - 30), (12, w1 - 30)] { self.spire(u, w, 35, 16); }
                 for u in [-24, -12, 12, 24] { self.t(u, 14, w1 - 11, "banner_blue", 0); self.t(u, 15, w1 - 11, "banner_blue", 0); }
                 self.n(0, 1, 14, "throne"); self.bx(-1, 0, 15, 1, 0, w1 - 14, "banner_red"); for u in [-6, 6] { for w in (16..w1 - 14).step_by(6) { self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, 15, w, "column_shaft"); self.n(u, 16, w, "column_capital"); } }
