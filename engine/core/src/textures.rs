@@ -649,6 +649,24 @@ fn aether_alloy(t: &Tile, x: f64, y: f64) -> S {
     let c = mul([0.46, 0.5, 0.6], 0.82 + 0.25 * n); let g = [0.55, 0.88, 1.0];
     S { c: [lerp(c[0], g[0], seam), lerp(c[1], g[1], seam), lerp(c[2], g[2], seam)], h: 0.75 - 0.5 * seam, r: 0.2 }
 }
+/// Les variantes de l'alliage : le même métal bleu-gris, ses joints de lumière dessinant des diagonales (0), des chevrons
+/// (1), des losanges (2) ou des circuits à nœuds (3) ; tous se raccordent d'un bloc à l'autre.
+fn alloy_seams(t: &Tile, x: f64, y: f64, k: u8) -> S {
+    let line = |d: f64, p: f64| { let m = d.rem_euclid(p); 1.0 - smooth(0.5, 1.6, m.min(p - m)) };
+    let edge = { let (fx, fy) = (x % 64.0, y % 64.0); 1.0 - smooth(0.4, 1.4, fx.min(64.0 - fx).min(fy.min(64.0 - fy))) };
+    let seam: f64 = match k {
+        0 => line(x + y, 16.0).max(edge * 0.6),
+        1 => line(y + (x.rem_euclid(32.0) - 16.0).abs(), 16.0).max(edge * 0.6),
+        2 => line(x + y, 32.0).max(line(x - y, 32.0)).max(edge * 0.6),
+        _ => { // des pistes qui se raccordent d'un bloc à l'autre, et leurs nœuds
+            let segs: [(f64, f64, f64, f64); 10] = [(0.0, 12.0, 40.0, 12.0), (40.0, 12.0, 40.0, 44.0), (40.0, 44.0, 64.0, 44.0), (0.0, 44.0, 20.0, 44.0), (20.0, 44.0, 20.0, 64.0), (20.0, 0.0, 20.0, 12.0), (52.0, 0.0, 52.0, 26.0), (52.0, 64.0, 52.0, 64.0), (40.0, 30.0, 28.0, 30.0), (56.0, 12.0, 64.0, 12.0)];
+            let (fx, fy) = (x.rem_euclid(64.0), y.rem_euclid(64.0)); let d = segs.iter().map(|&(a, b, c, e)| { let (px, py) = (fx.clamp(a.min(c), a.max(c)), fy.clamp(b.min(e), b.max(e))); (fx - px).hypot(fy - py) }).fold(f64::MAX, f64::min);
+            let node = [(52.0, 26.0), (28.0, 30.0), (56.0, 12.0), (40.0, 44.0)].iter().any(|(a, b)| (fx - a).hypot(fy - b) < 3.4);
+            if node { 1.0 } else { (1.0 - smooth(0.6, 1.6, d)).max(edge * 0.6) } }
+    };
+    let n = t.fbm(x, y, 8, 3); let c = mul([0.44, 0.49, 0.6], 0.8 + 0.25 * n); let g = [0.55, 0.88, 1.0];
+    S { c: [lerp(c[0], g[0], seam), lerp(c[1], g[1], seam), lerp(c[2], g[2], seam)], h: 0.75 - 0.5 * seam, r: 0.2 }
+}
 /// Le marbre runique : un marbre blanc à peine veiné, traversé d'une frise à la grecque d'Éther lumineux.
 fn aether_rune(t: &Tile, x: f64, y: f64) -> S {
     let n = t.fbm(x, y, 4, 4); let vein = 1.0 - smooth(0.0, 0.04, (t.fbm(x * 0.5 + 9.0, y, 4, 3) - 0.5).abs());
@@ -730,7 +748,7 @@ fn gen(name: &str, t: &Tile, x: f64, y: f64) -> S {
         "checker" => checker(t, x, y), "terracotta" => terracotta(t, x, y), "parquet" => parquet(t, x, y), "shingles" => shingles(t, x, y), "wool" => wool(t, x, y),
         "rug" => rug(t, x, y), "frame_square" => frame(t, x, y, 0), "frame_cross" => frame(t, x, y, 1), "frame_diag" => frame(t, x, y, 2),
         "wattle" => wattle(t, x, y), "books" => books(t, x, y), "hay" => hay(t, x, y), "crate" => crate_tex(t, x, y), "chiseled" => chiseled(t, x, y),
-        "stained_glass" => stained(t, x, y), "aether_pane" => aether_pane(t, x, y), "aether_gold" => aether_gold(t, x, y), "aether_alloy" => aether_alloy(t, x, y), "aether_rune" => aether_rune(t, x, y), "iron_plate" => iron_plate(t, x, y), "verdigris" => verdigris(t, x, y),
+        "stained_glass" => stained(t, x, y), "aether_pane" => aether_pane(t, x, y), "aether_gold" => aether_gold(t, x, y), "aether_alloy" => aether_alloy(t, x, y), "aether_alloy_diag" => alloy_seams(t, x, y, 0), "aether_alloy_chevron" => alloy_seams(t, x, y, 1), "aether_alloy_lattice" => alloy_seams(t, x, y, 2), "aether_alloy_circuit" => alloy_seams(t, x, y, 3), "aether_rune" => aether_rune(t, x, y), "iron_plate" => iron_plate(t, x, y), "verdigris" => verdigris(t, x, y),
         "snow" => snow(t, x, y), "snow_side" => snow_side(t, x, y), "ice" => ice(t, x, y),
         "bark_spruce" => bark(t, x, y, &SPRUCE, 0.7), "end_spruce" => wood_end(t, x, y, &SPRUCE_W, 0.8, &|a: &Tile, b: f64, c: f64| bark(a, b, c, &SPRUCE, 0.7)),
         "leaf_spruce" => needles(t, x, y), "leaf_snow" => leaf_snow(t, x, y),

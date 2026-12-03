@@ -763,4 +763,8 @@ aether_alloy_valley | Noue d'alliage aethérien | batir | 1.3 | 64 | L'angle ren
 aether_alloy_ridge | Faîtage d'alliage aethérien | batir | 0.9 | 64 | Le sommet en Λ d'un toit d'alliage. |
 aether_alloy_peak | Épi d'alliage aethérien | batir | 0.6 | 64 | La pointe qui coiffe une flèche d'alliage. |
 aether_rune | Marbre runique | batir | 1.3 | 64 | Un marbre blanc traversé d'une frise à la grecque d'Éther, qui luit doucement. |
+aether_alloy_diag | Alliage aethérien en diagonales | batir | 1.6 | 64 | Un métal bleu-gris dont ses joints de lumière filent en diagonale. |
+aether_alloy_chevron | Alliage aethérien à chevrons | batir | 1.6 | 64 | Un métal bleu-gris dont ses joints de lumière dessinent des chevrons. |
+aether_alloy_lattice | Alliage aethérien à losanges | batir | 1.6 | 64 | Un métal bleu-gris dont ses joints de lumière se croisent en losanges. |
+aether_alloy_circuit | Alliage aethérien à circuits | batir | 1.6 | 64 | Un métal bleu-gris dont ses joints de lumière courent en circuits, de nœud en nœud. |
 banner_violet | Bannière violette | decor | 1.0 | 16 | Une bannière violette brodée d'or, aux couleurs d'Aethéria. |

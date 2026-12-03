@@ -160,7 +160,7 @@ pub const STYLES: [Style; 7] = [
     Style { name: "savant", walls: &[AE, ["limestone", "limestone_slab", "limestone_stairs", "limestone_vslab"]], carved: "aether_blue", trim: "aether_marble_slab", roofs: ["aether_blue", "aether_alloy"], banner: "banner_gold", slope: 0.15, domes: 0.5, max_floors: 4, glass: true },
     Style { name: "militaire", walls: &[["stone_bricks", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"], ["ashlar", "ashlar_slab", "ashlar_stairs", "ashlar_vslab"]], carved: "stone_bricks_dark", trim: "brass_slab", roofs: ["slate", "slate"], banner: "banner_red", slope: 0.45, domes: 0.0, max_floors: 3, glass: false },
     Style { name: "sacré", walls: &[["limestone_masonry", "limestone_masonry_slab", "limestone_masonry_stairs", "limestone_masonry_vslab"], AE], carved: "aether_carved", trim: "brass_slab", roofs: ["copper_roof", "brass"], banner: "banner_blue", slope: 0.3, domes: 0.45, max_floors: 3, glass: false },
-    Style { name: "industriel", walls: &[["clay_bricks", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"], ["stone_bricks_dark", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"]], carved: "brass_dark", trim: "brass_slab", roofs: ["copper_roof", "slate"], banner: "banner_gold", slope: 0.55, domes: 0.0, max_floors: 3, glass: true },
+    Style { name: "industriel", walls: &[["clay_bricks", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"], ["stone_bricks_dark", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"], ["aether_alloy_diag", "aether_alloy_slab", "aether_alloy_stairs", "aether_alloy_vslab"]], carved: "brass_dark", trim: "brass_slab", roofs: ["copper_roof", "slate"], banner: "banner_gold", slope: 0.55, domes: 0.0, max_floors: 3, glass: true },
 ];
 impl F<'_> {
     /// Le matériau du style du quartier à la place de celui du marbre aethérien (les murs changent d'une maison à l'autre).
@@ -197,7 +197,7 @@ impl F<'_> {
         let mut v = v0 + 2; while v + 2 < v1 { let top = (v + 3).min(v1 - 1);
             for du in bays(lu) { let u = u0 + du; for (w, f) in [(w0, 2u8), (w1, 0)] { for y in v..top { if glass { self.n(u, y, w, "aether_glass"); } else { self.t(u, y, w, "window_arched", f); } } self.tt(u, top, w + if f == 0 { 1 } else { -1 }, "aether_marble_stairs", if f == 0 { 2 } else { 0 }); } }
             for dw in bays(lw) { let w = w0 + dw; for (u, f) in [(u0, 3u8), (u1, 1)] { for y in v..top { if glass { self.n(u, y, w, "aether_glass"); } else { self.t(u, y, w, "window_arched", f); } } self.tt(u + if f == 1 { 1 } else { -1 }, top, w, "aether_marble_stairs", if f == 1 { 3 } else { 1 }); } }
-            if v > v0 + 2 { let band = if (self.st == 0 || self.st == 3) && self.h(15) < 0.6 { "aether_rune" } else { "aether_carved" };
+            if v > v0 + 2 { let k = self.h(15); let band = match self.st { 0 if k < 0.6 => "aether_rune", 3 => ["aether_rune", "aether_alloy_circuit", "aether_alloy_lattice"][(k * 3.0) as usize % 3], 6 => ["aether_alloy_diag", "aether_alloy_chevron", "aether_carved"][(k * 3.0) as usize % 3], 5 if k < 0.3 => "aether_rune", _ => "aether_carved" };
                 self.bx(u0, v - 1, w0, u1, v - 1, w0, band); self.bx(u0, v - 1, w1, u1, v - 1, w1, band); self.bx(u0, v - 1, w0, u0, v - 1, w1, band); self.bx(u1, v - 1, w0, u1, v - 1, w1, band); }
             v += 4; }
         // les pilastres en saillie (des dalles verticales collées au mur), entre les travées et aux angles
@@ -500,7 +500,7 @@ impl F<'_> {
                 for k in 0..4 { let (u, w) = (u0 + 2 + (self.h(40 + k) * (wd - 4) as f64) as i32, 2 + (self.h(50 + k) * (d - 4) as f64) as i32); self.n(u, 1, w, "lily_pad"); } }
             Arch::Obelisque => { let c = w1 / 2;
                 if wd >= 5 { self.bx(-2, 0, c - 2, 2, 0, c + 2, "aether_carved"); self.bx(-1, 1, c - 1, 1, 2, c + 1, "aether_marble"); for (u, w, f) in [(0, c + 2, 2u8), (0, c - 2, 0), (2, c, 3), (-2, c, 1)] { self.t(u, 1, w, "aether_marble_stairs", f); }
-                    self.bx(0, 3, c, 0, ht - 4, c, "aether_marble"); self.n(0, 3, c, "aether_carved"); self.n(0, ht - 3, c, "brass"); self.n(0, ht - 2, c, "crystal_blue"); self.n(0, ht - 1, c, "crystal_blue_point_up_2");
+                    self.bx(0, 3, c, 0, ht - 4, c, if self.h(16) < 0.5 { "aether_alloy_chevron" } else { "aether_marble" }); self.n(0, 3, c, "aether_carved"); self.n(0, ht - 3, c, "brass"); self.n(0, ht - 2, c, "crystal_blue"); self.n(0, ht - 1, c, "crystal_blue_point_up_2");
                     for (k, (du, dw)) in [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0)].iter().enumerate() { self.n(*du * 2 / if k % 2 == 0 { 2 } else { 1 }, ht - 7, c + dw * 2 / if k % 2 == 0 { 2 } else { 1 }, if k % 2 == 0 { "brass_slab" } else { "crystal_blue" }); } }
                 else { self.n(0, 0, c, "aether_carved"); self.n(0, 1, c, "column_base"); self.bx(0, 2, c, 0, ht - 3, c, "column_shaft"); self.n(0, ht - 2, c, "column_capital"); self.n(0, ht - 1, c, "brass"); self.n(0, ht, c, "crystal_blue_point_up_1"); } }
             Arch::Palais => { // un grand corps à terrasses, une cour d'honneur, quatre tours d'angle, le donjon central et sa flèche de cristal
@@ -510,7 +510,7 @@ impl F<'_> {
                 // la tour centrale : un fût de verre d'Éther serti de marbre, un second étage, une coupole d'or, la couronne de
                 // cristal au plafond du monde ; autour, des anneaux d'or qui flottent sans appui, sertis de cristaux, et quatre
                 // colonnes de lumière
-                self.body(-9, mid - 9, 9, mid + 9, 34, 48, true); self.body(-6, mid - 6, 6, mid + 6, 48, 52, false); self.dome(0, mid, 53, 5, "brass");
+                self.body(-9, mid - 9, 9, mid + 9, 34, 48, true); self.body(-6, mid - 6, 6, mid + 6, 48, 52, false); for (a, b) in [(-6, mid - 6), (6, mid + 6)] { self.bx(-6, 49, b, 6, 51, b, "aether_alloy_circuit"); self.bx(a, 49, mid - 6, a, 51, mid + 6, "aether_alloy_circuit"); } self.dome(0, mid, 53, 5, "brass");
                 for (r, v) in [(15.5, 40), (12.5, 47), (9.5, 52)] { let n = (r * 8.0) as i32; for k in 0..n { let a = k as f64 / n as f64 * std::f64::consts::TAU; let (u, w) = ((a.cos() * r).round() as i32, mid + (a.sin() * r).round() as i32); self.n(u, v, w, if k % (n / 8) == 0 { "crystal_blue" } else { "brass_slab" }); } }
                 for (u, w) in [(-11, mid - 11), (11, mid - 11), (-11, mid + 11), (11, mid + 11)] { self.bx(u, 35, w, u, 46, w, "light_beam"); self.n(u, 34, w, "crystal_blue"); self.n(u, 47, w, "crystal_blue_point_up_2"); }
                 for (u, w, h) in [(u0 + 6, 4, 44), (u1 - 6, 4, 44), (u0 + 6, w1 - 16, 38), (u1 - 6, w1 - 16, 38)] { self.tower(u, w, 0, 5, h); for v in [h / 2, h / 2 + 1, h / 2 + 2] { self.t(u, v, w + 6, "banner_blue", 0); }

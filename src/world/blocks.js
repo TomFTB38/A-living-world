@@ -23,7 +23,7 @@ export const MATERIALS = ['grass_top', 'grass_side', 'dirt', 'path', 'stone', 'm
   'coral', 'planks_wreck',
   // Refonte des villages : pierre calcaire appareillée, moellons gris, bout de poutre, bardage de grange, tuiles moussues, chemin de terre.
   'lime_masonry', 'rubble', 'beam_end', 'boards', 'tiles_moss', 'path_top', 'flowstone',
-  'basalt', 'obsidian', 'lava', 'magma', 'crystal_violet', 'crystal_blue', 'crystal_pink', 'crystal_white', 'abyss_rock', 'glow_moss', 'mycelium', 'mushroom_stem', 'cap_red', 'cap_violet', 'cap_blue', 'gills', 'ice_blue', 'rail_bed', 'leaf_cherry', 'leaf_maple_red', 'leaf_maple_orange', 'leaf_birch_gold', 'turf', 'aether_pane', 'aether_gold', 'aether_alloy', 'aether_rune'];
+  'basalt', 'obsidian', 'lava', 'magma', 'crystal_violet', 'crystal_blue', 'crystal_pink', 'crystal_white', 'abyss_rock', 'glow_moss', 'mycelium', 'mushroom_stem', 'cap_red', 'cap_violet', 'cap_blue', 'gills', 'ice_blue', 'rail_bed', 'leaf_cherry', 'leaf_maple_red', 'leaf_maple_orange', 'leaf_birch_gold', 'turf', 'aether_pane', 'aether_gold', 'aether_alloy', 'aether_rune', 'aether_alloy_diag', 'aether_alloy_chevron', 'aether_alloy_lattice', 'aether_alloy_circuit'];
 export const matLayer = (name) => MATERIALS.indexOf(name) * VARIANTS;
 
 const defs = [
@@ -508,6 +508,8 @@ cube('aether_blue', 'marble', 1.8, 'rock', { tint: [0.42, 0.6, 1.2] }); slopes('
 cube('aether_gold', 'aether_gold', 2.5, 'rock'); forms('aether_gold', 2.5, 'rock'); slopes('aether_gold', 2.5, 'rock');
 cube('aether_alloy', 'aether_alloy', 3.0, 'rock'); forms('aether_alloy', 3.0, 'rock'); slopes('aether_alloy', 3.0, 'rock');
 cube('aether_rune', 'aether_rune', 1.8, 'rock', { light: 6 });
+// Les variantes de l'alliage : des joints de lumière en diagonales, en chevrons, en losanges, en circuits.
+for (const k of ['diag', 'chevron', 'lattice', 'circuit']) cube(`aether_alloy_${k}`, `aether_alloy_${k}`, 3.0, 'rock', { light: 3 });
 turner('banner_violet', 0.2, 'wood', {});
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
