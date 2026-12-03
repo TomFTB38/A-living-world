@@ -9,7 +9,7 @@ const WOOD: C = [0.46, 0.31, 0.17]; const DARK: C = [0.3, 0.19, 0.1]; const IRON
 const FLAME: C = [2.6, 1.4, 0.4]; const CORE: C = [2.9, 2.1, 0.9]; const WAX: C = [0.92, 0.88, 0.76]; const CLAY: C = [0.66, 0.36, 0.22];
 
 /// Les modèles de ce module.
-pub const MODELS: [&str; 139] = ["sapling", "chest", "gravestone", "grave_cross", "bell", "chain", "wall_clock", "cross", "flag", "tanning_vat", "lime_vat", "hides", "sawhorse", "chopping_block", "cart", "trough", "coal_heap", "tool_rack", "fishing_net", "fish_rack", "creel", "mooring_post", "buoy", "net_pile", "anchor", "oars", "rope_rail", "sail", "pennant", "fish_crate", "boat_bench", "chest_open", "bed", "bed_foot", "torch_wall", "chair", "bench", "armchair", "cupboard", "fireplace", "painting", "banner_red", "banner_blue", "banner_green", "banner_gold", "weapon_rack", "wall_sconce",
+pub const MODELS: [&str; 140] = ["sapling", "chest", "gravestone", "grave_cross", "bell", "chain", "wall_clock", "cross", "flag", "tanning_vat", "lime_vat", "hides", "sawhorse", "chopping_block", "cart", "trough", "coal_heap", "tool_rack", "fishing_net", "fish_rack", "creel", "mooring_post", "buoy", "net_pile", "anchor", "oars", "rope_rail", "sail", "pennant", "fish_crate", "boat_bench", "chest_open", "bed", "bed_foot", "torch_wall", "chair", "bench", "armchair", "cupboard", "fireplace", "painting", "banner_red", "banner_blue", "banner_green", "banner_gold", "banner_violet", "weapon_rack", "wall_sconce",
     "loom", "spinning_wheel", "grindstone", "signpost", "throne", "curtain", "wall_shelf", "table", "round_table", "stool", "candle", "candelabra", "chandelier", "brazier", "sack",
     "amphora", "flower_pot", "cauldron", "bucket", "log_pile", "carpet_red", "carpet_blue", "carpet_green", "iron_bars", "potted_fern", "books_pile", "bottles", "beehive", "cheese", "bread_basket",
     "lever", "lever_on", "spikes", "spikes_down", "dart_trap",
@@ -653,8 +653,8 @@ fn build(k: &mut K, m: &str, r: &mut Rng) {
             k.b([0.13, 0.17, 0.912, 0.87, 0.42, 0.922], [0.3, 0.45, 0.2]); k.b([0.4, 0.3, 0.91, 0.62, 0.48, 0.92], [0.85, 0.82, 0.74]); k.b([0.38, 0.48, 0.908, 0.64, 0.56, 0.918], [0.6, 0.2, 0.12]);
             k.b([0.7, 0.68, 0.91, 0.78, 0.76, 0.92], [1.0, 0.9, 0.6]);
         }
-        "banner_red" | "banner_blue" | "banner_green" | "banner_gold" => {
-            let c = match m { "banner_red" => [0.6, 0.1, 0.09], "banner_blue" => [0.12, 0.2, 0.5], "banner_green" => [0.16, 0.38, 0.16], _ => [0.82, 0.6, 0.18] };
+        "banner_red" | "banner_blue" | "banner_green" | "banner_gold" | "banner_violet" => {
+            let c = match m { "banner_red" => [0.6, 0.1, 0.09], "banner_blue" => [0.12, 0.2, 0.5], "banner_green" => [0.16, 0.38, 0.16], "banner_violet" => [0.32, 0.14, 0.56], _ => [0.82, 0.6, 0.18] };
             let emb = if m == "banner_gold" { [0.5, 0.1, 0.08] } else { GOLD };
             k.b([0.02, 0.92, 0.88, 0.98, 0.97, 0.94], DARK); for a in [0.0, 0.94] { k.b([a, 0.9, 0.86, a + 0.06, 0.99, 0.96], GOLD); }
             k.b([0.14, 0.18, 0.9, 0.86, 0.92, 0.93], c); k.b([0.14, 0.02, 0.9, 0.45, 0.18, 0.93], c); k.b([0.55, 0.02, 0.9, 0.86, 0.18, 0.93], c);

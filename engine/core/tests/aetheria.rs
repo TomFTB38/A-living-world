@@ -18,10 +18,10 @@ fn la_dimension_existe_a_part_du_monde() {
     assert!(g.villages_near(cx, cz, 1500.0).is_empty() && g.places_near(cx, cz, 1500.0).is_empty(), "ni villages ni lieux du monde principal dans Aethéria");
     // la capitale, l'abîme autour, et la dimension réservée vide
     let solid = |v: &[Id]| v.iter().filter(|b| **b != 0).count();
-    let t = std::time::Instant::now(); let mid = g.gen_world((DIMS[0].center[0] - 50) / 32, (DIMS[0].center[1] - 80) / 32); let ms = t.elapsed().as_secs_f64() * 1000.0;
+    let t = std::time::Instant::now(); let mid = g.gen_world((DIMS[0].center[0] - 20) / 32, (DIMS[0].center[1] - 40) / 32); let ms = t.elapsed().as_secs_f64() * 1000.0;
     let void = g.gen_world((DIMS[0].center[0] + 1500) / 32, (DIMS[0].center[1] + 1500) / 32); let far = g.gen_world(DIMS[1].center[0] / 32, DIMS[1].center[1] / 32);
     println!("chunk du palais : {} blocs pleins en {ms:.1} ms", solid(&mid)); assert!(solid(&mid) > 20_000 && solid(&void) == 0 && solid(&far) == 0);
-    let c = g.column(cx - 50.0, cz - 80.0); assert_eq!(c.h, ae::L5 as f64, "le sol du palais"); assert_eq!(g.column(cx + 1500.0, cz).h, 0.0, "au-dessus du vide");
+    let c = g.column(cx - 20.0, cz - 50.0); assert_eq!(c.h, ae::L5 as f64, "le sol du palais"); assert_eq!(g.column(cx + 1500.0, cz).h, 0.0, "au-dessus du vide");
     // chaque territoire a son île, chaque pont sa porte
     for (k, l) in ae::LANDS.iter().enumerate() { assert!(ae::ground(cx + l.1[0] as f64, cz + l.1[1] as f64).is_some(), "{}", l.0); assert!(ae::gates()[k].barrier.len() > 100, "la barrière du pont {k} : {}", ae::gates()[k].barrier.len()); }
 }
@@ -66,9 +66,9 @@ fn les_frontieres_ne_se_contournent_pas() {
 #[test]
 fn l_abime_tue_et_le_sac_reste_accessible() {
     let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 1.0); s.add_item("iron_ingot", 5);
-    let safe = s.player.p; let void = ae::world([(ae::capital_r(0.0) + 30.0) as i32, 40, 0]); s.player.p = [void[0] as f64 + 0.5, 40.0, void[2] as f64 + 0.5]; s.player.fly = false; ready(&mut s);
+    let safe = s.player.p; let a = std::f64::consts::FRAC_PI_4; let rv = ae::capital_r(a) + 30.0; let void = ae::world([(a.cos() * rv) as i32, 40, (a.sin() * rv) as i32]); s.player.p = [void[0] as f64 + 0.5, 40.0, void[2] as f64 + 0.5]; s.player.fly = false; ready(&mut s);
     for _ in 0..600 { s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); if s.dead.is_some() { break; } }
-    assert!(s.dead.is_some(), "la chute dans l'abîme est mortelle"); let st = s.stashes.last().expect("le sac");
+    assert!(s.dead.is_some(), "la chute dans l'abîme est mortelle (en biais : dans l'axe passent les ponts) : {:?}", s.player.p); let st = s.stashes.last().expect("le sac");
     assert!(st.items.iter().any(|i| i.item == "iron_ingot") && (st.p[0] - safe[0]).hypot(st.p[2] - safe[2]) < 2.0 && (st.p[1] - safe[1]).abs() < 1.0, "le sac attend au dernier endroit sûr : {:?}", st.p);
 }
 

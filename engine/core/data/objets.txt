@@ -744,3 +744,23 @@ aether_blue_corner | Arêtier d'émail bleu | batir | 0.9 | 64 | L'angle sortant
 aether_blue_valley | Noue d'émail bleu | batir | 0.9 | 64 | L'angle rentrant de deux pans de toit bleu. R : un quart de tour. |
 aether_blue_ridge | Faîtage d'émail bleu | batir | 0.6 | 64 | Le sommet en Λ d'un toit bleu à deux pans. |
 aether_blue_peak | Épi d'émail bleu | batir | 0.4 | 64 | La pointe qui coiffe un toit bleu en pyramide. |
+aether_gold | Or ancien poli | batir | 1.4 | 64 | L'or d'Aethéria, poli et brossé, aux arêtes biseautées : corniches, faîtes, coupoles. |
+aether_gold_stairs | Escalier d'or poli | batir | 1.2 | 64 | Se pose dans le sens du regard ; contre un plafond, il se renverse. |
+aether_gold_slab | Dalle d'or poli | batir | 0.7 | 64 | Un demi-bloc d'or poli : larmiers, corniches, couronnements. |
+aether_gold_vslab | Dalle verticale d'or poli | batir | 0.7 | 64 | Un demi-bloc d'or poli debout, contre le côté opposé à soi. |
+aether_gold_slope | Pente d'or poli | batir | 1.2 | 64 | Une pente de toit d'or poli à 45°, posée vers où l'on regarde. |
+aether_gold_corner | Arêtier d'or poli | batir | 1.2 | 64 | L'angle sortant d'un toit d'or poli. R : un quart de tour. |
+aether_gold_valley | Noue d'or poli | batir | 1.2 | 64 | L'angle rentrant de deux pans de toit d'or poli. R : un quart de tour. |
+aether_gold_ridge | Faîtage d'or poli | batir | 0.8 | 64 | Le sommet en Λ d'un toit d'or poli. |
+aether_gold_peak | Épi d'or poli | batir | 0.5 | 64 | La pointe d'or qui coiffe un toit en pyramide ou une flèche. |
+aether_alloy | Alliage aethérien | batir | 1.6 | 64 | Un métal bleu-gris en plaques, aux joints traversés d'une lumière d'Éther. |
+aether_alloy_stairs | Escalier d'alliage aethérien | batir | 1.3 | 64 | Se pose dans le sens du regard ; contre un plafond, il se renverse. |
+aether_alloy_slab | Dalle d'alliage aethérien | batir | 0.8 | 64 | Un demi-bloc d'alliage. |
+aether_alloy_vslab | Dalle verticale d'alliage aethérien | batir | 0.8 | 64 | Un demi-bloc d'alliage debout : une ailette, une lame de façade. |
+aether_alloy_slope | Pente d'alliage aethérien | batir | 1.3 | 64 | Une pente de toit d'alliage à 45°. |
+aether_alloy_corner | Arêtier d'alliage aethérien | batir | 1.3 | 64 | L'angle sortant d'un toit d'alliage. R : un quart de tour. |
+aether_alloy_valley | Noue d'alliage aethérien | batir | 1.3 | 64 | L'angle rentrant de deux pans d'alliage. R : un quart de tour. |
+aether_alloy_ridge | Faîtage d'alliage aethérien | batir | 0.9 | 64 | Le sommet en Λ d'un toit d'alliage. |
+aether_alloy_peak | Épi d'alliage aethérien | batir | 0.6 | 64 | La pointe qui coiffe une flèche d'alliage. |
+aether_rune | Marbre runique | batir | 1.3 | 64 | Un marbre blanc traversé d'une frise à la grecque d'Éther, qui luit doucement. |
+banner_violet | Bannière violette | decor | 1.0 | 16 | Une bannière violette brodée d'or, aux couleurs d'Aethéria. |

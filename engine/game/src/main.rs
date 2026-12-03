@@ -1223,6 +1223,9 @@ fn capture(a: &[String]) {
             "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;
                 s.player.p = [b[0] as f64 + 0.5 + d[0] as f64 * 42.0 + d[1] as f64 * 22.0, alw_core::aetheria::L0 as f64 + 16.0, b[2] as f64 + 0.5 + d[1] as f64 * 42.0 - d[0] as f64 * 22.0]; } // sur le pont, côté territoire : la porte et la ville derrière
             "rue" => { s.player.fly = true; let (e, _) = alw_core::aetheria::street_view(); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // dans une grande rue de la ville basse, vers le palais
+            "ruelle" => { s.player.fly = true; let (e, _) = alw_core::aetheria::street_view_of(1, 1); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // dans une ruelle de la ville basse, entre les échoppes
+            "palais" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L2 + 10, 125]); } // sur la grande avenue du sud, face au palais
+            "chute" => { s.player.fly = true; s.player.p = w([48, alw_core::aetheria::L0 - 4, 292]); } // hors de l'île, au sud : les canaux qui tombent dans le vide
             "colline" => { s.player.fly = true; s.player.p = w([250, alw_core::aetheria::L0 + 6, 300]); } // de loin, à hauteur du rempart : falaises, murs et terrasses jusqu'au palais
             "terres" => { let l = alw_core::aetheria::LANDS[0].1; s.player.fly = true; s.player.p = w([l[0] + 150, alw_core::aetheria::L0 + 40, l[1] - 90]); }
             _ => {}
@@ -1231,6 +1234,9 @@ fn capture(a: &[String]) {
         match k { "pont" => { let b = alw_core::aetheria::gates()[2].barrier[alw_core::aetheria::gates()[2].barrier.len() / 2]; look_at(&mut s, [b[0] as f64 + 0.5, b[1] as f64, b[2] as f64 + 0.5]); }
             "terres" => { let l = alw_core::aetheria::LANDS[0].1; look_at(&mut s, w([l[0], alw_core::aetheria::L0 + 6, l[1]])); }
             "rue" => { let (_, f) = alw_core::aetheria::street_view(); look_at(&mut s, [f[0] as f64 + 0.5, f[1] as f64, f[2] as f64 + 0.5]); }
+            "ruelle" => { let (_, f) = alw_core::aetheria::street_view_of(1, 1); look_at(&mut s, [f[0] as f64 + 0.5, f[1] as f64 + 1.0, f[2] as f64 + 0.5]); }
+            "palais" => look_at(&mut s, w([0, alw_core::aetheria::L5 + 40, 0])),
+            "chute" => look_at(&mut s, w([8, alw_core::aetheria::L0 - 14, 236])),
             _ => look_at(&mut s, palace) }
         println!("{scene} : Aethéria {} ; joueur {:?} ; chunks {} ; en attente {}", s.in_aetheria(), s.player.p, s.world.loaded(), s.world.waiting()); s.notes.clear();
     }

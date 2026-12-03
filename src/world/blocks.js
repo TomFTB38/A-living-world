@@ -23,7 +23,7 @@ export const MATERIALS = ['grass_top', 'grass_side', 'dirt', 'path', 'stone', 'm
   'coral', 'planks_wreck',
   // Refonte des villages : pierre calcaire appareillée, moellons gris, bout de poutre, bardage de grange, tuiles moussues, chemin de terre.
   'lime_masonry', 'rubble', 'beam_end', 'boards', 'tiles_moss', 'path_top', 'flowstone',
-  'basalt', 'obsidian', 'lava', 'magma', 'crystal_violet', 'crystal_blue', 'crystal_pink', 'crystal_white', 'abyss_rock', 'glow_moss', 'mycelium', 'mushroom_stem', 'cap_red', 'cap_violet', 'cap_blue', 'gills', 'ice_blue', 'rail_bed', 'leaf_cherry', 'leaf_maple_red', 'leaf_maple_orange', 'leaf_birch_gold', 'turf', 'aether_pane'];
+  'basalt', 'obsidian', 'lava', 'magma', 'crystal_violet', 'crystal_blue', 'crystal_pink', 'crystal_white', 'abyss_rock', 'glow_moss', 'mycelium', 'mushroom_stem', 'cap_red', 'cap_violet', 'cap_blue', 'gills', 'ice_blue', 'rail_bed', 'leaf_cherry', 'leaf_maple_red', 'leaf_maple_orange', 'leaf_birch_gold', 'turf', 'aether_pane', 'aether_gold', 'aether_alloy', 'aether_rune'];
 export const matLayer = (name) => MATERIALS.indexOf(name) * VARIANTS;
 
 const defs = [
@@ -503,6 +503,12 @@ cube('aether_glass', 'aether_pane', 0.5, 'rock');
 // Aethéria, les maisons des planches de patrons : une glycine (feuillage mauve qui retombe), des tuiles d'émail bleu (coupoles, toits)
 defs.push(['wisteria_leaves', 'leaf', ['leaf_cherry', 'leaf_cherry', 'leaf_cherry'], 0.12, { cat: 'foliage', drop: null, tint: [0.78, 0.62, 1.35] }]);
 cube('aether_blue', 'marble', 1.8, 'rock', { tint: [0.42, 0.6, 1.2] }); slopes('aether_blue', 1.8, 'rock');
+// Aethéria, l'Antiquité et l'avenir : l'or ancien poli (corniches, faîtes, coupoles), l'alliage aethérien aux joints de
+// lumière (toits et flèches), le marbre runique (une frise d'Éther qui luit), la bannière violette des planches.
+cube('aether_gold', 'aether_gold', 2.5, 'rock'); forms('aether_gold', 2.5, 'rock'); slopes('aether_gold', 2.5, 'rock');
+cube('aether_alloy', 'aether_alloy', 3.0, 'rock'); forms('aether_alloy', 3.0, 'rock'); slopes('aether_alloy', 3.0, 'rock');
+cube('aether_rune', 'aether_rune', 1.8, 'rock', { light: 6 });
+turner('banner_violet', 0.2, 'wood', {});
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

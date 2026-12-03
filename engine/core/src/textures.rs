@@ -636,6 +636,29 @@ fn aether_pane(t: &Tile, x: f64, y: f64) -> S {
     let n = t.fbm(x, y, 4, 2); let up = 1.0 - y / 64.0; let c = [0.55 + 0.1 * up, 0.78 + 0.08 * up, 0.95];
     S { c: [c[0] + 0.3 * sheen + 0.04 * (n - 0.5), c[1] + 0.2 * sheen + 0.04 * (n - 0.5), (c[2] + 0.06 * sheen).min(1.0)], h: 0.5, r: 0.05 }
 }
+/// L'or ancien d'Aethéria : un or poli et brossé, aux arêtes biseautées (claires en haut à gauche, sombres en bas à
+/// droite), un liseré gravé à quelques pixels du bord.
+fn aether_gold(t: &Tile, x: f64, y: f64) -> S {
+    let e = x.min(63.99 - x).min(y).min(63.99 - y); let n = t.fbm(x * 0.25, y * 2.0, 8, 2); let bevel = 1.0 - smooth(0.0, 3.0, e); let lit = if x + y < 64.0 { 1.0 } else { -0.7 };
+    let groove = 1.0 - smooth(0.3, 1.1, (e - 7.0).abs()); let k = 0.82 + 0.16 * n + 0.22 * bevel * lit - 0.3 * groove;
+    S { c: mul([0.98, 0.76, 0.3], k), h: 0.7 + 0.25 * bevel * lit - 0.35 * groove, r: 0.15 }
+}
+/// L'alliage aethérien : un métal bleu-gris en grandes plaques, aux joints traversés d'une lumière d'Éther.
+fn aether_alloy(t: &Tile, x: f64, y: f64) -> S {
+    let (fx, fy) = (x % 32.0, y % 32.0); let seam = 1.0 - smooth(0.4, 1.6, fx.min(32.0 - fx).min(fy.min(32.0 - fy))); let n = t.fbm(x, y, 8, 3);
+    let c = mul([0.46, 0.5, 0.6], 0.82 + 0.25 * n); let g = [0.55, 0.88, 1.0];
+    S { c: [lerp(c[0], g[0], seam), lerp(c[1], g[1], seam), lerp(c[2], g[2], seam)], h: 0.75 - 0.5 * seam, r: 0.2 }
+}
+/// Le marbre runique : un marbre blanc à peine veiné, traversé d'une frise à la grecque d'Éther lumineux.
+fn aether_rune(t: &Tile, x: f64, y: f64) -> S {
+    let n = t.fbm(x, y, 4, 4); let vein = 1.0 - smooth(0.0, 0.04, (t.fbm(x * 0.5 + 9.0, y, 4, 3) - 0.5).abs());
+    let base = mul([0.95, 0.93, 0.89], 0.9 + 0.1 * n - 0.08 * vein);
+    // la grecque : une bande de 20 pixels au milieu, un motif en créneaux tous les 16 pixels
+    let (bx, by) = (x % 16.0, y - 22.0); let inband = (0.0..20.0).contains(&by);
+    let key = inband && ((by < 3.0 || by > 17.0) || (bx < 3.0 && by < 14.0) || (bx > 6.0 && bx < 9.0 && by > 6.0) || (by > 11.0 && by < 14.0 && bx < 9.0) || (by > 6.0 && by < 9.0 && bx > 6.0));
+    if key { return S { c: [0.5, 0.85, 1.0], h: 0.35, r: 0.05 }; }
+    S { c: base, h: if inband { 0.55 } else { 0.7 }, r: 0.4 }
+}
 /// Tôle de fer forgé, plaques rivetées.
 fn iron_plate(t: &Tile, x: f64, y: f64) -> S {
     let (fx, fy) = (x % 32.0, y % 32.0); let seam = 1.0 - smooth(0.4, 1.2, fx.min(32.0 - fx).min(fy.min(32.0 - fy)));
@@ -707,7 +730,7 @@ fn gen(name: &str, t: &Tile, x: f64, y: f64) -> S {
         "checker" => checker(t, x, y), "terracotta" => terracotta(t, x, y), "parquet" => parquet(t, x, y), "shingles" => shingles(t, x, y), "wool" => wool(t, x, y),
         "rug" => rug(t, x, y), "frame_square" => frame(t, x, y, 0), "frame_cross" => frame(t, x, y, 1), "frame_diag" => frame(t, x, y, 2),
         "wattle" => wattle(t, x, y), "books" => books(t, x, y), "hay" => hay(t, x, y), "crate" => crate_tex(t, x, y), "chiseled" => chiseled(t, x, y),
-        "stained_glass" => stained(t, x, y), "aether_pane" => aether_pane(t, x, y), "iron_plate" => iron_plate(t, x, y), "verdigris" => verdigris(t, x, y),
+        "stained_glass" => stained(t, x, y), "aether_pane" => aether_pane(t, x, y), "aether_gold" => aether_gold(t, x, y), "aether_alloy" => aether_alloy(t, x, y), "aether_rune" => aether_rune(t, x, y), "iron_plate" => iron_plate(t, x, y), "verdigris" => verdigris(t, x, y),
         "snow" => snow(t, x, y), "snow_side" => snow_side(t, x, y), "ice" => ice(t, x, y),
         "bark_spruce" => bark(t, x, y, &SPRUCE, 0.7), "end_spruce" => wood_end(t, x, y, &SPRUCE_W, 0.8, &|a: &Tile, b: f64, c: f64| bark(a, b, c, &SPRUCE, 0.7)),
         "leaf_spruce" => needles(t, x, y), "leaf_snow" => leaf_snow(t, x, y),
