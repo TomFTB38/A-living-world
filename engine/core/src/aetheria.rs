@@ -103,7 +103,13 @@ pub fn capital_top(u: f64, w: f64) -> Option<(f64, bool)> {
     let r = u.hypot(w); if r > capital_r(w.atan2(u)) { return None; }
     if (u - PLAZA[0] as f64).hypot(w - PLAZA[1] as f64) < 30.0 || (u - PORTAL_O[0] as f64).abs() <= 21.0 && w >= PORTAL_O[2] as f64 - 1.0 && w <= PLAZA[1] as f64 + 12.0
         || (u - PLATFORM[0] as f64).abs() <= 10.0 && w >= PLATFORM[2] as f64 - 36.0 && w <= PLATFORM[2] as f64 + 10.0 { return Some((L0 as f64, true)); }
-    let d = terrace_d(u, w); if on_avenue(u, w, AV_HALF) { Some((ramp_of(d), true)) } else { Some((level_of(d) as f64, false)) }
+    let d = terrace_d(u, w); if on_avenue(u, w, AV_HALF) { Some((ramp_of(d), true)) } else { Some(((level_of(d) + relief(u, w, d)) as f64, false)) }
+}
+/// Le relief d'une terrasse : çà et là une butte d'un étage plus haute, ou une place en contrebas d'un étage — sauf au
+/// sommet (le palais et la ville haute restent les plus hauts), sur les avenues, à la place d'arrivée et au bord de l'île.
+fn relief(u: f64, w: f64, d: f64) -> i32 {
+    let base = level_of(d); if base >= L4 || d < 70.0 || u.hypot(w) > capital_r(w.atan2(u)) - 14.0 { return 0; }
+    let n = noise().n2(u / 46.0 + 31.0, w / 46.0 - 17.0); if n > 0.4 { STEP } else if n < -0.45 && base > L0 { -STEP } else { 0 }
 }
 fn land_top(k: usize, u: f64, w: f64) -> Option<f64> {
     let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = du.hypot(dw); if r > land_r(k, dw.atan2(du)) { return None; }
@@ -225,17 +231,17 @@ fn city(b: &mut B) {
     // styles : 0 noble, 1 populaire, 2 commerçant, 3 savant, 4 militaire, 5 sacré, 6 industriel (voir `STYLES`)
     let quarters: [(i32, f64, f64, &[&str], u8); 13] = [
         (L5, -3.2, 3.2, &["jardin suspendu monumental", "pavillon de jardin", "fontaine monumentale"], 0),
-        (L4, -3.2, 0.0, &["hôtel du Conseil", "tribunal", "archives centrales", "ambassade", "résidence de notable", "pavillon de jardin", "autel céleste"], 0),
-        (L4, 0.0, 3.2, &["villa suspendue", "centrale d'Éther", "réservoir d'Éther", "résidence de notable", "maison noble", "fontaine monumentale"], 0),
-        (L3, -1.6, 0.6, &["temple de l'Éther", "sanctuaire", "cloître", "autel céleste", "pavillon de jardin", "mausolée"], 5),
+        (L4, -3.2, 0.0, &["jardin suspendu", "hôtel du Conseil", "tribunal", "archives centrales", "ambassade", "résidence de notable", "pavillon de jardin", "autel céleste"], 0),
+        (L4, 0.0, 3.2, &["jardin suspendu", "villa suspendue", "centrale d'Éther", "réservoir d'Éther", "résidence de notable", "maison noble", "fontaine monumentale"], 0),
+        (L3, -1.6, 0.6, &["petit jardin suspendu", "temple de l'Éther", "sanctuaire", "cloître", "autel céleste", "pavillon de jardin", "mausolée"], 5),
         (L3, 0.6, 3.2, &["académie", "bibliothèque", "musée des reliques", "théâtre", "observatoire", "maison noble", "autel céleste"], 3),
         (L3, -3.2, -1.6, &["centre de recherche", "laboratoire", "observatoire", "atelier d'automates", "centre médical"], 3),
-        (L2, -3.2, 3.2, &["place monumentale", "jardin botanique", "résidence de notable", "maison noble", "bains publics", "serre aethérienne", "pavillon de jardin", "fontaine monumentale"], 0),
+        (L2, -3.2, 3.2, &["jardin suspendu", "petit jardin suspendu", "place monumentale", "jardin botanique", "résidence de notable", "maison noble", "bains publics", "serre aethérienne", "pavillon de jardin", "fontaine monumentale"], 0),
         (L1, -1.0, 1.3, &["caserne des Gardiens", "arsenal", "bastion d'angle", "tour de garde", "prison"], 4),
-        (L1, 1.3, 3.2, &["maison double", "maison à terrasse", "relais de transport", "taverne", "maison des guildes", "hospice", "maison résidentielle"], 1),
+        (L1, 1.3, 3.2, &["maison double", "maison à terrasse", "relais de transport", "taverne", "maison des guildes", "hospice", "petit jardin suspendu", "maison résidentielle"], 1),
         (L1, -3.2, -1.0, &["forge technologique", "entrepôt", "atelier d'automates", "réservoir d'Éther", "halle aux grains", "bains publics"], 6),
         (L0, -0.4, 1.4, &["halle de marché", "galerie marchande", "halle aux grains", "maison des guildes", "taverne", "relais de transport", "boutique", "échoppe d'artisan"], 2),
-        (L0, 1.4, 3.2, &["immeuble résidentiel", "ferme suspendue", "école", "hospice", "maison de citoyen", "échoppe d'artisan", "maison résidentielle"], 1),
+        (L0, 1.4, 3.2, &["immeuble résidentiel", "ferme suspendue", "école", "hospice", "petit jardin suspendu", "maison de citoyen", "échoppe d'artisan", "maison résidentielle"], 1),
         (L0, -3.2, -0.4, &["immeuble résidentiel", "serre aethérienne", "entrepôt", "maison de citoyen", "boutique", "échoppe d'artisan"], 1),
     ];
     // Les maisons, serrées : chaque îlot (une cellule entre les rues) a son alignement, droit ou en biais (45°) ; on y
@@ -262,7 +268,7 @@ fn city(b: &mut B) {
     for pass in 0..5 { for &(_, u, w) in if pass == 0 { &pts } else { &pts2 } {
         let y = lv[at(u, w)]; if y < 0 || busy[at(u, w)] || way[at(u, w)] != 0 { continue; } let (bid, bs) = block_of(u, w); if garden_block(bid) { continue; }
         let (du, dw) = ((u - PALACE[0]) as f64, (w - PALACE[1]) as f64); let ang = du.atan2(dw);
-        let q = quarters.iter().find(|q| q.0 as i8 == y && ang >= q.1 && ang < q.2); let style = q.map_or(if (y as i32) < L2 { 1 } else { 0 }, |q| q.4);
+        let base = level_of(terrace_d(u as f64 + 0.5, w as f64 + 0.5)) as i8; let q = quarters.iter().find(|q| q.0 as i8 == base && ang >= q.1 && ang < q.2); let style = q.map_or(if (y as i32) < L2 { 1 } else { 0 }, |q| q.4);
         let basin = pass == 1 && (u as f64 - bs[0]).abs() < 4.0 && (w as f64 - bs[1]).abs() < 4.0 && hash_float(bid, 0, 113, 1) < 0.35;
         let list: &[&str] = if basin { &["grand bassin", "bassin grec"] } else if pass == 0 && (y as i32 >= L2 || hash_float(bid, 0, 109, 1) < 0.6) { q.map_or(&[], |q| q.3) } else if pass == 0 { &[] } else if pass == 1 { FILL[style as usize] } else if pass == 2 { ROW[style as usize] } else if pass == 3 { TINY[style as usize] } else { &["obélisque", "colonne votive"] };
         let diag = hash_float(bid, 0, 79, 1) < 0.45; let (ox, oz) = (u as f64 - bs[0], w as f64 - bs[1]); let (ox, oz) = if ox.hypot(oz) < 2.0 { (du, dw) } else { (ox, oz) };
@@ -273,7 +279,7 @@ fn city(b: &mut B) {
         // pour combler les derniers vides, une maison essaie aussi les autres sens (sa façade sur le côté)
         let rots: Vec<u8> = if pass >= 2 && pass < 4 { (0..4).map(|k| (rot + k) % 4).collect() } else { vec![rot] }; let rot0 = rot;
         'fit: for rot in rots { let _ = rot0;
-        for (mi, n) in order.iter().enumerate() { let m = model(n); if pass == 0 && ((mi == 0 && list.len() > 2 && *count.get(n).unwrap_or(&0) >= 2) || landmark.contains(&bid)) { continue; }
+        for (mi, n) in order.iter().enumerate() { let m = model(n); if n.contains("jardin suspendu") && *count.get(n).unwrap_or(&0) >= 4 { continue; } if pass == 0 && ((mi == 0 && list.len() > 2 && *count.get(n).unwrap_or(&0) >= 2) || landmark.contains(&bid)) { continue; }
             // l'emprise (et sa marge) : une liste de cases
             let area = |pad: i32| -> Vec<(i32, i32)> { let mut v = Vec::new();
                 if diag { let (a_, b_) = if rot % 2 == 0 { (m.size.0, m.size.1) } else { (m.size.1, m.size.0) }; let k = std::f64::consts::FRAC_1_SQRT_2;

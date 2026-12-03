@@ -138,6 +138,8 @@ pub const MODELS: &[Model] = &[
     Model { name: "ascenseur aethérien", cat: "majeur", size: (11, 11, 28), arch: Arch::Tour { wide: false, beam: true } },
     Model { name: "réservoir d'Éther", cat: "majeur", size: (27, 21, 24), arch: Arch::Rotonde { water: true, ring: true, beam: true } },
     Model { name: "jardin suspendu monumental", cat: "majeur", size: (61, 45, 32), arch: Arch::Jardin },
+    Model { name: "jardin suspendu", cat: "nature", size: (31, 23, 26), arch: Arch::Jardin },
+    Model { name: "petit jardin suspendu", cat: "nature", size: (23, 19, 20), arch: Arch::Jardin },
     Model { name: "palais de l'Éternité", cat: "majeur", size: (95, 75, 64), arch: Arch::Palais },
 ];
 pub fn model(name: &str) -> &'static Model { MODELS.iter().find(|m| m.name == name).unwrap_or_else(|| panic!("modèle inconnu : {name}")) }
@@ -241,7 +243,7 @@ impl F<'_> {
         }
     }
     /// Un toit en croupe de pentes d'or (des pentes sur les quatre côtés, des arêtiers aux angles, un faîtage), posé en `v`.
-    fn roof(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32) { self.roof_pointed(u0, w0, u1, w1, v, "brass"); }
+    fn roof(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32) { self.roof_of(u0, w0, u1, w1, v, "brass"); }
     fn roof_of(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32, mat: &str) {
         let mat = self.m(mat); let (slope, corner, ridge, peak) = (format!("{mat}_slope"), format!("{mat}_corner"), format!("{mat}_ridge"), format!("{mat}_peak"));
         let (mut a0, mut b0, mut a1, mut b1, mut y) = (u0 - 1, w0 - 1, u1 + 1, w1 + 1, v);
@@ -336,13 +338,18 @@ impl F<'_> {
         if shop { for u in u0 + 1..u1 { if u.abs() > 1 { self.t(u, 4, fw + 1, if (u / 2) % 2 == 0 { "awning_blue" } else { "awning_red" }, 0); } } for u in [u0 + 1, u1 - 1] { self.n(u, 1, fw + 1, "barrel"); } }
         // la tourelle d'angle
         if (kind == 2 || (wd >= 13 && self.h(10) < 0.3)) && wd >= 11 { let (tu, tw) = (if self.h(6) < 0.5 { u0 + 1 } else { u1 - 1 }, fw - 1); let th = top_v + SH + 1;
-            self.body(tu - 1, tw - 1, tu + 1, tw + 1, 0, th, false); self.roof_pointed(tu - 1, tw - 1, tu + 1, tw + 1, th + 1, "aether_blue"); }
+            self.body(tu - 1, tw - 1, tu + 1, tw + 1, 0, th, false); self.roof_of(tu - 1, tw - 1, tu + 1, tw + 1, th + 1, "aether_blue"); }
         // les toits
-        let ((a0, b0, a1, b1), tv) = *tops.last().unwrap(); let r = self.h(7); let st = &STYLES[self.st as usize];
-        if r >= st.slope + st.domes { // en terrasse : un jardin, un petit arbre, une pergola
+        let ((a0, b0, a1, b1), tv) = *tops.last().unwrap(); let st = &STYLES[self.st as usize];
+        // le toit : surtout en terrasse (plate, ou végétale), puis en croupe (en angle), en coupole ; rarement pointu
+        let rk = { let k = self.h(7); let (pt, hip, dome) = (0.04, 0.08 + st.slope * 0.2, 0.1 + st.domes * 0.35); if k < pt { 4 } else if k < pt + hip { 2 } else if k < pt + hip + dome { 3 } else if k < pt + hip + dome + (1.0 - pt - hip - dome) * 0.5 { 1 } else { 0 } };
+        if rk == 0 { // une terrasse plate : un dallage, un puits de lumière de verre d'Éther, des pots de fleurs le long de la balustrade
+            if a1 - a0 >= 6 && b1 - b0 >= 6 { let (cu, cw) = ((a0 + a1) / 2, (b0 + b1) / 2); self.bx(cu - 1, tv, cw - 1, cu + 1, tv, cw + 1, "aether_glass"); self.bx(cu - 2, tv, cw - 2, cu + 2, tv, cw - 2, "aether_gold_slab"); self.bx(cu - 2, tv, cw + 2, cu + 2, tv, cw + 2, "aether_gold_slab"); }
+            for u in (a0 + 2..a1 - 1).step_by(3) { self.n(u, tv + 1, b1 - 1, if self.h(700 + u) < 0.5 { "flower_pot" } else { "potted_fern" }); } }
+        else if rk == 1 { // un toit végétal : un jardin, un petit arbre, une pergola
             self.bx(a0 + 1, tv, b0 + 1, a1 - 1, tv, b1 - 1, "grass"); for u in a0 + 1..a1 { for w in b0 + 1..b1 { let k = self.h(100 + u * 31 + w); if k < 0.12 { self.n(u, tv + 1, w, "pink_flower"); } else if k < 0.2 { self.n(u, tv + 1, w, "gentian"); } else if k < 0.24 { self.n(u, tv + 1, w, "lupine"); } } }
             if a1 - a0 >= 8 && b1 - b0 >= 6 { self.tree(a0 + 3, b0 + 3, tv + 1); } }
-        else if r < st.slope { let mat = if self.h(12) < 0.7 { "aether_blue" } else { "brass" }; if self.h(14) < 0.8 { self.roof_pointed(a0, b0, a1, b1, tv + 1, mat); } else { self.roof_of(a0, b0, a1, b1, tv + 1, mat); } }
+        else if rk == 2 || rk == 4 { let mat = if self.h(12) < 0.7 { "aether_blue" } else { "brass" }; if rk == 4 { self.roof_pointed(a0, b0, a1, b1, tv + 1, mat); } else { self.roof_of(a0, b0, a1, b1, tv + 1, mat); } }
         else { let rr = ((a1 - a0).min(b1 - b0) / 2 - 1).clamp(2, 5); let (cu, cw) = ((a0 + a1) / 2, (b0 + b1) / 2); self.body(cu - rr - 1, cw - rr - 1, cu + rr + 1, cw + rr + 1, tv, tv + 3, false); self.dome(cu, cw, tv + 4, rr, "aether_blue"); }
         // l'aile basse et les retraits : leurs toits deviennent des terrasses fleuries
         if wing != 0 && floors >= 2 { let v = (floors - 1) * SH; let (c0, c1) = if wing > 0 { (split + 1, u1) } else { (u0, split - 1) };
@@ -362,10 +369,10 @@ impl F<'_> {
         else if !shop { for u in [-2, 2] { self.t(u, 3, fw + 1, "wall_lantern", 0); } }
         // sur le toit en terrasse : une pergola couverte de glycine, des lanternes aux angles ; des pointes de cristal sur
         // les maisons nobles et savantes
-        if r >= st.slope + st.domes && a1 - a0 >= 7 && b1 - b0 >= 5 { let (p0, q0) = (a1 - 5, b0 + 1);
+        if rk <= 1 && a1 - a0 >= 7 && b1 - b0 >= 5 { let (p0, q0) = (a1 - 5, b0 + 1);
             for (u, w) in [(p0, q0), (p0 + 4, q0), (p0, q0 + 3), (p0 + 4, q0 + 3)] { self.bx(u, tv + 1, w, u, tv + 3, w, "stone_pillar"); }
             self.bx(p0, tv + 4, q0, p0 + 4, tv + 4, q0 + 3, "wisteria_leaves"); self.n(p0 + 2, tv + 1, q0 + 1, "bench"); }
-        for (u, w) in [(a0, b0), (a1, b0), (a0, b1), (a1, b1)] { if r >= st.slope + st.domes { self.n(u, tv + 2, w, if self.st == 0 || self.st == 3 { "crystal_blue_point_up_1" } else { "lantern" }); } }
+        for (u, w) in [(a0, b0), (a1, b0), (a0, b1), (a1, b1)] { if rk <= 1 { self.n(u, tv + 2, w, if self.st == 0 || self.st == 3 { "crystal_blue_point_up_1" } else { "lantern" }); } }
         // les bannières sur la façade, le lierre sur un côté
         if floors >= 2 { for u in [u0 + 2, u1 - 2] { for k in 0..3 { self.t(u, SH + 1 + k, fw + 1, "banner_blue", 0); } } }
         if self.h(8) < 0.5 { let u = if self.h(9) < 0.5 { u0 - 1 } else { u1 + 1 }; for w in (2..fw).step_by(2) { let n = 2 + (self.h(500 + w) * (top_v as f64 - 2.0)) as i32; for v in 1..=n.min(top_v) { self.n(u, v, w, "vine"); } } }
@@ -486,11 +493,14 @@ impl F<'_> {
                 let span = u1 - r - (u0 + r) - 2 * r - 1; let _ = span; for u in u0 + 2 * r + 1..u1 - 2 * r { let x = u as f64 / (u1 - 2 * r) as f64; let v = 12 + ((1.0 - x * x) * 5.0) as i32; self.bx(u, v, w1 / 2 - 2, u, ht - 10, w1 / 2 + 2, "aether_marble"); self.n(u, ht - 9, w1 / 2, "brass"); }
                 self.bx(u0 + 2 * r + 1, ht - 9, w1 / 2 - 3, u1 - 2 * r - 1, ht - 9, w1 / 2 + 3, "brass"); }
             Arch::Jardin => { // trois terrasses de jardins sur des arcades, des cascades d'Éther, des arbres en fleurs, un pavillon au sommet
-                for (k, (inset, top)) in [(0, 8), (6, 16), (12, 24)].iter().enumerate() { let (a0, a1, b1) = (u0 + inset, u1 - inset, w1 - inset * 2 / 3);
+                let (st, si) = ((ht - 8) / 3, wd / 10); let big = wd >= 50;
+                for (k, (inset, top)) in [(0, st), (si, 2 * st), (2 * si, 3 * st)].iter().enumerate() { let (a0, a1, b1) = (u0 + inset, u1 - inset, w1 - inset * 2 / 3);
                     self.bx(a0, 0, 0, a1, *top, b1, "aether_marble"); self.bx(a0, *top, 0, a1, *top, b1, "grass"); for u in (a0 + 2..a1 - 1).step_by(5) { self.air(u, top - 7, b1, u + 2, top - 3, b1); self.t(u + 1, top - 2, b1, "stone_arch", 0); }
                     for u in (a0..=a1).step_by(2) { self.t(u, top + 1, b1, "balustrade_stone", 0); } for (u, w) in [(a0 + 3, 3), (a1 - 3, 3), (a0 + 3, b1 - 3), (a1 - 3, b1 - 3)] { self.tree(u, w, top + 1); }
                     self.bx(-1 - k as i32, 1, b1, 1 + k as i32, top - 1, b1, "light_beam"); }
-                let c = 6; self.dome(0, c, 25 + 6, 5, "brass"); for k in 0..10 { let a = k as f64 / 10.0 * std::f64::consts::TAU; let (u, w) = ((a.cos() * 5.0) as i32, c + (a.sin() * 5.0) as i32); self.bx(u, 25, w, u, 30, w, "column_shaft"); } }
+                // au sommet, un pavillon : une coupole sur une couronne de colonnes ; des glycines qui retombent des arcades
+                let (c, r, v) = (if big { 6 } else { 4 }, if big { 5 } else { 3 }, 3 * st + 1); self.dome(0, c, v + 6, r, "brass"); for k in 0..10 { let a = k as f64 / 10.0 * std::f64::consts::TAU; let (u, w) = ((a.cos() * r as f64) as i32, c + (a.sin() * r as f64) as i32); self.bx(u, v, w, u, v + 5, w, "column_shaft"); }
+                for k in 0..3 { let (inset, top) = (k * si, (k + 1) * st); for u in (u0 + inset..=u1 - inset).step_by(3) { if self.h(300 + u + k * 7) < 0.5 { let b1 = w1 - inset * 2 / 3; let n = 2 + (self.h(400 + u) * 4.0) as i32; self.bx(u, top - n, b1 + 1, u, top - 1, b1 + 1, "wisteria_leaves"); } } } }
             Arch::Bassin => { // la margelle, l'eau (deux blocs de fond), un escalier qui y descend, les colonnes, la statue
                 self.bx(u0, 0, 0, u1, 0, w1, "aether_carved"); self.bx(u0 + 1, -1, 1, u1 - 1, 0, w1 - 1, "water"); self.bx(u0 + 1, -2, 1, u1 - 1, -2, w1 - 1, "aether_marble");
                 for u in u0..=u1 { self.n(u, 1, 0, "aether_marble_slab"); self.n(u, 1, w1, "aether_marble_slab"); } for w in 1..w1 { self.n(u0, 1, w, "aether_marble_slab"); self.n(u1, 1, w, "aether_marble_slab"); }
