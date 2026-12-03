@@ -4,7 +4,7 @@ struct F {
   cascade: vec4f, cam: vec4f, sun: vec4f, sun_col: vec4f, top: vec4f, hor: vec4f, ground: vec4f, jit: vec4f, misc: vec4f, aim: vec4f, ghost: vec4f, weather: vec4f, extra: vec4f, extra2: vec4f, lights: array<vec4f, 96>, gbox: array<vec4f, 6>,
   mask: array<vec4f, 21>,
 };
-// cam.w temps · sun.w exposition · sun_col.w couverture nuageuse · top.w texel d'ombre · hor.w nuit · ground.w brume
+// cascade.w Aethéria (0 à 1) · cam.w temps · sun.w exposition · sun_col.w couverture nuageuse · top.w texel d'ombre · hor.w nuit · ground.w brume
 // jit.xy gigue · jit.zw taille · misc : image, voile, (plus lu), remise à zéro du TAA
 // mask[0].xy : premier chunk de la grille des chunks chargés (40 × 40) ; puis 20 bits par nombre, un par chunk
 // weather : densification de la brume, pluie, luminosité choisie par le joueur, sous l'eau
