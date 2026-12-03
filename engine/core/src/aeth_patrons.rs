@@ -331,26 +331,66 @@ impl F<'_> {
     fn boxes(&mut self, u0: i32, u1: i32, w: i32, v: i32) { for u in (u0..=u1).step_by(3) { if u.abs() > 3 { self.t(u, v, w + 1, "flower_box", 0); } } } // pas devant la porte
     /// Une rangée de marches d'escalier (montant vers -w) de `u0` à `u1`, en `w`, au niveau `v`.
     fn t_row(&mut self, u0: i32, u1: i32, v: i32, w: i32, k: i32) { let _ = k; for u in u0..=u1 { self.t(u, v, w, "aether_marble_stairs", 2); } }
-    /// Un dieu grec en marbre, debout, face à +w, sur la case (cu, v0, cw), à l'échelle `s` (chaque cube du dessin en fait s × s × s) :
-    /// la robe (le chiton), la ceinture et la bretelle d'or, les épaules, la tête couronnée, un bras le long du corps, l'autre
-    /// selon le dieu — Zeus lève la foudre de cristal, Athéna tient sa lance et son bouclier d'or sous son casque, Poséidon
-    /// tient son trident, Apollon tend un soleil d'or ; un manteau dans le dos.
+    /// Un dieu grec en marbre, debout en contrapposto, face à +w, sur la case (cu, v0, cw), à l'échelle `s` (le colosse, à
+    /// l'échelle 2, est sculpté deux fois plus finement, pas seulement grossi). Le corps est modelé en volumes arrondis, aux
+    /// proportions d'une statue antique (un peu plus de six têtes de haut) : pieds, jambes écartées dont l'une avance, bassin,
+    /// taille, poitrine large, épaules, cou, tête ; les cheveux et la barbe sculptés, le drapé en marbre ciselé. Zeus brandit
+    /// la foudre de cristal, l'himation en écharpe ; Athéna porte le péplos long, l'égide d'or, le casque à cimier, la lance et
+    /// le bouclier ; Poséidon, barbu, tient le trident, l'autre main sur la hanche ; Apollon, jeune et imberbe, tend un soleil
+    /// d'or et porte une lyre, sa chlamyde bleue dans le dos.
     fn statue(&mut self, cu: i32, cw: i32, v0: i32, s: i32, pose: u8) {
-        let q = |me: &mut Self, a: [i32; 3], b: [i32; 3], m: &str| me.bx(cu + a[0] * s, v0 + a[1] * s, cw + a[2] * s, cu + b[0] * s + s - 1, v0 + b[1] * s + s - 1, cw + b[2] * s + s - 1, m);
-        let (mar, gold) = ("aether_marble", "brass");
-        q(self, [-2, 0, -1], [2, 0, 1], "aether_carved"); q(self, [-2, 1, -1], [2, 6, 1], mar); q(self, [-1, 0, 2], [1, 3, 2], mar); // la robe et son pan, jusqu'au socle
-        q(self, [-2, 7, -1], [2, 7, 1], gold); q(self, [-2, 8, -1], [2, 10, 1], mar); for k in 0..3 { q(self, [-1 + k, 8 + k, 1], [-1 + k, 8 + k, 1], gold); }
-        q(self, [-3, 11, -1], [3, 11, 1], mar); q(self, [0, 12, 0], [0, 12, 0], mar); q(self, [-1, 13, -1], [1, 15, 1], mar); q(self, [-1, 14, -1], [1, 15, -1], "aether_carved");
-        let cloak = ["aether_blue", "aether_gold", "aether_alloy", "aether_gold"][pose as usize % 4]; q(self, [-2, 0, -2], [2, 11, -2], cloak);
-        q(self, [-3, 7, 0], [-3, 10, 0], mar); // le bras gauche
-        match pose { 0 => { q(self, [3, 12, 0], [3, 16, 0], mar); q(self, [3, 17, 0], [3, 18, 0], "crystal_blue"); q(self, [4, 18, 0], [4, 20, 0], "crystal_blue"); q(self, [3, 20, 0], [3, 21, 0], "crystal_blue"); // la foudre, en zigzag
-                q(self, [-1, 16, -1], [1, 16, 1], gold); q(self, [0, 16, 0], [0, 16, 0], mar); }
-            1 => { q(self, [3, 8, 0], [3, 10, 0], mar); q(self, [4, 0, 0], [4, 19, 0], gold); q(self, [4, 20, 0], [4, 20, 0], "crystal_blue"); // la lance
-                q(self, [-4, 6, -2], [-4, 11, 2], gold); q(self, [-4, 8, 0], [-4, 9, 0], "crystal_blue"); // le bouclier
-                q(self, [-1, 16, -1], [1, 16, 1], gold); q(self, [0, 17, -1], [0, 17, 1], "aether_carved"); } // le casque et son cimier
-            2 => { q(self, [3, 11, 0], [3, 14, 0], mar); q(self, [4, 0, 0], [4, 18, 0], gold); q(self, [3, 18, 0], [5, 18, 0], gold); for u in [3, 4, 5] { q(self, [u, 19, 0], [u, 20, 0], gold); } q(self, [4, 21, 0], [4, 21, 0], "crystal_blue");
-                q(self, [-1, 16, -1], [1, 16, 1], gold); }
-            _ => { q(self, [3, 11, 0], [3, 11, 3], mar); q(self, [2, 11, 4], [4, 13, 4], gold); q(self, [3, 12, 5], [3, 12, 5], "crystal_white"); q(self, [-1, 16, -1], [1, 16, 1], gold); } }
+        type F = Box<dyn Fn(f64, f64, f64) -> bool>;
+        fn seg(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> f64 { let ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; let ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+            let t = ((ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / (ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2]).max(1e-9)).clamp(0.0, 1.0);
+            let d = [ap[0] - ab[0] * t, ap[1] - ab[1] * t, ap[2] - ab[2] * t]; (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt() }
+        let cap = |a: [f64; 3], b: [f64; 3], r: f64| -> F { Box::new(move |x, y, z| seg([x, y, z], a, b) <= r) };
+        let ell = |c: [f64; 3], r: [f64; 3]| -> F { Box::new(move |x, y, z| ((x - c[0]) / r[0]).powi(2) + ((y - c[1]) / r[1]).powi(2) + ((z - c[2]) / r[2]).powi(2) <= 1.0) };
+        // une jupe de drapé : une ellipse qui s'évase de (y1, rx1, rz1) en haut à (y0, rx0, rz0) en bas
+        let skirt = |y0: f64, y1: f64, r0: [f64; 2], r1: [f64; 2], dz: f64| -> F { Box::new(move |x, y, z| { if y < y0 || y > y1 { return false; } let t = (y - y0) / (y1 - y0);
+            let (rx, rz) = (r0[0] + (r1[0] - r0[0]) * t, r0[1] + (r1[1] - r0[1]) * t); (x / rx).powi(2) + ((z - dz) / rz).powi(2) <= 1.0 }) };
+        let (mar, drape, gold) = ("aether_marble", "aether_carved", "aether_gold");
+        let mut parts: Vec<(F, &str)> = Vec::new(); // dans l'ordre : chaque pièce recouvre les précédentes
+        // le corps
+        let (sh_l, sh_r) = ([-2.9, 16.2, 0.0], [2.9, 16.2, 0.0]);
+        parts.push((ell([1.4, 0.5, 0.4], [0.9, 0.7, 1.5]), mar)); parts.push((ell([-1.8, 0.5, 1.1], [0.9, 0.7, 1.5]), mar)); // les pieds, le gauche en avant
+        parts.push((cap([1.4, 0.8, 0.0], [1.3, 5.5, 0.0], 1.1), mar)); parts.push((cap([1.3, 5.5, 0.0], [1.5, 10.0, 0.0], 1.2), mar)); // la jambe d'appui, droite
+        parts.push((cap([-1.8, 0.8, 0.8], [-1.6, 5.5, 0.7], 1.1), mar)); parts.push((cap([-1.6, 5.5, 0.7], [-1.5, 10.0, 0.0], 1.2), mar)); // la jambe libre, le genou en avant
+        parts.push((ell([0.0, 10.6, 0.0], [2.6, 1.5, 1.5]), mar)); parts.push((ell([0.0, 12.4, 0.0], [2.1, 1.6, 1.35]), mar)); // le bassin, la taille
+        parts.push((ell([0.0, 14.8, 0.1], [2.8, 1.9, 1.7]), mar)); parts.push((cap(sh_l, sh_r, 0.95), mar)); // la poitrine, les épaules
+        parts.push((cap([0.0, 16.5, 0.0], [0.0, 17.8, 0.1], 0.75), mar)); parts.push((ell([0.0, 19.4, 0.2], [1.45, 1.75, 1.5]), mar)); // le cou, la tête
+        let bearded = pose == 0 || pose == 2;
+        parts.push((Box::new(|x: f64, y: f64, z: f64| ((x / 1.55).powi(2) + ((y - 19.6) / 1.8).powi(2) + ((z - 0.1) / 1.6).powi(2) <= 1.0) && (z < -0.4 || y > 20.3)), drape)); // les cheveux
+        if bearded { parts.push((ell([0.0, 18.1, 1.0], [1.0, 1.0, 0.75]), drape)); }
+        // les bras et les attributs, selon le dieu
+        let arm = |parts: &mut Vec<(F, &str)>, a: [f64; 3], e: [f64; 3], h: [f64; 3]| { parts.push((cap(a, e, 0.85), mar)); parts.push((cap(e, h, 0.75), mar)); };
+        match pose {
+            0 => { // Zeus : l'himation en écharpe et en jupe, la foudre levée, l'autre main tendue
+                parts.push((skirt(4.0, 11.2, [3.1, 2.1], [2.8, 1.8], 0.2), drape)); parts.push((cap([-2.7, 16.4, 0.3], [2.3, 11.0, 0.3], 1.05), drape));
+                arm(&mut parts, sh_r, [3.9, 18.8, -0.2], [3.6, 21.5, 0.0]); arm(&mut parts, sh_l, [-3.4, 12.9, 0.7], [-3.3, 10.8, 2.3]);
+                for (a, b) in [([3.6, 21.0, 0.0], [4.4, 23.0, 0.0]), ([4.4, 23.0, 0.0], [3.0, 24.2, 0.0]), ([3.0, 24.2, 0.0], [3.9, 26.0, 0.0]), ([3.6, 21.0, 0.0], [2.9, 19.4, 0.0])] { parts.push((cap(a, b, 0.6), "crystal_blue")); }
+                parts.push((ell([0.0, 20.9, 0.1], [1.6, 0.45, 1.65]), gold)); } // la couronne de laurier
+            1 => { // Athéna : le péplos jusqu'aux pieds, l'égide, le casque, la lance et le bouclier
+                parts.push((skirt(0.3, 12.0, [3.2, 2.3], [2.6, 1.7], 0.3), drape)); parts.push((ell([0.0, 15.6, 0.9], [1.9, 0.9, 1.0]), gold));
+                parts.push((ell([0.0, 20.2, 0.1], [1.65, 1.35, 1.7]), gold)); parts.push((cap([0.0, 21.8, -1.6], [0.0, 22.0, 1.4], 0.6), "aether_blue"));
+                arm(&mut parts, sh_r, [3.6, 13.3, 0.3], [4.3, 15.4, 0.9]); parts.push((cap([4.3, 0.0, 0.9], [4.3, 23.5, 0.9], 0.5), gold)); parts.push((ell([4.3, 24.4, 0.9], [0.5, 1.0, 0.5]), "crystal_blue"));
+                arm(&mut parts, sh_l, [-3.5, 12.9, 0.2], [-3.8, 10.6, 0.9]); parts.push((ell([-4.5, 9.0, 0.6], [0.6, 3.2, 3.0]), gold)); parts.push((ell([-5.0, 9.0, 0.6], [0.5, 0.9, 0.9]), "crystal_blue")); }
+            2 => { // Poséidon : un pagne de drapé, le trident, la main gauche sur la hanche
+                parts.push((skirt(5.0, 11.2, [3.0, 2.0], [2.8, 1.8], 0.2), drape));
+                arm(&mut parts, sh_r, [3.7, 13.1, 0.4], [4.3, 14.6, 1.0]); parts.push((cap([4.3, 0.0, 1.0], [4.3, 21.0, 1.0], 0.5), gold)); parts.push((cap([3.1, 21.3, 1.0], [5.4, 21.3, 1.0], 0.65), gold));
+                for x in [3.1, 4.3, 5.4] { parts.push((cap([x, 21.3, 1.0], [x, 23.2, 1.0], 0.45), gold)); parts.push((cap([x, 23.6, 1.0], [x, 24.2, 1.0], 0.45), "crystal_blue")); }
+                arm(&mut parts, sh_l, [-3.7, 13.0, -0.2], [-2.5, 11.2, 0.6]); parts.push((ell([0.0, 20.9, 0.1], [1.6, 0.45, 1.65]), gold)); }
+            _ => { // Apollon : la chlamyde dans le dos, un pagne court, le soleil tendu, la lyre
+                parts.push((Box::new(|x: f64, y: f64, z: f64| y > 6.5 && y < 16.8 && z < -0.6 && ((x / 3.0).powi(2) + ((z + 1.0) / 1.0).powi(2) <= 1.0)), "aether_blue"));
+                parts.push((skirt(8.3, 11.2, [2.9, 1.9], [2.8, 1.8], 0.1), drape));
+                arm(&mut parts, sh_r, [3.4, 14.6, 1.8], [3.2, 15.4, 3.9]); parts.push((ell([3.2, 16.6, 4.6], [1.25, 1.25, 1.0]), gold)); parts.push((ell([3.2, 16.6, 5.4], [0.55, 0.55, 0.55]), "crystal_white"));
+                arm(&mut parts, sh_l, [-3.5, 12.9, 0.3], [-3.6, 10.6, 1.0]); parts.push((cap([-4.4, 7.6, 1.0], [-4.4, 11.4, 1.0], 0.5), gold)); parts.push((cap([-4.4, 11.4, 1.0], [-4.4, 11.4, 2.2], 0.5), gold)); parts.push((cap([-4.4, 7.6, 1.0], [-4.4, 7.6, 2.2], 0.5), gold));
+                parts.push((ell([0.0, 20.9, 0.1], [1.6, 0.45, 1.65]), gold)); } // le laurier
+        }
+        // la taille réelle : chaque bloc regarde le centre de sa case, en unités de statue
+        let sf = s as f64; let (ex, ey, ez) = ((6.0 * sf) as i32, (27.0 * sf) as i32, (6.5 * sf) as i32);
+        for v in 0..=ey { for w in -ez..=ez { for u in -ex..=ex { let c = |k: i32| if s == 1 { k as f64 } else { (k as f64 + 0.5) / sf }; let (x, y, z) = (c(u), (v as f64 + 0.5) / sf, c(w));
+            let mut hit = None; for (f, m) in &parts { if f(x, y, z) { hit = Some(*m); } }
+            if let Some(m) = hit { self.n(cu + u, v0 + v, cw + w, m); } } } }
     }
     /// Un perron : `n` marches qui descendent de `v = n` vers la façade.
     fn steps(&mut self, u0: i32, u1: i32, w: i32, n: i32) { for k in 0..n { for u in u0..=u1 { self.bx(u, 0, w + k, u, n - k - 1, w + k, "aether_marble"); self.t(u, n - k, w + k, "aether_marble_stairs", 2); } } }

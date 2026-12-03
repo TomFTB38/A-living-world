@@ -1881,10 +1881,10 @@ fn capture(a: &[String]) {
     let info = if scene == "f3" || scene == "foret" { debug_lines(&s, 240.0, 5_200_000, "Ultra") } else { Vec::new() };
     let t1 = Instant::now(); let mut tris = 0;
     if scene == "arc" || scene == "arc_tiers" { s.anim.bow = 1.0; }
-    // dix images ; quatre seulement si la carte est si lente que la première a pris plus de trois secondes (la carte logicielle
-    // de test, certains jours, tombe au-delà d'une minute de rendu)
+    // dix images ; quatre seulement si la carte est si lente que la première a pris plus de trois secondes, deux au-delà de
+    // quinze (la carte logicielle de test met jusqu'à une minute par image dans la ville dense d'Aethéria)
     s.woods_settle(); // la brume des bois, sans attendre qu'elle s'installe
-    let mut n = 10; let mut k = 0; while k < n { tris = draw(&mut g, &md, &s, 3.0 + k as f64 / 60.0, w as f32, h as f32, None, [w as f32 * 0.62, h as f32 * 0.4], &menu, &info); g.settle(); if k == 0 && t1.elapsed().as_secs_f64() > 3.0 { n = 4; } k += 1; }
+    let mut n = 10; let mut k = 0; while k < n { tris = draw(&mut g, &md, &s, 3.0 + k as f64 / 60.0, w as f32, h as f32, None, [w as f32 * 0.62, h as f32 * 0.4], &menu, &info); g.settle(); if k == 0 && t1.elapsed().as_secs_f64() > 3.0 { n = if t1.elapsed().as_secs_f64() > 15.0 { 2 } else { 4 }; } k += 1; }
     println!("{n} images, {:.1} M triangles, {:.0} ms par image sur cette carte", tris as f64 / 1e6, t1.elapsed().as_secs_f64() * 1000.0 / n as f64);
     let (w, h, px) = g.read_bgr();
     if px.iter().all(|v| *v == 0) { eprintln!("image noire"); std::process::exit(3); }
