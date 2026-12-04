@@ -168,18 +168,18 @@ fn model(k: usize) -> G {
             body(&mut g, PURPLE2, PURPLE2, PURPLE2, PURPLE, [0.86, 0.76, 0.82]);
             g.bb(1, 10, 0, 14, 0, 7, PURPLE2); g.bb(4, 7, 0, 14, 7, 7, PURPLE); g.bb(3, 3, 0, 14, 7, 7, GOLD2); g.bb(8, 8, 0, 14, 7, 7, GOLD2); g.bb(1, 10, 0, 0, 0, 7, GOLD2);
             for (x, y) in [(5, 3), (6, 6), (5, 9), (6, 12), (2, 4), (9, 7), (2, 10), (9, 2)] { g.set(x, y, if x == 2 || x == 9 { 0 } else { 7 }, VIOLET, true, true); } // les runes de la robe
-            g.b(1, 10, 15, 23, 1, 6, PURPLE2); g.b(4, 7, 15, 22, 7, 7, PURPLE); g.gl(5, 6, 17, 17, 7, 7, VIOLET); g.gl(5, 6, 20, 20, 7, 7, VIOLET); g.b(1, 10, 15, 15, 1, 6, GOLD2); g.b(3, 8, 23, 23, 6, 7, GOLD2);
+            g.b(2, 9, 15, 23, 1, 6, PURPLE2); g.b(4, 7, 15, 22, 7, 7, PURPLE); g.gl(5, 6, 17, 17, 7, 7, VIOLET); g.gl(5, 6, 20, 20, 7, 7, VIOLET); g.b(2, 9, 15, 15, 1, 6, GOLD2); g.b(3, 8, 23, 23, 6, 7, GOLD2);
             g.m(0, 1, 13, 22, 1, 5, PURPLE); g.m(0, 1, 13, 14, 1, 5, PURPLE2); g.mg(0, 0, 16, 16, 5, 5, VIOLET);
             g.mg(-1, 1, 22, 26, 2, 4, VIOLET); g.m(-1, 1, 21, 21, 1, 5, PURPLE2); // les cristaux des épaules
             face_of(&mut g, [0.86, 0.76, 0.82]); hair(&mut g, HAIR_W, HAIR_W2, 3); for (x, z) in [(2, 0), (5, 2), (8, 1), (9, 5), (3, 6)] { g.set(x, 32, z, HAIR_W2, false, false); }
             g.gl(4, 4, 28, 28, 7, 7, VIOLET); g.gl(7, 7, 28, 28, 7, 7, VIOLET); g.gl(5, 6, 30, 30, 7, 7, VIOLET); // les yeux et la marque qui luisent
         }
         10 => { // Souverain : couronne d'or à gemmes, manteau d'hermine blanc, robe bleue galonnée d'or, longue cape bleue
-            body(&mut g, GOLD2, BLUE, BLUE, BLUE, SKIN);
+            body(&mut g, GOLD2, BLUE, BLUE, dk(BLUE, 0.78), SKIN);
             g.bb(1, 10, 0, 14, 1, 7, BLUE); g.bb(4, 7, 0, 14, 7, 7, IVORY); g.bb(3, 3, 0, 14, 7, 7, GOLD); g.bb(8, 8, 0, 14, 7, 7, GOLD); g.bb(1, 10, 0, 0, 1, 7, GOLD); // la robe
             g.bb(0, 11, 0, 23, 0, 0, BLUE2); g.bb(0, 11, 0, 0, 0, 0, GOLD); g.mb(0, 0, 1, 22, 0, 4, BLUE2); // la cape, jusqu'au sol
-            g.b(1, 10, 15, 23, 1, 6, BLUE); g.b(4, 7, 15, 22, 7, 7, IVORY); g.b(1, 10, 15, 15, 1, 6, GOLD); g.gl(5, 6, 20, 21, 7, 7, CYAN); g.b(4, 7, 19, 22, 7, 7, GOLD); g.gl(5, 6, 20, 21, 7, 7, CYAN);
-            g.b(0, 11, 21, 24, 0, 7, FUR); g.b(2, 9, 24, 24, 1, 6, FUR); for (x, y, z) in [(1, 22, 7), (4, 23, 7), (7, 22, 7), (10, 23, 7), (2, 21, 0), (6, 23, 0), (9, 22, 0), (0, 23, 3), (11, 22, 4)] { g.set(x, y, z, DARK, false, false); } g.m(0, 1, 13, 20, 1, 5, BLUE); // l'hermine et ses mouchetures
+            g.b(2, 9, 15, 23, 1, 6, BLUE); g.b(4, 7, 15, 22, 7, 7, IVORY); g.b(2, 9, 15, 15, 1, 6, GOLD); g.gl(5, 6, 20, 21, 7, 7, CYAN); g.b(4, 7, 19, 22, 7, 7, GOLD); g.gl(5, 6, 20, 21, 7, 7, CYAN);
+            g.b(0, 11, 21, 24, 0, 7, FUR); g.b(2, 9, 24, 24, 1, 6, FUR); for (x, y, z) in [(1, 22, 7), (4, 23, 7), (7, 22, 7), (10, 23, 7), (2, 21, 0), (6, 23, 0), (9, 22, 0), (0, 23, 3), (11, 22, 4)] { g.set(x, y, z, DARK, false, false); } g.m(0, 1, 13, 20, 1, 5, dk(BLUE, 0.78)); g.m(0, 1, 13, 13, 1, 5, GOLD); // l'hermine et ses mouchetures
             g.clear(4, 7, 23, 24, 7, 7); g.b(4, 7, 24, 24, 5, 6, SKIN); g.gl(5, 6, 22, 22, 7, 7, CYAN);
             hair(&mut g, HAIR_W, HAIR_W2, 2); g.b(2, 9, 25, 26, 6, 7, HAIR_W); g.b(5, 6, 26, 26, 7, 7, LIP); // cheveux et barbe blancs
             g.b(2, 9, 31, 32, 0, 7, GOLD); g.clear(3, 8, 32, 32, 1, 6); for (x, z) in [(2, 0), (2, 7), (9, 0), (9, 7), (5, 7), (6, 7), (5, 0), (6, 0), (2, 3), (9, 4)] { g.b(x, x, 33, if x == 5 || x == 6 { 35 } else { 34 }, z, z, GOLD); } g.gl(5, 6, 34, 34, 7, 7, CYAN); g.gl(5, 6, 31, 31, 7, 7, CYAN); g.gl(2, 2, 31, 31, 4, 4, CYAN); g.gl(9, 9, 31, 31, 4, 4, CYAN); g.b(2, 9, 31, 31, 7, 7, GOLD2); g.gl(5, 6, 31, 31, 7, 7, CYAN); // la couronne
@@ -199,9 +199,9 @@ fn model(k: usize) -> G {
         }
         _ => { // Aethérien corrompu : peau grise et violacée fendue de lueurs violettes, cheveux pâles en désordre, robe sombre en lambeaux
             let sk: C = [0.5, 0.44, 0.56];
-            body(&mut g, PURPLE2, [0.24, 0.17, 0.26], [0.3, 0.2, 0.3], [0.3, 0.2, 0.3], sk);
+            body(&mut g, PURPLE2, [0.24, 0.17, 0.26], [0.3, 0.2, 0.3], [0.23, 0.15, 0.24], sk);
             g.bb(1, 10, 2, 14, 1, 6, [0.3, 0.2, 0.3]); for (x, y0) in [(1, 0), (3, 2), (5, 1), (7, 3), (9, 0), (10, 2)] { g.bb(x, x, y0, 4, 6, 6, [0.24, 0.16, 0.24]); g.clear(x + 1, x + 1, 2, 3, 6, 6); } // les lambeaux
-            g.b(1, 10, 15, 23, 1, 6, [0.3, 0.2, 0.3]); g.b(1, 10, 14, 14, 1, 6, LEATHER2); g.b(4, 7, 16, 22, 7, 7, [0.24, 0.16, 0.24]);
+            g.b(2, 9, 15, 23, 1, 6, [0.3, 0.2, 0.3]); g.b(2, 9, 14, 14, 1, 6, LEATHER2); g.b(4, 7, 16, 22, 7, 7, [0.24, 0.16, 0.24]);
             for (x, y, z) in [(5, 18, 7), (6, 19, 7), (5, 20, 7), (4, 21, 7), (7, 17, 7), (2, 9, 6), (8, 6, 6), (0, 18, 4), (11, 16, 4), (1, 20, 4), (10, 21, 4)] { g.set(x, y, z, VIOLET, true, y < 15); } // les fissures qui luisent
             face_of(&mut g, sk); g.gl(4, 4, 28, 28, 7, 7, VIOLET); g.gl(7, 7, 28, 28, 7, 7, VIOLET); g.gl(3, 3, 26, 27, 7, 7, VIOLET); g.gl(8, 8, 29, 30, 7, 7, VIOLET);
             hair(&mut g, [0.7, 0.68, 0.66], [0.55, 0.53, 0.55], 2); for (x, z) in [(2, 0), (4, 3), (7, 1), (9, 5), (3, 6), (8, 7)] { g.set(x, 32, z, [0.55, 0.53, 0.55], false, false); }
@@ -212,11 +212,16 @@ fn model(k: usize) -> G {
 /// Des bras plus épais : chaque bras gagne un voxel vers l'extérieur et un vers l'avant, recopiés de la face qu'ils
 /// prolongent (la manche, le brassard, la main gardent leurs couleurs) ; ce qui y est déjà (une épaulière) reste.
 fn thick_arms(g: &mut G) {
+    // ce qu'on recopie : le voxel lui-même, sauf une lueur (une fissure, une rune) qu'on ne répète pas : on prend alors son voisin
+    let src = |g: &G, x: i32, y: i32, z: i32| -> Option<Vox> { let v = g.get(x, y, z)?; if v.body { return None; } if !v.glow { return Some(v); }
+        [(0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)].iter().find_map(|&(dx, dy, dz)| g.get(x + dx, y + dy, z + dz).filter(|n| !n.glow && !n.body)) };
     for y in 13..=24 { for z in 0..Z as i32 { for (from, to) in [(0, -1), (11, 12)] {
-        if let Some(v) = g.get(from, y, z) { if g.get(to, y, z).is_none() && !v.body { g.set(to, y, z, v.c, v.glow, false); } }
+        if g.get(to, y, z).is_none() { if let Some(v) = src(g, from, y, z) { g.set(to, y, z, v.c, v.glow, false); } }
     } } }
     for y in 13..=24 { for x in [-1, 0, 1, 10, 11, 12] {
-        if let Some(v) = g.get(x, y, 4) { if g.get(x, y, 5).is_none() && !v.body { g.set(x, y, 5, v.c, v.glow, false); } }
+        if g.get(x, y, 5).is_none() { if let Some(v) = src(g, x, y, 4) { g.set(x, y, 5, v.c, v.glow, false); } }
+        // sous une robe plus ample (le torse de 1 à 6 en profondeur), le bras s'épaissit d'autant pour ne pas paraître grêle
+        for (from, to) in [(2, 1), (5, 6)] { if g.get(5, y, to).is_some() && g.get(x, y, to).is_none() { if let Some(v) = src(g, x, y, from) { g.set(x, y, to, v.c, v.glow, false); } } }
     } }
 }
 
