@@ -1249,7 +1249,7 @@ fn capture(a: &[String]) {
             "palais" => look_at(&mut s, w([0, alw_core::aetheria::L5 + 40, 0])),
             c if c.starts_with("cat_") => { let i: usize = c[4..].parse().unwrap_or(0); let ht = alw_core::aeth_patrons::MODELS[i].size.2; let o = alw_core::aetheria::catalogue_spot(i); look_at(&mut s, w([o[0], o[1] + ht * 2 / 5, o[2]])); }
             "puits" => look_at(&mut s, w([0, alw_core::aetheria::L0 - 8, alw_core::aetheria::PLAZA[1] - 4])),
-            "pnj" => { let g = alw_core::aetheria::ground(alw_core::aetheria::DIMS[0].center[0] as f64 + 187.5, alw_core::aetheria::DIMS[0].center[1] as f64 + 0.5).unwrap_or(30.0); s.player.p[1] = g + 2.2; look_at(&mut s, [s.player.p[0] + 13.0, g + 1.6, s.player.p[2]]) }
+            "pnj" => { let g = alw_core::aetheria::ground(alw_core::aetheria::DIMS[0].center[0] as f64 + 187.5, alw_core::aetheria::DIMS[0].center[1] as f64 + 0.5).unwrap_or(30.0); s.player.p[1] = g + 2.2; let t = [s.player.p[0] + 13.0, g + 1.6, s.player.p[2]]; look_at(&mut s, t) }
             "dessous" => look_at(&mut s, w([0, -170, 0])),
             "chute" => look_at(&mut s, w([8, alw_core::aetheria::L0 - 14, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 - 6])),
             _ => look_at(&mut s, palace) }
