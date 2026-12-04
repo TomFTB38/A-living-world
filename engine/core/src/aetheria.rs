@@ -387,6 +387,9 @@ fn city(b: &mut B) {
         let h = hash_float(u, w, 53, 1); let g = garden_block(block_of(u, w).0); if !g || h > 0.55 { continue; }
         let c = ((noise().n2(u as f64 / 6.0, w as f64 / 6.0) * 0.5 + 0.5) * 5.0) as usize; b.n(u, y as i32 + 1, w, ["pink_flower", "gentian", "lupine", "edelweiss", "pink_flower"][c.min(4)]);
     } }
+    // Où l'on marche : les rues et les ruelles que les maisons, les arbres et les monuments ont laissées libres, et les
+    // passages pavés entre les maisons ; chaque case garde la hauteur de sa terrasse (pour les habitants, `walk_level`).
+    let _ = WALK.set((0..n * n).map(|i| if lv[i] >= 0 && (alley[i] || ((way[i] == 1 || way[i] == 3) && !busy[i])) { lv[i] } else { -1 }).collect());
     // Les cascades d'Éther : des rideaux de lumière qui tombent du bord dans l'abîme.
     for k in 0..12 { let a = k as f64 * 0.52 + 0.3; if BRIDGE_DIR.iter().any(|d| ((d[1] as f64).atan2(d[0] as f64) - a).rem_euclid(std::f64::consts::TAU).min((a - (d[1] as f64).atan2(d[0] as f64)).rem_euclid(std::f64::consts::TAU)) < 0.12) { continue; }
         let r = capital_r(a) + 1.0; let (x, z) = ((a.cos() * r) as i32, (a.sin() * r) as i32); let top = capital_top(a.cos() * (r - 4.0), a.sin() * (r - 4.0)).map_or(L0, |t| t.0 as i32);
@@ -394,6 +397,9 @@ fn city(b: &mut B) {
     // Les îlots : des rochers flottants autour de la cité, couverts d'herbe, certains avec un arbre.
     for (i, l) in islets().iter().enumerate() { let h = hash_float(i as i32, 0, 41, 1); if l.r > 9.0 { if h < 0.5 { cypress(b, l.c[0], l.y + 1, l.c[1], h); } else { blossom(b, l.c[0], l.y + 1, l.c[1], h); } } }
 }
+static WALK: OnceLock<Vec<i8>> = OnceLock::new(); const WALK_R: i32 = 350;
+/// La hauteur de la terrasse si l'on peut marcher en (u, w) locaux (une rue, une ruelle ou un passage libres), sinon -1.
+pub fn walk_level(u: i32, w: i32) -> i8 { layout(); if u.abs() >= WALK_R || w.abs() >= WALK_R { return -1; } WALK.get().map_or(-1, |v| v[((u + WALK_R) + (w + WALK_R) * (2 * WALK_R + 1)) as usize]) }
 /// Un point au milieu d'une grande rue de la ville basse, près de la place, et un point plus loin dans la même rue
 /// (pour les captures et les essais) ; coordonnées du monde.
 pub fn street_view() -> ([i32; 3], [i32; 3]) { street_view_of(2, 3) }
