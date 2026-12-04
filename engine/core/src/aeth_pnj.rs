@@ -14,7 +14,7 @@ use crate::view::{mul, trs};
 type C = [f64; 3];
 /// La taille d'un voxel : 32 voxels font 1,8 bloc, la taille d'un adulte.
 pub const V: f64 = 1.8 / 32.0;
-const X: usize = 12; const Y: usize = 37; const Z: usize = 8; // (au-dessus de 32, seulement les cimiers, couronnes et pointes)
+const X: usize = 14; const Y: usize = 37; const Z: usize = 8; // x de -1 à 12 : un voxel de plus de chaque côté, pour les épaulières et les cristaux qui débordent ; au-dessus de 32, seulement les cimiers, couronnes et pointes
 pub const NAMES: [&str; 12] = ["Citoyen", "Marchand", "Artisan", "Scientifique", "Aristocrate", "Prêtre", "Garde", "Garde d'élite", "Rebelle", "Transcendant", "Souverain", "Aethérien corrompu"];
 
 #[derive(Clone, Copy)] struct Vox { c: C, glow: bool, body: bool }
@@ -22,7 +22,7 @@ pub const NAMES: [&str; 12] = ["Citoyen", "Marchand", "Artisan", "Scientifique",
 struct G { v: Vec<Option<Vox>> }
 impl G {
     fn new() -> G { G { v: vec![None; X * Y * Z] } }
-    fn at(x: i32, y: i32, z: i32) -> Option<usize> { (x >= 0 && y >= 0 && z >= 0 && (x as usize) < X && (y as usize) < Y && (z as usize) < Z).then(|| (y as usize * Z + z as usize) * X + x as usize) }
+    fn at(x: i32, y: i32, z: i32) -> Option<usize> { let x = x + 1; (x >= 0 && y >= 0 && z >= 0 && (x as usize) < X && (y as usize) < Y && (z as usize) < Z).then(|| (y as usize * Z + z as usize) * X + x as usize) }
     fn set(&mut self, x: i32, y: i32, z: i32, c: C, glow: bool, body: bool) { if let Some(i) = G::at(x, y, z) { self.v[i] = Some(Vox { c, glow, body }); } }
     fn get(&self, x: i32, y: i32, z: i32) -> Option<Vox> { G::at(x, y, z).and_then(|i| self.v[i]) }
     /// une boîte, bornes comprises
@@ -198,17 +198,27 @@ fn model(k: usize) -> G {
 
 /// La pièce d'un voxel : 0 corps, 1 tête, 2 bras droit, 3 bras gauche, 4 jambe droite, 5 jambe gauche.
 fn part_of(x: i32, y: i32, v: &Vox) -> usize {
-    if y >= 24 { return 1; } if v.body { return 0; }
-    if (13..=23).contains(&y) && x <= 1 { return 2; } if (13..=23).contains(&y) && x >= 10 { return 3; }
+    if y >= 25 || (y == 24 && (2..=9).contains(&x)) { return 1; } if v.body { return 0; }
+    if (13..=24).contains(&y) && x <= 1 { return 2; } if (13..=24).contains(&y) && x >= 10 { return 3; }
     if y <= 12 { return if x <= 5 { 4 } else { 5 }; } 0
 }
-/// Le pivot de chaque pièce, en voxels : là où elle s'articule.
-const PIVOT: [[f64; 3]; 6] = [[6.0, 0.0, 4.0], [6.0, 24.0, 4.0], [1.0, 23.0, 3.5], [11.0, 23.0, 3.5], [3.5, 13.0, 3.5], [8.5, 13.0, 3.5]];
+/// Le pivot de chaque pièce, en voxels : là où elle s'articule (la septième, l'aura, est au sol sous les pieds).
+const PIVOT: [[f64; 3]; 7] = [[6.0, 0.0, 4.0], [6.0, 24.0, 4.0], [1.0, 23.0, 3.5], [11.0, 23.0, 3.5], [3.5, 13.0, 3.5], [8.5, 13.0, 3.5], [6.0, 0.0, 4.0]];
+/// L'aura des puissants : un cercle de signes d'Éther qui luit au sol sous leurs pas et tourne lentement — cyan pour
+/// l'aristocrate, le prêtre, le garde d'élite et le souverain (or pâle pour lui), violet pour le transcendant.
+fn aura_of(k: usize) -> Option<(C, f64)> { match k { 4 => Some((CYAN, 0.75)), 5 => Some((CYAN, 0.8)), 7 => Some((CYAN, 0.7)), 9 => Some((VIOLET, 0.85)), 10 => Some(([1.4, 1.15, 0.55], 1.0)), _ => None } }
+fn aura(k: usize) -> VBuf {
+    let mut o = VBuf::new(64); let Some((c, r)) = aura_of(k) else { return o }; let (kd, h) = (kind::EMIT, 0.02);
+    let mut sq = |x: f64, z: f64, s: f64| face(&mut o, [x - s, h, z + s, x + s, h, z + s, x + s, h, z - s, x - s, h, z - s], [0.0, 1.0, 0.0], 0.0, 0.0, 255.0, 255.0, c, 255.0, 255.0, kd);
+    for i in 0..28 { let a = i as f64 / 28.0 * std::f64::consts::TAU; sq(a.cos() * r, a.sin() * r, 0.035); } // le cercle
+    for i in 0..6 { let a = i as f64 / 6.0 * std::f64::consts::TAU + 0.26; for j in 0..3 { let rr = r * (0.55 + 0.12 * j as f64); sq(a.cos() * rr, a.sin() * rr, 0.03); } } // six rayons de signes
+    o
+}
 
 /// Les six pièces de l'archétype `k`, faces cachées retirées (un voxel ne montre que ses faces au contact de l'air).
-fn mesh(k: usize) -> [VBuf; 6] {
-    let g = model(k); let mut out: [VBuf; 6] = std::array::from_fn(|_| VBuf::new(800));
-    for y in 0..Y as i32 { for z in 0..Z as i32 { for x in 0..X as i32 { let Some(v) = g.get(x, y, z) else { continue };
+fn mesh(k: usize) -> [VBuf; 7] {
+    let g = model(k); let mut out: [VBuf; 7] = std::array::from_fn(|_| VBuf::new(800)); out[6] = aura(k);
+    for y in 0..Y as i32 { for z in 0..Z as i32 { for x in -1..X as i32 - 1 { let Some(v) = g.get(x, y, z) else { continue };
         let p = part_of(x, y, &v); let pv = PIVOT[p]; let (x0, y0, z0) = ((x as f64 - pv[0]) * V, (y as f64 - pv[1]) * V, (z as f64 - pv[2]) * V); let (x1, y1, z1) = (x0 + V, y0 + V, z0 + V);
         let (kd, l) = if v.glow { (kind::EMIT, 255.0) } else { (kind::FLAT, 0.0) };
         // une face se montre si la voisine est vide, ou appartient à une autre pièce (qui peut s'écarter en bougeant)
@@ -223,13 +233,13 @@ fn mesh(k: usize) -> [VBuf; 6] {
     } } }
     out
 }
-const PART: [&str; 6] = ["Corps", "Tete", "BrasD", "BrasG", "JambeD", "JambeG"];
-fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..12 * 6).map(|i| format!("aeth{}{}", PART[i % 6], i / 6)).collect())[k * 6 + p] }
+const PART: [&str; 7] = ["Corps", "Tete", "BrasD", "BrasG", "JambeD", "JambeG", "Aura"];
+fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..12 * 7).map(|i| format!("aeth{}{}", PART[i % 7], i / 7)).collect())[k * 7 + p] }
 /// Les pièces de tous les archétypes, pour le tampon des modèles.
 pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..12 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o }
 
 /// La grille d'un archétype, voxel par voxel (outil de contrôle) : (x, y, z, couleur, luit).
-pub fn voxels(k: usize) -> Vec<(i32, i32, i32, C, bool)> { let g = model(k); let mut o = Vec::new(); for y in 0..Y as i32 { for z in 0..Z as i32 { for x in 0..X as i32 { if let Some(v) = g.get(x, y, z) { o.push((x, y, z, v.c, v.glow)); } } } } o }
+pub fn voxels(k: usize) -> Vec<(i32, i32, i32, C, bool)> { let g = model(k); let mut o = Vec::new(); for y in 0..Y as i32 { for z in 0..Z as i32 { for x in -1..X as i32 - 1 { if let Some(v) = g.get(x, y, z) { o.push((x, y, z, v.c, v.glow)); } } } } o }
 
 /// Un habitant qui marche : il va de `a` à `b` et revient, s'arrête un moment au bout ; ou se tient immobile (`a == b`).
 #[derive(Clone, Debug)]
@@ -242,16 +252,22 @@ pub struct Walker { pub kind: u8, pub a: [f64; 2], pub b: [f64; 2], pub t: f64, 
 pub fn draws(folk: &[Walker], md: &crate::actors::Models, eye: [f64; 3], far: f64) -> Vec<Draw> {
     let mut out = Vec::new();
     // les plus proches seulement (au plus 260 : la foule au loin se devine, de près chacun est dessiné)
-    let mut near: Vec<(f64, &Walker)> = folk.iter().map(|w| ((w.p[0] - eye[0]).hypot(w.p[2] - eye[2]), w)).filter(|e| e.0 <= far).collect();
+    let mut near: Vec<(f64, &Walker)> = folk.iter().filter(|w| w.p[1] > -500.0).map(|w| ((w.p[0] - eye[0]).hypot(w.p[2] - eye[2]), w)).filter(|e| e.0 <= far).collect();
     near.sort_by(|a, b| a.0.total_cmp(&b.0)); near.truncate(260);
     for (_, w) in near { let k = w.kind as usize; let t = w.phase;
-        let robe = matches!(k, 4 | 5 | 9 | 10); let (sw, bob) = if w.moving { (t.sin() * if robe { 0.28 } else { 0.6 }, (t * 2.0).sin().abs() * 0.03) } else { (0.0, 0.006 * (t * 0.8).sin()) };
+        // la démarche dit le rang : les nobles et le souverain avancent droits, les bras presque immobiles ; le prêtre et le
+        // transcendant glissent sous leur robe ; les gardes marchent au pas, bras tendus ; les autres vont leur train
+        let (arm, leg, bb) = match k { 4 | 10 => (0.18, 0.28, 0.012), 5 | 9 => (0.12, 0.26, 0.008), 6 | 7 => (0.5, 0.62, 0.022), _ => (0.48, 0.6, 0.03) };
+        let (sw, bob) = if w.moving { (t.sin(), (t * 2.0).sin().abs() * bb) } else { (0.0, 0.006 * (t * 0.8).sin()) };
+        // à l'arrêt, celui qui parle accompagne ses mots d'un geste (un bras qui se lève et retombe, chacun à son tour)
+        let talk = if !w.moving && w.seed >= 60_000 { let s = (t * 0.35 + w.seed as f64 * 1.7).sin(); if s > 0.55 { (s - 0.55) * 1.6 * (t * 2.6).sin().abs() } else { 0.0 } } else { 0.0 };
         let look = if w.moving { 0.0 } else { let s = (t * 0.1 + w.seed as f64).sin(); if s.abs() > 0.6 { s.signum() * (s.abs() - 0.6) * 1.5 } else { 0.0 } };
         let base = trs(w.p[0], w.p[1] + bob, w.p[2], w.yaw, 0.0, 1.0);
         let mut put = |p: usize, m| out.push(Draw { m, r: md.part(part_name(k, p)), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 });
         let at = |p: usize| [(PIVOT[p][0] - 6.0) * V, PIVOT[p][1] * V, (PIVOT[p][2] - 4.0) * V];
         put(0, base); let h = at(1); put(1, mul(&base, &trs(h[0], h[1], h[2], look, 0.0, 1.0)));
-        for (p, s) in [(2, sw * 0.8), (3, -sw * 0.8), (4, -sw), (5, sw)] { let a = at(p); put(p, mul(&base, &trs(a[0], a[1], a[2], 0.0, s, 1.0))); }
+        for (p, s) in [(2, sw * arm - talk), (3, -sw * arm), (4, -sw * leg), (5, sw * leg)] { let a = at(p); put(p, mul(&base, &trs(a[0], a[1], a[2], 0.0, s, 1.0))); }
+        if aura_of(k).is_some() { put(6, trs(w.p[0], w.p[1], w.p[2], t * 0.12 + w.seed as f64, 0.0, 1.0)); }
     }
     out
 }
@@ -285,6 +301,20 @@ pub fn population() -> Vec<Walker> {
         if ae::walk_level(u, w) < 0 { continue; } k += 1; let seed = 20_000 + k as u32; let h = hash_float(seed as i32, 0, 77, 9);
         let (nc, hd) = roam_step([u, w], [0, 0], seed, 0, &|_| true); let cell = |q: [i32; 2]| [c[0] as f64 + q[0] as f64 + 0.5, c[1] as f64 + q[1] as f64 + 0.5];
         o.push(Walker { kind: pick((u as f64).hypot(w as f64), h), a: cell([u, w]), b: cell(nc), t: hash_float(seed as i32, 1, 77, 9), dir: 1.0, speed: 1.0 + 0.6 * hash_float(seed as i32, 2, 77, 9), pause: 0.0, phase: h * 6.0, p: [cell([u, w])[0], 0.0, cell([u, w])[1]], yaw: 0.0, moving: true, seed, roam: Some([nc[0], nc[1], hd[0], hd[1]]) }); }
+    // Les attroupements : des groupes de trois à cinq qui bavardent, tournés les uns vers les autres — autour du Puits
+    // d'Éther (sur le pourtour de la place, hors des deux fontaines des dieux) et sur les placettes de la ville (là où les
+    // rues s'élargissent : au moins 60 cases libres de plain-pied autour). Ceux qui tomberaient dans un obstacle sont
+    // écartés au premier pas (`tick`).
+    let mut centers: Vec<[f64; 2]> = Vec::new();
+    for i in 0..26 { let a = i as f64 / 26.0 * std::f64::consts::TAU + 0.1; let r = 31.0 + 6.0 * hash_float(i, 0, 61, 1); let p = [ae::PLAZA[0] as f64 + a.cos() * r, ae::PLAZA[1] as f64 + a.sin() * r];
+        if [-22.0, 22.0].iter().any(|dx| (p[0] - ae::PLAZA[0] as f64 - dx).hypot(p[1] - ae::PLAZA[1] as f64 - 24.0) < 14.0) || p[0].abs() < 12.0 { continue; } centers.push(p); }
+    let mut tries = 0; while centers.len() < 140 && tries < 60_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 223, 1) * 680.0) as i32 - 340, (hash_float(tries, 0, 223, 2) * 680.0) as i32 - 340);
+        let l = ae::walk_level(u, w); if l < 0 || centers.iter().any(|c| (c[0] - u as f64).hypot(c[1] - w as f64) < 14.0) { continue; }
+        let open = (-4..=4).flat_map(|dw| (-4..=4).map(move |du| (du, dw))).filter(|(du, dw)| ae::walk_level(u + du, w + dw) == l).count(); if open >= 60 { centers.push([u as f64 + 0.5, w as f64 + 0.5]); } }
+    for (gi, g) in centers.iter().enumerate() { let n = 3 + (hash_float(gi as i32, 1, 67, 1) * 3.0) as usize; let a0 = hash_float(gi as i32, 2, 67, 1) * 6.3; let r = g[0].hypot(g[1]);
+        for m in 0..n { let a = a0 + m as f64 / n as f64 * std::f64::consts::TAU; let d = 0.95 + 0.25 * hash_float(gi as i32, m as i32, 71, 1); let p = [g[0] + a.cos() * d, g[1] + a.sin() * d];
+            let seed = 60_000 + (gi * 8 + m) as u32; add(&mut o, pick(r, hash_float(seed as i32, 0, 73, 1)), p, p, seed);
+            if let Some(w) = o.last_mut() { w.yaw = (g[0] - p[0]).atan2(g[1] - p[1]); w.speed = 0.0; } } }
     for (i, x) in [-7.0, 7.0, -5.0, 5.0].iter().enumerate() { add(&mut o, if i < 2 { 7 } else { 6 }, [*x, 84.0], [*x, 84.0], 900 + i as u32); } // les gardes au pied de l'escalier du palais
     add(&mut o, 10, [0.0, 60.0], [0.0, 60.0], 999); // le souverain, sur la terrasse
     o
@@ -337,7 +367,11 @@ pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels) {
             w.p = [x, if w.p[1] == 0.0 { y } else { w.p[1] + (y - w.p[1]) * (dt * 10.0).min(1.0) }, z]; continue;
         }
         let (dx, dz) = (w.b[0] - w.a[0], w.b[1] - w.a[1]); let len = dx.hypot(dz);
-        if len < 0.5 { w.moving = false; } // immobile, tourné comme on l'a posé
+        if len < 0.5 { w.moving = false; // immobile, tourné comme on l'a posé ; s'il est dans un obstacle, on le retire (sous le monde)
+            if w.p[1] == 0.0 { let (x, z) = (w.a[0], w.a[1]); if let Some(y) = stand(world, x, z) { let (bx, bz) = (x.floor() as i32, z.floor() as i32);
+                let ok = (0..2).all(|d| world.get(bx, y.floor() as i32 + d, bz).is_none_or(|b| b == 0 || !crate::blocks::is_solid(b) || crate::blocks::BLOCKS[b as usize].shape != crate::blocks::Shape::Cube))
+                    && crate::aetheria::ground(x, z).is_some_and(|g| (y - g.floor() - 1.0).abs() < 4.0);
+                if !ok { w.p = [x, -1000.0, z]; continue; } } } else if w.p[1] < -500.0 { continue; } }
         else if w.pause > 0.0 { w.pause -= dt; w.moving = false; }
         else { w.t += w.dir * w.speed * dt / len; w.moving = true; if w.t >= 1.0 || w.t <= 0.0 { w.t = w.t.clamp(0.0, 1.0); w.dir = -w.dir; w.pause = 2.0 + 4.0 * crate::noise::hash_float(w.seed as i32, (w.phase * 10.0) as i32, 3, 9); }
             w.yaw = (dx * w.dir).atan2(dz * w.dir); }
