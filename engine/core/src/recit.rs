@@ -20,7 +20,7 @@ impl St {
 
 /// Ce qui remplit un objectif de lui-même.
 #[derive(Clone, PartialEq, Debug)]
-pub enum When { Dialogue, /** (lieu, salle) */ Zone(String, String), /** (lieu, fil) */ Meca(String, String), /** le lieu */ Arene(String), /** le lieu */ Garde(String), Objet(String), Scene(String), /** la relation avec un personnage, au moins */ Trust(String, i32), /** un boss précis d'un lieu vaincu */ Boss(String, String) }
+pub enum When { Dialogue, /** (lieu, salle) */ Zone(String, String), /** (lieu, fil) */ Meca(String, String), /** le lieu */ Arene(String), /** le lieu */ Garde(String), Objet(String), Scene(String), /** la relation avec un personnage, au moins */ Trust(String, i32), /** un boss précis d'un lieu vaincu */ Boss(String, String), /** un drapeau que pose le moteur (une cage brisée, des échantillons réunis) */ Flag(String) }
 #[derive(Clone, Debug)]
 pub struct Objective { pub id: String, pub when: When, pub text: String, pub fx: Vec<Fx>, /** où mène la boussole : un personnage ou un lieu */ pub target: Option<String> }
 #[derive(Clone, Debug, Default)]
@@ -142,7 +142,7 @@ pub fn parse(text: &str) -> Result<Book, String> {
                 "objectif" => { let p: Vec<&str> = rest.splitn(3, '|').map(str::trim).collect(); if p.len() < 3 { return Err(err("objectif : « id | quand | texte » attendu".into())); }
                     let w = words(p[1]); let arg = |i: usize| w.get(i).map(|x| x.to_string()).ok_or_else(|| err(format!("objectif : « {} » incomplet", p[1])));
                     let pair = |i: usize| -> Result<(String, String), String> { let a = arg(i)?; a.split_once('.').map(|(x, y)| (x.to_string(), y.to_string())).ok_or_else(|| err(format!("objectif : « lieu.nom » attendu, pas « {a} »"))) };
-                    let when = match w.first().copied() { Some("dialogue") => When::Dialogue, Some("zone") => { let (a, b) = pair(1)?; When::Zone(a, b) } Some("meca") => { let (a, b) = pair(1)?; When::Meca(a, b) } Some("arene") => When::Arene(arg(1)?), Some("garde") if w.len() >= 3 => When::Boss(arg(1)?, arg(2)?), Some("garde") => When::Garde(arg(1)?), Some("objet") => When::Objet(arg(1)?), Some("scene") => When::Scene(arg(1)?), Some("confiance") => When::Trust(arg(1)?, arg(2)?.parse().map_err(|_| err(format!("objectif : « {} » : nombre attendu", p[1])))?), o => return Err(err(format!("objectif : quand inconnu {o:?}"))) };
+                    let when = match w.first().copied() { Some("dialogue") => When::Dialogue, Some("zone") => { let (a, b) = pair(1)?; When::Zone(a, b) } Some("meca") => { let (a, b) = pair(1)?; When::Meca(a, b) } Some("arene") => When::Arene(arg(1)?), Some("garde") if w.len() >= 3 => When::Boss(arg(1)?, arg(2)?), Some("garde") => When::Garde(arg(1)?), Some("objet") => When::Objet(arg(1)?), Some("drapeau") => When::Flag(arg(1)?), Some("scene") => When::Scene(arg(1)?), Some("confiance") => When::Trust(arg(1)?, arg(2)?.parse().map_err(|_| err(format!("objectif : « {} » : nombre attendu", p[1])))?), o => return Err(err(format!("objectif : quand inconnu {o:?}"))) };
                     let (text, f) = p[2].split_once(" ! ").map_or((p[2], ""), |(a, b)| (a, b)); let (text, target) = text.split_once(" @ ").map_or((text, None), |(a, b)| (a, Some(b.trim().to_string())));
                     q.objectives.push(Objective { id: p[0].into(), when, text: text.trim().into(), fx: fxs(f).map_err(err)?, target }); }
                 _ => return Err(err(format!("quête : mot inconnu « {key} »"))) } }

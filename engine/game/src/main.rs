@@ -1233,7 +1233,10 @@ fn capture(a: &[String]) {
             "palais" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L2 + 10, 150]); } // sur la grande avenue du sud, face au palais
             "puits" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L0 + 24, alw_core::aetheria::PLAZA[1] + 44]); } // le Puits d'Éther, au milieu de la place : de haut, dans l'axe de l'avenue (rien ne cache la fosse)
             "pnj" => { s.player.fly = true; s.player.p = w([174, 30, 0]); let c = w([187, 0, 0]); s.aeth.folk = alw_core::aeth_pnj::lineup(c[0], c[2]); } // les douze archétypes d'habitants, côte à côte sur l'avenue de l'est
-            "naelia" => { s.player.fly = true; let r = s.camp_do("place naelia"); println!("place naelia : {r:?} -> {:?}", s.npc("naelia")); let r = alw_core::aetheria::refuge(); s.player.p = w([r[0] + 3, r[1], r[2] + 3]); } // Naelia, dans son refuge de la ville basse
+            "naelia" => { s.player.fly = true; let _ = s.camp_do("place naelia"); let r = alw_core::aetheria::refuge(); s.player.p = w([r[0] + 3, r[1], r[2] + 3]); } // Naelia, dans son refuge de la ville basse
+            "labo" => { // l'acte II : devant le perron du laboratoire des Terres corrompues, les cages, les créatures ; la quête en cours
+                for q in ["a2_01", "a2_02", "a2_03", "a2_04"] { let _ = s.camp_do(&format!("quete {q} terminee")); } let _ = s.camp_do("quete a2_05 terminee"); let _ = s.camp_do("quete a2_06 acceptee"); let _ = s.camp_do("place ilyan");
+                let (r, y, _) = alw_core::aetheria::labo().unwrap_or(([0, 0, 0, 0], 22, 20)); s.player.fly = true; s.player.p = w([r[2] + 22, y + 5, (r[1] + r[3]) / 2 + 9]); s.terres_tick(1.0); }
             "conseil" => { s.player.fly = true; s.player.p = w([alw_core::aetheria::HALL_CONSEIL[0] + 45, alw_core::aetheria::L5 + 12, alw_core::aetheria::HALL_CONSEIL[1] + 40]); } // l'hôtel du Conseil
             "piquenique" => { s.player.fly = true; s.player.p = w([28, alw_core::aetheria::L0 + 4, alw_core::aetheria::PLAZA[1] + 12]); } // un pique-nique dans les jardins de la couronne du Puits
             "dessous" => { s.player.fly = true; s.player.p = w([260, 12, 640]); } // loin de l'île, en dessous de son bord : la pointe renversée et la mer de nuages
@@ -1255,6 +1258,7 @@ fn capture(a: &[String]) {
             "puits" => look_at(&mut s, w([0, alw_core::aetheria::L0 - 8, alw_core::aetheria::PLAZA[1] - 4])),
             "pnj" => { let gr = |r: f64| alw_core::aetheria::ground(alw_core::aetheria::DIMS[0].center[0] as f64 + r, alw_core::aetheria::DIMS[0].center[1] as f64 + 0.5).unwrap_or(30.0); let g = gr(187.5); s.player.p[1] = (174..187).map(|r: i32| gr(r as f64)).fold(g, f64::max).ceil() + 1.5; /* au-dessus des marches entre l'œil et eux */ let t = [s.player.p[0] + 13.0, g + 1.6, s.player.p[2]]; look_at(&mut s, t) }
             "naelia" => { let r = alw_core::aetheria::refuge(); look_at(&mut s, w([r[0], r[1] + 1, r[2]])) }
+            "labo" => { let (r, y, _) = alw_core::aetheria::labo().unwrap_or(([0, 0, 0, 0], 22, 20)); look_at(&mut s, w([(r[0] + r[2]) / 2, y + 7, (r[1] + r[3]) / 2])); }
             "conseil" => look_at(&mut s, w([alw_core::aetheria::HALL_CONSEIL[0], alw_core::aetheria::L5 + 8, alw_core::aetheria::HALL_CONSEIL[1]])),
             "piquenique" => look_at(&mut s, w([20, alw_core::aetheria::L0 + 1, alw_core::aetheria::PLAZA[1] + 4])),
             "dessous" => look_at(&mut s, w([0, -170, 0])),

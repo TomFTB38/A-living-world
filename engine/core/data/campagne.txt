@@ -1282,7 +1282,7 @@ objectif toit | zone aetheria.toit | Atteindre les toits de l'hôtel du Conseil,
 objectif dedans | zone aetheria.conseil | Vous introduire dans l'hôtel du Conseil et trouver les rapports ! codex rapports ; note Sur une table du grand salon : des rapports scellés du Conseil. Vous les lisez et les emportez.
 objectif sortir | zone aetheria.refuge | Ressortir sans vous faire prendre et regagner le refuge @ naelia
 objectif naelia | dialogue | Remettre les rapports à Naelia @ naelia
-termine xp 250 ; oublie aeth_recherche ; drapeau aeth_pont1 ; codex crise ; note Acte I terminé. Naelia vous a obtenu un statut de visiteur autorisé : la garde ne vous cherche plus. La porte du premier pont, vers les Terres corrompues, s'ouvrira à votre approche.
+termine xp 250 ; oublie aeth_recherche ; drapeau aeth_pont1 ; codex crise ; quete a2_05 acceptee ; note Acte I terminé. Naelia vous a obtenu un statut de visiteur autorisé : la garde ne vous cherche plus. La porte du premier pont, vers les Terres corrompues, s'ouvrira à votre approche.
 
 perso naelia
 nom Naelia
@@ -1359,7 +1359,7 @@ dit Naelia | sourire | J'ai un ami à l'intendance. Vous aurez un laissez-passer
 
 noeud naelia.fin
 dit Naelia | neutre | Le premier pont mène aux Terres corrompues, les anciens jardins du Savoir. Ce qui s'y passe ne figure dans aucun rapport.
-dit Naelia | inquiet | La suite n'est pas encore écrite, voyageur. Mais Aethéria, elle, n'attendra pas.
+dit Naelia | inquiet | Le pont est à l'ouest de la cité, au bout de la grande avenue. Prenez garde à ce qui vit là-bas : ce n'est plus tout à fait vivant.
 
 codex aion
 titre AION
@@ -1381,3 +1381,95 @@ dit AION | neutre | Fluctuation du Puits d'Éther. Rétablissement des flux en c
 plan 4 joueur
 dit AION | grave | Signature dimensionnelle inconnue. Anomalie localisée sur l'allée centrale. Protocole d'interception engagé.
 dit Le monde | grave | Autour de vous, des gardes se tournent. Il faut disparaître : accroupi, dans l'ombre des ruelles, à l'ouest de la place.
+
+# ===================================================================================== CHAPITRE II — AETHÉRIA, ACTE II
+# « Les expériences interdites » : le premier pont, les Terres corrompues, Ilyan et les survivants des cages de cristal.
+# Les lieux : zone aetheria.<pont1|terres|labo|labo_dedans>. Drapeaux posés par le moteur (terres.rs) : aeth_survivant1..3
+# (une cage brisée), aeth_survivants (les trois, Ilyan retrouvé), aeth_echantillons (trois champignons violets, après les cages),
+# aeth_experiences (entré dans le laboratoire, après les échantillons).
+
+quete a2_05
+titre Au-delà du premier pont
+chapitre Chapitre II · Acte II : Les expériences interdites
+resume La porte du premier pont s'est effacée. À l'ouest de la cité, il mène aux Terres corrompues, les anciens Jardins du Savoir, dont aucun rapport ne parle plus.
+objectif pont | zone aetheria.pont1 | Traverser le premier pont, à l'ouest de la cité
+objectif terres | zone aetheria.terres | Observer la végétation corrompue des Terres ! codex terres ; note Des arbres morts, des cristaux violets qui poussent comme des ronces. Quelque chose rôde entre eux : mieux vaut les contourner.
+objectif labo | zone aetheria.labo | Atteindre les installations scientifiques, au cœur des Terres ! place ilyan
+termine xp 150 ; quete a2_06 acceptee ; note Une voix étouffée, derrière la serre : « Par ici ! Pas un bruit... »
+
+quete a2_06
+titre Les sujets oubliés
+chapitre Chapitre II · Acte II : Les expériences interdites
+resume Autour du laboratoire des Terres, des cages de cristal violet, et des gens dedans. Un chercheur s'est caché derrière la serre : il sait ce qui s'est passé ici.
+avec ilyan
+objectif chercheur | dialogue | Retrouver le chercheur caché derrière la serre @ ilyan
+objectif liberer | drapeau aeth_survivants | Libérer les trois survivants des cages de cristal (briser un cristal suffit)
+objectif echantillons | drapeau aeth_echantillons | Cueillir trois champignons lumineux violets, des échantillons de la corruption
+objectif experiences | drapeau aeth_experiences | Entrer dans le laboratoire et découvrir les expériences ! codex experiences ; note Des cuves de verre, vides ou brisées, des registres : on a fondu des êtres vivants avec des cristaux d'Éther. La dernière cuve porte une étiquette : « Sujet zéro ».
+objectif retour | dialogue | Rapporter à Ilyan ce que vous avez vu @ ilyan
+termine xp 300 ; codex prototype ; quete a2_07 acceptee
+
+quete a2_07
+titre Le laboratoire des Origines
+chapitre Chapitre II · Acte II : Les expériences interdites
+resume Sous la serre, le Laboratoire des Origines, où Azrael menait ses expériences. Le sujet zéro y est descendu. Ilyan connaît le chemin.
+a_venir
+
+perso ilyan
+nom Ilyan
+role Botaniste des Jardins du Savoir
+entree ilyan.fin ? quete a2_06 terminee
+entree ilyan.rapport ? quete a2_06 active, objectif a2_06.experiences
+entree ilyan.attente ? quete a2_06 active, objectif a2_06.chercheur
+entree ilyan.rencontre ? quete a2_06 active
+entree ilyan.inconnu
+
+noeud ilyan.inconnu
+dit Ilyan | inquiet | Chut ! Pas un bruit. Elles entendent tout.
+
+noeud ilyan.rencontre
+dit Ilyan | inquiet | Ne bougez pas... Vous n'êtes pas l'un d'eux. Vous venez de la cité ? Par le pont ?
+dit Ilyan | neutre | Ilyan. Botaniste. Ici, c'étaient les Jardins du Savoir : des plantes nourries d'Éther, des serres qui chantaient.
+dit Ilyan | grave | Puis la Division des Origines est arrivée. Ils voulaient fondre le vivant avec l'Éther. Les bêtes des jardins d'abord. Ensuite, nous.
+choix Qui commandait cette division ? -> ilyan.azrael
+choix Ces créatures, dehors ? -> ilyan.betes
+choix Que puis-je faire ? -> ilyan.aide
+
+noeud ilyan.azrael
+dit Ilyan | grave | Un nom revenait sur chaque ordre : Azrael. On ne l'a jamais vu ici. Ses ordres arrivaient scellés, par la cité.
+apres ilyan.aide
+
+noeud ilyan.betes
+dit Ilyan | grave | Les cerfs des jardins, les gardiens de pierre des serres. Le cristal les a changés. Ils ne dorment plus, ils ne mangent plus. Ils gardent.
+apres ilyan.aide
+
+noeud ilyan.aide
+dit Ilyan | neutre | Ceux qui ont refusé ont fini dans les cages de cristal, autour du laboratoire. Un cristal brisé, et la cage se défait.
+dit Ilyan | neutre | Et rapportez-moi trois champignons violets, ceux qui luisent au pied des cristaux. Ils boivent la corruption : je pourrai la mesurer.
+dit Ilyan | grave | Puis entrez dans le laboratoire. Vous devez voir ce qu'ils ont fait. Moi, je ne peux plus.
+effet objectif a2_06.chercheur ; relation ilyan +1
+
+noeud ilyan.attente
+dit Ilyan | neutre | Les cages, les champignons violets, puis le laboratoire. Je ne bouge pas d'ici.
+
+noeud ilyan.rapport
+dit Ilyan | grave | Vous l'avez vu. Les cuves, les registres... et celle du sujet zéro, brisée de l'intérieur.
+dit Ilyan | inquiet | Ces champignons... la corruption y a doublé en un mois. Elle se nourrit de l'Éther du Puits. Si le Puits faiblit, c'est peut-être aussi à cause d'ici.
+effet prend glowcap_violet 3 ; objectif a2_06.retour ; relation ilyan +2
+dit Ilyan | grave | Le sujet zéro est descendu sous la serre, dans le Laboratoire des Origines. Tout ce qu'Azrael y a laissé y est encore. Et lui aussi.
+
+noeud ilyan.fin
+dit Ilyan | neutre | Le Laboratoire des Origines est sous la serre. Je vous y conduirai, quand vous serez prêt.
+dit Ilyan | inquiet | Mais pas encore. Ce qui vit en bas n'a plus peur de rien.
+
+codex terres
+titre Les Terres corrompues
+texte Autrefois les Jardins du Savoir, où les botanistes d'Aethéria cultivaient des plantes nourries d'Éther. Aujourd'hui des arbres morts, des cristaux violets qui percent le sol, et des bêtes que la corruption a changées en gardiennes.
+
+codex experiences
+titre Les expériences de la Division des Origines
+texte Dans le laboratoire des Terres, des cuves et des registres : la Division des Origines a fondu des êtres vivants avec des cristaux d'Éther, bêtes d'abord, chercheurs ensuite. Les ordres étaient signés d'un seul nom : Azrael.
+
+codex prototype
+titre Le sujet zéro
+texte Le premier être fondu avec un cristal corrompu, celui que les registres appellent « Prototype Zéro ». Sa cuve a été brisée de l'intérieur. Il serait descendu sous la serre, dans le Laboratoire des Origines.

@@ -173,3 +173,58 @@ fn l_acte_i_d_aetheria_se_joue_jusqu_au_bout() {
     s.talk_camp("naelia"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("Azrael")), "{l:?}"); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); }
     assert_eq!(s.quest_state("a2_04"), St::Terminee); assert!(!s.flag("aeth_recherche"), "statut de visiteur"); assert!(s.flag("aeth_pont1"), "le premier pont");
 }
+
+/// Peut-on entrer à pied dans le laboratoire des Terres ? Un parcours de cases libres (deux de haut, un sol dessous, une
+/// marche d'au plus un bloc) depuis le dehors jusqu'à l'intérieur.
+fn on_entre_a_pied(s: &Session, from: [i32; 3], into: ([i32; 3], [i32; 3])) -> bool {
+    let free = |x: i32, y: i32, z: i32| { let a = s.world.get(x, y, z).unwrap_or(1); let b = s.world.get(x, y + 1, z).unwrap_or(1); let f = s.world.get(x, y - 1, z).unwrap_or(0);
+        !alw_core::blocks::is_solid(a) && !alw_core::blocks::is_solid(b) && alw_core::blocks::is_solid(f) };
+    let mut seen = std::collections::HashSet::new(); let mut q = std::collections::VecDeque::new(); q.push_back(from); seen.insert(from);
+    while let Some(p) = q.pop_front() { if seen.len() > 60000 { return false; }
+        if (0..3).all(|i| p[i] >= into.0[i] && p[i] <= into.1[i]) { return true; }
+        for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { for dy in [0, 1, -1, -2] { let n = [p[0] + dx, p[1] + dy, p[2] + dz]; if (n[0] - from[0]).abs() > 70 || (n[2] - from[2]).abs() > 70 { continue; }
+            if free(n[0], n[1], n[2]) && (dy <= 0 || !alw_core::blocks::is_solid(s.world.get(p[0], p[1] + 2, p[2]).unwrap_or(1))) { if seen.insert(n) { q.push_back(n); } break; } } } }
+    false
+}
+
+#[test]
+fn l_acte_ii_d_aetheria_les_terres_corrompues() {
+    use alw_core::recit::St; let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5);
+    // l'acte I joué d'un trait : le premier pont s'ouvre, l'acte II commence
+    for q in ["a2_01", "a2_02", "a2_03"] { s.camp_do(&format!("quete {q} terminee")).unwrap(); } s.camp_do("quete a2_04 acceptee").unwrap();
+    for o in ["toit", "dedans", "sortir", "naelia"] { s.camp_do(&format!("objectif a2_04.{o}")).unwrap(); } skip(&mut s); run(&mut s, 0.3);
+    assert_eq!(s.quest_state("a2_04"), St::Terminee); assert!(s.quest_state("a2_05").active(), "l'acte II commence");
+    let c = alw_core::aetheria::DIMS[0].center; let loc = |p: [i32; 3]| [p[0] - c[0], p[1], p[2] - c[1]];
+    println!("pont : {} à {} ; labo {:?} ; cages {:?} ; Ilyan {:?}", alw_core::aetheria::bridge_begin(0), alw_core::aetheria::bridge_end(0), alw_core::aetheria::labo(), alw_core::aetheria::cages(), alw_core::aetheria::ilyan_spot());
+    // Quête 05 : le pont, les Terres (les créatures y sont), le laboratoire ; Ilyan s'y cache
+    aller(&mut s, "pont1"); assert!(s.camp.done.contains("a2_05.pont"), "{:?}", s.camp.done); assert!(s.aeth.terres_pop, "les créatures paraissent");
+    let places = Session::terres_places(); println!("places des créatures : {}", places.len()); assert!(places.len() >= 9, "{} places", places.len());
+    aller(&mut s, "terres"); assert!(s.camp.done.contains("a2_05.terres"), "{:?}", s.camp.done); run(&mut s, 1.0);
+    let betes = s.horde.foes.iter().filter(|f| f.dead == 0.0).count(); println!("créatures autour du laboratoire : {betes}");
+    // un tour des Terres : chaque créature paraît à l'approche de sa place
+    let mut vu = std::collections::HashSet::new(); let c0 = alw_core::aetheria::LANDS[0].1; for k in 0..10 { let a = k as f64 * 0.628; let w = alw_core::aetheria::world([c0[0] + (a.cos() * 80.0) as i32, 0, c0[1] + (a.sin() * 80.0) as i32]);
+        let (x, z) = (w[0] as f64 + 0.5, w[2] as f64 + 0.5); let y = alw_core::aetheria::ground(x, z).map_or(30.0, |g| g.floor() + 1.0); s.player.p = [x, y, z]; ready(&mut s); s.player.p = [x, y, z]; run(&mut s, 0.6); for (i, v) in s.aeth.terres_slots.iter().enumerate() { if *v == 1 { vu.insert(i); } } }
+    let vues = vu.len(); let vivantes = s.horde.foes.iter().filter(|f| f.dead == 0.0).count(); println!("créatures parues pendant le tour : {vues}, encore là : {vivantes}"); assert!(vues >= 9, "{vues}");
+    aller(&mut s, "labo"); skip(&mut s); run(&mut s, 0.3); assert_eq!(s.quest_state("a2_05"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_06").active());
+    let il = s.npc("ilyan").expect("Ilyan est là"); println!("Ilyan {:?}", loc([il[0] as i32, il[1] as i32, il[2] as i32]));
+    // on entre dans le laboratoire à pied, depuis le pied de la porte du côté du pont (ou d'ailleurs)
+    let (r, y, _) = alw_core::aetheria::labo().unwrap(); let out = alw_core::aetheria::world([r[2] + 8, y + 1, (r[1] + r[3]) / 2]); s.player.p = [out[0] as f64 + 0.5, out[1] as f64 + 2.0, out[2] as f64 + 0.5]; ready(&mut s);
+    let g = alw_core::aetheria::ground(out[0] as f64 + 0.5, out[2] as f64 + 0.5).map_or(out[1], |g| g.floor() as i32 + 1);
+    let a_pied = on_entre_a_pied(&s, [out[0], g, out[2]], alw_core::aetheria::zone("labo_dedans").unwrap()); println!("on entre à pied dans le laboratoire : {a_pied}");
+    // Quête 06 : Ilyan ; les cages brisées (pour de vrai, un cristal ôté) ; trois champignons ; le laboratoire ; Ilyan
+    s.player.p = [il[0] + 1.5, il[1], il[2]]; ready(&mut s); s.talk_camp("ilyan"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("Ilyan")), "{l:?}");
+    repondre(&mut s, "Qui commandait"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("Azrael")), "{l:?}"); s.camp_next(); run(&mut s, 0.2);
+    assert!(s.camp.done.contains("a2_06.chercheur"), "{:?}", s.camp.done);
+    for (i, k) in alw_core::aetheria::cages().iter().enumerate() { let w = alw_core::aetheria::world(*k); s.player.p = [w[0] as f64 + 3.5, w[1] as f64, w[2] as f64 + 0.5]; ready(&mut s);
+        assert_eq!(name(&s, [w[0] + 1, w[1], w[2] + 1]), "crystal_violet", "la cage {i} est bâtie"); assert_eq!(name(&s, [w[0], w[1], w[2]]), "air", "le prisonnier a de la place");
+        s.world.edit_many(&[(w[0] + 1, w[1], w[2] + 1, 0)]); run(&mut s, 0.6); assert!(s.flag(&format!("aeth_survivant{}", i + 1)), "cage {i} libérée"); }
+    run(&mut s, 0.6); assert!(s.camp.done.contains("a2_06.liberer"), "{:?}", s.camp.done);
+    s.camp_do("donne glowcap_violet 3").unwrap(); run(&mut s, 1.2); assert!(s.camp.done.contains("a2_06.echantillons"), "{:?}", s.camp.done);
+    aller(&mut s, "labo_dedans"); run(&mut s, 0.6); assert!(s.camp.done.contains("a2_06.experiences"), "{:?}", s.camp.done);
+    s.player.p = [il[0] + 1.5, il[1], il[2]]; ready(&mut s); s.talk_camp("ilyan"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("sujet zéro")), "{l:?}"); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); }
+    assert_eq!(s.quest_state("a2_06"), St::Terminee, "{:?}", s.camp.done); assert_eq!(s.count("glowcap_violet"), 0, "Ilyan a pris les échantillons");
+    assert!(s.quest_state("a2_07").active() || s.quest_state("a2_07") != St::Indisponible, "la suite s'annonce : {:?}", s.quest_state("a2_07"));
+    // de retour dans la cité, les créatures s'en vont
+    aller(&mut s, "puits"); run(&mut s, 0.2); assert!(!s.aeth.terres_pop); println!("créatures après le retour : {}", s.horde.foes.len());
+    assert!(a_pied, "on doit pouvoir entrer à pied dans le laboratoire");
+}

@@ -358,7 +358,7 @@ jobs:
           shot aeth_pnj -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_pnj
           shot aeth_piquenique -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_piquenique
           shot aeth_naelia -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_naelia
-          shot aeth_conseil -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 4096 aeth_conseil
+          shot aeth_labo -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_labo
           shot minimale -38.5 53 0.5 -20 52 -30 16.4 5 1280 720 1024 minimale
           shot haute -38.5 53 0.5 -20 52 -30 16.4 8 1280 720 4096 haute
           shot pluie -62 47 -55 -54 42 -51 16.4 4 1280 720 2048 pluie

@@ -168,8 +168,36 @@ pub fn placed(name: &str) -> Option<([i32; 4], i32, i32)> {
     layout().placed.iter().filter(|p| p.0 == name).map(|&(_, o, y, rot)| { let (_, d, h) = m.size; let half = (d - 1) / 2; let (bu, bw) = match rot % 4 { 0 => (0, half), 1 => (half, 0), 2 => (0, -half), _ => (-half, 0) };
         (place_of(m, o[0] + bu, o[1] + bw, rot).0, y, h) }).min_by_key(|(r, _, _)| (r[0] + r[2]).pow(2) + (r[1] + r[3]).pow(2))
 }
+/// Le même, mais l'exemplaire le plus proche du point local `at` (le laboratoire des Terres corrompues, pas celui de la ville).
+pub fn placed_near(name: &str, at: [i32; 2]) -> Option<([i32; 4], i32, i32)> { near_in(&layout().placed, name, at) }
+fn near_in(list: &[(&'static str, [i32; 2], i32, u8)], name: &str, at: [i32; 2]) -> Option<([i32; 4], i32, i32)> {
+    let m = crate::aeth_patrons::MODELS.iter().find(|m| m.name == name)?;
+    list.iter().filter(|p| p.0 == name).map(|&(_, o, y, rot)| { let (_, d, h) = m.size; let half = (d - 1) / 2; let (bu, bw) = match rot % 4 { 0 => (0, half), 1 => (half, 0), 2 => (0, -half), _ => (-half, 0) };
+        (place_of(m, o[0] + bu, o[1] + bw, rot).0, y, h) }).min_by_key(|(r, _, _)| (r[0] + r[2] - 2 * at[0]).pow(2) + (r[1] + r[3] - 2 * at[1]).pow(2))
+}
+/// Le relief d'un territoire en un point local (le niveau du sol), s'il y a de la terre là.
+pub fn land_height(k: usize, u: f64, w: f64) -> Option<i32> { land_top(k, u, w).map(|y| y as i32) }
+/// Le laboratoire des Terres corrompues (premier territoire).
+pub fn labo() -> Option<([i32; 4], i32, i32)> { placed_near("laboratoire", LANDS[0].1) }
+/// Les trois cages de cristal des Terres corrompues : la case où se tient chaque prisonnier (local), autour du laboratoire.
+pub fn cages() -> [[i32; 3]; 3] {
+    static R: OnceLock<[[i32; 3]; 3]> = OnceLock::new();
+    *R.get_or_init(|| { let (cx, cz) = (LANDS[0].1[0], LANDS[0].1[1]); let back = [-BRIDGE_DIR[0][0], -BRIDGE_DIR[0][1]]; let side = [-back[1], back[0]];
+        [(-24, 24), (26, 18), (-6, -34)].map(|(s, f)| { let (u, w) = (cx + side[0] * s + back[0] * f, cz + side[1] * s + back[1] * f); [u, land_top(0, u as f64, w as f64).map_or(L0, |y| y as i32) + 1, w] }) })
+}
+/// Les cases de cristal d'une cage (le prisonnier en `c`) : quatre piliers, deux barreaux par face, un toit.
+pub fn cage_cells(c: [i32; 3]) -> Vec<[i32; 3]> {
+    let mut v = Vec::new(); for dy in 0..4 { for dx in -1..=1 { for dz in -1..=1 { if dx == 0 && dz == 0 && dy < 3 { continue; }
+        let corner = dx != 0 && dz != 0; if dy == 3 || corner || dy != 1 { v.push([c[0] + dx, c[1] + dy, c[2] + dz]); } } } } v
+}
+/// Ilyan, le chercheur caché : derrière la serre, à l'abri des créatures (local, le sol + 1).
+pub fn ilyan_spot() -> [i32; 3] {
+    static R: OnceLock<[i32; 3]> = OnceLock::new();
+    *R.get_or_init(|| { let (cx, cz) = (LANDS[0].1[0], LANDS[0].1[1]); let back = [-BRIDGE_DIR[0][0], -BRIDGE_DIR[0][1]]; let side = [-back[1], back[0]];
+        let (u, w) = (cx + side[0] * 42 + back[0] * -32, cz + side[1] * 42 + back[1] * -32); [u, land_top(0, u as f64, w as f64).map_or(L0, |y| y as i32) + 1, w] })
+}
 /// Les lieux d'Aethéria que reconnaissent les objectifs de quête (« zone aetheria.<nom> »), en coordonnées du monde.
-pub const ZONES: [&str; 5] = ["allee", "puits", "refuge", "conseil", "toit"];
+pub const ZONES: [&str; 9] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans"];
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
     let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
     match name {
@@ -178,6 +206,11 @@ pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
         "refuge" => { let r = refuge(); w([r[0] - 3, r[1] - 1, r[2] - 3], [r[0] + 3, r[1] + 3, r[2] + 3]) }
         "conseil" => { let (r, y, h) = placed("hôtel du Conseil")?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) } // dedans
         "toit" => { let (r, y, h) = placed("hôtel du Conseil")?; w([r[0], y + h - 4, r[1]], [r[2], CH as i32 - 1, r[3]]) } // sur les toits
+        // le premier pont, passé sa porte ; les Terres corrompues ; les abords et l'intérieur du laboratoire
+        "pont1" => { let (a, e) = (bridge_begin(0) + 20, bridge_end(0) - 8); w([-e, 0, -9], [-a, CH as i32 - 1, 9]) }
+        "terres" => { let (c, r) = (LANDS[0].1, LANDS[0].2 as i32); w([c[0] - r - 30, 0, c[1] - r - 30], [-(bridge_end(0) - 8), CH as i32 - 1, c[1] + r + 30]) }
+        "labo" => { let (r, y, h) = labo()?; w([r[0] - 14, y - 4, r[1] - 14], [r[2] + 14, y + h + 6, r[3] + 14]) }
+        "labo_dedans" => { let (r, y, h) = labo()?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) }
         _ => None,
     }
 }
@@ -519,13 +552,20 @@ fn land(b: &mut B, k: usize) {
     let back = [-BRIDGE_DIR[k][0], -BRIDGE_DIR[k][1]]; let rot = rot_to(back[0] as f64, back[1] as f64); let side = [-back[1], back[0]];
     let set: &[(&str, i32, i32)] = match k { 0 => &[("laboratoire", 0, 0), ("serre aethérienne", 42, -20), ("autel céleste", -40, -10)], 1 => &[("centrale d'Éther", 0, 0), ("atelier d'automates", 46, 10), ("arsenal", -46, 10)], 2 => &[("caserne des Gardiens", 0, 0), ("bastion d'angle", 44, 18), ("bastion d'angle", -44, 18), ("tour de garde", 30, -40)], _ => &[("sanctuaire", 0, 0), ("cloître", 44, 0), ("autel céleste", -40, 6)] };
     for (i, (name, s, f)) in set.iter().enumerate() { let (u, w) = (cx + side[0] * s + back[0] * f, cz + side[1] * s + back[1] * f); let Some(y) = at(u - cx, w - cz) else { continue }; let m = model(name); let (_, o) = place_of(m, u, w, rot); put_model(b, m, o, y, rot, 100 + k as i32 * 10 + i as i32); }
+    // les Terres corrompues : trois cages de cristal violet où l'on a enfermé des survivants (le sol dégagé, une dalle sombre)
+    // un perron devant le laboratoire (son socle a trois blocs de haut) : on y monte à pied depuis le pont
+    if k == 0 { if let Some((r, y, _)) = near_in(&b.placed, "laboratoire", LANDS[0].1) { let f = back; let (along, edge) = if f[0] != 0 { (0, if f[0] > 0 { r[2] } else { r[0] }) } else { (2, if f[1] > 0 { r[3] } else { r[1] }) };
+        let (q0, q1) = if along == 0 { (r[1], r[3]) } else { (r[0], r[2]) };
+        for i in 1..=4 { let top = y + 4 - i; let e = edge + i * if along == 0 { f[0] } else { f[1] };
+            for q in q0..=q1 { let (u, w) = if along == 0 { (e, q) } else { (q, e) }; b.put([u, y - 8, w], [u, top, w], "aether_marble"); b.air([u, top + 1, w], [u, top + 4, w]); } } } }
+    if k == 0 { for c in cages() { b.air([c[0] - 2, c[1], c[2] - 2], [c[0] + 2, c[1] + 4, c[2] + 2]); b.put([c[0] - 1, c[1] - 1, c[2] - 1], [c[0] + 1, c[1] - 1, c[2] + 1], "obsidian"); for q in cage_cells(c) { b.n(q[0], q[1], q[2], "crystal_violet"); } } }
 }
 /// Le pont vers le territoire `k`, droit le long de son axe : un tablier de dix-sept blocs entre deux balustrades, des
 /// lanternes de cristal, des arches sous le tablier entre des piles qui plongent dans l'abîme, des pavillons à bannières ;
 /// au départ, la porte monumentale, et sa barrière d'énergie dans l'arche.
 fn bridge(b: &mut B, k: usize) -> Gate {
     let d = BRIDGE_DIR[k]; let start = bridge_start(k);
-    let land_c = LANDS[k].1; let along = land_c[0] * d[0] + land_c[1] * d[1]; let end = along - (0..400).find(|t| { let c = bridge_pt(k, along - t, 0); land_top(k, c[0] as f64, c[1] as f64).is_none() }).unwrap_or(0) + 6;
+    let end = bridge_end(k);
     let p = |s: i32, q: i32| -> [i32; 2] { bridge_pt(k, s, q) }; // s le long du pont, q en travers
     let face = rot_to(d[0] as f64, d[1] as f64); let y = L0;
     for s in start..=end { let arc = (s - start).rem_euclid(36); let depth = 2 + (8.0 * (1.0 - (std::f64::consts::PI * arc as f64 / 36.0).sin())) as i32;
@@ -606,6 +646,9 @@ fn on_bridge_start(u: f64, w: f64) -> bool { (0..4).any(|k| { let (d, s) = (BRID
 pub fn bridge_pt(k: usize, s: i32, q: i32) -> [i32; 2] { let d = BRIDGE_DIR[k]; let q = q + BRIDGE_OFF[k]; [d[0] * s - d[1] * q, d[1] * s + d[0] * q] }
 /// Là où le pont quitte la capitale : le dernier pas sur l'île, moins six (le tablier s'ancre dans le rocher).
 fn bridge_start(k: usize) -> i32 { static S: OnceLock<[i32; 4]> = OnceLock::new(); S.get_or_init(|| [0, 1, 2, 3].map(bridge_start_of))[k] }
+/// Où le pont `k` touche son territoire (six pas dans la terre).
+pub fn bridge_end(k: usize) -> i32 { let d = BRIDGE_DIR[k]; let land_c = LANDS[k].1; let along = land_c[0] * d[0] + land_c[1] * d[1]; along - (0..400).find(|t| { let c = bridge_pt(k, along - t, 0); land_top(k, c[0] as f64, c[1] as f64).is_none() }).unwrap_or(0) + 6 }
+pub fn bridge_begin(k: usize) -> i32 { bridge_start(k) }
 fn bridge_start_of(k: usize) -> i32 { let mut s = 0; while s < 600 { let c = bridge_pt(k, s, 0); if capital_top(c[0] as f64 + 0.5, c[1] as f64 + 0.5).is_none() { break; } s += 1; } s - 6 }
 /// La hauteur du sol (pour le relief lointain, la carte) : `None` au-dessus du vide.
 pub fn ground(x: f64, z: f64) -> Option<f64> { let (u, w) = (x - C[0] as f64, z - C[1] as f64); capital_top(u, w).map(|t| t.0).or_else(|| (0..4).find_map(|k| land_top(k, u, w))).or_else(|| islet_top(u, w).map(|t| t.0)) }
@@ -615,7 +658,8 @@ pub fn ground(x: f64, z: f64) -> Option<f64> { let (u, w) = (x - C[0] as f64, z 
 #[derive(Default, Clone, Debug)]
 pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[f64; 3]>, pub opened: [usize; 4], pad_t: f64, /** les habitants de la capitale (non enregistrés : on les recrée en arrivant) */ pub folk: Vec<crate::aeth_pnj::Walker>,
     /** les gardes pleinement simulés (indice dans `folk`) */ pub gardes: std::collections::HashMap<usize, crate::infiltration::Garde>,
-    /** la jauge d'Éther ; le niveau de la lame d'Éther (0 : pas encore) ; recherché par la garde */ pub ether: f64, pub blade: u8, pub wanted: bool }
+    /** la jauge d'Éther ; le niveau de la lame d'Éther (0 : pas encore) ; recherché par la garde */ pub ether: f64, pub blade: u8, pub wanted: bool,
+    /** les Terres corrompues : leurs créatures sont-elles là ; minuterie */ pub terres_pop: bool, pub terres_t: f64, pub terres_slots: [u8; 12] }
 /// Où l'on arrive : au milieu de la plate-forme, face à la cité (vers le nord).
 pub fn arrival() -> [f64; 3] { let p = world([PLATFORM[0], PLATFORM[1], PLATFORM[2]]); [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5] }
 /// Le portail aethérien du monde principal : l'arche au nord de la place de la dernière capitale (sa case de pied).
@@ -669,6 +713,7 @@ impl Session {
         // la lame d'Éther, remise par Naelia (le récit pose le drapeau « aeth_lame »)
         if self.flag("aeth_lame") && self.aeth.blade == 0 { self.aeth.blade = 1; self.aeth.ether = crate::infiltration::ETHER_MAX; self.notes.push("Lame d'Éther : le brassard se referme sur votre avant-bras droit. Touche F : une élimination silencieuse, par derrière, sur qui ne vous a pas repéré.".into()); }
         if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world); self.infiltration_tick(dt); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
+        self.terres_tick(dt);
         if self.dead.is_some() { self.aeth.pad_t = 0.0; return; }
         let feet = [self.player.p[0].floor() as i32, (self.player.p[1] + 0.05).floor() as i32, self.player.p[2].floor() as i32];
         if here {
