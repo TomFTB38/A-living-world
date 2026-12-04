@@ -248,7 +248,16 @@ fn nappe() -> VBuf {
     o
 }
 /// Les pièces de tous les archétypes, et la nappe, pour le tampon des modèles.
-pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..12 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o.push(("aethNappe", nappe())); o }
+pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..12 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o.push(("aethNappe", nappe())); for (n, c, g) in MARQUES { o.push((n, marque(c, g))); } o }
+/// Les marques de vigilance au-dessus des gardes : un point d'interrogation jaune (soupçon), orange (enquête), un point
+/// d'exclamation rouge (alerte, combat, recherche) ; lumineuses, pour se lire de loin.
+pub const MARQUES: [(&str, C, &str); 3] = [("aethSoupcon", [1.6, 1.4, 0.3], ".##.|#..#|..#.|....|..#."), ("aethEnquete", [1.7, 0.8, 0.2], ".##.|#..#|..#.|....|..#."), ("aethAlerte", [1.8, 0.25, 0.2], ".##.|.##.|.##.|....|.##.")];
+fn marque(c: C, glyph: &str) -> VBuf {
+    let mut o = VBuf::new(80); let s = 0.075;
+    for (j, row) in glyph.split('|').enumerate() { for (i, ch) in row.chars().enumerate() { if ch != '#' { continue; } let (x, y) = ((i as f64 - 2.0) * s, (4 - j) as f64 * s);
+        crate::mesher::bx(&mut o, x, y, -s * 0.5, x + s, y + s, s * 0.5, c[0], c[1], c[2], 0.0, 255.0, 255.0, kind::EMIT, true, 0.0, 255.0); } }
+    o
+}
 
 /// La grille d'un archétype, voxel par voxel (outil de contrôle) : (x, y, z, couleur, luit).
 pub fn voxels(k: usize) -> Vec<(i32, i32, i32, C, bool)> { let g = model(k); let mut o = Vec::new(); for y in 0..Y as i32 { for z in 0..Z as i32 { for x in -1..X as i32 - 1 { if let Some(v) = g.get(x, y, z) { o.push((x, y, z, v.c, v.glow)); } } } } o }

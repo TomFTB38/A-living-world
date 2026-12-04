@@ -103,3 +103,43 @@ fn on_parle_aux_habitants() {
     s.notes.clear(); s.tick(DT, Input::default(), Actions { place: true, ..Default::default() });
     let name = alw_core::aeth_pnj::NAMES[f.kind as usize]; assert!(s.notes.iter().any(|n| n.starts_with(name) && n.contains('«')), "il parle : {:?} (attendu {name})", s.notes);
 }
+
+/// Un garde posé devant le joueur (à `d` blocs dans la direction `yaw` du joueur), tourné de `face` (radians).
+fn garde(s: &mut Session, d: f64, face: f64, kind: u8) -> usize {
+    let p = s.player.p; let (x, z) = (p[0] + s.player.yaw.sin() * d, p[2] + s.player.yaw.cos() * d);
+    let mut w = alw_core::aeth_pnj::lineup(x, z).remove(kind as usize); w.yaw = face; w.p = [x, p[1], z]; w.a = [x, z]; w.b = [x, z]; s.aeth.folk.push(w); s.aeth.folk.len() - 1
+}
+fn en_place(s: &mut Session) { s.command("/aetheria"); ready(s); skip(s); run(s, 0.5);
+    // sur l'avenue de l'Est, en travers de la chaussée (plate dans ce sens) : loin de la plate-forme d'arrivée, qui est surélevée
+    let c = alw_core::aetheria::DIMS[0].center; let (x, z) = (c[0] as f64 + 186.5, c[1] as f64 - 3.5); let y = alw_core::aetheria::ground(x, z).unwrap().floor() + 1.0;
+    s.player.p = [x, y, z]; ready(s); run(s, 0.3); s.aeth.folk.clear(); s.aeth.gardes.clear(); s.player.yaw = 0.0; s.player.pitch = 0.0; s.player.p = [x, s.player.p[1], z]; }
+
+#[test]
+fn la_lame_d_ether_par_derriere_seulement() {
+    let mut s = session(); en_place(&mut s); assert!(s.aeth.blade >= 1, "la lame est au bras en arrivant");
+    let y = s.player.yaw; let k = garde(&mut s, 1.6, y, 6); // il regarde dans le même sens que nous : on est dans son dos
+    let m = s.blade_strike(); assert!(m.contains("neutralisé"), "{m}"); assert_eq!(s.aeth.folk[k].pose, 3, "il est à terre");
+    s.aeth.folk.clear(); let k = garde(&mut s, 1.6, y + std::f64::consts::PI, 6); // il nous fait face
+    let m = s.blade_strike(); assert!(m.contains("face"), "{m}"); assert_eq!(s.aeth.folk[k].pose, 0);
+    s.aeth.folk.clear(); garde(&mut s, 1.6, y, 7); let m = s.blade_strike(); assert!(m.contains("niveau II"), "le garde d'élite résiste à la lame de niveau I : {m}");
+    assert!(s.aeth_save().contains(" 1 "), "la lame est sauvegardée : {}", s.aeth_save());
+}
+
+#[test]
+fn les_gardes_voient_ce_qui_est_suspect() {
+    // un garde à 6 blocs, qui nous regarde : un passant qui ne fait rien de spécial ne l'inquiète pas…
+    let mut s = session(); en_place(&mut s); let k = garde(&mut s, 6.0, std::f64::consts::PI, 6);
+    run(&mut s, 3.0); assert!(s.aeth.gardes.get(&k).is_none_or(|g| g.sus < 0.05), "rien de suspect : {:?}", s.aeth.gardes.get(&k));
+    // …mais recherché, on est repéré en quelques secondes : soupçon, enquête, puis alerte et combat
+    s.aeth.wanted = true; let mut vus = Vec::new(); for _ in 0..60 { run(&mut s, 0.1); if let Some(g) = s.aeth.gardes.get(&k) { if vus.last() != Some(&g.etat) { vus.push(g.etat); } } }
+    use alw_core::infiltration::Etat; assert!(vus.contains(&Etat::Soupcon) && vus.contains(&Etat::Combat), "les états : {vus:?}");
+    assert!(s.notes.iter().any(|n| n.contains("repéré")), "l'alerte s'affiche : {:?}", s.notes);
+}
+
+#[test]
+fn un_mur_cache_du_regard_des_gardes() {
+    let mut s = session(); en_place(&mut s); s.aeth.wanted = true; let k = garde(&mut s, 6.0, std::f64::consts::PI, 6);
+    // un mur de pierre entre lui et nous
+    let p = s.player.p; let z = (p[2] + 3.0).floor() as i32; let e: Vec<(i32, i32, i32, u16)> = (-3..=3).flat_map(|dx| (0..4).map(move |dy| ((p[0].floor() as i32) + dx, p[1].floor() as i32 + dy, z, alw_core::blocks::by_name("stone").unwrap()))).collect();
+    s.world.edit_many(&e); run(&mut s, 3.0); assert!(s.aeth.gardes.get(&k).is_none_or(|g| g.sus < 0.05), "derrière le mur, il ne nous voit pas : {:?}", s.aeth.gardes.get(&k));
+}

@@ -441,6 +441,7 @@ impl ApplicationHandler for App {
                     _ if g.s.map.open => {}
                     _ if g.menu.is(hud::A_JOURNAL, &name) => { g.s.town.journal = !g.s.town.journal; }
                     _ if g.menu.is(hud::A_QUEST, &name) => { g.s.toggle_book(); }
+                    _ if g.menu.is(hud::A_BLADE, &name) && !g.s.inv_open => { let m = g.s.blade_strike(); g.say(m); }
                     _ if g.menu.is(hud::A_DROP, &name) && !g.s.inv_open => { let all = g.keys.contains(&KeyCode::ShiftLeft) || g.keys.contains(&KeyCode::ShiftRight); g.s.throw_held(all); }
                     _ if g.menu.is(hud::A_INV, &name) => { let on = !g.s.inv_open; g.s.inv_open = on; if !on { g.s.drop_slot(None); g.s.close_chest(); } g.grab(!on); }
                     _ if g.menu.is(hud::A_VIEW, &name) => { g.s.third = !g.s.third; let m = if g.s.third { "Troisième personne" } else { "Première personne" }; g.say(m.into()); }

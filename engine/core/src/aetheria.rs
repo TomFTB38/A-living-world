@@ -579,7 +579,9 @@ pub fn ground(x: f64, z: f64) -> Option<f64> { let (u, w) = (x - C[0] as f64, z 
 // --------------------------------------------------------------------------------------------- dans la partie
 /// Ce que la partie retient d'Aethéria (enregistré) : d'où l'on est venu, le dernier endroit sûr, les portes ouvertes.
 #[derive(Default, Clone, Debug)]
-pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[f64; 3]>, pub opened: [usize; 4], pad_t: f64, /** les habitants de la capitale (non enregistrés : on les recrée en arrivant) */ pub folk: Vec<crate::aeth_pnj::Walker> }
+pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[f64; 3]>, pub opened: [usize; 4], pad_t: f64, /** les habitants de la capitale (non enregistrés : on les recrée en arrivant) */ pub folk: Vec<crate::aeth_pnj::Walker>,
+    /** les gardes pleinement simulés (indice dans `folk`) */ pub gardes: std::collections::HashMap<usize, crate::infiltration::Garde>,
+    /** la jauge d'Éther ; le niveau de la lame d'Éther (0 : pas encore) ; recherché par la garde */ pub ether: f64, pub blade: u8, pub wanted: bool }
 /// Où l'on arrive : au milieu de la plate-forme, face à la cité (vers le nord).
 pub fn arrival() -> [f64; 3] { let p = world([PLATFORM[0], PLATFORM[1], PLATFORM[2]]); [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5] }
 /// Le portail aethérien du monde principal : l'arche au nord de la place de la dernière capitale (sa case de pied).
@@ -609,6 +611,8 @@ impl Session {
         self.aeth.back = Some(back); let a = arrival(); self.aeth_jump(a, std::f64::consts::PI); self.aeth.safe = Some(a);
         if !self.flag("aetheria_vue") { self.camp.flags.insert("aetheria_vue".into()); self.camp_scene("aetheria"); self.earn(60.0, "Aethéria découverte"); self.notes.push("Aethéria, la cité de l'Éternité. Le portail de retour est sur la place, au pied de la plate-forme.".into()); }
         else { self.notes.push("Vous voici de retour à Aethéria.".into()); }
+        // la lame d'Éther : remise par Naelia dans l'histoire (acte I) ; tant que cette quête n'existe pas, on la reçoit en arrivant
+        if self.aeth.blade == 0 { self.aeth.blade = 1; self.aeth.ether = crate::infiltration::ETHER_MAX; self.notes.push("Vous portez une lame d'Éther au bras droit (touche F) : une élimination silencieuse, par derrière, sur un garde qui ne vous a pas repéré.".into()); }
     }
     /// Revenir dans le monde principal : là d'où l'on était parti, sinon au point de départ.
     pub fn aeth_leave(&mut self) { let to = self.aeth.back.unwrap_or(self.spawn); self.aeth_jump(to, 0.0); self.notes.push("Le portail vous rend au monde que vous connaissez.".into()); }
@@ -628,7 +632,7 @@ impl Session {
     }
     pub(crate) fn aeth_tick(&mut self, dt: f64) {
         let here = self.in_aetheria(); self.aeth.here += ((here as u8 as f64) - self.aeth.here) * (dt / 2.0).min(1.0);
-        if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
+        if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world); self.infiltration_tick(dt); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
         if self.dead.is_some() { self.aeth.pad_t = 0.0; return; }
         let feet = [self.player.p[0].floor() as i32, (self.player.p[1] + 0.05).floor() as i32, self.player.p[2].floor() as i32];
         if here {
@@ -652,13 +656,15 @@ impl Session {
             if on { self.aeth.pad_t += dt; if self.aeth.pad_t > 0.8 { self.aeth.pad_t = 0.0; let back = [pad[0] as f64 + 0.5, pad[1] as f64, pad[2] as f64 + 3.5]; self.aeth_enter(back); } } else { self.aeth.pad_t = 0.0; }
         }
     }
-    pub(crate) fn aeth_save(&self) -> String {
+    pub fn aeth_save(&self) -> String {
         let s = &self.aeth; let mut o = format!("aetheria {} {} {} {}", s.opened[0], s.opened[1], s.opened[2], s.opened[3]);
-        for p in [s.back, s.safe] { match p { Some(p) => o += &format!(" {:.2},{:.2},{:.2}", p[0], p[1], p[2]), None => o += " -" } } o + "\n"
+        for p in [s.back, s.safe] { match p { Some(p) => o += &format!(" {:.2},{:.2},{:.2}", p[0], p[1], p[2]), None => o += " -" } }
+        o + &format!(" {} {:.1} {}\n", s.blade, s.ether, s.wanted as u8) // la lame, la jauge d'Éther, recherché
     }
     pub(crate) fn aeth_load(&mut self, a: &[&str]) {
         for k in 0..4 { self.aeth.opened[k] = a.get(k).and_then(|x| x.parse().ok()).unwrap_or(0); }
         let pos = |x: Option<&&str>| x.and_then(|x| { let v: Vec<f64> = x.split(',').filter_map(|n| n.parse().ok()).collect(); (v.len() == 3).then(|| [v[0], v[1], v[2]]) });
         self.aeth.back = pos(a.get(4)); self.aeth.safe = pos(a.get(5));
+        self.aeth.blade = a.get(6).and_then(|x| x.parse().ok()).unwrap_or(0); self.aeth.ether = a.get(7).and_then(|x| x.parse().ok()).unwrap_or(0.0); self.aeth.wanted = a.get(8) == Some(&"1");
     }
 }
