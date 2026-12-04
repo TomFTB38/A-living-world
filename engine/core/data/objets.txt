@@ -575,6 +575,7 @@ egg_sentinelle | Œuf : La Sentinelle aethérienne | oeufs | 0.1 | 64 | Clic dro
 egg_vaelkar | Œuf : Vaelkar | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : Vaelkar. Pour essayer les créatures en créatif. |
 egg_neant | Œuf : La manifestation du Néant | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : la manifestation du Néant. Pour essayer les créatures en créatif. |
 egg_bete_corrompue | Œuf : bête corrompue | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : une bête corrompue. Pour essayer les créatures en créatif. |
+egg_prototype_zero | Œuf : Prototype Zéro | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : Prototype Zéro. Pour essayer les créatures en créatif. |
 egg_automate_ancien | Œuf : automate antique | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un automate antique. Pour essayer les créatures en créatif. |
 egg_leviathan | Œuf : le Léviathan | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Léviathan. Pour essayer les créatures en créatif. |
 egg_gardien_givre | Œuf : le Gardien du givre | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Gardien du givre. Pour essayer les créatures en créatif. |
