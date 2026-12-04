@@ -21,6 +21,7 @@ fn aces(x: vec3f) -> vec3f { return clamp(x * (2.51 * x + vec3f(0.03)) / (x * (2
   c = mix(vec3f(l), c, 1.14 - 0.08 * yg);
   /* Lumières chaudes, ombres à peine fraîches : une image plus dorée, qui garde du relief. */
   c *= mix(vec3f(0.97, 0.99, 1.03), mix(vec3f(1.07, 1.0, 0.88), vec3f(1.0, 1.0, 1.02), u.cascade.w), smoothstep(0.06, 0.8, l)); /* sauf dans Aethéria : le marbre reste blanc */
+  c *= 1.0 - 0.14 * u.cascade.w * smoothstep(0.55, 1.0, l); /* Aethéria : les blancs se tiennent un cran sous l'éblouissement */
   c = clamp(c, vec3f(0.0), vec3f(1.0));
   c = mix(c, c * c * (vec3f(3.0) - 2.0 * c), 0.2);
   let e = i.uv - vec2f(0.5); c *= 1.0 - 0.2 * smoothstep(0.2, 0.8, dot(e, e) * 1.6); /* vignetage d'objectif */

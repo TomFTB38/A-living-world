@@ -21,7 +21,7 @@
   let back = pow(sat(dot(vv, u.sun.xyz)), 5.0) * trans;
   let bl = u.sun_col.rgb * alb * vec3f(1.1, 1.3, 0.7) * back * sh * 0.55;
   let sky2 = sky_l * sky_l * (3.0 - 2.0 * sky_l); let vis = vao * ss * mix(0.85, 1.0, vao);
-  let ae = u.cascade.w; let sky_amb = mix(u.ground.rgb * 0.9, mix(u.hor.rgb, u.top.rgb, 0.4) * mix(vec3f(1.0, 0.95, 0.82), vec3f(1.0, 0.97, 0.9), ae) * 0.78, n.y * 0.5 + 0.5) * (1.0 + 0.5 * ae); /* Aethéria : le ciel d'Éther éclaire davantage les ombres, d'une lueur moins dorée */
+  let ae = u.cascade.w; let sky_amb = mix(u.ground.rgb * 0.9, mix(u.hor.rgb, u.top.rgb, 0.4) * mix(vec3f(1.0, 0.95, 0.82), vec3f(1.0, 0.97, 0.9), ae) * 0.78, n.y * 0.5 + 0.5) * (1.0 + 0.15 * ae); /* Aethéria : le ciel d'Éther éclaire davantage les ombres, d'une lueur moins dorée */
   let canopy = vec3f(0.27, 0.36, 0.13) * mix(1.0, 0.5, n.y * 0.5 + 0.5);
   let amb = mix(canopy * 1.75, sky_amb, sky2 * 0.8 + 0.2) * (0.6 + 0.4 * sky_l) * vis * 0.82; /* moins d'ambiance : les ombres ont du corps */
   // Sous terre : l'ambiance du ciel s'éteint là où il ne parvient pas ; reste une pénombre froide qui garde la roche lisible,

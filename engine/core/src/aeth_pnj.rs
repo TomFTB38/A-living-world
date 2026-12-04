@@ -207,7 +207,17 @@ fn model(k: usize) -> G {
             hair(&mut g, [0.7, 0.68, 0.66], [0.55, 0.53, 0.55], 2); for (x, z) in [(2, 0), (4, 3), (7, 1), (9, 5), (3, 6), (8, 7)] { g.set(x, 32, z, [0.55, 0.53, 0.55], false, false); }
         }
     }
-    g
+    thick_arms(&mut g); g
+}
+/// Des bras plus épais : chaque bras gagne un voxel vers l'extérieur et un vers l'avant, recopiés de la face qu'ils
+/// prolongent (la manche, le brassard, la main gardent leurs couleurs) ; ce qui y est déjà (une épaulière) reste.
+fn thick_arms(g: &mut G) {
+    for y in 13..=24 { for z in 0..Z as i32 { for (from, to) in [(0, -1), (11, 12)] {
+        if let Some(v) = g.get(from, y, z) { if g.get(to, y, z).is_none() && !v.body { g.set(to, y, z, v.c, v.glow, false); } }
+    } } }
+    for y in 13..=24 { for x in [-1, 0, 1, 10, 11, 12] {
+        if let Some(v) = g.get(x, y, 4) { if g.get(x, y, 5).is_none() && !v.body { g.set(x, y, 5, v.c, v.glow, false); } }
+    } }
 }
 
 /// La pièce d'un voxel : 0 corps, 1 tête, 2 bras droit, 3 bras gauche, 4 jambe droite, 5 jambe gauche.
@@ -217,7 +227,7 @@ fn part_of(x: i32, y: i32, v: &Vox) -> usize {
     if y <= 12 { return if x <= 5 { 4 } else { 5 }; } 0
 }
 /// Le pivot de chaque pièce, en voxels : là où elle s'articule (la septième, l'aura, est au sol sous les pieds).
-const PIVOT: [[f64; 3]; 8] = [[6.0, 0.0, 4.0], [6.0, 24.0, 4.0], [1.0, 23.0, 3.5], [11.0, 23.0, 3.5], [3.5, 13.0, 3.5], [8.5, 13.0, 3.5], [6.0, 0.0, 4.0], [6.0, 13.0, 3.5]];
+const PIVOT: [[f64; 3]; 8] = [[6.0, 0.0, 4.0], [6.0, 24.0, 4.0], [0.5, 23.0, 4.0], [11.5, 23.0, 4.0], [3.5, 13.0, 3.5], [8.5, 13.0, 3.5], [6.0, 0.0, 4.0], [6.0, 13.0, 3.5]];
 /// L'aura des puissants : un cercle de signes d'Éther qui luit au sol sous leurs pas et tourne lentement — cyan pour
 /// l'aristocrate, le prêtre, le garde d'élite et le souverain (or pâle pour lui), violet pour le transcendant.
 fn aura_of(k: usize) -> Option<(C, f64)> { match k { 4 => Some((CYAN, 0.75)), 5 => Some((CYAN, 0.8)), 7 => Some((CYAN, 0.7)), 9 => Some((VIOLET, 0.85)), 10 => Some(([1.4, 1.15, 0.55], 1.0)), _ => None } }
