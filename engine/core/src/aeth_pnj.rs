@@ -198,12 +198,12 @@ fn model(k: usize) -> G {
 
 /// La pièce d'un voxel : 0 corps, 1 tête, 2 bras droit, 3 bras gauche, 4 jambe droite, 5 jambe gauche.
 fn part_of(x: i32, y: i32, v: &Vox) -> usize {
-    if y >= 25 || (y == 24 && (2..=9).contains(&x)) { return 1; } if v.body { return 0; }
+    if y >= 25 || (y == 24 && (2..=9).contains(&x)) { return 1; } if v.body { return if y <= 12 { 7 } else { 0 }; } // (la jupe, la robe sous les hanches : sur les genoux quand on s'assied)
     if (13..=24).contains(&y) && x <= 1 { return 2; } if (13..=24).contains(&y) && x >= 10 { return 3; }
     if y <= 12 { return if x <= 5 { 4 } else { 5 }; } 0
 }
 /// Le pivot de chaque pièce, en voxels : là où elle s'articule (la septième, l'aura, est au sol sous les pieds).
-const PIVOT: [[f64; 3]; 7] = [[6.0, 0.0, 4.0], [6.0, 24.0, 4.0], [1.0, 23.0, 3.5], [11.0, 23.0, 3.5], [3.5, 13.0, 3.5], [8.5, 13.0, 3.5], [6.0, 0.0, 4.0]];
+const PIVOT: [[f64; 3]; 8] = [[6.0, 0.0, 4.0], [6.0, 24.0, 4.0], [1.0, 23.0, 3.5], [11.0, 23.0, 3.5], [3.5, 13.0, 3.5], [8.5, 13.0, 3.5], [6.0, 0.0, 4.0], [6.0, 13.0, 3.5]];
 /// L'aura des puissants : un cercle de signes d'Éther qui luit au sol sous leurs pas et tourne lentement — cyan pour
 /// l'aristocrate, le prêtre, le garde d'élite et le souverain (or pâle pour lui), violet pour le transcendant.
 fn aura_of(k: usize) -> Option<(C, f64)> { match k { 4 => Some((CYAN, 0.75)), 5 => Some((CYAN, 0.8)), 7 => Some((CYAN, 0.7)), 9 => Some((VIOLET, 0.85)), 10 => Some(([1.4, 1.15, 0.55], 1.0)), _ => None } }
@@ -216,8 +216,8 @@ fn aura(k: usize) -> VBuf {
 }
 
 /// Les six pièces de l'archétype `k`, faces cachées retirées (un voxel ne montre que ses faces au contact de l'air).
-fn mesh(k: usize) -> [VBuf; 7] {
-    let g = model(k); let mut out: [VBuf; 7] = std::array::from_fn(|_| VBuf::new(800)); out[6] = aura(k);
+fn mesh(k: usize) -> [VBuf; 8] {
+    let g = model(k); let mut out: [VBuf; 8] = std::array::from_fn(|_| VBuf::new(800)); out[6] = aura(k);
     for y in 0..Y as i32 { for z in 0..Z as i32 { for x in -1..X as i32 - 1 { let Some(v) = g.get(x, y, z) else { continue };
         let p = part_of(x, y, &v); let pv = PIVOT[p]; let (x0, y0, z0) = ((x as f64 - pv[0]) * V, (y as f64 - pv[1]) * V, (z as f64 - pv[2]) * V); let (x1, y1, z1) = (x0 + V, y0 + V, z0 + V);
         let (kd, l) = if v.glow { (kind::EMIT, 255.0) } else { (kind::FLAT, 0.0) };
@@ -233,10 +233,22 @@ fn mesh(k: usize) -> [VBuf; 7] {
     } } }
     out
 }
-const PART: [&str; 7] = ["Corps", "Tete", "BrasD", "BrasG", "JambeD", "JambeG", "Aura"];
-fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..12 * 7).map(|i| format!("aeth{}{}", PART[i % 7], i / 7)).collect())[k * 7 + p] }
-/// Les pièces de tous les archétypes, pour le tampon des modèles.
-pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..12 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o }
+const PART: [&str; 8] = ["Corps", "Tete", "BrasD", "BrasG", "JambeD", "JambeG", "Aura", "Jupe"];
+fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..12 * 8).map(|i| format!("aeth{}{}", PART[i % 8], i / 8)).collect())[k * 8 + p] }
+/// La nappe de pique-nique : un carré de 2,4 blocs à carreaux rouges et blancs, posé à plat, avec son panier d'osier
+/// (anse comprise), une miche et une cruche.
+fn nappe() -> VBuf {
+    let mut o = VBuf::new(400); let (h, n, s) = (0.015, 8, 2.4 / 8.0);
+    for j in 0..n { for i in 0..n { let (x, z) = (-1.2 + i as f64 * s, -1.2 + j as f64 * s); let c = if (i + j) % 2 == 0 { [0.78, 0.16, 0.14] } else { [0.95, 0.93, 0.88] };
+        face(&mut o, [x, h, z + s, x + s, h, z + s, x + s, h, z, x, h, z], [0.0, 1.0, 0.0], 0.0, 0.0, 255.0, 255.0, c, 255.0, 0.0, kind::FLAT); } }
+    let mut bx = |a: [f64; 3], b: [f64; 3], c: C| crate::actors::b(&mut o, [a[0], a[1], a[2], b[0], b[1], b[2]], c);
+    bx([0.35, h, 0.3], [0.8, 0.28, 0.62], [0.62, 0.45, 0.24]); bx([0.35, 0.28, 0.3], [0.8, 0.31, 0.62], [0.5, 0.34, 0.16]); // le panier
+    bx([0.55, 0.31, 0.3], [0.6, 0.46, 0.34], [0.5, 0.34, 0.16]); bx([0.55, 0.31, 0.58], [0.6, 0.46, 0.62], [0.5, 0.34, 0.16]); bx([0.55, 0.42, 0.3], [0.6, 0.46, 0.62], [0.5, 0.34, 0.16]); // l'anse
+    bx([-0.6, h, -0.5], [-0.25, 0.14, -0.3], [0.76, 0.52, 0.26]); bx([-0.15, h, 0.45], [0.0, 0.26, 0.6], [0.36, 0.5, 0.72]); // la miche, la cruche
+    o
+}
+/// Les pièces de tous les archétypes, et la nappe, pour le tampon des modèles.
+pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..12 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o.push(("aethNappe", nappe())); o }
 
 /// La grille d'un archétype, voxel par voxel (outil de contrôle) : (x, y, z, couleur, luit).
 pub fn voxels(k: usize) -> Vec<(i32, i32, i32, C, bool)> { let g = model(k); let mut o = Vec::new(); for y in 0..Y as i32 { for z in 0..Z as i32 { for x in -1..X as i32 - 1 { if let Some(v) = g.get(x, y, z) { o.push((x, y, z, v.c, v.glow)); } } } } o }
@@ -245,7 +257,10 @@ pub fn voxels(k: usize) -> Vec<(i32, i32, i32, C, bool)> { let g = model(k); let
 #[derive(Clone, Debug)]
 pub struct Walker { pub kind: u8, pub a: [f64; 2], pub b: [f64; 2], pub t: f64, pub dir: f64, pub speed: f64, pub pause: f64, pub phase: f64, pub p: [f64; 3], pub yaw: f64, pub moving: bool, pub seed: u32,
     /// pour qui flâne dans les rues : sa case (locale) et sa direction ; il va de case en case, sans tronçon fixe
-    pub roam: Option<[i32; 4]> }
+    pub roam: Option<[i32; 4]>,
+    /// la pose : 0 debout (ou en marche), 1 assis sur un bloc (un muret, une marche, un rebord), 2 assis par terre,
+    /// 3 allongé sur le dos ; 4 cherche un bloc où s'asseoir (au premier pas), 9 une nappe de pique-nique (pas un habitant)
+    pub pose: u8 }
 
 /// Pose de chaque habitant à l'instant : la marche balance bras et jambes en opposition ; à l'arrêt, il respire et
 /// regarde autour de lui. Seuls ceux à moins de `far` blocs de l'œil sont dessinés.
@@ -254,7 +269,8 @@ pub fn draws(folk: &[Walker], md: &crate::actors::Models, eye: [f64; 3], far: f6
     // les plus proches seulement (au plus 260 : la foule au loin se devine, de près chacun est dessiné)
     let mut near: Vec<(f64, &Walker)> = folk.iter().filter(|w| w.p[1] > -500.0).map(|w| ((w.p[0] - eye[0]).hypot(w.p[2] - eye[2]), w)).filter(|e| e.0 <= far).collect();
     near.sort_by(|a, b| a.0.total_cmp(&b.0)); near.truncate(260);
-    for (_, w) in near { let k = w.kind as usize; let t = w.phase;
+    for (_, w) in near { if w.pose == 9 { out.push(Draw { m: trs(w.p[0], w.p[1], w.p[2], w.yaw, 0.0, 1.0), r: md.part("aethNappe"), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 }); continue; }
+        let k = w.kind as usize; let t = w.phase;
         // la démarche dit le rang : les nobles et le souverain avancent droits, les bras presque immobiles ; le prêtre et le
         // transcendant glissent sous leur robe ; les gardes marchent au pas, bras tendus ; les autres vont leur train
         let (arm, leg, bb) = match k { 4 | 10 => (0.18, 0.28, 0.012), 5 | 9 => (0.12, 0.26, 0.008), 6 | 7 => (0.5, 0.62, 0.022), _ => (0.48, 0.6, 0.03) };
@@ -262,11 +278,18 @@ pub fn draws(folk: &[Walker], md: &crate::actors::Models, eye: [f64; 3], far: f6
         // à l'arrêt, celui qui parle accompagne ses mots d'un geste (un bras qui se lève et retombe, chacun à son tour)
         let talk = if !w.moving && w.seed >= 60_000 { let s = (t * 0.35 + w.seed as f64 * 1.7).sin(); if s > 0.55 { (s - 0.55) * 1.6 * (t * 2.6).sin().abs() } else { 0.0 } } else { 0.0 };
         let look = if w.moving { 0.0 } else { let s = (t * 0.1 + w.seed as f64).sin(); if s.abs() > 0.6 { s.signum() * (s.abs() - 0.6) * 1.5 } else { 0.0 } };
-        let base = trs(w.p[0], w.p[1] + bob, w.p[2], w.yaw, 0.0, 1.0);
+        // assis : les hanches à un voxel et demi au-dessus du siège (le bloc, ou le sol) ; allongé : tout le corps basculé
+        // sur le dos, relevé de l'épaisseur du dos
+        let base = match w.pose { 1 | 2 => trs(w.p[0], w.p[1] + 1.5 * V - 13.0 * V + bob * 0.3, w.p[2], w.yaw, 0.0, 1.0), 3 => trs(w.p[0], w.p[1] + 4.0 * V, w.p[2], w.yaw, -std::f64::consts::FRAC_PI_2, 1.0), _ => trs(w.p[0], w.p[1] + bob, w.p[2], w.yaw, 0.0, 1.0) };
+        let seated = matches!(w.pose, 1 | 2); let lying = w.pose == 3; let look = if lying { look * 0.3 } else { look };
         let mut put = |p: usize, m| out.push(Draw { m, r: md.part(part_name(k, p)), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 });
         let at = |p: usize| [(PIVOT[p][0] - 6.0) * V, PIVOT[p][1] * V, (PIVOT[p][2] - 4.0) * V];
         put(0, base); let h = at(1); put(1, mul(&base, &trs(h[0], h[1], h[2], look, 0.0, 1.0)));
-        for (p, s) in [(2, sw * arm - talk), (3, -sw * arm), (4, -sw * leg), (5, sw * leg)] { let a = at(p); put(p, mul(&base, &trs(a[0], a[1], a[2], 0.0, s, 1.0))); }
+        let q = std::f64::consts::FRAC_PI_2;
+        let rot: [(usize, f64); 5] = if seated { [(2, -0.45 - talk), (3, -0.45), (4, -q), (5, -q), (7, -q)] } // les jambes droit devant, les mains sur les genoux, la robe sur les genoux
+            else if lying { [(2, -2.9), (3, -2.9), (4, 0.06), (5, -0.06), (7, 0.0)] } // les mains derrière la tête
+            else { [(2, sw * arm - talk), (3, -sw * arm), (4, -sw * leg), (5, sw * leg), (7, 0.0)] };
+        for (p, s) in rot { let a = at(p); put(p, mul(&base, &trs(a[0], a[1], a[2], 0.0, s, 1.0))); }
         if aura_of(k).is_some() { put(6, trs(w.p[0], w.p[1], w.p[2], t * 0.12 + w.seed as f64, 0.0, 1.0)); }
     }
     out
@@ -280,7 +303,7 @@ pub fn population() -> Vec<Walker> {
     use crate::aetheria as ae; use crate::noise::hash_float;
     let c = ae::DIMS[0].center; let mut o = Vec::new(); let mut n = 0u32;
     let add = |o: &mut Vec<Walker>, kind: u8, a: [f64; 2], b: [f64; 2], seed: u32| { let h = |i: i32| hash_float(seed as i32, i, 77, 1);
-        let p = [c[0] as f64 + a[0], 0.0, c[1] as f64 + a[1]]; o.push(Walker { kind, a: [c[0] as f64 + a[0], c[1] as f64 + a[1]], b: [c[0] as f64 + b[0], c[1] as f64 + b[1]], t: h(1), dir: if h(2) < 0.5 { 1.0 } else { -1.0 }, speed: 1.1 + 0.5 * h(3), pause: 0.0, phase: h(4) * 6.0, p, yaw: 0.0, moving: false, seed, roam: None }); };
+        let p = [c[0] as f64 + a[0], 0.0, c[1] as f64 + a[1]]; o.push(Walker { kind, a: [c[0] as f64 + a[0], c[1] as f64 + a[1]], b: [c[0] as f64 + b[0], c[1] as f64 + b[1]], t: h(1), dir: if h(2) < 0.5 { 1.0 } else { -1.0 }, speed: 1.1 + 0.5 * h(3), pause: 0.0, phase: h(4) * 6.0, p, yaw: 0.0, moving: false, seed, roam: None, pose: 0 }); };
     // qui passe, selon la hauteur : le cœur riche (r < 110), la ville des artisans, la ville basse
     let pick = |r: f64, h: f64| -> u8 { let t: &[u8] = if r < 110.0 { &[4, 4, 5, 3, 6, 7, 4, 5, 3, 9, 4, 3] } else if r < 175.0 { &[1, 3, 0, 2, 6, 4, 1, 5, 0, 3] } else { &[0, 0, 1, 2, 2, 1, 0, 6, 8, 0, 2, 1, 0, 11, 9, 0] }; t[(h * t.len() as f64) as usize % t.len()] };
     for (ax, d) in [[1.0f64, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]].iter().enumerate() {
@@ -300,7 +323,7 @@ pub fn population() -> Vec<Walker> {
     while k < want && tries < 3_000_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 211, 1) * 680.0) as i32 - 340, (hash_float(tries, 0, 211, 2) * 680.0) as i32 - 340);
         if ae::walk_level(u, w) < 0 { continue; } k += 1; let seed = 20_000 + k as u32; let h = hash_float(seed as i32, 0, 77, 9);
         let (nc, hd) = roam_step([u, w], [0, 0], seed, 0, &|_| true); let cell = |q: [i32; 2]| [c[0] as f64 + q[0] as f64 + 0.5, c[1] as f64 + q[1] as f64 + 0.5];
-        o.push(Walker { kind: pick((u as f64).hypot(w as f64), h), a: cell([u, w]), b: cell(nc), t: hash_float(seed as i32, 1, 77, 9), dir: 1.0, speed: 1.0 + 0.6 * hash_float(seed as i32, 2, 77, 9), pause: 0.0, phase: h * 6.0, p: [cell([u, w])[0], 0.0, cell([u, w])[1]], yaw: 0.0, moving: true, seed, roam: Some([nc[0], nc[1], hd[0], hd[1]]) }); }
+        o.push(Walker { kind: pick((u as f64).hypot(w as f64), h), a: cell([u, w]), b: cell(nc), t: hash_float(seed as i32, 1, 77, 9), dir: 1.0, speed: 1.0 + 0.6 * hash_float(seed as i32, 2, 77, 9), pause: 0.0, phase: h * 6.0, p: [cell([u, w])[0], 0.0, cell([u, w])[1]], yaw: 0.0, moving: true, seed, roam: Some([nc[0], nc[1], hd[0], hd[1]]), pose: 0 }); }
     // Les attroupements : des groupes de trois à cinq qui bavardent, tournés les uns vers les autres — autour du Puits
     // d'Éther (sur le pourtour de la place, hors des deux fontaines des dieux) et sur les placettes de la ville (là où les
     // rues s'élargissent : au moins 60 cases libres de plain-pied autour). Ceux qui tomberaient dans un obstacle sont
@@ -314,7 +337,23 @@ pub fn population() -> Vec<Walker> {
     for (gi, g) in centers.iter().enumerate() { let n = 3 + (hash_float(gi as i32, 1, 67, 1) * 3.0) as usize; let a0 = hash_float(gi as i32, 2, 67, 1) * 6.3; let r = g[0].hypot(g[1]);
         for m in 0..n { let a = a0 + m as f64 / n as f64 * std::f64::consts::TAU; let d = 0.95 + 0.25 * hash_float(gi as i32, m as i32, 71, 1); let p = [g[0] + a.cos() * d, g[1] + a.sin() * d];
             let seed = 60_000 + (gi * 8 + m) as u32; add(&mut o, pick(r, hash_float(seed as i32, 0, 73, 1)), p, p, seed);
-            if let Some(w) = o.last_mut() { w.yaw = (g[0] - p[0]).atan2(g[1] - p[1]); w.speed = 0.0; } } }
+            if let Some(w) = o.last_mut() { w.yaw = (g[0] - p[0]).atan2(g[1] - p[1]); w.speed = 0.0; if hash_float(seed as i32, 3, 73, 1) < 0.22 { w.pose = 2; } } } } // (certains se sont assis par terre)
+    // Les pique-niques : une nappe, deux à quatre convives assis autour, et parfois un qui s'est allongé — sur l'herbe des
+    // jardins de la couronne du Puits d'Éther (entre les cerisiers), et sur une placette sur trois (la ville a très peu
+    // de verdure : on pique-nique aussi sur le marbre, au soleil)
+    let mut spots: Vec<[f64; 2]> = (0..14).map(|i| { let a = i as f64 / 14.0 * std::f64::consts::TAU + 0.2; [ae::PLAZA[0] as f64 + a.cos() * 21.0, ae::PLAZA[1] as f64 + a.sin() * 21.0] }).filter(|p| (p[0] - ae::PLAZA[0] as f64).abs() > 4.0 && (p[1] - ae::PLAZA[1] as f64).abs() > 4.0).collect();
+    spots.extend(centers.iter().skip(26).step_by(3).map(|c| [c[0] + 3.5, c[1] + 3.5]).filter(|p| ae::walk_level(p[0].floor() as i32, p[1].floor() as i32) >= 0));
+    for (pi, s) in spots.iter().enumerate() { let cpos = *s; let seed = 80_000 + pi as u32 * 8; let r = cpos[0].hypot(cpos[1]);
+        add(&mut o, 0, cpos, cpos, seed); if let Some(w) = o.last_mut() { w.pose = 9; w.speed = 0.0; w.yaw = hash_float(seed as i32, 0, 79, 1) * 6.3; }
+        let n = 2 + (hash_float(seed as i32, 1, 79, 1) * 3.0) as usize; let a0 = hash_float(seed as i32, 2, 79, 1) * 6.3;
+        for m in 0..n { let a = a0 + m as f64 / n as f64 * std::f64::consts::TAU; let lie = m == 0 && hash_float(seed as i32, 3, 79, 1) < 0.6;
+            let d = if lie { 0.9 } else { 1.55 }; let p = [cpos[0] + a.cos() * d, cpos[1] + a.sin() * d]; add(&mut o, pick(r, hash_float(seed as i32 + m as i32, 4, 79, 1)), p, p, seed + 1 + m as u32);
+            if let Some(w) = o.last_mut() { w.speed = 0.0; if lie { w.pose = 3; w.yaw = a.cos().atan2(a.sin()); /* tourné vers l'extérieur : il s'étend de tout son long vers la nappe */ } else { w.pose = 2; w.yaw = (cpos[0] - p[0]).atan2(cpos[1] - p[1]); } } } }
+    // Ceux qui cherchent où s'asseoir : sur un muret, une marche, le rebord d'un bassin (trouvé au premier pas, dans le
+    // monde) ; s'il n'y a rien autour, ils repartent flâner
+    let mut k2 = 0; let mut tries = 0; while k2 < 600 && tries < 600_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 227, 1) * 680.0) as i32 - 340, (hash_float(tries, 0, 227, 2) * 680.0) as i32 - 340);
+        if ae::walk_level(u, w) < 0 { continue; } k2 += 1; let seed = 90_000 + k2 as u32; let p = [u as f64 + 0.5, w as f64 + 0.5];
+        add(&mut o, pick((u as f64).hypot(w as f64), hash_float(seed as i32, 0, 83, 1)), p, p, seed); if let Some(w) = o.last_mut() { w.pose = 4; w.speed = 0.0; } }
     for (i, x) in [-7.0, 7.0, -5.0, 5.0].iter().enumerate() { add(&mut o, if i < 2 { 7 } else { 6 }, [*x, 84.0], [*x, 84.0], 900 + i as u32); } // les gardes au pied de l'escalier du palais
     add(&mut o, 10, [0.0, 60.0], [0.0, 60.0], 999); // le souverain, sur la terrasse
     o
@@ -343,7 +382,7 @@ pub fn stand(world: &impl crate::player::Voxels, x: f64, z: f64) -> Option<f64> 
 /// Les douze archétypes côte à côte, immobiles, tournés vers -x (pour la capture de contrôle) : sur une ligne nord-sud
 /// centrée en (x, z), un pas et demi l'un de l'autre.
 pub fn lineup(x: f64, z: f64) -> Vec<Walker> {
-    (0..12).map(|k| { let p = [x, 0.0, z + (k as f64 - 5.5) * 1.45]; Walker { kind: k as u8, a: [p[0], p[2]], b: [p[0], p[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: k as f64, p, yaw: -std::f64::consts::FRAC_PI_2, moving: false, seed: k as u32, roam: None } }).collect()
+    (0..12).map(|k| { let p = [x, 0.0, z + (k as f64 - 5.5) * 1.45]; Walker { kind: k as u8, a: [p[0], p[2]], b: [p[0], p[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: k as f64, p, yaw: -std::f64::consts::FRAC_PI_2, moving: false, seed: k as u32, roam: None, pose: 0 } }).collect()
 }
 /// Un pas de temps : chacun avance sur son tronçon, s'arrête au bout, se retourne ; il suit le sol (les marches comprises).
 pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels) {
@@ -367,6 +406,17 @@ pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels) {
             w.p = [x, if w.p[1] == 0.0 { y } else { w.p[1] + (y - w.p[1]) * (dt * 10.0).min(1.0) }, z]; continue;
         }
         let (dx, dz) = (w.b[0] - w.a[0], w.b[1] - w.a[1]); let len = dx.hypot(dz);
+        if w.pose == 4 { // trouver un bloc où s'asseoir, à trois cases au plus : un bloc plein à hauteur des hanches, de l'air au-dessus
+            let Some(y) = stand(world, w.a[0], w.a[1]) else { continue }; let (bx, bz, yf) = (w.a[0].floor() as i32, w.a[1].floor() as i32, y.floor() as i32);
+            let solid = |x: i32, y: i32, z: i32| world.get(x, y, z).is_some_and(|b| b != 0 && crate::blocks::is_solid(b) && crate::blocks::BLOCKS[b as usize].shape == crate::blocks::Shape::Cube);
+            let mut seat = None;
+            'f: for r in 0..=3i32 { for dz in -r..=r { for dx in -r..=r { if dx.abs().max(dz.abs()) != r { continue; } let (cx, cz) = (bx + dx, bz + dz);
+                if solid(cx, yf, cz) || solid(cx, yf + 1, cz) || !solid(cx, yf - 1, cz) { continue; }
+                for (ex, ez) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { if solid(cx + ex, yf, cz + ez) && !solid(cx + ex, yf + 1, cz + ez) && !solid(cx + ex, yf + 2, cz + ez) { seat = Some((cx, cz, ex, ez)); break 'f; } } } } }
+            if let Some((cx, cz, ex, ez)) = seat { let (x, z) = (cx as f64 + 0.5 + ex as f64 * 0.75, cz as f64 + 0.5 + ez as f64 * 0.75); w.a = [x, z]; w.b = w.a; w.p = [x, yf as f64 + 1.0, z]; w.yaw = (-ex as f64).atan2(-ez as f64); w.pose = 1; }
+            else { w.pose = 0; w.speed = 1.0 + 0.5 * crate::noise::hash_float(w.seed as i32, 1, 7, 7); w.roam = Some([bx - c[0], bz - c[1], 0, 0]); }
+            continue; }
+        if w.pose == 1 { w.moving = false; w.phase += dt; continue; } // assis sur son bloc : il n'en bouge plus
         if len < 0.5 { w.moving = false; // immobile, tourné comme on l'a posé ; s'il est dans un obstacle, on le retire (sous le monde)
             if w.p[1] == 0.0 { let (x, z) = (w.a[0], w.a[1]); if let Some(y) = stand(world, x, z) { let (bx, bz) = (x.floor() as i32, z.floor() as i32);
                 let ok = (0..2).all(|d| world.get(bx, y.floor() as i32 + d, bz).is_none_or(|b| b == 0 || !crate::blocks::is_solid(b) || crate::blocks::BLOCKS[b as usize].shape != crate::blocks::Shape::Cube))

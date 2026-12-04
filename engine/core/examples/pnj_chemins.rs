@@ -16,5 +16,6 @@ fn main() {
             for dy in 0..2 { use alw_core::player::Voxels; let b = world.get(x, y + dy, z).unwrap(); if b != 0 && BLOCKS[b as usize].solid && BLOCKS[b as usize].shape == Shape::Cube { bad[i] += 1; if ex.len() < 20 { ex.push((i, BLOCKS[b as usize].name, [x - 24576, y + dy, z - 24576])); } } } } }
     let t = std::time::Instant::now(); for _ in 0..100 { pn::tick(&mut folk, 1.0 / 60.0, &world); } println!("un pas pour tous : {:?}", t.elapsed() / 100);
     println!("retirés (posés dans un obstacle) : {} ; en groupes : {}", folk.iter().filter(|f| f.p[1] < -500.0).count(), folk.iter().filter(|f| f.seed >= 60_000).count());
+    let mut poses = [0; 10]; for f in &folk { poses[f.pose as usize] += 1; } println!("poses (debout, sur un bloc, par terre, allongé, cherche, …, nappe) : {:?}", poses);
     println!("gênés : {} sur {} ; pas gênés par habitant : {:?}", bad.iter().filter(|&&b| b > 0).count(), folk.len(), bad.iter().enumerate().filter(|e| *e.1 > 0).collect::<Vec<_>>()); for e in ex { println!("  {:?}", e); }
 }

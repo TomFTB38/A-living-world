@@ -1232,6 +1232,7 @@ fn capture(a: &[String]) {
             "palais" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L2 + 10, 150]); } // sur la grande avenue du sud, face au palais
             "puits" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L0 + 24, alw_core::aetheria::PLAZA[1] + 44]); } // le Puits d'Éther, au milieu de la place : de haut, dans l'axe de l'avenue (rien ne cache la fosse)
             "pnj" => { s.player.fly = true; s.player.p = w([174, 30, 0]); let c = w([187, 0, 0]); s.aeth.folk = alw_core::aeth_pnj::lineup(c[0], c[2]); } // les douze archétypes d'habitants, côte à côte sur l'avenue de l'est
+            "piquenique" => { s.player.fly = true; s.player.p = w([28, alw_core::aetheria::L0 + 4, alw_core::aetheria::PLAZA[1] + 12]); } // un pique-nique dans les jardins de la couronne du Puits
             "dessous" => { s.player.fly = true; s.player.p = w([260, 12, 640]); } // loin de l'île, en dessous de son bord : la pointe renversée et la mer de nuages
             "chute" => { s.player.fly = true; s.player.p = w([48, alw_core::aetheria::L0 - 4, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 + 50]); } // hors de l'île, au sud : les canaux qui tombent dans le vide
             "colline" => { s.player.fly = true; s.player.p = w([300, alw_core::aetheria::L0 + 6, 360]); }
@@ -1250,6 +1251,7 @@ fn capture(a: &[String]) {
             c if c.starts_with("cat_") => { let i: usize = c[4..].parse().unwrap_or(0); let ht = alw_core::aeth_patrons::MODELS[i].size.2; let o = alw_core::aetheria::catalogue_spot(i); look_at(&mut s, w([o[0], o[1] + ht * 2 / 5, o[2]])); }
             "puits" => look_at(&mut s, w([0, alw_core::aetheria::L0 - 8, alw_core::aetheria::PLAZA[1] - 4])),
             "pnj" => { let gr = |r: f64| alw_core::aetheria::ground(alw_core::aetheria::DIMS[0].center[0] as f64 + r, alw_core::aetheria::DIMS[0].center[1] as f64 + 0.5).unwrap_or(30.0); let g = gr(187.5); s.player.p[1] = (174..187).map(|r: i32| gr(r as f64)).fold(g, f64::max).ceil() + 1.5; /* au-dessus des marches entre l'œil et eux */ let t = [s.player.p[0] + 13.0, g + 1.6, s.player.p[2]]; look_at(&mut s, t) }
+            "piquenique" => look_at(&mut s, w([20, alw_core::aetheria::L0 + 1, alw_core::aetheria::PLAZA[1] + 4])),
             "dessous" => look_at(&mut s, w([0, -170, 0])),
             "chute" => look_at(&mut s, w([8, alw_core::aetheria::L0 - 14, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 - 6])),
             _ => look_at(&mut s, palace) }
