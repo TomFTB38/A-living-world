@@ -1,2 +1,2 @@
 # Captures prises par la compilation Windows : contrôle (spawn, jeu, creatif) + ce qui vient de changer.
-spawn jeu aeth_naelia aeth_labo aeth_origines aeth_piquenique aeth_pnj aeth_puits
+spawn jeu aeth_naelia aeth_labo aeth_origines aeth_forge aeth_pnj aeth_puits

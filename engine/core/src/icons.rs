@@ -171,6 +171,15 @@ pub fn look(name: &str, x: f64, y: f64) -> Option<(C, f64)> {
             if r < 0.03 { return Some(([0.2, 0.15, 0.1], FAT)); } let a = dy.atan2(dx); let near = |ang: f64, len: f64, w: f64| { let (ux, uy) = (ang.cos(), ang.sin()); let t = dx * ux + dy * uy; t > 0.0 && t < len && (dx * uy - dy * ux).abs() < w };
             if near(-std::f64::consts::FRAC_PI_2, 0.22, 0.02) || near(0.3, 0.15, 0.025) { return Some(([0.15, 0.12, 0.1], FAT)); }
             if r > 0.22 && ((a * 12.0 / std::f64::consts::TAU).rem_euclid(1.0) - 0.5).abs() < 0.08 { return Some(([0.3, 0.25, 0.2], FAT)); } return Some(([0.98, 0.95, 0.86], FAT)); }
+        // Noyau d'Éther : une sphère de cristal bleu, une spirale plus claire, un cerclage de bronze.
+        "noyau_ether" => { let (dx, dy) = (x - 0.5, y - 0.5); let r = dx.hypot(dy); if r > 0.33 { return None; } if r > 0.28 { return Some(([0.56, 0.42, 0.22], FAT)); }
+            let a = dy.atan2(dx); let sp = ((a / std::f64::consts::TAU + r * 3.0).rem_euclid(1.0) - 0.5).abs() < 0.1; let k = 1.0 - r * 1.5; return Some((if sp { [0.75, 1.0, 1.0] } else { [0.25 * k, 0.7 * k, 1.0 * k] }, FAT)); }
+        // Engrenage d'Aether : une roue dentée d'alliage pâle, percée au centre.
+        "engrenage_aether" => { let (dx, dy) = (x - 0.5, y - 0.5); let r = dx.hypot(dy); let a = dy.atan2(dx); let tooth = ((a * 10.0 / std::f64::consts::TAU).rem_euclid(1.0) - 0.5).abs() < 0.22;
+            if r > 0.4 || (r > 0.32 && !tooth) || r < 0.08 { return None; } let k = if r < 0.14 { 0.7 } else { 1.0 }; return Some(([0.78 * k, 0.76 * k, 0.7 * k], FAT)); }
+        // Circuit de cristal : une plaque violette, des pistes d'or, une puce sombre au centre.
+        "circuit_cristal" => { let (dx, dy) = (x - 0.5, y - 0.5); if dx.abs() > 0.32 || dy.abs() > 0.24 { return None; } if dx.abs() < 0.08 && dy.abs() < 0.07 { return Some(([0.12, 0.1, 0.14], FAT)); }
+            let trace = ((dy * 20.0).rem_euclid(3.0) < 0.6 && dx.abs() > 0.1) || ((dx * 20.0).rem_euclid(4.0) < 0.6 && dy.abs() > 0.1); return Some((if trace { [0.95, 0.75, 0.3] } else { [0.55, 0.3, 0.8] }, FAT)); }
         // Cœur de glace : un cristal taillé, bleu pâle, plus clair au cœur, une étincelle blanche.
         "coeur_glace" => { let (dx, dy) = (x - 0.5, y - 0.5); let d = dx.abs() / 0.26 + dy.abs() / 0.38; if d > 1.0 { return None; }
             if (dx + 0.06).hypot(dy + 0.1) < 0.04 { return Some(([1.0, 1.0, 1.0], FAT)); } let k = 1.0 - d * 0.5; return Some(([0.55 * k + 0.2 * (dx > 0.0) as u8 as f64, 0.82 * k, 1.0 * k], FAT)); }

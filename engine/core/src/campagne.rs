@@ -60,9 +60,9 @@ pub const REACH: f64 = 4.5;
 /// gelé sous les montagnes (chapitre III).
 pub const SITES: [&str; 6] = ["ruine", "temple", "givre", "cite", "foret", "capitale"];
 /// Les personnages qui ont une place dans le monde : (id, le préfixe de leurs pièces sculptées, le lieu qu'ils font connaître).
-pub const PEOPLE: [(&str, &str, &str); 8] = [("naelia", "aethNaelia", "aetheria"), ("ilyan", "aethIlyan", "aetheria"), ("eldran", "eld", "ruine"), ("nayra", "nay", "temple"), ("thoren", "tho", "givre"), ("lyra", "lyr", "cite"), ("aren", "arn", "foret"), ("vaelkar", "vae", "capitale")];
+pub const PEOPLE: [(&str, &str, &str); 9] = [("naelia", "aethNaelia", "aetheria"), ("ilyan", "aethIlyan", "aetheria"), ("nexus", "aethNexus", "aetheria"), ("eldran", "eld", "ruine"), ("nayra", "nay", "temple"), ("thoren", "tho", "givre"), ("lyra", "lyr", "cite"), ("aren", "arn", "foret"), ("vaelkar", "vae", "capitale")];
 /// Les personnages d'Aethéria : le modèle d'habitant qu'ils portent (Naelia a le sien ; Ilyan est un scientifique).
-pub fn aeth_look(who: &str) -> Option<usize> { match who { "naelia" => Some(crate::aeth_pnj::NAELIA), "ilyan" => Some(3), _ => None } }
+pub fn aeth_look(who: &str) -> Option<usize> { match who { "naelia" => Some(crate::aeth_pnj::NAELIA), "ilyan" => Some(3), "nexus" => Some(crate::aeth_pnj::NEXUS), _ => None } }
 /// Les salles d'un lieu, que les objectifs reconnaissent.
 pub fn site_zones(l: &str) -> Vec<&'static str> { match l { "aetheria" => crate::aetheria::ZONES.to_vec(), "ruine" => crate::ruine::ZONES.iter().map(|z| z.0).collect(), "temple" => crate::sables::ZONES.iter().map(|z| z.0).collect(), "givre" => crate::givre::ZONES.iter().map(|z| z.0).collect(), "cite" => crate::engloutie::ZONES.iter().map(|z| z.0).collect(), "foret" => crate::foret::ZONES.iter().map(|z| z.0).collect(), "capitale" => crate::capitale::ZONES.iter().map(|z| z.0).collect(), _ => Vec::new() } }
 /// Les fils d'un lieu, que les objectifs attendent.
@@ -286,7 +286,7 @@ impl Session {
     pub fn camp_text(&self, t: &str) -> String {
         if !t.contains('{') { return t.to_string(); }
         let mut t = t.to_string();
-        for (who, _, _) in PEOPLE { let v = match self.camp.npcs.get(who) { Some(Npc { village: Some((n, _)), .. }) => n.clone(), Some(_) => match who { "naelia" => "son refuge, dans les ruelles de la ville basse".to_string(), "ilyan" => "sa cachette, derrière la serre des Terres corrompues".to_string(), "nayra" => "son campement, dans le désert".to_string(), "thoren" => "son camp, sur les hauteurs".to_string(), "lyra" => "son camp, sur la côte".to_string(), "aren" => "son camp, à la lisière de la forêt".to_string(), "vaelkar" => "la salle du trône de la dernière capitale".to_string(), _ => "son campement".to_string() }, None => match who { "nayra" => "un village du désert".to_string(), "thoren" => "un village des montagnes".to_string(), "lyra" => "un port de la côte".to_string(), "aren" => "la lisière de la forêt sans vie".to_string(), "vaelkar" => "la dernière capitale".to_string(), _ => "un village voisin".to_string() } };
+        for (who, _, _) in PEOPLE { let v = match self.camp.npcs.get(who) { Some(Npc { village: Some((n, _)), .. }) => n.clone(), Some(_) => match who { "naelia" => "son refuge, dans les ruelles de la ville basse".to_string(), "ilyan" => "sa cachette, derrière la serre des Terres corrompues".to_string(), "nexus" => "l'atelier d'automates de la Forge des Titans".to_string(), "nayra" => "son campement, dans le désert".to_string(), "thoren" => "son camp, sur les hauteurs".to_string(), "lyra" => "son camp, sur la côte".to_string(), "aren" => "son camp, à la lisière de la forêt".to_string(), "vaelkar" => "la salle du trône de la dernière capitale".to_string(), _ => "son campement".to_string() }, None => match who { "nayra" => "un village du désert".to_string(), "thoren" => "un village des montagnes".to_string(), "lyra" => "un port de la côte".to_string(), "aren" => "la lisière de la forêt sans vie".to_string(), "vaelkar" => "la dernière capitale".to_string(), _ => "un village voisin".to_string() } };
             t = t.replace(&format!("{{village:{who}}}"), &v); if who == ELDRAN { t = t.replace("{village}", &v); } }
         for l in SITES { let key = format!("{{{l}}}"); if !t.contains(&key) { continue; }
             let r = match self.site(l) { Some(o) => { let c = site_anchor(l, o); let (dx, dz) = (c[0] - self.player.p[0], c[2] - self.player.p[2]); let d = dx.hypot(dz); if d < 25.0 { "ici même".to_string() } else { format!("à {:.0} pas, {}", d, dir_word(dx, dz)) } } None => "non loin d'ici".to_string() };
@@ -322,6 +322,8 @@ impl Session {
             Fx::Spawn(sp, n) => self.camp_spawn(sp, *n),
             Fx::Place(who) if who == "naelia" => { // Naelia attend dans son refuge, une ruelle de la ville basse d'Aethéria
                 let r = crate::aetheria::world(crate::aetheria::refuge()); self.camp.npcs.insert(who.clone(), Npc { at: [r[0] as f64 + 0.5, r[1] as f64, r[2] as f64 + 0.5], fixed: true, village: None }); self.dirty = true; }
+            Fx::Place(who) if who == "nexus" => { // NEXUS, couché dans l'atelier d'automates de la Forge des Titans
+                let r = crate::aetheria::world(crate::aetheria::forge().nexus); self.camp.npcs.insert(who.clone(), Npc { at: [r[0] as f64 + 0.5, r[1] as f64, r[2] as f64 + 0.5], fixed: true, village: None }); self.dirty = true; }
             Fx::Place(who) if who == "ilyan" => { // Ilyan se cache derrière la serre des Terres corrompues
                 let r = crate::aetheria::world(crate::aetheria::ilyan_spot()); self.camp.npcs.insert(who.clone(), Npc { at: [r[0] as f64 + 0.5, r[1] as f64, r[2] as f64 + 0.5], fixed: true, village: None }); self.dirty = true; }
             Fx::Place(who) => { if !self.camp.npcs.contains_key(who) && !self.camp.seek.iter().any(|x| &x.0 == who) {
@@ -702,7 +704,8 @@ impl Session {
         if self.camp.play.is_some() { o.retain(|d| !d.view); }
         for (who, pre, _) in PEOPLE { let Some(e) = self.npc(who) else { continue }; let me = self.player.p; if (e[0] - me[0]).hypot(e[2] - me[2]) >= 96.0 { continue; }
             if let Some(k) = aeth_look(who) { // les Aethériens : le modèle en voxels des habitants, tournés vers vous, qui parlent avec les mains
-                let face = (me[0] - e[0]).atan2(me[2] - e[2]); o.extend(crate::aeth_pnj::draws(&crate::aeth_pnj::posed(k, e, face, t), md, me, 200.0)); continue; }
+                let face = (me[0] - e[0]).atan2(me[2] - e[2]); let mut w = crate::aeth_pnj::posed(k, e, face, t); if who == "nexus" && !self.flag("aeth_nexus") { for x in w.iter_mut() { x.pose = 3; } } // NEXUS brisé : couché
+                o.extend(crate::aeth_pnj::draws(&w, md, me, 200.0)); continue; }
             let name = book().perso(who).map_or("", |p| p.name.as_str());
             let talking = self.camp.play.as_ref().filter(|p| p.who.as_deref() == Some(who)); let line = talking.and_then(|p| p.line()).filter(|l| l.who == name);
             let gest = match (line, talking) { (Some(l), Some(p)) => { let g = if p.complete() { 0.25 } else { 1.0 }; g * match l.mood { Mood::Inquiet => 1.2, Mood::Grave => 0.6, Mood::Sourire => 0.9, Mood::Neutre => 0.75 } } _ => 0.0 };

@@ -15,9 +15,9 @@ type C = [f64; 3];
 /// La taille d'un voxel : 32 voxels font 1,8 bloc, la taille d'un adulte.
 pub const V: f64 = 1.8 / 32.0;
 const X: usize = 14; const Y: usize = 37; const Z: usize = 8; // x de -1 à 12 : un voxel de plus de chaque côté, pour les épaulières et les cristaux qui débordent ; au-dessus de 32, seulement les cimiers, couronnes et pointes
-pub const NAMES: [&str; 13] = ["Citoyen", "Marchand", "Artisan", "Scientifique", "Aristocrate", "Prêtre", "Garde", "Garde d'élite", "Rebelle", "Transcendant", "Souverain", "Aethérien corrompu", "Naelia"];
+pub const NAMES: [&str; 14] = ["Citoyen", "Marchand", "Artisan", "Scientifique", "Aristocrate", "Prêtre", "Garde", "Garde d'élite", "Rebelle", "Transcendant", "Souverain", "Aethérien corrompu", "Naelia", "NEXUS"];
 /// Le modèle de Naelia, l'ingénieure du Puits (un personnage du récit, pas un habitant tiré au hasard).
-pub const NAELIA: usize = 12;
+pub const NAELIA: usize = 12; pub const NEXUS: usize = 13;
 
 #[derive(Clone, Copy)] struct Vox { c: C, glow: bool, body: bool }
 /// Une grille de voxels : x de 0 (le côté droit du personnage) à 11, y de 0 (les pieds) à 32, z de 0 (le dos) à 7 (la face).
@@ -197,6 +197,16 @@ fn model(k: usize) -> G {
             g.b(2, 9, 31, 31, 7, 7, BRONZE); g.gl(3, 4, 31, 31, 7, 7, CYAN); g.gl(7, 8, 31, 31, 7, 7, CYAN); g.b(2, 9, 31, 31, 1, 6, BRONZE); // les lunettes relevées
             g.b(3, 3, 26, 26, 7, 7, [0.86, 0.55, 0.48]); g.b(8, 8, 26, 26, 7, 7, [0.86, 0.55, 0.48]); // les joues
         }
+        13 => { // NEXUS : un automate de la Forge des Titans ; corps de bronze riveté, membres d'acier, tête en caisson à visière
+                // sombre barrée d'un œil cyan, cœur d'Éther qui luit dans la poitrine, épaulières d'or, une antenne
+            let (dark, plate): (C, C) = ([0.16, 0.15, 0.17], [0.42, 0.3, 0.14]);
+            body(&mut g, dk(STEEL, 0.6), STEEL, BRONZE, STEEL, STEEL);
+            g.b(2, 9, 25, 32, 0, 7, plate); g.b(2, 9, 27, 30, 7, 7, dark); g.gl(3, 8, 28, 28, 7, 7, CYAN); g.b(2, 9, 25, 25, 1, 7, dk(plate, 0.8)); g.b(3, 8, 32, 32, 1, 6, BRONZE); // la tête, sa visière, l'œil
+            g.b(5, 6, 33, 34, 3, 4, dk(STEEL, 0.7)); g.gl(5, 6, 35, 35, 3, 4, CYAN); // l'antenne
+            g.b(4, 7, 17, 21, 6, 6, plate); g.gl(5, 6, 18, 20, 6, 6, CYAN); g.b(2, 9, 15, 15, 1, 6, dk(plate, 0.75)); // le cœur d'Éther, la ceinture
+            g.m(0, 2, 21, 24, 1, 5, GOLD2); g.m(0, 1, 18, 18, 2, 4, dark); g.m(2, 4, 7, 7, 1, 6, dark); // épaulières, coudes, genoux
+            for (x, y) in [(3, 22), (8, 22), (3, 16), (8, 16)] { g.b(x, x, y, y, 6, 6, GOLD); } // les rivets
+        }
         _ => { // Aethérien corrompu : peau grise et violacée fendue de lueurs violettes, cheveux pâles en désordre, robe sombre en lambeaux
             let sk: C = [0.5, 0.44, 0.56];
             body(&mut g, PURPLE2, [0.24, 0.17, 0.26], [0.3, 0.2, 0.3], [0.23, 0.15, 0.24], sk);
@@ -258,7 +268,7 @@ fn mesh(k: usize) -> [VBuf; 8] {
     out
 }
 const PART: [&str; 8] = ["Corps", "Tete", "BrasD", "BrasG", "JambeD", "JambeG", "Aura", "Jupe"];
-fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..13 * 8).map(|i| format!("aeth{}{}", PART[i % 8], i / 8)).collect())[k * 8 + p] }
+fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..14 * 8).map(|i| format!("aeth{}{}", PART[i % 8], i / 8)).collect())[k * 8 + p] }
 /// La nappe de pique-nique : un carré de 2,4 blocs à carreaux rouges et blancs, posé à plat, avec son panier d'osier
 /// (anse comprise), une miche et une cruche.
 fn nappe() -> VBuf {
@@ -272,7 +282,7 @@ fn nappe() -> VBuf {
     o
 }
 /// Les pièces de tous les archétypes, et la nappe, pour le tampon des modèles.
-pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..13 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o.push(("aethNappe", nappe())); for (n, c, g) in MARQUES { o.push((n, marque(c, g))); } o }
+pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..14 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o.push(("aethNappe", nappe())); for (n, c, g) in MARQUES { o.push((n, marque(c, g))); } o }
 /// Les marques de vigilance au-dessus des gardes : un point d'interrogation jaune (soupçon), orange (enquête), un point
 /// d'exclamation rouge (alerte, combat, recherche) ; lumineuses, pour se lire de loin.
 pub const MARQUES: [(&str, C, &str); 3] = [("aethSoupcon", [1.6, 1.4, 0.3], ".##.|#..#|..#.|....|..#."), ("aethEnquete", [1.7, 0.8, 0.2], ".##.|#..#|..#.|....|..#."), ("aethAlerte", [1.8, 0.25, 0.2], ".##.|.##.|.##.|....|.##.")];

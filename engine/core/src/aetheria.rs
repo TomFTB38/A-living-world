@@ -138,13 +138,13 @@ fn land_top(k: usize, u: f64, w: f64) -> Option<f64> {
 
 /// Une boîte de blocs (bornes incluses), en coordonnées locales.
 #[derive(Clone, Copy)] pub(crate) struct Piece { a: [i32; 3], b: [i32; 3], id: Id }
-struct Layout { pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin> }
+struct Layout { pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge }
 /// Un édifice que la corruption ronge (les Terres corrompues) : son emprise locale, le niveau de son sol, sa hauteur.
 #[derive(Clone, Copy)] struct Ruin { r: [i32; 4], y: i32, h: i32, seed: i32 }
 /// Une porte de pont : la barrière (les cases d'énergie, à ôter à l'ouverture) et la zone protégée autour.
 #[derive(Clone)] pub struct Gate { pub barrier: Vec<[i32; 3]>, pub zone: ([i32; 3], [i32; 3]) }
 
-pub(crate) struct B { pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin> }
+pub(crate) struct B { pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge }
 impl B {
     pub(crate) fn put_id(&mut self, a: [i32; 3], b: [i32; 3], id: Id) { self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
     pub(crate) fn put(&mut self, a: [i32; 3], b: [i32; 3], n: &str) { let id = id(n); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
@@ -155,11 +155,11 @@ impl B {
 fn layout() -> &'static Layout {
     static L: OnceLock<Layout> = OnceLock::new();
     L.get_or_init(|| {
-        let mut b = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new() }; let mut gates = Vec::new();
+        let mut b = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default() }; let mut gates = Vec::new();
         city(&mut b); if catalogue_on() { catalogue(&mut b); } for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
         let mut grid: std::collections::HashMap<(i32, i32), Vec<u32>> = Default::default();
         for (i, p) in b.p.iter().enumerate() { for gx in (p.a[0] + C[0]).div_euclid(CX as i32)..=(p.b[0] + C[0]).div_euclid(CX as i32) { for gz in (p.a[2] + C[1]).div_euclid(CX as i32)..=(p.b[2] + C[1]).div_euclid(CX as i32) { grid.entry((gx, gz)).or_default().push(i as u32); } } }
-        Layout { pieces: b.p, grid, gates, placed: b.placed, ruins: b.ruins }
+        Layout { pieces: b.p, grid, gates, placed: b.placed, ruins: b.ruins, forge: b.forge }
     })
 }
 pub fn gates() -> &'static [Gate] { &layout().gates }
@@ -179,6 +179,45 @@ fn near_in(list: &[(&'static str, [i32; 2], i32, u8)], name: &str, at: [i32; 2])
 }
 /// Le relief d'un territoire en un point local (le niveau du sol), s'il y a de la terre là.
 pub fn land_height(k: usize, u: f64, w: f64) -> Option<i32> { land_top(k, u, w).map(|y| y as i32) }
+/// La façade d'un édifice tournée vers `f` : l'axe qui la traverse (0 : x, 2 : z), sa ligne, le sens vers le dehors, son étendue.
+fn front_of(r: [i32; 4], f: [i32; 2]) -> (usize, i32, i32, i32, i32) {
+    if f[0] != 0 { (0, if f[0] > 0 { r[2] } else { r[0] }, f[0], r[1], r[3]) } else { (2, if f[1] > 0 { r[3] } else { r[1] }, f[1], r[0], r[2]) }
+}
+/// La Forge des Titans (deuxième territoire, acte III) : devant chacun de ses trois édifices (la centrale, l'atelier,
+/// l'arsenal), une bande de dalles de détection qui donne l'alarme, et à côté, la console de son relais (un levier la coupe) ;
+/// la grille scellée de l'arsenal ; l'automate brisé de l'atelier ; les trois composants qui le répareront. Local.
+#[derive(Clone, Debug, Default)]
+pub struct Forge { pub relais: [[i32; 3]; 3], pub dalles: [Vec<[i32; 3]>; 3], pub grille: Vec<[i32; 3]>, pub nexus: [i32; 3], pub pieces: [[i32; 3]; 3], pub porte: [i32; 3] }
+pub fn forge() -> &'static Forge { &layout().forge }
+const FORGE_HALLS: [&str; 3] = ["centrale d'Éther", "atelier d'automates", "arsenal"];
+fn forge_build(b: &mut B) {
+    let k = 1; let back = [-BRIDGE_DIR[k][0], -BRIDGE_DIR[k][1]]; let mut fo = Forge::default(); let g = |u: i32, w: i32| land_top(k, u as f64 + 0.5, w as f64 + 0.5).map_or(L0, |y| y as i32);
+    let halls: Vec<Option<([i32; 4], i32)>> = FORGE_HALLS.iter().map(|n| near_in(&b.placed, n, LANDS[k].1).map(|(r, y, _)| (r, y))).collect();
+    // d'abord les bandes de dalles, au pied des perrons : quatre rangs, de part et d'autre
+    for (i, h) in halls.iter().enumerate() { let Some((r, _)) = *h else { continue }; let (along, edge, sgn, q0, q1) = front_of(r, back); let at = |e: i32, q: i32| if along == 0 { (e, q) } else { (q, e) };
+        for d in 5..=8 { for q in q0 - 2..=q1 + 2 { let (u, w) = at(edge + d * sgn, q); let gy = g(u, w); b.air([u, gy + 1, w], [u, gy + 3, w]); b.n(u, gy, w, "aether_rune"); fo.dalles[i].push([u, gy, w]); } } }
+    let on_band = |fo: &Forge, u: i32, w: i32| fo.dalles.iter().flatten().any(|d| (d[0] - u).abs() <= 2 && (d[2] - w).abs() <= 2);
+    for (i, h) in halls.iter().enumerate() { let Some((r, y)) = *h else { continue }; let (along, edge, sgn, q0, q1) = front_of(r, back); let at = |e: i32, q: i32| if along == 0 { (e, q) } else { (q, e) };
+        // la console du relais, à côté de la bande (du côté où ne passe aucune autre bande) : un pilier d'alliage, une lueur, le levier devant
+        let (eo, q) = [(7, q1 + 7), (7, q0 - 7), (7, q1 + 10), (7, q0 - 10), (12, (q0 + q1) / 2 + 4), (12, (q0 + q1) / 2 - 4), (14, q1)].into_iter().find(|&(eo, q)| { let (u, w) = at(edge + eo * sgn, q); let (lu, lw) = at(edge + (eo + 1) * sgn, q); !on_band(&fo, u, w) && !on_band(&fo, lu, lw) }).unwrap_or((7, q1 + 7));
+        let (u, w) = at(edge + eo * sgn, q); let gy = g(u, w); b.air([u - 1, gy + 1, w - 1], [u + 1, gy + 4, w + 1]); b.put([u, gy - 2, w], [u, gy + 2, w], "aether_alloy"); b.n(u, gy + 3, w, "crystal_blue");
+        let (lu, lw) = at(edge + (eo + 1) * sgn, q); let lever = crate::shapes::variant(id("lever"), crate::shapes::facing_of(-(lu - u) as f64, -(lw - w) as f64), false, false, false);
+        b.air([lu, g(lu, lw) + 1, lw], [lu, g(lu, lw) + 3, lw]); b.p.push(Piece { a: [lu, g(lu, lw) + 1, lw], b: [lu, g(lu, lw) + 1, lw], id: lever }); fo.relais[i] = [lu, g(lu, lw) + 1, lw];
+        let mid = (q0 + q1) / 2; let (cu, cw) = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2);
+        match i {
+            0 => fo.pieces[0] = [cu, y + 5, cw], // le noyau d'Éther, au cœur de la centrale
+            1 => { fo.nexus = [cu, y + 4, cw]; let (pu, pw) = at(edge - 6 * sgn, q0 + 3); fo.pieces[2] = [pu, y + 5, pw]; } // l'automate brisé ; le circuit, sur un établi
+            _ => { // l'arsenal : sa façade fermée d'une grille, sur la dernière marche du perron
+                for q in q0..=q1 { let (u, w) = at(edge + sgn, q); b.put([u, y + 4, w], [u, y + 8, w], "iron_bars"); fo.grille.push([u, y + 4, w]); }
+                let (u, w) = at(edge + sgn, mid); fo.porte = [u, y + 4, w]; }
+        }
+    }
+    // l'engrenage d'Aether : au pied d'une forge à ciel ouvert, à l'écart (un foyer, une enclume, des caisses)
+    let c = LANDS[k].1; let side = [-back[1], back[0]]; let (u, w) = (c[0] + side[0] * -34 + back[0] * -30, c[1] + side[1] * -34 + back[1] * -30); let gy = g(u, w);
+    b.air([u - 3, gy + 1, w - 3], [u + 3, gy + 5, w + 3]); b.put([u - 3, gy, w - 3], [u + 3, gy, w + 3], "slate"); b.put([u + 2, gy + 1, w - 2], [u + 2, gy + 2, w - 2], "magma"); b.n(u - 2, gy + 1, w + 2, "anvil"); b.n(u + 2, gy + 1, w + 2, "crate"); b.n(u - 2, gy + 1, w - 2, "crate");
+    fo.pieces[1] = [u, gy + 2, w];
+    b.forge = fo;
+}
 /// Le laboratoire des Terres corrompues (premier territoire).
 pub fn labo() -> Option<([i32; 4], i32, i32)> { placed_near("laboratoire", LANDS[0].1) }
 /// Les trois cages de cristal des Terres corrompues : la case où se tient chaque prisonnier (local), autour du laboratoire.
@@ -199,7 +238,7 @@ pub fn ilyan_spot() -> [i32; 3] {
         let (u, w) = (cx + side[0] * 42 + back[0] * -32, cz + side[1] * 42 + back[1] * -32); [u, land_top(0, u as f64, w as f64).map_or(L0, |y| y as i32) + 1, w] })
 }
 /// Les lieux d'Aethéria que reconnaissent les objectifs de quête (« zone aetheria.<nom> »), en coordonnées du monde.
-pub const ZONES: [&str; 16] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6"];
+pub const ZONES: [&str; 21] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans"];
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
     let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
     match name {
@@ -214,6 +253,11 @@ pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
         "labo" => { let (r, y, h) = labo()?; w([r[0] - 14, y - 4, r[1] - 14], [r[2] + 14, y + h + 6, r[3] + 14]) }
         // les salles du Laboratoire des Origines (déjà dans le monde)
         n if n.starts_with("orig_") => crate::origines::room_box(n[5..].parse().ok()?),
+        // le deuxième pont, la Forge des Titans, l'intérieur de ses édifices
+        "pont2" => { let (a, e) = (bridge_begin(1) + 20, bridge_end(1) - 8); let (p, q) = (bridge_pt(1, a, -9), bridge_pt(1, e, 9)); w([p[0].min(q[0]), 0, p[1].min(q[1])], [p[0].max(q[0]), CH as i32 - 1, p[1].max(q[1])]) }
+        "forge" => { let (c, r) = (LANDS[1].1, LANDS[1].2 as i32); let e = bridge_pt(1, bridge_end(1) - 8, 0); w([c[0] - r - 30, 0, c[1] - r - 30], [c[0] + r + 30, CH as i32 - 1, e[1].min(c[1] + r + 30)]) }
+        n @ ("atelier_dedans" | "centrale_dedans" | "arsenal_dedans") => { let name = match n { "atelier_dedans" => FORGE_HALLS[1], "centrale_dedans" => FORGE_HALLS[0], _ => FORGE_HALLS[2] };
+            let (r, y, h) = placed_near(name, LANDS[1].1)?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) }
         "labo_dedans" => { let (r, y, h) = labo()?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) }
         _ => None,
     }
@@ -285,7 +329,7 @@ const ROW: [&[&str]; 7] = [
 /// par case (chaque case prend le bloc de l'endroit du modèle qui tombe dessus, ou à défaut d'un de ses voisins proches,
 /// pour que les murs en biais restent étanches). Rend le demi-côté de l'emprise.
 fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) -> i32 {
-    let mut t = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
+    let mut t = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
     let mut cells: std::collections::HashMap<(i32, i32, i32), Id> = Default::default();
     for p in &t.p { for yy in p.a[1]..=p.b[1] { for z in p.a[2]..=p.b[2] { for x in p.a[0]..=p.b[0] { if p.id == 0 { cells.remove(&(x, yy, z)); } else { cells.insert((x, yy, z), p.id); } } } } }
     let (mut x0, mut x1, mut z0, mut z1, mut y0m, mut y1) = (i32::MAX, i32::MIN, i32::MAX, i32::MIN, 0, 0); for &(x, yy, z) in cells.keys() { x0 = x0.min(x); x1 = x1.max(x); z0 = z0.min(z); z1 = z1.max(z); y0m = y0m.min(yy); y1 = y1.max(yy); }
@@ -568,11 +612,12 @@ fn land(b: &mut B, k: usize) {
     // le Laboratoire des Origines, sous les Terres : ses salles creusées dans l'île, son grand escalier qui descend du jour
     if k == 0 { for (q, id) in &crate::origines::plan().cells { b.p.push(Piece { a: *q, b: *q, id: *id }); } }
     // les Terres corrompues : trois cages de cristal violet où l'on a enfermé des survivants (le sol dégagé, une dalle sombre)
-    // un perron devant le laboratoire (son socle a trois blocs de haut) : on y monte à pied depuis le pont
-    if k == 0 { if let Some((r, y, _)) = near_in(&b.placed, "laboratoire", LANDS[0].1) { let f = back; let (along, edge) = if f[0] != 0 { (0, if f[0] > 0 { r[2] } else { r[0] }) } else { (2, if f[1] > 0 { r[3] } else { r[1] }) };
-        let (q0, q1) = if along == 0 { (r[1], r[3]) } else { (r[0], r[2]) };
-        for i in 1..=4 { let top = y + 4 - i; let e = edge + i * if along == 0 { f[0] } else { f[1] };
-            for q in q0..=q1 { let (u, w) = if along == 0 { (e, q) } else { (q, e) }; b.put([u, y - 8, w], [u, top, w], "aether_marble"); b.air([u, top + 1, w], [u, top + 4, w]); } } } }
+    // un perron devant les édifices des territoires (leur socle a trois blocs de haut) : on y monte à pied depuis le pont
+    let perrons: &[&str] = match k { 0 => &["laboratoire"], 1 => &["centrale d'Éther", "atelier d'automates", "arsenal"], _ => &[] };
+    for name in perrons { if let Some((r, y, _)) = near_in(&b.placed, name, LANDS[k].1) { let (along, edge, sgn, q0, q1) = front_of(r, back);
+        for i in 1..=4 { let top = y + 4 - i; let e = edge + i * sgn;
+            for q in q0..=q1 { let (u, w) = if along == 0 { (e, q) } else { (q, e) }; b.put([u, y - 8, w], [u, top, w], if k == 1 { "slate" } else { "aether_marble" }); b.air([u, top + 1, w], [u, top + 4, w]); } } } }
+    if k == 1 { forge_build(b); }
     if k == 0 { for c in cages() { b.air([c[0] - 2, c[1], c[2] - 2], [c[0] + 2, c[1] + 4, c[2] + 2]); b.put([c[0] - 1, c[1] - 1, c[2] - 1], [c[0] + 1, c[1] - 1, c[2] + 1], "obsidian"); for q in cage_cells(c) { b.n(q[0], q[1], q[2], "crystal_violet"); } } }
 }
 /// Le pont vers le territoire `k`, droit le long de son axe : un tablier de dix-sept blocs entre deux balustrades, des
@@ -708,7 +753,9 @@ pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[
     /** les gardes pleinement simulés (indice dans `folk`) */ pub gardes: std::collections::HashMap<usize, crate::infiltration::Garde>,
     /** la jauge d'Éther ; le niveau de la lame d'Éther (0 : pas encore) ; recherché par la garde */ pub ether: f64, pub blade: u8, pub wanted: bool,
     /** les Terres corrompues : leurs créatures sont-elles là ; minuterie */ pub terres_pop: bool, pub terres_t: f64, pub terres_slots: [u8; 12],
-    /** le combat de Prototype Zéro */ pub pz: crate::origines::Pz }
+    /** le combat de Prototype Zéro */ pub pz: crate::origines::Pz,
+    /** la Forge des Titans : ses automates sont-ils là, leurs places ; l'alarme (s), les renforts déjà sortis */ pub forge_pop: bool, pub forge_slots: [u8; 12], pub alarme: f64, pub renforts: u8,
+    /** NEXUS bloqué depuis (s) */ pub nexus_stuck: f64 }
 /// Où l'on arrive : au milieu de la plate-forme, face à la cité (vers le nord).
 pub fn arrival() -> [f64; 3] { let p = world([PLATFORM[0], PLATFORM[1], PLATFORM[2]]); [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5] }
 /// Le portail aethérien du monde principal : l'arche au nord de la place de la dernière capitale (sa case de pied).

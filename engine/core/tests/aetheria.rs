@@ -295,3 +295,46 @@ fn prototype_zero_et_ses_trois_phases() {
     assert!(s.notes.iter().any(|n| n.contains("se cabre")), "il prévient : {:?}", s.notes); assert!(touche, "l'onde de choc frappe qui reste près ({})", s.cause);
     let i = boss(&s); s.horde.foes[i].hp = 0.1 * max; run(&mut s, 0.1); assert_eq!(betes(&s), 3, "une dernière bête sous 15 %");
 }
+
+#[test]
+fn l_acte_iii_la_forge_et_nexus() {
+    use alw_core::recit::St; let ae = |p: [i32; 3]| alw_core::aetheria::world(p); let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5); s.set_creative(false);
+    for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07"] { s.camp_do(&format!("quete {q} terminee")).unwrap(); } s.camp_do("quete a2_08 acceptee").unwrap();
+    for o in ["vaincre", "archives", "choix"] { s.camp_do(&format!("objectif a2_08.{o}")).unwrap(); } skip(&mut s); run(&mut s, 0.3);
+    assert!(s.flag("aeth_pont2")); assert!(s.quest_state("a2_09").active(), "l'acte III commence");
+    let f = alw_core::aetheria::forge().clone(); println!("relais {:?} ; dalles {:?} ; NEXUS {:?} ; pièces {:?} ; porte {:?}", f.relais, f.dalles.iter().map(|d| d.len()).collect::<Vec<_>>(), f.nexus, f.pieces, f.porte);
+    aller(&mut s, "pont2"); assert!(s.camp.done.contains("a2_09.pont"), "{:?}", s.camp.done); aller(&mut s, "forge"); run(&mut s, 0.5); assert!(s.camp.done.contains("a2_09.forge"));
+    let places = Session::forge_places(); println!("automates : {} places", places.len()); assert!(places.len() >= 8);
+    // une dalle foulée : l'alarme, les automates accourent
+    let d = ae(f.dalles[0][6]); s.player.p = [d[0] as f64 + 0.5, d[1] as f64 + 1.0, d[2] as f64 + 0.5]; ready(&mut s); s.player.p = [d[0] as f64 + 0.5, d[1] as f64 + 1.0, d[2] as f64 + 0.5]; run(&mut s, 0.6);
+    assert!(s.notes.iter().any(|n| n.contains("ALARME")), "{:?}", s.notes); let sp = alw_core::hostile::species("automate_forge").unwrap();
+    let chasse = s.horde.foes.iter().filter(|x| x.sp == sp && x.state == alw_core::hostile::Ai::Poursuite).count(); println!("automates à vos trousses : {chasse}"); assert!(chasse >= 2);
+    s.horde.foes.clear();
+    // les relais : leurs leviers éteignent leurs dalles
+    for i in 0..3 { let l = ae(f.relais[i]); s.player.p = [l[0] as f64 + 1.5, l[1] as f64, l[2] as f64 + 0.5]; ready(&mut s); assert!(s.lever_at(l), "le levier du relais {i}"); run(&mut s, 0.6); s.horde.foes.clear();
+        assert!(s.flag(&format!("aeth_relais{}", i + 1))); assert_eq!(name(&s, ae(f.dalles[i][0])), "slate", "les dalles s'éteignent"); }
+    assert!(s.camp.done.contains("a2_09.relais"), "{:?}", s.camp.done);
+    // l'atelier, à pied depuis la bande de dalles
+    let (lo, hi) = alw_core::aetheria::zone("atelier_dedans").unwrap(); let out = ae(f.dalles[1][f.dalles[1].len() / 2]); let start = [out[0], out[1] + 1, out[2]];
+    s.player.p = [start[0] as f64 + 0.5, start[1] as f64, start[2] as f64 + 0.5]; ready(&mut s); let a_pied = on_entre_a_pied(&s, start, (lo, hi)); println!("on entre à pied dans l'atelier : {a_pied}");
+    let (clo, chi) = alw_core::aetheria::zone("centrale_dedans").unwrap(); let c0 = ae(f.dalles[0][f.dalles[0].len() / 2]); let cs = [c0[0], c0[1] + 1, c0[2]]; s.player.p = [cs[0] as f64 + 0.5, cs[1] as f64, cs[2] as f64 + 0.5]; ready(&mut s);
+    let centrale = on_entre_a_pied(&s, cs, (clo, chi)); println!("on entre à pied dans la centrale : {centrale}");
+    let (alo, ahi) = alw_core::aetheria::zone("arsenal_dedans").unwrap(); let a0 = ae(f.dalles[2][f.dalles[2].len() / 2]); let as_ = [a0[0], a0[1] + 1, a0[2]]; s.player.p = [as_[0] as f64 + 0.5, as_[1] as f64, as_[2] as f64 + 0.5]; ready(&mut s);
+    let arsenal_ferme = !on_entre_a_pied(&s, as_, (alo, ahi)); println!("l'arsenal est fermé : {arsenal_ferme}");
+    aller(&mut s, "atelier_dedans"); run(&mut s, 0.6); skip(&mut s); run(&mut s, 0.3); assert_eq!(s.quest_state("a2_09"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_10").active());
+    // NEXUS : examiné, ses composants paraissent quand on approche, on les ramasse, on le répare
+    let n = s.npc("nexus").expect("NEXUS est là"); s.player.p = [n[0] + 1.5, n[1], n[2]]; ready(&mut s); s.talk_camp("nexus"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("NEXUS")), "{l:?}");
+    repondre(&mut s, "Comment"); for _ in 0..6 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); } run(&mut s, 0.2); assert!(s.camp.done.contains("a2_10.nexus"), "{:?}", s.camp.done);
+    for k in 0..3 { let p = ae(f.pieces[k]); s.player.p = [p[0] as f64 + 3.5, p[1] as f64 + 1.0, p[2] as f64 + 0.5]; ready(&mut s); run(&mut s, 0.6); s.horde.foes.clear();
+        println!("pièce {k} : au sol {:?}", s.loose.iter().map(|l| l.item).collect::<Vec<_>>()); s.collect_loose(); }
+    for it in alw_core::titans::PIECES { assert_eq!(s.count(it), 1, "le composant {it} paraît et se ramasse"); }
+    run(&mut s, 0.6); assert!(s.camp.done.contains("a2_10.composants"), "{:?}", s.camp.done);
+    s.player.p = [n[0] + 1.5, n[1], n[2]]; ready(&mut s); s.talk_camp("nexus"); for _ in 0..6 { lire(&mut s); if s.camp_view().is_none() { break } s.camp_next(); } run(&mut s, 0.2);
+    assert!(s.flag("aeth_nexus"), "NEXUS réparé"); assert_eq!(s.count("noyau_ether"), 0, "il a pris ses composants");
+    // il vous suit jusqu'à la grille de l'arsenal, qui se lève
+    let p = ae(f.porte); for k in 0..40 { let t = k as f64 / 40.0; let n0 = s.npc("nexus").unwrap(); let _ = n0; s.player.p = [n[0] + (p[0] as f64 + 0.5 - n[0]) * t, s.player.p[1], n[2] + (p[2] as f64 + 2.5 - n[2]) * t]; run(&mut s, 0.15); s.horde.foes.clear(); }
+    s.player.p = [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 2.5]; for _ in 0..30 { run(&mut s, 0.1); s.horde.foes.clear(); if s.flag("aeth_arsenal") { break; } }
+    println!("NEXUS {:?}, la porte {:?}", s.npc("nexus"), p); assert!(s.flag("aeth_arsenal"), "la grille se lève"); assert_eq!(name(&s, ae(f.grille[0])), "air");
+    run(&mut s, 0.6); assert_eq!(s.quest_state("a2_10"), St::Terminee, "{:?}", s.camp.done);
+    assert!(a_pied && centrale, "on entre à pied dans l'atelier et la centrale"); assert!(arsenal_ferme, "la grille ferme l'arsenal");
+}

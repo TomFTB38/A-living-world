@@ -1234,6 +1234,10 @@ fn capture(a: &[String]) {
             "puits" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L0 + 24, alw_core::aetheria::PLAZA[1] + 44]); } // le Puits d'Éther, au milieu de la place : de haut, dans l'axe de l'avenue (rien ne cache la fosse)
             "pnj" => { s.player.fly = true; s.player.p = w([174, 30, 0]); let c = w([187, 0, 0]); s.aeth.folk = alw_core::aeth_pnj::lineup(c[0], c[2]); } // les douze archétypes d'habitants, côte à côte sur l'avenue de l'est
             "naelia" => { s.player.fly = true; let _ = s.camp_do("place naelia"); let r = alw_core::aetheria::refuge(); s.player.p = w([r[0] + 3, r[1], r[2] + 3]); } // Naelia, dans son refuge de la ville basse
+            "forge" => { // l'acte III : la Forge des Titans, devant l'atelier, ses dalles de détection, NEXUS réparé à vos côtés
+                for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09"] { let _ = s.camp_do(&format!("quete {q} terminee")); } let _ = s.camp_do("quete a2_10 acceptee"); let _ = s.camp_do("place nexus"); let _ = s.camp_do("drapeau aeth_nexus");
+                let f = alw_core::aetheria::forge(); let d = f.dalles[1][f.dalles[1].len() / 2]; s.player.fly = true; s.player.p = w([d[0] + 2, d[1] + 4, d[2] + 12]);
+                if let Some(n) = s.camp.npcs.get_mut("nexus") { let q = w([d[0] - 3, d[1] + 1, d[2] + 6]); n.at = [q[0], q[1], q[2]]; } s.forge_tick(0.1); }
             "origines" => { // le Laboratoire des Origines : la chambre de confinement du sujet zéro, ses cuves brisées
                 for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07"] { let _ = s.camp_do(&format!("quete {q} terminee")); } let _ = s.camp_do("quete a2_08 acceptee");
                 let p = alw_core::origines::spot(5); s.player.fly = true; s.player.p = [p[0] as f64 + 0.5, p[1] as f64 + 1.0, p[2] as f64 + 0.5]; s.origines_wake(); }
@@ -1261,6 +1265,7 @@ fn capture(a: &[String]) {
             "puits" => look_at(&mut s, w([0, alw_core::aetheria::L0 - 8, alw_core::aetheria::PLAZA[1] - 4])),
             "pnj" => { let gr = |r: f64| alw_core::aetheria::ground(alw_core::aetheria::DIMS[0].center[0] as f64 + r, alw_core::aetheria::DIMS[0].center[1] as f64 + 0.5).unwrap_or(30.0); let g = gr(187.5); s.player.p[1] = (174..187).map(|r: i32| gr(r as f64)).fold(g, f64::max).ceil() + 1.5; /* au-dessus des marches entre l'œil et eux */ let t = [s.player.p[0] + 13.0, g + 1.6, s.player.p[2]]; look_at(&mut s, t) }
             "naelia" => { let r = alw_core::aetheria::refuge(); look_at(&mut s, w([r[0], r[1] + 1, r[2]])) }
+            "forge" => { let (lo, hi) = alw_core::aetheria::zone("atelier_dedans").unwrap_or(([0; 3], [0; 3])); look_at(&mut s, [(lo[0] + hi[0]) as f64 / 2.0, lo[1] as f64 + 4.0, (lo[2] + hi[2]) as f64 / 2.0]); }
             "origines" => { let (lo, hi) = alw_core::origines::room_box(5).unwrap_or(([0; 3], [0; 3])); look_at(&mut s, [(lo[0] + hi[0]) as f64 / 2.0 + 0.5, lo[1] as f64 + 1.5, (lo[2] + hi[2]) as f64 / 2.0 + 0.5]); }
             "labo" => { let (r, y, _) = alw_core::aetheria::labo().unwrap_or(([0, 0, 0, 0], 22, 20)); look_at(&mut s, w([(r[0] + r[2]) / 2, y + 7, (r[1] + r[3]) / 2])); }
             "conseil" => look_at(&mut s, w([alw_core::aetheria::HALL_CONSEIL[0], alw_core::aetheria::L5 + 8, alw_core::aetheria::HALL_CONSEIL[1]])),

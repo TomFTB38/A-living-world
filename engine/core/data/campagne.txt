@@ -1427,9 +1427,9 @@ chapitre Chapitre II · Acte II : Les expériences interdites
 resume Dans la chambre de confinement, entre les cuves brisées, le sujet zéro. Une bête fondue avec un cristal corrompu, deux fois plus grande que les autres.
 avec ilyan
 objectif vaincre | garde origines prototype_zero | Vaincre Prototype Zéro ! note Le sujet zéro s'effondre. Les cristaux de son dos s'éteignent un à un. ; codex prototype_vaincu
-objectif archives | zone aetheria.orig_6 | Fouiller les archives d'Azrael, au fond du laboratoire ! codex archives
+objectif archives | zone aetheria.orig_6 | Fouiller les archives d'Azrael, au fond du laboratoire ! codex archives_azrael
 objectif choix | dialogue | Décider avec Ilyan du sort des recherches @ ilyan
-termine xp 500 ; drapeau aeth_pont2 ; codex vision ; note Acte II terminé. La porte du deuxième pont s'est effacée.
+termine xp 500 ; drapeau aeth_pont2 ; codex vision ; quete a2_09 acceptee ; note Acte II terminé. La porte du deuxième pont s'est effacée.
 
 perso ilyan
 nom Ilyan
@@ -1503,6 +1503,7 @@ effet drapeau aeth_recherches_gardees ; objectif a2_08.choix ; relation ilyan +2
 
 noeud ilyan.apres
 dit Ilyan | neutre | Les Terres respirent un peu mieux depuis que le sujet zéro est tombé. Ou c'est moi qui respire mieux.
+dit Ilyan | inquiet | Le deuxième pont mène à la Forge des Titans, au nord. Ses automates ne dorment jamais. Et ses dalles voient tout ce qui marche dessus.
 
 codex terres
 titre Les Terres corrompues
@@ -1520,10 +1521,92 @@ codex prototype_vaincu
 titre La chute du sujet zéro
 texte Prototype Zéro est tombé dans la chambre de confinement du Laboratoire des Origines. Les cristaux de son dos se sont éteints un à un : quelque chose l'animait, qui venait d'ailleurs.
 
-codex archives
+codex archives_azrael
 titre Les archives d'Azrael
 texte Au fond du laboratoire, les registres de la Division des Origines : des protocoles de fusion du vivant et du cristal, des listes de sujets, et des ordres scellés. Le sceau est celui du Conseil.
 
 codex vision
 titre La Vision d'Éther
 texte En touchant le cœur de cristal du sujet zéro, vous avez vu, un instant, l'Éther couler dans les murs. Un don qui reste à apprendre à maîtriser.
+
+# ===================================================================================== CHAPITRE II — AETHÉRIA, ACTE III
+# « Les machines de guerre » : le deuxième pont, la Forge des Titans, ses automates et ses dalles de détection, NEXUS.
+# Lieux : zone aetheria.<pont2|forge|atelier_dedans|centrale_dedans|arsenal_dedans>. Drapeaux posés par le moteur
+# (titans.rs) : aeth_relais1..3, aeth_relais (les trois coupés), aeth_atelier (entré dans l'atelier, la surveillance
+# coupée), aeth_composants (les trois composants en poche), aeth_arsenal (la grille levée par NEXUS).
+
+quete a2_09
+titre La forge silencieuse
+chapitre Chapitre II · Acte III : Les machines de guerre
+resume Au nord de la cité, le deuxième pont mène à la Forge des Titans, où l'on fondait les armes d'Aethéria. Elle tourne encore, gardée par ses automates. Personne ne sait pour qui.
+objectif pont | zone aetheria.pont2 | Traverser le deuxième pont, au nord de la cité
+objectif forge | zone aetheria.forge | Entrer dans la Forge des Titans ! codex forge ; note Des cheminées, des fosses de lave, le pas lourd des automates. Accroupi, on les approche mieux.
+objectif relais | drapeau aeth_relais | Couper les trois relais de surveillance (le levier de chaque console) sans fouler leurs dalles lumineuses
+objectif atelier | drapeau aeth_atelier | Entrer dans l'atelier d'automates ! place nexus
+termine xp 350 ; quete a2_10 acceptee ; note Au fond de l'atelier, un automate gît sur le flanc. Son œil clignote encore.
+
+quete a2_10
+titre Un allié mécanique
+chapitre Chapitre II · Acte III : Les machines de guerre
+resume Un automate brisé dans l'atelier de la Forge. Celui-là ne vous a pas attaqué : il vous a appelé.
+avec nexus
+objectif nexus | dialogue | Examiner l'automate brisé de l'atelier @ nexus
+objectif composants | drapeau aeth_composants | Récupérer ses trois composants : un noyau d'Éther (la centrale), un engrenage d'Aether (la forge à ciel ouvert), un circuit de cristal (un établi de l'atelier)
+objectif reparer | dialogue | Réparer NEXUS @ nexus
+objectif arsenal | drapeau aeth_arsenal | Conduire NEXUS jusqu'à la grille scellée de l'arsenal
+termine xp 400 ; codex nexus ; quete a2_11 acceptee
+
+quete a2_11
+titre Les armes de l'Éternité
+chapitre Chapitre II · Acte III : Les machines de guerre
+resume L'arsenal est ouvert. Ses chaînes de production fabriquaient les armes d'Éther : une épée, un bouclier. NEXUS sait où sont leurs patrons.
+a_venir
+
+perso nexus
+nom NEXUS
+role Automate de la Forge des Titans
+entree nexus.allie ? drapeau aeth_nexus
+entree nexus.reparer ? quete a2_10 active, objectif a2_10.composants
+entree nexus.attente ? quete a2_10 active, objectif a2_10.nexus
+entree nexus.eveil ? quete a2_10 active
+entree nexus.eteint
+
+noeud nexus.eteint
+dit NEXUS | neutre | ...bzzt. Unité hors service. Unité hors... service.
+
+noeud nexus.eveil
+dit NEXUS | neutre | ...Organisme détecté. Non hostile. Pas un automate de la Forge. Pas un Gardien. Intéressant.
+dit NEXUS | grave | Désignation : NEXUS. Unité de maintenance, Forge des Titans. Mise hors service pour refus d'exécution.
+choix Refus de quoi ? -> nexus.refus
+choix Comment te réparer ? -> nexus.pieces
+
+noeud nexus.refus
+dit NEXUS | grave | Ordre reçu de la cité : relancer les chaînes d'armement, tourner les armes contre les quartiers bas. Exécution refusée.
+dit NEXUS | neutre | Les autres unités ont obéi. Moi, ils m'ont démonté. Je ne regrette rien. Mes engrenages, si.
+apres nexus.pieces
+
+noeud nexus.pieces
+dit NEXUS | neutre | Trois composants manquent. Un noyau d'Éther : au cœur de la centrale. Un engrenage d'Aether : à la forge à ciel ouvert, à l'écart.
+dit NEXUS | neutre | Un circuit de cristal : sur un établi de cet atelier. Rapportez-les. Je ne bougerai pas. Je ne peux pas.
+effet objectif a2_10.nexus ; relation nexus +1
+
+noeud nexus.attente
+dit NEXUS | neutre | Noyau d'Éther, engrenage d'Aether, circuit de cristal. Les automates gardent la centrale : évitez leur regard.
+
+noeud nexus.reparer
+dit NEXUS | neutre | Les trois composants. Installation... Le noyau d'abord. Puis l'engrenage. Puis le circuit.
+effet prend noyau_ether 1 ; prend engrenage_aether 1 ; prend circuit_cristal 1 ; drapeau aeth_nexus ; objectif a2_10.reparer ; relation nexus +2
+dit NEXUS | inquiet | ...Systèmes en ligne. Moteurs en ligne. Jugement en ligne. Merci, organisme. Merci, voyageur.
+dit NEXUS | grave | L'arsenal est scellé, mais je connais sa serrure. Conduisez-moi à sa grille. Je vous suis.
+
+noeud nexus.allie
+dit NEXUS | neutre | Je vous suis. Si une serrure de la Forge vous résiste, approchez-moi d'elle.
+
+codex forge
+titre La Forge des Titans
+texte Le deuxième territoire d'Aethéria, au nord : une centrale d'Éther, un atelier d'automates, un arsenal, des cheminées et des fosses de lave. On y fondait les armes de la cité. Elle tourne encore, gardée par des automates et des dalles de détection reliées à trois relais.
+
+codex nexus
+titre NEXUS
+texte Une unité de maintenance de la Forge des Titans, démontée pour avoir refusé de relancer les chaînes d'armement contre les quartiers bas. Réparée, elle vous suit, et connaît les serrures de la Forge.
+
