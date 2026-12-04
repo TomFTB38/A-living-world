@@ -88,3 +88,18 @@ fn un_cristal_au_plafond_du_monde_se_maille() {
     let empty = std::sync::Arc::new(vec![0 as Id; CA]); let mut m = alw_core::mesher::Mesher::new();
     let _ = m.mesh_chunk(&mut |x, z| if x == 0 && z == 0 { v.clone() } else { empty.clone() }, 0, 0, 0);
 }
+
+#[test]
+fn on_parle_aux_habitants() {
+    // à l'arrivée, la cité est peuplée ; un clic droit sur un habitant tout proche le fait parler (sa réplique s'affiche)
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5);
+    assert!(s.aeth.folk.len() > 3000, "la foule : {}", s.aeth.folk.len());
+    let me = s.player.p; let mut f = s.aeth.folk.iter().filter(|f| f.pose == 0 && f.speed == 0.0 && f.p[1] > 0.0 && f.seed >= 60_000).min_by(|a, b| (a.p[0] - me[0]).hypot(a.p[2] - me[2]).total_cmp(&(b.p[0] - me[0]).hypot(b.p[2] - me[2]))).cloned().expect("un habitant immobile, debout");
+    f.p[1] = f.p[1].max(1.0); s.player.fly = true; s.player.p = [f.p[0], f.p[1], f.p[2] + 2.0]; let eye = s.player.eye();
+    let d = [f.p[0] - eye[0], f.p[1] + 1.4 - eye[1], f.p[2] - eye[2]]; let n = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+    s.player.yaw = d[0].atan2(d[2]); s.player.pitch = (d[1] / n).asin(); s.notes.clear();
+    s.tick(DT, Input::default(), Actions::default()); ready(&mut s);
+    for _ in 0..3 { let e = s.eye; let d = [f.p[0] - e[0], f.p[1] + 1.1 - e[1], f.p[2] - e[2]]; let n = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt(); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = (d[1] / n).asin(); s.tick(DT, Input::default(), Actions::default()); } // viser sa poitrine, depuis la caméra
+    s.notes.clear(); s.tick(DT, Input::default(), Actions { place: true, ..Default::default() });
+    let name = alw_core::aeth_pnj::NAMES[f.kind as usize]; assert!(s.notes.iter().any(|n| n.starts_with(name) && n.contains('«')), "il parle : {:?} (attendu {name})", s.notes);
+}

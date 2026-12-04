@@ -898,6 +898,7 @@ impl Session {
     }
     /// Clic droit sur un villageois : on engage la conversation.
     pub(crate) fn greet(&mut self) -> bool {
+        if self.aeth_greet() { return true; } // les habitants d'Aethéria
         let Some(k) = self.aim_folk() else { return false }; self.talk_to(k); true
     }
     pub fn talk_to(&mut self, k: usize) {

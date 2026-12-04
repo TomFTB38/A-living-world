@@ -612,6 +612,20 @@ impl Session {
     }
     /// Revenir dans le monde principal : là d'où l'on était parti, sinon au point de départ.
     pub fn aeth_leave(&mut self) { let to = self.aeth.back.unwrap_or(self.spawn); self.aeth_jump(to, 0.0); self.notes.push("Le portail vous rend au monde que vous connaissez.".into()); }
+    /// Clic droit sur un habitant d'Aethéria : il s'arrête, se tourne vers vous et vous parle (sa réplique s'affiche).
+    /// On parle à celui qui est sous le réticule, à moins de quatre blocs, devant le bloc visé.
+    pub(crate) fn aeth_greet(&mut self) -> bool {
+        if !self.in_aetheria() || self.aeth.folk.is_empty() { return false; }
+        let (o, d) = (self.eye, self.look); let block_t = if self.target.is_some() { self.ray_t } else { f64::INFINITY }; let head = self.player.eye(); let mut best: Option<(f64, usize)> = None;
+        for (k, f) in self.aeth.folk.iter().enumerate() { if f.pose == 9 || f.p[1] < -500.0 || (f.p[0] - head[0]).abs() > 6.0 || (f.p[2] - head[2]).abs() > 6.0 { continue; }
+            let (h, b) = match f.pose { 1 | 2 => (1.15, [f.p[0], f.p[1] - 0.2, f.p[2]]), 3 => (0.5, f.p), _ => (1.8, f.p) };
+            if let Some(t) = crate::survival::ray_box(o, d, b, 0.45, h) { let q = [o[0] + d[0] * t - head[0], o[1] + d[1] * t - head[1], o[2] + d[2] * t - head[2]]; // à portée de voix : à quatre blocs et demi de la tête (la caméra peut être en retrait)
+                if t < block_t + 0.3 && (q[0] * q[0] + q[1] * q[1] + q[2] * q[2]).sqrt() <= 4.5 && best.is_none_or(|x| t < x.0) { best = Some((t, k)); } } }
+        let Some((_, k)) = best else { return false }; let n = (self.hours * 3.0) as u32;
+        let f = &mut self.aeth.folk[k]; let said = format!("{} : « {} »", crate::aeth_pnj::NAMES[f.kind as usize % 12], crate::aeth_pnj::line(f, n));
+        if f.pose == 0 { f.yaw = (head[0] - f.p[0]).atan2(head[2] - f.p[2]); f.pause = f.pause.max(6.0); f.moving = false; } // il s'arrête pour vous parler
+        self.notes.push(said); true
+    }
     pub(crate) fn aeth_tick(&mut self, dt: f64) {
         let here = self.in_aetheria(); self.aeth.here += ((here as u8 as f64) - self.aeth.here) * (dt / 2.0).min(1.0);
         if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
