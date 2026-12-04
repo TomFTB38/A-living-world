@@ -1,0 +1,306 @@
+//! Les habitants d'Aethéria, d'après la planche « Personnages aethériens — patrons de construction (voxel 3D) » : douze
+//! archétypes, chacun sculpté en voxels sur une grille de 12 de large, 32 de haut et 8 de profondeur (la tête, grosse
+//! comme sur la planche, fait 8 × 8 × 8). Les couches suivent la planche : pieds (bottes, sandales, grèves), jambes
+//! (pantalon, robe, plaques), torse (tunique, armure, ceinture, accessoires), cou et col (bijoux, protection), tête
+//! (cheveux, coiffe, diadème, capuche). Les cristaux d'Éther et les runes luisent.
+//! Chaque modèle est découpé en six pièces articulées (corps, tête, deux bras, deux jambes) pour marcher ; les robes
+//! longues restent avec le corps, les jambes bougent dessous.
+//! La population : des passants qui vont et viennent le long des grandes avenues (les plus riches en haut de la colline,
+//! les gardes devant le palais), et quelques-uns qui se tiennent au bord des places.
+use crate::actors::Draw;
+use crate::mesher::{face, kind, VBuf};
+use crate::view::{mul, trs};
+
+type C = [f64; 3];
+/// La taille d'un voxel : 32 voxels font 1,8 bloc, la taille d'un adulte.
+pub const V: f64 = 1.8 / 32.0;
+const X: usize = 12; const Y: usize = 37; const Z: usize = 8; // (au-dessus de 32, seulement les cimiers, couronnes et pointes)
+pub const NAMES: [&str; 12] = ["Citoyen", "Marchand", "Artisan", "Scientifique", "Aristocrate", "Prêtre", "Garde", "Garde d'élite", "Rebelle", "Transcendant", "Souverain", "Aethérien corrompu"];
+
+#[derive(Clone, Copy)] struct Vox { c: C, glow: bool, body: bool }
+/// Une grille de voxels : x de 0 (le côté droit du personnage) à 11, y de 0 (les pieds) à 32, z de 0 (le dos) à 7 (la face).
+struct G { v: Vec<Option<Vox>> }
+impl G {
+    fn new() -> G { G { v: vec![None; X * Y * Z] } }
+    fn at(x: i32, y: i32, z: i32) -> Option<usize> { (x >= 0 && y >= 0 && z >= 0 && (x as usize) < X && (y as usize) < Y && (z as usize) < Z).then(|| (y as usize * Z + z as usize) * X + x as usize) }
+    fn set(&mut self, x: i32, y: i32, z: i32, c: C, glow: bool, body: bool) { if let Some(i) = G::at(x, y, z) { self.v[i] = Some(Vox { c, glow, body }); } }
+    fn get(&self, x: i32, y: i32, z: i32) -> Option<Vox> { G::at(x, y, z).and_then(|i| self.v[i]) }
+    /// une boîte, bornes comprises
+    fn b(&mut self, x0: i32, x1: i32, y0: i32, y1: i32, z0: i32, z1: i32, c: C) { for y in y0..=y1 { for z in z0..=z1 { for x in x0..=x1 { self.set(x, y, z, c, false, false); } } } }
+    /// une boîte qui reste avec le corps (une robe, une cape) même là où sont les jambes ou les bras
+    fn bb(&mut self, x0: i32, x1: i32, y0: i32, y1: i32, z0: i32, z1: i32, c: C) { for y in y0..=y1 { for z in z0..=z1 { for x in x0..=x1 { self.set(x, y, z, c, false, true); } } } }
+    /// une boîte qui luit
+    fn gl(&mut self, x0: i32, x1: i32, y0: i32, y1: i32, z0: i32, z1: i32, c: C) { for y in y0..=y1 { for z in z0..=z1 { for x in x0..=x1 { self.set(x, y, z, c, true, false); } } } }
+    /// la même boîte des deux côtés (x et 11 − x)
+    fn m(&mut self, x0: i32, x1: i32, y0: i32, y1: i32, z0: i32, z1: i32, c: C) { self.b(x0, x1, y0, y1, z0, z1, c); self.b(11 - x1, 11 - x0, y0, y1, z0, z1, c); }
+    fn mb(&mut self, x0: i32, x1: i32, y0: i32, y1: i32, z0: i32, z1: i32, c: C) { self.bb(x0, x1, y0, y1, z0, z1, c); self.bb(11 - x1, 11 - x0, y0, y1, z0, z1, c); }
+    fn mg(&mut self, x0: i32, x1: i32, y0: i32, y1: i32, z0: i32, z1: i32, c: C) { self.gl(x0, x1, y0, y1, z0, z1, c); self.gl(11 - x1, 11 - x0, y0, y1, z0, z1, c); }
+    fn clear(&mut self, x0: i32, x1: i32, y0: i32, y1: i32, z0: i32, z1: i32) { for y in y0..=y1 { for z in z0..=z1 { for x in x0..=x1 { if let Some(i) = G::at(x, y, z) { self.v[i] = None; } } } } }
+}
+
+// La palette de la planche : marbre ivoire, pierre claire, bronze antique, or ancien, tissu bleu nuit, tissu pourpre, bois
+// noble, cuir, cristal d'Éther.
+const IVORY: C = [0.93, 0.9, 0.82]; const IVORY2: C = [0.8, 0.76, 0.66]; const BLUE: C = [0.14, 0.24, 0.52]; const BLUE2: C = [0.08, 0.14, 0.34];
+const GOLD: C = [0.94, 0.74, 0.26]; const GOLD2: C = [0.68, 0.5, 0.16]; const BRONZE: C = [0.56, 0.42, 0.22]; const LEATHER: C = [0.5, 0.31, 0.16]; const LEATHER2: C = [0.34, 0.2, 0.1];
+const WOOD: C = [0.4, 0.25, 0.14]; const CYAN: C = [0.45, 1.25, 1.5]; const VIOLET: C = [1.05, 0.45, 1.5]; const PURPLE: C = [0.36, 0.18, 0.52]; const PURPLE2: C = [0.17, 0.1, 0.24];
+const GREEN: C = [0.24, 0.36, 0.24]; const SKIN: C = [0.9, 0.7, 0.56]; const SKIN2: C = [0.78, 0.57, 0.44]; const LIP: C = [0.66, 0.38, 0.34]; const EYE_W: C = [0.96, 0.96, 0.94];
+const IRIS: C = [0.2, 0.42, 0.82]; const HAIR_BR: C = [0.42, 0.25, 0.12]; const HAIR_BR2: C = [0.3, 0.17, 0.08]; const HAIR_W: C = [0.86, 0.86, 0.9]; const HAIR_W2: C = [0.7, 0.7, 0.76]; const DARK: C = [0.16, 0.13, 0.12];
+const STEEL: C = [0.62, 0.64, 0.68]; const FUR: C = [0.95, 0.94, 0.9];
+
+/// Le corps de base : bottes, jambes, bassin, torse, bras, cou et tête (visage, yeux, sourcils, nez, bouche), avec les
+/// couleurs du vêtement de dessous ; chaque archétype habille ensuite ce corps.
+fn body(g: &mut G, boot: C, legs: C, top: C, sleeve: C, skin: C) {
+    g.m(2, 4, 0, 2, 1, 6, boot); g.m(2, 4, 0, 0, 1, 6, dk(boot, 0.7)); // les pieds, la semelle
+    g.m(2, 4, 3, 12, 2, 5, legs); g.b(5, 6, 11, 12, 2, 5, legs); // les jambes, l'entrejambe
+    g.b(2, 9, 13, 14, 2, 5, top); g.b(2, 9, 15, 23, 2, 5, top); // le bassin, le torse
+    g.m(0, 1, 15, 23, 2, 4, sleeve); g.m(0, 1, 13, 14, 2, 4, skin); // les bras, les mains
+    g.b(4, 7, 24, 24, 2, 5, skin); // le cou
+    g.b(2, 9, 25, 32, 0, 7, skin); // la tête
+    face_of(g, skin);
+}
+fn face_of(g: &mut G, skin: C) {
+    let z = 7; g.b(2, 9, 25, 32, z, z, skin);
+    for (x, c) in [(3, EYE_W), (4, IRIS), (7, IRIS), (8, EYE_W)] { g.b(x, x, 28, 29, z, z, c); } g.b(4, 4, 28, 28, z, z, dk(IRIS, 0.55)); g.b(7, 7, 28, 28, z, z, dk(IRIS, 0.55)); // les yeux, deux voxels de haut
+    g.b(5, 6, 27, 27, z, z, dk(skin, 0.86)); g.b(3, 3, 26, 26, z, z, dk(skin, 0.93)); g.b(8, 8, 26, 26, z, z, dk(skin, 0.93)); // le nez, les joues
+    g.b(5, 6, 26, 26, z, z, LIP); // la bouche
+}
+/// les cheveux : le dessus, la nuque, les côtés et la frange ; `long` les fait tomber plus bas
+fn hair(g: &mut G, c: C, c2: C, long: i32) {
+    g.b(2, 9, 31, 32, 0, 7, c); g.b(2, 9, 25 - long, 30, 0, 1, c); g.m(2, 2, 26 - long, 30, 0, 7, c); g.b(3, 8, 31, 31, 7, 7, c); g.b(5, 5, 30, 30, 7, 7, c); g.b(8, 8, 30, 30, 7, 7, c);
+    for x in [3, 5, 7] { g.b(x, x, 32, 32, 2, 6, c2); } g.b(3, 4, 30, 30, 7, 7, dk(c, 0.8)); g.b(7, 7, 30, 30, 7, 7, dk(c, 0.8)); // mèches, sourcils
+}
+/// des boucles : le dessus moutonne d'un voxel
+fn curls(g: &mut G, c: C, c2: C) { for (x, z) in [(4, 1), (6, 5), (8, 2), (3, 4), (5, 3), (7, 0)] { g.set(x, 33, z, c, false, false); } for (x, z) in [(2, 1), (4, 3), (6, 0), (8, 4), (3, 6), (7, 6), (5, 5), (9, 2)] { g.b(x, x, 33 - 1, 32, z, z, c2); g.set(x, 32, z, c2, false, false); } let _ = c; for x in [2, 9] { g.b(x, x, 29, 30, 7, 7, c); } }
+fn dk(c: C, k: f64) -> C { [c[0] * k, c[1] * k, c[2] * k] }
+/// une capuche : la tête enveloppée, le visage dans l'ombre au fond
+fn hood(g: &mut G, c: C, trim: C) {
+    g.b(1, 10, 24, 32, 0, 7, c); g.b(2, 9, 25, 31, 7, 7, dk(c, 0.85)); g.clear(3, 8, 25, 30, 7, 7); g.b(2, 9, 33, 33, 1, 6, c); g.b(4, 7, 34, 34, 2, 5, c); g.b(5, 6, 35, 35, 2, 3, c); // la pointe de la capuche ; le visage en retrait d'un voxel
+    g.b(2, 9, 24, 24, 6, 7, trim); g.b(2, 2, 25, 31, 7, 7, trim); g.b(9, 9, 25, 31, 7, 7, trim); g.b(2, 9, 31, 31, 7, 7, trim);
+}
+
+fn model(k: usize) -> G {
+    let mut g = G::new();
+    match k {
+        0 => { // Citoyen : tunique ivoire, écharpe bleue en diagonale, ceinture d'or, jupe bleue devant, sandales ; cheveux bouclés bruns
+            body(&mut g, LEATHER, SKIN, IVORY, IVORY, SKIN); g.m(2, 4, 0, 1, 1, 6, LEATHER); g.m(2, 4, 2, 2, 2, 5, LEATHER2); // sandales et lacets
+            g.b(2, 9, 9, 14, 2, 5, IVORY); g.bb(2, 9, 8, 12, 1, 6, IVORY2); g.bb(4, 7, 7, 13, 6, 6, BLUE); // la tunique jusqu'aux genoux, son pan bleu
+            for i in 0..9 { g.b(8 - i * 6 / 8, 9 - i * 6 / 8, 15 + i, 15 + i, 6, 6, BLUE); g.b(8 - i * 6 / 8, 9 - i * 6 / 8, 15 + i, 15 + i, 1, 1, BLUE); } // l'écharpe, de l'épaule gauche à la hanche
+            g.b(2, 9, 14, 14, 1, 6, GOLD); g.b(5, 6, 14, 14, 6, 6, GOLD2); // la ceinture et sa boucle
+            g.m(0, 1, 21, 23, 2, 4, IVORY2); hair(&mut g, HAIR_BR, HAIR_BR2, 0); curls(&mut g, HAIR_BR, HAIR_BR2);
+        }
+        1 => { // Marchand : turban crème cerclé d'or, manteau bleu sur chemise crème, sacoche de cuir, pantalon brun, bottes
+            body(&mut g, LEATHER2, LEATHER, IVORY, BLUE, SKIN);
+            g.b(2, 9, 8, 23, 1, 6, BLUE); g.bb(2, 9, 6, 12, 1, 6, BLUE); g.bb(4, 7, 6, 23, 6, 6, IVORY); g.b(2, 9, 23, 23, 1, 6, IVORY2); // le manteau long, ouvert sur la chemise
+            for y in [20, 17] { g.b(5, 6, y, y, 7, 7, GOLD); } g.b(2, 9, 14, 14, 0, 7, GOLD2); g.b(5, 6, 14, 14, 7, 7, GOLD); // boutons, ceinture
+            g.m(0, 1, 15, 15, 2, 4, GOLD); // les parements d'or aux manches
+            g.bb(9, 10, 8, 13, 5, 7, LEATHER); g.bb(9, 10, 13, 13, 5, 7, LEATHER2); g.set(10, 11, 7, GOLD, false, true); for i in 0..9 { g.b(1 + i, 1 + i, 22 - i, 22 - i, 6, 6, LEATHER2); } // la sacoche, sa bandoulière
+            face_of(&mut g, SKIN); hair(&mut g, HAIR_BR2, HAIR_BR, 0);
+            g.b(1, 10, 29, 32, 0, 7, IVORY); g.b(2, 9, 32, 32, 1, 6, IVORY2); g.b(1, 10, 29, 29, 0, 7, GOLD); g.b(5, 6, 30, 30, 7, 7, GOLD); g.b(1, 10, 25, 28, 0, 1, IVORY2); // le turban, son cercle d'or, le voile sur la nuque
+            for (x, c) in [(3, EYE_W), (4, IRIS), (7, IRIS), (8, EYE_W)] { g.b(x, x, 28, 29, 7, 7, c); } g.b(3, 4, 27, 27, 7, 7, SKIN2); g.b(7, 8, 27, 27, 7, 7, SKIN2);
+            g.b(4, 7, 25, 25, 7, 7, HAIR_BR2); // la barbe courte
+        }
+        2 => { // Artisan : barbe, lunettes de cuivre à verres de cristal sur le front, tablier de cuir, gants, outils à la ceinture
+            body(&mut g, LEATHER2, DARK, IVORY2, IVORY2, SKIN);
+            g.b(2, 9, 15, 23, 1, 6, IVORY2); g.bb(2, 9, 6, 22, 6, 6, LEATHER); g.b(2, 2, 6, 22, 6, 6, LEATHER2); g.b(9, 9, 6, 22, 6, 6, LEATHER2); // le tablier
+            g.b(4, 7, 15, 18, 7, 7, LEATHER2); g.b(4, 7, 15, 15, 7, 7, GOLD2); // la poche du tablier
+            g.b(2, 9, 14, 14, 0, 7, LEATHER2); g.b(5, 6, 14, 14, 7, 7, GOLD); g.bb(1, 1, 9, 13, 4, 5, STEEL); g.bb(10, 10, 10, 14, 4, 6, WOOD); // ceinture, marteau, clé
+            g.m(0, 1, 13, 16, 1, 5, LEATHER2); // les gants
+            hair(&mut g, HAIR_BR, HAIR_BR2, 0); g.b(2, 9, 25, 26, 6, 7, HAIR_BR); g.b(3, 8, 25, 25, 7, 7, HAIR_BR2); g.b(5, 6, 26, 26, 7, 7, LIP); // la barbe
+            g.b(2, 9, 30, 30, 7, 7, BRONZE); g.gl(3, 4, 30, 30, 7, 7, CYAN); g.gl(7, 8, 30, 30, 7, 7, CYAN); g.b(2, 9, 30, 30, 0, 6, BRONZE); g.b(2, 9, 31, 32, 0, 7, HAIR_BR); // les lunettes sur le front
+        }
+        3 => { // Scientifique : cheveux blancs en bataille, monocle de cristal, longue blouse blanche à galons d'or et pans bleus, appareil au cristal sur la poitrine
+            body(&mut g, DARK, DARK, BLUE, IVORY, SKIN);
+            g.b(2, 9, 6, 23, 1, 6, IVORY); g.bb(2, 9, 4, 12, 1, 6, IVORY); g.bb(5, 6, 4, 22, 6, 6, BLUE); g.bb(4, 4, 4, 23, 6, 6, GOLD); g.bb(7, 7, 4, 23, 6, 6, GOLD); // la blouse, la fente bleue, les galons
+            g.bb(2, 9, 4, 4, 1, 6, GOLD2); g.m(0, 1, 15, 16, 2, 4, GOLD); g.m(0, 1, 17, 18, 2, 4, BLUE); g.b(2, 9, 23, 23, 0, 7, IVORY2); g.m(3, 4, 21, 23, 6, 7, IVORY2); // l'ourlet, les manches, le col
+            g.b(4, 7, 17, 20, 7, 7, GOLD2); g.gl(5, 6, 18, 19, 7, 7, CYAN); g.b(2, 9, 14, 14, 0, 7, BRONZE); // l'appareil d'Éther, la ceinture
+            hair(&mut g, HAIR_W, HAIR_W2, 1); for (x, z) in [(2, 0), (4, 2), (6, 1), (8, 3), (9, 6), (3, 5), (7, 6)] { g.set(x, 32, z, HAIR_W2, false, false); g.set(x, 31, z, HAIR_W, false, false); }
+            g.b(7, 9, 27, 29, 7, 7, GOLD2); g.gl(7, 8, 28, 28, 7, 7, CYAN); // le monocle
+        }
+        4 => { // Aristocrate : chignon brun et diadème d'or, longue robe ivoire à panneaux bleus et galons d'or, épaulettes d'or, gemme au col
+            body(&mut g, GOLD2, IVORY, IVORY, IVORY, SKIN);
+            g.bb(1, 10, 0, 12, 0, 7, IVORY); g.bb(2, 9, 13, 14, 1, 6, IVORY); g.bb(4, 7, 0, 14, 7, 7, BLUE); g.bb(3, 3, 0, 14, 7, 7, GOLD); g.bb(8, 8, 0, 14, 7, 7, GOLD); // la robe jusqu'au sol, le panneau bleu
+            g.bb(1, 10, 0, 0, 0, 7, GOLD); g.mb(1, 1, 1, 12, 1, 6, BLUE2); // l'ourlet d'or, les plis bleus des côtés
+            g.b(2, 9, 15, 15, 1, 6, GOLD); g.b(3, 8, 16, 21, 2, 5, IVORY); g.b(2, 9, 22, 23, 2, 5, IVORY2); g.b(4, 7, 16, 20, 6, 6, BLUE); // la taille, le corsage
+            g.m(0, 1, 21, 23, 1, 5, GOLD); g.m(0, 1, 15, 18, 2, 4, IVORY2); g.gl(5, 6, 22, 23, 6, 6, CYAN); g.b(4, 7, 24, 24, 5, 6, GOLD); // épaulettes, manches, gemme, collier
+            hair(&mut g, HAIR_BR, HAIR_BR2, 4); g.m(1, 1, 22, 28, 1, 5, HAIR_BR); g.b(4, 7, 32, 32, 2, 5, HAIR_BR2); g.b(4, 7, 32, 32, 2, 5, HAIR_BR); // longs cheveux sur les épaules
+            g.b(2, 9, 31, 31, 6, 7, GOLD); g.b(4, 7, 32, 32, 6, 7, GOLD); g.b(5, 6, 33, 33, 7, 7, GOLD); g.gl(5, 6, 32, 33, 7, 7, CYAN); g.b(3, 8, 33, 34, 1, 4, HAIR_BR); g.b(4, 7, 35, 35, 2, 3, HAIR_BR2); // le diadème, le chignon
+            for (x, c) in [(3, EYE_W), (4, IRIS), (7, IRIS), (8, EYE_W)] { g.b(x, x, 28, 29, 7, 7, c); }
+        }
+        5 => { // Prêtre : capuche blanche bordée d'or, longue robe blanche à bandes d'or, cristal au front et sur la poitrine
+            body(&mut g, IVORY2, IVORY, IVORY, IVORY, SKIN);
+            g.bb(1, 10, 0, 14, 0, 7, IVORY); g.bb(5, 6, 0, 22, 7, 7, GOLD); g.bb(1, 10, 0, 0, 0, 7, GOLD); g.mb(1, 1, 1, 13, 0, 7, IVORY2); // la robe, la bande d'or
+            g.b(1, 10, 15, 23, 1, 6, IVORY); g.b(2, 9, 14, 14, 1, 6, GOLD2); g.m(0, 1, 13, 22, 1, 5, IVORY); g.m(0, 1, 13, 14, 1, 5, GOLD); // les larges manches
+            g.b(3, 8, 23, 23, 6, 7, GOLD); g.b(3, 3, 17, 23, 7, 7, GOLD); g.b(8, 8, 17, 23, 7, 7, GOLD); g.gl(5, 6, 19, 20, 7, 7, CYAN); // l'étole, le cristal
+            hood(&mut g, IVORY, GOLD); face_of(&mut g, SKIN); g.clear(2, 9, 25, 30, 7, 7); g.b(3, 8, 25, 30, 6, 6, SKIN); for (x, c) in [(3, EYE_W), (4, IRIS), (7, IRIS), (8, EYE_W)] { g.b(x, x, 28, 29, 6, 6, c); } g.b(5, 6, 26, 26, 6, 6, LIP); g.b(5, 6, 27, 27, 6, 6, SKIN2);
+            g.gl(5, 6, 31, 31, 7, 7, CYAN); g.b(4, 7, 32, 32, 7, 7, GOLD); // le cristal au front de la capuche
+        }
+        6 => { // Garde : casque d'or à cimier bleu, cuirasse blanche et or, tunique bleue, gemme au cœur, épaulières, grèves d'or
+            body(&mut g, GOLD2, IVORY2, IVORY, IVORY, SKIN);
+            g.m(2, 4, 0, 6, 1, 6, GOLD); g.m(2, 4, 0, 0, 1, 6, GOLD2); g.m(2, 4, 3, 3, 1, 6, GOLD2); g.m(2, 4, 7, 12, 2, 5, BLUE); // les grèves, les jambes
+            g.bb(2, 9, 9, 13, 1, 6, BLUE); g.bb(2, 9, 9, 9, 1, 6, GOLD); for x in [3, 5, 7, 9] { g.bb(x, x, 10, 13, 6, 6, GOLD2); } // la jupe à lambrequins
+            g.b(2, 9, 14, 23, 1, 6, IVORY); g.b(2, 9, 14, 14, 0, 7, GOLD); g.b(4, 7, 17, 22, 7, 7, GOLD); g.gl(5, 6, 19, 20, 7, 7, CYAN); g.b(2, 9, 23, 23, 0, 7, GOLD2); // la cuirasse
+            g.m(0, 1, 19, 23, 1, 5, GOLD); g.m(-1, 1, 21, 24, 1, 5, GOLD); g.m(0, 1, 13, 16, 2, 4, GOLD2); g.m(0, 1, 17, 18, 2, 4, IVORY); // épaulières, brassards
+            g.b(2, 9, 25, 32, 0, 7, GOLD); g.b(3, 8, 25, 29, 7, 7, SKIN); face_of(&mut g, SKIN); g.b(2, 2, 25, 32, 7, 7, GOLD); g.b(9, 9, 25, 32, 7, 7, GOLD); g.b(2, 9, 30, 32, 7, 7, GOLD); g.b(5, 6, 25, 29, 7, 7, GOLD2); g.b(5, 6, 26, 26, 7, 7, LIP);
+            for (x, c) in [(3, EYE_W), (4, IRIS), (7, IRIS), (8, EYE_W)] { g.b(x, x, 28, 29, 7, 7, c); } g.b(2, 9, 30, 30, 0, 7, GOLD2); g.gl(5, 6, 31, 31, 7, 7, CYAN); // le casque, le nasal, la gemme
+            g.b(5, 6, 33, 34, 1, 7, BLUE); g.b(5, 6, 35, 35, 0, 5, BLUE); g.b(5, 6, 33, 33, 0, 0, BLUE); g.b(5, 6, 33, 33, 7, 7, GOLD2); // le cimier, une crête bleue qui retombe dans le dos
+        }
+        7 => { // Garde d'élite : armure bleu nuit et or, plus lourde, cristaux d'Éther, cape bleue, casque à cimier
+            body(&mut g, BLUE2, BLUE2, BLUE, BLUE, SKIN);
+            g.m(1, 4, 0, 7, 1, 6, BLUE); g.m(1, 4, 0, 0, 1, 6, GOLD2); g.m(1, 4, 7, 7, 1, 6, GOLD); g.mg(2, 2, 5, 5, 6, 6, CYAN); g.m(2, 4, 8, 12, 2, 5, BLUE2); // les grèves, les genouillères
+            g.bb(1, 10, 9, 13, 1, 6, BLUE); g.bb(1, 10, 9, 9, 1, 6, GOLD); for x in [2, 4, 7, 9] { g.bb(x, x, 10, 13, 6, 6, GOLD); }
+            g.b(1, 10, 14, 23, 1, 6, BLUE); g.b(1, 10, 14, 14, 0, 7, GOLD); g.b(3, 8, 16, 22, 7, 7, GOLD); g.b(4, 7, 17, 21, 7, 7, BLUE); g.gl(5, 6, 18, 20, 7, 7, CYAN); // la cuirasse, son blason
+            g.m(-1, 1, 19, 25, 0, 6, GOLD); g.m(-1, 1, 20, 24, 1, 5, BLUE); g.mg(0, 0, 22, 22, 6, 6, CYAN); g.m(0, 1, 13, 18, 1, 5, BLUE); g.m(0, 1, 13, 14, 1, 5, GOLD); // les épaulières, les gantelets
+            g.bb(1, 10, 2, 24, 0, 0, BLUE2); g.bb(1, 10, 2, 2, 0, 0, GOLD); // la cape dans le dos
+            g.b(2, 9, 25, 32, 0, 7, BLUE); g.b(3, 8, 25, 29, 7, 7, SKIN); face_of(&mut g, SKIN); g.b(2, 2, 25, 32, 7, 7, GOLD); g.b(9, 9, 25, 32, 7, 7, GOLD); g.b(2, 9, 30, 32, 7, 7, GOLD); g.b(5, 6, 26, 29, 7, 7, GOLD); g.b(5, 6, 25, 25, 7, 7, LIP);
+            for (x, c) in [(3, EYE_W), (4, IRIS), (7, IRIS), (8, EYE_W)] { g.b(x, x, 28, 29, 7, 7, c); } g.gl(5, 6, 31, 31, 7, 7, CYAN); g.b(4, 7, 33, 33, 1, 6, GOLD2); g.b(5, 6, 34, 35, 0, 7, BLUE); g.b(5, 6, 36, 36, 1, 5, BLUE); g.gl(5, 6, 33, 33, 7, 7, CYAN); g.mg(2, 2, 29, 29, 6, 6, CYAN); // le haut cimier
+        }
+        8 => { // Rebelle : capuche brune, foulard vert sur le bas du visage, manteau de cuir usé, sangles, bottes
+            body(&mut g, LEATHER2, [0.36, 0.3, 0.22], [0.42, 0.33, 0.22], LEATHER, SKIN);
+            g.b(1, 10, 6, 23, 1, 6, LEATHER); g.bb(1, 10, 5, 12, 1, 6, LEATHER); g.bb(5, 6, 5, 14, 6, 6, [0.36, 0.3, 0.22]); for x in [1, 4, 7, 10] { g.bb(x, x, 5, 5, 1, 6, LEATHER2); } // le manteau aux pans effrangés
+            g.b(1, 10, 14, 14, 0, 7, LEATHER2); g.b(5, 6, 14, 14, 7, 7, BRONZE); for i in 0..9 { g.b(9 - i, 9 - i, 15 + i, 15 + i, 6, 7, LEATHER2); } g.b(2, 3, 17, 18, 7, 7, LEATHER2); // ceinture, bandoulière, poche
+            g.m(0, 1, 13, 15, 1, 5, LEATHER2);
+            hood(&mut g, LEATHER, LEATHER2); face_of(&mut g, SKIN); g.clear(2, 9, 25, 30, 7, 7); g.b(3, 8, 25, 30, 6, 6, SKIN); for (x, c) in [(3, EYE_W), (4, IRIS), (7, IRIS), (8, EYE_W)] { g.b(x, x, 28, 29, 6, 6, c); }
+            g.b(2, 9, 23, 26, 2, 7, GREEN); g.b(3, 8, 24, 26, 7, 7, dk(GREEN, 0.85)); g.b(1, 10, 21, 23, 1, 6, GREEN); g.bb(8, 9, 16, 22, 7, 7, GREEN); // le foulard, son pan
+        }
+        9 => { // Transcendant : cheveux blancs, robe pourpre et noire parcourue de runes violettes, cristaux violets aux épaules
+            body(&mut g, PURPLE2, PURPLE2, PURPLE2, PURPLE, [0.86, 0.76, 0.82]);
+            g.bb(1, 10, 0, 14, 0, 7, PURPLE2); g.bb(4, 7, 0, 14, 7, 7, PURPLE); g.bb(3, 3, 0, 14, 7, 7, GOLD2); g.bb(8, 8, 0, 14, 7, 7, GOLD2); g.bb(1, 10, 0, 0, 0, 7, GOLD2);
+            for (x, y) in [(5, 3), (6, 6), (5, 9), (6, 12), (2, 4), (9, 7), (2, 10), (9, 2)] { g.set(x, y, if x == 2 || x == 9 { 0 } else { 7 }, VIOLET, true, true); } // les runes de la robe
+            g.b(1, 10, 15, 23, 1, 6, PURPLE2); g.b(4, 7, 15, 22, 7, 7, PURPLE); g.gl(5, 6, 17, 17, 7, 7, VIOLET); g.gl(5, 6, 20, 20, 7, 7, VIOLET); g.b(1, 10, 15, 15, 1, 6, GOLD2); g.b(3, 8, 23, 23, 6, 7, GOLD2);
+            g.m(0, 1, 13, 22, 1, 5, PURPLE); g.m(0, 1, 13, 14, 1, 5, PURPLE2); g.mg(0, 0, 16, 16, 5, 5, VIOLET);
+            g.mg(-1, 1, 22, 26, 2, 4, VIOLET); g.m(-1, 1, 21, 21, 1, 5, PURPLE2); // les cristaux des épaules
+            face_of(&mut g, [0.86, 0.76, 0.82]); hair(&mut g, HAIR_W, HAIR_W2, 3); for (x, z) in [(2, 0), (5, 2), (8, 1), (9, 5), (3, 6)] { g.set(x, 32, z, HAIR_W2, false, false); }
+            g.gl(4, 4, 28, 28, 7, 7, VIOLET); g.gl(7, 7, 28, 28, 7, 7, VIOLET); g.gl(5, 6, 30, 30, 7, 7, VIOLET); // les yeux et la marque qui luisent
+        }
+        10 => { // Souverain : couronne d'or à gemmes, manteau d'hermine blanc, robe bleue galonnée d'or, longue cape bleue
+            body(&mut g, GOLD2, BLUE, BLUE, BLUE, SKIN);
+            g.bb(1, 10, 0, 14, 1, 7, BLUE); g.bb(4, 7, 0, 14, 7, 7, IVORY); g.bb(3, 3, 0, 14, 7, 7, GOLD); g.bb(8, 8, 0, 14, 7, 7, GOLD); g.bb(1, 10, 0, 0, 1, 7, GOLD); // la robe
+            g.bb(0, 11, 0, 23, 0, 0, BLUE2); g.bb(0, 11, 0, 0, 0, 0, GOLD); g.mb(0, 0, 1, 22, 0, 4, BLUE2); // la cape, jusqu'au sol
+            g.b(1, 10, 15, 23, 1, 6, BLUE); g.b(4, 7, 15, 22, 7, 7, IVORY); g.b(1, 10, 15, 15, 1, 6, GOLD); g.gl(5, 6, 20, 21, 7, 7, CYAN); g.b(4, 7, 19, 22, 7, 7, GOLD); g.gl(5, 6, 20, 21, 7, 7, CYAN);
+            g.b(0, 11, 21, 24, 0, 7, FUR); g.b(2, 9, 24, 24, 1, 6, FUR); for (x, y, z) in [(1, 22, 7), (4, 23, 7), (7, 22, 7), (10, 23, 7), (2, 21, 0), (6, 23, 0), (9, 22, 0), (0, 23, 3), (11, 22, 4)] { g.set(x, y, z, DARK, false, false); } g.m(0, 1, 13, 20, 1, 5, BLUE); // l'hermine et ses mouchetures
+            g.clear(4, 7, 23, 24, 7, 7); g.b(4, 7, 24, 24, 5, 6, SKIN); g.gl(5, 6, 22, 22, 7, 7, CYAN);
+            hair(&mut g, HAIR_W, HAIR_W2, 2); g.b(2, 9, 25, 26, 6, 7, HAIR_W); g.b(5, 6, 26, 26, 7, 7, LIP); // cheveux et barbe blancs
+            g.b(2, 9, 31, 32, 0, 7, GOLD); g.clear(3, 8, 32, 32, 1, 6); for (x, z) in [(2, 0), (2, 7), (9, 0), (9, 7), (5, 7), (6, 7), (5, 0), (6, 0), (2, 3), (9, 4)] { g.b(x, x, 33, if x == 5 || x == 6 { 35 } else { 34 }, z, z, GOLD); } g.gl(5, 6, 34, 34, 7, 7, CYAN); g.gl(5, 6, 31, 31, 7, 7, CYAN); g.gl(2, 2, 31, 31, 4, 4, CYAN); g.gl(9, 9, 31, 31, 4, 4, CYAN); g.b(2, 9, 31, 31, 7, 7, GOLD2); g.gl(5, 6, 31, 31, 7, 7, CYAN); // la couronne
+            for (x, c) in [(3, EYE_W), (4, IRIS), (7, IRIS), (8, EYE_W)] { g.b(x, x, 28, 29, 7, 7, c); }
+        }
+        _ => { // Aethérien corrompu : peau grise et violacée fendue de lueurs violettes, cheveux pâles en désordre, robe sombre en lambeaux
+            let sk: C = [0.5, 0.44, 0.56];
+            body(&mut g, PURPLE2, [0.24, 0.17, 0.26], [0.3, 0.2, 0.3], [0.3, 0.2, 0.3], sk);
+            g.bb(1, 10, 2, 14, 1, 6, [0.3, 0.2, 0.3]); for (x, y0) in [(1, 0), (3, 2), (5, 1), (7, 3), (9, 0), (10, 2)] { g.bb(x, x, y0, 4, 6, 6, [0.24, 0.16, 0.24]); g.clear(x + 1, x + 1, 2, 3, 6, 6); } // les lambeaux
+            g.b(1, 10, 15, 23, 1, 6, [0.3, 0.2, 0.3]); g.b(1, 10, 14, 14, 1, 6, LEATHER2); g.b(4, 7, 16, 22, 7, 7, [0.24, 0.16, 0.24]);
+            for (x, y, z) in [(5, 18, 7), (6, 19, 7), (5, 20, 7), (4, 21, 7), (7, 17, 7), (2, 9, 6), (8, 6, 6), (0, 18, 4), (11, 16, 4), (1, 20, 4), (10, 21, 4)] { g.set(x, y, z, VIOLET, true, y < 15); } // les fissures qui luisent
+            face_of(&mut g, sk); g.gl(4, 4, 28, 28, 7, 7, VIOLET); g.gl(7, 7, 28, 28, 7, 7, VIOLET); g.gl(3, 3, 26, 27, 7, 7, VIOLET); g.gl(8, 8, 29, 30, 7, 7, VIOLET);
+            hair(&mut g, [0.7, 0.68, 0.66], [0.55, 0.53, 0.55], 2); for (x, z) in [(2, 0), (4, 3), (7, 1), (9, 5), (3, 6), (8, 7)] { g.set(x, 32, z, [0.55, 0.53, 0.55], false, false); }
+        }
+    }
+    g
+}
+
+/// La pièce d'un voxel : 0 corps, 1 tête, 2 bras droit, 3 bras gauche, 4 jambe droite, 5 jambe gauche.
+fn part_of(x: i32, y: i32, v: &Vox) -> usize {
+    if y >= 24 { return 1; } if v.body { return 0; }
+    if (13..=23).contains(&y) && x <= 1 { return 2; } if (13..=23).contains(&y) && x >= 10 { return 3; }
+    if y <= 12 { return if x <= 5 { 4 } else { 5 }; } 0
+}
+/// Le pivot de chaque pièce, en voxels : là où elle s'articule.
+const PIVOT: [[f64; 3]; 6] = [[6.0, 0.0, 4.0], [6.0, 24.0, 4.0], [1.0, 23.0, 3.5], [11.0, 23.0, 3.5], [3.5, 13.0, 3.5], [8.5, 13.0, 3.5]];
+
+/// Les six pièces de l'archétype `k`, faces cachées retirées (un voxel ne montre que ses faces au contact de l'air).
+fn mesh(k: usize) -> [VBuf; 6] {
+    let g = model(k); let mut out: [VBuf; 6] = std::array::from_fn(|_| VBuf::new(800));
+    for y in 0..Y as i32 { for z in 0..Z as i32 { for x in 0..X as i32 { let Some(v) = g.get(x, y, z) else { continue };
+        let p = part_of(x, y, &v); let pv = PIVOT[p]; let (x0, y0, z0) = ((x as f64 - pv[0]) * V, (y as f64 - pv[1]) * V, (z as f64 - pv[2]) * V); let (x1, y1, z1) = (x0 + V, y0 + V, z0 + V);
+        let (kd, l) = if v.glow { (kind::EMIT, 255.0) } else { (kind::FLAT, 0.0) };
+        // une face se montre si la voisine est vide, ou appartient à une autre pièce (qui peut s'écarter en bougeant)
+        let open = |dx: i32, dy: i32, dz: i32| g.get(x + dx, y + dy, z + dz).is_none_or(|n| part_of(x + dx, y + dy, &n) != p);
+        let o = &mut out[p]; let c = v.c;
+        if open(0, 1, 0) { face(o, [x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0], [0.0, 1.0, 0.0], 0.0, 0.0, 255.0, 255.0, c, 255.0, l, kd); }
+        if open(0, -1, 0) { face(o, [x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1], [0.0, -1.0, 0.0], 0.0, 0.0, 255.0, 255.0, c, 255.0, l, kd); }
+        if open(0, 0, 1) { face(o, [x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1], [0.0, 0.0, 1.0], 0.0, 0.0, 255.0, 255.0, c, 255.0, l, kd); }
+        if open(0, 0, -1) { face(o, [x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0], [0.0, 0.0, -1.0], 0.0, 0.0, 255.0, 255.0, c, 255.0, l, kd); }
+        if open(1, 0, 0) { face(o, [x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1], [1.0, 0.0, 0.0], 0.0, 0.0, 255.0, 255.0, c, 255.0, l, kd); }
+        if open(-1, 0, 0) { face(o, [x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0], [-1.0, 0.0, 0.0], 0.0, 0.0, 255.0, 255.0, c, 255.0, l, kd); }
+    } } }
+    out
+}
+const PART: [&str; 6] = ["Corps", "Tete", "BrasD", "BrasG", "JambeD", "JambeG"];
+fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..12 * 6).map(|i| format!("aeth{}{}", PART[i % 6], i / 6)).collect())[k * 6 + p] }
+/// Les pièces de tous les archétypes, pour le tampon des modèles.
+pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..12 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o }
+
+/// La grille d'un archétype, voxel par voxel (outil de contrôle) : (x, y, z, couleur, luit).
+pub fn voxels(k: usize) -> Vec<(i32, i32, i32, C, bool)> { let g = model(k); let mut o = Vec::new(); for y in 0..Y as i32 { for z in 0..Z as i32 { for x in 0..X as i32 { if let Some(v) = g.get(x, y, z) { o.push((x, y, z, v.c, v.glow)); } } } } o }
+
+/// Un habitant qui marche : il va de `a` à `b` et revient, s'arrête un moment au bout ; ou se tient immobile (`a == b`).
+#[derive(Clone, Debug)]
+pub struct Walker { pub kind: u8, pub a: [f64; 2], pub b: [f64; 2], pub t: f64, pub dir: f64, pub speed: f64, pub pause: f64, pub phase: f64, pub p: [f64; 3], pub yaw: f64, pub moving: bool, pub seed: u32 }
+
+/// Pose de chaque habitant à l'instant : la marche balance bras et jambes en opposition ; à l'arrêt, il respire et
+/// regarde autour de lui. Seuls ceux à moins de `far` blocs de l'œil sont dessinés.
+pub fn draws(folk: &[Walker], md: &crate::actors::Models, eye: [f64; 3], far: f64) -> Vec<Draw> {
+    let mut out = Vec::new();
+    for w in folk { if (w.p[0] - eye[0]).hypot(w.p[2] - eye[2]) > far { continue; } let k = w.kind as usize; let t = w.phase;
+        let robe = matches!(k, 4 | 5 | 9 | 10); let (sw, bob) = if w.moving { (t.sin() * if robe { 0.28 } else { 0.6 }, (t * 2.0).sin().abs() * 0.03) } else { (0.0, 0.006 * (t * 0.8).sin()) };
+        let look = if w.moving { 0.0 } else { let s = (t * 0.1 + w.seed as f64).sin(); if s.abs() > 0.6 { s.signum() * (s.abs() - 0.6) * 1.5 } else { 0.0 } };
+        let base = trs(w.p[0], w.p[1] + bob, w.p[2], w.yaw, 0.0, 1.0);
+        let mut put = |p: usize, m| out.push(Draw { m, r: md.part(part_name(k, p)), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 });
+        let at = |p: usize| [(PIVOT[p][0] - 6.0) * V, PIVOT[p][1] * V, (PIVOT[p][2] - 4.0) * V];
+        put(0, base); let h = at(1); put(1, mul(&base, &trs(h[0], h[1], h[2], look, 0.0, 1.0)));
+        for (p, s) in [(2, sw * 0.8), (3, -sw * 0.8), (4, -sw), (5, sw)] { let a = at(p); put(p, mul(&base, &trs(a[0], a[1], a[2], 0.0, s, 1.0))); }
+    }
+    out
+}
+
+/// La population de la capitale : des passants sur les quatre grandes avenues (la chaussée, entre les canaux), en
+/// tronçons qui évitent le palais et la place du Puits ; plus on monte vers le palais, plus ils sont riches ; des gardes
+/// au pied du grand escalier ; le souverain sur la terrasse du palais. Tout est tiré d'une graine : la même ville
+/// chaque fois.
+pub fn population() -> Vec<Walker> {
+    use crate::aetheria as ae; use crate::noise::hash_float;
+    let c = ae::DIMS[0].center; let mut o = Vec::new(); let mut n = 0u32;
+    let add = |o: &mut Vec<Walker>, kind: u8, a: [f64; 2], b: [f64; 2], seed: u32| { let h = |i: i32| hash_float(seed as i32, i, 77, 1);
+        let p = [c[0] as f64 + a[0], 0.0, c[1] as f64 + a[1]]; o.push(Walker { kind, a: [c[0] as f64 + a[0], c[1] as f64 + a[1]], b: [c[0] as f64 + b[0], c[1] as f64 + b[1]], t: h(1), dir: if h(2) < 0.5 { 1.0 } else { -1.0 }, speed: 1.1 + 0.5 * h(3), pause: 0.0, phase: h(4) * 6.0, p, yaw: 0.0, moving: false, seed }); };
+    // qui passe, selon la hauteur : le cœur riche (r < 110), la ville des artisans, la ville basse
+    let pick = |r: f64, h: f64| -> u8 { let t: &[u8] = if r < 110.0 { &[4, 4, 5, 3, 6, 7, 4, 5, 3, 9, 4, 3] } else if r < 175.0 { &[1, 3, 0, 2, 6, 4, 1, 5, 0, 3] } else { &[0, 0, 1, 2, 2, 1, 0, 6, 8, 0, 2, 1, 0, 11, 9, 0] }; t[(h * t.len() as f64) as usize % t.len()] };
+    for (ax, d) in [[1.0f64, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]].iter().enumerate() {
+        let edge = ae::capital_r(d[1].atan2(d[0])) - 14.0; let mut r = 78.0;
+        while r < edge { n += 1; let h = |i: i32| hash_float(ax as i32, n as i32, i, 31);
+            let len = 18.0 + 30.0 * h(1); let (r0, r1) = (r, (r + len).min(edge)); let lat = (h(2) - 0.5) * 13.0; r += len * (0.25 + 0.3 * h(3));
+            if ax == 2 && r1 > 205.0 && r0 < 292.0 { continue; } // la place du Puits d'Éther, au sud
+            let side = [-d[1], d[0]]; let p = |r: f64| [d[0] * r + side[0] * lat, d[1] * r + side[1] * lat];
+            add(&mut o, pick(r0, h(4)), p(r0), p(r1), n); // deux passants par tronçon, de part et d'autre de la chaussée
+            let lat2 = -lat * 0.6 + (h(5) - 0.5) * 3.0; let q = |r: f64| [d[0] * r + side[0] * lat2, d[1] * r + side[1] * lat2]; add(&mut o, pick(r0, h(6)), q(r1), q(r0), n + 5000);
+        }
+    }
+    for (i, x) in [-7.0, 7.0, -5.0, 5.0].iter().enumerate() { add(&mut o, if i < 2 { 7 } else { 6 }, [*x, 84.0], [*x, 84.0], 900 + i as u32); } // les gardes au pied de l'escalier du palais
+    add(&mut o, 10, [0.0, 60.0], [0.0, 60.0], 999); // le souverain, sur la terrasse
+    o
+}
+
+/// La hauteur où l'on se tient en (x, z) : au-dessus du premier bloc plein, en partant de la hauteur du relief (`ground`)
+/// et en montant ou descendant d'une ou deux cases (les marches des grands escaliers) ; un demi-bloc compte pour moitié.
+pub fn stand(world: &impl crate::player::Voxels, x: f64, z: f64) -> Option<f64> {
+    let g = crate::aetheria::ground(x, z)?; let (bx, bz) = (x.floor() as i32, z.floor() as i32); let mut y = g.floor() as i32 + 1;
+    let full = |y: i32| world.get(bx, y, bz).map(|b| b != 0 && crate::blocks::is_solid(b));
+    for _ in 0..3 { if full(y)? { y += 1; } else { break; } } for _ in 0..3 { if !full(y - 1)? { y -= 1; } else { break; } }
+    let below = world.get(bx, y - 1, bz)?; let half = crate::blocks::BLOCKS[below as usize].name.ends_with("_slab");
+    Some(y as f64 - if half { 0.5 } else { 0.0 })
+}
+/// Les douze archétypes côte à côte, immobiles, tournés vers -x (pour la capture de contrôle) : sur une ligne nord-sud
+/// centrée en (x, z), un pas et demi l'un de l'autre.
+pub fn lineup(x: f64, z: f64) -> Vec<Walker> {
+    (0..12).map(|k| { let p = [x, 0.0, z + (k as f64 - 5.5) * 1.45]; Walker { kind: k as u8, a: [p[0], p[2]], b: [p[0], p[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: k as f64, p, yaw: -std::f64::consts::FRAC_PI_2, moving: false, seed: k as u32 } }).collect()
+}
+/// Un pas de temps : chacun avance sur son tronçon, s'arrête au bout, se retourne ; il suit le sol (les marches comprises).
+pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels) {
+    for w in folk.iter_mut() {
+        let (dx, dz) = (w.b[0] - w.a[0], w.b[1] - w.a[1]); let len = dx.hypot(dz);
+        if len < 0.5 { w.moving = false; } // immobile, tourné comme on l'a posé
+        else if w.pause > 0.0 { w.pause -= dt; w.moving = false; }
+        else { w.t += w.dir * w.speed * dt / len; w.moving = true; if w.t >= 1.0 || w.t <= 0.0 { w.t = w.t.clamp(0.0, 1.0); w.dir = -w.dir; w.pause = 2.0 + 4.0 * crate::noise::hash_float(w.seed as i32, (w.phase * 10.0) as i32, 3, 9); }
+            w.yaw = (dx * w.dir).atan2(dz * w.dir); }
+        w.phase += dt * if w.moving { 5.5 * w.speed / 1.3 } else { 1.0 };
+        let (x, z) = (w.a[0] + dx * w.t, w.a[1] + dz * w.t); let y = stand(world, x, z).unwrap_or(if w.p[1] == 0.0 { crate::aetheria::ground(x, z).map(|g| g.floor() + 1.0).unwrap_or(0.0) } else { w.p[1] });
+        w.p = [x, if w.p[1] == 0.0 { y } else { w.p[1] + (y - w.p[1]) * (dt * 10.0).min(1.0) }, z];
+    }
+}

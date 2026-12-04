@@ -1,2 +1,2 @@
 # Captures prises par la compilation Windows : contrôle (spawn, jeu, creatif) + ce qui vient de changer.
-spawn jeu aeth_dessous aeth_chute aeth_vue aeth_palais
+spawn jeu aeth_pnj aeth_dessous aeth_chute aeth_vue aeth_palais

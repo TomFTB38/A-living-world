@@ -521,7 +521,7 @@ pub fn chunk(cx: i32, cz: i32) -> Option<Vec<Id>> {
             else { continue };
         let yt = top.floor() as i32; let half = top - yt as f64 >= 0.5;
         // le dessous : une falaise qui plonge en pointes (des aiguilles de roche), moussue
-        let bottom = under_tip(x as f64 + 0.5, z as f64 + 0.5).unwrap_or(yt as f64 - 8.0).max(2.0) as i32; let band = if cover == ae_marble { 10 } else { 3 }; // plus bas que le fond du monde, la pointe continue en relief lointain (`under_tip`) let band = if cover == ae_marble { 10 } else { 3 };
+        let bottom = under_tip(x as f64 + 0.5, z as f64 + 0.5).unwrap_or(yt as f64 - 8.0).max(2.0) as i32; let band = if cover == ae_marble { 10 } else { 3 }; // plus bas que le fond du monde, la pointe continue en relief lointain (`under_tip`)
         let moss = |y: i32| noise().n2(u / 7.0 + y as f64 / 9.0, w / 7.0) > 0.15;
         for y in bottom..=yt { set(&mut v, y, if y == yt { under } else if yt - y <= band { cover } else if moss(y) { mossy } else if (y + x + z).rem_euclid(7) == 0 { granite } else { stone }); }
         if half { set(&mut v, yt + 1, if cover == ae_marble { ae_slab } else { slab }); }
@@ -573,7 +573,7 @@ pub fn ground(x: f64, z: f64) -> Option<f64> { let (u, w) = (x - C[0] as f64, z 
 // --------------------------------------------------------------------------------------------- dans la partie
 /// Ce que la partie retient d'Aethéria (enregistré) : d'où l'on est venu, le dernier endroit sûr, les portes ouvertes.
 #[derive(Default, Clone, Debug)]
-pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[f64; 3]>, pub opened: [usize; 4], pad_t: f64 }
+pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[f64; 3]>, pub opened: [usize; 4], pad_t: f64, /** les habitants de la capitale (non enregistrés : on les recrée en arrivant) */ pub folk: Vec<crate::aeth_pnj::Walker> }
 /// Où l'on arrive : au milieu de la plate-forme, face à la cité (vers le nord).
 pub fn arrival() -> [f64; 3] { let p = world([PLATFORM[0], PLATFORM[1], PLATFORM[2]]); [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5] }
 /// Le portail aethérien du monde principal : l'arche au nord de la place de la dernière capitale (sa case de pied).
@@ -608,6 +608,7 @@ impl Session {
     pub fn aeth_leave(&mut self) { let to = self.aeth.back.unwrap_or(self.spawn); self.aeth_jump(to, 0.0); self.notes.push("Le portail vous rend au monde que vous connaissez.".into()); }
     pub(crate) fn aeth_tick(&mut self, dt: f64) {
         let here = self.in_aetheria(); self.aeth.here += ((here as u8 as f64) - self.aeth.here) * (dt / 2.0).min(1.0);
+        if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
         if self.dead.is_some() { self.aeth.pad_t = 0.0; return; }
         let feet = [self.player.p[0].floor() as i32, (self.player.p[1] + 0.05).floor() as i32, self.player.p[2].floor() as i32];
         if here {

@@ -355,6 +355,7 @@ jobs:
           shot aeth_palais -38.5 53 0.5 -20 52 -30 16.5 12 1280 720 4096 aeth_palais
           shot aeth_chute -38.5 53 0.5 -20 52 -30 16.5 12 1280 720 4096 aeth_chute
           shot aeth_dessous -38.5 53 0.5 -20 52 -30 16.5 12 1280 720 4096 aeth_dessous
+          shot aeth_pnj -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_pnj
           shot minimale -38.5 53 0.5 -20 52 -30 16.4 5 1280 720 1024 minimale
           shot haute -38.5 53 0.5 -20 52 -30 16.4 8 1280 720 4096 haute
           shot pluie -62 47 -55 -54 42 -51 16.4 4 1280 720 2048 pluie
