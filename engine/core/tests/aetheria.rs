@@ -228,3 +228,39 @@ fn l_acte_ii_d_aetheria_les_terres_corrompues() {
     aller(&mut s, "puits"); run(&mut s, 0.2); assert!(!s.aeth.terres_pop); println!("créatures après le retour : {}", s.horde.foes.len());
     assert!(a_pied, "on doit pouvoir entrer à pied dans le laboratoire");
 }
+
+#[test]
+fn le_laboratoire_des_origines_se_parcourt_jusqu_a_prototype_zero() {
+    use alw_core::donjons::{Act, Kind}; use alw_core::origines as og; use alw_core::recit::St;
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5); s.set_creative(false);
+    for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06"] { s.camp_do(&format!("quete {q} terminee")).unwrap(); } s.camp_do("quete a2_07 acceptee").unwrap(); s.camp_do("place ilyan").unwrap();
+    let b = og::plan(); println!("salles : {:?}", b.layout.rooms.iter().map(|r| r.kind.name()).collect::<Vec<_>>());
+    // du jour, en haut du grand escalier : les mécanismes se branchent, on descend jusqu'à la salle d'entrée
+    let top = og::porch(); s.player.p = [top[0] as f64 + 0.5, top[1] as f64, top[2] as f64 + 0.5]; ready(&mut s); run(&mut s, 0.7); s.horde.foes.clear();
+    assert!(s.mech.wires.iter().any(|w| w.name.starts_with(og::TAG)), "les mécanismes du laboratoire sont branchés");
+    let o = b.o; let look = |s: &Session, from: [i32; 3]| alw_core::sanctuaire::reach(&s.world, from, [o[0] - 34, o[1] - 20, o[2] - 34], [o[0] + 34, o[1] + 6, o[2] + 34]);
+    { let r = look(&s, og::spot(0)); let hi = r.iter().max_by_key(|p| p[1]).copied(); let c = alw_core::aetheria::DIMS[0].center;
+      println!("haut {top:?} sol local {:?} ; depuis l'entrée on atteint {} cases, la plus haute {hi:?} ; depuis le haut : {}", alw_core::aetheria::land_height(0, (top[0] - c[0]) as f64 + 0.5, (top[2] - c[1]) as f64 + 0.5), r.len(), look(&s, top).len());
+      for y in top[1] - 2..=top[1] + 3 { println!("y {y} : {:?}", (-2..=2).map(|d| s.world.get(top[0], y, top[2] + d).map(|b| alw_core::blocks::BLOCKS[b as usize].name)).collect::<Vec<_>>()); } }
+    assert!(look(&s, top).contains(&og::spot(0)), "l'escalier descend jusqu'à l'entrée");
+    let put = |s: &mut Session, c: [i32; 3]| { s.player.p = [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5]; s.player.v = [0.0; 3]; };
+    put(&mut s, og::spot(0)); run(&mut s, 0.6); assert!(s.camp.done.contains("a2_07.descendre"), "{:?}", s.camp.done);
+    for k in 0..b.layout.rooms.len() - 1 {
+        let (room, from, to) = (b.layout.rooms[k], og::spot(k), og::spot(k + 1)); put(&mut s, from); run(&mut s, 0.2); s.horde.foes.retain(|f| f.sp == alw_core::hostile::species(og::BOSS).unwrap());
+        if room.kind.gated() && room.kind != Kind::Gardien { assert!(!look(&s, from).contains(&to), "{} : la grille tient", room.kind.name()); }
+        for a in &b.sol[k] { match *a {
+            Act::Lever(p) => { assert!(s.lever_at(p), "levier en {p:?}"); run(&mut s, 0.2); }
+            Act::Push { from: f2, block } => { assert!(look(&s, from).contains(&f2), "{} : on se place en {f2:?}", room.kind.name()); put(&mut s, f2); run(&mut s, 0.05); put(&mut s, f2); assert!(s.push_at(block), "bloc en {block:?}"); run(&mut s, 0.2); }
+            Act::Reach(p) => { assert!(look(&s, from).contains(&p), "{} : on atteint {p:?}", room.kind.name()); put(&mut s, p); run(&mut s, 0.1); }
+            Act::Slay => { let sp = alw_core::hostile::species(og::BOSS).unwrap(); let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).unwrap_or_else(|| panic!("Prototype Zéro s'éveille ({:?})", s.notes));
+                println!("Prototype Zéro : {} PV", s.horde.foes[i].hp); assert!(s.quest_state("a2_08").active(), "la quête du boss a commencé"); assert!(!look(&s, from).contains(&to), "pendant le combat, la chambre est close");
+                s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "sword", false); run(&mut s, 0.8); }
+        } }
+        assert!(look(&s, from).contains(&to), "après {}, on passe ({:?})", room.kind.name(), s.notes.iter().rev().take(3).collect::<Vec<_>>());
+        put(&mut s, to); run(&mut s, 0.6); println!("salle {} atteinte : {:?}", k + 1, s.camp.done.iter().filter(|d| d.starts_with("a2_0")).filter(|d| d.starts_with("a2_07") || d.starts_with("a2_08")).collect::<Vec<_>>());
+    }
+    assert_eq!(s.quest_state("a2_07"), St::Terminee); assert!(s.camp.done.contains("a2_08.vaincre"), "{:?}", s.camp.done); assert!(s.camp.done.contains("a2_08.archives"), "{:?}", s.camp.done);
+    // le choix, avec Ilyan : on garde les recherches ; le deuxième pont s'ouvre
+    let il = s.npc("ilyan").unwrap(); s.player.p = [il[0] + 1.5, il[1], il[2]]; ready(&mut s); s.talk_camp("ilyan"); lire(&mut s); repondre(&mut s, "Gardez"); for _ in 0..6 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); } run(&mut s, 0.6);
+    assert_eq!(s.quest_state("a2_08"), St::Terminee, "{:?}", s.camp.done); assert!(s.flag("aeth_recherches_gardees")); assert!(s.flag("aeth_pont2"));
+}

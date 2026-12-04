@@ -4,6 +4,7 @@ pub mod aeth_patrons;
 pub mod aeth_pnj;
 pub mod infiltration;
 pub mod terres;
+pub mod origines;
 pub mod blocks;
 mod blocks_data;
 pub mod det;

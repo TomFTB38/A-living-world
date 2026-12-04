@@ -1412,12 +1412,31 @@ termine xp 300 ; codex prototype ; quete a2_07 acceptee
 quete a2_07
 titre Le laboratoire des Origines
 chapitre Chapitre II · Acte II : Les expériences interdites
-resume Sous la serre, le Laboratoire des Origines, où Azrael menait ses expériences. Le sujet zéro y est descendu. Ilyan connaît le chemin.
-a_venir
+resume Derrière la serre, un grand escalier descend dans le Laboratoire des Origines, où la Division d'Azrael menait ses expériences. Le sujet zéro y est descendu. Le laboratoire se défend encore : circuits, tourelles, pointes de confinement.
+avec ilyan
+objectif descendre | zone aetheria.orig_0 | Descendre le grand escalier, derrière la serre
+objectif circuits | zone aetheria.orig_2 | Rétablir les circuits : abaisser les leviers dans le bon ordre (les bannières le disent) ! note Les grilles se lèvent dans un grondement. Plus loin, des tourelles.
+objectif tourelles | zone aetheria.orig_3 | Traverser le sas des tourelles sans y laisser la vie
+objectif pointes | zone aetheria.orig_4 | Franchir le couloir des pointes de confinement (observez leur rythme)
+objectif galerie | zone aetheria.orig_5 | Gagner la galerie haute et lever la grille de la chambre de confinement
+termine xp 300 ; quete a2_08 acceptee
+
+quete a2_08
+titre Prototype Zéro
+chapitre Chapitre II · Acte II : Les expériences interdites
+resume Dans la chambre de confinement, entre les cuves brisées, le sujet zéro. Une bête fondue avec un cristal corrompu, deux fois plus grande que les autres.
+avec ilyan
+objectif vaincre | garde origines prototype_zero | Vaincre Prototype Zéro ! note Le sujet zéro s'effondre. Les cristaux de son dos s'éteignent un à un. ; codex prototype_vaincu
+objectif archives | zone aetheria.orig_6 | Fouiller les archives d'Azrael, au fond du laboratoire ! codex archives
+objectif choix | dialogue | Décider avec Ilyan du sort des recherches @ ilyan
+termine xp 500 ; drapeau aeth_pont2 ; codex vision ; note Acte II terminé. La porte du deuxième pont s'est effacée.
 
 perso ilyan
 nom Ilyan
 role Botaniste des Jardins du Savoir
+entree ilyan.apres ? quete a2_08 terminee
+entree ilyan.choix ? quete a2_08 active, objectif a2_08.archives
+entree ilyan.combat ? quete a2_08 active
 entree ilyan.fin ? quete a2_06 terminee
 entree ilyan.rapport ? quete a2_06 active, objectif a2_06.experiences
 entree ilyan.attente ? quete a2_06 active, objectif a2_06.chercheur
@@ -1459,8 +1478,30 @@ effet prend glowcap_violet 3 ; objectif a2_06.retour ; relation ilyan +2
 dit Ilyan | grave | Le sujet zéro est descendu sous la serre, dans le Laboratoire des Origines. Tout ce qu'Azrael y a laissé y est encore. Et lui aussi.
 
 noeud ilyan.fin
-dit Ilyan | neutre | Le Laboratoire des Origines est sous la serre. Je vous y conduirai, quand vous serez prêt.
-dit Ilyan | inquiet | Mais pas encore. Ce qui vit en bas n'a plus peur de rien.
+dit Ilyan | neutre | Le grand escalier, derrière la serre. En bas, le laboratoire se défend tout seul : les circuits, les tourelles, les pointes.
+dit Ilyan | inquiet | Les bannières d'or disent l'ordre des leviers. Et regardez les pointes avant de passer : elles ont un rythme.
+
+noeud ilyan.combat
+dit Ilyan | inquiet | Vous l'avez vu ? Il est dans la chambre de confinement. Les cuves l'affaiblissaient, autrefois. Plus maintenant.
+
+noeud ilyan.choix
+dit Ilyan | grave | Les archives d'Azrael. Tout est là : comment on fond le vivant et le cristal. Et peut-être, comment on le défait.
+dit Ilyan | inquiet | Avec ça, je pourrais chercher un remède pour les bêtes, pour les Terres. Mais d'autres pourraient s'en servir pour recommencer.
+choix Détruisez tout. Personne ne doit recommencer. -> ilyan.detruire
+choix Gardez-les. Cherchez un remède. -> ilyan.garder
+
+noeud ilyan.detruire
+dit Ilyan | grave | ...Vous avez raison. Je brûlerai les registres moi-même. Ce savoir est mort avec le sujet zéro.
+dit Ilyan | neutre | Le deuxième pont s'est ouvert, je l'ai senti. Allez. Les Terres guériront lentement, ou pas du tout.
+effet drapeau aeth_recherches_detruites ; objectif a2_08.choix ; relation ilyan +1
+
+noeud ilyan.garder
+dit Ilyan | neutre | Merci. Je les garderai sous clé, ici, loin de la cité. Si un remède existe, je le trouverai.
+dit Ilyan | inquiet | Mais si on vient les chercher, je ne pourrai pas les défendre. Le deuxième pont s'est ouvert : allez, je m'en occupe.
+effet drapeau aeth_recherches_gardees ; objectif a2_08.choix ; relation ilyan +2
+
+noeud ilyan.apres
+dit Ilyan | neutre | Les Terres respirent un peu mieux depuis que le sujet zéro est tombé. Ou c'est moi qui respire mieux.
 
 codex terres
 titre Les Terres corrompues
@@ -1473,3 +1514,15 @@ texte Dans le laboratoire des Terres, des cuves et des registres : la Division d
 codex prototype
 titre Le sujet zéro
 texte Le premier être fondu avec un cristal corrompu, celui que les registres appellent « Prototype Zéro ». Sa cuve a été brisée de l'intérieur. Il serait descendu sous la serre, dans le Laboratoire des Origines.
+
+codex prototype_vaincu
+titre La chute du sujet zéro
+texte Prototype Zéro est tombé dans la chambre de confinement du Laboratoire des Origines. Les cristaux de son dos se sont éteints un à un : quelque chose l'animait, qui venait d'ailleurs.
+
+codex archives
+titre Les archives d'Azrael
+texte Au fond du laboratoire, les registres de la Division des Origines : des protocoles de fusion du vivant et du cristal, des listes de sujets, et des ordres scellés. Le sceau est celui du Conseil.
+
+codex vision
+titre La Vision d'Éther
+texte En touchant le cœur de cristal du sujet zéro, vous avez vu, un instant, l'Éther couler dans les murs. Un don qui reste à apprendre à maîtriser.

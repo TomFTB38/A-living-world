@@ -27,7 +27,7 @@ impl Kind {
     /// Une grille ferme-t-elle la sortie tant que l'épreuve n'est pas résolue ?
     pub fn gated(self) -> bool { matches!(self, Kind::Leviers | Kind::Dalles | Kind::Nef | Kind::Epreuve | Kind::Labyrinthe | Kind::Inondee | Kind::Fleches | Kind::Secrete | Kind::Gardien) }
     /// Les sorties possibles, dans le repère de la salle : en face (0, 1), à droite (1, 0) ou à gauche (-1, 0).
-    fn exits(self) -> &'static [(i32, i32)] { match self { Kind::Epreuve => &[(0, 1)], Kind::Descente => &[(1, 0)], _ => &[(0, 1), (1, 0), (-1, 0)] } }
+    pub(crate) fn exits(self) -> &'static [(i32, i32)] { match self { Kind::Epreuve => &[(0, 1)], Kind::Descente => &[(1, 0)], _ => &[(0, 1), (1, 0), (-1, 0)] } }
 }
 /// Les épreuves qu'on tire pour le milieu du donjon.
 pub const TRIALS: [Kind; 9] = [Kind::Leviers, Kind::Dalles, Kind::Pics, Kind::Nef, Kind::Epreuve, Kind::Labyrinthe, Kind::Inondee, Kind::Fleches, Kind::Secrete];

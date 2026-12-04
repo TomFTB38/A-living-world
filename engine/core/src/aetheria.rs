@@ -199,7 +199,7 @@ pub fn ilyan_spot() -> [i32; 3] {
         let (u, w) = (cx + side[0] * 42 + back[0] * -32, cz + side[1] * 42 + back[1] * -32); [u, land_top(0, u as f64, w as f64).map_or(L0, |y| y as i32) + 1, w] })
 }
 /// Les lieux d'Aethéria que reconnaissent les objectifs de quête (« zone aetheria.<nom> »), en coordonnées du monde.
-pub const ZONES: [&str; 9] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans"];
+pub const ZONES: [&str; 16] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6"];
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
     let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
     match name {
@@ -212,6 +212,8 @@ pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
         "pont1" => { let (a, e) = (bridge_begin(0) + 20, bridge_end(0) - 8); w([-e, 0, -9], [-a, CH as i32 - 1, 9]) }
         "terres" => { let (c, r) = (LANDS[0].1, LANDS[0].2 as i32); w([c[0] - r - 30, 0, c[1] - r - 30], [-(bridge_end(0) - 8), CH as i32 - 1, c[1] + r + 30]) }
         "labo" => { let (r, y, h) = labo()?; w([r[0] - 14, y - 4, r[1] - 14], [r[2] + 14, y + h + 6, r[3] + 14]) }
+        // les salles du Laboratoire des Origines (déjà dans le monde)
+        n if n.starts_with("orig_") => crate::origines::room_box(n[5..].parse().ok()?),
         "labo_dedans" => { let (r, y, h) = labo()?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) }
         _ => None,
     }
@@ -563,6 +565,8 @@ fn land(b: &mut B, k: usize) {
             let g = land_top(0, u as f64 + 0.5, w as f64 + 0.5).map_or(y, |g| g as i32); let ht = 4 + (t * 10.0) as i32;
             b.put([u, g - 2, w], [u, g + ht, w], "crystal_violet"); b.put([u - 1, g - 1, w], [u + 1, g + ht / 2, w], "crystal_violet"); b.put([u, g - 1, w - 1], [u, g + ht / 3, w + 1], "crystal_violet");
             if t < 0.5 { b.n(u + 2, g + 1, w, "glowcap_violet"); } } } }
+    // le Laboratoire des Origines, sous les Terres : ses salles creusées dans l'île, son grand escalier qui descend du jour
+    if k == 0 { for (q, id) in &crate::origines::plan().cells { b.p.push(Piece { a: *q, b: *q, id: *id }); } }
     // les Terres corrompues : trois cages de cristal violet où l'on a enfermé des survivants (le sol dégagé, une dalle sombre)
     // un perron devant le laboratoire (son socle a trois blocs de haut) : on y monte à pied depuis le pont
     if k == 0 { if let Some((r, y, _)) = near_in(&b.placed, "laboratoire", LANDS[0].1) { let f = back; let (along, edge) = if f[0] != 0 { (0, if f[0] > 0 { r[2] } else { r[0] }) } else { (2, if f[1] > 0 { r[3] } else { r[1] }) };

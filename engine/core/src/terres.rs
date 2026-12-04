@@ -30,7 +30,7 @@ impl Session {
             self.horde.foes.retain(|f| (f.home[0] - x0[0] as f64).hypot(f.home[2] - x0[2] as f64) > r); self.aeth.terres_pop = false; self.aeth.terres_slots = [0; 12]; }
         if near { self.aeth.terres_pop = true; }
         self.aeth.terres_t += dt; if self.aeth.terres_t < 0.5 { return; } self.aeth.terres_t = 0.0;
-        if near { self.terres_peupler(); }
+        if near { self.terres_peupler(); self.origines_wake(); }
         if !self.sur_terres(40) { return; }
         // les cages : un cristal manquant, et le prisonnier est libre (seulement quand ses blocs sont chargés)
         let crystal = crate::blocks::by_name("crystal_violet");
