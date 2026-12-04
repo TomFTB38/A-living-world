@@ -116,7 +116,7 @@ fn en_place(s: &mut Session) { s.command("/aetheria"); ready(s); skip(s); run(s,
 
 #[test]
 fn la_lame_d_ether_par_derriere_seulement() {
-    let mut s = session(); en_place(&mut s); assert!(s.aeth.blade >= 1, "la lame est au bras en arrivant");
+    let mut s = session(); en_place(&mut s); s.aeth.blade = 1; // (dans l'histoire, Naelia la remet : voir l'acte I)
     let y = s.player.yaw; let k = garde(&mut s, 1.6, y, 6); // il regarde dans le même sens que nous : on est dans son dos
     let m = s.blade_strike(); assert!(m.contains("neutralisé"), "{m}"); assert_eq!(s.aeth.folk[k].pose, 3, "il est à terre");
     s.aeth.folk.clear(); let k = garde(&mut s, 1.6, y + std::f64::consts::PI, 6); // il nous fait face
@@ -142,4 +142,34 @@ fn un_mur_cache_du_regard_des_gardes() {
     // un mur de pierre entre lui et nous
     let p = s.player.p; let z = (p[2] + 3.0).floor() as i32; let e: Vec<(i32, i32, i32, u16)> = (-3..=3).flat_map(|dx| (0..4).map(move |dy| ((p[0].floor() as i32) + dx, p[1].floor() as i32 + dy, z, alw_core::blocks::by_name("stone").unwrap()))).collect();
     s.world.edit_many(&e); run(&mut s, 3.0); assert!(s.aeth.gardes.get(&k).is_none_or(|g| g.sus < 0.05), "derrière le mur, il ne nous voit pas : {:?}", s.aeth.gardes.get(&k));
+}
+
+fn lire(s: &mut Session) -> Vec<String> { let mut out: Vec<String> = Vec::new(); for _ in 0..120 { let Some(v) = s.camp_view() else { break }; if !v.complete { s.camp_next(); continue; }
+    let l = format!("{} : {}", v.who, v.text); if out.last() != Some(&l) { out.push(l); } if !v.choices.is_empty() { break; } s.camp_next(); } out }
+fn repondre(s: &mut Session, debut: &str) { let v = s.camp_view().expect("une conversation"); let k = v.choices.iter().position(|c| c.starts_with(debut)).unwrap_or_else(|| panic!("pas de réponse « {debut} » dans {:?}", v.choices)); s.camp_choose(k); }
+fn aller(s: &mut Session, z: &str) { let (a, b) = alw_core::aetheria::zone(z).expect(z); let (x, zz) = ((a[0] + b[0]) as f64 * 0.5 + 0.5, (a[2] + b[2]) as f64 * 0.5 + 0.5);
+    let y = if a[1] == 0 { alw_core::aetheria::ground(x, zz).map_or(40.0, |g| g.floor() + 1.0) } else { (a[1] + 1) as f64 }; // au sol, ou au plancher du lieu
+    s.player.fly = true; s.player.p = [x, y, zz]; ready(s); s.player.p = [x, y, zz]; run(s, 0.7); }
+
+#[test]
+fn l_acte_i_d_aetheria_se_joue_jusqu_au_bout() {
+    use alw_core::recit::St; let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5);
+    // Quête 01 : la place (le Puits), un habitant, l'allée centrale ; la perturbation ; l'anomalie est recherchée
+    assert!(s.quest_state("a2_01").active(), "le chapitre II commence à l'arrivée");
+    assert!(s.camp.done.contains("a2_01.puits"), "on arrive au bord du Puits");
+    s.camp_do("objectif a2_01.habitants").unwrap(); aller(&mut s, "allee"); skip(&mut s); run(&mut s, 0.3);
+    assert_eq!(s.quest_state("a2_01"), St::Terminee, "{:?}", s.camp.done); assert!(s.flag("aeth_recherche"), "recherché");
+    assert!(s.npc("naelia").is_some(), "Naelia attend dans son refuge"); assert!(s.quest_state("a2_02").active());
+    // Quête 02 : le refuge, Naelia ; la lame d'Éther
+    aller(&mut s, "refuge"); assert!(s.camp.done.contains("a2_02.refuge"), "{:?}", s.camp.done);
+    s.talk_camp("naelia"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("Naelia")), "{l:?}"); repondre(&mut s, "Pourquoi"); lire(&mut s); repondre(&mut s, "Montrez-moi"); lire(&mut s); s.camp_next();
+    assert_eq!(s.quest_state("a2_02"), St::Terminee); assert!(s.quest_state("a2_03").active()); run(&mut s, 0.2); assert_eq!(s.aeth.blade, 1, "la lame d'Éther au bras");
+    // Quête 03 : un garde neutralisé par derrière, puis retour à Naelia
+    s.aeth.folk.clear(); s.aeth.gardes.clear(); s.player.yaw = 0.0; let p = s.player.p; let mut w = alw_core::aeth_pnj::lineup(p[0], p[2] + 1.6).remove(6); w.p = [p[0], p[1], p[2] + 1.6]; w.a = [w.p[0], w.p[2]]; w.b = w.a; w.yaw = 0.0; s.aeth.folk.push(w);
+    let m = s.blade_strike(); assert!(m.contains("neutralisé"), "{m}"); assert!(s.camp.done.contains("a2_03.eliminer"));
+    s.talk_camp("naelia"); lire(&mut s); repondre(&mut s, "J'y vais"); lire(&mut s); s.camp_next(); assert_eq!(s.quest_state("a2_03"), St::Terminee); assert!(s.quest_state("a2_04").active());
+    // Quête 04 : les toits, l'intérieur de l'hôtel du Conseil, le retour, Naelia ; on n'est plus recherché, le premier pont s'ouvre
+    aller(&mut s, "toit"); aller(&mut s, "conseil"); assert!(s.camp.done.contains("a2_04.dedans"), "{:?}", s.camp.done); aller(&mut s, "refuge");
+    s.talk_camp("naelia"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("Azrael")), "{l:?}"); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); }
+    assert_eq!(s.quest_state("a2_04"), St::Terminee); assert!(!s.flag("aeth_recherche"), "statut de visiteur"); assert!(s.flag("aeth_pont1"), "le premier pont");
 }

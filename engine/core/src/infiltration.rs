@@ -31,7 +31,7 @@ fn flat(a: [f64; 3], b: [f64; 3]) -> f64 { (a[0] - b[0]).hypot(a[2] - b[2]) }
 impl Session {
     /// Le joueur a-t-il l'air de quelqu'un qu'on doit surveiller ? De 0 (un passant) à 1 (aucun doute).
     fn conduite(&self) -> f64 {
-        if self.aeth.wanted { return 1.0; }
+        if self.aeth.wanted || self.flag("aeth_recherche") { return 1.0; } // recherché (par le récit : « l'anomalie dimensionnelle »)
         let p = crate::aetheria::local(self.player.p); let palais = p[0].hypot(p[2]) < 70.0 && self.player.p[1] > crate::aetheria::L4 as f64;
         let corps = self.aeth.folk.iter().any(|w| w.pose == 3 && w.seed >= 1_000_000 && flat(w.p, self.player.p) < 6.0);
         if palais || corps { return 1.0; }
@@ -148,6 +148,7 @@ impl Session {
         let at = w.p; let w = &mut self.aeth.folk[i]; w.pose = 3; w.roam = None; w.a = [at[0], at[2]]; w.b = w.a; w.speed = 0.0; w.pause = 0.0; w.moving = false; w.seed = w.seed.saturating_add(1_000_000); // (un corps : `seed` décalé)
         self.aeth.gardes.remove(&i);
         for g in self.aeth.gardes.values_mut() { if flat(g.pos, at) < 4.0 && matches!(g.etat, Etat::Patrouille | Etat::Soupcon) { g.etat = Etat::Enquete; g.vu = at; g.sus = g.sus.max(0.6); g.t = 0.0; } }
+        if self.quest_state("a2_03").active() { self.camp_do("objectif a2_03.eliminer").ok(); }
         format!("Lame d'Éther : {name} neutralisé, sans un bruit.")
     }
     /// Les marques de vigilance au-dessus des gardes qui vous soupçonnent, tournées vers l'œil, d'autant plus grandes que

@@ -1239,3 +1239,145 @@ dit Une voix ancienne | grave | La plupart ignorent que leur monde a disparu. Ce
 plan 6 vol joueur 40 70
 dit Une voix ancienne | neutre | Quatre ponts mènent au-delà de la cité. Tous sont fermés.
 plan 5 orbite joueur 7 2.5 0.12 titre
+
+# ===================================================================================== CHAPITRE II — AETHÉRIA, ACTE I
+# « L'étranger » : la découverte de la cité, l'alerte d'AION, la fuite, Naelia et la lame d'Éther, l'hôtel du Conseil.
+# Les lieux : zone aetheria.<allee|puits|refuge|conseil|toit> (voir aetheria::zone). Drapeaux lus par le moteur :
+# aeth_recherche (la garde vous cherche), aeth_lame (la lame d'Éther au bras), aeth_pont1..4 (la porte d'un pont s'ouvre).
+
+quete a2_01
+titre Un monde impossible
+chapitre Chapitre II · Acte I : L'étranger
+resume Le portail vous a mené dans une cité suspendue au-dessus du vide. Des terrasses de marbre et d'or, une gemme qui pulse au cœur de la place : Aethéria existe. Ses habitants ignorent tout du monde d'où vous venez.
+objectif puits | zone aetheria.puits | Observer le Puits d'Éther, au milieu de la place d'arrivée
+objectif habitants | dialogue | Parler à un habitant (clic droit)
+objectif allee | zone aetheria.allee | Remonter l'allée centrale, vers le palais de l'Éternité ! scene perturbation
+objectif perturbation | scene perturbation | Comprendre ce qui arrive au Puits
+termine xp 80 ; drapeau aeth_recherche ; codex aion ; place naelia ; quete a2_02 acceptee ; note Une voix sans corps vous a désigné : « anomalie dimensionnelle ». La garde vous cherche : accroupi (Ctrl), dans l'ombre et les ruelles, on vous voit de moins loin.
+
+quete a2_02
+titre L'étranger recherché
+chapitre Chapitre II · Acte I : L'étranger
+resume AION, l'intelligence qui veille sur la cité, vous a désigné comme une anomalie. Les gardes vous cherchent. Il faut disparaître dans les ruelles de la ville basse, à l'ouest de la place d'arrivée.
+avec naelia
+objectif refuge | zone aetheria.refuge | Gagner les ruelles de la ville basse sans vous faire prendre @ naelia
+objectif naelia | dialogue | Suivre la jeune femme qui vous fait signe @ naelia
+termine xp 80
+
+quete a2_03
+titre Une lame dans l'ombre
+chapitre Chapitre II · Acte I : L'étranger
+resume Naelia, une ingénieure du Puits, vous a caché et vous a confié une lame d'Éther. Elle veut savoir si vous êtes capable de vous défendre sans alerter toute la garde.
+avec naelia
+objectif eliminer | dialogue | Neutraliser un garde par derrière, sans être repéré (touche F)
+objectif retour | dialogue | Revenir auprès de Naelia @ naelia
+termine xp 120 ; quete a2_04 acceptee
+
+quete a2_04
+titre Les secrets du Conseil
+chapitre Chapitre II · Acte I : L'étranger
+resume Le Conseil de l'Éternité minimise ce qui arrive au Puits. Naelia veut des preuves : les rapports scellés que garde l'hôtel du Conseil, au nord-ouest du palais, sur la terrasse des notables.
+avec naelia
+objectif toit | zone aetheria.toit | Atteindre les toits de l'hôtel du Conseil, au nord-ouest du palais
+objectif dedans | zone aetheria.conseil | Vous introduire dans l'hôtel du Conseil et trouver les rapports ! codex rapports ; note Sur une table du grand salon : des rapports scellés du Conseil. Vous les lisez et les emportez.
+objectif sortir | zone aetheria.refuge | Ressortir sans vous faire prendre et regagner le refuge @ naelia
+objectif naelia | dialogue | Remettre les rapports à Naelia @ naelia
+termine xp 250 ; oublie aeth_recherche ; drapeau aeth_pont1 ; codex crise ; note Acte I terminé. Naelia vous a obtenu un statut de visiteur autorisé : la garde ne vous cherche plus. La porte du premier pont, vers les Terres corrompues, s'ouvrira à votre approche.
+
+perso naelia
+nom Naelia
+role Ingénieure de maintenance du Puits d'Éther
+entree naelia.fin ? quete a2_04 terminee
+entree naelia.rapports ? quete a2_04 active, objectif a2_04.sortir
+entree naelia.conseil ? quete a2_04 active
+entree naelia.retour ? quete a2_03 active, objectif a2_03.eliminer
+entree naelia.attente ? quete a2_03 active
+entree naelia.rencontre ? quete a2_02 active
+entree naelia.inconnue
+
+noeud naelia.inconnue
+dit Naelia | inquiet | Pas maintenant. Si on nous voit ensemble, nous sommes deux à disparaître.
+
+noeud naelia.rencontre
+dit Naelia | inquiet | Par ici, vite ! Baissez-vous... Voilà. Ici, les patrouilles ne passent qu'à la relève.
+dit Naelia | neutre | Je m'appelle Naelia. J'entretiens le Puits d'Éther... enfin, ce qu'il en reste.
+choix Pourquoi m'aidez-vous ? -> naelia.pourquoi
+choix Qu'est-ce qu'AION ? -> naelia.aion
+choix Je dois rentrer chez moi. -> naelia.retourner
+
+noeud naelia.pourquoi
+dit Naelia | grave | Parce que le Puits faiblit, et que le Conseil répète que tout va bien. Et parce que vous êtes arrivé par le portail au moment même où la gemme a vacillé.
+dit Naelia | grave | Ma mère disait que le portail ne s'ouvrait plus. Elle a cherché pourquoi. Un matin, elle n'est pas revenue.
+effet relation naelia +1
+apres naelia.lame
+
+noeud naelia.aion
+dit Naelia | neutre | L'intelligence qui veille sur la cité : la lumière, les ascenseurs, les automates, la garde. Elle ne dort jamais.
+dit Naelia | inquiet | Elle ne ment pas, d'habitude. Mais depuis quelque temps, elle se tait sur certaines choses.
+apres naelia.lame
+
+noeud naelia.retourner
+dit Naelia | neutre | Le portail est sur la place, là d'où vous venez. Il vous laissera repartir : AION n'a jamais su le fermer tout à fait.
+dit Naelia | grave | Mais si vous partez maintenant, vous ne saurez jamais pourquoi il s'est ouvert pour vous.
+apres naelia.lame
+
+noeud naelia.lame
+dit Naelia | neutre | Tenez. Une lame d'Éther : un brassard d'ingénieur, détourné. Elle se déploie d'un geste et ne fait presque aucun bruit.
+dit Naelia | grave | Leurs armures repoussent vos armes de là-bas. Pas celle-ci, si vous frappez par derrière, avant qu'ils vous voient.
+effet drapeau aeth_lame ; objectif a2_02.naelia ; quete a2_03 acceptee
+choix Montrez-moi comment faire. -> naelia.lecon
+choix Je saurai m'en servir. -> fin
+
+noeud naelia.lecon
+dit Naelia | neutre | Accroupi, on vous voit de deux fois moins loin, surtout dans l'ombre. Marchez, ne courez pas : la course s'entend.
+dit Naelia | neutre | Un garde qui vous soupçonne s'arrête et vous fixe ; s'il vient voir, éloignez-vous. S'il donne l'alerte, les autres accourent.
+dit Naelia | sourire | Et quand l'un d'eux vous tourne le dos... touche F. Revenez me voir après.
+effet relation naelia +1
+
+noeud naelia.attente
+dit Naelia | neutre | Un garde, par derrière, sans qu'il vous voie. Puis revenez. Je dois savoir que vous en êtes capable.
+
+noeud naelia.retour
+dit Naelia | sourire | Vous l'avez fait, et personne n'a crié. Bien.
+dit Naelia | grave | Maintenant, j'ai besoin de vous. Le Conseil cache des rapports sur le Puits dans son hôtel, au nord-ouest du palais. Moi, ils me connaissent ; vous, personne.
+effet objectif a2_03.retour ; relation naelia +1
+choix Que contiennent ces rapports ? -> naelia.rapports_quoi
+choix J'y vais. -> fin
+
+noeud naelia.rapports_quoi
+dit Naelia | grave | Les mesures du Puits, jour après jour. Si la gemme s'éteint, la cité tombe dans l'abîme. Le Conseil le sait-il ? Depuis quand ?
+dit Naelia | neutre | Passez par les toits, si vous pouvez. Les gardes regardent rarement en l'air.
+
+noeud naelia.conseil
+dit Naelia | neutre | L'hôtel du Conseil, sur la terrasse des notables, au nord-ouest du palais. Les toits, puis l'intérieur. Et revenez entier.
+
+noeud naelia.rapports
+dit Naelia | grave | Ce sont bien eux... Le Puits a perdu le tiers de sa puissance en un an. Et le Conseil a ordonné de « ne pas inquiéter la population ».
+dit Naelia | grave | Il y a un nom en marge : Azrael. L'ancien directeur des recherches dimensionnelles. Ma mère travaillait pour lui.
+effet objectif a2_04.naelia ; relation naelia +2
+dit Naelia | sourire | J'ai un ami à l'intendance. Vous aurez un laissez-passer de visiteur : les gardes vous laisseront tranquille. Et le premier pont... je crois savoir comment l'ouvrir.
+
+noeud naelia.fin
+dit Naelia | neutre | Le premier pont mène aux Terres corrompues, les anciens jardins du Savoir. Ce qui s'y passe ne figure dans aucun rapport.
+dit Naelia | inquiet | La suite n'est pas encore écrite, voyageur. Mais Aethéria, elle, n'attendra pas.
+
+codex aion
+titre AION
+texte L'intelligence qui administre Aethéria : la distribution de l'Éther, les infrastructures, les automates, la sécurité, les portails. Ses protocoles se contredisent parfois : protéger la population, maintenir la stabilité, obéir au gouvernement. À votre arrivée, elle vous a déclaré « anomalie dimensionnelle ».
+
+codex rapports
+titre Les rapports scellés du Conseil
+texte Des relevés du Puits d'Éther, jour après jour : la gemme a perdu le tiers de sa puissance en un an. Une consigne du Conseil : « ne pas inquiéter la population ». En marge, un nom : Azrael, ancien directeur des recherches dimensionnelles.
+
+codex crise
+titre La crise du Puits
+texte Le Puits d'Éther tient la cité en l'air et l'éclaire. Il faiblit, et le Conseil le cache. Naelia croit que la disparition de sa mère et l'ouverture du portail sont liées à ce déclin, et au nom d'Azrael.
+
+scene perturbation
+titre La perturbation
+musique suspense
+plan 3 orbite aetheria 60 40 0.1 eclair seisme
+dit AION | neutre | Fluctuation du Puits d'Éther. Rétablissement des flux en cours.
+plan 4 joueur
+dit AION | grave | Signature dimensionnelle inconnue. Anomalie localisée sur l'allée centrale. Protocole d'interception engagé.
+dit Le monde | grave | Autour de vous, des gardes se tournent. Il faut disparaître : accroupi, dans l'ombre des ruelles, à l'ouest de la place.

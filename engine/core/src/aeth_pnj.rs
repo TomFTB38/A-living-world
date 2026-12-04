@@ -15,7 +15,9 @@ type C = [f64; 3];
 /// La taille d'un voxel : 32 voxels font 1,8 bloc, la taille d'un adulte.
 pub const V: f64 = 1.8 / 32.0;
 const X: usize = 14; const Y: usize = 37; const Z: usize = 8; // x de -1 à 12 : un voxel de plus de chaque côté, pour les épaulières et les cristaux qui débordent ; au-dessus de 32, seulement les cimiers, couronnes et pointes
-pub const NAMES: [&str; 12] = ["Citoyen", "Marchand", "Artisan", "Scientifique", "Aristocrate", "Prêtre", "Garde", "Garde d'élite", "Rebelle", "Transcendant", "Souverain", "Aethérien corrompu"];
+pub const NAMES: [&str; 13] = ["Citoyen", "Marchand", "Artisan", "Scientifique", "Aristocrate", "Prêtre", "Garde", "Garde d'élite", "Rebelle", "Transcendant", "Souverain", "Aethérien corrompu", "Naelia"];
+/// Le modèle de Naelia, l'ingénieure du Puits (un personnage du récit, pas un habitant tiré au hasard).
+pub const NAELIA: usize = 12;
 
 #[derive(Clone, Copy)] struct Vox { c: C, glow: bool, body: bool }
 /// Une grille de voxels : x de 0 (le côté droit du personnage) à 11, y de 0 (les pieds) à 32, z de 0 (le dos) à 7 (la face).
@@ -183,6 +185,18 @@ fn model(k: usize) -> G {
             g.b(2, 9, 31, 32, 0, 7, GOLD); g.clear(3, 8, 32, 32, 1, 6); for (x, z) in [(2, 0), (2, 7), (9, 0), (9, 7), (5, 7), (6, 7), (5, 0), (6, 0), (2, 3), (9, 4)] { g.b(x, x, 33, if x == 5 || x == 6 { 35 } else { 34 }, z, z, GOLD); } g.gl(5, 6, 34, 34, 7, 7, CYAN); g.gl(5, 6, 31, 31, 7, 7, CYAN); g.gl(2, 2, 31, 31, 4, 4, CYAN); g.gl(9, 9, 31, 31, 4, 4, CYAN); g.b(2, 9, 31, 31, 7, 7, GOLD2); g.gl(5, 6, 31, 31, 7, 7, CYAN); // la couronne
             for (x, c) in [(3, EYE_W), (4, IRIS), (7, IRIS), (8, EYE_W)] { g.b(x, x, 28, 29, 7, 7, c); }
         }
+        12 => { // Naelia : jeune ingénieure du Puits ; cheveux auburn en queue de cheval, lunettes d'Éther relevées sur le front,
+                // gilet de travail bleu sur une tunique ivoire, ceinture d'outils de bronze, gants sans doigts, pendentif de cristal
+            let hair_a: C = [0.5, 0.2, 0.1]; let hair_a2: C = [0.36, 0.13, 0.06];
+            body(&mut g, LEATHER2, [0.22, 0.2, 0.24], IVORY, IVORY, SKIN);
+            g.b(2, 9, 15, 23, 1, 6, BLUE); g.b(4, 7, 15, 23, 6, 6, IVORY); g.b(3, 3, 15, 23, 6, 6, GOLD2); g.b(8, 8, 15, 23, 6, 6, GOLD2); // le gilet ouvert
+            g.b(2, 9, 13, 14, 1, 6, BRONZE); g.b(5, 6, 14, 14, 7, 7, GOLD); g.bb(1, 1, 10, 13, 3, 5, BRONZE); g.bb(10, 10, 9, 13, 3, 5, STEEL); g.bb(2, 3, 11, 12, 6, 6, LEATHER); // ceinture, outils, poche
+            g.m(0, 1, 13, 15, 1, 5, BRONZE); g.m(0, 1, 16, 18, 2, 4, SKIN); // gants sans doigts, avant-bras nus
+            g.b(5, 6, 22, 22, 7, 7, GOLD2); g.gl(5, 6, 21, 21, 7, 7, CYAN); // le pendentif
+            hair(&mut g, hair_a, hair_a2, 1); g.b(4, 7, 26, 31, 0, 0, hair_a); g.b(5, 6, 17, 25, 0, 1, hair_a); g.b(5, 6, 24, 24, 0, 1, GOLD2); // la queue de cheval, son anneau
+            g.b(2, 9, 31, 31, 7, 7, BRONZE); g.gl(3, 4, 31, 31, 7, 7, CYAN); g.gl(7, 8, 31, 31, 7, 7, CYAN); g.b(2, 9, 31, 31, 1, 6, BRONZE); // les lunettes relevées
+            g.b(3, 3, 26, 26, 7, 7, [0.86, 0.55, 0.48]); g.b(8, 8, 26, 26, 7, 7, [0.86, 0.55, 0.48]); // les joues
+        }
         _ => { // Aethérien corrompu : peau grise et violacée fendue de lueurs violettes, cheveux pâles en désordre, robe sombre en lambeaux
             let sk: C = [0.5, 0.44, 0.56];
             body(&mut g, PURPLE2, [0.24, 0.17, 0.26], [0.3, 0.2, 0.3], [0.3, 0.2, 0.3], sk);
@@ -234,7 +248,7 @@ fn mesh(k: usize) -> [VBuf; 8] {
     out
 }
 const PART: [&str; 8] = ["Corps", "Tete", "BrasD", "BrasG", "JambeD", "JambeG", "Aura", "Jupe"];
-fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..12 * 8).map(|i| format!("aeth{}{}", PART[i % 8], i / 8)).collect())[k * 8 + p] }
+fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..13 * 8).map(|i| format!("aeth{}{}", PART[i % 8], i / 8)).collect())[k * 8 + p] }
 /// La nappe de pique-nique : un carré de 2,4 blocs à carreaux rouges et blancs, posé à plat, avec son panier d'osier
 /// (anse comprise), une miche et une cruche.
 fn nappe() -> VBuf {
@@ -248,7 +262,7 @@ fn nappe() -> VBuf {
     o
 }
 /// Les pièces de tous les archétypes, et la nappe, pour le tampon des modèles.
-pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..12 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o.push(("aethNappe", nappe())); for (n, c, g) in MARQUES { o.push((n, marque(c, g))); } o }
+pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..13 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o.push(("aethNappe", nappe())); for (n, c, g) in MARQUES { o.push((n, marque(c, g))); } o }
 /// Les marques de vigilance au-dessus des gardes : un point d'interrogation jaune (soupçon), orange (enquête), un point
 /// d'exclamation rouge (alerte, combat, recherche) ; lumineuses, pour se lire de loin.
 pub const MARQUES: [(&str, C, &str); 3] = [("aethSoupcon", [1.6, 1.4, 0.3], ".##.|#..#|..#.|....|..#."), ("aethEnquete", [1.7, 0.8, 0.2], ".##.|#..#|..#.|....|..#."), ("aethAlerte", [1.8, 0.25, 0.2], ".##.|.##.|.##.|....|.##.")];
@@ -304,6 +318,11 @@ pub fn draws(folk: &[Walker], md: &crate::actors::Models, eye: [f64; 3], far: f6
     out
 }
 
+/// Un personnage posé là (pour les personnages du récit, comme Naelia) : immobile, tourné de `yaw`, qui respire et
+/// accompagne parfois ses mots d'un geste.
+pub fn posed(kind: usize, p: [f64; 3], yaw: f64, t: f64) -> [Walker; 1] {
+    [Walker { kind: kind as u8, a: [p[0], p[2]], b: [p[0], p[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: t, p, yaw, moving: false, seed: 60_000, roam: None, pose: 0 }]
+}
 /// La population de la capitale : des passants sur les quatre grandes avenues (la chaussée, entre les canaux), en
 /// tronçons qui évitent le palais et la place du Puits ; plus on monte vers le palais, plus ils sont riches ; des gardes
 /// au pied du grand escalier ; le souverain sur la terrasse du palais. Tout est tiré d'une graine : la même ville

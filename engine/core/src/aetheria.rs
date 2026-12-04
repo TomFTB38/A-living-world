@@ -69,6 +69,8 @@ pub const PALACE: [i32; 2] = [0, 0];
 /// l'avenue), le portail dimensionnel (à l'est ; son origine : le milieu de son bord nord, au sol ; il regarde vers le sud)
 /// et la case où l'on se tient sous son arche.
 pub const PLAZA: [i32; 2] = [0, 248];
+/// L'hôtel du Conseil : au nord-ouest du palais, entre les avenues de l'ouest et du nord.
+pub const HALL_CONSEIL: [i32; 2] = [-88, -52];
 pub const PLATFORM: [i32; 3] = [-34, L0 + 14, 253];
 pub const PORTAL_O: [i32; 3] = [48, L0 + 1, 217];
 pub const RETURN_PAD: [i32; 3] = [PORTAL_O[0], PORTAL_O[1] + 4, PORTAL_O[2] + 19];
@@ -136,11 +138,11 @@ fn land_top(k: usize, u: f64, w: f64) -> Option<f64> {
 
 /// Une boîte de blocs (bornes incluses), en coordonnées locales.
 #[derive(Clone, Copy)] pub(crate) struct Piece { a: [i32; 3], b: [i32; 3], id: Id }
-struct Layout { pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate> }
+struct Layout { pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)> }
 /// Une porte de pont : la barrière (les cases d'énergie, à ôter à l'ouverture) et la zone protégée autour.
 #[derive(Clone)] pub struct Gate { pub barrier: Vec<[i32; 3]>, pub zone: ([i32; 3], [i32; 3]) }
 
-pub(crate) struct B { pub(crate) p: Vec<Piece> }
+pub(crate) struct B { pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)> }
 impl B {
     pub(crate) fn put_id(&mut self, a: [i32; 3], b: [i32; 3], id: Id) { self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
     pub(crate) fn put(&mut self, a: [i32; 3], b: [i32; 3], n: &str) { let id = id(n); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
@@ -151,14 +153,40 @@ impl B {
 fn layout() -> &'static Layout {
     static L: OnceLock<Layout> = OnceLock::new();
     L.get_or_init(|| {
-        let mut b = B { p: Vec::new() }; let mut gates = Vec::new();
+        let mut b = B { p: Vec::new(), placed: Vec::new() }; let mut gates = Vec::new();
         city(&mut b); if catalogue_on() { catalogue(&mut b); } for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
         let mut grid: std::collections::HashMap<(i32, i32), Vec<u32>> = Default::default();
         for (i, p) in b.p.iter().enumerate() { for gx in (p.a[0] + C[0]).div_euclid(CX as i32)..=(p.b[0] + C[0]).div_euclid(CX as i32) { for gz in (p.a[2] + C[1]).div_euclid(CX as i32)..=(p.b[2] + C[1]).div_euclid(CX as i32) { grid.entry((gx, gz)).or_default().push(i as u32); } } }
-        Layout { pieces: b.p, grid, gates }
+        Layout { pieces: b.p, grid, gates, placed: b.placed }
     })
 }
 pub fn gates() -> &'static [Gate] { &layout().gates }
+/// Où est posé l'édifice `name` (le premier de ce nom, le plus près du palais) : son emprise (u0, w0, u1, w1 locaux), le
+/// niveau de son sol et sa hauteur. Pour les quêtes (« infiltrer l'hôtel du Conseil »).
+pub fn placed(name: &str) -> Option<([i32; 4], i32, i32)> {
+    let m = crate::aeth_patrons::MODELS.iter().find(|m| m.name == name)?;
+    layout().placed.iter().filter(|p| p.0 == name).map(|&(_, o, y, rot)| { let (_, d, h) = m.size; let half = (d - 1) / 2; let (bu, bw) = match rot % 4 { 0 => (0, half), 1 => (half, 0), 2 => (0, -half), _ => (-half, 0) };
+        (place_of(m, o[0] + bu, o[1] + bw, rot).0, y, h) }).min_by_key(|(r, _, _)| (r[0] + r[2]).pow(2) + (r[1] + r[3]).pow(2))
+}
+/// Les lieux d'Aethéria que reconnaissent les objectifs de quête (« zone aetheria.<nom> »), en coordonnées du monde.
+pub const ZONES: [&str; 5] = ["allee", "puits", "refuge", "conseil", "toit"];
+pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
+    let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
+    match name {
+        "allee" => w([-10, 0, 120], [10, CH as i32 - 1, PLAZA[1] - 30]), // l'allée centrale, entre la place d'arrivée et le palais
+        "puits" => w([PLAZA[0] - 44, 0, PLAZA[1] - 40], [PLAZA[0] + 44, CH as i32 - 1, PLAZA[1] + 40]), // la place, plate-forme d'arrivée comprise
+        "refuge" => { let r = refuge(); w([r[0] - 3, r[1] - 1, r[2] - 3], [r[0] + 3, r[1] + 3, r[2] + 3]) }
+        "conseil" => { let (r, y, h) = placed("hôtel du Conseil")?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) } // dedans
+        "toit" => { let (r, y, h) = placed("hôtel du Conseil")?; w([r[0], y + h - 4, r[1]], [r[2], CH as i32 - 1, r[3]]) } // sur les toits
+        _ => None,
+    }
+}
+/// Le refuge de Naelia : une ruelle de la ville basse, à l'ouest de la place d'arrivée (local : u, sol + 1, w).
+pub fn refuge() -> [i32; 3] {
+    static R: OnceLock<[i32; 3]> = OnceLock::new();
+    *R.get_or_init(|| { for r in 0..60 { for k in 0..(8 * r.max(1)) { let a = k as f64 / (8 * r.max(1)) as f64 * std::f64::consts::TAU; let (u, w) = (-150 + (a.cos() * r as f64) as i32, 230 + (a.sin() * r as f64) as i32);
+        let l = walk_level(u, w); if l >= 0 && (-1..=1).all(|d| walk_level(u + d, w) == l && walk_level(u, w + d) == l) { return [u, l as i32 + 1, w]; } } } [PLAZA[0], L0 + 1, PLAZA[1]] })
+}
 /// Le monde aux coordonnées du monde : un point local.
 pub fn world(l: [i32; 3]) -> [i32; 3] { [l[0] + C[0], l[1], l[2] + C[1]] }
 pub fn local(p: [f64; 3]) -> [f64; 3] { [p[0] - C[0] as f64, p[1], p[2] - C[1] as f64] }
@@ -189,7 +217,7 @@ fn catalogue(b: &mut B) {
 /// Pose un modèle (origine en coordonnées locales, au niveau `y` du sol).
 fn put_model(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32) { put_model_st(b, m, o, y, rot, seed, 0) }
 /// Pareil, dans le style d'un quartier (voir `STYLES`).
-fn put_model_st(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) { let mut f = F { b, o: [o[0], y + 1, o[1]], rot, seed, st }; f.build(m); }
+fn put_model_st(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) { b.placed.push((m.name, o, y, rot)); let mut f = F { b, o: [o[0], y + 1, o[1]], rot, seed, st }; f.build(m); }
 
 /// Pour finir, dans les petits espaces restés libres : des kiosques, des fontaines, des étals, des loges.
 const TINY: [&[&str]; 7] = [&["kiosque", "petite fontaine", "loge", "fontaine à vasques"], &["loge", "étal", "petite fontaine", "maisonnette"], &["étal", "kiosque", "loge", "petite fontaine"], &["kiosque", "loge", "petite fontaine"], &["loge", "étal", "kiosque"], &["kiosque", "petite fontaine", "loge"], &["étal", "loge", "kiosque"]];
@@ -220,7 +248,7 @@ const ROW: [&[&str]; 7] = [
 /// par case (chaque case prend le bloc de l'endroit du modèle qui tombe dessus, ou à défaut d'un de ses voisins proches,
 /// pour que les murs en biais restent étanches). Rend le demi-côté de l'emprise.
 fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) -> i32 {
-    let mut t = B { p: Vec::new() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
+    let mut t = B { p: Vec::new(), placed: Vec::new() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
     let mut cells: std::collections::HashMap<(i32, i32, i32), Id> = Default::default();
     for p in &t.p { for yy in p.a[1]..=p.b[1] { for z in p.a[2]..=p.b[2] { for x in p.a[0]..=p.b[0] { if p.id == 0 { cells.remove(&(x, yy, z)); } else { cells.insert((x, yy, z), p.id); } } } } }
     let (mut x0, mut x1, mut z0, mut z1, mut y0m, mut y1) = (i32::MAX, i32::MIN, i32::MAX, i32::MIN, 0, 0); for &(x, yy, z) in cells.keys() { x0 = x0.min(x); x1 = x1.max(x); z0 = z0.min(z); z1 = z1.max(z); y0m = y0m.min(yy); y1 = y1.max(yy); }
@@ -251,6 +279,12 @@ fn city(b: &mut B) {
     let gy = (ghr[1]..=ghr[3]).flat_map(|w| (ghr[0]..=ghr[2]).map(move |u| (u, w))).filter_map(|(u, w)| capital_top(u as f64 + 0.5, w as f64 + 0.5).map(|t| t.0 as i32)).max().unwrap_or(L0);
     for w in ghr[1]..=ghr[3] { for u in ghr[0]..=ghr[2] { if let Some((t, _)) = capital_top(u as f64 + 0.5, w as f64 + 0.5) { if (t as i32) < gy { b.put([u, t as i32 + 1, w], [u, gy, w], if (u + w) % 5 == 0 { "aether_carved" } else { "aether_marble" }); } } } }
     put_model(b, gh, gho, gy, 1, 4); HOUSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    // l'hôtel du Conseil de l'Éternité, siège du gouvernement, au nord-ouest du palais sur la terrasse des notables, sur un
+    // soubassement de marbre (il entre dans l'histoire : le joueur doit s'y introduire, quête « Les secrets du Conseil »)
+    let hc = model("hôtel du Conseil"); let (hcr, hco) = place_of(hc, HALL_CONSEIL[0], HALL_CONSEIL[1], 1);
+    let hy = (hcr[1]..=hcr[3]).flat_map(|w| (hcr[0]..=hcr[2]).map(move |u| (u, w))).filter_map(|(u, w)| capital_top(u as f64 + 0.5, w as f64 + 0.5).map(|t| t.0 as i32)).max().unwrap_or(L4);
+    for w in hcr[1]..=hcr[3] { for u in hcr[0]..=hcr[2] { if let Some((t, _)) = capital_top(u as f64 + 0.5, w as f64 + 0.5) { if (t as i32) < hy { b.put([u, t as i32 + 1, w], [u, hy, w], if (u + w) % 5 == 0 { "aether_carved" } else { "aether_marble" }); } } } }
+    put_model(b, hc, hco, hy, 1, 7); HOUSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     // le Puits d'Éther, cœur énergétique de la cité, au milieu de la place d'arrivée, sur la grande avenue du sud
     let pe = model("puits d'Éther"); let (_, peo) = place_of(pe, PLAZA[0], PLAZA[1], 0); put_model(b, pe, peo, L0, 0, 6);
     // deux colosses gardent le parvis du palais, de part et d'autre de la grande avenue du sud
@@ -266,7 +300,7 @@ fn city(b: &mut B) {
     for w in -R..=R { for u in -R..=R { if let Some((t, av)) = capital_top(u as f64 + 0.5, w as f64 + 0.5) { lv[at(u, w)] = if av { -2 } else { t as i8 }; } } }
     let mut busy = vec![false; n * n];
     let mark = |busy: &mut Vec<bool>, r: [i32; 4]| { for w in r[1].max(-R)..=r[3].min(R) { for u in r[0].max(-R)..=r[2].min(R) { busy[at(u, w)] = true; } } };
-    mark(&mut busy, [PALACE[0] - 52, PALACE[1] - 42, PALACE[0] + 52, PALACE[1] + 42]); mark(&mut busy, [PALACE[0] - 31, PALACE[1] + 39, PALACE[0] + 31, PALACE[1] + 58]); mark(&mut busy, place_of(model("grande halle"), -70, 222, 1).0); mark(&mut busy, [PLATFORM[0] - 12, PORTAL_O[2] - 4, PORTAL_O[0] + 22, PLAZA[1] + 34]); mark(&mut busy, [PLATFORM[0] - 12, PLATFORM[2] - 38, PLATFORM[0] + 12, PLAZA[1]]);
+    mark(&mut busy, [PALACE[0] - 52, PALACE[1] - 42, PALACE[0] + 52, PALACE[1] + 42]); mark(&mut busy, [PALACE[0] - 31, PALACE[1] + 39, PALACE[0] + 31, PALACE[1] + 58]); mark(&mut busy, place_of(model("grande halle"), -70, 222, 1).0); mark(&mut busy, place_of(model("hôtel du Conseil"), HALL_CONSEIL[0], HALL_CONSEIL[1], 1).0); mark(&mut busy, [PLATFORM[0] - 12, PORTAL_O[2] - 4, PORTAL_O[0] + 22, PLAZA[1] + 34]); mark(&mut busy, [PLATFORM[0] - 12, PLATFORM[2] - 38, PLATFORM[0] + 12, PLAZA[1]]);
     // les quartiers : (niveau, secteur vu du palais en radians — 0 au sud, π/2 à l'ouest… —, les modèles, du plus grand au plus petit)
     // plus haut, plus riche : chaque terrasse a ses bâtiments (secteur vu du palais en radians — 0 au sud, croissant vers l'est —)
     // les quartiers : (niveau, de l'angle, à l'angle — vu du palais —, les édifices propres au quartier, son style)
@@ -611,8 +645,8 @@ impl Session {
         self.aeth.back = Some(back); let a = arrival(); self.aeth_jump(a, std::f64::consts::PI); self.aeth.safe = Some(a);
         if !self.flag("aetheria_vue") { self.camp.flags.insert("aetheria_vue".into()); self.camp_scene("aetheria"); self.earn(60.0, "Aethéria découverte"); self.notes.push("Aethéria, la cité de l'Éternité. Le portail de retour est sur la place, au pied de la plate-forme.".into()); }
         else { self.notes.push("Vous voici de retour à Aethéria.".into()); }
-        // la lame d'Éther : remise par Naelia dans l'histoire (acte I) ; tant que cette quête n'existe pas, on la reçoit en arrivant
-        if self.aeth.blade == 0 { self.aeth.blade = 1; self.aeth.ether = crate::infiltration::ETHER_MAX; self.notes.push("Vous portez une lame d'Éther au bras droit (touche F) : une élimination silencieuse, par derrière, sur un garde qui ne vous a pas repéré.".into()); }
+        // le chapitre II commence (une fois) : « Un monde impossible »
+        if self.quest_state("a2_01") == crate::recit::St::Indisponible { let _ = self.camp_do("quete a2_01 acceptee"); }
     }
     /// Revenir dans le monde principal : là d'où l'on était parti, sinon au point de départ.
     pub fn aeth_leave(&mut self) { let to = self.aeth.back.unwrap_or(self.spawn); self.aeth_jump(to, 0.0); self.notes.push("Le portail vous rend au monde que vous connaissez.".into()); }
@@ -628,10 +662,12 @@ impl Session {
         let Some((_, k)) = best else { return false }; let n = (self.hours * 3.0) as u32;
         let f = &mut self.aeth.folk[k]; let said = format!("{} : « {} »", crate::aeth_pnj::NAMES[f.kind as usize % 12], crate::aeth_pnj::line(f, n));
         if f.pose == 0 { f.yaw = (head[0] - f.p[0]).atan2(head[2] - f.p[2]); f.pause = f.pause.max(6.0); f.moving = false; } // il s'arrête pour vous parler
-        self.notes.push(said); true
+        self.notes.push(said); if self.quest_state("a2_01").active() { let _ = self.camp_do("objectif a2_01.habitants"); } true
     }
     pub(crate) fn aeth_tick(&mut self, dt: f64) {
         let here = self.in_aetheria(); self.aeth.here += ((here as u8 as f64) - self.aeth.here) * (dt / 2.0).min(1.0);
+        // la lame d'Éther, remise par Naelia (le récit pose le drapeau « aeth_lame »)
+        if self.flag("aeth_lame") && self.aeth.blade == 0 { self.aeth.blade = 1; self.aeth.ether = crate::infiltration::ETHER_MAX; self.notes.push("Lame d'Éther : le brassard se referme sur votre avant-bras droit. Touche F : une élimination silencieuse, par derrière, sur qui ne vous a pas repéré.".into()); }
         if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world); self.infiltration_tick(dt); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
         if self.dead.is_some() { self.aeth.pad_t = 0.0; return; }
         let feet = [self.player.p[0].floor() as i32, (self.player.p[1] + 0.05).floor() as i32, self.player.p[2].floor() as i32];
