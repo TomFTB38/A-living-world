@@ -15,9 +15,11 @@ type C = [f64; 3];
 /// La taille d'un voxel : 32 voxels font 1,8 bloc, la taille d'un adulte.
 pub const V: f64 = 1.8 / 32.0;
 const X: usize = 14; const Y: usize = 37; const Z: usize = 8; // x de -1 à 12 : un voxel de plus de chaque côté, pour les épaulières et les cristaux qui débordent ; au-dessus de 32, seulement les cimiers, couronnes et pointes
-pub const NAMES: [&str; 14] = ["Citoyen", "Marchand", "Artisan", "Scientifique", "Aristocrate", "Prêtre", "Garde", "Garde d'élite", "Rebelle", "Transcendant", "Souverain", "Aethérien corrompu", "Naelia", "NEXUS"];
+pub const NAMES: [&str; 15] = ["Citoyen", "Marchand", "Artisan", "Scientifique", "Aristocrate", "Prêtre", "Garde", "Garde d'élite", "Rebelle", "Transcendant", "Souverain", "Aethérien corrompu", "Naelia", "NEXUS", "Géant forgeron"];
 /// Le modèle de Naelia, l'ingénieure du Puits (un personnage du récit, pas un habitant tiré au hasard).
-pub const NAELIA: usize = 12; pub const NEXUS: usize = 13;
+pub const NAELIA: usize = 12; pub const NEXUS: usize = 13; pub const GEANT: usize = 14;
+/// La taille de chaque modèle (les géants forgerons de la Forge des Titans en font plus du double).
+pub fn scale_of(k: usize) -> f64 { if k == GEANT { 2.4 } else { 1.0 } }
 
 #[derive(Clone, Copy)] struct Vox { c: C, glow: bool, body: bool }
 /// Une grille de voxels : x de 0 (le côté droit du personnage) à 11, y de 0 (les pieds) à 32, z de 0 (le dos) à 7 (la face).
@@ -207,6 +209,17 @@ fn model(k: usize) -> G {
             g.m(0, 2, 21, 24, 1, 5, GOLD2); g.m(0, 1, 18, 18, 2, 4, dark); g.m(2, 4, 7, 7, 1, 6, dark); // épaulières, coudes, genoux
             for (x, y) in [(3, 22), (8, 22), (3, 16), (8, 16)] { g.b(x, x, y, y, 6, 6, GOLD); } // les rivets
         }
+        14 => { // un géant forgeron de la Forge des Titans (un cyclope, à la manière de ceux d'Héphaïstos) : torse nu, peau
+                // tannée par le feu, un seul œil ambré sous un front lourd, crâne nu, barbe noire ; tablier de cuir, brassards
+                // de fer ; un marteau à la main droite, qui pend jusqu'aux genoux
+            let sk: C = [0.6, 0.4, 0.29]; let (cuir, fer, barbe): (C, C, C) = ([0.36, 0.22, 0.12], [0.3, 0.3, 0.33], [0.13, 0.09, 0.08]);
+            body(&mut g, [0.2, 0.15, 0.12], [0.3, 0.22, 0.16], sk, sk, sk);
+            g.b(3, 8, 28, 29, 7, 7, sk); g.b(4, 7, 28, 30, 7, 7, EYE_W); g.b(5, 6, 28, 29, 7, 7, [0.9, 0.5, 0.1]); g.b(5, 5, 29, 29, 7, 7, [0.25, 0.1, 0.02]); g.b(3, 8, 31, 31, 7, 7, dk(sk, 0.68)); // l'œil unique, le front
+            g.b(3, 8, 23, 26, 7, 7, barbe); g.b(4, 7, 22, 22, 7, 7, barbe); g.b(5, 6, 26, 26, 7, 7, [0.45, 0.15, 0.12]); g.m(2, 2, 26, 29, 6, 7, barbe); // la barbe, la bouche
+            g.b(3, 8, 6, 21, 6, 6, cuir); g.b(3, 3, 19, 23, 6, 6, dk(cuir, 0.8)); g.b(8, 8, 19, 23, 6, 6, dk(cuir, 0.8)); g.b(2, 9, 14, 14, 1, 6, dk(cuir, 0.7)); g.b(5, 6, 14, 14, 6, 6, fer); // le tablier, ses bretelles, la ceinture
+            g.m(0, 1, 15, 17, 2, 4, fer); g.b(2, 9, 18, 18, 2, 5, dk(sk, 0.9)); // les brassards ; l'ombre des pectoraux
+            g.b(0, 0, 4, 12, 3, 3, [0.35, 0.24, 0.14]); g.b(-1, 1, 1, 4, 1, 5, fer); g.b(-1, 1, 4, 4, 1, 5, dk(fer, 0.7)); // le marteau : le manche, la masse
+        }
         _ => { // Aethérien corrompu : peau grise et violacée fendue de lueurs violettes, cheveux pâles en désordre, robe sombre en lambeaux
             let sk: C = [0.5, 0.44, 0.56];
             body(&mut g, PURPLE2, [0.24, 0.17, 0.26], [0.3, 0.2, 0.3], [0.23, 0.15, 0.24], sk);
@@ -231,7 +244,8 @@ fn thick_arms(g: &mut G) {
 }
 
 /// La pièce d'un voxel : 0 corps, 1 tête, 2 bras droit, 3 bras gauche, 4 jambe droite, 5 jambe gauche.
-fn part_of(x: i32, y: i32, v: &Vox) -> usize {
+fn part_of(k: usize, x: i32, y: i32, v: &Vox) -> usize {
+    if k == GEANT && x <= 1 && y < 13 { return 2; } // le marteau du géant, dans sa main droite
     if y >= 25 || (y == 24 && (2..=9).contains(&x)) { return 1; } if v.body { return if y <= 12 { 7 } else { 0 }; } // (la jupe, la robe sous les hanches : sur les genoux quand on s'assied)
     if (13..=24).contains(&y) && x <= 1 { return 2; } if (13..=24).contains(&y) && x >= 10 { return 3; }
     if y <= 12 { return if x <= 5 { 4 } else { 5 }; } 0
@@ -253,10 +267,10 @@ fn aura(k: usize) -> VBuf {
 fn mesh(k: usize) -> [VBuf; 8] {
     let g = model(k); let mut out: [VBuf; 8] = std::array::from_fn(|_| VBuf::new(800)); out[6] = aura(k);
     for y in 0..Y as i32 { for z in 0..Z as i32 { for x in -1..X as i32 - 1 { let Some(v) = g.get(x, y, z) else { continue };
-        let p = part_of(x, y, &v); let pv = PIVOT[p]; let (x0, y0, z0) = ((x as f64 - pv[0]) * V, (y as f64 - pv[1]) * V, (z as f64 - pv[2]) * V); let (x1, y1, z1) = (x0 + V, y0 + V, z0 + V);
+        let p = part_of(k, x, y, &v); let pv = PIVOT[p]; let (x0, y0, z0) = ((x as f64 - pv[0]) * V, (y as f64 - pv[1]) * V, (z as f64 - pv[2]) * V); let (x1, y1, z1) = (x0 + V, y0 + V, z0 + V);
         let (kd, l) = if v.glow { (kind::EMIT, 255.0) } else { (kind::FLAT, 0.0) };
         // une face se montre si la voisine est vide, ou appartient à une autre pièce (qui peut s'écarter en bougeant)
-        let open = |dx: i32, dy: i32, dz: i32| g.get(x + dx, y + dy, z + dz).is_none_or(|n| part_of(x + dx, y + dy, &n) != p);
+        let open = |dx: i32, dy: i32, dz: i32| g.get(x + dx, y + dy, z + dz).is_none_or(|n| part_of(k, x + dx, y + dy, &n) != p);
         let o = &mut out[p]; let c = v.c;
         if open(0, 1, 0) { face(o, [x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0], [0.0, 1.0, 0.0], 0.0, 0.0, 255.0, 255.0, c, 255.0, l, kd); }
         if open(0, -1, 0) { face(o, [x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1], [0.0, -1.0, 0.0], 0.0, 0.0, 255.0, 255.0, c, 255.0, l, kd); }
@@ -268,7 +282,7 @@ fn mesh(k: usize) -> [VBuf; 8] {
     out
 }
 const PART: [&str; 8] = ["Corps", "Tete", "BrasD", "BrasG", "JambeD", "JambeG", "Aura", "Jupe"];
-fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..14 * 8).map(|i| format!("aeth{}{}", PART[i % 8], i / 8)).collect())[k * 8 + p] }
+fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..15 * 8).map(|i| format!("aeth{}{}", PART[i % 8], i / 8)).collect())[k * 8 + p] }
 /// La nappe de pique-nique : un carré de 2,4 blocs à carreaux rouges et blancs, posé à plat, avec son panier d'osier
 /// (anse comprise), une miche et une cruche.
 fn nappe() -> VBuf {
@@ -282,7 +296,7 @@ fn nappe() -> VBuf {
     o
 }
 /// Les pièces de tous les archétypes, et la nappe, pour le tampon des modèles.
-pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..14 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o.push(("aethNappe", nappe())); for (n, c, g) in MARQUES { o.push((n, marque(c, g))); } o }
+pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..15 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o.push(("aethNappe", nappe())); for (n, c, g) in MARQUES { o.push((n, marque(c, g))); } o }
 /// Les marques de vigilance au-dessus des gardes : un point d'interrogation jaune (soupçon), orange (enquête), un point
 /// d'exclamation rouge (alerte, combat, recherche) ; lumineuses, pour se lire de loin.
 pub const MARQUES: [(&str, C, &str); 3] = [("aethSoupcon", [1.6, 1.4, 0.3], ".##.|#..#|..#.|....|..#."), ("aethEnquete", [1.7, 0.8, 0.2], ".##.|#..#|..#.|....|..#."), ("aethAlerte", [1.8, 0.25, 0.2], ".##.|.##.|.##.|....|.##.")];
@@ -323,7 +337,7 @@ pub fn draws(folk: &[Walker], md: &crate::actors::Models, eye: [f64; 3], far: f6
         let look = if w.moving { 0.0 } else { let s = (t * 0.1 + w.seed as f64).sin(); if s.abs() > 0.6 { s.signum() * (s.abs() - 0.6) * 1.5 } else { 0.0 } };
         // assis : les hanches à un voxel et demi au-dessus du siège (le bloc, ou le sol) ; allongé : tout le corps basculé
         // sur le dos, relevé de l'épaisseur du dos
-        let base = match w.pose { 1 | 2 => trs(w.p[0], w.p[1] + 1.5 * V - 13.0 * V + bob * 0.3, w.p[2], w.yaw, 0.0, 1.0), 3 => trs(w.p[0], w.p[1] + 4.0 * V, w.p[2], w.yaw, -std::f64::consts::FRAC_PI_2, 1.0), _ => trs(w.p[0], w.p[1] + bob, w.p[2], w.yaw, 0.0, 1.0) };
+        let sc = scale_of(k); let base = match w.pose { 1 | 2 => trs(w.p[0], w.p[1] + 1.5 * V - 13.0 * V + bob * 0.3, w.p[2], w.yaw, 0.0, sc), 3 => trs(w.p[0], w.p[1] + 4.0 * V, w.p[2], w.yaw, -std::f64::consts::FRAC_PI_2, sc), _ => trs(w.p[0], w.p[1] + bob, w.p[2], w.yaw, 0.0, sc) };
         let seated = matches!(w.pose, 1 | 2); let lying = w.pose == 3; let look = if lying { look * 0.3 } else { look };
         let mut put = |p: usize, m| out.push(Draw { m, r: md.part(part_name(k, p)), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 });
         let at = |p: usize| [(PIVOT[p][0] - 6.0) * V, PIVOT[p][1] * V, (PIVOT[p][2] - 4.0) * V];
@@ -331,6 +345,9 @@ pub fn draws(folk: &[Walker], md: &crate::actors::Models, eye: [f64; 3], far: f6
         let q = std::f64::consts::FRAC_PI_2;
         let rot: [(usize, f64); 5] = if seated { [(2, -0.45 - talk), (3, -0.45), (4, -q), (5, -q), (7, -q)] } // les jambes droit devant, les mains sur les genoux, la robe sur les genoux
             else if lying { [(2, -2.9), (3, -2.9), (4, 0.06), (5, -0.06), (7, 0.0)] } // les mains derrière la tête
+            else if w.pose == 5 { // il forge : le marteau monte lentement par-dessus l'épaule, puis s'abat sur l'enclume ; l'autre main tient la pièce
+                let c = (t * 0.55 + w.seed as f64 * 0.37).rem_euclid(1.0); let hit = if c < 0.62 { -0.75 - 1.75 * (c / 0.62) } else { let u = (c - 0.62) / 0.38; -2.5 + 1.75 * (u * u).min(1.0) };
+                [(2, hit), (3, -0.8), (4, -0.12), (5, 0.12), (7, 0.0)] }
             else { [(2, sw * arm - talk), (3, -sw * arm), (4, -sw * leg), (5, sw * leg), (7, 0.0)] };
         for (p, s) in rot { let a = at(p); put(p, mul(&base, &trs(a[0], a[1], a[2], 0.0, s, 1.0))); }
         if aura_of(k).is_some() { put(6, trs(w.p[0], w.p[1], w.p[2], t * 0.12 + w.seed as f64, 0.0, 1.0)); }
@@ -404,6 +421,9 @@ pub fn population() -> Vec<Walker> {
         add(&mut o, pick((u as f64).hypot(w as f64), hash_float(seed as i32, 0, 83, 1)), p, p, seed); if let Some(w) = o.last_mut() { w.pose = 4; w.speed = 0.0; } }
     for (i, x) in [-7.0, 7.0, -5.0, 5.0].iter().enumerate() { add(&mut o, if i < 2 { 7 } else { 6 }, [*x, 84.0], [*x, 84.0], 900 + i as u32); } // les gardes au pied de l'escalier du palais
     add(&mut o, 10, [0.0, 60.0], [0.0, 60.0], 999); // le souverain, sur la terrasse
+    // les géants forgerons de la Forge des Titans, chacun à son enclume
+    for (i, (p, yaw)) in ae::forge().geants.iter().enumerate() { let w = ae::world([0, 0, 0]); let q = [p[0] + w[0] as f64, p[1], p[2] + w[2] as f64];
+        o.push(Walker { kind: GEANT as u8, a: [q[0], q[2]], b: [q[0], q[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: i as f64 * 1.3, p: q, yaw: *yaw, moving: false, seed: 70_000 + i as u32, roam: None, pose: 5 }); }
     o
 }
 
@@ -464,7 +484,7 @@ pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels) {
             if let Some((cx, cz, ex, ez)) = seat { let (x, z) = (cx as f64 + 0.5 + ex as f64 * 0.75, cz as f64 + 0.5 + ez as f64 * 0.75); w.a = [x, z]; w.b = w.a; w.p = [x, yf as f64 + 1.0, z]; w.yaw = (-ex as f64).atan2(-ez as f64); w.pose = 1; }
             else { w.pose = 0; w.speed = 1.0 + 0.5 * crate::noise::hash_float(w.seed as i32, 1, 7, 7); w.roam = Some([bx - c[0], bz - c[1], 0, 0]); }
             continue; }
-        if w.pose == 1 { w.moving = false; w.phase += dt; continue; } // assis sur son bloc : il n'en bouge plus
+        if w.pose == 1 || w.pose == 5 { w.moving = false; w.phase += dt; continue; } // assis sur son bloc, ou à son enclume : il n'en bouge plus
         if len < 0.5 { w.moving = false; // immobile, tourné comme on l'a posé ; s'il est dans un obstacle, on le retire (sous le monde)
             if w.p[1] == 0.0 { let (x, z) = (w.a[0], w.a[1]); if let Some(y) = stand(world, x, z) { let (bx, bz) = (x.floor() as i32, z.floor() as i32);
                 let ok = (0..2).all(|d| world.get(bx, y.floor() as i32 + d, bz).is_none_or(|b| b == 0 || !crate::blocks::is_solid(b) || crate::blocks::BLOCKS[b as usize].shape != crate::blocks::Shape::Cube))
@@ -495,4 +515,7 @@ pub const LINES: [&[&str]; 12] = [
     &["…froid… si froid… l'Éther… il me ronge…", "Vous… vous entendez la voix, vous aussi ? Sous les pierres…", "Partez. Partez avant qu'elle ne vous remarque.", "J'étais citoyen, avant. J'avais un nom. Je crois.", "La lumière… elle fait mal… éteignez la lumière…"],
 ];
 /// Une réplique de cet habitant : on ne la tire pas au hasard pur, elle change avec l'heure et la personne.
-pub fn line(w: &Walker, n: u32) -> &'static str { let l = LINES[w.kind as usize % 12]; l[((w.seed as usize).wrapping_mul(7) + n as usize) % l.len()] }
+/// Ce que grondent les géants forgerons, sans lâcher leur marteau.
+const GEANTS: [&str; 5] = ["Hm. Petit. Recule. Les étincelles brûlent même les dieux.", "Ce fer-là, je le bats depuis avant ta cité. Il n'est pas encore prêt.",
+    "Le feu de la montagne ne s'éteint jamais. Nous non plus.", "Les automates gardent. Nous, nous forgeons. Chacun son serment.", "Tu cherches une arme ? Toutes celles d'ici ont déjà un maître."];
+pub fn line(w: &Walker, n: u32) -> &'static str { if w.kind as usize == GEANT { return GEANTS[((w.seed as usize) + n as usize) % GEANTS.len()]; } let l = LINES[w.kind as usize % 12]; l[((w.seed as usize).wrapping_mul(7) + n as usize) % l.len()] }

@@ -187,7 +187,8 @@ fn front_of(r: [i32; 4], f: [i32; 2]) -> (usize, i32, i32, i32, i32) {
 /// l'arsenal), une bande de dalles de détection qui donne l'alarme, et à côté, la console de son relais (un levier la coupe) ;
 /// la grille scellée de l'arsenal ; l'automate brisé de l'atelier ; les trois composants qui le répareront. Local.
 #[derive(Clone, Debug, Default)]
-pub struct Forge { pub relais: [[i32; 3]; 3], pub dalles: [Vec<[i32; 3]>; 3], pub grille: Vec<[i32; 3]>, pub nexus: [i32; 3], pub pieces: [[i32; 3]; 3], pub porte: [i32; 3] }
+pub struct Forge { pub relais: [[i32; 3]; 3], pub dalles: [Vec<[i32; 3]>; 3], pub grille: Vec<[i32; 3]>, pub nexus: [i32; 3], pub pieces: [[i32; 3]; 3], pub porte: [i32; 3],
+    /** les géants forgerons : où ils se tiennent (local, les pieds), tournés vers leur enclume */ pub geants: Vec<([f64; 3], f64)> }
 pub fn forge() -> &'static Forge { &layout().forge }
 const FORGE_HALLS: [&str; 3] = ["centrale d'Éther", "atelier d'automates", "arsenal"];
 fn forge_build(b: &mut B) {
@@ -216,6 +217,24 @@ fn forge_build(b: &mut B) {
     let c = LANDS[k].1; let side = [-back[1], back[0]]; let (u, w) = (c[0] + side[0] * -34 + back[0] * -30, c[1] + side[1] * -34 + back[1] * -30); let gy = g(u, w);
     b.air([u - 3, gy + 1, w - 3], [u + 3, gy + 5, w + 3]); b.put([u - 3, gy, w - 3], [u + 3, gy, w + 3], "slate"); b.put([u + 2, gy + 1, w - 2], [u + 2, gy + 2, w - 2], "magma"); b.n(u - 2, gy + 1, w + 2, "anvil"); b.n(u + 2, gy + 1, w + 2, "crate"); b.n(u - 2, gy + 1, w - 2, "crate");
     fo.pieces[1] = [u, gy + 2, w];
+    // les forges des géants : une aire d'obsidienne, une enclume à leur taille (le métal y rougeoie), un foyer de pierre noire
+    // et sa cheminée, la gueule pleine de magma ; le géant face à son enclume, le foyer à sa gauche
+    let halls_r: Vec<[i32; 4]> = halls.iter().flatten().map(|(r, _)| *r).collect(); let mut tries = 0;
+    for a in (0..24).map(|i| i as f64 / 24.0 * std::f64::consts::TAU + 0.13) { if fo.geants.len() >= 4 || tries > 40 { break; } tries += 1;
+        let d = 66.0 + 14.0 * hash_float(tries, 5, 3, 1); let (gu, gw) = (c[0] + (a.cos() * d) as i32, c[1] + (a.sin() * d) as i32);
+        if halls_r.iter().any(|r| gu > r[0] - 14 && gu < r[2] + 14 && gw > r[1] - 14 && gw < r[3] + 14) { continue; }
+        if fo.dalles.iter().flatten().chain(fo.relais.iter()).any(|q| (q[0] - gu).abs() < 14 && (q[2] - gw).abs() < 14) { continue; }
+        if fo.geants.iter().any(|(q, _)| (q[0] - gu as f64).hypot(q[2] - gw as f64) < 40.0) { continue; }
+        let Some(gy) = land_top(k, gu as f64 + 0.5, gw as f64 + 0.5).map(|y| y as i32) else { continue };
+        if (-6..=6).any(|du| (-6..=6).any(|dw| land_top(k, (gu + du) as f64 + 0.5, (gw + dw) as f64 + 0.5).is_none_or(|y| (y as i32 - gy).abs() > 3))) { continue; }
+        let f = { let (dx, dz) = ((c[0] - gu) as f64, (c[1] - gw) as f64); if dx.abs() > dz.abs() { [dx.signum() as i32, 0] } else { [0, dz.signum() as i32] } }; let l = [-f[1], f[0]];
+        let at = |a: i32, b: i32| (gu + f[0] * a + l[0] * b, gw + f[1] * a + l[1] * b);
+        b.air([gu - 7, gy + 1, gw - 7], [gu + 7, gy + 9, gw + 7]); b.put([gu - 6, gy - 1, gw - 6], [gu + 6, gy, gw + 6], "obsidian");
+        for a2 in 2..=3 { for b2 in -1..=1 { let (x, z) = at(a2, b2); b.n(x, gy + 1, z, "iron_block"); } } let (x, z) = at(2, 0); b.n(x, gy + 1, z, "magma");
+        for a2 in -1..=1 { for b2 in 4..=6 { let (x, z) = at(a2, b2); b.put([x, gy + 1, z], [x, gy + 10, z], "stone_bricks_dark"); } }
+        for a2 in -1..=1 { let (x, z) = at(a2, 4); b.put([x, gy + 1, z], [x, gy + 2, z], "magma"); } let (x, z) = at(0, 5); b.n(x, gy + 11, z, "magma");
+        let (x, z) = at(-2, 2); b.n(x, gy + 1, z, "anvil"); let (x, z) = at(-3, -3); b.n(x, gy + 1, z, "crate");
+        fo.geants.push(([gu as f64 + 0.5, gy as f64 + 1.0, gw as f64 + 0.5], (f[0] as f64).atan2(f[1] as f64))); }
     b.forge = fo;
 }
 /// Le laboratoire des Terres corrompues (premier territoire).
@@ -699,8 +718,41 @@ pub fn chunk(cx: i32, cz: i32) -> Option<Vec<Id>> {
     if let Some(list) = layout().grid.get(&(cx, cz)) { for &i in list { let p = layout().pieces[i as usize];
         for y in p.a[1].max(0)..=p.b[1].min(CH as i32 - 1) { for z in (p.a[2] + C[1]).max(oz)..=(p.b[2] + C[1]).min(oz + n - 1) { for x in (p.a[0] + C[0]).max(ox)..=(p.b[0] + C[0]).min(ox + n - 1) {
             v[crate::blocks::idx((x - ox) as usize, y as usize, (z - oz) as usize)] = p.id; } } } } }
-    ruin_pass(&mut v, ox, oz);
+    ruin_pass(&mut v, ox, oz); forge_pass(&mut v, ox, oz);
     Some(v)
+}
+/// La Forge des Titans, volcanique : à quel point le point (monde) y est (1 sur le territoire, 0 à 70 blocs de son bord).
+pub fn forge_weight(p: [f64; 3]) -> f64 { let (u, w) = (p[0] - C[0] as f64, p[2] - C[1] as f64); let (du, dw) = (u - LANDS[1].1[0] as f64, w - LANDS[1].1[1] as f64);
+    let r = land_r(1, dw.atan2(du)); (1.0 - (du.hypot(dw) - r) / 70.0).clamp(0.0, 1.0) }
+/// Ce que devient chaque bloc dans la Forge des Titans : le marbre blanc et l'or de la cité y sont de briques noires, d'ardoise,
+/// de cuivre ; le verre, ambré comme une braise ; les cristaux bleus, du magma ; les arbres en fleurs n'y poussent pas ;
+/// la pierre (moussue ou non), du basalte et du marbre noir. Les formes (marches, pentes, demi-blocs) gardent leur forme.
+fn forge_map() -> &'static std::collections::HashMap<Id, Id> {
+    static M: OnceLock<std::collections::HashMap<Id, Id>> = OnceLock::new();
+    M.get_or_init(|| crate::blocks::BLOCKS.iter().filter_map(|b| { let (base, face) = b.name.split_once('@').map_or((b.name, ""), |(a, f)| (a, f));
+        let to: String = match base { "aether_marble" | "polished_stone" => "stone_bricks_dark".into(), "aether_carved" => "marble_black".into(), "aether_glass" => "stained_glass_amber".into(),
+            "crystal_blue" => "magma".into(), "stone" => "basalt".into(), "mossy_stone" => "marble_black".into(), "banner_violet" | "banner_blue" | "banner_white" => "banner_red".into(), "awning_blue" => "awning_red".into(),
+            "cherry_leaves" | "flower_box" | "light_beam" | "oak_log" | "oak_leaves" => "air".into(),
+            n if n.starts_with("crystal_blue_point") => "air".into(),
+            n if n.starts_with("aether_marble_") => format!("slate{}", &n["aether_marble".len()..]),
+            n if n.starts_with("aether_gold") => format!("copper_roof{}", &n["aether_gold".len()..]),
+            _ => return None };
+        let id = if to == "air" { Some(0) } else if face.is_empty() { by_name(&to) } else { by_name(&format!("{to}@{face}")).or_else(|| by_name(&to)) }; id.map(|i| (b.id, i)) }).collect())
+}
+/// La Forge volcanique : la matière changée (voir `forge_map`), et au sol, un réseau de fissures où luit le magma.
+fn forge_pass(v: &mut [Id], ox: i32, oz: i32) {
+    let n = CX as i32; let (c, r) = (LANDS[1].1, LANDS[1].2 + 8.0); let (lx, lz) = (ox - C[0], oz - C[1]);
+    if lx + n < c[0] - r as i32 || lx > c[0] + r as i32 || lz + n < c[1] - r as i32 || lz > c[1] + r as i32 { return; }
+    let m = forge_map(); let magma = id("magma"); let obs = id("obsidian");
+    let rune = id("aether_rune");
+    for z in 0..n { for x in 0..n { let (u, w) = (lx + x, lz + z); let Some(lt) = land_top(1, u as f64 + 0.5, w as f64 + 0.5) else { continue }; let lt = lt as i32;
+        let mut top = true;
+        for y in (0..CH as i32).rev() { let i = crate::blocks::idx(x as usize, y as usize, z as usize); let b = v[i]; if b == 0 { continue; }
+            if let Some(&t) = m.get(&b) { v[i] = t; }
+            if top { top = false; if !crate::blocks::is_solid(v[i]) || y > lt + 1 || v[i] == rune { continue; } // le sol seulement (pas les toits, ni les dalles)
+                // les fissures : là où le bruit change de signe, une veine de magma ; autour, l'obsidienne
+                let k = noise().n2(u as f64 / 23.0 + 300.0, w as f64 / 23.0) + 0.35 * noise().n2(u as f64 / 7.0, w as f64 / 7.0 + 90.0);
+                if k.abs() < 0.035 { v[i] = magma; } else if k.abs() < 0.07 { v[i] = obs; } } } } }
 }
 /// Les formes de marbre (marches, demi-blocs, colonnes) et leurs pendants rongés : d'ardoise (noircies), de moellons (usées).
 fn shaped() -> &'static std::collections::HashMap<Id, (Id, Id)> {
