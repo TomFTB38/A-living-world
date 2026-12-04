@@ -241,9 +241,9 @@ pub struct Walker { pub kind: u8, pub a: [f64; 2], pub b: [f64; 2], pub t: f64, 
 /// regarde autour de lui. Seuls ceux à moins de `far` blocs de l'œil sont dessinés.
 pub fn draws(folk: &[Walker], md: &crate::actors::Models, eye: [f64; 3], far: f64) -> Vec<Draw> {
     let mut out = Vec::new();
-    // les plus proches seulement (au plus 180 : la foule au loin se devine, de près chacun est dessiné)
+    // les plus proches seulement (au plus 260 : la foule au loin se devine, de près chacun est dessiné)
     let mut near: Vec<(f64, &Walker)> = folk.iter().map(|w| ((w.p[0] - eye[0]).hypot(w.p[2] - eye[2]), w)).filter(|e| e.0 <= far).collect();
-    near.sort_by(|a, b| a.0.total_cmp(&b.0)); near.truncate(180);
+    near.sort_by(|a, b| a.0.total_cmp(&b.0)); near.truncate(260);
     for (_, w) in near { let k = w.kind as usize; let t = w.phase;
         let robe = matches!(k, 4 | 5 | 9 | 10); let (sw, bob) = if w.moving { (t.sin() * if robe { 0.28 } else { 0.6 }, (t * 2.0).sin().abs() * 0.03) } else { (0.0, 0.006 * (t * 0.8).sin()) };
         let look = if w.moving { 0.0 } else { let s = (t * 0.1 + w.seed as f64).sin(); if s.abs() > 0.6 { s.signum() * (s.abs() - 0.6) * 1.5 } else { 0.0 } };
@@ -275,11 +275,13 @@ pub fn population() -> Vec<Walker> {
             let side = [-d[1], d[0]]; let p = |r: f64| [d[0] * r + side[0] * lat, d[1] * r + side[1] * lat];
             add(&mut o, pick(r0, h(4)), p(r0), p(r1), n); // deux passants par tronçon, de part et d'autre de la chaussée
             let lat2 = -lat * 0.6 + (h(5) - 0.5) * 3.0; let q = |r: f64| [d[0] * r + side[0] * lat2, d[1] * r + side[1] * lat2]; add(&mut o, pick(r0, h(6)), q(r1), q(r0), n + 5000);
+            for j in 0..3 { let l3 = (h(7 + j) - 0.5) * 14.0; let a3 = r0 + (r1 - r0) * h(10 + j) * 0.5; let q3 = |r: f64| [d[0] * r + side[0] * l3, d[1] * r + side[1] * l3]; // et trois de plus : la foule des avenues
+                if j % 2 == 0 { add(&mut o, pick(r0, h(13 + j)), q3(a3), q3(r1), n + 10_000 * (j as u32 + 2)); } else { add(&mut o, pick(r0, h(13 + j)), q3(r1), q3(a3), n + 10_000 * (j as u32 + 2)); } }
         }
     }
     // Les flâneurs : partout dans les rues et les ruelles libres (relevées par `aetheria::walk_level`), de case en case
-    let want = 700; let mut k = 0; let mut tries = 0;
-    while k < want && tries < 400_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 211, 1) * 680.0) as i32 - 340, (hash_float(tries, 0, 211, 2) * 680.0) as i32 - 340);
+    let want = 3000; let mut k = 0; let mut tries = 0;
+    while k < want && tries < 3_000_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 211, 1) * 680.0) as i32 - 340, (hash_float(tries, 0, 211, 2) * 680.0) as i32 - 340);
         if ae::walk_level(u, w) < 0 { continue; } k += 1; let seed = 20_000 + k as u32; let h = hash_float(seed as i32, 0, 77, 9);
         let (nc, hd) = roam_step([u, w], [0, 0], seed, 0, &|_| true); let cell = |q: [i32; 2]| [c[0] as f64 + q[0] as f64 + 0.5, c[1] as f64 + q[1] as f64 + 0.5];
         o.push(Walker { kind: pick((u as f64).hypot(w as f64), h), a: cell([u, w]), b: cell(nc), t: hash_float(seed as i32, 1, 77, 9), dir: 1.0, speed: 1.0 + 0.6 * hash_float(seed as i32, 2, 77, 9), pause: 0.0, phase: h * 6.0, p: [cell([u, w])[0], 0.0, cell([u, w])[1]], yaw: 0.0, moving: true, seed, roam: Some([nc[0], nc[1], hd[0], hd[1]]) }); }
