@@ -978,12 +978,8 @@ impl Ui {
         // Accroupi : caché (personne ne vous traque alentour : un coup porté en traître frappe triple), ou repéré.
         if let Some(hid) = s.stealth() { let (lab, c) = if hid { ("Caché", [0.62, 0.86, 0.62, 0.9]) } else { ("Repéré", [1.0, 0.45, 0.35, 0.95]) }; let z = 14.0 * k; u.text(lab, (w - Ui::text_width(lab, z)) * 0.5, h * 0.5 + 18.0 * k, z, c); }
         let cell = 62.0 * k; let gap = 5.0 * k; let total = 9.0 * cell + 8.0 * gap; let (x0, y0) = ((w - total) * 0.5, h - cell - 16.0 * k);
-        // Aethéria : la jauge d'Éther, la lame d'Éther (son emplacement à part, hors de la barre) et la vigilance des gardes
+        // Aethéria : la vigilance des gardes (la jauge d'Éther et la lame sont avec les rangées, au-dessus de la barre d'objets)
         if s.in_aetheria() {
-            let z = 13.0 * k; let bw = 170.0 * k; let (bx, by) = (x0, y0 - 26.0 * k); let f = (s.aeth.ether / alw_core::infiltration::ETHER_MAX).clamp(0.0, 1.0) as f32;
-            u.rect(bx, by, bw, 7.0 * k, [0.08, 0.1, 0.16, 0.65]); u.rect(bx, by, bw * f, 7.0 * k, [0.35, 0.9, 1.0, 0.92]);
-            let et = format!("Éther {:.0}", s.aeth.ether); u.text(&et, bx, by - 17.0 * k, z, [0.72, 0.95, 1.0, 0.95]);
-            if s.aeth.blade > 0 { let t = format!("Lame d'Éther {} · F", ["", "I", "II", "III", "IV", "V"][s.aeth.blade.min(5) as usize]); u.text(&t, bx + bw + 14.0 * k, by - 6.0 * k, z, [0.55, 0.95, 0.95, 0.95]); }
             if let Some((sus, e)) = s.vigilance() { use alw_core::infiltration::Etat as E;
                 let (lab, c) = match e { E::Alerte | E::Combat => ("ALERTE", [1.0, 0.3, 0.25, 1.0]), E::Recherche => ("La garde vous cherche", [1.0, 0.55, 0.3, 0.95]), E::Enquete => ("Un garde enquête", [1.0, 0.72, 0.3, 0.95]), _ => ("Un garde vous observe", [1.0, 0.9, 0.4, 0.9]) };
                 let zz = 15.0 * k; let tw = Ui::text_width(lab, zz); u.text(lab, (w - tw) * 0.5, 54.0 * k, zz, c); let mw = 120.0 * k; u.rect((w - mw) * 0.5, 74.0 * k, mw, 4.0 * k, [0.1, 0.1, 0.1, 0.5]); u.rect((w - mw) * 0.5, 74.0 * k, mw * sus as f32, 4.0 * k, c); }
@@ -1000,7 +996,7 @@ impl Ui {
         }
         if let Some(it) = s.held() { let z = 22.0 * k; u.text(it.label, (w - Ui::text_width(it.label, z)) * 0.5, y0 - z - 12.0 * k, z, w1); }
         if !s.creative {
-            let o = needs::Opts { mode: menu.hud, reduce: menu.reduce, alt: menu.alt }; needs::row(&mut u, s, h, k, &o);
+            let o = needs::Opts { mode: menu.hud, reduce: menu.reduce, alt: menu.alt }; needs::row(&mut u, s, h, k, &o); needs::bars(&mut u, s, x0, y0, total, k, &o);
             if s.carried() > s.capacity() { u.text("Surchargé", 18.0 * k, h - 126.0 * k, 15.0 * k, BAD); }
             // le niveau de l'explorateur : une fine jauge d'expérience au-dessus de la barre d'objets, son niveau à gauche (et les points à dépenser)
             let (lv, into, need) = s.prog.level(); let pts = s.prog.points(); let (bx, by) = (x0, y0 - 9.0 * k); u.rect(bx, by, total, 4.0 * k, [0.0, 0.0, 0.0, 0.45]); u.rect(bx, by, total * (into / need) as f32, 4.0 * k, GOLD);
