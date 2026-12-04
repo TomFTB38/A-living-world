@@ -10,7 +10,7 @@ use crate::{font_data as fd, hud};
 const MAX_QUADS: u32 = 1_000_000; const MAX_SLOTS: u64 = 2048; pub const LIGHTS: usize = 48; const FLOATS: usize = 200 + LIGHTS * 8 + 24 /* + les boîtes de l'aperçu de pose */ + 4 + MASK_FLOATS; /* + les chunks chargés, que le relief lointain laisse voir */
 /// Les chunks chargés autour de la caméra, un bit chacun, pour que le relief lointain s'efface là où le vrai terrain est arrivé :
 /// une grille de MASK × MASK chunks, 20 bits par nombre (un f32 tient ses entiers exacts).
-const MASK: i32 = 40; const MASK_FLOATS: usize = (MASK * MASK / 20) as usize; const MAX_ACTORS: u64 = 512; const FALL_BYTES: u64 = 1500 * 24 * VSIZE as u64; const UI_VERTS: u64 = 400_000; pub const CASCADES: [f64; 3] = [26.0, 90.0, 300.0]; pub const CASCADES_ULTRA: [f64; 3] = [30.0, 120.0, 440.0]; const DECO_SHADOW: f32 = 72.0;
+const MASK: i32 = 40; const MASK_FLOATS: usize = (MASK * MASK / 20) as usize; const MAX_ACTORS: u64 = 4096; const FALL_BYTES: u64 = 1500 * 24 * VSIZE as u64; const UI_VERTS: u64 = 400_000; pub const CASCADES: [f64; 3] = [26.0, 90.0, 300.0]; pub const CASCADES_ULTRA: [f64; 3] = [30.0, 120.0, 440.0]; const DECO_SHADOW: f32 = 72.0;
 pub const ICON_CELL: u32 = 104; pub const ICON_COLS: u32 = 30; // 900 icônes au plus (atlas 3120 × 3120) ; au-delà, tout l’atlas échouait (tests/icones.rs)
 const HDR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float; const LDR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm; const DEPTH: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
 pub struct Options { pub shadow: u32, pub fallback: bool, pub hole: f32, pub cascades: [f64; 3], pub q: Quality }

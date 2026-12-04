@@ -646,7 +646,7 @@ impl Session {
         if !self.flag("aetheria_vue") { self.camp.flags.insert("aetheria_vue".into()); self.camp_scene("aetheria"); self.earn(60.0, "Aethéria découverte"); self.notes.push("Aethéria, la cité de l'Éternité. Le portail de retour est sur la place, au pied de la plate-forme.".into()); }
         else { self.notes.push("Vous voici de retour à Aethéria.".into()); }
         // le chapitre II commence (une fois) : « Un monde impossible »
-        if self.quest_state("a2_01") == crate::recit::St::Indisponible { let _ = self.camp_do("quete a2_01 acceptee"); }
+        if self.quest_state("a2_01") == crate::recit::St::Indisponible { let _ = self.camp_do("quete a2_01 acceptee"); self.aeth.ether = crate::infiltration::ETHER_MAX; }
     }
     /// Revenir dans le monde principal : là d'où l'on était parti, sinon au point de départ.
     pub fn aeth_leave(&mut self) { let to = self.aeth.back.unwrap_or(self.spawn); self.aeth_jump(to, 0.0); self.notes.push("Le portail vous rend au monde que vous connaissez.".into()); }

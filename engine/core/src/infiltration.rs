@@ -62,6 +62,7 @@ impl Session {
     pub(crate) fn infiltration_tick(&mut self, dt: f64) {
         self.aeth.ether = (self.aeth.ether + ETHER_REGEN * dt).min(ETHER_MAX);
         if self.aeth.folk.is_empty() || self.dead.is_some() { self.aeth.gardes.clear(); return; }
+        let n = self.aeth.folk.len(); self.aeth.gardes.retain(|i, _| *i < n); // (la population a pu être remplacée)
         let me = self.player.p; let chest = [me[0], me[1] + if self.player.crouch { 0.8 } else { 1.3 }, me[2]];
         // qui simuler : les gardes les plus proches, déjà suivis ou non
         let mut near: Vec<(f64, usize)> = self.aeth.folk.iter().enumerate().filter(|(_, w)| is_guard(w) && flat(w.p, me) < PORTEE).map(|(i, w)| (flat(w.p, me), i)).collect();
@@ -72,7 +73,7 @@ impl Session {
         let mut alertes: Vec<[f64; 3]> = Vec::new(); let mut coups = 0.0; let mut notes: Vec<String> = Vec::new();
         let ids: Vec<usize> = self.aeth.gardes.keys().copied().collect();
         for i in ids {
-            let Some(mut g) = self.aeth.gardes.remove(&i) else { continue }; let mut w = self.aeth.folk[i].clone();
+            let Some(mut g) = self.aeth.gardes.remove(&i) else { continue }; let Some(mut w) = self.aeth.folk.get(i).cloned() else { continue };
             if !is_guard(&w) { continue; } // tombé entre-temps
             let loin = flat(w.p, me) > PORTEE + 15.0; if loin && g.etat == Etat::Patrouille { continue; } // il reprend sa ronde, sans qu'on le suive
             if g.etat == Etat::Patrouille { g.pos = w.p; }
