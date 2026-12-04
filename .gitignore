@@ -5,3 +5,4 @@ captures/*
 !captures/mesures.json
 engine/core/target/
 engine/game/target/
+engine/core/vue.txt
