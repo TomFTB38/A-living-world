@@ -12,9 +12,8 @@ use crate::mesher::{face, kind, VBuf};
 use crate::view::{mul, trs};
 
 type C = [f64; 3];
-/// La taille d'un voxel : du bout des pieds au haut de la tête (33 voxels), un Aethérien mesure 2,10 blocs ; plus grand
-/// qu'un homme du monde d'en bas (1,8), il montre la puissance de son peuple.
-pub const V: f64 = 2.1 / 33.0;
+/// La taille d'un voxel : 32 voxels font 1,8 bloc, la taille d'un adulte.
+pub const V: f64 = 1.8 / 32.0;
 const X: usize = 12; const Y: usize = 37; const Z: usize = 8; // (au-dessus de 32, seulement les cimiers, couronnes et pointes)
 pub const NAMES: [&str; 12] = ["Citoyen", "Marchand", "Artisan", "Scientifique", "Aristocrate", "Prêtre", "Garde", "Garde d'élite", "Rebelle", "Transcendant", "Souverain", "Aethérien corrompu"];
 
@@ -314,7 +313,7 @@ pub fn stand(world: &impl crate::player::Voxels, x: f64, z: f64) -> Option<f64> 
 /// Les douze archétypes côte à côte, immobiles, tournés vers -x (pour la capture de contrôle) : sur une ligne nord-sud
 /// centrée en (x, z), un pas et demi l'un de l'autre.
 pub fn lineup(x: f64, z: f64) -> Vec<Walker> {
-    (0..12).map(|k| { let p = [x, 0.0, z + (k as f64 - 5.5) * 1.7]; Walker { kind: k as u8, a: [p[0], p[2]], b: [p[0], p[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: k as f64, p, yaw: -std::f64::consts::FRAC_PI_2, moving: false, seed: k as u32, roam: None } }).collect()
+    (0..12).map(|k| { let p = [x, 0.0, z + (k as f64 - 5.5) * 1.45]; Walker { kind: k as u8, a: [p[0], p[2]], b: [p[0], p[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: k as f64, p, yaw: -std::f64::consts::FRAC_PI_2, moving: false, seed: k as u32, roam: None } }).collect()
 }
 /// Un pas de temps : chacun avance sur son tronçon, s'arrête au bout, se retourne ; il suit le sol (les marches comprises).
 pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels) {
@@ -324,7 +323,7 @@ pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels) {
             if w.pause > 0.0 { w.pause -= dt; w.moving = false; }
             else { let len = (w.b[0] - w.a[0]).hypot(w.b[1] - w.a[1]).max(0.3); w.t += w.speed * dt / len; w.moving = true;
                 if w.t >= 1.0 { w.t = 0.0; w.dir = 1.0; let n = (w.phase * 3.0) as i32; let free = |q: [i32; 2]| { let (x, z) = (c[0] + q[0], c[1] + q[1]); let y0 = crate::aetheria::walk_level(q[0], q[1]) as f64 + 1.0; // rien de plein à hauteur du corps, le pavé à sa hauteur (à un bloc près)
-                        match stand(world, x as f64 + 0.5, z as f64 + 0.5) { None => true, Some(y) => (y - y0).abs() <= 1.1 && (0..3).all(|d| world.get(x, y.floor() as i32 + d, z).is_none_or(|b| b == 0 || !crate::blocks::is_solid(b) || crate::blocks::BLOCKS[b as usize].shape != crate::blocks::Shape::Cube)) } };
+                        match stand(world, x as f64 + 0.5, z as f64 + 0.5) { None => true, Some(y) => (y - y0).abs() <= 1.1 && (0..2).all(|d| world.get(x, y.floor() as i32 + d, z).is_none_or(|b| b == 0 || !crate::blocks::is_solid(b) || crate::blocks::BLOCKS[b as usize].shape != crate::blocks::Shape::Cube)) } };
                     let (mut nc, mut hd) = roam_step([r[0], r[1]], [r[2], r[3]], w.seed, n, &free);
                     if !free([r[0], r[1]]) || hd == [0, 0] || !free(nc) { // né dans un réverbère ou coincé : il passe dans une case libre voisine
                         if let Some(q) = (1..4).flat_map(|k| [[k, 0], [-k, 0], [0, k], [0, -k]]).map(|d| [r[0] + d[0], r[1] + d[1]]).find(|q| crate::aetheria::walk_level(q[0], q[1]) >= 0 && free(*q))
@@ -333,7 +332,7 @@ pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels) {
                     w.a = w.b; w.b = [c[0] as f64 + nc[0] as f64 + 0.5, c[1] as f64 + nc[1] as f64 + 0.5]; w.roam = Some([nc[0], nc[1], hd[0], hd[1]]);
                     if crate::noise::hash_float(w.seed as i32, n, 5, 17) < 0.012 { w.pause = 1.5 + 4.0 * crate::noise::hash_float(w.seed as i32, n, 6, 17); } } }
             let (dx, dz) = (w.b[0] - w.a[0], w.b[1] - w.a[1]); if dx.abs() + dz.abs() > 0.01 { let target = dx.atan2(dz); let mut d = target - w.yaw; d = (d + std::f64::consts::PI).rem_euclid(std::f64::consts::TAU) - std::f64::consts::PI; w.yaw += d * (dt * 8.0).min(1.0); }
-            w.phase += dt * if w.moving { 4.7 * w.speed / 1.3 } else { 1.0 };
+            w.phase += dt * if w.moving { 5.5 * w.speed / 1.3 } else { 1.0 };
             let (x, z) = (w.a[0] + dx * w.t, w.a[1] + dz * w.t); let y = stand(world, x, z).unwrap_or(if w.p[1] == 0.0 { crate::aetheria::ground(x, z).map(|g| g.floor() + 1.0).unwrap_or(0.0) } else { w.p[1] });
             w.p = [x, if w.p[1] == 0.0 { y } else { w.p[1] + (y - w.p[1]) * (dt * 10.0).min(1.0) }, z]; continue;
         }
@@ -342,7 +341,7 @@ pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels) {
         else if w.pause > 0.0 { w.pause -= dt; w.moving = false; }
         else { w.t += w.dir * w.speed * dt / len; w.moving = true; if w.t >= 1.0 || w.t <= 0.0 { w.t = w.t.clamp(0.0, 1.0); w.dir = -w.dir; w.pause = 2.0 + 4.0 * crate::noise::hash_float(w.seed as i32, (w.phase * 10.0) as i32, 3, 9); }
             w.yaw = (dx * w.dir).atan2(dz * w.dir); }
-        w.phase += dt * if w.moving { 4.7 * w.speed / 1.3 } else { 1.0 };
+        w.phase += dt * if w.moving { 5.5 * w.speed / 1.3 } else { 1.0 };
         let (x, z) = (w.a[0] + dx * w.t, w.a[1] + dz * w.t); let y = stand(world, x, z).unwrap_or(if w.p[1] == 0.0 { crate::aetheria::ground(x, z).map(|g| g.floor() + 1.0).unwrap_or(0.0) } else { w.p[1] });
         w.p = [x, if w.p[1] == 0.0 { y } else { w.p[1] + (y - w.p[1]) * (dt * 10.0).min(1.0) }, z];
     }
