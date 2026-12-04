@@ -1,0 +1,1 @@
+fn main() { let c = alw_core::aetheria::world([0, 0, 0]); for dz in [-600, -620, -650, -680, -700, -705, -720, -760, -790] { let (x, z) = (c[0] as f64 + 0.5, c[2] as f64 + dz as f64 + 0.5); println!("z {dz} : sol {:?} lave {:?}", alw_core::aetheria::ground(x, z), alw_core::aetheria::forge_lava(0.5, dz as f64 + 0.5)); } }

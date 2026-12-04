@@ -79,7 +79,7 @@ pub const PLAZA_SPOT: [i32; 3] = [PLAZA[0] + 12, L0 + 1, PLAZA[1] + 3];
 /// Les quatre territoires : nom, centre local, rayon moyen.
 /// Chacun au bout d'un pont droit, à l'ouest, au nord, à l'est et au sud de la capitale (les ponts suivent les axes :
 /// leurs balustrades, leurs portes restent droites).
-pub const LANDS: [(&str, [i32; 2], f64); 4] = [("les terres corrompues", [-570, 0], 125.0), ("la forge des Titans", [0, -580], 115.0), ("la citadelle rebelle", [590, 0], 120.0), ("le sanctuaire interdit", [0, 590], 125.0)];
+pub const LANDS: [(&str, [i32; 2], f64); 4] = [("les terres corrompues", [-570, 0], 125.0), ("la forge des Titans", [0, -580], 150.0), ("la citadelle rebelle", [590, 0], 120.0), ("le sanctuaire interdit", [0, 590], 125.0)];
 /// Le décalage de chaque pont par rapport au centre, en travers de son cap : aucun, les quatre ponts sont dans l'axe des
 /// quatre grandes avenues (nord, sud, est, ouest) qui partent du palais.
 pub const BRIDGE_OFF: [i32; 4] = [0, 0, 0, 0];
@@ -96,7 +96,33 @@ pub(crate) fn id(n: &str) -> Id { by_name(n).unwrap_or_else(|| panic!("bloc inco
 
 /// Le rayon de la capitale dans la direction `a` (vue du centre) : une masse irrégulière, plus longue d'est en ouest.
 pub fn capital_r(a: f64) -> f64 { 300.0 + 22.0 * (2.0 * a + 0.6).sin() + 14.0 * (3.0 * a + 2.2).sin() + 7.0 * (7.0 * a + 1.0).sin() }
-fn land_r(k: usize, a: f64) -> f64 { let r = LANDS[k].2; r * (1.0 + 0.16 * (2.0 * a + k as f64).sin() + 0.1 * (3.0 * a + 1.7 * k as f64).sin() + 0.05 * (6.0 * a + k as f64 * 0.5).sin()) }
+fn land_r(k: usize, a: f64) -> f64 { let r = LANDS[k].2; let base = r * (1.0 + 0.16 * (2.0 * a + k as f64).sin() + 0.1 * (3.0 * a + 1.7 * k as f64).sin() + 0.05 * (6.0 * a + k as f64 * 0.5).sin());
+    if k != 1 { return base; }
+    // la Forge des Titans : l'île s'étend jusqu'au pied de son grand volcan (le cercle de sa base, vu depuis le centre)
+    let (vx, vz) = (VOLCAN.0[0] as f64, VOLCAN.0[1] as f64); let (d, av) = (vx.hypot(vz), vz.atan2(vx)); let s = d * (a - av).sin(); let r2 = VOLCAN.1 * 0.97;
+    if s.abs() >= r2 { return base; } base.max(d * (a - av).cos() + (r2 * r2 - s * s).sqrt()) }
+/// Le grand volcan de la Forge des Titans (la forge d'Héphaïstos) : son centre (par rapport à celui du territoire), le rayon
+/// de sa base, sa hauteur, le rayon et la profondeur de son cratère (où dort un lac de lave).
+pub const VOLCAN: ([i32; 2], f64, f64, f64, f64) = ([0, -125], 88.0, 104.0, 15.0, 18.0);
+/// Les petits volcans de la Forge (centre relatif, rayon, hauteur) : un cratère de lave au sommet ; et ses lacs de lave
+/// (centre relatif, rayon) : une cuvette où la lave affleure.
+const CONES: [([i32; 2], f64, f64); 4] = [([-102, -28], 16.0, 20.0), ([104, -36], 18.0, 24.0), ([-96, 58], 14.0, 16.0), ([100, 62], 15.0, 19.0)];
+const LACS: [([i32; 2], f64); 3] = [([78, -14], 9.0), ([-80, -12], 10.0), ([44, 82], 8.0)];
+/// Le relief que la Forge ajoute à son île en (u, w) local : le grand volcan et son cratère, les petits volcans, les lacs ;
+/// et le niveau où affleure la lave, s'il y en a là.
+fn forge_relief(u: f64, w: f64) -> (f64, Option<f64>) {
+    let c = LANDS[1].1; let (x, z) = (u - c[0] as f64, w - c[1] as f64); let (mut h, mut lava) = (0.0, None::<f64>);
+    let (vc, vr, vh, cr, cd) = VOLCAN; let dv = (x - vc[0] as f64).hypot(z - vc[1] as f64);
+    if dv < vr { let t = 1.0 - dv / vr; let rough = 3.0 * noise().n2(u / 9.0 + 40.0, w / 9.0) * t + 5.0 * noise().n2((z - vc[1] as f64).atan2(x - vc[0] as f64) * 3.0, dv / 14.0) * t;
+        let rim = vh * (1.0 - cr / vr).powf(1.5);
+        if dv < cr { let floor = rim - cd; h = floor + (rim - floor) * (dv / cr).powi(4); lava = Some(floor + cd * 0.45); } else { h = vh * t.powf(1.5) + rough; } }
+    for (p, r, ht) in CONES { let d = (x - p[0] as f64).hypot(z - p[1] as f64); if d < r { let t = 1.0 - d / r; let cr = r * 0.22;
+        let top = ht * (1.0 - cr / r).powf(1.3); let hh = if d < cr { top - 3.0 } else { ht * t.powf(1.3) }; if hh > h { h = hh; } if d < cr { lava = Some(top - 1.0); } } }
+    for (p, r) in LACS { let d = (x - p[0] as f64).hypot(z - p[1] as f64); if d < r + 2.0 { h -= 4.0 * (1.0 - (d / (r + 2.0)).powi(2)); if d < r { lava = Some(lava.unwrap_or(-0.5).max(-0.5)); } } }
+    (h, lava)
+}
+/// Le niveau (absolu) où affleure la lave en (u, w) local, dans la Forge : le cratère, les petits volcans, les lacs.
+pub fn forge_lava(u: f64, w: f64) -> Option<i32> { let base = land_base(1, u, w)?; forge_relief(u, w).1.map(|l| (base + l).floor() as i32) }
 /// Distance au palais, déformée : les terrasses dessinent des lobes, pas des anneaux.
 fn terrace_d(u: f64, w: f64) -> f64 { let (du, dw) = (u - PALACE[0] as f64, w - PALACE[1] as f64); let a = dw.atan2(du); du.hypot(dw) * (1.0 + 0.07 * (3.0 * a + 0.8).sin() + 0.03 * (5.0 * a + 2.0).sin()) + 3.0 * noise().n2(u / 40.0, w / 40.0) }
 /// Le niveau en marches (hors avenues) et en rampe douce (sur les avenues : un demi-bloc par pas).
@@ -132,8 +158,12 @@ fn relief(u: f64, w: f64, d: f64) -> i32 {
 }
 fn land_top(k: usize, u: f64, w: f64) -> Option<f64> {
     let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = du.hypot(dw); if r > land_r(k, dw.atan2(du)) { return None; }
-    let hill = (noise().n2(u / 70.0 + k as f64 * 9.0, w / 70.0) * 0.5 + 0.5) * [6.0, 9.0, 12.0, 8.0][k] * (r / 60.0).min(1.0);
-    Some((L0 as f64 + hill).floor())
+    let base = land_base(k, u, w)?; Some(if k == 1 { (base + forge_relief(u, w).0).min(CH as f64 - 8.0).floor() } else { base.floor() })
+}
+/// Le relief doux d'un territoire, avant ce qu'y ajoute la Forge.
+fn land_base(k: usize, u: f64, w: f64) -> Option<f64> {
+    let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = du.hypot(dw); if r > land_r(k, dw.atan2(du)) { return None; }
+    let hill = (noise().n2(u / 70.0 + k as f64 * 9.0, w / 70.0) * 0.5 + 0.5) * [6.0, 9.0, 12.0, 8.0][k] * (r / 60.0).min(1.0); Some(L0 as f64 + hill)
 }
 
 /// Une boîte de blocs (bornes incluses), en coordonnées locales.
@@ -188,7 +218,8 @@ fn front_of(r: [i32; 4], f: [i32; 2]) -> (usize, i32, i32, i32, i32) {
 /// la grille scellée de l'arsenal ; l'automate brisé de l'atelier ; les trois composants qui le répareront. Local.
 #[derive(Clone, Debug, Default)]
 pub struct Forge { pub relais: [[i32; 3]; 3], pub dalles: [Vec<[i32; 3]>; 3], pub grille: Vec<[i32; 3]>, pub nexus: [i32; 3], pub pieces: [[i32; 3]; 3], pub porte: [i32; 3],
-    /** les géants forgerons : où ils se tiennent (local, les pieds), tournés vers leur enclume */ pub geants: Vec<([f64; 3], f64)> }
+    /** les géants forgerons : où ils se tiennent (local, les pieds), tournés vers leur enclume */ pub geants: Vec<([f64; 3], f64)>,
+    /** l'entrée de la forge d'Héphaïstos, dans le flanc du grand volcan (local, le sol) */ pub antre: [i32; 3] }
 pub fn forge() -> &'static Forge { &layout().forge }
 const FORGE_HALLS: [&str; 3] = ["centrale d'Éther", "atelier d'automates", "arsenal"];
 fn forge_build(b: &mut B) {
@@ -219,8 +250,24 @@ fn forge_build(b: &mut B) {
     fo.pieces[1] = [u, gy + 2, w];
     // les forges des géants : une aire d'obsidienne, une enclume à leur taille (le métal y rougeoie), un foyer de pierre noire
     // et sa cheminée, la gueule pleine de magma ; le géant face à son enclume, le foyer à sa gauche
+    // la forge d'Héphaïstos, dans le flanc du grand volcan, face à la Forge : un tunnel de neuf blocs sur neuf, encadré de
+    // pierre noire et de braseros, qui s'enfonce jusqu'à une salle creusée dans la montagne ; un lac de lave, l'enclume du
+    // maître des forges (le premier géant), son foyer, des veines de magma dans les parois
+    { let v = [c[0] + VOLCAN.0[0], c[1] + VOLCAN.0[1]]; let dir = { let (dx, dz) = ((c[0] - v[0]) as f64, (c[1] - v[1]) as f64); let l = dx.hypot(dz); (dx / l, dz / l) };
+        let at = |d: f64, q: f64| ((v[0] as f64 + dir.0 * d - dir.1 * q).round() as i32, (v[1] as f64 + dir.1 * d + dir.0 * q).round() as i32);
+        let (eu, ew) = at(VOLCAN.1 - 4.0, 0.0); let fy = land_top(k, eu as f64 + 0.5, ew as f64 + 0.5).map_or(L0, |y| y as i32);
+        for d in 34..=(VOLCAN.1 as i32 + 2) { for q in -4..=4 { let (x, z) = at(d as f64, q as f64); b.air([x, fy + 1, z], [x, fy + 9, z]); b.n(x, fy, z, "basalt"); } }
+        for q in -5i32..=5 { for h in 0..=10 { if q.abs() == 5 || h == 10 { let (x, z) = at(VOLCAN.1 - 6.0, q as f64); b.n(x, fy + h, z, "stone_bricks_dark"); } } }
+        for q in [-6, 6] { let (x, z) = at(VOLCAN.1 - 5.0, q as f64); b.n(x, fy + 1, z, "brazier_stand"); }
+        for d in 14..=36 { for q in -12..=12 { let (x, z) = at(d as f64, q as f64); b.air([x, fy + 1, z], [x, fy + 15, z]); b.n(x, fy, z, "obsidian"); } }
+        for d in 15..=21 { for q in -10..=-3 { let (x, z) = at(d as f64, q as f64); b.put([x, fy - 3, z], [x, fy - 3, z], "obsidian"); b.put([x, fy - 2, z], [x, fy, z], "lava"); } }
+        for d in [14, 36] { for q in (-12..=12).step_by(4) { let (x, z) = at(d as f64, q as f64); b.put([x, fy + 2, z], [x, fy + 12, z], "magma"); } }
+        let gd = 27.0; let (gu, gw) = at(gd, 4.0); let yaw = (-dir.0).atan2(-dir.1);
+        for d2 in 23..=24 { for q in 3..=5 { let (x, z) = at(d2 as f64, q as f64); b.n(x, fy + 1, z, "iron_block"); } } let (x, z) = at(23.5, 4.0); b.n(x, fy + 1, z, "magma");
+        for d2 in 28..=31 { for q in 9..=12 { let (x, z) = at(d2 as f64, q as f64); b.put([x, fy + 1, z], [x, fy + 14, z], "stone_bricks_dark"); } } for q in 9..=12 { let (x, z) = at(28.0, q as f64); b.put([x, fy + 1, z], [x, fy + 3, z], "magma"); }
+        fo.geants.push(([gu as f64 + 0.5, fy as f64 + 1.0, gw as f64 + 0.5], yaw)); fo.antre = [eu, fy + 1, ew]; }
     let halls_r: Vec<[i32; 4]> = halls.iter().flatten().map(|(r, _)| *r).collect(); let mut tries = 0;
-    for a in (0..24).map(|i| i as f64 / 24.0 * std::f64::consts::TAU + 0.13) { if fo.geants.len() >= 4 || tries > 40 { break; } tries += 1;
+    for a in (0..24).map(|i| i as f64 / 24.0 * std::f64::consts::TAU + 0.13) { if fo.geants.len() >= 5 || tries > 40 { break; } tries += 1;
         let d = 66.0 + 14.0 * hash_float(tries, 5, 3, 1); let (gu, gw) = (c[0] + (a.cos() * d) as i32, c[1] + (a.sin() * d) as i32);
         if halls_r.iter().any(|r| gu > r[0] - 14 && gu < r[2] + 14 && gw > r[1] - 14 && gw < r[3] + 14) { continue; }
         if fo.dalles.iter().flatten().chain(fo.relais.iter()).any(|q| (q[0] - gu).abs() < 14 && (q[2] - gw).abs() < 14) { continue; }
@@ -741,7 +788,7 @@ fn forge_map() -> &'static std::collections::HashMap<Id, Id> {
 }
 /// La Forge volcanique : la matière changée (voir `forge_map`), et au sol, un réseau de fissures où luit le magma.
 fn forge_pass(v: &mut [Id], ox: i32, oz: i32) {
-    let n = CX as i32; let (c, r) = (LANDS[1].1, LANDS[1].2 + 8.0); let (lx, lz) = (ox - C[0], oz - C[1]);
+    let n = CX as i32; let (c, r) = (LANDS[1].1, LANDS[1].2 + VOLCAN.0[1].abs() as f64 + VOLCAN.1); let (lx, lz) = (ox - C[0], oz - C[1]);
     if lx + n < c[0] - r as i32 || lx > c[0] + r as i32 || lz + n < c[1] - r as i32 || lz > c[1] + r as i32 { return; }
     let m = forge_map(); let magma = id("magma"); let obs = id("obsidian");
     let rune = id("aether_rune");
@@ -752,7 +799,10 @@ fn forge_pass(v: &mut [Id], ox: i32, oz: i32) {
             if top { top = false; if !crate::blocks::is_solid(v[i]) || y > lt + 1 || v[i] == rune { continue; } // le sol seulement (pas les toits, ni les dalles)
                 // les fissures : là où le bruit change de signe, une veine de magma ; autour, l'obsidienne
                 let k = noise().n2(u as f64 / 23.0 + 300.0, w as f64 / 23.0) + 0.35 * noise().n2(u as f64 / 7.0, w as f64 / 7.0 + 90.0);
-                if k.abs() < 0.035 { v[i] = magma; } else if k.abs() < 0.07 { v[i] = obs; } } } } }
+                if k.abs() < 0.035 { v[i] = magma; } else if k.abs() < 0.07 { v[i] = obs; } } }
+        // la lave des cratères et des lacs, jusqu'à son niveau ; sous elle, de l'obsidienne
+        if let Some(l) = forge_lava(u as f64 + 0.5, w as f64 + 0.5) { let lava = id("lava"); for y in (lt - 3).max(1)..=l.min(CH as i32 - 1) { let i = crate::blocks::idx(x as usize, y as usize, z as usize);
+            if y <= lt { if v[i] != 0 && crate::blocks::is_solid(v[i]) && y == lt { v[i] = obs; } } else if v[i] == 0 { v[i] = lava; } } } } }
 }
 /// Les formes de marbre (marches, demi-blocs, colonnes) et leurs pendants rongés : d'ardoise (noircies), de moellons (usées).
 fn shaped() -> &'static std::collections::HashMap<Id, (Id, Id)> {
