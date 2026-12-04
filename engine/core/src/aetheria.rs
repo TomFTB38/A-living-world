@@ -138,11 +138,13 @@ fn land_top(k: usize, u: f64, w: f64) -> Option<f64> {
 
 /// Une boîte de blocs (bornes incluses), en coordonnées locales.
 #[derive(Clone, Copy)] pub(crate) struct Piece { a: [i32; 3], b: [i32; 3], id: Id }
-struct Layout { pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)> }
+struct Layout { pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin> }
+/// Un édifice que la corruption ronge (les Terres corrompues) : son emprise locale, le niveau de son sol, sa hauteur.
+#[derive(Clone, Copy)] struct Ruin { r: [i32; 4], y: i32, h: i32, seed: i32 }
 /// Une porte de pont : la barrière (les cases d'énergie, à ôter à l'ouverture) et la zone protégée autour.
 #[derive(Clone)] pub struct Gate { pub barrier: Vec<[i32; 3]>, pub zone: ([i32; 3], [i32; 3]) }
 
-pub(crate) struct B { pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)> }
+pub(crate) struct B { pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin> }
 impl B {
     pub(crate) fn put_id(&mut self, a: [i32; 3], b: [i32; 3], id: Id) { self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
     pub(crate) fn put(&mut self, a: [i32; 3], b: [i32; 3], n: &str) { let id = id(n); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
@@ -153,11 +155,11 @@ impl B {
 fn layout() -> &'static Layout {
     static L: OnceLock<Layout> = OnceLock::new();
     L.get_or_init(|| {
-        let mut b = B { p: Vec::new(), placed: Vec::new() }; let mut gates = Vec::new();
+        let mut b = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new() }; let mut gates = Vec::new();
         city(&mut b); if catalogue_on() { catalogue(&mut b); } for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
         let mut grid: std::collections::HashMap<(i32, i32), Vec<u32>> = Default::default();
         for (i, p) in b.p.iter().enumerate() { for gx in (p.a[0] + C[0]).div_euclid(CX as i32)..=(p.b[0] + C[0]).div_euclid(CX as i32) { for gz in (p.a[2] + C[1]).div_euclid(CX as i32)..=(p.b[2] + C[1]).div_euclid(CX as i32) { grid.entry((gx, gz)).or_default().push(i as u32); } } }
-        Layout { pieces: b.p, grid, gates, placed: b.placed }
+        Layout { pieces: b.p, grid, gates, placed: b.placed, ruins: b.ruins }
     })
 }
 pub fn gates() -> &'static [Gate] { &layout().gates }
@@ -281,7 +283,7 @@ const ROW: [&[&str]; 7] = [
 /// par case (chaque case prend le bloc de l'endroit du modèle qui tombe dessus, ou à défaut d'un de ses voisins proches,
 /// pour que les murs en biais restent étanches). Rend le demi-côté de l'emprise.
 fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) -> i32 {
-    let mut t = B { p: Vec::new(), placed: Vec::new() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
+    let mut t = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
     let mut cells: std::collections::HashMap<(i32, i32, i32), Id> = Default::default();
     for p in &t.p { for yy in p.a[1]..=p.b[1] { for z in p.a[2]..=p.b[2] { for x in p.a[0]..=p.b[0] { if p.id == 0 { cells.remove(&(x, yy, z)); } else { cells.insert((x, yy, z), p.id); } } } } }
     let (mut x0, mut x1, mut z0, mut z1, mut y0m, mut y1) = (i32::MAX, i32::MIN, i32::MAX, i32::MIN, 0, 0); for &(x, yy, z) in cells.keys() { x0 = x0.min(x); x1 = x1.max(x); z0 = z0.min(z); z1 = z1.max(z); y0m = y0m.min(yy); y1 = y1.max(yy); }
@@ -552,6 +554,15 @@ fn land(b: &mut B, k: usize) {
     let back = [-BRIDGE_DIR[k][0], -BRIDGE_DIR[k][1]]; let rot = rot_to(back[0] as f64, back[1] as f64); let side = [-back[1], back[0]];
     let set: &[(&str, i32, i32)] = match k { 0 => &[("laboratoire", 0, 0), ("serre aethérienne", 42, -20), ("autel céleste", -40, -10)], 1 => &[("centrale d'Éther", 0, 0), ("atelier d'automates", 46, 10), ("arsenal", -46, 10)], 2 => &[("caserne des Gardiens", 0, 0), ("bastion d'angle", 44, 18), ("bastion d'angle", -44, 18), ("tour de garde", 30, -40)], _ => &[("sanctuaire", 0, 0), ("cloître", 44, 0), ("autel céleste", -40, 6)] };
     for (i, (name, s, f)) in set.iter().enumerate() { let (u, w) = (cx + side[0] * s + back[0] * f, cz + side[1] * s + back[1] * f); let Some(y) = at(u - cx, w - cz) else { continue }; let m = model(name); let (_, o) = place_of(m, u, w, rot); put_model(b, m, o, y, rot, 100 + k as i32 * 10 + i as i32); }
+    // les Terres corrompues rongent leurs édifices (trous, toits crevés, marbre noirci : voir `ruin_pass`) ; des aiguilles de
+    // cristal violet les percent, appuyées contre leurs murs
+    if k == 0 { for (i, name) in ["laboratoire", "serre aethérienne", "autel céleste"].iter().enumerate() { let Some((r, y, h)) = near_in(&b.placed, name, LANDS[0].1) else { continue };
+        b.ruins.push(Ruin { r, y, h, seed: i as i32 });
+        for j in 0..14 { let (a, t) = (hash_float(j, i as i32, 31, 1), hash_float(j, i as i32, 31, 2)); let per = 2 * ((r[2] - r[0]) + (r[3] - r[1])); let d = (a * per as f64) as i32;
+            let (u, w) = if d < r[2] - r[0] { (r[0] + d, r[1] - 1) } else if d < (r[2] - r[0]) + (r[3] - r[1]) { (r[2] + 1, r[1] + d - (r[2] - r[0])) } else if d < 2 * (r[2] - r[0]) + (r[3] - r[1]) { (r[2] - (d - (r[2] - r[0]) - (r[3] - r[1])), r[3] + 1) } else { (r[0] - 1, r[3] - (d - 2 * (r[2] - r[0]) - (r[3] - r[1]))) };
+            let g = land_top(0, u as f64 + 0.5, w as f64 + 0.5).map_or(y, |g| g as i32); let ht = 4 + (t * 10.0) as i32;
+            b.put([u, g - 2, w], [u, g + ht, w], "crystal_violet"); b.put([u - 1, g - 1, w], [u + 1, g + ht / 2, w], "crystal_violet"); b.put([u, g - 1, w - 1], [u, g + ht / 3, w + 1], "crystal_violet");
+            if t < 0.5 { b.n(u + 2, g + 1, w, "glowcap_violet"); } } } }
     // les Terres corrompues : trois cages de cristal violet où l'on a enfermé des survivants (le sol dégagé, une dalle sombre)
     // un perron devant le laboratoire (son socle a trois blocs de haut) : on y monte à pied depuis le pont
     if k == 0 { if let Some((r, y, _)) = near_in(&b.placed, "laboratoire", LANDS[0].1) { let f = back; let (along, edge) = if f[0] != 0 { (0, if f[0] > 0 { r[2] } else { r[0] }) } else { (2, if f[1] > 0 { r[3] } else { r[1] }) };
@@ -639,7 +650,40 @@ pub fn chunk(cx: i32, cz: i32) -> Option<Vec<Id>> {
     if let Some(list) = layout().grid.get(&(cx, cz)) { for &i in list { let p = layout().pieces[i as usize];
         for y in p.a[1].max(0)..=p.b[1].min(CH as i32 - 1) { for z in (p.a[2] + C[1]).max(oz)..=(p.b[2] + C[1]).min(oz + n - 1) { for x in (p.a[0] + C[0]).max(ox)..=(p.b[0] + C[0]).min(ox + n - 1) {
             v[crate::blocks::idx((x - ox) as usize, y as usize, (z - oz) as usize)] = p.id; } } } } }
+    ruin_pass(&mut v, ox, oz);
     Some(v)
+}
+/// Les formes de marbre (marches, demi-blocs, colonnes) et leurs pendants rongés : d'ardoise (noircies), de moellons (usées).
+fn shaped() -> &'static std::collections::HashMap<Id, (Id, Id)> {
+    static M: OnceLock<std::collections::HashMap<Id, (Id, Id)>> = OnceLock::new();
+    M.get_or_init(|| crate::blocks::BLOCKS.iter().filter_map(|b| { let suf = b.name.strip_prefix("aether_marble").or_else(|| b.name.strip_prefix("marble"))?; if !suf.starts_with('_') { return None; }
+        Some((b.id, (by_name(&format!("slate{suf}"))?, by_name(&format!("cobblestone{suf}"))?))) }).collect())
+}
+/// La corruption ronge les édifices des Terres : le marbre noircit et se fissure (plus près du sol, par plaques), des
+/// veines de cristal violet le traversent, les vitres sont brisées, l'or arraché, les murs troués par endroits, le toit
+/// crevé. Le sol de l'édifice et ses quatre premiers blocs restent entiers : on y entre, on y marche.
+fn ruin_pass(v: &mut [Id], ox: i32, oz: i32) {
+    let n = CX as i32; let (crys, dark, cracked, basalt, mossy) = (id("crystal_violet"), id("marble_black"), id("cracked_wall"), id("basalt"), id("mossy_stone"));
+    for ru in &layout().ruins { let (x0, x1, z0, z1) = ((ru.r[0] + C[0] - 2).max(ox), (ru.r[2] + C[0] + 2).min(ox + n - 1), (ru.r[1] + C[1] - 2).max(oz), (ru.r[3] + C[1] + 2).min(oz + n - 1)); if x0 > x1 || z0 > z1 { continue; }
+        // deux brèches dans le toit, à des coins opposés
+        let br = [(ru.r[0] + (ru.r[2] - ru.r[0]) / 4, ru.r[1] + (ru.r[3] - ru.r[1]) / 3), (ru.r[2] - (ru.r[2] - ru.r[0]) / 3, ru.r[3] - (ru.r[3] - ru.r[1]) / 4)].map(|(u, w)| [(u + C[0]) as f64, (ru.y + ru.h) as f64 - 1.0, (w + C[1]) as f64]);
+        let rad = (ru.h as f64 * 0.3).clamp(4.0, 8.0);
+        for z in z0..=z1 { for x in x0..=x1 { for y in (ru.y - 1).max(0)..(ru.y + ru.h + 4).min(CH as i32) {
+            let i = crate::blocks::idx((x - ox) as usize, y as usize, (z - oz) as usize); let b = v[i]; if b == 0 || b == crys { continue; }
+            let name = crate::blocks::BLOCKS[b as usize].name; let hy = (y - ru.y) as f64 / ru.h.max(1) as f64; let low = y < ru.y + 4;
+            let (fx, fy, fz) = (x as f64, y as f64, z as f64); let blob = noise().n3(fx / 5.0, fy / 5.0 + ru.seed as f64 * 7.0, fz / 5.0); let h = hash_float(x, z, y, 211 + ru.seed);
+            if !low && br.iter().any(|c| { let (dx, dy, dz) = (fx - c[0], (fy - c[1]) * 1.4, fz - c[2]); (dx * dx + dy * dy + dz * dz).sqrt() < rad }) { v[i] = 0; continue; }
+            if !low && (blob > 0.62 || h < 0.035) { v[i] = 0; continue; } // des trous dans les murs
+            if name.contains("glass") || name.contains("window") || name.contains("pane") { if h < 0.55 { v[i] = 0; } else if h < 0.7 { v[i] = crys; } continue; }
+            if !low && (name.contains("gold") || name.contains("brass")) && h < 0.4 { v[i] = 0; continue; }
+            if name.contains("banner") || name.contains("flower") || name.contains("leaves") || name.contains("blossom") { if h < 0.7 { v[i] = 0; } continue; }
+            // les colonnes, marches et demi-blocs de marbre : la même forme, d'ardoise ou de moellons
+            if let Some(&(dk, worn)) = shaped().get(&b) { let rot = blob + 0.7 * (1.0 - hy) + 0.02; if rot > 0.45 { v[i] = dk; } else if rot > 0.2 || h < 0.1 { v[i] = worn; } continue; }
+            // le marbre et la pierre (les blocs pleins seulement : les marches, les dalles gardent leur forme)
+            let bk = &crate::blocks::BLOCKS[b as usize]; if !bk.solid || !matches!(bk.shape, crate::blocks::Shape::Cube) || bk.model.is_some() || ["stairs", "slab", "balustrade", "_top", "fence", "arch"].iter().any(|k| name.contains(k)) { continue; }
+            let rot = blob + 0.7 * (1.0 - hy) + 0.02; // la corruption monte du sol
+            v[i] = if h < 0.04 + 0.05 * (1.0 - hy) { crys } else if rot > 0.45 { if h < 0.5 { dark } else { basalt } } else if rot > 0.2 { if h < 0.5 { cracked } else { mossy } } else if h < 0.12 { cracked } else { b };
+        } } } }
 }
 fn on_bridge_start(u: f64, w: f64) -> bool { (0..4).any(|k| { let (d, s) = (BRIDGE_DIR[k], bridge_start(k) + 6); let c = bridge_pt(k, s, 0); let _ = d; (u - c[0] as f64).hypot(w - c[1] as f64) < 14.0 }) }
 /// Un point du pont `k` : `s` le long de son cap, `q` en travers (le pont est décalé de `BRIDGE_OFF`).
