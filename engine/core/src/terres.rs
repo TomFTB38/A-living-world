@@ -29,6 +29,7 @@ impl Session {
         if !near && self.aeth.terres_pop { let (x0, r) = (world([LANDS[0].1[0], 0, LANDS[0].1[1]]), LANDS[0].2 + 60.0);
             self.horde.foes.retain(|f| (f.home[0] - x0[0] as f64).hypot(f.home[2] - x0[2] as f64) > r); self.aeth.terres_pop = false; self.aeth.terres_slots = [0; 12]; }
         if near { self.aeth.terres_pop = true; }
+        if self.in_aetheria() { self.origines_tick(dt); }
         self.aeth.terres_t += dt; if self.aeth.terres_t < 0.5 { return; } self.aeth.terres_t = 0.0;
         if near { self.terres_peupler(); self.origines_wake(); }
         if !self.sur_terres(40) { return; }

@@ -707,7 +707,8 @@ pub fn ground(x: f64, z: f64) -> Option<f64> { let (u, w) = (x - C[0] as f64, z 
 pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[f64; 3]>, pub opened: [usize; 4], pad_t: f64, /** les habitants de la capitale (non enregistrés : on les recrée en arrivant) */ pub folk: Vec<crate::aeth_pnj::Walker>,
     /** les gardes pleinement simulés (indice dans `folk`) */ pub gardes: std::collections::HashMap<usize, crate::infiltration::Garde>,
     /** la jauge d'Éther ; le niveau de la lame d'Éther (0 : pas encore) ; recherché par la garde */ pub ether: f64, pub blade: u8, pub wanted: bool,
-    /** les Terres corrompues : leurs créatures sont-elles là ; minuterie */ pub terres_pop: bool, pub terres_t: f64, pub terres_slots: [u8; 12] }
+    /** les Terres corrompues : leurs créatures sont-elles là ; minuterie */ pub terres_pop: bool, pub terres_t: f64, pub terres_slots: [u8; 12],
+    /** le combat de Prototype Zéro */ pub pz: crate::origines::Pz }
 /// Où l'on arrive : au milieu de la plate-forme, face à la cité (vers le nord).
 pub fn arrival() -> [f64; 3] { let p = world([PLATFORM[0], PLATFORM[1], PLATFORM[2]]); [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5] }
 /// Le portail aethérien du monde principal : l'arche au nord de la place de la dernière capitale (sa case de pied).

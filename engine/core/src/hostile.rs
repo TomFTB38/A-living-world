@@ -107,7 +107,7 @@ pub struct Foe {
     /// Attaque annoncée en cours : temps restant avant le coup (0 : pas d'attaque).
     pub wind: f64, pub hit: f64, pub phase: f64, pub speed: f64, v: [f64; 3], gy: f64, /** gardien d'un lieu : le jour ne le chasse pas */ pub kept: bool, /** un pillard de l'assaut du village (campagne) */ pub assault: bool,
     /// Où elle croit le joueur, et depuis quand elle ne l'a plus vu ; l'éveil monte avec ce qu'elle voit et entend.
-    pub seen: Option<[f64; 3]>, lost: f64, pub alert: f64, pub(crate) home: [f64; 3],
+    pub seen: Option<[f64; 3]>, pub(crate) lost: f64, pub alert: f64, pub(crate) home: [f64; 3],
     /// Mort en cours (s) ; variante d'équipement ; vétéran (un peu plus dur, meilleur butin) ; bond ou course en cours.
     /** bouclier levé (brigand), de 0 à 1 */ pub guard: f64, pub dead: f64, pub variant: u8, pub vet: bool, pub air: bool, burst: f64, pub climbing: bool, pub group: u32,
     /** ver des sables : secondes pendant lesquelles il reste dressé hors du sable (on peut alors le frapper) */ pub up: f64,

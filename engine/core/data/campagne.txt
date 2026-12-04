@@ -1482,7 +1482,8 @@ dit Ilyan | neutre | Le grand escalier, derrière la serre. En bas, le laboratoi
 dit Ilyan | inquiet | Les bannières d'or disent l'ordre des leviers. Et regardez les pointes avant de passer : elles ont un rythme.
 
 noeud ilyan.combat
-dit Ilyan | inquiet | Vous l'avez vu ? Il est dans la chambre de confinement. Les cuves l'affaiblissaient, autrefois. Plus maintenant.
+dit Ilyan | inquiet | Vous l'avez vu ? Il est dans la chambre de confinement. Ne le combattez pas seul : servez-vous de la chambre.
+dit Ilyan | neutre | Les cuves le nourrissent : un levier près de chacune la vide. Et le champ de confinement saisit tout ce qui se tient sur les runes du centre. Attirez-le là, abaissez le levier.
 
 noeud ilyan.choix
 dit Ilyan | grave | Les archives d'Azrael. Tout est là : comment on fond le vivant et le cristal. Et peut-être, comment on le défait.

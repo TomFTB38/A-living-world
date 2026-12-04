@@ -264,3 +264,34 @@ fn le_laboratoire_des_origines_se_parcourt_jusqu_a_prototype_zero() {
     let il = s.npc("ilyan").unwrap(); s.player.p = [il[0] + 1.5, il[1], il[2]]; ready(&mut s); s.talk_camp("ilyan"); lire(&mut s); repondre(&mut s, "Gardez"); for _ in 0..6 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); } run(&mut s, 0.6);
     assert_eq!(s.quest_state("a2_08"), St::Terminee, "{:?}", s.camp.done); assert!(s.flag("aeth_recherches_gardees")); assert!(s.flag("aeth_pont2"));
 }
+
+#[test]
+fn prototype_zero_et_ses_trois_phases() {
+    use alw_core::origines as og; let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5); s.set_creative(false);
+    for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07"] { s.camp_do(&format!("quete {q} terminee")).unwrap(); } s.camp_do("quete a2_08 acceptee").unwrap();
+    let b = og::plan(); println!("cuves {:?} leviers {:?} champ {:?} centre {:?}", b.cuves, b.cuve_levers, b.decharge, b.centre);
+    assert_eq!(b.cuves.len(), 3, "trois cuves intactes"); assert_eq!(b.cuve_levers.len(), 3, "un levier par cuve");
+    let p = og::spot(5); s.player.p = [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5]; ready(&mut s); run(&mut s, 0.8);
+    s.horde.foes.retain(|f| f.sp == alw_core::hostile::species(og::BOSS).unwrap());
+    let sp = alw_core::hostile::species(og::BOSS).unwrap(); let boss = |s: &Session| s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("le sujet zéro est là");
+    assert_eq!(s.cuves_pleines(), 3); let i = boss(&s); let max = s.horde.foes[i].max; println!("PV {max}"); assert_eq!(s.aeth.pz.phase, 1, "{:?}", s.notes);
+    // phase 2 : il se régénère aux cuves pleines
+    s.horde.foes[i].hp = 0.5 * max; run(&mut s, 0.1); assert_eq!(s.aeth.pz.phase, 2); let h0 = s.horde.foes[boss(&s)].hp;
+    let hold = |s: &mut Session| { let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).unwrap(); let c = og::plan().centre; s.horde.foes[i].p = [c[0] + 3.0, c[1], c[2]]; s.horde.foes[i].wind = 0.0; };
+    for _ in 0..20 { hold(&mut s); run(&mut s, 0.05); } let h1 = s.horde.foes[boss(&s)].hp; println!("régénération : {h0:.1} -> {h1:.1}"); assert!(h1 > h0 + 5.0, "il se régénère ({h0} -> {h1})");
+    // les leviers vident les cuves : plus de régénération
+    for q in b.cuve_levers.clone() { s.player.p = [q[0] as f64 + 0.5, q[1] as f64, q[2] as f64 + 0.5]; assert!(s.lever_at(q)); run(&mut s, 0.1); } assert_eq!(s.cuves_pleines(), 0, "{:?}", s.notes);
+    let h2 = s.horde.foes[boss(&s)].hp; for _ in 0..20 { hold(&mut s); run(&mut s, 0.05); } let h3 = s.horde.foes[boss(&s)].hp; assert!(h3 <= h2 + 0.01, "plus de régénération ({h2} -> {h3})");
+    // le champ de confinement : il claque dans le vide si le sujet zéro est loin des runes, le saisit s'il est dessus
+    s.player.p = [b.decharge[0] as f64 + 0.5, b.decharge[1] as f64, b.decharge[2] as f64 + 0.5]; hold(&mut s); let i = boss(&s); s.horde.foes[i].p[0] += 6.0; assert!(s.lever_at(b.decharge)); run(&mut s, 0.1);
+    assert!(s.notes.iter().any(|n| n.contains("dans le vide")), "{:?}", s.notes); run(&mut s, 10.5);
+    let i = boss(&s); let c = b.centre; s.horde.foes[i].p = c; let h4 = s.horde.foes[i].hp; assert!(s.lever_at(b.decharge)); run(&mut s, 0.05); let i = boss(&s);
+    println!("champ : {h4:.1} -> {:.1}, pris {:.1}", s.horde.foes[i].hp, s.aeth.pz.stun); assert!(s.aeth.pz.stun > 2.0 && s.horde.foes[i].hp < h4 - 0.1 * max); let at = s.horde.foes[i].p; run(&mut s, 1.5); let i = boss(&s); assert!(s.horde.foes[i].broken > 0.0, "il chancelle encore"); assert!((s.horde.foes[i].p[0] - at[0]).hypot(s.horde.foes[i].p[2] - at[2]) < 0.6, "immobile dans le champ");
+    assert!(alw_core::blocks::BLOCKS[s.world.get(b.decharge[0], b.decharge[1], b.decharge[2]).unwrap() as usize].name.starts_with("lever@") || alw_core::blocks::BLOCKS[s.world.get(b.decharge[0], b.decharge[1], b.decharge[2]).unwrap() as usize].name == "lever", "le levier du champ se relève");
+    // phase 3 : la mutation, des bêtes sortent des cuves, l'onde de choc
+    let betes = |s: &Session| s.horde.foes.iter().filter(|f| Some(f.sp) == alw_core::hostile::species("bete_corrompue") && f.dead == 0.0).count();
+    run(&mut s, 2.5); let i = boss(&s); s.horde.foes[i].hp = 0.3 * max; run(&mut s, 0.1); assert_eq!(s.aeth.pz.phase, 3); assert_eq!(betes(&s), 2, "deux bêtes : {:?}", s.notes);
+    let mut touche = false; for _ in 0..200 { let i = boss(&s); let q = s.horde.foes[i].p; s.player.p = [q[0] + 2.0, q[1], q[2]]; s.horde.foes[i].broken = 0.0; run(&mut s, 0.05); if s.cause.contains("onde de choc") { touche = true; break; } }
+    assert!(s.notes.iter().any(|n| n.contains("se cabre")), "il prévient : {:?}", s.notes); assert!(touche, "l'onde de choc frappe qui reste près ({})", s.cause);
+    let i = boss(&s); s.horde.foes[i].hp = 0.1 * max; run(&mut s, 0.1); assert_eq!(betes(&s), 3, "une dernière bête sous 15 %");
+}
