@@ -33,6 +33,10 @@ pub struct Block {
 /// Niveau d'eau : 8 pour une source, 1 à 7 pour l'eau qui coule, 0 sinon.
 #[inline] pub fn water_level(b: Id) -> u8 { if b == B::WATER { 8 } else if is_water(b) { (b - B::WATER_1 + 1) as u8 } else { 0 } }
 #[inline] pub fn flow_block(level: u8) -> Id { B::WATER_1 + level as Id - 1 }
+/// La lave : la source (niveau 8) et sa coulée (niveaux 1 à 7), comme l'eau.
+#[inline] pub fn is_lava(b: Id) -> bool { b == B::LAVA || (B::LAVA_1..=B::LAVA_7).contains(&b) }
+#[inline] pub fn lava_level(b: Id) -> u8 { if b == B::LAVA { 8 } else if (B::LAVA_1..=B::LAVA_7).contains(&b) { (b - B::LAVA_1 + 1) as u8 } else { 0 } }
+#[inline] pub fn lava_block(level: u8) -> Id { if level >= 8 { B::LAVA } else { B::LAVA_1 + level as Id - 1 } }
 /// Vrai pour tous les troncs, quelle que soit leur orientation ; l'essence est le premier mot du nom.
 pub fn is_log(b: Id) -> bool { BLOCKS[b as usize].name.contains("_log") }
 /// Teinte de biome des faces pleines : numéro dans TONES, gardé dans le masque du maillage.

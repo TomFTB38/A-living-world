@@ -62,8 +62,27 @@ fn garment(slot: &str, a: C, b: C, x: f64, y: f64) -> Option<(C, f64)> {
     };
     if !inside { return None; } let edge = (slot == "dos" && (y - 0.46).abs() < 0.03) || (slot == "torse" && (y - 0.8).abs() < 0.03) || (slot == "main" && ((x - 0.5).hypot(y - 0.46) < 0.07 || y < 0.2)); Some((if edge { [a[0] * 0.6, a[1] * 0.6, a[2] * 0.6] } else { stripe(x + y * 0.3) }, FAT))
 }
+/// L'épée d'Éther, futuriste : un pommeau à cœur de lumière, une poignée de graphite cerclée d'anneaux lumineux, une garde
+/// en chevron (argent, arêtes cyan) qui pointe vers la lame, un collier émetteur ; la lame est un cadre d'argent ajouré,
+/// coupé de deux encoches, où court un canal d'Éther cyan ; sa pointe est taillée en biseau.
+fn ether_sword(x: f64, y: f64) -> Option<(C, f64)> {
+    let (s, p) = ((x + y) * R2, (y - x) * R2); let (gr, sv, cy, cy2): (C, C, C, C) = ([0.11, 0.12, 0.15], [0.83, 0.87, 0.93], [0.42, 1.0, 1.0], [0.2, 0.72, 0.9]);
+    // la lame : de 0,54 à 1,36 ; le biseau de la pointe (un tranchant droit, l'autre fuyant)
+    if s > 0.54 && s < 1.36 { let w = 0.064; let (lo, hi) = if s > 1.2 { (-w + (s - 1.2) / 0.16 * w * 0.35, w * (1.36 - s) / 0.16) } else { (-w, w) };
+        if p > lo && p < hi { let notch = ((s - 0.82).abs() < 0.012 || (s - 1.06).abs() < 0.012) && (p - lo < 0.018 || hi - p < 0.018);
+            if notch { return None; } let core = p.abs() < 0.024 && s < 1.27; let edge = p - lo < 0.012 || hi - p < 0.012;
+            return Some(if core { (if ((s * 30.0).floor() as i64) & 1 == 0 { cy } else { cy2 }, THIN) } else if edge { ([0.95, 0.98, 1.0], 0.012) } else { (sv, TH) }); } }
+    // le collier émetteur, la garde en chevron
+    if s > 0.47 && s <= 0.54 && p.abs() < 0.03 { return Some(if p.abs() < 0.012 { (cy, TH) } else { (gr, TH) }); }
+    let a = s - 0.4 - 0.32 * p.abs(); if p.abs() < 0.17 && a > 0.0 && a < 0.055 { return Some(if p.abs() > 0.145 || (a > 0.022 && a < 0.032) { (cy, TH) } else { (sv, TH) }); }
+    // la poignée et ses anneaux ; le pommeau
+    if s > 0.1 && s <= 0.42 && p.abs() < 0.036 { return Some(if (s * 25.0).fract() < 0.16 { (cy2, TH) } else { (gr, TH) }); }
+    let d = (s - 0.06).abs() + p.abs(); if d < 0.06 { return Some(if d < 0.025 { (cy, TH) } else { (sv, TH) }); }
+    None
+}
 pub fn look(name: &str, x: f64, y: f64) -> Option<(C, f64)> {
     let d = def(name)?;
+    if name == "ether_sword" { return ether_sword(x, y); }
     if let Some(t) = d.tool { return tool(t.kind, &metal(t.mat.name), x, y); }
     if let Some(w) = d.wear {
         let slot = match w.slot { crate::data::Slot::Head => "tete", crate::data::Slot::Torso => "torse", crate::data::Slot::Legs => "jambes", crate::data::Slot::Feet => "pieds", crate::data::Slot::Back => "dos", crate::data::Slot::Hand => "main" };

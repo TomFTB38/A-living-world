@@ -511,6 +511,8 @@ cube('aether_rune', 'aether_rune', 1.8, 'rock', { light: 6 });
 // Les variantes de l'alliage : des joints de lumière en diagonales, en chevrons, en losanges, en circuits.
 for (const k of ['diag', 'chevron', 'lattice', 'circuit']) cube(`aether_alloy_${k}`, `aether_alloy_${k}`, 3.0, 'rock', { light: 3 });
 turner('banner_violet', 0.2, 'wood', {});
+// La lave qui coule (ajoutée à la fin : les identifiants sont stables) : sept niveaux, comme l'eau, du plus mince au plus haut.
+for (let k = 1; k <= 7; k++) cube(`lava_${k}`, 'lava', 100.0, 'liquid', { solid: false, light: 15, drop: null, opaque: false });
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,
@@ -518,7 +520,7 @@ export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   dirFaces: !mats ? null : p.axis === 'x' || p.axis === 'z' ? [mats[1], mats[0], mats[0], mats[2]].map(matLayer) : [mats[1], mats[0], mats[2], mats[1]].map(matLayer),
   grain: (p.axis === 'x' ? [0, 1, 1, 1] : p.axis === 'z' ? [1, 2, 2, 0] : p.axis === 'pz' ? [0, 1, 1, 0] : p.axis === 'py' ? [1, 0, 0, 1] : name.endsWith('planks') ? [0, 2, 2, 0] : [0, 0, 0, 0]).map((g) => g + (p.clean ? 4 : 0)),
   solid: p.solid === false ? false : shape === 'cube' || shape === 'leaf' || !!p.solid,
-  opaque: shape === 'cube',
+  opaque: shape === 'cube' && p.opaque !== false && name !== 'lava', // la lave se dessine à part : sa surface est plus basse
   light: p.light || 0,
   tint: p.tint || [1, 1, 1],
   model: p.model || null,

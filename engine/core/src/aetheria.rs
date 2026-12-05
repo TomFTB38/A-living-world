@@ -268,17 +268,20 @@ fn forge_build(b: &mut B) {
         for (d0, q0) in [(39, -13), (39, 10)] { for d in d0..d0 + 4 { for q in q0..q0 + 4 { cell(b, d, q, fy + 1, fy + 28, "basalt"); } } }
         for q in (-20..=20).step_by(5) { cell(b, 50, q, fy + 2, fy + 22, "magma"); } for d in (16..=48).step_by(6) { for q in [-21, 21] { cell(b, d, q, fy + 2, fy + 20, "magma"); } }
         for q in -7..=7 { for d in 14..=16 { cell(b, d, q, fy + 1, fy + 18, "stone_bricks_dark"); } } for q in -4..=4 { cell(b, 16, q, fy + 1, fy + 5, "magma"); } // le foyer du maître
-        let mut anvil = |b: &mut B, d0: i32, q0: i32| { for d in d0..=d0 + 1 { for q in q0 - 1..=q0 + 1 { cell(b, d, q, fy + 1, fy + 1, "iron_block"); } } cell(b, d0, q0, fy + 1, fy + 1, "magma"); };
+        let anvil = |b: &mut B, d0: i32, q0: i32| { for d in d0..=d0 + 1 { for q in q0 - 1..=q0 + 1 { cell(b, d, q, fy + 1, fy + 1, "iron_block"); } } cell(b, d0, q0, fy + 1, fy + 1, "magma"); };
         anvil(b, 20, 0); anvil(b, 22, -15); anvil(b, 22, 15);
         // le fleuve de lave du milieu, dans la longueur de la halle : il vient de l'entrée et se jette dans un bassin au pied du
         // foyer du maître (qu'il nourrit) ; deux ponts de basalte l'enjambent
         for d in 26..=49 { for q in -2..=2 { if d == 37 || d == 44 { cell(b, d, q, fy, fy, "basalt"); cell(b, d, q, fy - 1, fy - 1, "obsidian"); continue; } cell(b, d, q, fy - 3, fy - 3, "obsidian"); cell(b, d, q, fy - 2, fy, "lava"); } }
         for d in 26..=28 { for q in -4..=4 { cell(b, d, q, fy - 3, fy - 3, "obsidian"); cell(b, d, q, fy - 2, fy, "lava"); } }
-        // les coulées : la lave tombe des parois, chacune dans sa vasque, et du plafond dans le fleuve
+        // les coulées : la lave sourd d'une fente de la paroi (des sources), tombe en colonne (une coulée qui chute, comme
+        // l'eau) et finit dans sa vasque ; deux autres tombent du plafond dans le fleuve. Ce sont de vrais écoulements : rien ne
+        // bouge tant que rien ne change autour, et si quelque chose change, l'automate les recalcule sans qu'elles débordent.
         for (d, q) in [(20, -21), (29, 21), (41, -21), (46, 21), (24, 21), (35, -21)] { let side = if q < 0 { 1 } else { -1 };
-            cell(b, d, q, fy + 1, fy + 27, "lava"); cell(b, d, q + side * 1, fy + 22, fy + 27, "lava");
-            for dd in -1..=1 { for qq in 0..=1 { cell(b, d + dd, q + side * (1 + qq), fy - 2, fy - 2, "obsidian"); cell(b, d + dd, q + side * (1 + qq), fy - 1, fy, "lava"); } } }
-        for d in [32, 40] { cell(b, d, 0, fy + 1, fy + 28, "lava"); }
+            cell(b, d, q, fy + 23, fy + 26, "lava"); cell(b, d - 1, q, fy + 24, fy + 25, "lava"); cell(b, d + 1, q, fy + 25, fy + 25, "lava"); // la fente
+            cell(b, d, q + side, fy + 24, fy + 24, "lava_6"); cell(b, d, q + side, fy + 1, fy + 23, "lava_7"); // la chute
+            for dd in -2..=2 { for qq in 1..=5 { cell(b, d + dd, q + side * qq, fy - 2, fy - 2, "obsidian"); cell(b, d + dd, q + side * qq, fy - 1, fy, "lava"); } } } // la vasque
+        for d in [32, 40] { cell(b, d, 0, fy + 29, fy + 29, "lava"); cell(b, d, 0, fy + 1, fy + 28, "lava_7"); }
         // des braseros le long des allées, pour y voir clair
         for d in (18..=48).step_by(6) { for q in [-8, 8, -17, 17] { if (31..=33).contains(&d) { continue; } cell(b, d, q, fy + 1, fy + 1, "brazier_stand"); } }
         let yaw = (-dir.0).atan2(-dir.1); for (d, q) in [(24.5, 0.0), (26.5, -15.0), (26.5, 15.0)] { let (gu, gw) = at(d, q); fo.geants.push(([gu as f64 + 0.5, fy as f64 + 1.0, gw as f64 + 0.5], yaw)); }

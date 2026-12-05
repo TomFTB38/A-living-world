@@ -33,10 +33,12 @@ impl Player {
         let fly = self.fly; let sp = if fly { if i.sprint { 22.0 } else { 11.0 } } else { self.stride * if i.sprint { 7.2 } else if i.crouch { 2.0 } else { 4.5 } };
         self.crouch = i.crouch && !fly; self.climbing = false; self.ladder_t = (self.ladder_t - dt).max(0.0); if self.ground || self.in_water || fly { self.foot_y = self.p[1]; } // d'où l'on part grimper
         self.in_water = w.get(self.p[0].floor() as i32, (self.p[1] + 0.9).floor() as i32, self.p[2].floor() as i32).is_some_and(is_wet);
+        // dans la lave : épaisse, on s'y enlise lentement et on s'en extrait à grand-peine
+        let in_lava = !fly && [0.1, 0.9].iter().any(|dy| w.get(self.p[0].floor() as i32, (self.p[1] + dy).floor() as i32, self.p[2].floor() as i32).is_some_and(crate::blocks::is_lava));
         let (s, c) = self.yaw.sin_cos();
         let (mut mx, mut mz) = (i.x * c + i.z * s, -i.x * s + i.z * c); let l = (mx * mx + mz * mz).sqrt();
         if l > 1.0 { mx /= l; mz /= l; }
-        let accel = if fly { 9.0 } else if self.ground { 14.0 } else if self.in_water { 5.0 } else { 3.5 }; let sw = if self.in_water && !fly { 0.55 * self.swim_k } else { 1.0 };
+        let accel = if fly { 9.0 } else if self.ground { 14.0 } else if self.in_water { 5.0 } else { 3.5 }; let sw = if in_lava { 0.22 } else if self.in_water && !fly { 0.55 * self.swim_k } else { 1.0 };
         let k = (accel * dt).min(1.0);
         let sw = sw * (1.0 - self.slow);
         self.v[0] += (mx * sp * sw - self.v[0]) * k; self.v[2] += (mz * sp * sw - self.v[2]) * k;
@@ -51,6 +53,7 @@ impl Player {
             if self.roll_t >= ROLL_TIME { self.roll_t = 0.0; self.roll_wait = ROLL_WAIT; }
         }
         if fly { self.v[1] += ((if i.jump { sp } else { 0.0 }) - (if i.crouch { sp } else { 0.0 }) - self.v[1]) * (9.0 * dt).min(1.0); }
+        else if in_lava { self.v[1] += (if i.jump { 2.4 } else { -0.5 - self.v[1] }) * (4.0 * dt).min(1.0); }
         else if self.in_water { self.v[1] += (if i.jump { 3.5 } else { -1.2 - self.v[1] }) * (6.0 * dt).min(1.0); }
         else if self.on_ladder(w) { self.v[1] = if i.z > 0.1 || i.jump { 3.2 } else if i.crouch { -2.5 } else { (self.v[1] - GRAV * dt).max(-2.0) }; self.ground = false; self.ladder_t = 0.5; self.ladder_y = self.p[1]; }
         // Au sortir de l'échelle, le rebord devant soi (jusqu'à un bloc et demi plus haut) : on se hisse dessus au lieu de rester coincé dessous.

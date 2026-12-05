@@ -211,7 +211,20 @@ impl Mesher {
                 let (s, l) = (self.sky[n as usize] as f64 * 17.0, self.blk[n as usize] as f64 * 17.0); crystal_sprouts(&mut deco, BLOCKS[b as usize].faces[0] as f64, x as f64, y as f64 + if up { 1.0 } else { 0.0 }, z as f64, up, hash_int(cx * CX as i32 + x, y * 2 + up as i32, cz * CX as i32 + z, 77), s, l); } } }
             if b == 0 || is_opaque(b) { continue; }
             let (fx, fy, fz) = (x as f64, y as f64, z as f64);
-            if is_wet(b) {
+            if is_lava(b) {
+                // La lave : un bloc lumineux à la surface plus basse (7/8 pour une source, moins pour une coulée), pleine sous
+                // de la lave ; ses flancs suivent la hauteur des voisines. Elle éclaire elle-même (sa lumière est la plus forte).
+                let hl = |v: Id, up: Id| if is_lava(up) { 1.0 } else { 0.875 * lava_level(v) as f64 / 8.0 };
+                let up = self.vk(k + WW); let h = hl(b, up); let layer = BLOCKS[b as usize].faces[0] as f64; let l = 255.0;
+                let s = (self.sky[(k + WW).min(self.sky.len() as i32 - 1) as usize] as i32 * 17) as f64;
+                if !is_lava(up) && !is_opaque(up) { for (a, e, c) in [(fx, fy + h, fz + 1.0), (fx + 1.0, fy + h, fz + 1.0), (fx + 1.0, fy + h, fz), (fx, fy + h, fz)] { opaque.v(a, e, c, layer, 0.0, 1.0, 0.0, 0.0, 255.0, s, l, TEX, 1.0, 1.0, 1.0); } }
+                let dn = self.vk(k - WW); if !is_lava(dn) && !is_opaque(dn) { for (a, e, c) in [(fx, fy, fz), (fx + 1.0, fy, fz), (fx + 1.0, fy, fz + 1.0), (fx, fy, fz + 1.0)] { opaque.v(a, e, c, layer, 0.0, -1.0, 0.0, 0.0, 255.0, s, l, TEX, 1.0, 1.0, 1.0); } }
+                let sides = [(k + 1, 1.0, 0.0, fx + 1.0, fz + 1.0, fx + 1.0, fz), (k - 1, -1.0, 0.0, fx, fz, fx, fz + 1.0), (k + W, 0.0, 1.0, fx, fz + 1.0, fx + 1.0, fz + 1.0), (k - W, 0.0, -1.0, fx + 1.0, fz, fx, fz)];
+                for (n, nx, nz, ax, az, bx2, bz) in sides {
+                    let v = self.vk(n); if is_opaque(v) { continue; } let low = if is_lava(v) { fy + hl(v, self.vk(n + WW)) } else { fy }; if low >= fy + h - 0.01 { continue; }
+                    for (a, e, c) in [(ax, low, az), (bx2, low, bz), (bx2, fy + h, bz), (ax, fy + h, az)] { opaque.v(a, e, c, layer, nx, 0.0, nz, 0.0, 255.0, s, l, TEX, 1.0, 1.0, 1.0); }
+                }
+            } else if is_wet(b) {
                 // Une plante immergée : sa case se dessine comme une eau de source, la plante par-dessus.
                 if is_aquatic(b) && lod < 2 { let l = self.blk[k as usize] as f64 * 17.0; self.deco_model(&mut deco, b, x, y, z, cx * CX as i32 + x, cz * CX as i32 + z, self.sky[k as usize] as f64 * 17.0, l, lod); }
                 let lvl = |v: Id| -> u8 { if is_aquatic(v) { 8 } else { water_level(v) } };
