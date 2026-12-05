@@ -270,6 +270,17 @@ fn forge_build(b: &mut B) {
         for q in -7..=7 { for d in 14..=16 { cell(b, d, q, fy + 1, fy + 18, "stone_bricks_dark"); } } for q in -4..=4 { cell(b, 16, q, fy + 1, fy + 5, "magma"); } // le foyer du maître
         let mut anvil = |b: &mut B, d0: i32, q0: i32| { for d in d0..=d0 + 1 { for q in q0 - 1..=q0 + 1 { cell(b, d, q, fy + 1, fy + 1, "iron_block"); } } cell(b, d0, q0, fy + 1, fy + 1, "magma"); };
         anvil(b, 20, 0); anvil(b, 22, -15); anvil(b, 22, 15);
+        // le fleuve de lave du milieu, dans la longueur de la halle : il vient de l'entrée et se jette dans un bassin au pied du
+        // foyer du maître (qu'il nourrit) ; deux ponts de basalte l'enjambent
+        for d in 26..=49 { for q in -2..=2 { if d == 37 || d == 44 { cell(b, d, q, fy, fy, "basalt"); cell(b, d, q, fy - 1, fy - 1, "obsidian"); continue; } cell(b, d, q, fy - 3, fy - 3, "obsidian"); cell(b, d, q, fy - 2, fy, "lava"); } }
+        for d in 26..=28 { for q in -4..=4 { cell(b, d, q, fy - 3, fy - 3, "obsidian"); cell(b, d, q, fy - 2, fy, "lava"); } }
+        // les coulées : la lave tombe des parois, chacune dans sa vasque, et du plafond dans le fleuve
+        for (d, q) in [(20, -21), (29, 21), (41, -21), (46, 21), (24, 21), (35, -21)] { let side = if q < 0 { 1 } else { -1 };
+            cell(b, d, q, fy + 1, fy + 27, "lava"); cell(b, d, q + side * 1, fy + 22, fy + 27, "lava");
+            for dd in -1..=1 { for qq in 0..=1 { cell(b, d + dd, q + side * (1 + qq), fy - 2, fy - 2, "obsidian"); cell(b, d + dd, q + side * (1 + qq), fy - 1, fy, "lava"); } } }
+        for d in [32, 40] { cell(b, d, 0, fy + 1, fy + 28, "lava"); }
+        // des braseros le long des allées, pour y voir clair
+        for d in (18..=48).step_by(6) { for q in [-8, 8, -17, 17] { if (31..=33).contains(&d) { continue; } cell(b, d, q, fy + 1, fy + 1, "brazier_stand"); } }
         let yaw = (-dir.0).atan2(-dir.1); for (d, q) in [(24.5, 0.0), (26.5, -15.0), (26.5, 15.0)] { let (gu, gw) = at(d, q); fo.geants.push(([gu as f64 + 0.5, fy as f64 + 1.0, gw as f64 + 0.5], yaw)); }
         fo.antre = [eu, fy + 1, ew]; }
     let halls_r: Vec<[i32; 4]> = halls.iter().flatten().map(|(r, _)| *r).collect(); let mut tries = 0;
@@ -325,7 +336,7 @@ fn temple_hephaistos(b: &mut B, u: i32, w: i32, gy: i32, f: [i32; 2]) {
     let l = [-f[1], f[0]]; let at = |a: i32, q: i32| (u + f[0] * a + l[0] * q, w + f[1] * a + l[1] * q);
     let cell = |b: &mut B, a: i32, q: i32, y0: i32, y1: i32, name: &str| { let (x, z) = at(a, q); if name == "air" { b.air([x, y0, z], [x, y1, z]); } else { b.put([x, y0, z], [x, y1, z], name); } };
     for a in -11..=13 { for q in -8..=8 { cell(b, a, q, gy + 1, gy + 26, "air"); } }
-    for a in -9..=9 { for q in -6..=6 { cell(b, a, q, gy - 6, gy + 2, "marble_black"); } } for (i, a) in (10..=12).enumerate() { for q in -6..=6 { cell(b, a, q, gy - 6, gy + 1 - i as i32, "marble_black"); } }
+    for a in -9..=9 { for q in -6..=6 { cell(b, a, q, gy - 6, gy + 2, "obsidian"); } } for (i, a) in (10..=12).enumerate() { for q in -6..=6 { cell(b, a, q, gy - 6, gy + 1 - i as i32, "obsidian"); } }
     for a in [-9, -6, -3, 0, 3, 6, 9] { for q in [-6, 6] { cell(b, a, q, gy + 3, gy + 14, "basalt"); cell(b, a, q, gy + 15, gy + 15, "brass"); } } for q in [-3, 0, 3] { for a in [-9, 9] { cell(b, a, q, gy + 3, gy + 14, "basalt"); cell(b, a, q, gy + 15, gy + 15, "brass"); } }
     for a in -9i32..=9 { for q in -6i32..=6 { if a.abs() == 9 || q.abs() == 6 { cell(b, a, q, gy + 16, gy + 16, "stone_bricks_dark"); } } }
     for i in 0..7 { for a in -10..=10 { for q in -(7 - i)..=(7 - i) { cell(b, a, q, gy + 17 + i, gy + 17 + i, if i == 6 { "brass" } else { "slate" }); } } }
