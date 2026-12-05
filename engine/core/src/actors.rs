@@ -57,7 +57,7 @@ const THIGH: f64 = 0.38; const UPPER: f64 = 0.29;
 /// Le personnage un peu plus étoffé : 15 % plus large et plus épais, même taille.
 const BULK: M4 = [1.15, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.15, 0.0, 0.0, 0.0, 0.0, 1.0];
 /// Habits portés, par matière : fourrure, cuir, fer, acier, paille, bois, étoffe. Des coques un peu plus larges que le corps.
-pub const FAMILIES: [&str; 10] = ["fur", "leather", "iron", "steel", "straw", "wooden", "cloth", "copper", "bronze", "chitin"];
+pub const FAMILIES: [&str; 11] = ["fur", "leather", "iron", "steel", "straw", "wooden", "cloth", "copper", "bronze", "chitin", "ether"];
 pub fn family(id: &str) -> &'static str { FAMILIES.iter().find(|f| id.contains(*f)).copied().unwrap_or(if id == "backpack" { "leather" } else { "cloth" }) }
 /// Le bouclier dans son repère : `u` en largeur, `v` en hauteur, `w` en épaisseur (la face peinte vers -w, la poignée vers +w).
 /// Des planches de teintes un peu différentes, joints sombres, cerclage riveté, umbo bombé, sangle et poignée ; un écu à la pointe arrondie.
@@ -77,11 +77,32 @@ fn shield_mesh(q: &mut VBuf, a: C, d: C, metal: bool, map: &dyn Fn([f64; 6]) -> 
     bx_([-0.18, 0.13, 0.015, 0.18, 0.16, 0.03], [0.32, 0.2, 0.11]);
     bx_([-0.022, -0.05, 0.015, 0.022, 0.15, 0.045], [0.3, 0.19, 0.11]); bx_([-0.026, -0.03, 0.015, 0.026, -0.01, 0.05], [0.2, 0.13, 0.08]); bx_([-0.026, 0.11, 0.015, 0.026, 0.13, 0.05], [0.2, 0.13, 0.08]);
 }
+/// Le Bouclier d'Éther au repos : un petit artefact fixé à l'avant-bras ; une plaque de bronze antique, une incrustation
+/// d'ivoire, des motifs géométriques, un cristal turquoise au centre ; au dos, les sangles.
+fn ether_bracer(q: &mut VBuf, map: &dyn Fn([f64; 6]) -> [f64; 6]) {
+    let (br, iv, tq, dk): (C, C, C, C) = ([0.62, 0.45, 0.2], [0.9, 0.86, 0.74], [0.3, 0.95, 0.9], [0.4, 0.28, 0.12]); let mut bx_ = |bb: [f64; 6], c: C| b(q, map(bb), c);
+    bx_([-0.09, -0.13, -0.012, 0.09, 0.13, 0.012], br); bx_([-0.065, -0.1, -0.02, 0.065, 0.1, -0.012], iv);
+    bx_([-0.065, -0.004, -0.024, 0.065, 0.004, -0.02], dk); bx_([-0.004, -0.1, -0.024, 0.004, 0.1, -0.02], dk);
+    for (x, y) in [(-0.04, 0.05), (0.04, 0.05), (-0.04, -0.05), (0.04, -0.05)] { bx_([x - 0.012, y - 0.012, -0.026, x + 0.012, y + 0.012, -0.02], br); }
+    bx_([-0.026, -0.026, -0.045, 0.026, 0.026, -0.02], tq); bx_([-0.012, -0.012, -0.052, 0.012, 0.012, -0.045], [0.7, 1.0, 1.0]);
+    for y in [-0.09, 0.07] { bx_([-0.1, y, 0.012, 0.1, y + 0.025, 0.03], [0.32, 0.2, 0.11]); }
+}
+/// Le halo du Bouclier d'Éther, déployé en garde : un disque de lumière de 90 cm, fait de ses seuls contours (un anneau,
+/// un hexagone, des rayons) : on voit à travers. Centré sur le cristal du brassard, un peu devant.
+fn ether_halo() -> VBuf {
+    let mut q = VBuf::new(600); let (c1, c2): (C, C) = ([0.45, 1.0, 1.0], [0.3, 0.75, 1.0]); let z = -0.07;
+    let dot = |q: &mut VBuf, x: f64, y: f64, r: f64, c: C| b(q, [x - r, y - r, z - 0.006, x + r, y + r, z + 0.006], c);
+    for i in 0..96 { let a = i as f64 / 96.0 * std::f64::consts::TAU; dot(&mut q, a.cos() * 0.45, a.sin() * 0.45, 0.016, c1); dot(&mut q, a.cos() * 0.42, a.sin() * 0.42, 0.007, c2); }
+    for k in 0..6 { let (a0, a1) = (k as f64 / 6.0 * std::f64::consts::TAU + 0.52, (k + 1) as f64 / 6.0 * std::f64::consts::TAU + 0.52);
+        for i in 0..14 { let t = i as f64 / 14.0; let (x, y) = ((a0.cos() * (1.0 - t) + a1.cos() * t) * 0.28, (a0.sin() * (1.0 - t) + a1.sin() * t) * 0.28); dot(&mut q, x, y, 0.009, c2); }
+        for i in 3..18 { let t = i as f64 / 18.0; dot(&mut q, a0.cos() * 0.45 * t, a0.sin() * 0.45 * t, 0.005, c2); } }
+    q
+}
 fn outfit_parts() -> Vec<(&'static str, VBuf)> {
     const SLOT: [&str; 10] = ["head", "torso", "arm", "fore", "fparm", "thigh", "shin", "back", "shield", "fpshield"];
     let mut o = Vec::new();
     for f in FAMILIES {
-        let (a, d): (C, C) = match f { "fur" => ([0.6, 0.47, 0.32], [0.78, 0.68, 0.52]), "leather" => ([0.44, 0.27, 0.14], [0.3, 0.18, 0.09]), "iron" => ([0.6, 0.6, 0.62], [0.4, 0.4, 0.42]), "steel" => ([0.5, 0.55, 0.62], [0.32, 0.35, 0.4]), "straw" => ([0.82, 0.7, 0.4], [0.68, 0.56, 0.3]), "wooden" => ([0.55, 0.37, 0.19], [0.32, 0.22, 0.12]), "copper" => ([0.78, 0.45, 0.25], [0.5, 0.26, 0.13]), "bronze" => ([0.74, 0.56, 0.27], [0.46, 0.33, 0.14]), "chitin" => ([0.2, 0.26, 0.17], [0.11, 0.14, 0.09]), _ => ([0.5, 0.52, 0.38], [0.36, 0.38, 0.27]) };
+        let (a, d): (C, C) = match f { "fur" => ([0.6, 0.47, 0.32], [0.78, 0.68, 0.52]), "leather" => ([0.44, 0.27, 0.14], [0.3, 0.18, 0.09]), "iron" => ([0.6, 0.6, 0.62], [0.4, 0.4, 0.42]), "steel" => ([0.5, 0.55, 0.62], [0.32, 0.35, 0.4]), "straw" => ([0.82, 0.7, 0.4], [0.68, 0.56, 0.3]), "wooden" => ([0.55, 0.37, 0.19], [0.32, 0.22, 0.12]), "copper" => ([0.78, 0.45, 0.25], [0.5, 0.26, 0.13]), "bronze" => ([0.74, 0.56, 0.27], [0.46, 0.33, 0.14]), "chitin" => ([0.2, 0.26, 0.17], [0.11, 0.14, 0.09]), "ether" => ([0.62, 0.45, 0.2], [0.9, 0.86, 0.74]), _ => ([0.5, 0.52, 0.38], [0.36, 0.38, 0.27]) };
         let metal = matches!(f, "iron" | "steel" | "copper" | "bronze"); let hi = [(a[0] * 1.18).min(1.0), (a[1] * 1.18).min(1.0), (a[2] * 1.18).min(1.0)]; let dark = [d[0] * 0.7, d[1] * 0.7, d[2] * 0.7];
         for slot in SLOT {
             // Les six armures complètes ont leur propre dessin (voir `armures`).
@@ -112,6 +133,9 @@ fn outfit_parts() -> Vec<(&'static str, VBuf)> {
                 "shin" => { b(q, [-0.112, -0.43, -0.12, 0.112, -0.12, 0.124], a); b(q, [-0.106, -0.43, 0.1, 0.106, -0.31, 0.218], a); b(q, [-0.11, -0.445, -0.125, 0.11, -0.415, 0.223], dark); b(q, [-0.117, -0.17, -0.126, 0.117, -0.11, 0.13], d);
                     if metal { b(q, [-0.09, -0.38, 0.124, 0.09, -0.16, 0.138], hi); } }
                 "back" => { b(q, [-0.19, 0.06, -0.38, 0.19, 0.56, -0.13], a); b(q, [-0.15, 0.1, -0.41, 0.15, 0.32, -0.37], d); }
+                // le Bouclier d'Éther : au repos, un brassard (son halo ne se déploie qu'en garde : voir `ether_halo`)
+                "fpshield" if f == "ether" => ether_bracer(q, &|bb| bb),
+                "shield" if f == "ether" => ether_bracer(q, &|bb| [0.13 - bb[5], bb[1] - 0.06, bb[0], 0.13 - bb[2], bb[4] - 0.06, bb[3]]),
                 "fpshield" => shield_mesh(q, a, d, metal, &|bb| bb),
                 // Au bras, la face peinte vers l'extérieur (+x), la poignée contre l'avant-bras.
                 _ => shield_mesh(q, a, d, metal, &|bb| [0.13 - bb[5], bb[1] - 0.06, bb[0], 0.13 - bb[2], bb[4] - 0.06, bb[3]]),
@@ -323,6 +347,7 @@ impl Models {
         for (name, o) in crate::feuilles::parts() { parts.insert(name, take(&mut all, o)); }
         for (name, o) in crate::village::parts() { parts.insert(name, take(&mut all, o)); }
         for (name, o) in crate::aeth_pnj::parts() { parts.insert(name, take(&mut all, o)); }
+        parts.insert("ether_halo", take(&mut all, ether_halo()));
         let n = all.n; Models { data: all.data, n, char_verts, parts, items }
     }
     pub fn held(&self, id: &str) -> Option<Held> { self.items.get(id).copied() }
@@ -346,7 +371,7 @@ impl Models {
 #[derive(Clone, Copy, Debug)] pub struct Draw { pub m: M4, pub r: Range, pub view: bool, pub local: bool, pub hero: bool, pub dynamic: bool, /** coup reçu, de 0 à 1 : la bête rougit */ pub hurt: f32 }
 pub(crate) fn hold_m(h: Hold) -> M4 { match h { Hold::Tool => mul(&trs(0.0, -0.58, 0.02, -std::f64::consts::FRAC_PI_2, 0.0, 1.0), &roll_z(-std::f64::consts::FRAC_PI_4)), Hold::Block => trs(-0.14, -0.76, -0.14, 0.0, 0.0, 0.28), Hold::Deco => trs(-0.28, -0.72, -0.1, 0.0, 0.0, 0.55) } }
 #[derive(Default, Clone, Copy)] pub struct AnimIn { pub speed: f64, pub ground: bool, pub vy: f64, pub crouch: bool, /** en selle : assis, jambes de part et d'autre */ pub seated: bool, pub fly: bool, pub mining: bool, pub guard: bool }
-#[derive(Default)] pub struct Anim { /** à la rame : coup de rame (gauche, droite) et engagement (gauche, droite), voir `bateaux::oar_pose` */ pub row: Option<[f64; 4]>, /** ouvrage à l'atelier : (atelier, temps du geste de 0 à 1) */ pub work: Option<(u8, f64)>, /** arc bandé, de 0 à 1 */ pub bow: f64, phase: f64, walk: f64, run: f64, low: f64, sit: f64, air: f64, rise: f64, pub swing: f64, punch: f64, landed: f64, /** garde levée, de 0 à 1 */ pub guard: f64 }
+#[derive(Default)] pub struct Anim { /** à la rame : coup de rame (gauche, droite) et engagement (gauche, droite), voir `bateaux::oar_pose` */ pub row: Option<[f64; 4]>, /** ouvrage à l'atelier : (atelier, temps du geste de 0 à 1) */ pub work: Option<(u8, f64)>, /** arc bandé, de 0 à 1 */ pub bow: f64, phase: f64, walk: f64, run: f64, low: f64, sit: f64, air: f64, rise: f64, pub swing: f64, punch: f64, landed: f64, /** garde levée, de 0 à 1 */ pub guard: f64, /** le Bouclier d'Éther est rompu (surcharge) : pas de halo */ pub ether_broken: bool }
 impl Anim {
     pub fn update(&mut self, dt: f64, s: AnimIn) {
         let ease = |c: f64, t: f64, k: f64| c + (t - c) * (dt * k).min(1.0); let was = self.air;
@@ -474,6 +499,8 @@ impl Anim {
             // Au repos, sur la gauche, à moitié dans le champ ; en garde, il passe devant soi, un peu à gauche, et couvre le buste.
             let m = mul(&v, &trs(lerp(0.46, 0.15) + bx_ * 0.6, lerp(-0.47, -0.2) + by, lerp(0.5, 0.6), lerp(-0.62, -0.1), lerp(0.38, 0.04), lerp(0.95, 1.0)));
             out.push(Draw { m, r: md.parts[format!("wear_fpshield_{f}").as_str()], view: true, local: false, hero: true, dynamic: false, hurt: 0.0 });
+            // le Bouclier d'Éther se déploie en garde : son halo grandit autour du cristal (en un dixième de seconde et demi)
+            if f == "ether" && g > 0.05 && !self.ether_broken { out.push(Draw { m: mul(&m, &trs(0.0, 0.0, 0.0, 0.0, 0.0, g.min(1.0))), r: md.parts["ether_halo"], view: true, local: false, hero: true, dynamic: false, hurt: 0.0 }); }
         }
         // La manche, le brassard et le gant de ce que l'on porte au torse, sur chaque bras vu.
         if let Some(rs) = sleeve.and_then(|f| md.parts.get(format!("wear_fparm_{f}").as_str()).copied()) {

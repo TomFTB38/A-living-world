@@ -1554,12 +1554,25 @@ objectif nexus | dialogue | Examiner l'automate brisé de l'atelier @ nexus
 objectif composants | drapeau aeth_composants | Récupérer ses trois composants : un noyau d'Éther (la centrale), un engrenage d'Aether (la forge à ciel ouvert), un circuit de cristal (un établi de l'atelier)
 objectif reparer | dialogue | Réparer NEXUS @ nexus
 objectif arsenal | drapeau aeth_arsenal | Conduire NEXUS jusqu'à la grille scellée de l'arsenal
-termine xp 400 ; codex nexus ; quete a2_11 acceptee
+termine xp 400 ; codex nexus ; quete a2_11 acceptee ; place maitre
 
 quete a2_11
 titre Les armes de l'Éternité
 chapitre Chapitre II · Acte III : Les machines de guerre
-resume L'arsenal est ouvert. Ses chaînes de production fabriquaient les armes d'Éther : une épée, un bouclier. NEXUS sait où sont leurs patrons.
+resume L'arsenal est ouvert. Ses chaînes de production fabriquaient les armes d'Éther : une épée, un bouclier. Mais seules les mains du maître des forges, au cœur du volcan, savent les achever.
+avec maitre
+objectif chaines | zone aetheria.arsenal_dedans | Découvrir les chaînes de production de l'arsenal ! codex arsenal ; note Des moules, des presses, des lames de cristal à moitié coulées. Sur la chaîne, une plaque gravée : un patron.
+objectif patron | objet patron_ether | Récupérer un patron d'arme énergétique, sur les chaînes de l'arsenal
+objectif maitre | dialogue | Porter le patron au maître des forges, au cœur du grand volcan @ maitre
+objectif epee | objet ether_sword | Recevoir l'épée d'Éther
+objectif bouclier | objet ether_shield | Recevoir le Bouclier d'Éther, et le porter au bras gauche
+objectif parade | drapeau aeth_parade | Apprendre le combat énergétique : réussir une parade parfaite avec le Bouclier d'Éther (contre un automate)
+termine xp 450 ; codex armes_ether ; quete a2_12 acceptee
+
+quete a2_12
+titre Le Titan de Bronze
+chapitre Chapitre II · Acte III : Les machines de guerre
+resume Sous le grand volcan dort la Forge primordiale, où l'on fondit le premier Titan. Le maître des forges dit qu'il s'y réveille.
 a_venir
 
 perso nexus
@@ -1601,6 +1614,7 @@ dit NEXUS | grave | L'arsenal est scellé, mais je connais sa serrure. Conduisez
 
 noeud nexus.allie
 dit NEXUS | neutre | Je vous suis. Si une serrure de la Forge vous résiste, approchez-moi d'elle.
+dit NEXUS | neutre | Les patrons de l'arsenal ne servent à rien sans le maître des forges. Il vit dans le volcan. Le tunnel s'ouvre face à la Forge.
 
 codex forge
 titre La Forge des Titans
@@ -1609,4 +1623,39 @@ texte Le deuxième territoire d'Aethéria, au nord : une centrale d'Éther, un a
 codex nexus
 titre NEXUS
 texte Une unité de maintenance de la Forge des Titans, démontée pour avoir refusé de relancer les chaînes d'armement contre les quartiers bas. Réparée, elle vous suit, et connaît les serrures de la Forge.
+
+perso maitre
+nom Le maître des forges
+role Géant forgeron, au cœur du grand volcan
+entree maitre.apres ? quete a2_11 active, objectif a2_11.maitre
+entree maitre.apres ? quete a2_11 terminee
+entree maitre.forger ? quete a2_11 active, objectif a2_11.patron
+entree maitre.patron ? quete a2_11 active
+entree maitre.bourru
+
+noeud maitre.bourru
+dit Le maître des forges | neutre | Hm. Un petit, dans ma forge. Ne touche à rien. Le fer d'ici brûle même ceux qui le battent.
+
+noeud maitre.patron
+dit Le maître des forges | neutre | L'arsenal ? Ses chaînes moulent des lames sans âme. Rapporte-moi un patron, une plaque de cristal gravée. Je ferai le reste.
+
+noeud maitre.forger
+dit Le maître des forges | neutre | Un patron. Bon cristal. Les cotes sont justes. Recule.
+dit Le maître des forges | grave | ...Le cristal veut l'Éther comme le fer veut le feu. On ne le force pas. On l'écoute.
+effet prend patron_ether 1 ; donne ether_sword 1 ; donne ether_shield 1 ; objectif a2_11.maitre ; relation maitre +2
+dit Le maître des forges | neutre | Voilà. Une épée : la lame est de cristal, elle coupe mieux que l'acier et pèse moins. Et un bouclier, à porter au bras gauche.
+dit Le maître des forges | grave | Ce bouclier n'a pas de bois ni de fer. Lève ta garde : son halo boit l'Éther et arrête les coups. Lève-la au dernier instant, et il les renvoie.
+dit Le maître des forges | inquiet | Mais s'il n'y a plus d'Éther en toi, il se rompt. Cinq souffles sans rien. Va essayer ça sur un automate. Pas sur moi.
+
+noeud maitre.apres
+dit Le maître des forges | neutre | Au dernier instant, petit. Pas avant. Le halo n'aime pas qu'on ait peur.
+dit Le maître des forges | grave | Sous ce volcan dort la Forge primordiale. Le premier Titan y a été fondu. Ces derniers temps, je l'entends cogner.
+
+codex arsenal
+titre L'arsenal de la Forge
+texte Des chaînes de production qui moulaient, presque sans mains, les lames et les boucliers d'Éther de la cité. Les pièces n'en sortaient qu'ébauchées : seuls les géants de la Forge savaient les achever.
+
+codex armes_ether
+titre Les armes d'Éther
+texte L'épée d'Éther : une lame de cristal où court l'Éther, plus tranchante et plus légère que l'acier. Le Bouclier d'Éther : un brassard de bronze, d'ivoire et de cristal turquoise ; en garde, un halo de 90 cm s'y déploie. Il boit l'Éther pour bloquer presque tout ; levé au dernier instant (un quart de seconde), il pare, fait chanceler, rend de l'Éther et ouvre une contre-attaque. À court d'Éther, il se rompt pour cinq secondes.
 

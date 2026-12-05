@@ -51,6 +51,10 @@ impl Session {
                 if self.count(it) == 0 && (at[0] - me[0]).hypot(at[2] - me[2]) < 16.0 && !self.loose.iter().any(|l| l.item == *it) { self.spill(it, 1, at); } }
             if !self.flag("aeth_composants") && PIECES.iter().all(|it| self.count(it) > 0) { self.camp.flags.insert("aeth_composants".into()); self.notes.push("Les trois composants : de quoi réparer NEXUS.".into()); }
         }
+        // les chaînes de l'arsenal : le patron d'arme énergétique y attend, tant qu'on ne l'a pas porté au maître
+        if self.quest_state("a2_11").active() && !self.camp.done.contains("a2_11.maitre") && self.count("patron_ether") == 0 && !self.loose.iter().any(|l| l.item == "patron_ether") {
+            if let (Some((lo, hi)), Some((r, y, _))) = (crate::aetheria::zone("arsenal_dedans"), crate::aetheria::placed_near("arsenal", LANDS[1].1)) { let p = [me[0].floor() as i32, me[1].floor() as i32, me[2].floor() as i32];
+                if (0..3).all(|i| p[i] >= lo[i] - 6 && p[i] <= hi[i] + 6) { let c = world([(r[0] + r[2]) / 2, y + 5, (r[1] + r[3]) / 2]); self.spill("patron_ether", 1, [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5]); } } }
         // la grille de l'arsenal : NEXUS en force la serrure
         if self.flag("aeth_nexus") && !self.flag("aeth_arsenal") { let d = world(f.porte); let d = [d[0] as f64 + 0.5, d[1] as f64, d[2] as f64 + 0.5];
             if let Some(n) = self.npc("nexus") { if (n[0] - d[0]).hypot(n[2] - d[2]) < 5.0 && (me[0] - d[0]).hypot(me[2] - d[2]) < 8.0 {

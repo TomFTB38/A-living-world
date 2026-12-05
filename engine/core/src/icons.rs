@@ -16,6 +16,8 @@ fn metal(m: &str) -> [C; 4] {
         // Acier : bleuté et plus sombre que le fer ; pièce de maître : acier damassé, reflets chauds.
         "acier" => [[0.24, 0.27, 0.32], [0.42, 0.46, 0.53], [0.64, 0.69, 0.76], [0.9, 0.94, 1.0]],
         "maitre" => [[0.2, 0.2, 0.24], [0.4, 0.38, 0.44], [0.66, 0.6, 0.56], [0.98, 0.9, 0.7]],
+        // Éther : un cristal où court la lumière, turquoise pâle.
+        "ether" => [[0.1, 0.36, 0.46], [0.2, 0.66, 0.8], [0.45, 0.92, 1.0], [0.86, 1.0, 1.0]],
         _ => [[0.33, 0.32, 0.31], [0.46, 0.45, 0.43], [0.6, 0.59, 0.56], [0.72, 0.7, 0.66]],
     }
 }
@@ -178,6 +180,9 @@ pub fn look(name: &str, x: f64, y: f64) -> Option<(C, f64)> {
         "engrenage_aether" => { let (dx, dy) = (x - 0.5, y - 0.5); let r = dx.hypot(dy); let a = dy.atan2(dx); let tooth = ((a * 10.0 / std::f64::consts::TAU).rem_euclid(1.0) - 0.5).abs() < 0.22;
             if r > 0.4 || (r > 0.32 && !tooth) || r < 0.08 { return None; } let k = if r < 0.14 { 0.7 } else { 1.0 }; return Some(([0.78 * k, 0.76 * k, 0.7 * k], FAT)); }
         // Circuit de cristal : une plaque violette, des pistes d'or, une puce sombre au centre.
+        // Patron d'arme énergétique : une plaque de cristal turquoise, gravée d'une lame et d'un cercle.
+        "patron_ether" => { let (dx, dy) = (x - 0.5, y - 0.5); if dx.abs() > 0.3 || dy.abs() > 0.36 { return None; } let line = (dx.abs() < 0.025 && dy.abs() < 0.26) || ((dx.hypot(dy + 0.12) - 0.13).abs() < 0.02);
+            return Some((if line { [0.95, 0.8, 0.35] } else if dx.abs() > 0.27 || dy.abs() > 0.33 { [0.15, 0.45, 0.5] } else { [0.3, 0.8, 0.85] }, FAT)); }
         "circuit_cristal" => { let (dx, dy) = (x - 0.5, y - 0.5); if dx.abs() > 0.32 || dy.abs() > 0.24 { return None; } if dx.abs() < 0.08 && dy.abs() < 0.07 { return Some(([0.12, 0.1, 0.14], FAT)); }
             let trace = ((dy * 20.0).rem_euclid(3.0) < 0.6 && dx.abs() > 0.1) || ((dx * 20.0).rem_euclid(4.0) < 0.6 && dy.abs() > 0.1); return Some((if trace { [0.95, 0.75, 0.3] } else { [0.55, 0.3, 0.8] }, FAT)); }
         // Cœur de glace : un cristal taillé, bleu pâle, plus clair au cœur, une étincelle blanche.

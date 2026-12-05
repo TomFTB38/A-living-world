@@ -351,3 +351,19 @@ fn la_forge_d_hephaistos_dans_le_volcan() {
     assert!(ok, "on entre à pied dans la forge d'Héphaïstos"); assert!(roof.is_some_and(|r| r > hall[1] as f64 + 40.0), "sous la montagne");
     assert_eq!(f.lieux.len(), 5, "trois maisons de géants, deux temples");
 }
+
+#[test]
+fn les_armes_de_l_eternite() {
+    use alw_core::recit::St; let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5); s.set_creative(false);
+    for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10"] { s.camp_do(&format!("quete {q} terminee")).unwrap(); } skip(&mut s); run(&mut s, 0.3);
+    assert!(s.quest_state("a2_11").active()); assert!(s.npc("maitre").is_some(), "le maître des forges est à son enclume");
+    // l'arsenal : ses chaînes, le patron qui paraît
+    aller(&mut s, "arsenal_dedans"); run(&mut s, 0.8); s.horde.foes.clear(); assert!(s.camp.done.contains("a2_11.chaines"), "{:?}", s.camp.done);
+    s.collect_loose(); assert_eq!(s.count("patron_ether"), 1, "le patron paraît, et se ramasse"); run(&mut s, 0.6); assert!(s.camp.done.contains("a2_11.patron"));
+    // le maître des forges : il prend le patron, rend l'épée et le bouclier
+    let m = s.npc("maitre").unwrap(); s.player.p = [m[0] + 2.5, m[1], m[2] + 2.5]; ready(&mut s); s.talk_camp("maitre"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("patron") || x.contains("Patron")), "{l:?}");
+    for _ in 0..8 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); } run(&mut s, 0.6);
+    assert_eq!(s.count("ether_sword"), 1); assert_eq!(s.count("ether_shield"), 1); assert_eq!(s.count("patron_ether"), 0); assert!(s.camp.done.contains("a2_11.bouclier"), "{:?}", s.camp.done);
+    let (d, _) = alw_core::survival::weapon(Some("ether_sword")); let (d0, _) = alw_core::survival::weapon(Some("steel_sword")); println!("épée d'Éther {d:.1} ; acier {d0:.1}"); assert!(d > d0);
+    s.camp.flags.insert("aeth_parade".into()); run(&mut s, 0.6); assert_eq!(s.quest_state("a2_11"), St::Terminee, "{:?}", s.camp.done);
+}

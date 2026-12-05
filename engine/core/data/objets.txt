@@ -16,6 +16,8 @@ matiere fer 4 3.2 650 1.45
 # Au-delà du fer : seulement par un artisan de village (voir artisans.txt).
 matiere acier 5 3.8 1200 1.7
 matiere maitre 6 4.4 2200 2.0
+# L'Éther (Aethéria) : la lame des armes forgées à la Forge des Titans.
+matiere ether 7 4.8 3200 2.3
 
 # --- Outils ---
 stone_knife | Couteau en pierre | outils | 0.3 | 1 | Coupe l'herbe (toujours de la fibre) et dépèce le gibier. | outil=couteau mat=pierre
@@ -229,6 +231,7 @@ coeur_horloge | Cœur d'horloge | matieres | 0.6 | 1 | Le mouvement de laiton qu
 noyau_ether | Noyau d'Éther | matieres | 0.3 | 1 | Une sphère de cristal où l'Éther tourne en spirale, tirée de la centrale de la Forge des Titans. Le cœur d'un automate. |
 engrenage_aether | Engrenage d'Aether | matieres | 0.4 | 1 | Une roue dentée d'alliage d'Aether, encore tiède de la forge. Elle tourne seule quand on la lâche. |
 circuit_cristal | Circuit de cristal | matieres | 0.2 | 1 | Une plaque de cristal gravée de fils d'or, où courait la pensée d'un automate. |
+patron_ether | Patron d'arme énergétique | matieres | 0.1 | 1 | Une plaque de cristal gravée : les cotes d'une lame et d'un bouclier d'Éther, tirées des chaînes de l'arsenal. |
 astrolabe | Astrolabe de l'Astronome | matieres | 0.5 | 1 | Un disque d'or gravé d'étoiles, ses aiguilles ajourées. Tenu à bout de bras, on y lit l'heure de la nuit et la route du nord. |
 graine_mere | Graine-Mère | matieres | 0.3 | 1 | La graine qui battait au cœur de la Mère-Racine. Elle est tiède, et l'on jurerait qu'elle respire. |
 orbe_arcanes | Orbe des arcanes | matieres | 0.5 | 1 | L'orbe de cristal où l'Archimage enfermait ses portails. Un tourbillon de lumière y tourne encore, et l'on croit y voir d'autres salles. |
@@ -313,6 +316,7 @@ steel_ingot | Lingot d'acier | matieres | 1.0 | 64 | Du fer affiné au charbon p
 steel_pickaxe | Pioche en acier | outils | 1.8 | 1 | Forgée par un forgeron : extrait les roches les plus résistantes. | outil=pioche mat=acier
 steel_axe | Hache en acier | outils | 1.7 | 1 | Forgée par un forgeron : un fil qui ne s'émousse presque pas. | outil=hache mat=acier
 steel_sword | Épée en acier | outils | 1.9 | 1 | L'arme d'un forgeron confirmé. | outil=epee mat=acier
+ether_sword | Épée d'Éther | outils | 1.4 | 1 | Forgée par le maître des forges, au cœur du volcan : une lame de cristal où l'Éther court, une garde de bronze. Plus tranchante et plus légère que l'acier. | outil=epee mat=ether
 steel_chestplate | Harnois d'acier | habits | 6.0 | 1 | Cuirasse, pansière bordée d'or, tassettes et spalières : le harnois blanc. | porte=torse chaud=-1 armure=16
 master_pickaxe | Pioche de maître | outils | 1.7 | 1 | Une pièce d'exception, équilibrée par un maître forgeron. | outil=pioche mat=maitre
 master_axe | Hache de maître | outils | 1.6 | 1 | Une pièce d'exception, équilibrée par un maître forgeron. | outil=hache mat=maitre
@@ -352,6 +356,7 @@ baked_potato | Pomme de terre cuite | vivres | 0.2 | 32 | Cuite sous la braise. 
 wooden_shield | Bouclier de bois | habits | 3.5 | 1 | Planches cerclées de cuir. Arrête une bonne part d'une morsure de face. | porte=main armure=3
 iron_shield | Bouclier de fer | habits | 6.0 | 1 | Bois plaqué de fer. Arrête presque tout et tient longtemps. | porte=main armure=7
 steel_shield | Bouclier d'acier | habits | 5.0 | 1 | Léger et dur, œuvre d'armurier. | porte=main armure=11
+ether_shield | Bouclier d'Éther | habits | 1.2 | 1 | Un brassard de bronze, d'ivoire et de cristal turquoise. En garde, un halo d'Éther s'y déploie : il pare au plus juste, boit l'Éther pour bloquer, et se rompt s'il n'en reste plus. | porte=main armure=13
 # Construction : dalles verticales, volets
 planks_vslab | Dalle verticale de bois | batir | 0.5 | 64 | Un demi-bloc debout, du côté opposé à soi : cloisons fines, bords de toit. |
 stone_bricks_vslab | Dalle verticale de pierre taillée | batir | 1.0 | 64 | Un demi-bloc debout de pierre taillée. |

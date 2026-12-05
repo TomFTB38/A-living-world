@@ -332,15 +332,30 @@ impl Session {
         let Some(sh) = self.shield() else { return n }; if self.guard_t < 0.0 { return n; }
         let (dx, dz) = (from[0] - self.player.p[0], from[2] - self.player.p[2]); let d = dx.hypot(dz).max(0.01);
         if (dx * self.look[0] + dz * self.look[2]) / d / self.look[0].hypot(self.look[2]).max(0.01) < 0.05 { return n; } // de côté ou de dos : la garde ne couvre pas
+        if sh.item == "ether_shield" { return self.ether_block(from, n); }
         let armor = def(sh.item).and_then(|d| d.wear).map_or(0.0, |w| w.armor); self.wear_equip(SLOTS.iter().position(|s| s.0 == crate::data::Slot::Hand).unwrap_or(5), 1);
         if self.guard_t <= self.parry_t() { if let Some(k) = self.wild.nearest(from) { self.wild.stagger(k, self.player.p, 2.0); } if let Some(k) = self.horde.nearest(from) { self.horde.stagger(k, self.player.p, 2.2); } self.notes.push("Parade !".into()); self.sound.thump(from); self.skills[2] += 0.5; return 0.0; }
         let stop = block_share(armor); let cost = n * stop * 0.8; let ok = self.creative || self.stamina >= cost; if !self.creative { self.spend(cost); }
         self.sound.thump(from); n * (1.0 - if ok { stop } else { stop * 0.4 })
     }
+    /// Le Bouclier d'Éther : sa parade parfaite est plus courte (un quart de seconde) mais fait chanceler l'assaillant,
+    /// rend de l'Éther et ouvre une contre-attaque (le coup suivant, dans la seconde et demie, porte moitié plus) ; il ne
+    /// s'use pas : il bloque presque tout en buvant l'Éther ; s'il n'en reste pas assez, il se rompt (surcharge) et ne protège
+    /// plus pendant cinq secondes.
+    fn ether_block(&mut self, from: [f64; 3], n: f64) -> f64 {
+        if self.elapsed < self.aeth.ether_rompu { return n; }
+        if self.guard_t <= 0.25 + self.prog.parry() {
+            if let Some(k) = self.wild.nearest(from) { self.wild.stagger(k, self.player.p, 3.0); } if let Some(k) = self.horde.nearest(from) { self.horde.stagger(k, self.player.p, 3.0); }
+            self.aeth.ether = (self.aeth.ether + 6.0).min(crate::infiltration::ETHER_MAX); self.aeth.riposte = self.elapsed + 1.5; self.camp.flags.insert("aeth_parade".into());
+            self.notes.push("Parade parfaite ! Le halo renvoie le coup ; l'Éther vous revient. Contre-attaquez !".into()); self.sound.thump(from); self.skills[2] += 0.6; return 0.0; }
+        let cost = n * 0.9; self.sound.thump(from);
+        if self.creative || self.aeth.ether >= cost { if !self.creative { self.aeth.ether -= cost; } return n * 0.1; }
+        self.aeth.ether = 0.0; self.aeth.ether_rompu = self.elapsed + 5.0; self.notes.push("Surcharge ! Le Bouclier d'Éther se rompt : cinq secondes sans protection.".into()); n
+    }
     pub(crate) fn attack(&mut self, heavy: bool) {
         use crate::session::Prey;
         let Some(prey) = self.prey.take() else { return }; let tool = self.tool_id(); let (mut dmg, wait) = weapon(tool); self.hit_t = wait;
-        dmg *= skill_bonus(self.skills[2]) * self.prog.melee(); let cost = if heavy { STAMINA_HIT * HEAVY_COST } else { STAMINA_HIT }; if heavy { dmg *= HEAVY_MUL * self.prog.heavy(); }
+        dmg *= skill_bonus(self.skills[2]) * self.prog.melee(); if self.elapsed < self.aeth.riposte { dmg *= 1.5; self.aeth.riposte = 0.0; self.notes.push("Contre-attaque !".into()); } let cost = if heavy { STAMINA_HIT * HEAVY_COST } else { STAMINA_HIT }; if heavy { dmg *= HEAVY_MUL * self.prog.heavy(); }
         if !self.creative { if self.stamina < cost { dmg *= 0.5; } self.spend(cost); }
         self.sound.swing(voice(tool), 1.0); let me = self.player.p; let knife = self.tool().is_some_and(|t| t.kind == "couteau");
         let spot = match prey { Prey::Deer(k) => self.fauna.deer[k].p, Prey::Wild(k) => self.wild.all[k].p, Prey::Foe(k) => self.horde.foes[k].p };

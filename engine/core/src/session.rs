@@ -213,6 +213,7 @@ impl Session {
         self.mine_step(dt, a.mine && !open && !hunting); if a.place && !open && !self.interact() && self.place() { self.anim.trigger(); }
         self.job_tick(dt); self.lids_tick(dt); self.cool_furnaces(dt);
         let mining = (a.mine && !open) || self.job.is_some_and(|j| j.swings()); self.anim.update(dt, AnimIn { speed: self.player.speed, ground: self.player.ground, vy: self.player.v[1], crouch: self.player.crouch && self.ride.is_none() && self.boat.is_none() && self.flyer.is_none(), seated: self.ride.is_some() || self.seated.is_some() || self.boat.is_some() || self.flyer.is_some(), fly: self.player.fly, mining, guard: self.guard_t >= 0.0 });
+        self.anim.ether_broken = self.elapsed < self.aeth.ether_rompu; // le halo du Bouclier d'Éther ne paraît pas s'il est rompu
         if alive && !self.creative { self.survive(dt, i, jumped, roll_start, mining, was_ground); } else { self.low_v = 0.0; }
         self.outdoors(dt); self.loose_tick(dt); self.town_tick(dt); self.econ_tick(dt); self.map_tick(dt); self.view_tick(); self.leaves_tick(dt); self.politics_tick(); self.camp_tick(dt); self.fate_tick(); self.guide_tick(dt);
         self.cave_step(dt);

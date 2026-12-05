@@ -422,7 +422,8 @@ pub fn population() -> Vec<Walker> {
     for (i, x) in [-7.0, 7.0, -5.0, 5.0].iter().enumerate() { add(&mut o, if i < 2 { 7 } else { 6 }, [*x, 84.0], [*x, 84.0], 900 + i as u32); } // les gardes au pied de l'escalier du palais
     add(&mut o, 10, [0.0, 60.0], [0.0, 60.0], 999); // le souverain, sur la terrasse
     // les géants forgerons de la Forge des Titans, chacun à son enclume
-    for (i, (p, yaw)) in ae::forge().geants.iter().enumerate() { let w = ae::world([0, 0, 0]); let q = [p[0] + w[0] as f64, p[1], p[2] + w[2] as f64];
+    // (le premier, le maître des forges, est un personnage du récit : voir la campagne)
+    for (i, (p, yaw)) in ae::forge().geants.iter().enumerate().skip(1) { let w = ae::world([0, 0, 0]); let q = [p[0] + w[0] as f64, p[1], p[2] + w[2] as f64];
         o.push(Walker { kind: GEANT as u8, a: [q[0], q[2]], b: [q[0], q[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: i as f64 * 1.3, p: q, yaw: *yaw, moving: false, seed: 70_000 + i as u32, roam: None, pose: 5 }); }
     o
 }
