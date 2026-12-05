@@ -782,7 +782,7 @@ fn forge_map() -> &'static std::collections::HashMap<Id, Id> {
             "cherry_leaves" | "flower_box" | "light_beam" | "oak_log" | "oak_leaves" => "air".into(),
             n if n.starts_with("crystal_blue_point") => "air".into(),
             n if n.starts_with("aether_marble_") => format!("slate{}", &n["aether_marble".len()..]),
-            n if n.starts_with("aether_gold") => format!("copper_roof{}", &n["aether_gold".len()..]),
+            n if n.starts_with("aether_gold") => format!("brass{}", &n["aether_gold".len()..]),
             _ => return None };
         let id = if to == "air" { Some(0) } else if face.is_empty() { by_name(&to) } else { by_name(&format!("{to}@{face}")).or_else(|| by_name(&to)) }; id.map(|i| (b.id, i)) }).collect())
 }
