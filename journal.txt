@@ -1,0 +1,55 @@
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+137 chunks chargés en 4.1 s
+10 images, 5.0 M triangles, 1760 ms par image sur cette carte
+== spawn : code 0 (essai 1)
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+69 chunks chargés en 2.8 s
+casse : forest_soil -> Some(0), objets 7 -> 7
+pose : cible None
+10 images, 5.0 M triangles, 1726 ms par image sur cette carte
+== jeu : code 0 (essai 1)
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+225 chunks chargés en 5.1 s
+aeth_puits : Aethéria true (fondu 0.26) ; joueur [24576.5, 46.0, 24868.5] ; chunks 225 ; en attente 0
+4 images, 21.3 M triangles, 3397 ms par image sur cette carte
+== aeth_puits : code 0 (essai 1)
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+349 chunks chargés en 6.6 s
+aeth_pnj : Aethéria true (fondu 0.26) ; joueur [24750.5, 31.5, 24576.5] ; chunks 349 ; en attente 0
+4 images, 16.1 M triangles, 3309 ms par image sur cette carte
+== aeth_pnj : code 0 (essai 1)
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+349 chunks chargés en 6.7 s
+aeth_naelia : Aethéria true (fondu 0.26) ; joueur [24429.5, 23.0, 24809.5] ; chunks 349 ; en attente 0
+4 images, 13.1 M triangles, 2607 ms par image sur cette carte
+== aeth_naelia : code 0 (essai 1)
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+349 chunks chargés en 6.7 s
+aeth_labo : Aethéria true (fondu 1.00) ; joueur [24041.5, 27.0, 24585.5] ; chunks 349 ; en attente 0
+10 images, 2.3 M triangles, 1411 ms par image sur cette carte
+== aeth_labo : code 0 (essai 1)
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+349 chunks chargés en 6.7 s
+aeth_origines : Aethéria true (fondu 1.00) ; joueur [23984.5, 14.114326574433123, 24607.333333333805] ; chunks 370 ; en attente 0
+10 images, 1.1 M triangles, 1409 ms par image sur cette carte
+== aeth_origines : code 0 (essai 1)
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+349 chunks chargés en 6.7 s
+aeth_forge : Aethéria true (fondu 1.00) ; joueur [24598.5, 28.5, 23863.5] ; chunks 349 ; en attente 0
+10 images, 2.2 M triangles, 2164 ms par image sur cette carte
+== aeth_forge : code 0 (essai 1)
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+349 chunks chargés en 6.6 s
+aeth_volcan : Aethéria true (fondu 1.00) ; joueur [24646.5, 80.0, 24179.5] ; chunks 349 ; en attente 0
+10 images, 3.7 M triangles, 2122 ms par image sur cette carte
+== aeth_volcan : code 0 (essai 1)
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+349 chunks chargés en 6.8 s
+aeth_antre : Aethéria true (fondu 1.00) ; joueur [24585.5, 34.0, 23891.5] ; chunks 349 ; en attente 0
+10 images, 2.2 M triangles, 2089 ms par image sur cette carte
+== aeth_antre : code 0 (essai 1)
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+349 chunks chargés en 6.7 s
+aeth_bouclier : Aethéria true (fondu 1.00) ; joueur [24583.5, 27.0, 23876.5] ; chunks 349 ; en attente 0
+10 images, 2.2 M triangles, 2108 ms par image sur cette carte
+== aeth_bouclier : code 0 (essai 1)
