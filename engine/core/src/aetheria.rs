@@ -103,10 +103,10 @@ fn land_r(k: usize, a: f64) -> f64 { let r = LANDS[k].2; let base = r * (1.0 + 0
     if s.abs() >= r2 { return base; } base.max(d * (a - av).cos() + (r2 * r2 - s * s).sqrt()) }
 /// Le grand volcan de la Forge des Titans (la forge d'Héphaïstos) : son centre (par rapport à celui du territoire), le rayon
 /// de sa base, sa hauteur, le rayon et la profondeur de son cratère (où dort un lac de lave).
-pub const VOLCAN: ([i32; 2], f64, f64, f64, f64) = ([0, -125], 88.0, 104.0, 15.0, 18.0);
+pub const VOLCAN: ([i32; 2], f64, f64, f64, f64) = ([0, -150], 112.0, 178.0, 19.0, 26.0);
 /// Les petits volcans de la Forge (centre relatif, rayon, hauteur) : un cratère de lave au sommet ; et ses lacs de lave
 /// (centre relatif, rayon) : une cuvette où la lave affleure.
-const CONES: [([i32; 2], f64, f64); 4] = [([-102, -28], 16.0, 20.0), ([104, -36], 18.0, 24.0), ([-96, 58], 14.0, 16.0), ([100, 62], 15.0, 19.0)];
+const CONES: [([i32; 2], f64, f64); 4] = [([-104, -30], 24.0, 38.0), ([108, -40], 26.0, 46.0), ([-98, 62], 19.0, 28.0), ([102, 66], 21.0, 33.0)];
 const LACS: [([i32; 2], f64); 3] = [([78, -14], 9.0), ([-80, -12], 10.0), ([44, 82], 8.0)];
 /// Le relief que la Forge ajoute à son île en (u, w) local : le grand volcan et son cratère, les petits volcans, les lacs ;
 /// et le niveau où affleure la lave, s'il y en a là.
@@ -219,7 +219,8 @@ fn front_of(r: [i32; 4], f: [i32; 2]) -> (usize, i32, i32, i32, i32) {
 #[derive(Clone, Debug, Default)]
 pub struct Forge { pub relais: [[i32; 3]; 3], pub dalles: [Vec<[i32; 3]>; 3], pub grille: Vec<[i32; 3]>, pub nexus: [i32; 3], pub pieces: [[i32; 3]; 3], pub porte: [i32; 3],
     /** les géants forgerons : où ils se tiennent (local, les pieds), tournés vers leur enclume */ pub geants: Vec<([f64; 3], f64)>,
-    /** l'entrée de la forge d'Héphaïstos, dans le flanc du grand volcan (local, le sol) */ pub antre: [i32; 3] }
+    /** l'entrée de la forge d'Héphaïstos, dans le flanc du grand volcan (local, le sol) */ pub antre: [i32; 3],
+    /** les maisons de géants puis les temples (local, leur centre) */ pub lieux: Vec<(i32, i32)> }
 pub fn forge() -> &'static Forge { &layout().forge }
 const FORGE_HALLS: [&str; 3] = ["centrale d'Éther", "atelier d'automates", "arsenal"];
 fn forge_build(b: &mut B) {
@@ -250,24 +251,29 @@ fn forge_build(b: &mut B) {
     fo.pieces[1] = [u, gy + 2, w];
     // les forges des géants : une aire d'obsidienne, une enclume à leur taille (le métal y rougeoie), un foyer de pierre noire
     // et sa cheminée, la gueule pleine de magma ; le géant face à son enclume, le foyer à sa gauche
-    // la forge d'Héphaïstos, dans le flanc du grand volcan, face à la Forge : un tunnel de neuf blocs sur neuf, encadré de
-    // pierre noire et de braseros, qui s'enfonce jusqu'à une salle creusée dans la montagne ; un lac de lave, l'enclume du
-    // maître des forges (le premier géant), son foyer, des veines de magma dans les parois
+    // la forge d'Héphaïstos, au cœur du grand volcan, face à la Forge : une tranchée puis un tunnel de onze blocs sur douze,
+    // sous une arche de pierre noire entre deux braseros, qui mène à la grande halle creusée dans la montagne (41 sur 37,
+    // 28 de haut). Au fond, le foyer du maître des forges, sa gueule de magma, son enclume ; de part et d'autre, deux autres
+    // géants à leurs enclumes ; au milieu, un fleuve de lave qu'enjambent deux ponts de basalte ; quatre colonnes ; des
+    // veines de magma dans les parois.
     { let v = [c[0] + VOLCAN.0[0], c[1] + VOLCAN.0[1]]; let dir = { let (dx, dz) = ((c[0] - v[0]) as f64, (c[1] - v[1]) as f64); let l = dx.hypot(dz); (dx / l, dz / l) };
         let at = |d: f64, q: f64| ((v[0] as f64 + dir.0 * d - dir.1 * q).round() as i32, (v[1] as f64 + dir.1 * d + dir.0 * q).round() as i32);
-        let (eu, ew) = at(VOLCAN.1 - 4.0, 0.0); let fy = land_top(k, eu as f64 + 0.5, ew as f64 + 0.5).map_or(L0, |y| y as i32);
-        for d in 34..=(VOLCAN.1 as i32 + 2) { for q in -4..=4 { let (x, z) = at(d as f64, q as f64); b.air([x, fy + 1, z], [x, fy + 9, z]); b.n(x, fy, z, "basalt"); } }
-        for q in -5i32..=5 { for h in 0..=10 { if q.abs() == 5 || h == 10 { let (x, z) = at(VOLCAN.1 - 6.0, q as f64); b.n(x, fy + h, z, "stone_bricks_dark"); } } }
-        for q in [-6, 6] { let (x, z) = at(VOLCAN.1 - 5.0, q as f64); b.n(x, fy + 1, z, "brazier_stand"); }
-        for d in 14..=36 { for q in -12..=12 { let (x, z) = at(d as f64, q as f64); b.air([x, fy + 1, z], [x, fy + 15, z]); b.n(x, fy, z, "obsidian"); } }
-        for d in 15..=21 { for q in -10..=-3 { let (x, z) = at(d as f64, q as f64); b.put([x, fy - 3, z], [x, fy - 3, z], "obsidian"); b.put([x, fy - 2, z], [x, fy, z], "lava"); } }
-        for d in [14, 36] { for q in (-12..=12).step_by(4) { let (x, z) = at(d as f64, q as f64); b.put([x, fy + 2, z], [x, fy + 12, z], "magma"); } }
-        let gd = 27.0; let (gu, gw) = at(gd, 4.0); let yaw = (-dir.0).atan2(-dir.1);
-        for d2 in 23..=24 { for q in 3..=5 { let (x, z) = at(d2 as f64, q as f64); b.n(x, fy + 1, z, "iron_block"); } } let (x, z) = at(23.5, 4.0); b.n(x, fy + 1, z, "magma");
-        for d2 in 28..=31 { for q in 9..=12 { let (x, z) = at(d2 as f64, q as f64); b.put([x, fy + 1, z], [x, fy + 14, z], "stone_bricks_dark"); } } for q in 9..=12 { let (x, z) = at(28.0, q as f64); b.put([x, fy + 1, z], [x, fy + 3, z], "magma"); }
-        fo.geants.push(([gu as f64 + 0.5, fy as f64 + 1.0, gw as f64 + 0.5], yaw)); fo.antre = [eu, fy + 1, ew]; }
+        let cell = |b: &mut B, d: i32, q: i32, y0: i32, y1: i32, name: &str| { let (x, z) = at(d as f64, q as f64); if name == "air" { b.air([x, y0, z], [x, y1, z]); } else { b.put([x, y0, z], [x, y1, z], name); } };
+        let vr = VOLCAN.1 as i32; let (eu, ew) = at(VOLCAN.1 - 4.0, 0.0); let fy = land_top(k, eu as f64 + 0.5, ew as f64 + 0.5).map_or(L0, |y| y as i32);
+        for d in 48..=vr + 3 { for q in -5..=5 { cell(b, d, q, fy + 1, fy + 12, "air"); cell(b, d, q, fy, fy, "basalt"); } }
+        for q in -7i32..=7 { for h in 0..=14 { if q.abs() >= 6 || h >= 13 { cell(b, vr - 10, q, fy + h, fy + h, "stone_bricks_dark"); } } } // l'arche
+        for q in [-8, 8] { cell(b, vr - 9, q, fy + 1, fy + 1, "brazier_stand"); }
+        for d in 14..=50 { for q in -20..=20 { cell(b, d, q, fy + 1, fy + 28, "air"); cell(b, d, q, fy, fy, "obsidian"); } }
+        for d in 31..=33 { for q in -20i32..=20 { if (8..=12).contains(&q.abs()) { continue; } cell(b, d, q, fy - 3, fy - 3, "obsidian"); cell(b, d, q, fy - 2, fy, "lava"); } } // le fleuve de lave et ses ponts
+        for (d0, q0) in [(39, -13), (39, 10)] { for d in d0..d0 + 4 { for q in q0..q0 + 4 { cell(b, d, q, fy + 1, fy + 28, "basalt"); } } }
+        for q in (-20..=20).step_by(5) { cell(b, 50, q, fy + 2, fy + 22, "magma"); } for d in (16..=48).step_by(6) { for q in [-21, 21] { cell(b, d, q, fy + 2, fy + 20, "magma"); } }
+        for q in -7..=7 { for d in 14..=16 { cell(b, d, q, fy + 1, fy + 18, "stone_bricks_dark"); } } for q in -4..=4 { cell(b, 16, q, fy + 1, fy + 5, "magma"); } // le foyer du maître
+        let mut anvil = |b: &mut B, d0: i32, q0: i32| { for d in d0..=d0 + 1 { for q in q0 - 1..=q0 + 1 { cell(b, d, q, fy + 1, fy + 1, "iron_block"); } } cell(b, d0, q0, fy + 1, fy + 1, "magma"); };
+        anvil(b, 20, 0); anvil(b, 22, -15); anvil(b, 22, 15);
+        let yaw = (-dir.0).atan2(-dir.1); for (d, q) in [(24.5, 0.0), (26.5, -15.0), (26.5, 15.0)] { let (gu, gw) = at(d, q); fo.geants.push(([gu as f64 + 0.5, fy as f64 + 1.0, gw as f64 + 0.5], yaw)); }
+        fo.antre = [eu, fy + 1, ew]; }
     let halls_r: Vec<[i32; 4]> = halls.iter().flatten().map(|(r, _)| *r).collect(); let mut tries = 0;
-    for a in (0..24).map(|i| i as f64 / 24.0 * std::f64::consts::TAU + 0.13) { if fo.geants.len() >= 5 || tries > 40 { break; } tries += 1;
+    for a in (0..24).map(|i| i as f64 / 24.0 * std::f64::consts::TAU + 0.13) { if fo.geants.len() >= 7 || tries > 40 { break; } tries += 1;
         let d = 66.0 + 14.0 * hash_float(tries, 5, 3, 1); let (gu, gw) = (c[0] + (a.cos() * d) as i32, c[1] + (a.sin() * d) as i32);
         if halls_r.iter().any(|r| gu > r[0] - 14 && gu < r[2] + 14 && gw > r[1] - 14 && gw < r[3] + 14) { continue; }
         if fo.dalles.iter().flatten().chain(fo.relais.iter()).any(|q| (q[0] - gu).abs() < 14 && (q[2] - gw).abs() < 14) { continue; }
@@ -282,7 +288,49 @@ fn forge_build(b: &mut B) {
         for a2 in -1..=1 { let (x, z) = at(a2, 4); b.put([x, gy + 1, z], [x, gy + 2, z], "magma"); } let (x, z) = at(0, 5); b.n(x, gy + 11, z, "magma");
         let (x, z) = at(-2, 2); b.n(x, gy + 1, z, "anvil"); let (x, z) = at(-3, -3); b.n(x, gy + 1, z, "crate");
         fo.geants.push(([gu as f64 + 0.5, gy as f64 + 1.0, gw as f64 + 0.5], (f[0] as f64).atan2(f[1] as f64))); }
+    // des maisons de géants et des temples d'Héphaïstos, là où le sol est plat : loin des édifices, des dalles, des forges,
+    // du volcan, de l'axe du pont
+    let mut lieux: Vec<(i32, i32)> = Vec::new(); let (vc, vr) = ([c[0] + VOLCAN.0[0], c[1] + VOLCAN.0[1]], VOLCAN.1);
+    for i in 0..400 { if lieux.len() >= 5 { break; } let a = hash_float(i, 77, 1, 1) * std::f64::consts::TAU; let d = 60.0 + 90.0 * hash_float(i, 77, 1, 2);
+        let (u, w) = (c[0] + (a.cos() * d) as i32, c[1] + (a.sin() * d) as i32); let temple = lieux.len() >= 3; let rr = if temple { 15 } else { 12 };
+        if ((u - vc[0]) as f64).hypot((w - vc[1]) as f64) < vr + 14.0 || ((u - c[0]).abs() < 20 && w > c[1]) { continue; }
+        if halls_r.iter().any(|r| u > r[0] - rr - 10 && u < r[2] + rr + 10 && w > r[1] - rr - 10 && w < r[3] + rr + 10) { continue; }
+        if fo.dalles.iter().flatten().chain(fo.relais.iter()).any(|q| (q[0] - u).abs() < rr + 8 && (q[2] - w).abs() < rr + 8) { continue; }
+        if fo.geants.iter().any(|(q, _)| (q[0] - u as f64).hypot(q[2] - w as f64) < rr as f64 + 14.0) || lieux.iter().any(|q| ((q.0 - u) as f64).hypot((q.1 - w) as f64) < 2.0 * rr as f64 + 10.0) { continue; }
+        let Some(gy) = land_top(k, u as f64 + 0.5, w as f64 + 0.5).map(|y| y as i32) else { continue };
+        if (-rr..=rr).step_by(3).any(|du| (-rr..=rr).step_by(3).any(|dw| land_top(k, (u + du) as f64 + 0.5, (w + dw) as f64 + 0.5).is_none_or(|y| (y as i32 - gy).abs() > if temple { 5 } else { 3 }) || forge_lava((u + du) as f64 + 0.5, (w + dw) as f64 + 0.5).is_some())) { continue; }
+        let f = { let (dx, dz) = ((c[0] - u) as f64, (c[1] - w) as f64); if dx.abs() > dz.abs() { [dx.signum() as i32, 0] } else { [0, dz.signum() as i32] } };
+        if temple { temple_hephaistos(b, u, w, gy, f); } else { maison_geant(b, u, w, gy, f, i); } lieux.push((u, w)); }
+    fo.lieux = lieux;
     b.forge = fo;
+}
+/// Une maison de géant : dix-sept blocs sur treize, des murs de briques noires de treize de haut, une porte de cinq sur huit
+/// tournée vers `f`, des fenêtres ambrées, un toit d'ardoise en gradins et son faîte de laiton ; dedans, un lit, une table,
+/// un foyer et sa cheminée, tout à leur taille.
+fn maison_geant(b: &mut B, u: i32, w: i32, gy: i32, f: [i32; 2], seed: i32) {
+    let l = [-f[1], f[0]]; let at = |a: i32, q: i32| (u + f[0] * a + l[0] * q, w + f[1] * a + l[1] * q);
+    let cell = |b: &mut B, a: i32, q: i32, y0: i32, y1: i32, name: &str| { let (x, z) = at(a, q); if name == "air" { b.air([x, y0, z], [x, y1, z]); } else { b.put([x, y0, z], [x, y1, z], name); } };
+    for a in -8..=8 { for q in -10..=10 { cell(b, a, q, gy + 1, gy + 26, "air"); cell(b, a, q, gy - 2, gy, "basalt"); } }
+    for a in -6i32..=6 { for q in -8i32..=8 { if a.abs() == 6 || q.abs() == 8 { cell(b, a, q, gy + 1, gy + 13, "stone_bricks_dark"); } } }
+    for q in -2..=2 { cell(b, 6, q, gy + 1, gy + 8, "air"); } for q in [-3, 3] { cell(b, 6, q, gy + 1, gy + 9, "basalt"); } for q in -3..=3 { cell(b, 6, q, gy + 9, gy + 9, "basalt"); }
+    for a in [-3, 0, 3] { for q in [-8, 8] { cell(b, a, q, gy + 7, gy + 9, "stained_glass_amber"); } } for q in [-4, 4] { cell(b, -6, q, gy + 7, gy + 9, "stained_glass_amber"); }
+    for i in 0..9 { for a in -7..=7 { for q in -(9 - i)..=(9 - i) { cell(b, a, q, gy + 14 + i, gy + 14 + i, if i == 8 { "brass" } else { "slate" }); } } }
+    for a in -5..=-2 { for q in 3..=7 { cell(b, a, q, gy + 1, gy + 2, "spruce_planks"); cell(b, a, q, gy + 3, gy + 3, if (a + q + seed) % 2 == 0 { "wool_red" } else { "wool_white" }); } } // le lit
+    for (a, q) in [(-1, -6), (-1, -2), (3, -6), (3, -2)] { cell(b, a, q, gy + 1, gy + 4, "iron_block"); } for a in -1..=3 { for q in -6..=-2 { cell(b, a, q, gy + 5, gy + 5, "spruce_planks"); } } // la table
+    for a in -5..=-4 { for q in -7..=-6 { cell(b, a, q, gy + 1, gy + 1, "magma"); cell(b, a, q, gy + 2, gy + 26, if a == -5 { "stone_bricks_dark" } else { "air" }); } } for q in -7..=-6 { cell(b, -4, q, gy + 2, gy + 4, "air"); cell(b, -4, q, gy + 5, gy + 26, "stone_bricks_dark"); } // le foyer, la cheminée
+}
+/// Un temple d'Héphaïstos : un podium de marbre noir et ses marches, une colonnade de basalte aux chapiteaux de laiton,
+/// l'entablement, un fronton d'ardoise ; dans la cella, l'autel où brûle le magma, entre deux braseros.
+fn temple_hephaistos(b: &mut B, u: i32, w: i32, gy: i32, f: [i32; 2]) {
+    let l = [-f[1], f[0]]; let at = |a: i32, q: i32| (u + f[0] * a + l[0] * q, w + f[1] * a + l[1] * q);
+    let cell = |b: &mut B, a: i32, q: i32, y0: i32, y1: i32, name: &str| { let (x, z) = at(a, q); if name == "air" { b.air([x, y0, z], [x, y1, z]); } else { b.put([x, y0, z], [x, y1, z], name); } };
+    for a in -11..=13 { for q in -8..=8 { cell(b, a, q, gy + 1, gy + 26, "air"); } }
+    for a in -9..=9 { for q in -6..=6 { cell(b, a, q, gy - 6, gy + 2, "marble_black"); } } for (i, a) in (10..=12).enumerate() { for q in -6..=6 { cell(b, a, q, gy - 6, gy + 1 - i as i32, "marble_black"); } }
+    for a in [-9, -6, -3, 0, 3, 6, 9] { for q in [-6, 6] { cell(b, a, q, gy + 3, gy + 14, "basalt"); cell(b, a, q, gy + 15, gy + 15, "brass"); } } for q in [-3, 0, 3] { for a in [-9, 9] { cell(b, a, q, gy + 3, gy + 14, "basalt"); cell(b, a, q, gy + 15, gy + 15, "brass"); } }
+    for a in -9i32..=9 { for q in -6i32..=6 { if a.abs() == 9 || q.abs() == 6 { cell(b, a, q, gy + 16, gy + 16, "stone_bricks_dark"); } } }
+    for i in 0..7 { for a in -10..=10 { for q in -(7 - i)..=(7 - i) { cell(b, a, q, gy + 17 + i, gy + 17 + i, if i == 6 { "brass" } else { "slate" }); } } }
+    for a in -5i32..=5 { for q in -3i32..=3 { if a.abs() == 5 || q.abs() == 3 { cell(b, a, q, gy + 3, gy + 13, "stone_bricks_dark"); } } } for q in -1..=1 { cell(b, 5, q, gy + 3, gy + 8, "air"); }
+    cell(b, -3, 0, gy + 3, gy + 3, "basalt"); cell(b, -3, 0, gy + 4, gy + 4, "magma"); for q in [-2, 2] { cell(b, -3, q, gy + 3, gy + 3, "brazier_stand"); }
 }
 /// Le laboratoire des Terres corrompues (premier territoire).
 pub fn labo() -> Option<([i32; 4], i32, i32)> { placed_near("laboratoire", LANDS[0].1) }
@@ -657,7 +705,7 @@ fn land(b: &mut B, k: usize) {
         if (u.abs() < 40 && w.abs() < 40) || (x.abs() < 14 || z.abs() < 14) { continue; } // le cœur et l'axe du pont restent dégagés
         match k {
             0 => { if h < 0.5 { let t = 6 + (h * 14.0) as i32; b.put([x, y, z], [x, y + t, z], "dead_log"); for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { b.put([x + dx, y + t - 2, z + dz], [x + dx * 3, y + t - 1, z + dz * 3], "dead_branch"); } } else { b.put([x, y, z], [x, y + 1 + (h * 3.0) as i32, z], "crystal_violet"); b.n(x + 1, y, z, "glowcap_violet"); } }
-            1 => { if h < 0.4 { b.put([x - 2, y, z - 2], [x + 2, y + 14 + (h * 20.0) as i32, z + 2], "stone_bricks_dark"); b.n(x, y + 15 + (h * 20.0) as i32, z, "brazier"); } else { b.put([x - 1, y - 1, z - 1], [x + 1, y - 1, z + 1], "magma"); } }
+            1 => { if h < 0.4 { b.put([x - 2, y - 1, z - 2], [x + 2, y - 1, z + 2], "obsidian"); b.put([x - 1, y, z - 1], [x + 1, y, z + 1], "basalt"); b.n(x, y, z, "magma"); } else { b.put([x - 1, y - 1, z - 1], [x + 1, y - 1, z + 1], "magma"); } } // des fumerolles, des plaques de magma
             2 => { if h < 0.3 { b.put([x - 2, y, z - 2], [x + 2, y + 10, z + 2], "ashlar"); b.n(x, y + 11, z, "banner_red"); } }
             _ => { if h < 0.45 { b.put([x, y, z], [x, y + 3 + (h * 12.0) as i32, z], "marble_black"); if h < 0.2 { b.put([x, y + 9, z], [x + 4, y + 9, z], "marble_black"); } } else { b.put([x, y, z], [x, y + 1 + (h * 2.0) as i32, z], "crystal_blue"); } }
         }

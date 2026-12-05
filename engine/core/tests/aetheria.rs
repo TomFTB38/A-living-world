@@ -338,3 +338,16 @@ fn l_acte_iii_la_forge_et_nexus() {
     run(&mut s, 0.6); assert_eq!(s.quest_state("a2_10"), St::Terminee, "{:?}", s.camp.done);
     assert!(a_pied && centrale, "on entre à pied dans l'atelier et la centrale"); assert!(arsenal_ferme, "la grille ferme l'arsenal");
 }
+
+#[test]
+fn la_forge_d_hephaistos_dans_le_volcan() {
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s);
+    let f = alw_core::aetheria::forge().clone(); let e = alw_core::aetheria::world(f.antre); let m = f.geants[0].0; let c = alw_core::aetheria::world([0, 0, 0]);
+    let hall = [m[0] as i32 + c[0], m[1] as i32, m[2] as i32 + c[2]];
+    // de l'arche jusqu'à l'enclume du maître des forges, à pied ; la montagne au-dessus de la halle
+    let start = [e[0], e[1], e[2] - 40]; s.player.p = [start[0] as f64 + 0.5, start[1] as f64, start[2] as f64 + 0.5]; ready(&mut s);
+    let ok = on_entre_a_pied(&s, start, ([hall[0] - 3, hall[1] - 1, hall[2] - 3], [hall[0] + 3, hall[1] + 1, hall[2] + 3]));
+    let roof = alw_core::aetheria::ground(hall[0] as f64 + 0.5, hall[2] as f64 + 0.5); println!("entrée {e:?} ; halle {hall:?} ; à pied {ok} ; relief au-dessus {roof:?} ; maisons et temples {:?}", f.lieux);
+    assert!(ok, "on entre à pied dans la forge d'Héphaïstos"); assert!(roof.is_some_and(|r| r > hall[1] as f64 + 40.0), "sous la montagne");
+    assert_eq!(f.lieux.len(), 5, "trois maisons de géants, deux temples");
+}

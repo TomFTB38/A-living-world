@@ -1241,8 +1241,12 @@ fn capture(a: &[String]) {
             "puits" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L0 + 24, alw_core::aetheria::PLAZA[1] + 44]); } // le Puits d'Éther, au milieu de la place : de haut, dans l'axe de l'avenue (rien ne cache la fosse)
             "pnj" => { s.player.fly = true; s.player.p = w([174, 30, 0]); let c = w([187, 0, 0]); s.aeth.folk = alw_core::aeth_pnj::lineup(c[0], c[2]); } // les douze archétypes d'habitants, côte à côte sur l'avenue de l'est
             "naelia" => { s.player.fly = true; let _ = s.camp_do("place naelia"); let r = alw_core::aetheria::refuge(); s.player.p = w([r[0] + 3, r[1], r[2] + 3]); } // Naelia, dans son refuge de la ville basse
+            "antre" => { // la forge d'Héphaïstos, au cœur du volcan : la halle, le maître des forges à son enclume
+                let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); s.player.fly = true; s.player.p = [g[0] + c[0] as f64 + 9.0, g[1] + 9.0, g[2] + c[2] as f64 + 21.0]; }
+            "temple" => { // un temple d'Héphaïstos et une maison de géant, dans la Forge
+                let f = alw_core::aetheria::forge(); let t = f.lieux.get(3).copied().unwrap_or((0, -500)); s.player.fly = true; s.player.p = w([t.0 + 26, 40, t.1 + 26]); }
             "volcan" => { // le grand volcan de la Forge des Titans, vu depuis l'arrivée du deuxième pont
-                let c = alw_core::aetheria::LANDS[1].1; let e = alw_core::aetheria::bridge_end(1); s.player.fly = true; s.player.p = w([c[0] + 40, 46, -(e - 30)]); }
+                let c = alw_core::aetheria::LANDS[1].1; let e = alw_core::aetheria::bridge_end(1); s.player.fly = true; s.player.p = w([c[0] + 70, 80, -(e - 60)]); }
             "forge" => { // l'acte III : la Forge des Titans, devant l'atelier, ses dalles de détection, NEXUS réparé à vos côtés
                 for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09"] { let _ = s.camp_do(&format!("quete {q} terminee")); } let _ = s.camp_do("quete a2_10 acceptee"); let _ = s.camp_do("place nexus"); let _ = s.camp_do("drapeau aeth_nexus");
                 // un géant forgeron à son enclume, vu de trois quarts ; NEXUS à vos côtés
@@ -1277,7 +1281,9 @@ fn capture(a: &[String]) {
             "puits" => look_at(&mut s, w([0, alw_core::aetheria::L0 - 8, alw_core::aetheria::PLAZA[1] - 4])),
             "pnj" => { let gr = |r: f64| alw_core::aetheria::ground(alw_core::aetheria::DIMS[0].center[0] as f64 + r, alw_core::aetheria::DIMS[0].center[1] as f64 + 0.5).unwrap_or(30.0); let g = gr(187.5); s.player.p[1] = (174..187).map(|r: i32| gr(r as f64)).fold(g, f64::max).ceil() + 1.5; /* au-dessus des marches entre l'œil et eux */ let t = [s.player.p[0] + 13.0, g + 1.6, s.player.p[2]]; look_at(&mut s, t) }
             "naelia" => { let r = alw_core::aetheria::refuge(); look_at(&mut s, w([r[0], r[1] + 1, r[2]])) }
-            "volcan" => { let c = alw_core::aetheria::LANDS[1].1; let v = alw_core::aetheria::VOLCAN.0; look_at(&mut s, w([c[0] + v[0], 62, c[1] + v[1]])); }
+            "antre" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 4.0, g[2] + c[2] as f64]); }
+            "temple" => { let f = alw_core::aetheria::forge(); let t = f.lieux.get(3).copied().unwrap_or((0, -500)); look_at(&mut s, w([t.0, 30, t.1])); }
+            "volcan" => { let c = alw_core::aetheria::LANDS[1].1; let v = alw_core::aetheria::VOLCAN.0; look_at(&mut s, w([c[0] + v[0], 105, c[1] + v[1]])); }
             "forge" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants.get(1).copied().unwrap_or(([0.0, 30.0, -580.0], 0.0)); let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 2.5, g[2] + c[2] as f64]); }
             "origines" => { let (lo, hi) = alw_core::origines::room_box(5).unwrap_or(([0; 3], [0; 3])); look_at(&mut s, [(lo[0] + hi[0]) as f64 / 2.0 + 0.5, lo[1] as f64 + 1.5, (lo[2] + hi[2]) as f64 / 2.0 + 0.5]); }
             "labo" => { let (r, y, _) = alw_core::aetheria::labo().unwrap_or(([0, 0, 0, 0], 22, 20)); look_at(&mut s, w([(r[0] + r[2]) / 2, y + 7, (r[1] + r[3]) / 2])); }

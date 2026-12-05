@@ -2,7 +2,9 @@
 pub use crate::blocks_data::{BLOCKS, B, MATERIALS, VARIANTS};
 
 pub const CX: usize = 32;
-pub const CH: usize = 128;
+/// La hauteur du monde (224 : les sommets d'Aethéria, son grand volcan ; pas plus de 255, que les sommets des maillages
+/// codent sur 16 bits au 1/128 de bloc).
+pub const CH: usize = 224;
 pub const CA: usize = CX * CX * CH;
 /// Identifiant de bloc. Sur 16 bits : le registre peut dépasser 256 sortes (les sauvegardes d'avant restent lisibles).
 pub type Id = u16;
