@@ -1243,7 +1243,7 @@ fn capture(a: &[String]) {
             "naelia" => { s.player.fly = true; let _ = s.camp_do("place naelia"); let r = alw_core::aetheria::refuge(); s.player.p = w([r[0] + 3, r[1], r[2] + 3]); } // Naelia, dans son refuge de la ville basse
             "bouclier" => { // l'épée d'Éther en main, le Bouclier d'Éther au bras, la garde levée (son halo déployé), devant le maître des forges
                 let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); s.player.fly = true; s.third = false;
-                s.player.p = [g[0] + c[0] as f64 + 2.0, g[1] + 1.0, g[2] + c[2] as f64 + 9.0]; s.inv[s.sel] = Some(alw_core::session::Stack::new("ether_sword", None)); s.equip[5] = Some(alw_core::session::Stack::new("ether_shield", None)); s.anim.guard = 1.0; }
+                s.player.p = [g[0] + c[0] as f64 + 7.0, g[1] + 2.0, g[2] + c[2] as f64 + 6.0]; let _ = s.camp_do("place maitre"); s.inv[s.sel] = Some(alw_core::session::Stack::new("ether_sword", None)); s.equip[5] = Some(alw_core::session::Stack::new("ether_shield", None)); s.anim.guard = 1.0; }
             "antre" => { // la forge d'Héphaïstos, au cœur du volcan : la halle, le maître des forges à son enclume
                 let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); s.player.fly = true; s.player.p = [g[0] + c[0] as f64 + 9.0, g[1] + 9.0, g[2] + c[2] as f64 + 21.0]; }
             "temple" => { // un temple d'Héphaïstos et une maison de géant, dans la Forge
