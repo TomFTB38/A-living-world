@@ -1577,8 +1577,8 @@ avec maitre
 objectif tour | dialogue | Écouter le maître des forges @ maitre
 objectif descendre | zone aetheria.primordiale | Monter par la tour d'escalier jusqu'à la Forge primordiale, au cœur du volcan ! codex primordiale ; note Une salle ronde sous le cratère. Une douve de lave, un moule de bronze au centre, et dedans, quelque chose qui bouge.
 objectif vaincre | garde primordiale titan_bronze | Vaincre le Titan de Bronze (les vannes de trempe refroidissent le moule) ! note Le Titan s'effondre dans son moule. Le bronze craque en refroidissant, et la Forge se tait. ; codex titan
-objectif maitre | dialogue | Annoncer au maître des forges que le Titan est tombé @ maitre
-termine xp 600 ; relation maitre +2
+objectif maitre | dialogue | Décider avec le maître des forges du sort des chaînes d'armement @ maitre
+termine xp 600 ; drapeau aeth_pont3 ; quete a2_13 acceptee ; note Acte III terminé. La porte du troisième pont, à l'est, s'est effacée.
 
 perso nexus
 nom NEXUS
@@ -1683,11 +1683,24 @@ dit Le maître des forges | neutre | Ne me remercie pas. Reviens.
 noeud maitre.titan_tombe
 dit Le maître des forges | inquiet | Le silence. Tu entends ? Plus rien ne cogne.
 dit Le maître des forges | grave | Tu l'as couché dans son moule. Le premier Titan... Mes pères l'ont fondu pour la guerre. Je suis content qu'il n'y retourne pas.
-effet objectif a2_12.maitre ; relation maitre +2
-dit Le maître des forges | neutre | Tu as la main d'un forgeron, petit. Pas la taille. Reviens quand tu veux : ma forge est la tienne.
+dit Le maître des forges | grave | Reste une question, et elle n'est pas à moi. Les chaînes d'armement tournent encore. Les automates sortent des ateliers, chaque jour, pour personne.
+dit Le maître des forges | neutre | Je peux les remettre au service de la cité : la garde aura de quoi protéger les gens, si la guerre vient. Ou je peux couper les chaînes, pour de bon. Plus une arme ne sortira d'ici.
+choix Remettez-les en marche. La cité aura besoin de se défendre. -> maitre.reactiver
+choix Coupez les chaînes. Assez d'armes. -> maitre.neutraliser
+
+noeud maitre.reactiver
+dit Le maître des forges | grave | Soit. Les automates obéiront de nouveau aux ordres de la cité. Prie pour que ces ordres soient justes.
+effet drapeau aeth_production_reactivee ; objectif a2_12.maitre ; relation maitre +1
+dit Le maître des forges | neutre | Le troisième pont s'est ouvert, à l'est. On dit qu'au-delà vivent les exilés. Ceux que le Conseil appelle des criminels.
+
+noeud maitre.neutraliser
+dit Le maître des forges | neutre | Alors c'est fini. Je fermerai les vannes moi-même. Ma forge refera des outils, des charrues, des cloches. Ça me va.
+effet drapeau aeth_chaines_neutralisees ; objectif a2_12.maitre ; relation maitre +2
+dit Le maître des forges | inquiet | Le Conseil ne va pas aimer ça. Le troisième pont s'est ouvert, à l'est : va voir les exilés, ceux qu'on appelle des criminels.
 
 noeud maitre.fin
 dit Le maître des forges | neutre | La forge est calme. Ça faisait longtemps. Va, petit : la cité a d'autres guerres que celle-là.
+dit Le maître des forges | neutre | Le troisième pont est à l'est de la cité, au bout de la grande avenue.
 
 codex arsenal
 titre L'arsenal de la Forge
@@ -1705,3 +1718,174 @@ codex armes_ether
 titre Les armes d'Éther
 texte L'épée d'Éther : une lame de cristal où court l'Éther, plus tranchante et plus légère que l'acier. Le Bouclier d'Éther : un brassard de bronze, d'ivoire et de cristal turquoise ; en garde, un halo de 90 cm s'y déploie. Il boit l'Éther pour bloquer presque tout ; levé au dernier instant (un quart de seconde), il pare, fait chanceler, rend de l'Éther et ouvre une contre-attaque. À court d'Éther, il se rompt pour cinq secondes.
 
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Chapitre II · Acte IV : « Les prisonniers de l'Éternité » : le troisième pont, la Citadelle rebelle, le poste des
+# Gardiens de l'Ordre, les camps de réfugiés, la Prison des Sans-Noms. Lieux : zone aetheria.<pont3|citadelle|fort|poste>.
+# Drapeaux posés par le moteur (rebelles.rs) : aeth_temoins (les trois témoins entendus), aeth_prison_vue (l'entrée de
+# la prison repérée).
+
+quete a2_13
+titre Les ennemis du Conseil
+chapitre Chapitre II · Acte IV : Les prisonniers de l'Éternité
+resume À l'est de la cité, le troisième pont mène à la Citadelle, où le Conseil relègue ceux qu'il appelle des criminels. Les Gardiens de l'Ordre en tiennent la route.
+avec kessa
+objectif pont | zone aetheria.pont3 | Traverser le troisième pont, à l'est de la cité ! place kessa ; place oren ; place lise ; place brann ; codex citadelle
+objectif fort | zone aetheria.fort | Gagner la forteresse des rebelles, au bout de la route (les soldats du poste n'aiment pas les visiteurs armés)
+objectif rebelles | dialogue | Rencontrer Kessa, qui commande les rebelles @ kessa
+objectif temoins | drapeau aeth_temoins | Interroger les habitants : Oren au camp du nord, Lise au camp du sud, et le déserteur qui se cache dans le hameau du nord
+objectif comparer | dialogue | Comparer les témoignages avec Kessa @ kessa
+objectif prison | drapeau aeth_prison_vue | Repérer l'entrée de la prison, dans le poste des Gardiens de l'Ordre ! codex sans_noms ; note Sous la prison du poste, un escalier s'enfonce dans la roche. Personne n'en remonte.
+termine xp 400 ; relation kessa +1 ; quete a2_14 acceptee
+
+quete a2_14
+titre La Prison des Sans-Noms
+chapitre Chapitre II · Acte IV : Les prisonniers de l'Éternité
+resume Sous le poste des Gardiens de l'Ordre, la Prison des Sans-Noms : des cellules, des salles de surveillance, des couloirs gardés. Ceux qu'on y enferme perdent jusqu'à leur nom.
+avec kessa
+objectif descendre | zone aetheria.prison_bas | Descendre dans la Prison des Sans-Noms, par l'escalier voûté au flanc est de la prison du poste ! codex yeux_cristal
+objectif yeux | drapeau aeth_yeux_coupes | Couper les yeux de cristal au pupitre de la salle de surveillance, au bout du couloir (un conduit de maintenance y mène aussi, depuis la salle d'interrogatoire)
+objectif registre | objet registre_sans_noms | Trouver le registre des prisonniers, dans les archives secrètes, derrière la salle de surveillance ! note Des centaines de numéros. Pas un nom. En face de certains, une croix.
+objectif kessa | dialogue | Rapporter le registre à Kessa @ kessa
+termine xp 450 ; relation kessa +2 ; quete a2_15 acceptee
+
+quete a2_15
+titre Une mère oubliée
+chapitre Chapitre II · Acte IV : Les prisonniers de l'Éternité
+resume Dans le registre, un numéro et une mention : « ingénieure du Puits, transférée au niveau inférieur ». La mère de Naelia est peut-être encore en vie, plus bas.
+avec kessa
+a_venir
+
+perso kessa
+nom Kessa
+role Cheffe des rebelles de la Citadelle
+entree kessa.registre ? quete a2_14 active, objectif a2_14.registre
+entree kessa.descente ? quete a2_14 active
+entree kessa.apres ? quete a2_13 terminee
+entree kessa.comparer ? quete a2_13 active, objectif a2_13.temoins
+entree kessa.attente ? quete a2_13 active, objectif a2_13.rebelles
+entree kessa.rencontre ? quete a2_13 active
+entree kessa.inconnu
+
+noeud kessa.inconnu
+dit Kessa | neutre | On ne te connaît pas ici. Reste près des feux, et ne touche à rien.
+
+noeud kessa.rencontre
+dit Kessa | grave | Un étranger qui passe le poste des Gardiens sans menottes. Soit tu es très doué, soit tu es des leurs.
+choix Je viens de la cité. Je cherche à comprendre ce qui s'y passe. -> kessa.verite
+choix Le maître des forges m'a parlé des exilés. -> kessa.verite
+
+noeud kessa.verite
+dit Kessa | neutre | Je m'appelle Kessa. J'étais greffière au tribunal du Conseil. J'ai recopié une liste de trop : celle des disparus.
+dit Kessa | grave | Ici, la cité nous appelle les criminels. Voleurs, traîtres, émeutiers. Regarde autour de toi : des tisserands, des vieillards, des gamins.
+dit Kessa | inquiet | Et des gens disparaissent. D'ici, et de la cité. Le Conseil dit qu'on les envoie aux mines de l'Est. Ne me crois pas sur parole : parle aux réfugiés, et fais-toi ta propre idée.
+effet objectif a2_13.rebelles ; relation kessa +1
+dit Kessa | neutre | Oren, au camp du nord. Lise, au camp du sud. Et il y a un soldat qui se cache dans le hameau brûlé, au nord de la route. Un déserteur. Il ne parlera peut-être qu'à un inconnu.
+
+noeud kessa.attente
+dit Kessa | neutre | Oren, au camp du nord. Lise, au camp du sud. Le déserteur, dans le hameau brûlé, au nord de la route. Écoute-les tous, puis reviens.
+
+noeud kessa.comparer
+dit Kessa | grave | Alors ? Trois récits, trois morceaux. Où vont les nôtres, d'après toi ?
+choix Aux mines de l'Est, comme le dit le Conseil. -> kessa.mines
+choix On les exécute en secret. -> kessa.morts
+choix Nulle part : ils ne quittent jamais le poste. Il y a une prison sous ses murs. -> kessa.prison
+
+noeud kessa.mines
+dit Kessa | neutre | Des mines effondrées depuis dix ans ? Repense à ce que t'a dit le soldat.
+choix Reprenons. -> kessa.comparer
+
+noeud kessa.morts
+dit Kessa | inquiet | Peut-être. Mais alors, pourquoi des fourgons de vivres ? On ne nourrit pas les morts.
+choix Reprenons. -> kessa.comparer
+
+noeud kessa.prison
+dit Kessa | grave | Les fourgons pleins qui ressortent vides. Les soldats qui ne vont jamais vers l'est. Les escaliers sous la prison.
+dit Kessa | inquiet | La Prison des Sans-Noms. Les anciens en parlaient pour faire peur aux enfants. Je croyais que c'était une histoire.
+effet objectif a2_13.comparer ; relation kessa +1
+dit Kessa | neutre | Va voir l'entrée. De loin. Si on t'y prend, tu y descendras par le mauvais côté.
+
+noeud kessa.apres
+dit Kessa | grave | Il faut entrer là-dessous. Avant qu'il ne reste plus personne à sortir.
+
+noeud kessa.descente
+dit Kessa | neutre | L'escalier est au flanc est de la prison, sous un petit toit d'ardoise. Brann dit que la relève passe au crépuscule.
+dit Kessa | grave | En bas, il y a des yeux. Des gemmes qui regardent le couloir et donnent l'alarme. Il paraît qu'un pupitre, quelque part, les éteint.
+dit Kessa | inquiet | Trouve le registre. Si nos gens sont là-dessous, il y aura leurs noms.
+
+noeud kessa.registre
+dit Kessa | grave | Montre-moi. ...Des numéros. Rien que des numéros. Ils leur ont vraiment pris leur nom.
+dit Kessa | inquiet | Attends. Celui-là. Pas de croix, une mention : « ingénieure du Puits d'Éther, transférée au niveau inférieur ».
+dit Kessa | grave | Ta Naelia, l'ingénieure. Elle t'a parlé de sa mère ? Disparue après avoir trop fouillé dans les comptes du Puits. C'est elle. J'en mettrais ma main au feu.
+effet objectif a2_14.kessa ; relation kessa +1
+dit Kessa | neutre | Il y a un niveau plus bas. Il va falloir y redescendre.
+
+perso oren
+nom Oren
+role Réfugié, ancien tisserand de la ville basse
+entree oren.fin ? drapeau aeth_temoin_oren
+entree oren.recit ? quete a2_13 active, objectif a2_13.rebelles
+entree oren.inconnu
+
+noeud oren.inconnu
+dit Oren | neutre | Assieds-toi près du feu, si tu veux. Il n'y a pas grand-chose d'autre à offrir.
+
+noeud oren.recit
+dit Oren | grave | Mon fils, Talen. Les soldats en rouge et bronze sont venus la nuit. Ils ont dit : aux mines de l'Est, pour trois saisons.
+dit Oren | inquiet | Ça fait deux ans. Pas une lettre. Pas un mot.
+dit Oren | neutre | Une chose me travaille. Je les ai suivis jusqu'au pont, cette nuit-là. Ils ont tourné vers le poste, à l'ouest. Pas vers l'est. Jamais vers l'est.
+effet drapeau aeth_temoin_oren ; relation oren +1
+
+noeud oren.fin
+dit Oren | inquiet | Si tu retrouves Talen... dis-lui que son père a gardé le métier. Qu'il l'attend.
+
+perso lise
+nom Lise
+role Réfugiée, imprimeuse
+entree lise.fin ? drapeau aeth_temoin_lise
+entree lise.recit ? quete a2_13 active, objectif a2_13.rebelles
+entree lise.inconnu
+
+noeud lise.inconnu
+dit Lise | neutre | Encore un curieux. Les curieux finissent toujours par poser trop de questions.
+
+noeud lise.recit
+dit Lise | grave | Ma sœur, Maëla, imprimait des feuilles contre le Conseil. Arrêtée au marché, menottée, emmenée par le troisième pont. Jugée et exilée, ont-ils dit.
+dit Lise | inquiet | Mais elle n'est jamais arrivée ici. Je l'ai attendue au camp, des semaines.
+dit Lise | neutre | Un charretier m'a dit que les fourgons de vivres s'arrêtent tous au poste. Tous. Il y a là-bas plus de bouches à nourrir que de soldats.
+effet drapeau aeth_temoin_lise ; relation lise +1
+
+noeud lise.fin
+dit Lise | neutre | Maëla a une tache d'encre sur la main droite. Elle ne part jamais. Tu la reconnaîtras.
+
+perso brann
+nom Brann
+role Ancien soldat des Gardiens de l'Ordre, déserteur
+entree brann.fin ? drapeau aeth_temoin_brann
+entree brann.recit ? quete a2_13 active, objectif a2_13.rebelles
+entree brann.inconnu
+
+noeud brann.inconnu
+dit Brann | inquiet | Va-t'en. Tu ne m'as pas vu.
+
+noeud brann.recit
+dit Brann | inquiet | Ne crie pas. Je ne suis plus des leurs. J'ai rendu mon casque une nuit, et j'ai couru.
+dit Brann | grave | Les mines de l'Est ? Effondrées depuis dix ans. Il n'y a plus là-bas que des cailloux et des corbeaux.
+dit Brann | grave | Chaque semaine, des fourgons entrent au poste pleins, et ressortent vides. Sous la prison, il y a des escaliers. J'y ai monté la garde. On n'en remonte jamais avec les mêmes.
+dit Brann | neutre | La relève se fait au crépuscule. C'est là que les couloirs sont les moins gardés. Si quelqu'un doit descendre, c'est à ce moment-là.
+effet drapeau aeth_temoin_brann ; relation brann +1
+
+noeud brann.fin
+dit Brann | inquiet | Dis à Kessa que je ne suis pas un lâche. Seulement fatigué.
+
+codex citadelle
+titre La Citadelle rebelle
+texte Le troisième territoire, au bout du pont de l'est. Le Conseil y relègue ses exilés et ses opposants. Les Gardiens de l'Ordre, en rouge et bronze, tiennent la route depuis leur poste fortifié. Plus loin, des hameaux brûlés et vidés, et au bout de la route, la forteresse que les rebelles ont relevée, entourée des camps des réfugiés.
+
+codex yeux_cristal
+titre Les yeux de cristal
+texte Des gemmes serties dans les murs de la Prison des Sans-Noms, qui balaient les couloirs de leur regard. Elles ne voient qu'en face d'elles, à une dizaine de pas, et ne percent pas les murs ; il leur faut un instant pour vous reconnaître. Rouges, elles ont donné l'alarme. Un pupitre, dans la salle de surveillance, les éteint toutes.
+
+codex sans_noms
+titre La Prison des Sans-Noms
+texte Sous la prison du poste des Gardiens de l'Ordre, des cachots creusés dans la roche de l'île. Officiellement, elle n'existe pas : les disparus sont envoyés aux mines de l'Est, effondrées depuis dix ans. On dit qu'on y retire aux prisonniers jusqu'à leur nom.

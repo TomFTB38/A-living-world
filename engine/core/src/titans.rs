@@ -75,6 +75,8 @@ impl Session {
     }
     fn forge_peupler(&mut self) {
         let me = self.player.p; let Some(k) = crate::hostile::species("automate_forge") else { return };
+        // les chaînes d'armement neutralisées (choix de la fin de l'acte III) : la Forge ne produit plus d'automates
+        if self.flag("aeth_chaines_neutralisees") { return; }
         for (i, p) in Self::forge_places() { let d = (p[0] - me[0]).hypot(p[2] - me[2]); let alive = self.horde.foes.iter().any(|f| f.home == p && f.dead == 0.0);
             match self.aeth.forge_slots[i] { 1 if !alive => self.aeth.forge_slots[i] = if d < 70.0 { 2 } else { 0 },
                 0 if d < 55.0 => { let id = self.horde.put(k, p, i as f64 * 1.3, false); self.horde.foes[id].kept = true; self.aeth.forge_slots[i] = 1; } _ => {} } }

@@ -202,6 +202,9 @@ pub fn look(name: &str, x: f64, y: f64) -> Option<(C, f64)> {
         // Patron d'arme énergétique : une plaque de cristal turquoise, gravée d'une lame et d'un cercle.
         "patron_ether" => { let (dx, dy) = (x - 0.5, y - 0.5); if dx.abs() > 0.3 || dy.abs() > 0.36 { return None; } let line = (dx.abs() < 0.025 && dy.abs() < 0.26) || ((dx.hypot(dy + 0.12) - 0.13).abs() < 0.02);
             return Some((if line { [0.95, 0.8, 0.35] } else if dx.abs() > 0.27 || dy.abs() > 0.33 { [0.15, 0.45, 0.5] } else { [0.3, 0.8, 0.85] }, FAT)); }
+        // Registre des Sans-Noms : un livre relié de cuir rouge, des fermoirs de bronze, une étiquette blanche.
+        "registre_sans_noms" => { let (dx, dy) = (x - 0.5, y - 0.5); if dx.abs() > 0.28 || dy.abs() > 0.36 { return None; } if dx < -0.22 { return Some(([0.35, 0.08, 0.06], FAT)); }
+            if dx.abs() < 0.12 && (dy + 0.12).abs() < 0.06 { return Some(([0.9, 0.86, 0.75], FAT)); } if dx > 0.22 && dy.abs() > 0.25 { return Some(([0.8, 0.6, 0.3], FAT)); } return Some(([0.6, 0.12, 0.1], FAT)); }
         "circuit_cristal" => { let (dx, dy) = (x - 0.5, y - 0.5); if dx.abs() > 0.32 || dy.abs() > 0.24 { return None; } if dx.abs() < 0.08 && dy.abs() < 0.07 { return Some(([0.12, 0.1, 0.14], FAT)); }
             let trace = ((dy * 20.0).rem_euclid(3.0) < 0.6 && dx.abs() > 0.1) || ((dx * 20.0).rem_euclid(4.0) < 0.6 && dy.abs() > 0.1); return Some((if trace { [0.95, 0.75, 0.3] } else { [0.55, 0.3, 0.8] }, FAT)); }
         // Cœur de glace : un cristal taillé, bleu pâle, plus clair au cœur, une étincelle blanche.

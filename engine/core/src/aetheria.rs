@@ -168,13 +168,13 @@ fn land_base(k: usize, u: f64, w: f64) -> Option<f64> {
 
 /// Une boîte de blocs (bornes incluses), en coordonnées locales.
 #[derive(Clone, Copy)] pub(crate) struct Piece { a: [i32; 3], b: [i32; 3], id: Id }
-struct Layout { pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge }
+struct Layout { pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle }
 /// Un édifice que la corruption ronge (les Terres corrompues) : son emprise locale, le niveau de son sol, sa hauteur.
-#[derive(Clone, Copy)] struct Ruin { r: [i32; 4], y: i32, h: i32, seed: i32 }
+#[derive(Clone, Copy)] struct Ruin { r: [i32; 4], y: i32, h: i32, seed: i32, /** brûlé et abandonné (la Citadelle), pas rongé par la corruption : pas de cristal */ burnt: bool }
 /// Une porte de pont : la barrière (les cases d'énergie, à ôter à l'ouverture) et la zone protégée autour.
 #[derive(Clone)] pub struct Gate { pub barrier: Vec<[i32; 3]>, pub zone: ([i32; 3], [i32; 3]) }
 
-pub(crate) struct B { pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge }
+pub(crate) struct B { pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle }
 impl B {
     pub(crate) fn put_id(&mut self, a: [i32; 3], b: [i32; 3], id: Id) { self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
     pub(crate) fn put(&mut self, a: [i32; 3], b: [i32; 3], n: &str) { let id = id(n); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
@@ -185,11 +185,11 @@ impl B {
 fn layout() -> &'static Layout {
     static L: OnceLock<Layout> = OnceLock::new();
     L.get_or_init(|| {
-        let mut b = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default() }; let mut gates = Vec::new();
+        let mut b = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default() }; let mut gates = Vec::new();
         city(&mut b); if catalogue_on() { catalogue(&mut b); } for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
         let mut grid: std::collections::HashMap<(i32, i32), Vec<u32>> = Default::default();
         for (i, p) in b.p.iter().enumerate() { for gx in (p.a[0] + C[0]).div_euclid(CX as i32)..=(p.b[0] + C[0]).div_euclid(CX as i32) { for gz in (p.a[2] + C[1]).div_euclid(CX as i32)..=(p.b[2] + C[1]).div_euclid(CX as i32) { grid.entry((gx, gz)).or_default().push(i as u32); } } }
-        Layout { pieces: b.p, grid, gates, placed: b.placed, ruins: b.ruins, forge: b.forge }
+        Layout { pieces: b.p, grid, gates, placed: b.placed, ruins: b.ruins, forge: b.forge, cit: b.cit }
     })
 }
 pub fn gates() -> &'static [Gate] { &layout().gates }
@@ -231,6 +231,14 @@ pub struct Primo { /** le centre du moule (le sol, où l'on marche) */ pub centr
     /** la grille du bas, qui retombe pendant le combat */ pub grille: Vec<[i32; 3]>, /** les quatre vannes de trempe (leviers) */ pub vannes: Vec<[i32; 3]>,
     /** l'emprise de la salle (coins, local) */ pub lo: [i32; 3], pub hi: [i32; 3] }
 pub fn forge() -> &'static Forge { &layout().forge }
+mod citadelle;
+mod prison;
+pub use prison::Prison;
+pub use citadelle::Citadelle;
+/// La Citadelle rebelle (territoire III) : ses lieux, pour le récit et la population.
+pub fn citadelle() -> &'static Citadelle { &layout().cit }
+/// La place des gens de la Citadelle rebelle (local, au sol) : Kessa, la cheffe des rebelles, et les trois témoins.
+pub fn cit_spot(who: &str) -> Option<[i32; 3]> { let c = citadelle(); match who { "kessa" => Some(c.kessa), "oren" => Some(c.temoins[0]), "lise" => Some(c.temoins[1]), "brann" => Some(c.temoins[2]), _ => None } }
 const FORGE_HALLS: [&str; 3] = ["centrale d'Éther", "atelier d'automates", "arsenal"];
 fn forge_build(b: &mut B) {
     let k = 1; let back = [-BRIDGE_DIR[k][0], -BRIDGE_DIR[k][1]]; let mut fo = Forge::default(); let g = |u: i32, w: i32| land_top(k, u as f64 + 0.5, w as f64 + 0.5).map_or(L0, |y| y as i32);
@@ -409,7 +417,7 @@ pub fn ilyan_spot() -> [i32; 3] {
         let (u, w) = (cx + side[0] * 42 + back[0] * -32, cz + side[1] * 42 + back[1] * -32); [u, land_top(0, u as f64, w as f64).map_or(L0, |y| y as i32) + 1, w] })
 }
 /// Les lieux d'Aethéria que reconnaissent les objectifs de quête (« zone aetheria.<nom> »), en coordonnées du monde.
-pub const ZONES: [&str; 22] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale"];
+pub const ZONES: [&str; 29] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives"];
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
     let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
     match name {
@@ -426,6 +434,13 @@ pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
         n if n.starts_with("orig_") => crate::origines::room_box(n[5..].parse().ok()?),
         // le deuxième pont, la Forge des Titans, l'intérieur de ses édifices
         "pont2" => { let (a, e) = (bridge_begin(1) + 20, bridge_end(1) - 8); let (p, q) = (bridge_pt(1, a, -9), bridge_pt(1, e, 9)); w([p[0].min(q[0]), 0, p[1].min(q[1])], [p[0].max(q[0]), CH as i32 - 1, p[1].max(q[1])]) }
+        "pont3" => { let (a, e) = (bridge_begin(2) + 20, bridge_end(2) - 8); let (p, q) = (bridge_pt(2, a, -9), bridge_pt(2, e, 9)); w([p[0].min(q[0]), 0, p[1].min(q[1])], [p[0].max(q[0]), CH as i32 - 1, p[1].max(q[1])]) }
+        "citadelle" => { let (c, r) = (LANDS[2].1, LANDS[2].2 as i32); let e = bridge_pt(2, bridge_end(2) - 8, 0); w([e[0].max(c[0] - r - 30), 0, c[1] - r - 30], [c[0] + r + 30, CH as i32 - 1, c[1] + r + 30]) }
+        "fort" => { let ci = citadelle(); let r = ci.fort_r - 4; w([ci.fort[0] - r, ci.fort[1] - 3, ci.fort[2] - r], [ci.fort[0] + r, ci.fort[1] + 12, ci.fort[2] + r]) }
+        "prison_bas" => { let p = &citadelle().cachots; w(p.niveau.0, p.niveau.1) }
+        "cellules" => { let p = &citadelle().cachots; w(p.cellules.0, p.cellules.1) }
+        "archives" => { let p = &citadelle().cachots; w(p.arch.0, p.arch.1) }
+        "poste" => { let ci = citadelle(); let r = ci.poste_r; w([r[0] - 4, ci.poste[1] - 6, r[1] - 4], [r[2] + 4, ci.poste[1] + 16, r[3] + 4]) }
         "forge" => { let (c, r) = (LANDS[1].1, LANDS[1].2 as i32); let e = bridge_pt(1, bridge_end(1) - 8, 0); w([c[0] - r - 30, 0, c[1] - r - 30], [c[0] + r + 30, CH as i32 - 1, e[1].min(c[1] + r + 30)]) }
         n @ ("atelier_dedans" | "centrale_dedans" | "arsenal_dedans") => { let name = match n { "atelier_dedans" => FORGE_HALLS[1], "centrale_dedans" => FORGE_HALLS[0], _ => FORGE_HALLS[2] };
             let (r, y, h) = placed_near(name, LANDS[1].1)?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) }
@@ -501,7 +516,7 @@ const ROW: [&[&str]; 7] = [
 /// par case (chaque case prend le bloc de l'endroit du modèle qui tombe dessus, ou à défaut d'un de ses voisins proches,
 /// pour que les murs en biais restent étanches). Rend le demi-côté de l'emprise.
 fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) -> i32 {
-    let mut t = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
+    let mut t = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
     let mut cells: std::collections::HashMap<(i32, i32, i32), Id> = Default::default();
     for p in &t.p { for yy in p.a[1]..=p.b[1] { for z in p.a[2]..=p.b[2] { for x in p.a[0]..=p.b[0] { if p.id == 0 { cells.remove(&(x, yy, z)); } else { cells.insert((x, yy, z), p.id); } } } } }
     let (mut x0, mut x1, mut z0, mut z1, mut y0m, mut y1) = (i32::MAX, i32::MIN, i32::MAX, i32::MIN, 0, 0); for &(x, yy, z) in cells.keys() { x0 = x0.min(x); x1 = x1.max(x); z0 = z0.min(z); z1 = z1.max(z); y0m = y0m.min(yy); y1 = y1.max(yy); }
@@ -764,18 +779,18 @@ fn land(b: &mut B, k: usize) {
         match k {
             0 => { if h < 0.5 { let t = 6 + (h * 14.0) as i32; b.put([x, y, z], [x, y + t, z], "dead_log"); for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { b.put([x + dx, y + t - 2, z + dz], [x + dx * 3, y + t - 1, z + dz * 3], "dead_branch"); } } else { b.put([x, y, z], [x, y + 1 + (h * 3.0) as i32, z], "crystal_violet"); b.n(x + 1, y, z, "glowcap_violet"); } }
             1 => { if h < 0.4 { b.put([x - 2, y - 1, z - 2], [x + 2, y - 1, z + 2], "obsidian"); b.put([x - 1, y, z - 1], [x + 1, y, z + 1], "basalt"); b.n(x, y, z, "magma"); } else { b.put([x - 1, y - 1, z - 1], [x + 1, y - 1, z + 1], "magma"); } } // des fumerolles, des plaques de magma
-            2 => { if h < 0.3 { b.put([x - 2, y, z - 2], [x + 2, y + 10, z + 2], "ashlar"); b.n(x, y + 11, z, "banner_red"); } }
+            2 => {} // la Citadelle a ses propres rochers et buissons (citadelle.rs)
             _ => { if h < 0.45 { b.put([x, y, z], [x, y + 3 + (h * 12.0) as i32, z], "marble_black"); if h < 0.2 { b.put([x, y + 9, z], [x + 4, y + 9, z], "marble_black"); } } else { b.put([x, y, z], [x, y + 1 + (h * 2.0) as i32, z], "crystal_blue"); } }
         }
     }
     // le cœur : des bâtiments de la planche, tournés vers le pont (vers la capitale)
     let back = [-BRIDGE_DIR[k][0], -BRIDGE_DIR[k][1]]; let rot = rot_to(back[0] as f64, back[1] as f64); let side = [-back[1], back[0]];
-    let set: &[(&str, i32, i32)] = match k { 0 => &[("laboratoire", 0, 0), ("serre aethérienne", 42, -20), ("autel céleste", -40, -10)], 1 => &[("centrale d'Éther", 0, 0), ("atelier d'automates", 46, 10), ("arsenal", -46, 10)], 2 => &[("caserne des Gardiens", 0, 0), ("bastion d'angle", 44, 18), ("bastion d'angle", -44, 18), ("tour de garde", 30, -40)], _ => &[("sanctuaire", 0, 0), ("cloître", 44, 0), ("autel céleste", -40, 6)] };
+    let set: &[(&str, i32, i32)] = match k { 0 => &[("laboratoire", 0, 0), ("serre aethérienne", 42, -20), ("autel céleste", -40, -10)], 1 => &[("centrale d'Éther", 0, 0), ("atelier d'automates", 46, 10), ("arsenal", -46, 10)], 2 => &[], _ => &[("sanctuaire", 0, 0), ("cloître", 44, 0), ("autel céleste", -40, 6)] };
     for (i, (name, s, f)) in set.iter().enumerate() { let (u, w) = (cx + side[0] * s + back[0] * f, cz + side[1] * s + back[1] * f); let Some(y) = at(u - cx, w - cz) else { continue }; let m = model(name); let (_, o) = place_of(m, u, w, rot); put_model(b, m, o, y, rot, 100 + k as i32 * 10 + i as i32); }
     // les Terres corrompues rongent leurs édifices (trous, toits crevés, marbre noirci : voir `ruin_pass`) ; des aiguilles de
     // cristal violet les percent, appuyées contre leurs murs
     if k == 0 { for (i, name) in ["laboratoire", "serre aethérienne", "autel céleste"].iter().enumerate() { let Some((r, y, h)) = near_in(&b.placed, name, LANDS[0].1) else { continue };
-        b.ruins.push(Ruin { r, y, h, seed: i as i32 });
+        b.ruins.push(Ruin { r, y, h, seed: i as i32, burnt: false });
         for j in 0..14 { let (a, t) = (hash_float(j, i as i32, 31, 1), hash_float(j, i as i32, 31, 2)); let per = 2 * ((r[2] - r[0]) + (r[3] - r[1])); let d = (a * per as f64) as i32;
             let (u, w) = if d < r[2] - r[0] { (r[0] + d, r[1] - 1) } else if d < (r[2] - r[0]) + (r[3] - r[1]) { (r[2] + 1, r[1] + d - (r[2] - r[0])) } else if d < 2 * (r[2] - r[0]) + (r[3] - r[1]) { (r[2] - (d - (r[2] - r[0]) - (r[3] - r[1])), r[3] + 1) } else { (r[0] - 1, r[3] - (d - 2 * (r[2] - r[0]) - (r[3] - r[1]))) };
             let g = land_top(0, u as f64 + 0.5, w as f64 + 0.5).map_or(y, |g| g as i32); let ht = 4 + (t * 10.0) as i32;
@@ -790,6 +805,7 @@ fn land(b: &mut B, k: usize) {
         for i in 1..=4 { let top = y + 4 - i; let e = edge + i * sgn;
             for q in q0..=q1 { let (u, w) = if along == 0 { (e, q) } else { (q, e) }; b.put([u, y - 8, w], [u, top, w], if k == 1 { "slate" } else { "aether_marble" }); b.air([u, top + 1, w], [u, top + 4, w]); } } } }
     if k == 1 { forge_build(b); }
+    if k == 2 { let ci = citadelle::build(b); b.cit = ci; }
     if k == 0 { for c in cages() { b.air([c[0] - 2, c[1], c[2] - 2], [c[0] + 2, c[1] + 4, c[2] + 2]); b.put([c[0] - 1, c[1] - 1, c[2] - 1], [c[0] + 1, c[1] - 1, c[2] + 1], "obsidian"); for q in cage_cells(c) { b.n(q[0], q[1], q[2], "crystal_violet"); } } }
 }
 /// Le pont vers le territoire `k`, droit le long de son axe : un tablier de dix-sept blocs entre deux balustrades, des
@@ -926,7 +942,7 @@ fn ruin_pass(v: &mut [Id], ox: i32, oz: i32) {
         let br = [(ru.r[0] + (ru.r[2] - ru.r[0]) / 4, ru.r[1] + (ru.r[3] - ru.r[1]) / 3), (ru.r[2] - (ru.r[2] - ru.r[0]) / 3, ru.r[3] - (ru.r[3] - ru.r[1]) / 4)].map(|(u, w)| [(u + C[0]) as f64, (ru.y + ru.h) as f64 - 1.0, (w + C[1]) as f64]);
         let rad = (ru.h as f64 * 0.3).clamp(4.0, 8.0);
         for z in z0..=z1 { for x in x0..=x1 { for y in (ru.y - 1).max(0)..(ru.y + ru.h + 4).min(CH as i32) {
-            let i = crate::blocks::idx((x - ox) as usize, y as usize, (z - oz) as usize); let b = v[i]; if b == 0 || b == crys { continue; }
+            let i = crate::blocks::idx((x - ox) as usize, y as usize, (z - oz) as usize); let b = v[i]; if b == 0 || b == crys { continue; } let crys = if ru.burnt { mossy } else { crys };
             let name = crate::blocks::BLOCKS[b as usize].name; let hy = (y - ru.y) as f64 / ru.h.max(1) as f64; let low = y < ru.y + 4;
             let (fx, fy, fz) = (x as f64, y as f64, z as f64); let blob = noise().n3(fx / 5.0, fy / 5.0 + ru.seed as f64 * 7.0, fz / 5.0); let h = hash_float(x, z, y, 211 + ru.seed);
             if !low && br.iter().any(|c| { let (dx, dy, dz) = (fx - c[0], (fy - c[1]) * 1.4, fz - c[2]); (dx * dx + dy * dy + dz * dz).sqrt() < rad }) { v[i] = 0; continue; }
@@ -951,8 +967,11 @@ fn bridge_start(k: usize) -> i32 { static S: OnceLock<[i32; 4]> = OnceLock::new(
 pub fn bridge_end(k: usize) -> i32 { let d = BRIDGE_DIR[k]; let land_c = LANDS[k].1; let along = land_c[0] * d[0] + land_c[1] * d[1]; along - (0..400).find(|t| { let c = bridge_pt(k, along - t, 0); land_top(k, c[0] as f64, c[1] as f64).is_none() }).unwrap_or(0) + 6 }
 pub fn bridge_begin(k: usize) -> i32 { bridge_start(k) }
 fn bridge_start_of(k: usize) -> i32 { let mut s = 0; while s < 600 { let c = bridge_pt(k, s, 0); if capital_top(c[0] as f64 + 0.5, c[1] as f64 + 0.5).is_none() { break; } s += 1; } s - 6 }
-/// La hauteur du sol (pour le relief lointain, la carte) : `None` au-dessus du vide.
-pub fn ground(x: f64, z: f64) -> Option<f64> { let (u, w) = (x - C[0] as f64, z - C[1] as f64); capital_top(u, w).map(|t| t.0).or_else(|| (0..4).find_map(|k| land_top(k, u, w))).or_else(|| islet_top(u, w).map(|t| t.0)) }
+/// (Aussi pour le relief lointain et la carte : `None` au-dessus du vide.)
+/// Le sol où l'on se tient en (x, z) : le relief de la ville et des territoires ; dans les cachots de la Prison des
+/// Sans-Noms, leur sol (les gardes et les prisonniers du bas le trouvent ainsi).
+pub fn ground(x: f64, z: f64) -> Option<f64> { let (u, w) = (x - C[0] as f64, z - C[1] as f64);
+    if let Some(y) = citadelle().cachots.sol.get(&(u.floor() as i32, w.floor() as i32)) { return Some(*y as f64); } capital_top(u, w).map(|t| t.0).or_else(|| (0..4).find_map(|k| land_top(k, u, w))).or_else(|| islet_top(u, w).map(|t| t.0)) }
 
 // --------------------------------------------------------------------------------------------- dans la partie
 /// Ce que la partie retient d'Aethéria (enregistré) : d'où l'on est venu, le dernier endroit sûr, les portes ouvertes.
@@ -963,6 +982,7 @@ pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[
     /** les Terres corrompues : leurs créatures sont-elles là ; minuterie */ pub terres_pop: bool, pub terres_t: f64, pub terres_slots: [u8; 12],
     /** le combat de Prototype Zéro */ pub pz: crate::origines::Pz,
     /** le combat du Titan de Bronze */ pub titan: crate::primordiale::Titan,
+    /** les yeux de cristal de la Prison des Sans-Noms */ pub cachots: crate::rebelles::Cachots,
     /** la Forge des Titans : ses automates sont-ils là, leurs places ; l'alarme (s), les renforts déjà sortis */ pub forge_pop: bool, pub forge_slots: [u8; 12], pub alarme: f64, pub renforts: u8,
     /** NEXUS bloqué depuis (s) */ pub nexus_stuck: f64,
     /** le Bouclier d'Éther rompu jusqu'à (instant de la partie) ; la contre-attaque ouverte jusqu'à */ pub ether_rompu: f64, pub riposte: f64 }

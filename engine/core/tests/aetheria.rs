@@ -404,5 +404,78 @@ fn le_titan_de_bronze_dans_la_forge_primordiale() {
     let i = boss(&s); s.horde.foes[i].hp = 0.0; s.horde.foes[i].dead = 0.01; s.player.p = [ctr[0] + 9.0, ctr[1], ctr[2]]; run(&mut s, 1.0);
     assert!(s.camp.done.contains("a2_12.vaincre"), "{:?} ; {:?}", s.camp.done, s.notes);
     let m = s.npc("maitre").unwrap(); s.player.p = [m[0] + 2.5, m[1], m[2] + 2.5]; ready(&mut s); s.talk_camp("maitre"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("silence") || x.contains("Le silence")), "{l:?}");
-    skip(&mut s); run(&mut s, 0.6); assert_eq!(s.quest_state("a2_12"), St::Terminee, "{:?}", s.camp.done);
+    repondre(&mut s, "Coupez"); skip(&mut s); run(&mut s, 0.6); assert_eq!(s.quest_state("a2_12"), St::Terminee, "{:?}", s.camp.done);
+    assert!(s.flag("aeth_chaines_neutralisees") && s.flag("aeth_pont3") && s.quest_state("a2_13").active(), "le choix est gardé, le troisième pont s'ouvre");
+}
+#[test]
+fn l_acte_iv_la_citadelle_rebelle_et_les_temoins() {
+    use alw_core::recit::St; let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5); s.set_creative(false);
+    for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11", "a2_12"] { s.camp_do(&format!("quete {q} terminee")).unwrap(); } skip(&mut s); run(&mut s, 0.3);
+    assert!(s.quest_state("a2_13").active() && s.flag("aeth_pont3"), "l'acte IV commence, le troisième pont est ouvert");
+    let ci = ae::citadelle().clone(); let w = |q: [i32; 3]| ae::world(q);
+    // le pont, puis la route : de la tête du pont jusque dans la cour de la forteresse, à pied, par les portes du poste
+    aller(&mut s, "pont3"); skip(&mut s); run(&mut s, 0.5); assert!(s.camp.done.contains("a2_13.pont"), "{:?}", s.camp.done);
+    for who in ["kessa", "oren", "lise", "brann"] { assert!(s.npc(who).is_some(), "{who} est placé"); }
+    let e = ae::bridge_pt(2, ae::bridge_end(2) + 2, 0); let gy = ae::ground(e[0] as f64 + 0.5 + ae::DIMS[0].center[0] as f64, e[1] as f64 + 0.5 + ae::DIMS[0].center[1] as f64).unwrap() as i32;
+    let start = w([e[0], gy + 1, e[1]]); let p = w(ci.poste); let into = ([p[0] - 3, p[1] - 3, p[2] - 3], [p[0] + 3, p[1] + 3, p[2] + 3]);
+    s.player.p = [start[0] as f64 + 0.5, start[1] as f64, start[2] as f64 + 0.5]; ready(&mut s);
+    assert!(on_entre_a_pied(&s, start, into), "du pont, on entre à pied dans le poste {start:?} -> {p:?}");
+    let pr = w(ci.prison); s.player.p = [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5]; ready(&mut s); assert!(on_entre_a_pied(&s, p, ([pr[0] - 2, pr[1] - 2, pr[2] - 2], [pr[0] + 2, pr[1] + 2, pr[2] + 2])), "la porte de la prison s'atteint à pied {pr:?}");
+    let f = w(ci.porte); s.player.p = [f[0] as f64 + 0.5, f[1] as f64, f[2] as f64 + 0.5]; ready(&mut s); let k = w(ci.kessa);
+    assert!(on_entre_a_pied(&s, f, ([k[0] - 3, k[1] - 2, k[2] - 3], [k[0] + 3, k[1] + 2, k[2] + 3])), "de la porte de la forteresse jusqu'à Kessa {f:?} -> {k:?}");
+    // les soldats du poste sont des gardes (ils voient, soupçonnent) ; rebelles et réfugiés sont là
+    let n_sold = s.aeth.folk.iter().filter(|x| matches!(x.kind, 6 | 7) && (x.p[0] - p[0] as f64).hypot(x.p[2] - p[2] as f64) < 120.0).count();
+    let n_reb = s.aeth.folk.iter().filter(|x| x.kind == 8 && (x.p[0] - w(ci.fort)[0] as f64).hypot(x.p[2] - w(ci.fort)[2] as f64) < 60.0).count(); println!("soldats {n_sold}, rebelles {n_reb}"); assert!(n_sold >= 8 && n_reb >= 6);
+    // la forteresse, Kessa, les trois témoins, la comparaison (deux fausses pistes, puis la bonne), l'entrée de la prison
+    aller(&mut s, "fort"); skip(&mut s); run(&mut s, 0.5); assert!(s.camp.done.contains("a2_13.fort"), "{:?}", s.camp.done);
+    let talk = |s: &mut Session, who: &str| { let m = s.npc(who).unwrap(); s.player.p = [m[0] + 1.5, m[1], m[2] + 1.5]; ready(s); s.talk_camp(who); };
+    talk(&mut s, "kessa"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("menottes")), "{l:?}"); repondre(&mut s, "Je viens"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("disparus")), "{l:?}"); skip(&mut s); run(&mut s, 0.3);
+    assert!(s.camp.done.contains("a2_13.rebelles"));
+    for (who, mot) in [("oren", "Talen"), ("lise", "Maëla"), ("brann", "Effondrées")] { talk(&mut s, who); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains(mot)), "{who} : {l:?}"); skip(&mut s); run(&mut s, 0.6); }
+    assert!(s.flag("aeth_temoins") && s.camp.done.contains("a2_13.temoins"), "{:?}", s.camp.done);
+    talk(&mut s, "kessa"); lire(&mut s); repondre(&mut s, "Aux mines"); lire(&mut s); repondre(&mut s, "Reprenons"); lire(&mut s); repondre(&mut s, "On les exécute"); lire(&mut s); repondre(&mut s, "Reprenons"); lire(&mut s);
+    assert!(!s.camp.done.contains("a2_13.comparer"), "une fausse piste ne compte pas"); repondre(&mut s, "Nulle part"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("Sans-Noms")), "{l:?}"); skip(&mut s); run(&mut s, 0.3);
+    assert!(s.camp.done.contains("a2_13.comparer"));
+    s.player.p = [pr[0] as f64 + 0.5, pr[1] as f64, pr[2] as f64 - 6.5]; ready(&mut s); run(&mut s, 1.2); skip(&mut s); run(&mut s, 0.5);
+    assert_eq!(s.quest_state("a2_13"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_14") != St::Indisponible, "la quête 14 suit");
+}
+/// Comme `on_entre_a_pied`, mais sans jamais poser le pied dans la boîte `evite`.
+fn a_pied_sans(s: &Session, from: [i32; 3], into: ([i32; 3], [i32; 3]), evite: ([i32; 3], [i32; 3])) -> bool {
+    let free = |x: i32, y: i32, z: i32| { let a = s.world.get(x, y, z).unwrap_or(1); let b = s.world.get(x, y + 1, z).unwrap_or(1); let f = s.world.get(x, y - 1, z).unwrap_or(0);
+        !alw_core::blocks::is_solid(a) && !alw_core::blocks::is_solid(b) && alw_core::blocks::is_solid(f) };
+    let dans = |p: [i32; 3], b: ([i32; 3], [i32; 3])| (0..3).all(|i| p[i] >= b.0[i] && p[i] <= b.1[i]);
+    let mut seen = std::collections::HashSet::new(); let mut q = std::collections::VecDeque::new(); q.push_back(from); seen.insert(from);
+    while let Some(p) = q.pop_front() { if seen.len() > 60000 { return false; } if dans(p, into) { return true; }
+        for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { for dy in [0, 1, -1, -2] { let n = [p[0] + dx, p[1] + dy, p[2] + dz]; if (n[0] - from[0]).abs() > 80 || (n[2] - from[2]).abs() > 80 || dans(n, evite) { continue; }
+            if free(n[0], n[1], n[2]) && (dy <= 0 || !alw_core::blocks::is_solid(s.world.get(p[0], p[1] + 2, p[2]).unwrap_or(1))) { if seen.insert(n) { q.push_back(n); } break; } } } }
+    false
+}
+#[test]
+fn la_prison_des_sans_noms() {
+    use alw_core::recit::St; let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5); s.set_creative(false);
+    for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11", "a2_12", "a2_13"] { s.camp_do(&format!("quete {q} terminee")).unwrap(); } skip(&mut s); run(&mut s, 0.3);
+    assert!(s.quest_state("a2_14").active()); for who in ["kessa", "oren", "lise", "brann"] { if s.npc(who).is_none() { s.camp_do(&format!("place {who}")).unwrap(); } }
+    let p = ae::citadelle().cachots.clone(); let w = |q: [i32; 3]| ae::world(q);
+    // de la descente jusqu'au corps de garde, à pied ; puis jusqu'à la salle de surveillance sans fouler le couloir (par le conduit)
+    let haut = w(p.haut); s.player.p = [haut[0] as f64 + 0.5, haut[1] as f64, haut[2] as f64 + 0.5]; ready(&mut s); let bas = w(p.bas);
+    assert!(on_entre_a_pied(&s, haut, ([bas[0] - 2, bas[1] - 1, bas[2] - 2], [bas[0] + 2, bas[1] + 1, bas[2] + 2])), "on descend à pied {haut:?} -> {bas:?}");
+    s.player.p = [bas[0] as f64 + 0.5, bas[1] as f64, bas[2] as f64 + 0.5]; ready(&mut s); run(&mut s, 0.5); skip(&mut s); run(&mut s, 0.3);
+    assert!(s.camp.done.contains("a2_14.descendre"), "{:?}", s.camp.done);
+    let (sl, sh) = (w(p.salle.0), w(p.salle.1)); let (cl, ch) = (w(p.cellules.0), w(p.cellules.1)); let couloir = ([sh[0] + 1, cl[1], cl[2] + 5], [ch[0], ch[1], ch[2] - 5]);
+    assert!(on_entre_a_pied(&s, bas, (sl, sh)), "par le couloir, on atteint la salle de surveillance");
+    assert!(a_pied_sans(&s, bas, (sl, sh), couloir), "par le conduit de maintenance aussi, sans passer devant les yeux");
+    let gardes = s.aeth.folk.iter().filter(|x| matches!(x.kind, 6 | 7) && x.p[0] >= cl[0] as f64 - 12.0 && x.p[0] <= ch[0] as f64 + 12.0 && (x.p[2] - (cl[2] + ch[2]) as f64 * 0.5).abs() < 16.0 && x.p[1] < (cl[1] + 3) as f64).count();
+    let detenus = s.aeth.folk.iter().filter(|x| x.pose == 2 && x.p[1] < (cl[1] + 3) as f64 && (x.p[2] - (cl[2] + ch[2]) as f64 * 0.5).abs() < 10.0).count(); println!("gardes du bas {gardes}, détenus {detenus}"); assert!(gardes >= 2 && detenus >= 5, "les gardes et les prisonniers ont trouvé le sol du bas");
+    // un œil : face à lui dans le couloir, l'alarme se donne
+    let (e, _, _) = p.yeux[1]; let c = ae::DIMS[0].center; let mut alarme = false;
+    for _ in 0..400 { let cap = s.oeil_cap(1); let at = [e[0] + c[0] as f64 + cap.sin() * 4.0, (cl[1] + 1) as f64, e[2] + c[1] as f64 + cap.cos() * 4.0]; s.player.p = at; s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); if s.flag("aeth_prison_alarme") { alarme = true; break; } }
+    assert!(alarme, "un œil de cristal donne l'alarme : {:?}", s.notes);
+    // le pupitre les éteint
+    let q = w(p.pupitre); s.player.p = [q[0] as f64 + 1.5, (q[1] - 1) as f64, q[2] as f64 + 0.5]; assert!(s.lever_at(q)); run(&mut s, 0.2);
+    assert!(s.flag("aeth_yeux_coupes")); skip(&mut s); run(&mut s, 0.3); assert!(s.camp.done.contains("a2_14.yeux"), "{:?}", s.camp.done);
+    // les archives : le registre sur la table ; on le prend ; Kessa le lit
+    let a = w(p.archives); s.player.p = [a[0] as f64 + 0.5, a[1] as f64, a[2] as f64 + 1.5]; ready(&mut s); run(&mut s, 2.0); skip(&mut s); run(&mut s, 0.3);
+    assert_eq!(s.count("registre_sans_noms"), 1, "le registre est ramassé"); assert!(s.camp.done.contains("a2_14.registre"), "{:?}", s.camp.done);
+    let m = s.npc("kessa").unwrap(); s.player.p = [m[0] + 1.5, m[1], m[2] + 1.5]; ready(&mut s); s.talk_camp("kessa"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("ingénieure du Puits")), "{l:?}");
+    skip(&mut s); run(&mut s, 0.5); assert_eq!(s.quest_state("a2_14"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_15") != St::Indisponible);
 }

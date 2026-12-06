@@ -34,7 +34,10 @@ impl Session {
         if self.aeth.wanted || self.flag("aeth_recherche") { return 1.0; } // recherché (par le récit : « l'anomalie dimensionnelle »)
         let p = crate::aetheria::local(self.player.p); let palais = p[0].hypot(p[2]) < 70.0 && self.player.p[1] > crate::aetheria::L4 as f64;
         let corps = self.aeth.folk.iter().any(|w| w.pose == 3 && w.seed >= 1_000_000 && flat(w.p, self.player.p) < 6.0);
-        if palais || corps { return 1.0; }
+        // la Prison des Sans-Noms : une zone interdite, quiconque y est vu n'a rien à y faire
+        let me = [self.player.p[0].floor() as i32, self.player.p[1].floor() as i32, self.player.p[2].floor() as i32];
+        let cachots = crate::aetheria::zone("prison_bas").is_some_and(|(lo, hi)| (0..3).all(|i| me[i] >= lo[i] && me[i] <= hi[i]));
+        if palais || corps || cachots { return 1.0; }
         let mut b: f64 = 0.0; if self.armed() { b = b.max(0.6); } if self.player.speed > 5.0 && !self.player.crouch { b = b.max(0.5); } if self.player.crouch { b = b.max(0.45); } b
     }
     /// Ce qu'un garde voit du point `cible` (à hauteur de poitrine) : 0 s'il ne le voit pas, sinon de plus en plus près

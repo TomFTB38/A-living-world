@@ -425,6 +425,19 @@ pub fn population() -> Vec<Walker> {
     // (le premier, le maître des forges, est un personnage du récit : voir la campagne)
     for (i, (p, yaw)) in ae::forge().geants.iter().enumerate().skip(1) { let w = ae::world([0, 0, 0]); let q = [p[0] + w[0] as f64, p[1], p[2] + w[2] as f64];
         o.push(Walker { kind: GEANT as u8, a: [q[0], q[2]], b: [q[0], q[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: i as f64 * 1.3, p: q, yaw: *yaw, moving: false, seed: 70_000 + i as u32, roam: None, pose: 5 }); }
+    // la Citadelle rebelle : les soldats des Gardiens de l'Ordre (des gardes : ils voient, entendent, soupçonnent) en
+    // ronde sur la route et dans la cour du poste, des sentinelles à ses portes ; les rebelles de la forteresse ; les
+    // réfugiés autour des feux de leurs camps, assis ou debout
+    let ci = ae::citadelle();
+    for (i, (a, b)) in ci.rondes.iter().enumerate() { let seed = 120_000 + i as u32; add(&mut o, if i % 2 == 0 { 6 } else { 7 }, *a, *b, seed); } // (en local : `add` y ajoute le centre)
+    for (i, (p, yaw)) in ci.postes.iter().enumerate() { let seed = 121_000 + i as u32; let q = *p; add(&mut o, 7, q, q, seed); if let Some(w) = o.last_mut() { w.speed = 0.0; w.yaw = *yaw; } }
+    // la Prison des Sans-Noms, sous le poste : ses gardes (une ronde dans le couloir, un au corps de garde, un à la salle de
+    // surveillance) et les prisonniers assis dans leurs cellules
+    let pr = &ci.cachots;
+    for (i, (a, b)) in pr.rondes.iter().enumerate() { add(&mut o, 7, *a, *b, 123_000 + i as u32); }
+    for (i, (p, yaw)) in pr.postes.iter().enumerate() { add(&mut o, 6, *p, *p, 123_500 + i as u32); if let Some(w) = o.last_mut() { w.speed = 0.0; w.yaw = *yaw; } }
+    for (i, (p, yaw, kind)) in pr.detenus.iter().enumerate() { add(&mut o, *kind, *p, *p, 124_000 + i as u32); if let Some(w) = o.last_mut() { w.speed = 0.0; w.yaw = *yaw; w.pose = 2; } }
+    for (i, (p, yaw, assis, kind)) in ci.gens.iter().enumerate() { let seed = 122_000 + i as u32; let q = *p; add(&mut o, *kind, q, q, seed); if let Some(w) = o.last_mut() { w.speed = 0.0; w.yaw = *yaw; if *assis { w.pose = 2; } } }
     o
 }
 

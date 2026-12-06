@@ -365,6 +365,9 @@ jobs:
           shot aeth_antre -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_antre
           shot aeth_bouclier -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_bouclier
           shot aeth_lave -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_lave
+          shot aeth_citadelle -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_citadelle
+          shot aeth_poste -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_poste
+          shot aeth_cachots -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_cachots
           shot aeth_primordiale -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_primordiale
           shot aeth_temple -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_temple
           shot minimale -38.5 53 0.5 -20 52 -30 16.4 5 1280 720 1024 minimale
