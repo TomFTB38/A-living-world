@@ -348,6 +348,7 @@ impl Models {
         for (name, o) in crate::village::parts() { parts.insert(name, take(&mut all, o)); }
         for (name, o) in crate::aeth_pnj::parts() { parts.insert(name, take(&mut all, o)); }
         parts.insert("ether_halo", take(&mut all, ether_halo()));
+        for (name, o) in crate::lave::parts() { parts.insert(name, take(&mut all, o)); }
         let n = all.n; Models { data: all.data, n, char_verts, parts, items }
     }
     pub fn held(&self, id: &str) -> Option<Held> { self.items.get(id).copied() }

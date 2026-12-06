@@ -385,6 +385,9 @@ impl SoundScape {
         self.send(Cmd::Play { l: L { lp: 3500.0, ..l("puff", 2.4, 0.18 * v) }, k: 1.0, pan, delay: 0.05 });
     }
     /// Lièvre qui détale : un coup sourd de patte arrière sur le sol.
+    /// La lave qui crépite : une bulle qui crève (un « blop » sourd) et des éclats secs.
+    pub fn lava_pop(&self, pos: [f64; 3], big: bool) { if let Some((v, pan)) = self.at(pos, 18.0) { if big { self.send(Cmd::Play { l: L { lp: 600.0, ..l("puff", 0.45, 0.4 * v) }, k: 1.0, pan, delay: 0.0 }); }
+        self.send(Cmd::Play { l: L { lp: 3200.0, ..l("crack", 1.9, 0.16 * v) }, k: 1.0, pan, delay: 0.03 }); self.send(Cmd::Play { l: L { lp: 3200.0, ..l("crack", 2.3, 0.1 * v) }, k: 1.0, pan, delay: 0.11 }); } }
     pub fn thump(&self, pos: [f64; 3]) { if let Some((v, pan)) = self.at(pos, 22.0) { self.send(Cmd::Play { l: L { lp: 500.0, ..l("knock", 0.5, 0.5 * v) }, k: 1.0, pan, delay: 0.0 }); self.send(Cmd::Play { l: L { lp: 500.0, ..l("knock", 0.45, 0.4 * v) }, k: 1.0, pan, delay: 0.16 }); } }
     /// Virevoltant qui retombe : un froissement de brindilles sèches.
     pub fn rustle(&self, pos: [f64; 3]) { if let Some((v, pan)) = self.at(pos, 24.0) { self.send(Cmd::Play { l: l("leaf", 1.3, 0.3 * v), k: 1.0, pan, delay: 0.0 }); self.send(Cmd::Play { l: l("crumble", 1.6, 0.12 * v), k: 1.0, pan, delay: 0.03 }); } }

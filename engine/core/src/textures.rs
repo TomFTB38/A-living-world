@@ -258,9 +258,9 @@ fn cave_mat(name: &str, t: &Tile, x: f64, y: f64) -> Option<(S, f64)> {
         "obsidian" => { // un verre noir, des volutes violettes, des éclats qui accrochent la lumière
             let swirl = t.fbm(x + 6.0 * t.fbm(x, y, 2, 2), y, 4, 3); let glint = smooth(0.9, 0.96, t.val(x, y, 32));
             (S { c: pal(&pl!("#07060b", "#14101e", "#2b1f42", "#5a4a7c"), 0.18 + 0.4 * smooth(0.45, 0.8, swirl) + 0.5 * glint), h: 0.5 + 0.1 * (swirl - 0.5), r: 0.06 }, 0.0) }
-        "lava" => { // une pâte orange qui coule, des plaques sombres qui flottent dessus
+        "lava" => { // une pâte orange qui coule, des plaques sombres qui flottent dessus (au loin et en main seulement : de près, le shader la peint et l'anime)
             let flow = t.fbm(x + 5.0 * t.fbm(x, y, 2, 2), y + 3.0 * t.fbm(x + 9.0, y, 3, 2), 4, 4); let (d1, d2, _) = t.vor(x, y, 3); let crust = smooth(0.18, 0.05, d2 - d1).max(0.0) * smooth(0.5, 0.7, flow);
-            let hot = 1.0 - 0.75 * crust; (S { c: pal(&pl!("#3a0d02", "#a8300a", "#f2701a", "#ffd25a"), 0.25 + 0.6 * hot * flow + 0.25 * hot), h: 0.5 - 0.3 * crust, r: 0.6 }, 0.55 + 0.45 * hot) }
+            let hot = 1.0 - 0.75 * crust; (S { c: pal(&pl!("#2a0802", "#8a1c04", "#d8480c", "#ffaa36"), 0.15 + 0.6 * hot * flow + 0.2 * hot), h: 0.5 - 0.3 * crust, r: 0.6 }, 0.55 + 0.45 * hot) }
         "magma" => { // une croûte noire cordée (des plis de lave refroidie) ; entre les cordes, des rigoles de lave qui serpentent et des flaques qui bouillonnent
             let wx = x + 7.0 * t.fbm(x, y, 2, 2); let wy = y + 5.0 * t.fbm(x + 13.0, y, 3, 2);
             let tau = std::f64::consts::TAU / 64.0; let rope = 0.5 + 0.5 * sin((wy + 4.0 * sin(wx * tau * 2.0)) * tau * 9.0); let flow = t.fbm(wx, wy, 3, 3);

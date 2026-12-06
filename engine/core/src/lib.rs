@@ -72,3 +72,4 @@ pub mod foret;
 pub mod capitale;
 pub mod corruption;
 pub mod personnages;
+pub mod lave;

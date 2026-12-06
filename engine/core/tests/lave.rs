@@ -23,3 +23,14 @@ fn la_lave_se_fige_au_contact_de_l_eau() {
     let stone = (0..6).filter(|x| w.0.get(&(*x, 10, 0)) == Some(&B::COBBLESTONE) || w.0.get(&(*x, 10, 0)) == Some(&B::OBSIDIAN)).count();
     assert!(stone > 0, "là où la lave rencontre l'eau, la roche se forme : {:?}", (0..6).map(|x| w.0.get(&(x, 10, 0)).map(|b| BLOCKS[*b as usize].name)).collect::<Vec<_>>());
 }
+#[test]
+fn la_lave_crepite() {
+    use alw_core::{player::*, session::*, stream::*};
+    let mut s = Session::new(20261104, &Preset { radius: 2, lod1: 1.5, lod2: 2.5 }, 4, [-38.5, 90.0, 0.5]); s.player.fly = true;
+    for _ in 0..4000 { let p = s.player.p; s.world.update(p[0], p[2]); if s.world.waiting() == 0 && s.world.loaded() > 0 { break; } std::thread::sleep(std::time::Duration::from_millis(3)); }
+    let (x, y, z) = (s.player.p[0].floor() as i32 + 3, s.player.p[1].floor() as i32 - 4, s.player.p[2].floor() as i32);
+    for dx in 0..3 { for dz in 0..3 { assert!(s.world.edit(x + dx, y - 1, z + dz, B::STONE)); assert!(s.world.edit(x + dx, y, z + dz, B::LAVA)); assert!(s.world.edit(x + dx, y + 1, z + dz, 0)); } }
+    let mut most = 0; for _ in 0..240 { s.tick(1.0 / 60.0, Input::default(), Actions::default()); most = most.max(s.lava_fx.count()); }
+    assert!(s.lava_fx.spots() >= 9, "la lave proche est repérée : {}", s.lava_fx.spots()); assert!(most > 0, "des étincelles jaillissent");
+    let md = alw_core::actors::Models::build(); let _ = md.part("spark"); let _ = md.part("spark_cool");
+}

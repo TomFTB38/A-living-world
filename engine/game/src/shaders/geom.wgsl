@@ -91,6 +91,29 @@ fn loaded_at(p: vec3f) -> bool {
       let mm = step(select(0.5, 0.7, bark), mn);
       alb = mix(alb, vec3f(0.13, 0.22, 0.045) * (0.75 + 0.7 * hash13(g + vec3f(3.0))), mm); rough = mix(rough, 0.95, mm);
     }
+  } else if (kind == 6) {
+    /* La lave : une pâte qui coule, peinte ici et animée. Sur le dessus elle tourne lentement et charrie des plaques de
+       croûte sombre fendues de rouge ; sur les flancs elle descend vite, en longues traînées plus chaudes. Le cœur luit de
+       lui-même (rouge sombre, orange, jaune presque blanc là où elle est la plus chaude) ; la croûte prend la lumière. */
+    let t = u.cam.w; let side = ax.y < 0.5;
+    var p = uv0 * vec2f(1.0, select(1.0, 0.4, side));
+    if (side) { p.y -= 0.55 * t; } else { p += vec2f(0.045, 0.03) * t; }
+    let wq = vec2f(noise(vec3f(p * 0.13, t * 0.018)), noise(vec3f(p * 0.13 + vec2f(5.2, 1.3), t * 0.018 + 0.5))) - vec2f(0.5);
+    let p2 = p + wq * 2.6;
+    let f = noise(vec3f(p2 * 0.22, t * 0.035)) * 0.55 + noise(vec3f(p2 * 0.55 + vec2f(3.1), t * 0.06 + 0.3)) * 0.3 + noise(vec3f(p2 * 1.3 + vec2f(7.7), t * 0.1 + 0.7)) * 0.15;
+    let rr = 1.0 - abs(noise(vec3f(p2 * 0.7 + vec2f(1.9), t * 0.025)) * 2.0 - 1.0);
+    let crust = smoothstep(0.54, 0.6, f) * select(1.0, 0.3, side);
+    let crack = smoothstep(0.86, 0.97, rr);
+    let flick = 0.9 + 0.1 * sin(t * 1.7 + f * 9.0) ;
+    var heat = (1.0 - crust) * (0.35 + 0.65 * (1.0 - smoothstep(0.2, 0.58, f))) + crust * crack * 0.75;
+    if (side) { heat = min(1.0, heat * 1.12 + 0.12 * smoothstep(0.6, 0.95, noise(vec3f(p2 * vec2f(2.4, 0.5), t * 0.2)))); }
+    heat = clamp(heat * flick, 0.0, 1.0);
+    let r1 = mix(vec3f(0.22, 0.015, 0.0), vec3f(1.5, 0.22, 0.02), smoothstep(0.05, 0.5, heat));
+    let r2 = mix(r1, vec3f(2.9, 0.95, 0.12), smoothstep(0.45, 0.8, heat));
+    let rad = mix(r2, vec3f(4.3, 2.4, 0.75), smoothstep(0.82, 1.0, heat));
+    let bump = vec3f(noise(vec3f(p2 * 2.1, 0.3)), 0.0, noise(vec3f(p2 * 2.1 + vec2f(4.0), 0.6))) - vec3f(0.5, 0.0, 0.5);
+    if (heat > 0.1) { alb = min(rad / 5.0, vec3f(1.0)); emis = 1.0; rough = 0.35; }
+    else { alb = vec3f(0.045, 0.026, 0.022) * (0.8 + 0.4 * noise(vec3f(p2 * 3.0, 1.0))) + vec3f(0.05, 0.006, 0.0) * heat * 10.0; rough = 0.82; nn = normalize(n + (tt * bump.x + bb * bump.z) * 1.2); }
   } else if (kind == 5) {
     /* Relief lointain : la couleur moyenne des blocs qu'il remplace, déjà au carré ; pas de grain, qui fourmillerait au loin.
        L'eau (rot 1) est lisse et prend le reflet du soleil. */

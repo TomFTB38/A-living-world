@@ -12,7 +12,7 @@ pub const GLOW: [[f64; 3]; 11] = [[0.3, 0.85, 0.3], [0.18, 0.42, 0.95], [0.95, 0
 /// La portée d'une lumière colorée (0 : la portée courte des champignons).
 pub fn glow_range(k: usize) -> f32 { match k { 5..=8 => 7.5, 9 | 10 => 4.0, _ => 0.0 } }
 pub fn glow_color(x: i32, y: i32, z: i32) -> [f64; 3] { GLOW[(crate::noise::hash_int(x, y, z, 93) % 5) as usize] }
-pub mod kind { pub const TEX: u8 = 0; pub const LEAF: u8 = 1; pub const FLAT: u8 = 2; pub const FOLIAGE: u8 = 3; pub const EMIT: u8 = 4; /** relief lointain : couleur unie déjà au carré, sans grain ; `rot` 1 pour l'eau */ pub const FAR: u8 = 5; }
+pub mod kind { pub const TEX: u8 = 0; pub const LEAF: u8 = 1; pub const FLAT: u8 = 2; pub const FOLIAGE: u8 = 3; pub const EMIT: u8 = 4; /** relief lointain : couleur unie déjà au carré, sans grain ; `rot` 1 pour l'eau */ pub const FAR: u8 = 5; /** la lave : sa matière est peinte et animée par le shader */ pub const LAVA: u8 = 6; }
 use kind::*;
 const PAD: i32 = 8; const W: i32 = CX as i32 + PAD * 2; const WW: i32 = W * W; const CHI: i32 = CH as i32;
 const AO: [f64; 4] = [0.42, 0.62, 0.82, 1.0];
@@ -217,12 +217,12 @@ impl Mesher {
                 let hl = |v: Id, up: Id| if is_lava(up) { 1.0 } else { 0.875 * lava_level(v) as f64 / 8.0 };
                 let up = self.vk(k + WW); let h = hl(b, up); let layer = BLOCKS[b as usize].faces[0] as f64; let l = 255.0;
                 let s = (self.sky[(k + WW).min(self.sky.len() as i32 - 1) as usize] as i32 * 17) as f64;
-                if !is_lava(up) && !is_opaque(up) { for (a, e, c) in [(fx, fy + h, fz + 1.0), (fx + 1.0, fy + h, fz + 1.0), (fx + 1.0, fy + h, fz), (fx, fy + h, fz)] { opaque.v(a, e, c, layer, 0.0, 1.0, 0.0, 0.0, 255.0, s, l, TEX, 1.0, 1.0, 1.0); } }
-                let dn = self.vk(k - WW); if !is_lava(dn) && !is_opaque(dn) { for (a, e, c) in [(fx, fy, fz), (fx + 1.0, fy, fz), (fx + 1.0, fy, fz + 1.0), (fx, fy, fz + 1.0)] { opaque.v(a, e, c, layer, 0.0, -1.0, 0.0, 0.0, 255.0, s, l, TEX, 1.0, 1.0, 1.0); } }
+                if !is_lava(up) && !is_opaque(up) { for (a, e, c) in [(fx, fy + h, fz + 1.0), (fx + 1.0, fy + h, fz + 1.0), (fx + 1.0, fy + h, fz), (fx, fy + h, fz)] { opaque.v(a, e, c, layer, 0.0, 1.0, 0.0, 0.0, 255.0, s, l, LAVA, 1.0, 1.0, 1.0); } }
+                let dn = self.vk(k - WW); if !is_lava(dn) && !is_opaque(dn) { for (a, e, c) in [(fx, fy, fz), (fx + 1.0, fy, fz), (fx + 1.0, fy, fz + 1.0), (fx, fy, fz + 1.0)] { opaque.v(a, e, c, layer, 0.0, -1.0, 0.0, 0.0, 255.0, s, l, LAVA, 1.0, 1.0, 1.0); } }
                 let sides = [(k + 1, 1.0, 0.0, fx + 1.0, fz + 1.0, fx + 1.0, fz), (k - 1, -1.0, 0.0, fx, fz, fx, fz + 1.0), (k + W, 0.0, 1.0, fx, fz + 1.0, fx + 1.0, fz + 1.0), (k - W, 0.0, -1.0, fx + 1.0, fz, fx, fz)];
                 for (n, nx, nz, ax, az, bx2, bz) in sides {
                     let v = self.vk(n); if is_opaque(v) { continue; } let low = if is_lava(v) { fy + hl(v, self.vk(n + WW)) } else { fy }; if low >= fy + h - 0.01 { continue; }
-                    for (a, e, c) in [(ax, low, az), (bx2, low, bz), (bx2, fy + h, bz), (ax, fy + h, az)] { opaque.v(a, e, c, layer, nx, 0.0, nz, 0.0, 255.0, s, l, TEX, 1.0, 1.0, 1.0); }
+                    for (a, e, c) in [(ax, low, az), (bx2, low, bz), (bx2, fy + h, bz), (ax, fy + h, az)] { opaque.v(a, e, c, layer, nx, 0.0, nz, 0.0, 255.0, s, l, LAVA, 1.0, 1.0, 1.0); }
                 }
             } else if is_wet(b) {
                 // Une plante immergée : sa case se dessine comme une eau de source, la plante par-dessus.
