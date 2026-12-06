@@ -1244,6 +1244,11 @@ fn capture(a: &[String]) {
             "bouclier" => { // l'épée d'Éther en main, le Bouclier d'Éther au bras, la garde levée (son halo déployé), devant le maître des forges
                 let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); s.player.fly = true; s.third = false;
                 s.player.p = [g[0] + c[0] as f64 + 7.0, g[1] + 2.0, g[2] + c[2] as f64 + 6.0]; let _ = s.camp_do("place maitre"); s.inv[s.sel] = Some(alw_core::session::Stack::new("ether_sword", None)); s.equip[5] = Some(alw_core::session::Stack::new("ether_shield", None)); s.anim.guard = 1.0; }
+            "lave" => { // la lave de près : le fleuve de la halle d'Héphaïstos, ses étincelles
+                let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); s.player.fly = true; s.player.p = [g[0] + c[0] as f64 + 4.5, g[1] + 0.6, g[2] + c[2] as f64 + 5.0]; }
+            "primordiale" => { // la Forge primordiale, au cœur du volcan : le moule, la douve, le Titan de Bronze éveillé
+                for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11"] { let _ = s.camp_do(&format!("quete {q} terminee")); }
+                let c = alw_core::session::Session::primo_centre(); s.player.fly = true; s.player.p = [c[0] + 12.0, c[1] + 4.0, c[2] + 9.0]; }
             "antre" => { // la forge d'Héphaïstos, au cœur du volcan : la halle, le maître des forges à son enclume
                 let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); s.player.fly = true; s.player.p = [g[0] + c[0] as f64 + 9.0, g[1] + 9.0, g[2] + c[2] as f64 + 21.0]; }
             "temple" => { // un temple d'Héphaïstos et une maison de géant, dans la Forge
@@ -1286,6 +1291,8 @@ fn capture(a: &[String]) {
             "naelia" => { let r = alw_core::aetheria::refuge(); look_at(&mut s, w([r[0], r[1] + 1, r[2]])) }
             "bouclier" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 3.0, g[2] + c[2] as f64]); }
             "antre" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 4.0, g[2] + c[2] as f64]); }
+            "lave" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] - 1.0, g[2] + c[2] as f64 + 11.0]); }
+            "primordiale" => { let c = alw_core::session::Session::primo_centre(); look_at(&mut s, [c[0], c[1] + 3.0, c[2]]); }
             "temple" => { let f = alw_core::aetheria::forge(); let t = f.lieux.get(3).copied().unwrap_or((0, -500)); look_at(&mut s, w([t.0, 30, t.1])); }
             "volcan" => { let c = alw_core::aetheria::LANDS[1].1; let v = alw_core::aetheria::VOLCAN.0; look_at(&mut s, w([c[0] + v[0], 105, c[1] + v[1]])); }
             "forge" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants.get(1).copied().unwrap_or(([0.0, 30.0, -580.0], 0.0)); let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 2.5, g[2] + c[2] as f64]); }

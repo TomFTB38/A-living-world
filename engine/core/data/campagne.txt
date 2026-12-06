@@ -1572,8 +1572,13 @@ termine xp 450 ; codex armes_ether ; quete a2_12 acceptee
 quete a2_12
 titre Le Titan de Bronze
 chapitre Chapitre II · Acte III : Les machines de guerre
-resume Sous le grand volcan dort la Forge primordiale, où l'on fondit le premier Titan. Le maître des forges dit qu'il s'y réveille.
-a_venir
+resume Au cœur du grand volcan dort la Forge primordiale, où l'on fondit le premier Titan. Le maître des forges dit qu'il s'y réveille : il a ouvert la tour d'escalier de sa halle.
+avec maitre
+objectif tour | dialogue | Écouter le maître des forges @ maitre
+objectif descendre | zone aetheria.primordiale | Monter par la tour d'escalier jusqu'à la Forge primordiale, au cœur du volcan ! codex primordiale ; note Une salle ronde sous le cratère. Une douve de lave, un moule de bronze au centre, et dedans, quelque chose qui bouge.
+objectif vaincre | garde primordiale titan_bronze | Vaincre le Titan de Bronze (les vannes de trempe refroidissent le moule) ! note Le Titan s'effondre dans son moule. Le bronze craque en refroidissant, et la Forge se tait. ; codex titan
+objectif maitre | dialogue | Annoncer au maître des forges que le Titan est tombé @ maitre
+termine xp 600 ; relation maitre +2
 
 perso nexus
 nom NEXUS
@@ -1628,6 +1633,10 @@ perso maitre
 nom Le maître des forges
 role Géant forgeron, au cœur du grand volcan
 entree maitre.apres ? quete a2_11 active, objectif a2_11.maitre
+entree maitre.titan_tombe ? quete a2_12 active, objectif a2_12.vaincre
+entree maitre.titan ? quete a2_12 active, objectif a2_12.tour
+entree maitre.trempe ? quete a2_12 active
+entree maitre.fin ? quete a2_12 terminee
 entree maitre.apres ? quete a2_11 terminee
 entree maitre.forger ? quete a2_11 active, objectif a2_11.patron
 entree maitre.patron ? quete a2_11 active
@@ -1649,11 +1658,48 @@ dit Le maître des forges | inquiet | Mais s'il n'y a plus d'Éther en toi, il s
 
 noeud maitre.apres
 dit Le maître des forges | neutre | Au dernier instant, petit. Pas avant. Le halo n'aime pas qu'on ait peur.
-dit Le maître des forges | grave | Sous ce volcan dort la Forge primordiale. Le premier Titan y a été fondu. Ces derniers temps, je l'entends cogner.
+dit Le maître des forges | grave | Au cœur de ce volcan dort la Forge primordiale. Le premier Titan y a été fondu. Ces derniers temps, je l'entends cogner.
+
+noeud maitre.titan
+dit Le maître des forges | grave | Il cogne encore. La nuit, ma halle tremble. Ce que nous avons fondu là-haut ne devait jamais se relever.
+dit Le maître des forges | neutre | La tour, à gauche de mon foyer. J'ai tiré le verrou. Monte, et écoute bien ce que je t'ai dit des vannes.
+choix Rappelle-moi, pour les vannes. -> maitre.vannes
+choix J'y vais. -> maitre.adieu
+
+noeud maitre.trempe
+dit Le maître des forges | grave | Le Titan. Le premier d'entre nous, mais sans âme : du bronze et de l'Éther, rien d'autre. Il s'est réveillé.
+dit Le maître des forges | neutre | Il est trop fort pour toi, petit. Pour moi aussi. Mais le bronze a une faiblesse : la trempe.
+effet objectif a2_12.tour ; relation maitre +1
+apres maitre.vannes
+
+noeud maitre.vannes
+dit Le maître des forges | neutre | Autour du moule, quatre vannes. Elles versent l'eau froide des citernes. Attire-le sur le moule, au centre, et abaisse une vanne : le bronze se contracte, il se fend, il chancelle.
+dit Le maître des forges | inquiet | Une vanne ne sert qu'une fois par souffle long : il faut que sa citerne se remplisse. Et quand il lève les poings, ne reste pas là. Roule, ou cours.
+choix Merci, maître. -> maitre.adieu
+
+noeud maitre.adieu
+dit Le maître des forges | neutre | Ne me remercie pas. Reviens.
+
+noeud maitre.titan_tombe
+dit Le maître des forges | inquiet | Le silence. Tu entends ? Plus rien ne cogne.
+dit Le maître des forges | grave | Tu l'as couché dans son moule. Le premier Titan... Mes pères l'ont fondu pour la guerre. Je suis content qu'il n'y retourne pas.
+effet objectif a2_12.maitre ; relation maitre +2
+dit Le maître des forges | neutre | Tu as la main d'un forgeron, petit. Pas la taille. Reviens quand tu veux : ma forge est la tienne.
+
+noeud maitre.fin
+dit Le maître des forges | neutre | La forge est calme. Ça faisait longtemps. Va, petit : la cité a d'autres guerres que celle-là.
 
 codex arsenal
 titre L'arsenal de la Forge
 texte Des chaînes de production qui moulaient, presque sans mains, les lames et les boucliers d'Éther de la cité. Les pièces n'en sortaient qu'ébauchées : seuls les géants de la Forge savaient les achever.
+
+codex primordiale
+titre La Forge primordiale
+texte Une salle ronde creusée au cœur du grand volcan, sous son cratère : on y monte par la tour d'escalier de la halle d'Héphaïstos. Une douve de lave en fait le tour, quatre ponts la franchissent ; au centre, le moule de bronze où l'on fondit le premier Titan. Entre la douve et la paroi, quatre vannes de trempe versent l'eau froide des citernes sur le moule.
+
+codex titan
+titre Le Titan de Bronze
+texte Le premier Titan, fondu par les pères des géants pour la guerre de l'Éternité : un colosse de bronze et d'Éther, sans âme, trois fois haut comme un homme. Il frappe le sol de ses deux poings (on fuit l'onde, ou on l'esquive d'une roulade), chauffe au rouge à mesure qu'il s'use et appelle les automates de la Forge. La trempe le fend : attiré sur son moule, il chancelle sous l'eau froide des vannes.
 
 codex armes_ether
 titre Les armes d'Éther

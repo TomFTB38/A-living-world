@@ -156,7 +156,7 @@ fn relief(u: f64, w: f64, d: f64) -> i32 {
     let base = level_of(d); if base >= L4 || d < 84.0 || u.hypot(w) > capital_r(w.atan2(u)) - 14.0 { return 0; }
     let n = noise().n2(u / 46.0 + 31.0, w / 46.0 - 17.0); if n > 0.4 { STEP } else if n < -0.45 && base > L0 { -STEP } else { 0 }
 }
-fn land_top(k: usize, u: f64, w: f64) -> Option<f64> {
+pub fn land_top(k: usize, u: f64, w: f64) -> Option<f64> {
     let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = du.hypot(dw); if r > land_r(k, dw.atan2(du)) { return None; }
     let base = land_base(k, u, w)?; Some(if k == 1 { (base + forge_relief(u, w).0).min(CH as f64 - 8.0).floor() } else { base.floor() })
 }
@@ -220,7 +220,16 @@ fn front_of(r: [i32; 4], f: [i32; 2]) -> (usize, i32, i32, i32, i32) {
 pub struct Forge { pub relais: [[i32; 3]; 3], pub dalles: [Vec<[i32; 3]>; 3], pub grille: Vec<[i32; 3]>, pub nexus: [i32; 3], pub pieces: [[i32; 3]; 3], pub porte: [i32; 3],
     /** les géants forgerons : où ils se tiennent (local, les pieds), tournés vers leur enclume */ pub geants: Vec<([f64; 3], f64)>,
     /** l'entrée de la forge d'Héphaïstos, dans le flanc du grand volcan (local, le sol) */ pub antre: [i32; 3],
-    /** les maisons de géants puis les temples (local, leur centre) */ pub lieux: Vec<(i32, i32)> }
+    /** les maisons de géants puis les temples (local, leur centre) */ pub lieux: Vec<(i32, i32)>,
+    /** la Forge primordiale, sous le grand volcan (acte III, quête 12) */ pub primo: Primo }
+/// La Forge primordiale : une salle ronde creusée sous le grand volcan, où l'on fondit le premier Titan. On y descend par un
+/// escalier en colimaçon qui s'ouvre dans la halle d'Héphaïstos (une grille le ferme tant que le maître des forges n'a pas
+/// parlé) ; une douve de lave en fait le tour, quatre ponts la franchissent ; au centre, le moule du Titan ; entre la douve et
+/// la paroi, quatre vannes de trempe. Local.
+#[derive(Clone, Debug, Default)]
+pub struct Primo { /** le centre du moule (le sol, où l'on marche) */ pub centre: [i32; 3], /** la grille du haut de l'escalier */ pub porte: Vec<[i32; 3]>,
+    /** la grille du bas, qui retombe pendant le combat */ pub grille: Vec<[i32; 3]>, /** les quatre vannes de trempe (leviers) */ pub vannes: Vec<[i32; 3]>,
+    /** l'emprise de la salle (coins, local) */ pub lo: [i32; 3], pub hi: [i32; 3] }
 pub fn forge() -> &'static Forge { &layout().forge }
 const FORGE_HALLS: [&str; 3] = ["centrale d'Éther", "atelier d'automates", "arsenal"];
 fn forge_build(b: &mut B) {
@@ -285,6 +294,40 @@ fn forge_build(b: &mut B) {
         // des braseros le long des allées, pour y voir clair
         for d in (18..=48).step_by(6) { for q in [-8, 8, -17, 17] { if (31..=33).contains(&d) { continue; } cell(b, d, q, fy + 1, fy + 1, "brazier_stand"); } }
         let yaw = (-dir.0).atan2(-dir.1); for (d, q) in [(24.5, 0.0), (26.5, -15.0), (26.5, 15.0)] { let (gu, gw) = at(d, q); fo.geants.push(([gu as f64 + 0.5, fy as f64 + 1.0, gw as f64 + 0.5], yaw)); }
+        // La Forge primordiale, au cœur du volcan : une tour d'escalier se dresse dans la halle (à gauche du foyer du maître), son
+        // colimaçon monte de 32 marches et perce la voûte ; un couloir mène à la salle ronde, sous le cratère. Le dessous de l'île
+        // est trop proche pour creuser plus bas : la salle est au-dessus de la halle, dans la roche pleine du cône.
+        { let (sd, sq) = (17.0f64, -13.0f64); let (pd, pq) = (-6.0f64, 0.0f64); let pf = fy + 32; let steps = 14.0; let tau = std::f64::consts::TAU;
+            let mut pr = Primo { centre: { let (x, z) = at(pd, pq); [x, pf + 1, z] }, ..Default::default() };
+            // la salle : une coupole (22 de haut au centre, 14 au bord), une paroi de basalte veinée de magma
+            for d in -29..=17 { for q in -23..=23 { let r = (d as f64 - pd).hypot(q as f64 - pq); if r > 22.5 { continue; } let roof = pf + 1 + (22.0 - 8.0 * (r / 20.0).powi(2)) as i32;
+                if r > 20.5 { let a = (q as f64 - pq).atan2(d as f64 - pd); let vein = (a * 12.0 / tau).fract().abs() < 0.08; cell(b, d, q, pf - 3, roof + 2, if vein { "magma" } else { "basalt" }); continue; }
+                cell(b, d, q, pf - 3, pf - 1, "basalt"); cell(b, d, q, pf, pf, "obsidian"); cell(b, d, q, pf + 1, roof, "air"); cell(b, d, q, roof + 1, roof + 3, "basalt");
+                let bridge = (d as f64 - pd).abs() <= 1.0 || (q as f64 - pq).abs() <= 1.0;
+                if (13.0..=16.0).contains(&r) && !bridge { cell(b, d, q, pf - 2, pf - 2, "obsidian"); cell(b, d, q, pf - 1, pf, "lava"); } // la douve
+                else if r < 6.5 { cell(b, d, q, pf, pf, if r < 1.6 { "magma" } else if r > 5.5 { "iron_block" } else { "brass" }); } } } // le moule du Titan
+            // les coulées du plafond dans la douve, quatre braseros au bord du moule, et entre la douve et la paroi, les vannes
+            for k in 0..4 { let a = (k as f64 + 0.5) * tau / 4.0; let (d, q) = ((pd + a.cos() * 14.5).round() as i32, (pq + a.sin() * 14.5).round() as i32);
+                let roof = pf + 1 + (22.0 - 8.0 * (14.5f64 / 20.0).powi(2)) as i32; cell(b, d, q, roof + 1, roof + 1, "lava"); cell(b, d, q, pf + 1, roof, "lava_7");
+                let (d2, q2) = ((pd + a.cos() * 8.0).round() as i32, (pq + a.sin() * 8.0).round() as i32); cell(b, d2, q2, pf + 1, pf + 1, "brazier_stand");
+                let (vd, vq) = ((pd + a.cos() * 18.5).round() as i32, (pq + a.sin() * 18.5).round() as i32); let (vx, vz) = at(vd as f64, vq as f64); let (cx, cz) = at(pd, pq);
+                let lever = crate::shapes::variant(id("lever"), crate::shapes::facing_of((cx - vx) as f64, (cz - vz) as f64), false, false, false);
+                b.p.push(Piece { a: [vx, pf + 1, vz], b: [vx, pf + 1, vz], id: lever }); pr.vannes.push([vx, pf + 1, vz]);
+                let (wd, wq) = ((pd + a.cos() * 20.0).round() as i32, (pq + a.sin() * 20.0).round() as i32); cell(b, wd, wq, pf + 1, pf + 3, "iron_block"); cell(b, wd, wq, pf + 4, pf + 4, "crystal_blue"); }
+            // la tour : un pilier, des marches en colimaçon (14 par tour, de 1 à 32), un palier en haut ; une porte grillée en bas
+            for d in -5..=5 { for q in -5..=5 { let (dd, dq) = (d as f64, q as f64); let r = dd.hypot(dq); let (cd, cq) = ((sd + dd) as i32, (sq + dq) as i32); if r > 4.8 { continue; }
+                let a = dq.atan2(dd); let sct = (a.rem_euclid(tau) / (tau / steps)) as i32;
+                if r > 3.6 { cell(b, cd, cq, fy - 1, fy, "basalt"); let door = a.abs() < 0.45; cell(b, cd, cq, if door { fy + 4 } else { fy + 1 }, pf + 6, "stone_bricks_dark");
+                    if !door && sct % 3 == 0 { for y in (fy + 4..pf).step_by(7) { cell(b, cd, cq, y, y, "magma"); } } continue; } // des veines de magma pour y voir
+                cell(b, cd, cq, fy - 1, fy, "obsidian"); cell(b, cd, cq, pf + 6, pf + 6, "basalt"); if r < 1.2 { cell(b, cd, cq, fy + 1, pf + 5, "basalt"); continue; }
+                for y in fy + 1..=pf + 5 { let i = y - fy; let step = i <= 32 && i >= 1 && (i - sct) % steps as i32 == 0 && i >= sct; let landing = y == pf && !(1..=3).contains(&sct);
+                    cell(b, cd, cq, y, y, if step || landing { "basalt" } else { "air" }); } } }
+            for (d, q) in [(sd + 4.0, sq - 1.0), (sd + 4.0, sq), (sd + 4.0, sq + 1.0)] { let (x, z) = at(d, q); b.put([x, fy + 1, z], [x, fy + 3, z], "iron_bars"); for y in fy + 1..=fy + 3 { pr.porte.push([x, y, z]); } }
+            // le couloir du palier jusqu'à la salle ; sa grille (ouverte), qui retombe pendant le combat
+            let (ux, uz) = { let (x, z) = (pd - sd, pq - sq); let l = x.hypot(z); (x / l, z / l) };
+            for t in 3..=8 { for o in -2i32..=2 { let (d, q) = ((sd + ux * t as f64 - uz * o as f64).round() as i32, (sq + uz * t as f64 + ux * o as f64).round() as i32);
+                if o.abs() == 2 { cell(b, d, q, pf - 1, pf + 5, "basalt"); } else { cell(b, d, q, pf - 1, pf, "obsidian"); cell(b, d, q, pf + 1, pf + 4, "air"); cell(b, d, q, pf + 5, pf + 5, "basalt"); if t == 6 { let (x, z) = at(d as f64, q as f64); for y in pf + 1..=pf + 4 { pr.grille.push([x, y, z]); } } } } }
+            let (a0, a1) = (at(-29.0, -23.0), at(17.0, 23.0)); pr.lo = [a0.0.min(a1.0), pf + 1, a0.1.min(a1.1)]; pr.hi = [a0.0.max(a1.0), pf + 22, a0.1.max(a1.1)]; fo.primo = pr; }
         fo.antre = [eu, fy + 1, ew]; }
     let halls_r: Vec<[i32; 4]> = halls.iter().flatten().map(|(r, _)| *r).collect(); let mut tries = 0;
     for a in (0..24).map(|i| i as f64 / 24.0 * std::f64::consts::TAU + 0.13) { if fo.geants.len() >= 7 || tries > 40 { break; } tries += 1;
@@ -366,7 +409,7 @@ pub fn ilyan_spot() -> [i32; 3] {
         let (u, w) = (cx + side[0] * 42 + back[0] * -32, cz + side[1] * 42 + back[1] * -32); [u, land_top(0, u as f64, w as f64).map_or(L0, |y| y as i32) + 1, w] })
 }
 /// Les lieux d'Aethéria que reconnaissent les objectifs de quête (« zone aetheria.<nom> »), en coordonnées du monde.
-pub const ZONES: [&str; 21] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans"];
+pub const ZONES: [&str; 22] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale"];
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
     let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
     match name {
@@ -386,6 +429,7 @@ pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
         "forge" => { let (c, r) = (LANDS[1].1, LANDS[1].2 as i32); let e = bridge_pt(1, bridge_end(1) - 8, 0); w([c[0] - r - 30, 0, c[1] - r - 30], [c[0] + r + 30, CH as i32 - 1, e[1].min(c[1] + r + 30)]) }
         n @ ("atelier_dedans" | "centrale_dedans" | "arsenal_dedans") => { let name = match n { "atelier_dedans" => FORGE_HALLS[1], "centrale_dedans" => FORGE_HALLS[0], _ => FORGE_HALLS[2] };
             let (r, y, h) = placed_near(name, LANDS[1].1)?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) }
+        "primordiale" => { let p = &forge().primo; if p.vannes.is_empty() { return None; } let r = 20; let c = p.centre; w([c[0] - r, c[1] - 1, c[2] - r], [c[0] + r, c[1] + 20, c[2] + r]) }
         "labo_dedans" => { let (r, y, h) = labo()?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) }
         _ => None,
     }
@@ -918,6 +962,7 @@ pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[
     /** la jauge d'Éther ; le niveau de la lame d'Éther (0 : pas encore) ; recherché par la garde */ pub ether: f64, pub blade: u8, pub wanted: bool,
     /** les Terres corrompues : leurs créatures sont-elles là ; minuterie */ pub terres_pop: bool, pub terres_t: f64, pub terres_slots: [u8; 12],
     /** le combat de Prototype Zéro */ pub pz: crate::origines::Pz,
+    /** le combat du Titan de Bronze */ pub titan: crate::primordiale::Titan,
     /** la Forge des Titans : ses automates sont-ils là, leurs places ; l'alarme (s), les renforts déjà sortis */ pub forge_pop: bool, pub forge_slots: [u8; 12], pub alarme: f64, pub renforts: u8,
     /** NEXUS bloqué depuis (s) */ pub nexus_stuck: f64,
     /** le Bouclier d'Éther rompu jusqu'à (instant de la partie) ; la contre-attaque ouverte jusqu'à */ pub ether_rompu: f64, pub riposte: f64 }

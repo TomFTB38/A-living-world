@@ -584,6 +584,7 @@ egg_vaelkar | Œuf : Vaelkar | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y 
 egg_neant | Œuf : La manifestation du Néant | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : la manifestation du Néant. Pour essayer les créatures en créatif. |
 egg_bete_corrompue | Œuf : bête corrompue | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : une bête corrompue. Pour essayer les créatures en créatif. |
 egg_prototype_zero | Œuf : Prototype Zéro | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : Prototype Zéro. Pour essayer les créatures en créatif. |
+egg_titan_bronze | Œuf : Titan de Bronze | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Titan de Bronze. Pour essayer les créatures en créatif. |
 egg_automate_forge | Œuf : automate de la Forge | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un automate de la Forge. Pour essayer les créatures en créatif. |
 egg_automate_ancien | Œuf : automate antique | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un automate antique. Pour essayer les créatures en créatif. |
 egg_leviathan | Œuf : le Léviathan | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Léviathan. Pour essayer les créatures en créatif. |

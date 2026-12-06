@@ -73,3 +73,4 @@ pub mod capitale;
 pub mod corruption;
 pub mod personnages;
 pub mod lave;
+pub mod primordiale;

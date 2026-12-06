@@ -367,3 +367,42 @@ fn les_armes_de_l_eternite() {
     let (d, _) = alw_core::survival::weapon(Some("ether_sword")); let (d0, _) = alw_core::survival::weapon(Some("steel_sword")); println!("épée d'Éther {d:.1} ; acier {d0:.1}"); assert!(d > d0);
     s.camp.flags.insert("aeth_parade".into()); run(&mut s, 0.6); assert_eq!(s.quest_state("a2_11"), St::Terminee, "{:?}", s.camp.done);
 }
+#[test]
+fn le_titan_de_bronze_dans_la_forge_primordiale() {
+    use alw_core::{primordiale as pr, recit::St}; let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5); s.set_creative(false);
+    for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11"] { s.camp_do(&format!("quete {q} terminee")).unwrap(); } skip(&mut s); run(&mut s, 0.3);
+    assert!(s.quest_state("a2_12").active(), "la quête 12 commence");
+    let p = ae::forge().primo.clone(); let w = |q: [i32; 3]| ae::world(q);
+    // le maître des forges parle de la trempe ; la grille de la tour est ouverte
+    let m = s.npc("maitre").unwrap(); s.player.p = [m[0] + 2.5, m[1], m[2] + 2.5]; ready(&mut s); s.talk_camp("maitre"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("trempe")), "{l:?}");
+    skip(&mut s); run(&mut s, 0.5); assert!(s.camp.done.contains("a2_12.tour"), "{:?}", s.camp.done);
+    let door = w(p.porte[0]); s.player.p = [door[0] as f64 + 0.5, door[1] as f64, door[2] as f64 + 3.5]; ready(&mut s); run(&mut s, 0.5);
+    assert!(p.porte.iter().all(|q| { let c = w(*q); s.world.get(c[0], c[1], c[2]) == Some(0) }), "la grille s'ouvre : {:?}", p.porte.iter().map(|q| name(&s, w(*q))).collect::<Vec<_>>());
+    // de la halle jusqu'à la salle, à pied, par le colimaçon
+    let start = [door[0], door[1], door[2] + 3]; let c = w(p.centre); let into = ([c[0] - 4, c[1] - 1, c[2] - 4], [c[0] + 4, c[1] + 1, c[2] + 4]);
+    let ok = on_entre_a_pied(&s, start, into); println!("tour {door:?} ; salle {c:?} ; à pied {ok}"); assert!(ok, "on monte à pied jusqu'au moule");
+    for k in 0..4 { assert!(name(&s, w(p.vannes[k])).starts_with("lever"), "la vanne {k} : {}", name(&s, w(p.vannes[k]))); }
+    // la salle : le Titan s'éveille, la grille du couloir retombe ; l'objectif « descendre » est atteint
+    s.player.p = [c[0] as f64 + 9.5, c[1] as f64, c[2] as f64 + 0.5]; ready(&mut s); run(&mut s, 0.8); assert!(s.camp.done.contains("a2_12.descendre"), "{:?}", s.camp.done);
+    let sp = alw_core::hostile::species(pr::BOSS).unwrap(); let boss = |s: &Session| s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("le Titan est là");
+    let i = boss(&s); let max = s.horde.foes[i].max; println!("PV {max} ; taille {}", alw_core::hostile::bestiary().species[sp].size); assert_eq!(s.aeth.titan.phase, 1, "{:?}", s.notes);
+    assert!(p.grille.iter().any(|q| name(&s, w(*q)) == "iron_bars"), "la grille du couloir retombe");
+    // une vanne : dans le vide si le Titan est loin du moule, il chancelle et se fend s'il est dessus ; puis elle se recharge
+    let ctr = Session::primo_centre(); let v0 = w(p.vannes[0]); s.player.p = [v0[0] as f64 + 0.5, v0[1] as f64, v0[2] as f64 + 0.5];
+    let i = boss(&s); s.horde.foes[i].p = [ctr[0] + 10.0, ctr[1], ctr[2]]; assert!(s.lever_at(v0)); run(&mut s, 0.1); assert!(s.notes.iter().any(|n| n.contains("moule vide")), "{:?}", s.notes);
+    let v1 = w(p.vannes[1]); s.player.p = [v1[0] as f64 + 0.5, v1[1] as f64, v1[2] as f64 + 0.5]; let i = boss(&s); s.horde.foes[i].p = ctr; let h0 = s.horde.foes[i].hp; assert!(s.lever_at(v1)); run(&mut s, 0.05);
+    let i = boss(&s); println!("trempe : {h0:.1} -> {:.1}, chancelle {:.1}", s.horde.foes[i].hp, s.aeth.titan.stun); assert!(s.aeth.titan.stun > 3.0 && s.horde.foes[i].hp < h0 - 0.1 * max, "{:?}", s.notes);
+    assert!(name(&s, v1).starts_with("lever") && !name(&s, v1).starts_with("lever_on"), "la vanne se relève");
+    assert!(s.lever_at(v1)); run(&mut s, 0.05); assert!(s.notes.iter().any(|n| n.contains("pas encore pleine")), "elle se recharge : {:?}", s.notes);
+    // l'onde de choc : il prévient, puis frappe qui reste près
+    run(&mut s, 4.5); let mut touche = false; for _ in 0..300 { let i = boss(&s); let q = s.horde.foes[i].p; s.player.p = [q[0] + 2.0, q[1], q[2]]; s.horde.foes[i].broken = 0.0; s.vit = [100.0; 3]; run(&mut s, 0.05); if s.cause.contains("onde de choc") { touche = true; break; } }
+    assert!(s.notes.iter().any(|n| n.contains("lève les deux poings")), "il prévient : {:?}", s.notes); assert!(touche, "l'onde frappe qui reste près ({})", s.cause);
+    // phases 2 et 3
+    let i = boss(&s); s.horde.foes[i].hp = 0.5 * max; run(&mut s, 0.1); assert_eq!(s.aeth.titan.phase, 2);
+    let i = boss(&s); s.horde.foes[i].hp = 0.2 * max; run(&mut s, 0.1); assert_eq!(s.aeth.titan.phase, 3);
+    // il tombe : la grille se relève, l'objectif est atteint ; le maître des forges termine la quête
+    let i = boss(&s); s.horde.foes[i].hp = 0.0; s.horde.foes[i].dead = 0.01; s.player.p = [ctr[0] + 9.0, ctr[1], ctr[2]]; run(&mut s, 1.0);
+    assert!(s.camp.done.contains("a2_12.vaincre"), "{:?} ; {:?}", s.camp.done, s.notes);
+    let m = s.npc("maitre").unwrap(); s.player.p = [m[0] + 2.5, m[1], m[2] + 2.5]; ready(&mut s); s.talk_camp("maitre"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("silence") || x.contains("Le silence")), "{l:?}");
+    skip(&mut s); run(&mut s, 0.6); assert_eq!(s.quest_state("a2_12"), St::Terminee, "{:?}", s.camp.done);
+}

@@ -131,6 +131,9 @@ espece automate_ancien | Automate antique | niveau=3 corps=humain peau=automate 
 # L'automate de la Forge des Titans (Aethéria, acte III) : il garde la forge, voit loin et frappe fort ; on le contourne
 # plutôt qu'on ne le combat. Les dalles de détection l'appellent.
 espece automate_forge | Automate de la Forge | niveau=4 corps=humain peau=automate taille=1.3 pv=70 degats=12 marche=0.9 course=4.6 portee=2.3 vue=15 ouie=10 recharge=1.9 armement=0.75 armure=0.45 faible=marteau poids=0 groupe=1-1 fuite=0 butin=copper_ingot:1-3:0.7,iron_ingot:1-2:0.5,worn_coin:3-8:0.8
+# Le Titan de Bronze (Aethéria, acte III) : le premier Titan, fondu dans la Forge primordiale au cœur du grand volcan. Un
+# colosse de bronze trois fois haut comme un homme, lent, qui frappe le sol de son poing ; la trempe le fend.
+espece titan_bronze | Le Titan de Bronze | niveau=6 corps=humain peau=automate taille=3.0 pv=150 degats=17 marche=0.75 course=3.4 portee=3.8 vue=26 ouie=26 recharge=2.4 armement=0.85 armure=0.45 faible=marteau poids=0 groupe=1-1 fuite=0 talents=boss butin=iron_ingot:4-8:1.0,copper_ingot:4-8:1.0,worn_coin:30-60:1.0,noyau_ether:1-1:1.0
 # Le Sylvain ancestral, au cœur de la forêt sans vie : un géant d'écorce morte, les veines pleines de Néant.
 espece sylvain_ancestral | Le Sylvain ancestral | niveau=6 corps=humain peau=sylvain_ancestral taille=2.5 pv=100 degats=14 marche=0.8 course=3.8 portee=3.2 vue=20 ouie=20 recharge=2.1 armement=0.85 armure=0.35 faible=hache poids=0 groupe=1-1 fuite=0 talents=boss butin=worn_coin:40-70:1.0,oak_log:4-8:1.0
 # La Sentinelle aethérienne garde la dernière capitale : une armure d'or et de lumière, une lance d'Éther.
