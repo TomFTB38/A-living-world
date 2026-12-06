@@ -619,6 +619,63 @@ fn surface(out: &mut Vec<(&'static str, VBuf)>) {
         p.blob_m([0.0, 1.12, 0.0], [0.045, 0.045, 0.02], brd, brd, Mat::Metal); for sx in [-1.0f64, 1.0] { arc(p, [sx * 0.06, 1.1, 0.0], 0.03, 0.0, std::f64::consts::TAU, 0.0, 0.006, brd, brd, 6, 1.0); }
     });
 
+    // ---- Le Titan de Bronze : un colosse grec coulé d'une pièce, à la manière de Talos. Une cuirasse musclée (pectoraux, abdominaux
+    // en plaques), fendue au milieu de la poitrine où luit son cœur d'Éther, cyan, d'où partent des veines lumineuses ; de
+    // lourdes épaulières ; une patine vert-de-gris dans les creux, du bronze sombre et mat ailleurs (pour ne pas tourner à
+    // l'orange sous la lueur de la lave) ; un heaume corinthien à crête, la fente des yeux qui luit ; des cnémides aux jambes ;
+    // pour arme, un marteau de forge géant marqué de runes d'Éther.
+    let (bz, bz2, bzd, pat, pat2, irn, eth, eth2) = ([0.5, 0.36, 0.21], [0.38, 0.26, 0.15], [0.2, 0.13, 0.08], [0.3, 0.5, 0.43], [0.2, 0.36, 0.31], [0.3, 0.3, 0.33], [0.5, 0.95, 1.0], [0.85, 1.0, 1.0]);
+    // une lueur : une boîte qui émet sa propre lumière (le cœur, les veines, les yeux, les runes)
+    let glow = |p: &mut Pen, a: [f64; 6], c: C| crate::mesher::bx(p.q, a[0], a[1], a[2], a[3], a[4], a[5], c[0], c[1], c[2], 0.0, 255.0, 255.0, crate::mesher::kind::EMIT, true, 0.0, 255.0);
+    m("titTorso", Mat::Metal, 0.02, &|p| {
+        // le tronc : un tonneau large aux épaules, la taille serrée ; le bassin
+        egg(p, [0.0, 0.4, 0.0], [0.36, 0.32, 0.25], bz2, bz, 16); egg(p, [0.0, 0.08, 0.0], [0.25, 0.16, 0.19], bzd, bz2, 12); egg(p, [0.0, -0.08, 0.0], [0.22, 0.12, 0.17], bz2, bz, 12);
+        // la cuirasse musclée : deux pectoraux, six plaques d'abdominaux, une arête au milieu
+        for sx in [-1.0f64, 1.0] { egg(p, [sx * 0.15, 0.5, 0.17], [0.15, 0.11, 0.09], bz, bz2, 10); }
+        for (k, y) in [0.33, 0.24, 0.15].iter().enumerate() { for sx in [-1.0f64, 1.0] { let w = 0.07 - k as f64 * 0.006; p.rbox_m([sx * 0.015, *y - 0.04, 0.17, sx * (0.015 + 2.0 * w), *y + 0.04, 0.23 - k as f64 * 0.012], bz, Mat::Metal); } }
+        // le cœur d'Éther : la cuirasse fendue au milieu de la poitrine, un anneau de bronze sombre, la lueur cyan, et les veines
+        for k in 0..14 { let (a0, a1) = (k as f64 * std::f64::consts::TAU / 14.0, (k + 1) as f64 * std::f64::consts::TAU / 14.0); rod(p, [a0.sin() * 0.085, 0.47 + a0.cos() * 0.085, 0.25], [a1.sin() * 0.085, 0.47 + a1.cos() * 0.085, 0.25], 0.02, 0.02, bzd, bzd, 1); } glow(p, [-0.055, 0.415, 0.24, 0.055, 0.525, 0.275], eth); glow(p, [-0.028, 0.44, 0.27, 0.028, 0.5, 0.282], eth2);
+        for (dx, dy, l) in [(-1.0, 0.4, 0.16), (1.0, 0.5, 0.15), (-0.6, -1.0, 0.14), (0.7, -0.9, 0.12), (0.2, 1.0, 0.1)] { let n = (dx * dx + dy * dy as f64).sqrt(); let (ux, uy) = (dx / n, dy / n);
+            for k in 0..5 { let t = 0.09 + k as f64 * l / 5.0; let (x, y) = (ux * t + (k as f64 * 1.7).sin() * 0.012, 0.47 + uy * t); let z = 0.235 + 0.04 * (1.0 - (x.abs() / 0.36).min(1.0)); glow(p, [x - 0.011, y - 0.011, z, x + 0.011, y + 0.011, z + 0.02], eth); } }
+        // les épaulières : trois lames bombées, la patine dans les creux
+        for sx in [-1.0f64, 1.0] { egg(p, [sx * 0.36, 0.64, 0.0], [0.16, 0.13, 0.17], bz2, bz, 12);
+            for k in 0..3 { let y = 0.68 - k as f64 * 0.075; slab(p, [sx * 0.26, y, 0.0], [sx * (0.52 + k as f64 * 0.025), y - 0.11, 0.0], 0.36, 0.33, 0.026, [sx, 0.55, 0.0], if k == 1 { pat } else { bz }, if k == 1 { pat2 } else { bz2 }, 2); } }
+        // le dos, large, une patine le long des omoplates ; un col bas
+        for sx in [-1.0f64, 1.0] { egg(p, [sx * 0.15, 0.48, -0.17], [0.15, 0.17, 0.08], pat2, bz2, 10); } rod(p, [0.0, 0.66, 0.0], [0.0, 0.74, 0.0], 0.13, 0.11, bzd, bz2, 3);
+        // la ceinture et les ptéruges (les lanières de bronze du bas de la cuirasse)
+        arc(p, [0.0, 0.0, 0.0], 0.25, 0.0, std::f64::consts::TAU, 0.02, 0.03, bzd, bz2, 18, 0.8); for k in 0..12 { let a = (k as f64 - 5.5) * 0.48; let c = if k % 3 == 1 { pat } else { bz2 };
+            slab(p, [a.sin() * 0.2, -0.02, a.cos() * 0.16], [a.sin() * 0.27, -0.34, a.cos() * 0.22], 0.1, 0.11, 0.02, [a.sin(), -0.15, a.cos()], c, bzd, 3); }
+    });
+    m("titHead", Mat::Metal, 0.016, &|p| {
+        // le heaume corinthien : un dôme, des paragnathides (les joues) qui descendent, la fente des yeux en T qui luit
+        egg(p, [0.0, 0.16, 0.0], [0.14, 0.16, 0.15], bz2, bz, 12); rod(p, [0.0, 0.0, 0.0], [0.0, 0.06, 0.0], 0.11, 0.13, bzd, bz2, 2);
+        for sx in [-1.0f64, 1.0] { slab(p, [sx * 0.08, 0.12, 0.13], [sx * 0.06, -0.04, 0.14], 0.07, 0.05, 0.022, [sx * 0.4, 0.0, 1.0], bz, bz2, 3); }
+        slab(p, [0.0, 0.2, 0.15], [0.0, 0.04, 0.165], 0.035, 0.02, 0.02, [0.0, 0.0, 1.0], bz, bz2, 2); // le nasal
+        for sx in [-1.0f64, 1.0] { glow(p, [sx * 0.025, 0.13, 0.135, sx * 0.1, 0.155, 0.16], eth); }
+        // la crête : un éventail de lames, du front à la nuque, vert-de-gris
+        for k in 0..9 { let a = -0.2 + k as f64 * 0.32; let (y, z) = (0.17 + a.cos() * 0.15, a.sin() * -0.15); slab(p, [0.0, y, z], [0.0, y + 0.13 - (k as f64 - 4.0).abs() * 0.012, z - 0.05], 0.06, 0.035, 0.022, [1.0, 0.0, 0.0], pat, pat2, 2); }
+    });
+    m("titArm", Mat::Metal, 0.02, &|p| {
+        // le bras : une rotule, un biceps épais, le coude ; l'avant-bras gainé d'un brassard ; un poing énorme aux phalanges plaquées
+        p.blob_m([0.0, 0.0, 0.0], [0.12, 0.12, 0.12], bzd, bz2, Mat::Metal); rod(p, [0.0, -0.04, 0.0], [0.0, -0.34, 0.0], 0.1, 0.085, bz, bz2, 5);
+        p.blob_m([0.0, -0.37, 0.0], [0.09, 0.09, 0.09], bzd, irn, Mat::Metal); rod(p, [0.0, -0.4, 0.0], [0.0, -0.66, 0.02], 0.085, 0.1, bz2, bz, 5);
+        slab(p, [0.0, -0.42, 0.08], [0.0, -0.64, 0.1], 0.15, 0.17, 0.024, [0.0, 0.0, 1.0], pat, pat2, 3); for y in [-0.45, -0.61] { rod(p, [0.0, y, 0.0], [0.0, y - 0.02, 0.0], 0.105, 0.105, bzd, bzd, 1); }
+        glow(p, [-0.012, -0.62, 0.105, 0.012, -0.44, 0.117], eth); // une veine d'Éther le long du brassard
+        p.rbox_m([-0.1, -0.86, -0.07, 0.1, -0.68, 0.11], bz2, Mat::Metal); for k in 0..4 { let x = (k as f64 - 1.5) * 0.048; p.rbox_m([x - 0.022, -0.9, 0.06, x + 0.022, -0.8, 0.13], bz, Mat::Metal); }
+    });
+    m("titLeg", Mat::Metal, 0.02, &|p| {
+        // la cuisse, le genou en rotule et sa genouillère, la cnémide (la jambière grecque) vert-de-gris, le pied massif
+        p.blob_m([0.0, 0.0, 0.0], [0.12, 0.11, 0.12], bzd, bz2, Mat::Metal); rod(p, [0.0, -0.04, 0.0], [0.0, -0.4, 0.02], 0.12, 0.1, bz, bz2, 5);
+        p.blob_m([0.0, -0.43, 0.02], [0.095, 0.095, 0.095], bzd, irn, Mat::Metal); egg(p, [0.0, -0.42, 0.1], [0.08, 0.07, 0.03], bz, bz2, 8);
+        rod(p, [0.0, -0.46, 0.02], [0.0, -0.78, 0.0], 0.095, 0.08, bz2, bz, 5); slab(p, [0.0, -0.5, 0.09], [0.0, -0.78, 0.08], 0.17, 0.13, 0.024, [0.0, 0.0, 1.0], pat, pat2, 4);
+        p.rbox_m([-0.11, -0.88, -0.1, 0.11, -0.78, 0.2], bz2, Mat::Metal); p.rbox_m([-0.1, -0.88, 0.17, 0.1, -0.81, 0.26], bzd, Mat::Metal);
+    });
+    m("titHammer", Mat::Metal, 0.02, &|p| {
+        // le manche cerclé de fer, puis la tête : un bloc de bronze sombre, ses deux faces de frappe en fer, trois runes d'Éther
+        rod(p, [0.0, -0.4, 0.0], [0.0, 0.95, 0.0], 0.035, 0.035, bzd, bz2, 8); for y in [-0.3, 0.1, 0.5, 0.85] { rod(p, [0.0, y, 0.0], [0.0, y + 0.04, 0.0], 0.045, 0.045, irn, irn, 1); }
+        p.rbox_m([-0.11, 0.92, -0.26, 0.11, 1.18, 0.26], bz2, Mat::Metal); for sz in [-1.0f64, 1.0] { p.rbox_m([-0.13, 0.9, sz * 0.25 - 0.05, 0.13, 1.2, sz * 0.25 + 0.05], irn, Mat::Metal); }
+        for sx in [-1.0f64, 1.0] { for (k, z) in [-0.12, 0.0, 0.12].iter().enumerate() { let h = [0.06, 0.1, 0.06][k]; glow(p, [sx * 0.11 - 0.006, 1.05 - h * 0.5, z - 0.015, sx * 0.11 + 0.006, 1.05 + h * 0.5, z + 0.015], eth); } }
+    });
     // ---- L'Astronome : un vieillard long et maigre, dans une robe bleu de nuit semée d'étoiles d'or, une cape étoilée, un capuchon
     // bordé d'or, une longue barbe blanche, une lunette d'oculaire vissée à l'œil, des yeux qui luisent ; pour bâton, une sphère
     // armillaire (trois anneaux croisés autour d'une étoile).

@@ -1248,7 +1248,7 @@ fn capture(a: &[String]) {
                 let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); s.player.fly = true; s.player.p = [g[0] + c[0] as f64 + 4.5, g[1] + 0.6, g[2] + c[2] as f64 + 5.0]; }
             "primordiale" => { // la Forge primordiale, au cœur du volcan : le moule, la douve, le Titan de Bronze éveillé
                 for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11"] { let _ = s.camp_do(&format!("quete {q} terminee")); }
-                let c = alw_core::session::Session::primo_centre(); s.player.fly = true; s.player.p = [c[0] + 12.0, c[1] + 4.0, c[2] + 9.0]; }
+                let c = alw_core::session::Session::primo_centre(); s.player.fly = true; s.player.p = [c[0] + 14.0, c[1] + 7.0, c[2] + 10.0]; }
             "antre" => { // la forge d'Héphaïstos, au cœur du volcan : la halle, le maître des forges à son enclume
                 let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); s.player.fly = true; s.player.p = [g[0] + c[0] as f64 + 9.0, g[1] + 9.0, g[2] + c[2] as f64 + 21.0]; }
             "temple" => { // un temple d'Héphaïstos et une maison de géant, dans la Forge
