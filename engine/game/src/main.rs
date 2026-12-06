@@ -1292,7 +1292,11 @@ fn capture(a: &[String]) {
             "bouclier" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 3.0, g[2] + c[2] as f64]); }
             "antre" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 4.0, g[2] + c[2] as f64]); }
             "lave" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] - 1.0, g[2] + c[2] as f64 + 11.0]); }
-            "primordiale" => { let c = alw_core::session::Session::primo_centre(); look_at(&mut s, [c[0], c[1] + 3.0, c[2]]); }
+            "primordiale" => { // le Titan éveillé, vu de trois quarts à bonne distance (sinon il vient se coller à la caméra)
+                let c = alw_core::session::Session::primo_centre(); let sp = alw_core::hostile::species("titan_bronze");
+                let t = s.horde.foes.iter().position(|f| Some(f.sp) == sp && f.dead == 0.0);
+                if let Some(i) = t { s.horde.foes[i].p = [c[0], c[1], c[2]]; s.horde.foes[i].yaw = 0.6; s.horde.foes[i].speed = 0.0; s.player.p = [c[0] + 6.5, c[1] + 3.0, c[2] + 9.0]; look_at(&mut s, [c[0], c[1] + 4.5, c[2]]); }
+                else { look_at(&mut s, [c[0], c[1] + 3.0, c[2]]); } }
             "temple" => { let f = alw_core::aetheria::forge(); let t = f.lieux.get(3).copied().unwrap_or((0, -500)); look_at(&mut s, w([t.0, 30, t.1])); }
             "volcan" => { let c = alw_core::aetheria::LANDS[1].1; let v = alw_core::aetheria::VOLCAN.0; look_at(&mut s, w([c[0] + v[0], 105, c[1] + v[1]])); }
             "forge" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants.get(1).copied().unwrap_or(([0.0, 30.0, -580.0], 0.0)); let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 2.5, g[2] + c[2] as f64]); }
