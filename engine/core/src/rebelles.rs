@@ -54,8 +54,8 @@ impl Session {
         let p = &citadelle().cachots; let me = self.player.p; let c = crate::aetheria::DIMS[0].center; let mut o = Vec::new(); let off = self.flag("aeth_yeux_coupes");
         for (i, (e, _, _)) in p.yeux.iter().enumerate() { let e = [e[0] + c[0] as f64, e[1], e[2] + c[1] as f64]; if (e[0] - me[0]).hypot(e[2] - me[2]) > 60.0 { continue; }
             let cap = if off { p.yeux[i].1 } else { self.oeil_cap(i) }; let part = if off { "oeil_off" } else if self.aeth.cachots.alarme > 0.0 { "oeil_rouge" } else { "oeil" };
-            o.push(crate::actors::Draw { m: crate::view::trs(e[0], e[1], e[2], cap, -0.35, 1.0), r: md.part(part), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 });
-            if !off { o.push(crate::actors::Draw { m: crate::view::trs(e[0], e[1], e[2], cap, -0.35, 1.0), r: md.part(if self.aeth.cachots.alarme > 0.0 { "oeil_rai_rouge" } else { "oeil_rai" }), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 }); } }
+            o.push(crate::actors::Draw { m: crate::view::trs(e[0], e[1], e[2], cap, 0.35, 1.0), r: md.part(part), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 });
+            if !off { o.push(crate::actors::Draw { m: crate::view::trs(e[0], e[1], e[2], cap, 0.35, 1.0), r: md.part(if self.aeth.cachots.alarme > 0.0 { "oeil_rai_rouge" } else { "oeil_rai" }), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 }); } }
         o
     }
 }

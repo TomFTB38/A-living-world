@@ -1247,7 +1247,7 @@ fn capture(a: &[String]) {
             "cachots" => { // la Prison des Sans-Noms : le couloir sécurisé, ses cellules, les yeux de cristal qui le balaient
                 for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11", "a2_12", "a2_13"] { let _ = s.camp_do(&format!("quete {q} terminee")); }
                 let p = &alw_core::aetheria::citadelle().cachots; let (lo, hi) = (alw_core::aetheria::world(p.cellules.0), alw_core::aetheria::world(p.cellules.1)); s.player.fly = true; s.creative = true;
-                s.player.p = [hi[0] as f64 - 0.5, lo[1] as f64 + 1.3, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]; }
+                s.player.p = [lo[0] as f64 - 2.5, lo[1] as f64 + 2.4, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]; } // depuis la porte de la salle de surveillance
             "citadelle" | "poste" => { // la Citadelle rebelle : la forteresse et ses camps, vus de haut ; le poste des Gardiens
                 for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11", "a2_12"] { let _ = s.camp_do(&format!("quete {q} terminee")); }
                 let ci = alw_core::aetheria::citadelle(); let f = alw_core::aetheria::world(if k == "citadelle" { ci.fort } else { ci.poste }); s.player.fly = true;
@@ -1299,7 +1299,7 @@ fn capture(a: &[String]) {
             "naelia" => { let r = alw_core::aetheria::refuge(); look_at(&mut s, w([r[0], r[1] + 1, r[2]])) }
             "bouclier" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 3.0, g[2] + c[2] as f64]); }
             "antre" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 4.0, g[2] + c[2] as f64]); }
-            "cachots" => { let p = &alw_core::aetheria::citadelle().cachots; let (lo, hi) = (alw_core::aetheria::world(p.cellules.0), alw_core::aetheria::world(p.cellules.1)); look_at(&mut s, [lo[0] as f64 + 4.0, lo[1] as f64 + 2.2, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]); }
+            "cachots" => { let p = &alw_core::aetheria::citadelle().cachots; let (lo, hi) = (alw_core::aetheria::world(p.cellules.0), alw_core::aetheria::world(p.cellules.1)); look_at(&mut s, [hi[0] as f64, lo[1] as f64 + 1.6, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]); }
             "citadelle" | "poste" => { let ci = alw_core::aetheria::citadelle(); let f = alw_core::aetheria::world(if k == "citadelle" { ci.fort } else { ci.poste }); look_at(&mut s, [f[0] as f64, f[1] as f64 + 2.0, f[2] as f64]); }
             "lave" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] - 1.0, g[2] + c[2] as f64 + 11.0]); }
             "primordiale" => { // le Titan éveillé, vu de trois quarts à bonne distance (sinon il vient se coller à la caméra)
