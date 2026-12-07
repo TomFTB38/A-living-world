@@ -231,6 +231,7 @@ coeur_horloge | Cœur d'horloge | matieres | 0.6 | 1 | Le mouvement de laiton qu
 noyau_ether | Noyau d'Éther | matieres | 0.3 | 1 | Une sphère de cristal où l'Éther tourne en spirale, tirée de la centrale de la Forge des Titans. Le cœur d'un automate. |
 engrenage_aether | Engrenage d'Aether | matieres | 0.4 | 1 | Une roue dentée d'alliage d'Aether, encore tiède de la forge. Elle tourne seule quand on la lâche. |
 circuit_cristal | Circuit de cristal | matieres | 0.2 | 1 | Une plaque de cristal gravée de fils d'or, où courait la pensée d'un automate. |
+stabilisateur | Stabilisateur d'Éther | matieres | 0.8 | 4 | Un anneau de bronze serti d'un cristal turquoise qui bourdonne doucement. Il en faudra quatre pour couper le lien entre le Puits d'Éther et ce qui s'y abreuve. |
 dossier_puits | Dossier du Puits d'Éther | matieres | 0.3 | 1 | Un dossier scellé de cire blanche et or : les relevés du Puits d'Éther que la mère de Naelia avait recopiés, et la preuve que le Conseil savait. |
 registre_sans_noms | Registre des Sans-Noms | matieres | 0.4 | 1 | Un registre relié de cuir rouge, frappé du sceau des Gardiens de l'Ordre : les prisonniers de la prison du poste, sans nom, un numéro chacun. |
 patron_ether | Patron d'arme énergétique | matieres | 0.1 | 1 | Une plaque de cristal gravée : les cotes d'une lame et d'un bouclier d'Éther, tirées des chaînes de l'arsenal. |

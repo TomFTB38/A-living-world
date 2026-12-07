@@ -76,3 +76,4 @@ pub mod lave;
 pub mod primordiale;
 pub mod rebelles;
 pub mod geolier;
+pub mod pouvoirs;

@@ -1982,6 +1982,10 @@ codex geolier
 titre Le Geôlier éternel
 texte Le maître de la Prison des Sans-Noms : un soldat des Gardiens de l'Ordre que la prison a changé, pièce après pièce, en gardien mécanique. Il lance une chaîne à croc pour ramener ses proies à lui (une roulade l'esquive), allume les bouches de feu de la Fosse, et les yeux de cristal le renseignent. Quand ses protections tombent, il fuit plutôt que de mourir.
 
+codex pouvoirs_ether
+titre Les pouvoirs d'Éther
+texte Le dispositif de canalisation puise dans la jauge d'Éther, distincte de la santé et de la faim. Touche X : lancer le pouvoir choisi ; touche B : en changer. Vision d'Éther (5 points) : huit secondes durant, les ennemis, les gardes et les mécanismes proches s'allument, même derrière les murs. Foudre (20 points) : une décharge devant soi, double contre les automates, qu'elle surcharge ; un garde touché tombe assommé. Onde de choc (25 points) : repousse et ébranle tout ce qui est à six pas, et brise les murs fissurés.
+
 codex yeux_cristal
 titre Les yeux de cristal
 texte Des gemmes serties dans les murs de la Prison des Sans-Noms, qui balaient les couloirs de leur regard. Elles ne voient qu'en face d'elles, à une dizaine de pas, et ne percent pas les murs ; il leur faut un instant pour vous reconnaître. Rouges, elles ont donné l'alarme. Un pupitre, dans la salle de surveillance, les éteint toutes.

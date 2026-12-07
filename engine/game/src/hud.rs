@@ -97,12 +97,12 @@ pub struct Menu { pub open: bool, pub credits: bool, pub weather: usize, pub moo
     /// Page des commandes, conseils de départ, touches (deux par action, par leur nom), touche attendue pour une action, écran titre.
     pub controls: bool, pub tips: bool, pub binds: Vec<[String; 2]>, pub listen: Option<(usize, usize)>, pub title: Option<Title> }
 /// Les actions qu'on peut attribuer à une touche, dans l'ordre de `Menu::binds`.
-pub const ACTIONS: [&str; 16] = ["Avancer", "Reculer", "Aller à gauche", "Aller à droite", "Sauter", "Courir", "S'accroupir", "Roulade", "Inventaire et recettes", "Carte", "Journal des villages", "Vue à la troisième personne", "Tourner le bloc", "Jeter (Maj : toute la pile)", "Carnet de quête", "Lame d'Éther"];
+pub const ACTIONS: [&str; 18] = ["Avancer", "Reculer", "Aller à gauche", "Aller à droite", "Sauter", "Courir", "S'accroupir", "Roulade", "Inventaire et recettes", "Carte", "Journal des villages", "Vue à la troisième personne", "Tourner le bloc", "Jeter (Maj : toute la pile)", "Carnet de quête", "Lame d'Éther", "Pouvoir d'Éther", "Changer de pouvoir"];
 pub const A_FWD: usize = 0; pub const A_BACK: usize = 1; pub const A_LEFT: usize = 2; pub const A_RIGHT: usize = 3; pub const A_JUMP: usize = 4; pub const A_SPRINT: usize = 5; pub const A_CROUCH: usize = 6; pub const A_ROLL: usize = 7;
-pub const A_INV: usize = 8; pub const A_MAP: usize = 9; pub const A_JOURNAL: usize = 10; pub const A_VIEW: usize = 11; pub const A_TURN: usize = 12; pub const A_DROP: usize = 13; pub const A_QUEST: usize = 14; pub const A_BLADE: usize = 15;
+pub const A_INV: usize = 8; pub const A_MAP: usize = 9; pub const A_JOURNAL: usize = 10; pub const A_VIEW: usize = 11; pub const A_TURN: usize = 12; pub const A_DROP: usize = 13; pub const A_QUEST: usize = 14; pub const A_BLADE: usize = 15; pub const A_POWER: usize = 16; pub const A_POWER_NEXT: usize = 17;
 /// Touches par défaut, par leur nom affiché : ZQSD et WASD marchent toutes deux.
 pub fn default_binds() -> Vec<[String; 2]> {
-    [["Z", "W"], ["S", ""], ["Q", "A"], ["D", ""], ["Espace", ""], ["Maj", ""], ["Ctrl", ""], ["V", ""], ["E", ""], ["M", ""], ["J", ""], ["C", ""], ["R", ""], ["G", ""], ["L", ""], ["F", ""]].iter().map(|b| [b[0].to_string(), b[1].to_string()]).collect()
+    [["Z", "W"], ["S", ""], ["Q", "A"], ["D", ""], ["Espace", ""], ["Maj", ""], ["Ctrl", ""], ["V", ""], ["E", ""], ["M", ""], ["J", ""], ["C", ""], ["R", ""], ["G", ""], ["L", ""], ["F", ""], ["X", ""], ["B", ""]].iter().map(|b| [b[0].to_string(), b[1].to_string()]).collect()
 }
 impl Menu {
     pub fn new() -> Menu { Menu { open: false, credits: false, weather: 0, mood: 0, vol: [0.7, 0.7, 0.5, 0.5, 0.5, 0.5], quality: 0, confirm: false, profile: 1, hud: 1, reduce: false, marker: true, alt: false, autostep: true, controls: false, tips: true, binds: default_binds(), listen: None, title: None } }
@@ -984,6 +984,9 @@ impl Ui {
                 let (lab, c) = match e { E::Alerte | E::Combat => ("ALERTE", [1.0, 0.3, 0.25, 1.0]), E::Recherche => ("La garde vous cherche", [1.0, 0.55, 0.3, 0.95]), E::Enquete => ("Un garde enquête", [1.0, 0.72, 0.3, 0.95]), _ => ("Un garde vous observe", [1.0, 0.9, 0.4, 0.9]) };
                 let zz = 15.0 * k; let tw = Ui::text_width(lab, zz); u.text(lab, (w - tw) * 0.5, 54.0 * k, zz, c); let mw = 120.0 * k; u.rect((w - mw) * 0.5, 74.0 * k, mw, 4.0 * k, [0.1, 0.1, 0.1, 0.5]); u.rect((w - mw) * 0.5, 74.0 * k, mw * sus as f32, 4.0 * k, c); }
         }
+        // le pouvoir d'Éther choisi, son coût et sa recharge (au-dessus de la barre d'objets, à gauche)
+        if let Some((name, cost, cd)) = s.pouvoir_affiche() { let z = 14.0 * k; let lab = if cd > 0.0 { format!("{name} · {:.0} s", cd.ceil()) } else { format!("{name} · {cost:.0} (X)") };
+            let c = if cd > 0.0 || s.aeth.ether < cost { [0.6, 0.7, 0.75, 0.85] } else { [0.55, 0.92, 1.0, 1.0] }; u.text(&lab, x0, y0 - z - 40.0 * k, z, c); }
         for i in 0..9.min(INV_SIZE) {
             let x = x0 + i as f32 * (cell + gap); let on = i == s.sel;
             u.panel([x, y0, cell, cell], k, if on { [1.0, 1.0, 1.0, 0.3] } else { [0.08, 0.1, 0.09, 0.55] });

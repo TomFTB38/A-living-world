@@ -986,6 +986,7 @@ pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[
     /** le combat du Titan de Bronze */ pub titan: crate::primordiale::Titan,
     /** les yeux de cristal de la Prison des Sans-Noms */ pub cachots: crate::rebelles::Cachots,
     /** le combat du Geôlier éternel */ pub geolier: crate::geolier::Geolier,
+    /** les pouvoirs d'Éther (le choisi, les recharges, les effets) */ pub pouvoirs: crate::pouvoirs::Pouvoirs,
     /** la Forge des Titans : ses automates sont-ils là, leurs places ; l'alarme (s), les renforts déjà sortis */ pub forge_pop: bool, pub forge_slots: [u8; 12], pub alarme: f64, pub renforts: u8,
     /** NEXUS bloqué depuis (s) */ pub nexus_stuck: f64,
     /** le Bouclier d'Éther rompu jusqu'à (instant de la partie) ; la contre-attaque ouverte jusqu'à */ pub ether_rompu: f64, pub riposte: f64 }

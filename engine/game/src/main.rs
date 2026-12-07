@@ -449,6 +449,8 @@ impl ApplicationHandler for App {
                     _ if g.menu.is(hud::A_JOURNAL, &name) => { g.s.town.journal = !g.s.town.journal; }
                     _ if g.menu.is(hud::A_QUEST, &name) => { g.s.toggle_book(); }
                     _ if g.menu.is(hud::A_BLADE, &name) && !g.s.inv_open => { let m = g.s.blade_strike(); g.say(m); }
+                    _ if g.menu.is(hud::A_POWER, &name) && !g.s.inv_open => { let m = g.s.pouvoir(); g.say(m); }
+                    _ if g.menu.is(hud::A_POWER_NEXT, &name) && !g.s.inv_open => { let m = g.s.pouvoir_suivant(); g.say(m); }
                     _ if g.menu.is(hud::A_DROP, &name) && !g.s.inv_open => { let all = g.keys.contains(&KeyCode::ShiftLeft) || g.keys.contains(&KeyCode::ShiftRight); g.s.throw_held(all); }
                     _ if g.menu.is(hud::A_INV, &name) => { let on = !g.s.inv_open; g.s.inv_open = on; if !on { g.s.drop_slot(None); g.s.close_chest(); } g.grab(!on); }
                     _ if g.menu.is(hud::A_VIEW, &name) => { g.s.third = !g.s.third; let m = if g.s.third { "Troisième personne" } else { "Première personne" }; g.say(m.into()); }
@@ -1251,6 +1253,9 @@ fn capture(a: &[String]) {
                 for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11", "a2_12", "a2_13"] { let _ = s.camp_do(&format!("quete {q} terminee")); }
                 let p = &alw_core::aetheria::citadelle().cachots; let (lo, hi) = (alw_core::aetheria::world(p.cellules.0), alw_core::aetheria::world(p.cellules.1)); s.player.fly = true; s.creative = true;
                 s.player.p = [lo[0] as f64 - 2.5, lo[1] as f64 + 2.4, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]; } // depuis la porte de la salle de surveillance
+            "vision" => { // la Vision d'Éther au-dessus du poste des Gardiens : les gardes marqués d'une lueur rouge
+                for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11", "a2_12", "a2_13"] { let _ = s.camp_do(&format!("quete {q} terminee")); }
+                let f = alw_core::aetheria::world(alw_core::aetheria::citadelle().poste); s.player.fly = true; s.player.p = [f[0] as f64 + 30.0, f[1] as f64 + 14.0, f[2] as f64 + 26.0]; }
             "citadelle" | "poste" => { // la Citadelle rebelle : la forteresse et ses camps, vus de haut ; le poste des Gardiens
                 for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11", "a2_12"] { let _ = s.camp_do(&format!("quete {q} terminee")); }
                 let ci = alw_core::aetheria::citadelle(); let f = alw_core::aetheria::world(if k == "citadelle" { ci.fort } else { ci.poste }); s.player.fly = true;
@@ -1306,6 +1311,7 @@ fn capture(a: &[String]) {
                 if let Some(i) = s.horde.foes.iter().position(|f| Some(f.sp) == sp && f.dead == 0.0) { s.horde.foes[i].p = c; s.horde.foes[i].yaw = 0.8; s.horde.foes[i].speed = 0.0; }
                 s.player.p = [c[0] + 4.5, c[1] + 0.6, c[2] + 5.5]; look_at(&mut s, [c[0], c[1] + 2.0, c[2]]); }
             "cachots" => { let p = &alw_core::aetheria::citadelle().cachots; let (lo, hi) = (alw_core::aetheria::world(p.cellules.0), alw_core::aetheria::world(p.cellules.1)); look_at(&mut s, [hi[0] as f64, lo[1] as f64 + 1.6, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]); }
+            "vision" => { let f = alw_core::aetheria::world(alw_core::aetheria::citadelle().poste); look_at(&mut s, [f[0] as f64, f[1] as f64, f[2] as f64]); s.aeth.ether = 100.0; s.aeth.pouvoirs.sel = 0; let _ = s.pouvoir(); }
             "citadelle" | "poste" => { let ci = alw_core::aetheria::citadelle(); let f = alw_core::aetheria::world(if k == "citadelle" { ci.fort } else { ci.poste }); look_at(&mut s, [f[0] as f64, f[1] as f64 + 2.0, f[2] as f64]); }
             "lave" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] - 1.0, g[2] + c[2] as f64 + 11.0]); }
             "primordiale" => { // le Titan éveillé, vu de trois quarts à bonne distance (sinon il vient se coller à la caméra)

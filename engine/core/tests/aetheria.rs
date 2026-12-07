@@ -547,3 +547,29 @@ fn poursuivre_le_geolier_coute_la_mere_de_naelia() {
     skip(&mut s); run(&mut s, 0.3); assert!(s.camp.done.contains("a2_16.effondrement"));
     let k = s.npc("kessa").unwrap(); s.player.p = [k[0] + 1.5, k[1], k[2] + 1.5]; ready(&mut s); s.talk_camp("kessa"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("gravats")), "{l:?}");
 }
+#[test]
+fn les_pouvoirs_d_ether() {
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5); s.set_creative(false);
+    assert!(s.pouvoir().contains("aucun pouvoir"));
+    for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08"] { s.camp_do(&format!("quete {q} terminee")).unwrap(); } run(&mut s, 0.3);
+    assert_eq!(s.pouvoirs(), vec![0], "la Vision vient avec la fin de l'acte II"); assert_eq!(s.count("stabilisateur"), 1);
+    for q in ["a2_09", "a2_10", "a2_11", "a2_12", "a2_13", "a2_14", "a2_15", "a2_16"] { s.camp_do(&format!("quete {q} terminee")).unwrap(); } run(&mut s, 0.3);
+    assert_eq!(s.pouvoirs(), vec![0, 1, 2]); assert_eq!(s.count("stabilisateur"), 3, "un stabilisateur par acte");
+    s.aeth.ether = 100.0;
+    // la Vision
+    s.aeth.pouvoirs.sel = 0; let m = s.pouvoir(); assert!(m.contains("Vision") && s.aeth.pouvoirs.vision > 7.0, "{m}"); assert!((s.aeth.ether - 95.0).abs() < 0.5);
+    assert!(s.pouvoir().contains("encore"), "la recharge");
+    // la Foudre : un automate devant soi, surchargé (double dégâts)
+    let me = s.player.p; let k = alw_core::hostile::species("automate_forge").unwrap(); let at = [me[0] + 6.0, me[1], me[2]];
+    let i = s.horde.put(k, at, 0.0, false); s.horde.foes[i].kept = true; let h0 = s.horde.foes[i].hp;
+    s.player.yaw = std::f64::consts::FRAC_PI_2; s.player.pitch = -0.08; s.aeth.pouvoirs.sel = 1; let m = s.pouvoir(); println!("{m} ; {h0} -> {}", s.horde.foes[i].hp);
+    assert!(m.contains("surchargé") && s.horde.foes[i].hp < h0 - 12.0, "{m}"); assert!(s.aeth.pouvoirs.eclair.is_some());
+    // l'Onde de choc : ce qui est autour est repoussé et ébranlé ; un mur fissuré tombe
+    let c = [me[0].floor() as i32, me[1].floor() as i32, me[2].floor() as i32]; let cw = alw_core::blocks::by_name("cracked_wall").unwrap(); assert!(s.world.edit(c[0] - 3, c[1] + 1, c[2], cw));
+    let j = s.horde.put(k, [me[0], me[1], me[2] + 3.0], 0.0, false); s.horde.foes[j].kept = true; let h1 = s.horde.foes[j].hp;
+    s.aeth.ether = 100.0; s.aeth.pouvoirs.sel = 2; let m = s.pouvoir(); println!("{m}");
+    assert!(s.world.get(c[0] - 3, c[1] + 1, c[2]) == Some(0), "le mur fissuré est tombé : {m}"); assert!(s.horde.foes[j].hp < h1);
+    // sans assez d'Éther, rien ne part
+    s.aeth.ether = 3.0; s.aeth.pouvoirs.cd = [0.0; 3]; s.aeth.pouvoirs.sel = 1; assert!(s.pouvoir().contains("pas assez"));
+    assert!(s.pouvoir_suivant().contains("Onde"));
+}

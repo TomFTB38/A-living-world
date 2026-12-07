@@ -204,6 +204,9 @@ pub fn look(name: &str, x: f64, y: f64) -> Option<(C, f64)> {
             return Some((if line { [0.95, 0.8, 0.35] } else if dx.abs() > 0.27 || dy.abs() > 0.33 { [0.15, 0.45, 0.5] } else { [0.3, 0.8, 0.85] }, FAT)); }
         // Registre des Sans-Noms : un livre relié de cuir rouge, des fermoirs de bronze, une étiquette blanche.
         // Dossier du Puits : une chemise de parchemin, un sceau de cire blanche cerclé d'or.
+        // Stabilisateur : un anneau de bronze, un cristal turquoise au centre, deux ergots.
+        "stabilisateur" => { let (dx, dy) = (x - 0.5, y - 0.5); let r = dx.hypot(dy); if r < 0.13 { return Some(([0.35, 0.95, 0.92], FAT)); } if r > 0.22 && r < 0.34 { return Some(([0.72, 0.52, 0.25], FAT)); }
+            if dx.abs() < 0.04 && r < 0.42 && r >= 0.34 { return Some(([0.55, 0.38, 0.18], FAT)); } return None; }
         "dossier_puits" => { let (dx, dy) = (x - 0.5, y - 0.5); if dx.abs() > 0.32 || dy.abs() > 0.26 { return None; } let r = dx.hypot(dy - 0.06);
             if r < 0.08 { return Some(([0.95, 0.93, 0.86], FAT)); } if r < 0.1 { return Some(([0.85, 0.66, 0.25], FAT)); } return Some(([0.78, 0.68, 0.5], FAT)); }
         "registre_sans_noms" => { let (dx, dy) = (x - 0.5, y - 0.5); if dx.abs() > 0.28 || dy.abs() > 0.36 { return None; } if dx < -0.22 { return Some(([0.35, 0.08, 0.06], FAT)); }
