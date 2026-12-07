@@ -137,8 +137,8 @@ impl Session {
                 o.push(dr(crate::view::trs(p[0] as f64 + 0.5, p[1] as f64 + 1.0 + 0.04 * (self.elapsed * 2.0).sin(), p[2] as f64 + 0.5, yaw, 0.0, vac), md.part(if k == 4 { "projection_azrael" } else { "projection" }))); }
             for j in 0..36 { let a = j as f64 / 36.0 * std::f64::consts::TAU; let r = 1.2 + 0.9 * ((j % 3) as f64 / 2.0); let sp = self.elapsed * (0.8 + (j % 3) as f64 * 0.5);
                 o.push(dr(crate::view::trs(fa[0] + (a + sp).sin() * r, fa[1] + 0.3 * (a * 3.0 + self.elapsed).sin(), fa[2] + (a + sp).cos() * r, a + sp, 0.3, 1.0), md.part("faille_eclat"))); } }
-        // des papillons au-dessus des prés en fleurs, autour du joueur (le jour)
-        if me[1] > s.gp as f64 - 4.0 && self.sun_height() > 0.0 { let (cu, cw) = ((me[0] / 24.0).floor() as i32, (me[2] / 24.0).floor() as i32);
+        // des papillons d'Éther (leurs ailes luisent : ils boivent l'Éther qui affleure), au-dessus des prés, jour et nuit
+        if me[1] > s.gp as f64 - 4.0 { let (cu, cw) = ((me[0] / 24.0).floor() as i32, (me[2] / 24.0).floor() as i32);
             for gu in cu - 1..=cu + 1 { for gw in cw - 1..=cw + 1 { for j in 0..5 { let hh = |n: i32| crate::noise::hash_float(gu, gw, j * 7 + n, 71);
                 let (bx0, bz0) = (gu as f64 * 24.0 + hh(1) * 24.0, gw as f64 * 24.0 + hh(2) * 24.0); let l = world([0, 0, 0]);
                 let Some(gy) = crate::aetheria::land_height(3, bx0 - l[0] as f64, bz0 - l[2] as f64) else { continue };
@@ -178,7 +178,7 @@ pub fn parts() -> Vec<(&'static str, crate::mesher::VBuf)> {
         for i in 0..6 { let z0 = 0.05 + i as f64 * 0.075; q(&mut o, [0.21, 1.2 - i as f64 * 0.01, z0, 0.29, 1.27 - i as f64 * 0.01, z0 + 0.06], 1.0); } // l'avant-bras levé
         for k in 0..16 { let a = k as f64 * std::f64::consts::TAU / 16.0; let (x, z) = (a.sin() * 0.42, a.cos() * 0.42); q(&mut o, [x - 0.06, 0.0, z - 0.06, x + 0.06, 0.025, z + 0.06], 0.9); }
         o };
-    let papillon = |c: [f64; 3]| { let mut o = VBuf::new(120); bx(&mut o, 0.0, -0.005, -0.06, 0.11, 0.005, 0.05, c[0], c[1], c[2], 0.0, 255.0, 255.0, crate::mesher::kind::FLAT, true, 0.0, 255.0); bx(&mut o, 0.0, -0.005, -0.1, 0.07, 0.005, -0.05, c[0] * 0.8, c[1] * 0.8, c[2] * 0.8, 0.0, 255.0, 255.0, crate::mesher::kind::FLAT, true, 0.0, 255.0); o };
+    let papillon = |c: [f64; 3]| { let mut o = VBuf::new(120); bx(&mut o, 0.0, -0.005, -0.06, 0.11, 0.005, 0.05, c[0], c[1], c[2], 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0); bx(&mut o, 0.0, -0.005, -0.1, 0.07, 0.005, -0.05, c[0] * 0.8, c[1] * 0.8, c[2] * 0.8, 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0); o };
     let mut f = VBuf::new(80); bx(&mut f, -0.05, -0.05, -0.25, 0.05, 0.05, 0.25, 0.85, 0.55, 1.0, 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
-    vec![("anomalie", e), ("tk_eclat", t), ("colonne_fil", fil), ("projection", silhouette([0.45, 0.78, 1.0])), ("projection_azrael", silhouette([0.78, 0.45, 1.0])), ("faille_eclat", f), ("papillon_bleu", papillon([0.3, 0.6, 1.0])), ("papillon_jaune", papillon([1.0, 0.85, 0.25])), ("papillon_rose", papillon([1.0, 0.5, 0.75]))]
+    vec![("anomalie", e), ("tk_eclat", t), ("colonne_fil", fil), ("projection", silhouette([0.45, 0.78, 1.0])), ("projection_azrael", silhouette([0.78, 0.45, 1.0])), ("faille_eclat", f), ("papillon_bleu", papillon([0.35, 0.7, 1.0])), ("papillon_jaune", papillon([0.75, 0.95, 1.0])), ("papillon_rose", papillon([0.7, 0.55, 1.0]))]
 }

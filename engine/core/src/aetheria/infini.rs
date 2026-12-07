@@ -62,9 +62,9 @@ fn rocher(b: &mut B, c: [i32; 3], r: i32, seed: i32) {
         if d > rr { continue; } let k = 1.0 - d / rr; let depth = 1 + (k * r as f64 * 1.3) as i32 + (hash_float(du, dw, seed, 5) * 2.0) as i32;
         b.put([c[0] + du, c[1] - depth, c[2] + dw], [c[0] + du, c[1] - 2, c[2] + dw], "marble_black"); b.n(c[0] + du, c[1] - 1, c[2] + dw, "dirt");
         b.n(c[0] + du, c[1], c[2] + dw, if d > rr - 1.2 { "mossy_stone" } else if hash_float(du, dw, seed, 6) < 0.12 { "marble" } else { "grass" });
-        let h = hash_float(du, dw, seed, 8); if d < rr - 1.5 && h < 0.35 { b.n(c[0] + du, c[1] + 1, c[2] + dw, if h < 0.2 { "tall_grass" } else if h < 0.27 { "pink_flower" } else { "daisy" }); }
+        let h = hash_float(du, dw, seed, 8); if d < rr - 1.5 && h < 0.35 { b.n(c[0] + du, c[1] + 1, c[2] + dw, if h < 0.2 { "feather_grass" } else { "daisy" }); }
         let h = hash_float(du, dw, seed, 7); if k > 0.2 && h < 0.09 { if h < 0.04 { b.n(c[0] + du, c[1] - depth - 1, c[2] + dw, "crystal_blue_point_down_2"); } else { b.put([c[0] + du, c[1] - depth - 1 - (h * 60.0) as i32 % 4, c[2] + dw], [c[0] + du, c[1] - depth - 1, c[2] + dw], "glow_vine"); } } } }
-    if r >= 6 { super::blossom(b, c[0] + 1, c[1] + 1, c[2] - 1, 0.3 + (seed as f64 * 0.17).fract() * 0.4); }
+    if r >= 6 { bouleau(b, c[0] + 1, c[1] + 1, c[2] - 1, 0.3 + (seed as f64 * 0.17).fract() * 0.4); }
 }
 /// Une colonne de marbre (fût, chapiteau) ; brisée, elle s'arrête plus bas et ses tambours flottent au-dessus.
 fn colonne(b: &mut B, u: i32, w: i32, h: i32, brisee: bool, seed: i32) {
@@ -78,40 +78,73 @@ fn colonne(b: &mut B, u: i32, w: i32, h: i32, brisee: bool, seed: i32) {
     let (fu, fw) = (u + if hash_float(u, w, seed, 4) < 0.5 { 2 } else { -2 }, w + 1); if let Some(fy) = g(fu, fw) { b.n(fu, fy + 1, fw, "stone_pillar"); }
 }
 
+/// Une glycine des Anciens : un tronc noueux, une large couronne violette dont les grappes retombent en rideaux.
+fn glycine(b: &mut B, u: i32, y: i32, w: i32, h: f64) {
+    let t = 4 + (h * 7.0) as i32 % 2; b.put([u, y, w], [u, y + t, w], "oak_log"); b.n(u + 1, y + t - 1, w, "oak_log_x"); b.n(u - 1, y + t, w, "oak_log_x");
+    b.put([u - 3, y + t, w - 2], [u + 3, y + t + 1, w + 2], "wisteria_leaves"); b.put([u - 2, y + t, w - 3], [u + 2, y + t + 1, w + 3], "wisteria_leaves"); b.put([u - 1, y + t + 2, w - 1], [u + 1, y + t + 2, w + 1], "wisteria_leaves");
+    for (k, (du, dw)) in [(-3, -1), (3, 1), (-2, 3), (2, -3), (-3, 2), (3, -2), (0, 3), (1, -3)].iter().enumerate() { let l = 1 + (hash_float(u + du, w + dw, k as i32, 51) * 3.0) as i32; b.put([u + du, y + t - l, w + dw], [u + du, y + t - 1, w + dw], "wisteria_leaves"); }
+}
+/// Un bouleau d'argent : un fût blanc et fin, une couronne étroite et pâle.
+fn bouleau(b: &mut B, u: i32, y: i32, w: i32, h: f64) {
+    let t = 6 + (h * 9.0) as i32 % 3; b.put([u, y, w], [u, y + t, w], "birch_log");
+    b.put([u - 1, y + t - 3, w - 1], [u + 1, y + t, w + 1], "birch_leaves"); b.put([u - 2, y + t - 2, w], [u + 2, y + t - 1, w], "birch_leaves"); b.put([u, y + t - 2, w - 2], [u, y + t - 1, w + 2], "birch_leaves"); b.n(u, y + t + 1, w, "birch_leaves");
+}
+/// Une motte que l'anomalie a arrachée au sol : terre, herbe, parfois un bouleau, des lianes de lumière qui pendent.
+fn motte(b: &mut B, c: [i32; 3], r: i32, seed: i32) {
+    for du in -r..=r { for dw in -r..=r { let d = ((du * du + dw * dw) as f64).sqrt(); if d > r as f64 + 0.3 { continue; } let depth = 1 + ((r as f64 - d) * 0.9) as i32;
+        b.put([c[0] + du, c[1] - depth, c[2] + dw], [c[0] + du, c[1] - 1, c[2] + dw], "dirt"); b.n(c[0] + du, c[1], c[2] + dw, "grass");
+        let h = hash_float(du, dw, seed, 52); if d < r as f64 - 0.5 && h < 0.4 { b.n(c[0] + du, c[1] + 1, c[2] + dw, if h < 0.25 { "feather_grass" } else { "daisy" }); }
+        if h > 0.85 { b.put([c[0] + du, c[1] - depth - 1 - (h * 30.0) as i32 % 3, c[2] + dw], [c[0] + du, c[1] - depth - 1, c[2] + dw], "glow_vine"); } } }
+    if r >= 3 { bouleau(b, c[0], c[1] + 1, c[2], 0.2 + (seed as f64 * 0.31).fract() * 0.6); }
+}
 /// Les emprises où la végétation ne pousse pas : les trois bâtiments du cœur, l'avenue, le puits, le parvis et le temple,
 /// la colonne de la stèle.
 fn libre(u: i32, w: i32) -> bool {
     let dans = |a: [i32; 2], z: [i32; 2]| u >= a[0] && u <= z[0] && w >= a[1] && w <= z[1];
     !(dans([-17, 572], [17, 606]) || dans([26, 572], [62, 608]) || dans([-58, 566], [-22, 602]) || dans([-5, 440], [5, 606]) || dans([-6, 558], [6, 574]) || dans([-34, 600], [34, 690]) || dans([46, 552], [58, 568]))
 }
-/// La vie du Sanctuaire : une prairie (herbes hautes, fougères, fleurs), des cerisiers le long de l'avenue et dans la
-/// plaine, des buissons, trois étangs à nénuphars, des pans de murs moussus, des grappes de cristal ; l'avenue est pavée.
+/// La végétation du Sanctuaire raconte l'île : un lieu des Anciens, scellé depuis des siècles, où l'Éther affleure et où
+/// la gravité ne tient plus.
+/// - l'avenue sacrée : un pavage dont l'herbe et la mousse reprennent les joints, bordé des glycines qu'avaient plantées
+///   les Anciens ;
+/// - les prés, laissés à eux-mêmes : des herbes pâles (plumets, linaigrettes), des pâquerettes, des fougères sous des
+///   bosquets de bouleaux d'argent ; la plaine a repris les murs des dépendances (des pans moussus) ;
+/// - là où l'Éther affleure (les grappes de cristal) : une mousse luminescente ;
+/// - autour des anomalies : des mottes de terre arrachées au sol qui flottent avec leurs herbes, parfois un bouleau ;
+/// - devant le temple : les jardins des Anciens, encore tracés : deux bassins d'eau sombre aux nénuphars, des haies.
 fn vie(b: &mut B) {
-    // l'avenue pavée, bordée de marbre, du pont au parvis
-    for w in 440..606 { for u in -4..=4 { let Some(y) = g(u, w) else { continue }; b.n(u, y, w, if u.abs() == 4 { "marble" } else if (w + u).rem_euclid(9) == 0 { "chiseled_stone" } else { "polished_stone" }); } }
-    // des cerisiers le long de l'avenue, entre les colonnes
-    for w in (491..600).step_by(18) { for u in [-7, 7] { if let Some(y) = g(u, w) { super::blossom(b, u, y + 1, w, 0.3 + hash_float(u, w, 31, 1) * 0.4); } } }
-    // trois étangs : de l'eau dans un creux, des nénuphars, des roseaux et des pierres moussues sur la rive
-    for (i, (cu, cw, r)) in [(-62, 520, 5.5), (70, 630, 6.5), (-78, 640, 4.5)].iter().enumerate() { let Some(y0) = g(*cu, *cw) else { continue };
-        for du in -9..=9 { for dw in -9..=9 { let (u, w) = (cu + du, cw + dw); let d = ((du * du + dw * dw) as f64).sqrt() / (r * (1.0 + 0.15 * ((dw as f64).atan2(du as f64) * 3.0 + i as f64).sin())); if d > 1.45 { continue; }
-            if d <= 1.0 { b.put([u, y0 - 2, w], [u, y0 - 2, w], "dirt"); b.put([u, y0 - 1, w], [u, y0, w], "water"); b.air([u, y0 + 1, w], [u, y0 + 3, w]); if hash_float(u, w, 33, 1) < 0.12 { b.n(u, y0 + 1, w, "lily_pad"); } }
-            else { b.put([u, y0 - 3, w], [u, y0, w], if hash_float(u, w, 33, 2) < 0.35 { "mossy_stone" } else { "grass" }); b.air([u, y0 + 1, w], [u, y0 + 4, w]); let h = hash_float(u, w, 33, 3); if h < 0.45 { b.n(u, y0 + 1, w, if h < 0.25 { "cotton_grass" } else { "fern" }); } } } } }
-    // des cerisiers et des chênes dans la plaine, des buissons ; des grappes de cristal ; des pans de murs moussus
-    let mut arbres: Vec<[i32; 2]> = Vec::new();
-    for i in 0..260 { let (u, w) = (((hash_float(i, 3, 37, 1) - 0.5) * 230.0) as i32, 590 + ((hash_float(i, 3, 37, 2) - 0.5) * 230.0) as i32); if !libre(u, w) { continue; } let Some(y) = g(u, w) else { continue };
+    for w in 440..606 { for u in -4..=4 { let Some(y) = g(u, w) else { continue }; let h = hash_float(u, w, 30, 1);
+        b.n(u, y, w, if u.abs() == 4 { if h < 0.3 { "mossy_stone" } else { "marble" } } else if h < 0.1 { "grass" } else if h < 0.2 { "mossy_stone" } else if (w + u).rem_euclid(9) == 0 { "chiseled_stone" } else { "polished_stone" });
+        if h < 0.06 && u.abs() < 4 { b.n(u, y + 1, w, "tall_grass"); } } }
+    for w in (491..600).step_by(18) { for u in [-7, 7] { if let Some(y) = g(u, w) { glycine(b, u, y + 1, w, hash_float(u, w, 31, 1)); } } }
+    // les jardins des Anciens : deux bassins de part et d'autre du temple, bordés de haies taillées
+    for cu in [-44, 44] { let (cw, y0) = (640, g(cu, 640).unwrap_or(super::L0));
+        b.put([cu - 7, y0 - 3, cw - 9], [cu + 7, y0, cw + 9], "marble"); b.air([cu - 7, y0 + 1, cw - 9], [cu + 7, y0 + 4, cw + 9]); b.put([cu - 6, y0 - 2, cw - 8], [cu + 6, y0 - 2, cw + 8], "dirt"); b.put([cu - 6, y0 - 1, cw - 8], [cu + 6, y0, cw + 8], "water");
+        for (du, dw) in [(-7, -9), (7, -9), (-7, 9), (7, 9)] { b.put([cu + du, y0 + 1, cw + dw], [cu + du, y0 + 2, cw + dw], "stone_pillar"); b.n(cu + du, y0 + 3, cw + dw, "lantern"); }
+        for k in 0..14 { let (du, dw) = ((hash_float(cu, k, 32, 1) * 11.0) as i32 - 5, (hash_float(cu, k, 32, 2) * 15.0) as i32 - 7); b.n(cu + du, y0 + 1, cw + dw, "lily_pad"); }
+        for w in cw - 14..=cw + 14 { for u in [cu - 10, cu + 10] { if (w - cw).abs() > 2 { if let Some(y) = g(u, w) { b.put([u, y + 1, w], [u, y + 2, w], "oak_leaves_deep"); } } } } }
+    // des bosquets de bouleaux d'argent, des buissons, des pans de murs moussus, des grappes de cristal
+    let mut pris: Vec<[i32; 2]> = Vec::new(); let mut cristaux: Vec<[i32; 3]> = Vec::new();
+    for i in 0..260 { let (u, w) = (((hash_float(i, 3, 37, 1) - 0.5) * 230.0) as i32, 590 + ((hash_float(i, 3, 37, 2) - 0.5) * 230.0) as i32); if !libre(u, w) || (u.abs() < 58 && (626..656).contains(&w)) { continue; } let Some(y) = g(u, w) else { continue };
         if super::land_r(K, ((w - super::LANDS[K].1[1]) as f64).atan2((u - super::LANDS[K].1[0]) as f64)) - ((u - super::LANDS[K].1[0]) as f64).hypot((w - super::LANDS[K].1[1]) as f64) < 6.0 { continue; }
-        if arbres.iter().any(|a| (a[0] - u).abs() < 7 && (a[1] - w).abs() < 7) { continue; } let h = hash_float(i, 3, 37, 3);
-        if h < 0.42 { super::blossom(b, u, y + 1, w, h * 2.0); arbres.push([u, w]); }
-        else if h < 0.62 { let r = 1 + (h * 10.0) as i32 % 2; b.put([u - r, y + 1, w - 1], [u + r, y + 1, w + 1], "oak_leaves"); b.put([u - 1, y + 1, w - r], [u + 1, y + 2, w + r], "oak_leaves"); arbres.push([u, w]); }
-        else if h < 0.8 { b.put([u, y + 1, w], [u, y + 1 + (h * 20.0) as i32 % 3, w], "crystal_blue"); b.n(u + 1, y + 1, w, "crystal_blue"); b.n(u, y + 2 + (h * 20.0) as i32 % 3, w, "crystal_blue_point_up_2"); arbres.push([u, w]); }
-        else { let (len, ht) = (3 + (h * 50.0) as i32 % 4, 1 + (h * 70.0) as i32 % 4); let along = h < 0.9;
+        if pris.iter().any(|a| (a[0] - u).abs() < 6 && (a[1] - w).abs() < 6) { continue; } let h = hash_float(i, 3, 37, 3); let bosquet = super::noise().n2(u as f64 / 40.0 + 3.0, w as f64 / 40.0) > 0.1;
+        if bosquet && h < 0.6 { bouleau(b, u, y + 1, w, h * 1.6); pris.push([u, w]); }
+        else if h < 0.3 { let r = 1 + (h * 10.0) as i32 % 2; b.put([u - r, y + 1, w - 1], [u + r, y + 1, w + 1], "beech_leaves_deep"); b.put([u - 1, y + 1, w - r], [u + 1, y + 1, w + r], "beech_leaves_deep"); pris.push([u, w]); }
+        else if h < 0.62 { let t = 1 + (h * 20.0) as i32 % 3; b.put([u, y + 1, w], [u, y + t, w], "crystal_blue"); b.n(u + 1, y + 1, w, "crystal_blue"); b.n(u, y + t + 1, w, "crystal_blue_point_up_2"); cristaux.push([u, y, w]); pris.push([u, w]); }
+        else { let (len, ht) = (3 + (h * 50.0) as i32 % 4, 1 + (h * 70.0) as i32 % 4); let along = h < 0.8;
             for k in 0..len { let (uu, ww) = if along { (u + k, w) } else { (u, w + k) }; let Some(yy) = g(uu, ww) else { continue }; let top = ht - (k * 7 + i).rem_euclid(3).min(ht - 1);
-                for y2 in yy + 1..=yy + top { b.n(uu, y2, ww, if hash_float(uu, y2, ww, 39) < 0.45 { "mossy_stone" } else { "marble" }); } }
-            arbres.push([u, w]); } }
-    // la prairie : des herbes hautes, des fougères, des fleurs, en touffes (un bruit les groupe)
-    for i in 0..9000 { let (u, w) = (((hash_float(i, 5, 41, 1) - 0.5) * 250.0) as i32, 590 + ((hash_float(i, 5, 41, 2) - 0.5) * 250.0) as i32); if !libre(u, w) || arbres.iter().any(|a| (a[0] - u).abs() <= 2 && (a[1] - w).abs() <= 2) { continue; }
-        let Some(y) = g(u, w) else { continue }; let n = super::noise().n2(u as f64 / 13.0, w as f64 / 13.0); let h = hash_float(i, 5, 41, 3);
-        let p = if n > 0.25 { if h < 0.3 { "pink_flower" } else if h < 0.55 { "daisy" } else if h < 0.7 { "yellow_flower" } else { "tall_grass" } } else if n < -0.3 { if h < 0.5 { "fern" } else { "feather_grass" } } else if h < 0.7 { "tall_grass" } else if h < 0.8 { "yellow_flower" } else { "grass_deep" };
+                for y2 in yy + 1..=yy + top { b.n(uu, y2, ww, if hash_float(uu, y2, ww, 39) < 0.5 { "mossy_stone" } else { "marble" }); } }
+            pris.push([u, w]); } }
+    // l'Éther affleure autour des cristaux : une mousse qui luit
+    for c in &cristaux { for du in -3i32..=3 { for dw in -3i32..=3 { if du * du + dw * dw > 9 || (du.abs() <= 1 && dw.abs() <= 1) { continue; } let (u, w) = (c[0] + du, c[2] + dw); if !libre(u, w) { continue; } let Some(y) = g(u, w) else { continue };
+        if hash_float(u, w, 42, 1) < 0.55 { b.n(u, y, w, "glow_moss"); } } } }
+    // autour de la stèle et au-dessus de la plaine : des mottes arrachées au sol, qui flottent
+    for (i, (u, w, hh, r)) in [(40, 548, 9, 2), (70, 575, 12, 3), (48, 585, 7, 1), (78, 545, 16, 2), (-60, 545, 11, 3), (-30, 520, 14, 2), (90, 600, 9, 2), (-85, 610, 18, 3)].iter().enumerate() {
+        let Some(y) = g(*u, *w) else { continue }; motte(b, [*u, y + hh, *w], *r, 60 + i as i32); }
+    // les prés : des herbes pâles en touffes, des pâquerettes, des fougères sous les bosquets
+    for i in 0..9000 { let (u, w) = (((hash_float(i, 5, 41, 1) - 0.5) * 250.0) as i32, 590 + ((hash_float(i, 5, 41, 2) - 0.5) * 250.0) as i32); if !libre(u, w) || pris.iter().any(|a| (a[0] - u).abs() <= 2 && (a[1] - w).abs() <= 2) { continue; }
+        let Some(y) = g(u, w) else { continue }; let n = super::noise().n2(u as f64 / 13.0, w as f64 / 13.0); let bosquet = super::noise().n2(u as f64 / 40.0 + 3.0, w as f64 / 40.0) > 0.1; let h = hash_float(i, 5, 41, 3);
+        let p = if bosquet { if h < 0.55 { "fern" } else { "tall_grass" } } else if n > 0.3 { if h < 0.55 { "daisy" } else { "cotton_grass" } } else if n < -0.3 { "feather_grass" } else if h < 0.6 { "tall_grass" } else if h < 0.85 { "feather_grass" } else { "daisy" };
         b.n(u, y + 1, w, p); }
 }
 
