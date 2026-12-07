@@ -352,6 +352,7 @@ impl Models {
         for (name, o) in crate::rebelles::parts() { parts.insert(name, take(&mut all, o)); }
         for (name, o) in crate::geolier::parts() { parts.insert(name, take(&mut all, o)); }
         for (name, o) in crate::pouvoirs::parts() { parts.insert(name, take(&mut all, o)); }
+        for (name, o) in crate::infini::parts() { parts.insert(name, take(&mut all, o)); }
         let n = all.n; Models { data: all.data, n, char_verts, parts, items }
     }
     pub fn held(&self, id: &str) -> Option<Held> { self.items.get(id).copied() }

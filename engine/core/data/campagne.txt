@@ -1771,10 +1771,38 @@ objectif effondrement | drapeau aeth_effondrement_fini | La prison s'effondre : 
 objectif kessa | dialogue | Remonter par la galerie et rejoindre Kessa, à la forteresse @ kessa
 termine xp 700 ; drapeau aeth_pont4 ; drapeau aeth_lame2 ; quete a2_17 acceptee ; note Acte IV terminé. La lame d'Éther est stabilisée (niveau II). La porte du quatrième pont s'est effacée.
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Chapitre II · Acte V : « La vérité des anciens » : le quatrième pont, le Sanctuaire interdit, le Temple de l'Infini.
+# Lieux : zone aetheria.<sanctuaire|anomalie|infini_parvis|infini_equilibres|infini_pivot|infini_suspendu|infini_galerie|
+# infini_coeur>. Drapeaux posés par le moteur (infini.rs) : aeth_pouvoir_telekinesie (la stèle lue), aeth_infini_ouvert (la
+# porte du temple), aeth_passage_cache (le mur de la galerie dissous par la Vision), aeth_coeur_infini (le Cristal atteint).
+
 quete a2_17
 titre Les lois oubliées
 chapitre Chapitre II · Acte V : La vérité des anciens
-resume Au bout du quatrième pont, le Sanctuaire interdit : des temples, des ruines, et des lois de la gravité qu'on croyait immuables.
+resume Au bout du quatrième pont, le Sanctuaire interdit : des ruines où les tambours des colonnes flottent au-dessus de leurs fûts, des rochers suspendus dans le vide, et des lois de la gravité qu'on croyait immuables.
+objectif pont | zone aetheria.sanctuaire | Franchir le quatrième pont, au sud de la cité : le Sanctuaire interdit ! codex sanctuaire_interdit
+objectif anomalie | zone aetheria.anomalie | Se laisser porter par une colonne d'anomalie (un puits de lumière, à l'est) jusqu'au rocher flottant de la stèle
+objectif stele | drapeau aeth_pouvoir_telekinesie | Poser la main sur la stèle des lois oubliées ! codex pouvoirs_ether
+objectif parvis | zone aetheria.infini_parvis | Gagner le parvis du Temple de l'Infini, au bout de l'avenue des colonnes
+objectif porte | drapeau aeth_infini_ouvert | Poser un bloc d'Éther sur chacune des trois dalles du parvis (la télékinésie : X sur un bloc pour le saisir, X pour le lâcher ; X sur un levier l'actionne de loin) ! codex temple_infini
+termine xp 500 ; quete a2_18 acceptee
+
+quete a2_18
+titre Le Temple de l'Infini
+chapitre Chapitre II · Acte V : La vérité des anciens
+resume Les Anciens ont bâti ce temple pour qu'on n'y entre qu'en comprenant leurs lois : des salles qui tournent, des pierres qui paraissent et disparaissent, des murs qui n'existent pas.
+objectif equilibres | zone aetheria.infini_pivot | Franchir la salle des Équilibres (un pont d'Éther naît quand la dalle de l'autre rive porte un bloc)
+objectif pivot | zone aetheria.infini_suspendu | Traverser la salle pivotante, sur les bras de pierre qui tournent autour du pilier
+objectif gravite | zone aetheria.infini_galerie | Franchir les plateformes suspendues, puis remonter à l'étage par la colonne de gravité
+objectif passage | drapeau aeth_passage_cache | Trouver le passage de la galerie (la Vision d'Éther montre ce que l'œil ne voit pas)
+objectif coeur | drapeau aeth_coeur_infini | Atteindre le Cristal de l'Infini, au cœur du temple
+termine xp 650 ; quete a2_19 acceptee ; note Au cœur du Temple de l'Infini, un escalier monte vers le toit, scellé d'un voile d'Éther. Quelque chose y garde le temps.
+
+quete a2_19
+titre Le Gardien du Temps
+chapitre Chapitre II · Acte V : La vérité des anciens
+resume Sur le toit du Temple de l'Infini veille Chronos, l'entité que les Anciens ont chargée de protéger leurs connaissances.
 a_venir
 
 perso kessa
@@ -1982,9 +2010,17 @@ codex geolier
 titre Le Geôlier éternel
 texte Le maître de la Prison des Sans-Noms : un soldat des Gardiens de l'Ordre que la prison a changé, pièce après pièce, en gardien mécanique. Il lance une chaîne à croc pour ramener ses proies à lui (une roulade l'esquive), allume les bouches de feu de la Fosse, et les yeux de cristal le renseignent. Quand ses protections tombent, il fuit plutôt que de mourir.
 
+codex sanctuaire_interdit
+titre Le Sanctuaire interdit
+texte Le quatrième territoire, au bout du pont du sud, que le Conseil a fermé il y a des siècles. Les Anciens y étudiaient les lois du monde. Depuis, la gravité n'y obéit plus : des tambours de colonnes flottent au-dessus de leurs fûts, des rochers dérivent au-dessus de la plaine, et des colonnes de lumière soulèvent ce qui y entre. Dans les champs où l'air est lent, on tombe sans se blesser.
+
+codex temple_infini
+titre Le Temple de l'Infini
+texte Le temple des Anciens, au sud du Sanctuaire interdit. On n'y entre qu'en posant les trois blocs d'Éther du parvis sur leurs dalles. Dedans, la salle des Équilibres (un pont naît de ce qui pèse sur l'autre rive), la salle pivotante, les plateformes suspendues, la colonne de gravité, une galerie dont un mur n'existe pas, et au cœur, le Cristal de l'Infini. Un sablier ramène les blocs à leur place ; dans les gouffres, une colonne de lumière remonte qui y tombe.
+
 codex pouvoirs_ether
 titre Les pouvoirs d'Éther
-texte Le dispositif de canalisation puise dans la jauge d'Éther, distincte de la santé et de la faim. Touche X : lancer le pouvoir choisi ; touche B : en changer. Vision d'Éther (5 points) : huit secondes durant, les ennemis, les gardes et les mécanismes proches s'allument, même derrière les murs. Foudre (20 points) : une décharge devant soi, double contre les automates, qu'elle surcharge ; un garde touché tombe assommé. Onde de choc (25 points) : repousse et ébranle tout ce qui est à six pas, et brise les murs fissurés.
+texte Le dispositif de canalisation puise dans la jauge d'Éther, distincte de la santé et de la faim. Touche X : lancer le pouvoir choisi ; touche B : en changer. Vision d'Éther (5 points) : huit secondes durant, les ennemis, les gardes et les mécanismes proches s'allument, même derrière les murs. Foudre (20 points) : une décharge devant soi, double contre les automates, qu'elle surcharge ; un garde touché tombe assommé. Onde de choc (25 points) : repousse et ébranle tout ce qui est à six pas, et brise les murs fissurés. Télékinésie (6 points) : saisit un bloc d'Éther à quatorze pas, qui flotte alors devant soi et suit le regard, jusqu'à ce qu'on le lâche ; visée sur un levier, elle l'actionne de loin.
 
 codex yeux_cristal
 titre Les yeux de cristal

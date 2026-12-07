@@ -570,6 +570,126 @@ fn les_pouvoirs_d_ether() {
     s.aeth.ether = 100.0; s.aeth.pouvoirs.sel = 2; let m = s.pouvoir(); println!("{m}");
     assert!(s.world.get(c[0] - 3, c[1] + 1, c[2]) == Some(0), "le mur fissuré est tombé : {m}"); assert!(s.horde.foes[j].hp < h1);
     // sans assez d'Éther, rien ne part
-    s.aeth.ether = 3.0; s.aeth.pouvoirs.cd = [0.0; 3]; s.aeth.pouvoirs.sel = 1; assert!(s.pouvoir().contains("pas assez"));
+    s.aeth.ether = 3.0; s.aeth.pouvoirs.cd = [0.0; 4]; s.aeth.pouvoirs.sel = 1; assert!(s.pouvoir().contains("pas assez"));
     assert!(s.pouvoir_suivant().contains("Onde"));
+}
+
+/// Le même chemin à pied, mais on saute aussi par-dessus un trou d'une case (au même niveau, ou un plus bas).
+fn en_sautant(s: &Session, from: [i32; 3], into: ([i32; 3], [i32; 3])) -> bool {
+    let free = |x: i32, y: i32, z: i32| { let a = s.world.get(x, y, z).unwrap_or(1); let b = s.world.get(x, y + 1, z).unwrap_or(1); let f = s.world.get(x, y - 1, z).unwrap_or(0);
+        !alw_core::blocks::is_solid(a) && !alw_core::blocks::is_solid(b) && alw_core::blocks::is_solid(f) };
+    let air = |x: i32, y: i32, z: i32| (0..3).all(|d| !alw_core::blocks::is_solid(s.world.get(x, y + d, z).unwrap_or(1)));
+    let mut seen = std::collections::HashSet::new(); let mut q = std::collections::VecDeque::new(); q.push_back(from); seen.insert(from);
+    while let Some(p) = q.pop_front() { if seen.len() > 60000 { return false; } if (0..3).all(|i| p[i] >= into.0[i] && p[i] <= into.1[i]) { return true; }
+        for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            for dy in [0, 1, -1, -2] { let n = [p[0] + dx, p[1] + dy, p[2] + dz]; if free(n[0], n[1], n[2]) && (dy <= 0 || !alw_core::blocks::is_solid(s.world.get(p[0], p[1] + 2, p[2]).unwrap_or(1))) { if seen.insert(n) { q.push_back(n); } break; } }
+            if air(p[0] + dx, p[1], p[2] + dz) && !free(p[0] + dx, p[1], p[2] + dz) { for dy in [0, -1] { let n = [p[0] + 2 * dx, p[1] + dy, p[2] + 2 * dz]; if free(n[0], n[1], n[2]) { if seen.insert(n) { q.push_back(n); } break; } } } } }
+    false
+}
+/// Tourner le regard vers un point (le centre d'une case, par exemple).
+fn viser(s: &mut Session, t: [f64; 3]) { let e = [s.player.p[0], s.player.p[1] + 1.5, s.player.p[2]]; let d = [t[0] - e[0], t[1] - e[1], t[2] - e[2]]; s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].atan2(d[0].hypot(d[2])); }
+fn centre(q: [i32; 3]) -> [f64; 3] { [q[0] as f64 + 0.5, q[1] as f64 + 0.5, q[2] as f64 + 0.5] }
+fn au_debut_de(q: &str) -> Session {
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5); s.set_creative(false);
+    let n: usize = q[3..].parse().unwrap(); for k in 1..n { s.camp_do(&format!("quete a2_{k:02} terminee")).unwrap(); } skip(&mut s); run(&mut s, 0.3);
+    assert!(s.quest_state(q).active(), "la quête {q} commence"); s.notes.clear(); s
+}
+/// Se tenir en `at` (local, les pieds), charger, laisser passer un instant.
+fn etre(s: &mut Session, at: [f64; 3]) { let w = ae::world([at[0].floor() as i32, 0, at[2].floor() as i32]); s.player.p = [w[0] as f64 + at[0].fract().abs(), at[1], w[2] as f64 + at[2].fract().abs()]; s.player.v = [0.0; 3]; ready(s); skip(s); run(s, 1.0); }
+
+#[test]
+fn le_sanctuaire_interdit_et_la_telekinesie() {
+    use alw_core::{pouvoirs::TK, recit::St};
+    let mut s = au_debut_de("a2_17"); assert!(s.flag("aeth_pont4"), "le quatrième pont s'est ouvert à la fin de l'acte IV");
+    let z = ae::infini().clone(); let w = |q: [i32; 3]| ae::world(q);
+    // le Sanctuaire : l'avenue, à pied depuis le bout du pont
+    let e = ae::bridge_pt(3, ae::bridge_end(3) - 4, 0); let gy = ae::land_height(3, e[0] as f64 + 0.5, e[1] as f64 + 6.5).unwrap_or(ae::L0);
+    etre(&mut s, [e[0] as f64 + 0.5, gy as f64 + 1.0, e[1] as f64 + 6.5]); assert!(s.camp.done.contains("a2_17.pont"), "{:?}", s.camp.done);
+    // la colonne d'anomalie soulève jusqu'au rocher de la stèle ; on y tombe doucement
+    let c = &z.colonnes[0]; let base = [c.a[0] as f64 + 1.0, c.y0 as f64, c.a[1] as f64 + 1.0]; etre(&mut s, base);
+    let mut top: f64 = 0.0; for _ in 0..150 { run(&mut s, 1.0 / 30.0); top = top.max(s.player.p[1]); } println!("colonne : du pied {} au sommet {top:.1} (rocher {})", c.y0, z.stele[1]);
+    assert!(top > z.stele[1] as f64 - 0.5, "la colonne soulève jusqu'au dessus du rocher");
+    // la chute dans un champ d'air lent ne blesse pas : de vingt blocs de haut, on reste indemne
+    let fx = (z.stele[0] - 14) as f64 + 0.5; let gy = ae::land_height(3, fx, z.stele[2] as f64 + 0.5 - 6.0).unwrap(); etre(&mut s, [fx, z.stele[1] as f64 + 4.0, z.stele[2] as f64 + 0.5 - 6.0]);
+    s.vit = [100.0; 3]; let mut low: f64 = 0.0; for _ in 0..240 { s.tick(DT, Input::default(), Actions::default()); low = low.min(s.player.v[1]); if s.player.ground { break; } }
+    println!("chute de {} blocs : vitesse au plus {low:.1}, santé {:.0}", z.stele[1] + 4 - gy, s.vit[0]); assert!(s.player.ground && s.vit[0] > 99.0, "on se pose sans mal ({})", s.cause);
+    // la stèle : on la touche, la télékinésie vient
+    etre(&mut s, [z.stele[0] as f64 + 0.5, z.stele[1] as f64, z.stele[2] as f64 + 0.5]); assert!(s.camp.done.contains("a2_17.anomalie") && s.camp.done.contains("a2_17.stele"), "{:?}", s.camp.done);
+    assert!(s.pouvoirs().contains(&TK) && s.aeth.pouvoirs.sel == TK);
+    // le parvis : trois dalles, trois blocs ; la porte est close
+    etre(&mut s, [0.5, z.gp as f64 + 1.0, 612.5]); assert!(s.camp.done.contains("a2_17.parvis"), "{:?}", s.camp.done);
+    assert!(z.porte.iter().all(|q| name(&s, w(*q)) == "aether_glass") && z.blocs.iter().all(|q| name(&s, w(*q)) == "push_block"));
+    s.aeth.ether = 100.0;
+    // poser un bloc sur une dalle : le saisir (à sa distance), viser la dalle, le lâcher
+    let poser = |s: &mut Session, prise: [f64; 3], bloc: [i32; 3], d: usize| {
+        etre(s, prise); s.aeth.pouvoirs.cd = [0.0; 4]; viser(s, centre(w(bloc))); let m = s.pouvoir(); assert!(m.contains("flotte"), "{m}"); let (_, dist) = s.aeth.pouvoirs.tenu.unwrap();
+        // on marche jusqu'à la dalle, en le tenant (il suit le regard)
+        let p = w(z.dalles[d]); let l = z.dalles[d]; let (a0, b0) = (s.player.p, ae::world([l[0], 0, l[2]])); let dest = [b0[0] as f64 + 0.5, a0[1], b0[2] as f64 - 3.5];
+        run(s, 0.2); for k in 1..=30 { let t = k as f64 / 30.0; s.player.p = [a0[0] + (dest[0] - a0[0]) * t, a0[1], a0[2] + (dest[2] - a0[2]) * t]; s.player.v = [0.0; 3]; viser(s, [p[0] as f64 + 0.5, p[1] as f64 + 3.0, p[2] as f64 + 0.5]); run(s, 0.05); }
+        assert!(s.aeth.pouvoirs.tenu.is_some(), "on le tient encore");
+        viser(s, [p[0] as f64 + 0.5, p[1] as f64 + 0.2, p[2] as f64 + 0.5]); run(s, 0.1); let (now, _) = s.aeth.pouvoirs.tenu.unwrap(); println!("saisi à {dist:.1} ; au-dessus de la dalle : {now:?} (dalle {p:?})");
+        s.aeth.pouvoirs.cd = [0.0; 4]; let m = s.pouvoir(); println!("{m}"); run(s, 0.3); assert!(name(s, [p[0], p[1] + 1, p[2]]) == "push_block" && name(s, p).starts_with("pressure_plate_on"), "le bloc est sur la dalle {d} : {} / {}", name(s, [p[0], p[1] + 1, p[2]]), name(s, p));
+    };
+    // 1. celui de l'esplanade
+    poser(&mut s, [-8.5, z.gp as f64 + 1.0, 612.5], z.blocs[0], 0);
+    // 2. celui que l'anomalie tient en l'air, à huit blocs : hors d'atteinte à la main
+    poser(&mut s, [14.5, z.gp as f64 + 1.0, 604.5], z.blocs[1], 2);
+    // 3. celui du puits : le levier du haut du pilier, de loin ; la grille s'escamote ; on le tire du fond
+    let lv = w(z.levier_puits); etre(&mut s, [-20.5, z.gp as f64 + 1.0, 615.5]); s.aeth.pouvoirs.cd = [0.0; 4]; viser(&mut s, [lv[0] as f64 + 0.5, lv[1] as f64 + 0.8, lv[2] as f64 + 0.5]); let m = s.pouvoir(); assert!(m.contains("bascule"), "{m}"); run(&mut s, 0.4);
+    assert!(z.grille_puits.iter().all(|q| name(&s, w(*q)) == "air"), "la grille du puits s'est escamotée");
+    poser(&mut s, [-23.5, z.gp as f64 + 1.0, 616.2], z.blocs[2], 1); run(&mut s, 0.5);
+    assert!(s.flag("aeth_infini_ouvert") && z.porte.iter().all(|q| name(&s, w(*q)) == "air"), "la porte s'ouvre : {:?}", s.notes);
+    skip(&mut s); run(&mut s, 0.5); assert_eq!(s.quest_state("a2_17"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_18").active());
+}
+
+#[test]
+fn le_temple_de_l_infini() {
+    use alw_core::recit::St;
+    let mut s = au_debut_de("a2_18"); let z = ae::infini().clone(); let w = |q: [i32; 3]| ae::world(q); let f = z.f;
+    s.camp.flags.insert("aeth_pouvoir_telekinesie".into()); s.camp.flags.insert("aeth_pouvoir_vision".into()); s.aeth.ether = 100.0;
+    // la porte : les trois dalles chargées
+    etre(&mut s, [0.5, z.gp as f64 + 1.0, 612.5]); for d in &z.dalles { let p = w(*d); assert!(s.world.edit(p[0], p[1] + 1, p[2], by_name("push_block").unwrap())); } run(&mut s, 0.5);
+    assert!(s.flag("aeth_infini_ouvert"));
+    // depuis le parvis, à pied, on entre dans la salle des Équilibres, mais la tranchée arrête
+    let r1 = (w(z.salles[1].0), w(z.salles[1].1)); let piv = (w(z.salles[2].0), w(z.salles[2].1)); let sus = (w(z.salles[3].0), w(z.salles[3].1));
+    let parvis = w([0, z.gp + 1, 612]); assert!(on_entre_a_pied(&s, parvis, ([r1.0[0], f + 1, r1.0[2]], [r1.1[0], f + 1, r1.0[2] + 4])), "on entre dans le temple");
+    let nord = w([0, f + 1, 631]); assert!(!on_entre_a_pied(&s, nord, piv), "sans pont, la tranchée arrête");
+    // le bloc de la salle, sur la dalle de l'autre rive : le pont d'Éther naît
+    etre(&mut s, [0.5, f as f64 + 1.0, 631.5]); s.aeth.pouvoirs.sel = alw_core::pouvoirs::TK; viser(&mut s, centre(w(z.bloc1))); s.aeth.pouvoirs.cd = [0.0; 4]; assert!(s.pouvoir().contains("flotte"));
+    let p = w(z.dalle1); viser(&mut s, [p[0] as f64 + 0.5, p[1] as f64 + 0.2, p[2] as f64 + 0.5]); run(&mut s, 0.1); s.aeth.pouvoirs.cd = [0.0; 4]; let m = s.pouvoir(); println!("{m} ; {:?}", s.aeth.pouvoirs.tenu); run(&mut s, 0.5);
+    assert!(name(&s, p).starts_with("pressure_plate_on"), "la dalle de l'autre rive porte le bloc : {}", name(&s, [p[0], p[1] + 1, p[2]]));
+    assert!(z.pont.iter().all(|q| name(&s, w(*q)) == "aether_glass"), "le pont d'Éther"); assert!(on_entre_a_pied(&s, nord, piv), "par le pont, on gagne la salle pivotante");
+    // le sablier ramène le bloc à sa place ; le pont s'efface
+    assert!(s.lever_at(w(z.sablier))); run(&mut s, 0.5); assert!(name(&s, w(z.bloc1)) == "push_block" && z.pont.iter().all(|q| name(&s, w(*q)) == "air"), "le sablier : {:?}", s.notes);
+    // la salle pivotante : les bras en équerre tournent ; nord et est alignés, on passe ; sud et ouest, non
+    let k = s.mech.dials.iter().position(|d| d.name == "infini:pivot").unwrap(); let quai = w([-13, f + 1, 650]);
+    s.dial_set(k, 0, false); assert!(on_entre_a_pied(&s, quai, sus), "bras au nord et à l'est : on passe");
+    s.dial_set(k, 2, false); assert!(!on_entre_a_pied(&s, quai, sus), "bras au sud et à l'ouest : pas de passage");
+    // qui se tient sur un bras tourne avec lui
+    s.dial_set(k, 0, false); let a = w([-13, f + 1, 659]); s.player.p = [a[0] as f64 + 0.5, a[1] as f64, a[2] as f64 + 0.5]; s.dial_set(k, 1, false); let q = s.player.p;
+    println!("sur le bras : {a:?} -> {q:?}"); assert!((q[0] - (a[0] as f64 + 4.5)).abs() < 0.1 && (q[2] - (a[2] as f64 + 4.5)).abs() < 0.1, "le bras l'emporte d'un quart de tour");
+    // la salle suspendue : pierres et radeau ; il y a un passage quand pierres et radeau sont bien placés
+    let kp = s.mech.dials.iter().position(|d| d.name == "infini:pierres").unwrap(); let kr = s.mech.dials.iter().position(|d| d.name == "infini:radeau").unwrap();
+    let ouest = w([2, f + 1, 662]); let sud = (w([5, f + 1, 672]), w([25, f + 1, 679]));
+    let radeau = |k: i32| (w([21, f + 1, 661 + 2 * k]), w([23, f + 1, 663 + 2 * k]));
+    s.dial_set(kp, 1, false); s.dial_set(kr, 0, false); assert!(!en_sautant(&s, ouest, sud), "on ne gagne pas le rebord sud sans le radeau");
+    assert!(!on_entre_a_pied(&s, ouest, radeau(0)), "il faut sauter de pierre en pierre"); assert!(en_sautant(&s, ouest, radeau(0)), "de pierre en pierre jusqu'au radeau");
+    s.dial_set(kp, 0, false); assert!(!en_sautant(&s, ouest, radeau(0)), "les pierres B effacées : on ne passe pas");
+    s.dial_set(kr, 4, false); let r4 = radeau(4); assert!(en_sautant(&s, [r4.0[0] + 1, f + 1, r4.0[2] + 1], sud), "du radeau au bout de sa course, le rebord sud");
+    // une chute dans le gouffre : la colonne ramène au rebord ouest
+    let col = z.colonnes.iter().find(|c| c.a == [5, 657]).unwrap(); etre(&mut s, [5.5, (f - 7) as f64, 657.5]); let mut top: f64 = 0.0; for _ in 0..120 { run(&mut s, DT); top = top.max(s.player.p[1]); } assert!(top >= (col.y1 - 2) as f64, "la colonne remonte ({top:.1})");
+    // la colonne de gravité dort ; son levier la réveille et elle monte à la galerie
+    etre(&mut s, [23.5, f as f64 + 1.0, 677.5]); run(&mut s, 1.0); assert!(s.player.p[1] < (f + 3) as f64, "elle dort");
+    assert!(s.lever_at(w(z.levier_grav))); run(&mut s, 0.2); let mut top: f64 = 0.0; for _ in 0..150 { run(&mut s, DT); top = top.max(s.player.p[1]); }
+    println!("colonne de gravité : {top:.1} (galerie {})", f + 15); assert!(top > (f + 15) as f64, "jusqu'à l'étage"); assert!(s.camp.done.contains("a2_18.pivot"), "{:?}", s.camp.done);
+    etre(&mut s, [10.5, f as f64 + 15.0, 663.5]); assert!(s.camp.done.contains("a2_18.gravite"), "{:?}", s.camp.done);
+    // la galerie : le pan de mur n'existe pas ; la Vision le dissout
+    let coeur = (w(z.salles[5].0), w(z.salles[5].1)); assert!(!on_entre_a_pied(&s, w([10, f + 15, 663]), coeur), "le mur ferme le cœur");
+    assert!(z.cache.iter().all(|q| name(&s, w(*q)) == "aether_marble"), "le mur est du même marbre");
+    s.aeth.pouvoirs.sel = 0; s.aeth.pouvoirs.cd = [0.0; 4]; etre(&mut s, [4.5, f as f64 + 15.0, 663.5]); assert!(s.pouvoir().contains("Vision")); run(&mut s, 0.3);
+    assert!(s.flag("aeth_passage_cache") && z.cache.iter().all(|q| name(&s, w(*q)) == "air"), "{:?}", s.notes); assert!(on_entre_a_pied(&s, w([10, f + 15, 663]), coeur), "le passage mène au cœur");
+    // le Cristal de l'Infini ; l'escalier du toit est scellé
+    etre(&mut s, [-10.5, f as f64 + 15.0, 663.5]); run(&mut s, 0.3); assert!(s.flag("aeth_coeur_infini"), "{:?}", s.notes); skip(&mut s); run(&mut s, 0.5);
+    assert_eq!(s.quest_state("a2_18"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_19") != St::Indisponible);
+    assert!(z.sceau.iter().all(|q| name(&s, w(*q)) == "aether_glass"), "l'escalier du toit reste scellé");
 }

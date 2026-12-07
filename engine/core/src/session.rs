@@ -346,7 +346,7 @@ impl Session {
         // Les torches et les feux éclairent aussi les bêtes, les créatures et les villageois : le niveau de lumière posée
         // là où se tient chaque pièce part avec elle (la partie entière paire de `hurt`, lue par le shader).
         for d in o[n0..].iter_mut() { let lv = self.lamp_at(d.m[12].floor() as i32, (d.m[13] + 0.3).floor() as i32, d.m[14].floor() as i32); if lv > 0 { d.hurt += 2.0 * lv as f32; } }
-        o.extend(self.lava_fx_draws(md)); o.extend(self.pouvoirs_draws(md)); if self.in_aetheria() { o.extend(self.cachots_draws(md)); o.extend(self.geolier_draws(md)); }
+        o.extend(self.lava_fx_draws(md)); o.extend(self.pouvoirs_draws(md)); if self.in_aetheria() { o.extend(self.cachots_draws(md)); o.extend(self.geolier_draws(md)); o.extend(self.infini_draws(md)); }
         // Flèches en vol ou plantées, dans l'axe de leur trajectoire ; le bouchon de la ligne, qui plonge quand ça mord.
         for a in &self.arrows { let h = a.v[0].hypot(a.v[2]).max(1e-6); o.push(Draw { m: crate::view::trs(a.p[0], a.p[1], a.p[2], a.v[0].atan2(a.v[2]), -(a.v[1] / h).atan(), 1.0), r: md.part("arrow"), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 }); }
         if let Some(l) = self.line { let dip = if self.elapsed >= l.bite && self.elapsed <= l.bite + crate::outdoors::BITE_WINDOW { -0.12 - 0.05 * (self.elapsed * 18.0).sin() } else { 0.02 * (self.elapsed * 2.0).sin() }; o.push(Draw { m: crate::view::trs(l.spot[0], l.spot[1] + dip, l.spot[2], 0.0, 0.0, 1.0), r: md.part("bobber"), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 }); }

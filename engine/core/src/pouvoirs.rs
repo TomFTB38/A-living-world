@@ -7,20 +7,27 @@
 //!   créature touchée (double contre les automates, qu'elle surcharge) ou assomme un garde ;
 //! - Onde de choc (fin de l'acte IV, le Geôlier) : 25 points, 12 s ; repousse et ébranle tout ce qui est à 6 blocs, et
 //!   brise les murs fissurés prévus pour elle.
-//! Les autres (télékinésie, impulsion, barrière, lévitation, voile) viendront avec les actes suivants.
+//! - Télékinésie (acte V, la stèle des lois oubliées, au Sanctuaire interdit) : 6 points ; visée sur un bloc d'Éther (à
+//!   14 blocs), elle le saisit : il flotte à la distance où on l'a pris et suit le regard (il s'arrête devant ce qu'on vise) ;
+//!   lancée encore, elle le lâche : il tombe droit (une dalle libre juste à côté l'attire). Visée sur un levier, elle
+//!   l'actionne de loin. Un bloc lâché au-dessus du vide retourne à sa place.
+//! Les autres (impulsion, barrière, lévitation, voile) viendront avec les actes suivants.
 use crate::infiltration::ETHER_MAX;
 use crate::player::Voxels;
 use crate::session::Session;
+use crate::blocks::Id;
 
 /// Les pouvoirs : nom, drapeau qui le débloque, coût, recharge (s).
-pub const POUVOIRS: [(&str, &str, f64, f64); 3] = [("Vision d'Éther", "aeth_pouvoir_vision", 5.0, 5.0), ("Foudre", "aeth_pouvoir_foudre", 20.0, 8.0), ("Onde de choc", "aeth_pouvoir_onde", 25.0, 12.0)];
+pub const POUVOIRS: [(&str, &str, f64, f64); 4] = [("Vision d'Éther", "aeth_pouvoir_vision", 5.0, 5.0), ("Foudre", "aeth_pouvoir_foudre", 20.0, 8.0), ("Onde de choc", "aeth_pouvoir_onde", 25.0, 12.0), ("Télékinésie", "aeth_pouvoir_telekinesie", 6.0, 0.6)];
+/// L'indice de la télékinésie ; sa portée (blocs) ; la distance où flotte le bloc saisi.
+pub const TK: usize = 3; pub const TK_PORTEE: f64 = 14.0;
 /// La durée de la Vision (s), la portée de la Foudre et de l'Onde (blocs), leurs dégâts.
 pub const VISION: f64 = 8.0; pub const FOUDRE: (f64, f64) = (18.0, 14.0); pub const ONDE: (f64, f64) = (6.0, 6.0);
 /// Les espèces faites de mécanique, que la Foudre surcharge.
 const AUTOMATES: [&str; 4] = ["automate_forge", "titan_bronze", "automate", "geolier"];
 
 #[derive(Clone, Debug, Default)]
-pub struct Pouvoirs { /** le pouvoir choisi */ pub sel: usize, /** la recharge de chacun (s) */ pub cd: [f64; 3], /** la Vision encore active (s) */ pub vision: f64,
+pub struct Pouvoirs { /** le pouvoir choisi */ pub sel: usize, /** la recharge de chacun (s) */ pub cd: [f64; 4], /** le bloc d'Éther que tient la télékinésie (sa case, la distance où il flotte) */ pub tenu: Option<([i32; 3], f64)>, /** la Vision encore active (s) */ pub vision: f64,
     /** l'éclair à dessiner (du bras à l'impact, le temps qui lui reste) ; l'onde (son centre, son âge) */ pub eclair: Option<([f64; 3], [f64; 3], f64)>, pub onde: Option<([f64; 3], f64)> }
 
 impl Session {
@@ -37,10 +44,11 @@ impl Session {
     pub fn pouvoir(&mut self) -> String {
         let l = self.pouvoirs(); if l.is_empty() { return "Vous ne maîtrisez encore aucun pouvoir d'Éther.".into(); }
         let k = if l.contains(&self.aeth.pouvoirs.sel) { self.aeth.pouvoirs.sel } else { l[0] }; let (name, _, cost, cd) = POUVOIRS[k];
+        if k == TK && self.aeth.pouvoirs.tenu.is_some() { return self.tk_lacher(); }
         if self.aeth.pouvoirs.cd[k] > 0.0 { return format!("{name} : encore {:.0} s.", self.aeth.pouvoirs.cd[k].ceil()); }
         if !self.creative && self.aeth.ether < cost { return format!("{name} : pas assez d'Éther ({:.0} sur {cost:.0}).", self.aeth.ether); }
         if !self.creative { self.aeth.ether -= cost; } self.aeth.pouvoirs.cd[k] = cd;
-        match k { 0 => self.vision(), 1 => self.foudre(), _ => self.onde() }
+        match k { 0 => self.vision(), 1 => self.foudre(), 2 => self.onde(), _ => self.telekinesie() }
     }
     fn vision(&mut self) -> String { self.aeth.pouvoirs.vision = VISION; self.sound.pickup(); "Vision d'Éther : le monde se teinte de bleu, ce qui vous guette s'allume.".into() }
     /// La Foudre : le long du regard, la première créature (ou le premier garde) touchée ; un mur l'arrête.
@@ -68,6 +76,52 @@ impl Session {
         self.aeth.gardes.remove(&i);
         for g in self.aeth.gardes.values_mut() { if (g.pos[0] - at[0]).hypot(g.pos[2] - at[2]) < 12.0 && !matches!(g.etat, crate::infiltration::Etat::Combat) { g.etat = crate::infiltration::Etat::Enquete; g.vu = at; g.sus = g.sus.max(0.7); g.t = 0.0; } }
     }
+    /// L'œil et la direction du regard.
+    fn regard(&self) -> ([f64; 3], [f64; 3]) { let eye = [self.player.p[0], self.player.p[1] + 1.5, self.player.p[2]]; let (yaw, pitch) = (self.player.yaw, self.player.pitch); (eye, [yaw.sin() * pitch.cos(), pitch.sin(), yaw.cos() * pitch.cos()]) }
+    /// La télékinésie : le long du regard, le premier bloc d'Éther (saisi) ou levier (actionné) ; un mur ou une grille l'arrête.
+    fn telekinesie(&mut self) -> String {
+        let (eye, d) = self.regard(); let mut t = 0.3; let pb = crate::blocks::by_name("push_block");
+        while t < TK_PORTEE { let q = [(eye[0] + d[0] * t).floor() as i32, (eye[1] + d[1] * t).floor() as i32, (eye[2] + d[2] * t).floor() as i32]; t += 0.1;
+            let Some(b) = self.world.get(q[0], q[1], q[2]) else { break }; if b == 0 { continue; } let n = crate::blocks::BLOCKS[b as usize].name;
+            if Some(b) == pb { self.aeth.pouvoirs.tenu = Some((q, (t - 0.1).clamp(2.0, TK_PORTEE))); self.sound.pickup(); return "Télékinésie : le bloc d'Éther s'arrache au sol et flotte devant vous. (X pour le lâcher)".into(); }
+            if n.starts_with("lever") { self.lever_at(q); return "Télékinésie : le levier bascule, tiré par une main invisible.".into(); }
+            if n.starts_with("iron_bars") || crate::blocks::is_opaque(b) { break; } }
+        if !self.creative { self.aeth.ether = (self.aeth.ether + POUVOIRS[TK].2).min(ETHER_MAX); } self.aeth.pouvoirs.cd[TK] = 0.0;
+        "Télékinésie : rien à saisir (visez un bloc d'Éther ou un levier, à moins de quatorze blocs).".into()
+    }
+    /// Lâcher le bloc tenu : il tombe droit jusqu'à ce qui le porte ; au-dessus du vide, il retourne à sa place.
+    pub fn tk_lacher(&mut self) -> String {
+        let Some((c, _)) = self.aeth.pouvoirs.tenu.take() else { return String::new() }; let pb = crate::blocks::by_name("push_block").unwrap_or(0);
+        if self.world.get(c[0], c[1], c[2]) != Some(pb) { return "Télékinésie : le bloc vous a échappé.".into(); }
+        let passe = |b: Id| b == 0 || crate::blocks::BLOCKS[b as usize].name == "light_beam" || crate::blocks::is_water(b);
+        let chute = |s: &Self, x: i32, z: i32| -> Option<i32> { let mut y = c[1] - 1; while y > c[1] - 48 && s.world.get(x, y, z).is_some_and(passe) { y -= 1; } s.world.get(x, y, z).is_some_and(|b| !passe(b)).then_some(y) };
+        if let Some(y) = chute(self, c[0], c[2]) {
+            // une dalle libre juste à côté de là où il tombe l'attire : il glisse dessus
+            let plate = |s: &Self, q: [i32; 3]| s.world.get(q[0], q[1], q[2]).is_some_and(|b| crate::blocks::BLOCKS[b as usize].name == "pressure_plate") && s.world.get(q[0], q[1] + 1, q[2]) == Some(0);
+            let mut to = [c[0], y + 1, c[2]];
+            if !plate(self, [c[0], y, c[2]]) { if let Some(q) = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)].iter().map(|(dx, dz)| [c[0] + dx, y + 1, c[2] + dz]).find(|q| plate(self, *q)) { to = [q[0], q[1] + 1, q[2]]; } }
+            self.world.edit_many(&[(c[0], c[1], c[2], 0), (to[0], to[1], to[2], pb)]); self.sound.place("stone"); self.dirty = true;
+            return if to[0] != c[0] || to[2] != c[2] { "Télékinésie : le bloc d'Éther retombe et glisse sur la dalle, qui l'attire.".into() } else { "Télékinésie : le bloc d'Éther retombe.".into() }; }
+        // le vide : le bloc retourne à la place libre la plus proche parmi celles des blocs d'Éther du Sanctuaire
+        let s = crate::aetheria::infini(); let homes: Vec<[i32; 3]> = s.blocs.iter().chain(std::iter::once(&s.bloc1)).map(|q| crate::aetheria::world(*q)).filter(|h| self.world.get(h[0], h[1], h[2]) == Some(0)).collect();
+        let home = homes.iter().min_by_key(|h| (h[0] - c[0]).pow(2) + (h[2] - c[2]).pow(2)).copied();
+        let mut e = vec![(c[0], c[1], c[2], 0)]; if let Some(h) = home { e.push((h[0], h[1], h[2], pb)); } self.world.edit_many(&e); self.dirty = true;
+        "Le bloc d'Éther refuse le vide : il s'efface et reparaît à sa place.".into()
+    }
+    /// Le bloc tenu suit le regard (il flotte à trois blocs devant soi, s'il y a de la place) ; trop loin, il tombe.
+    fn tk_tick(&mut self) {
+        let Some((c, dist)) = self.aeth.pouvoirs.tenu else { return }; let pb = crate::blocks::by_name("push_block").unwrap_or(0);
+        if self.world.get(c[0], c[1], c[2]) != Some(pb) || self.dead.is_some() { self.aeth.pouvoirs.tenu = None; return; }
+        let (eye, d) = self.regard(); let me = self.player.p;
+        if ((c[0] as f64 + 0.5 - me[0]).powi(2) + (c[1] as f64 + 0.5 - me[1] - 1.0).powi(2) + (c[2] as f64 + 0.5 - me[2]).powi(2)).sqrt() > TK_PORTEE { let m = self.tk_lacher(); self.notes.push(m); return; }
+        let corps = |q: [i32; 3]| q[0] == me[0].floor() as i32 && q[2] == me[2].floor() as i32 && (q[1] == me[1].floor() as i32 || q[1] == (me[1] + 1.0).floor() as i32);
+        // le long du regard, jusqu'à sa distance : la dernière case libre avant ce qui l'arrête (on le pose ainsi « sur » ce qu'on vise)
+        let beam = crate::blocks::by_name("light_beam"); let mut best: Option<[i32; 3]> = None; let mut t = 0.6;
+        while t <= dist { let q = [(eye[0] + d[0] * t).floor() as i32, (eye[1] + d[1] * t).floor() as i32, (eye[2] + d[2] * t).floor() as i32]; t += 0.1;
+            if q == c { best = Some(q); continue; } let b = self.world.get(q[0], q[1], q[2]); if b == Some(0) { if !corps(q) { best = Some(q); } continue; } if b == beam { continue; } break; }
+        let Some(q) = best else { return }; if q == c { return; }
+        self.world.edit_many(&[(c[0], c[1], c[2], 0), (q[0], q[1], q[2], pb)]); self.aeth.pouvoirs.tenu = Some((q, dist)); self.dirty = true;
+    }
     /// L'Onde de choc : tout ce qui est à portée est repoussé et ébranlé ; les murs fissurés tombent.
     fn onde(&mut self) -> String {
         let me = self.player.p; let mut n = 0;
@@ -90,6 +144,7 @@ impl Session {
         // les stabilisateurs : un à la fin de chacun des actes II, III et IV (le quatrième viendra au Sanctuaire)
         for (q, f) in [("a2_08", "aeth_stab1"), ("a2_12", "aeth_stab2"), ("a2_16", "aeth_stab3")] {
             if !self.flag(f) && self.quest_state(q) == crate::recit::St::Terminee { self.camp.flags.insert(f.into()); let _ = self.camp_do("donne stabilisateur 1"); self.notes.push("Vous recevez un stabilisateur d'Éther.".into()); self.dirty = true; } }
+        self.tk_tick();
         let p = &mut self.aeth.pouvoirs; for c in p.cd.iter_mut() { *c = (*c - dt).max(0.0); } p.vision = (p.vision - dt).max(0.0);
         if let Some(e) = &mut p.eclair { e.2 -= dt; if e.2 <= 0.0 { p.eclair = None; } } if let Some(o) = &mut p.onde { o.1 += dt; if o.1 > 0.6 { p.onde = None; } }
         if !self.in_aetheria() && self.aeth.blade > 0 { self.aeth.ether = (self.aeth.ether + 1.0 * dt).min(ETHER_MAX); }
@@ -109,6 +164,8 @@ impl Session {
                 let q = [a[0] + d[0] * s + h(1) * jit, a[1] + d[1] * s + h(2) * jit, a[2] + d[2] * s + h(3) * jit]; let e = [q[0] - prev[0], q[1] - prev[1], q[2] - prev[2]]; let l = (e[0] * e[0] + e[1] * e[1] + e[2] * e[2]).sqrt().max(0.01);
                 let m = crate::view::trs((q[0] + prev[0]) * 0.5, (q[1] + prev[1]) * 0.5, (q[2] + prev[2]) * 0.5, e[0].atan2(e[2]), -(e[1] / l).asin(), 1.0); let mut m = m; for r in 8..11 { m[r] *= l as f32; } let _ = t;
                 o.push(dr(m, md.part("foudre_trait"))); prev = q; } }
+        if let Some((c, _)) = p.tenu { for j in 0..8 { let a = self.elapsed * 2.5 + j as f64 * std::f64::consts::TAU / 8.0; let y = c[1] as f64 + 0.5 + 0.6 * (self.elapsed * 3.0 + j as f64).sin();
+            o.push(dr(crate::view::trs(c[0] as f64 + 0.5 + a.cos() * 0.95, y, c[2] as f64 + 0.5 + a.sin() * 0.95, a, 0.0, 1.0), md.part("tk_eclat"))); } }
         if let Some((c, age)) = p.onde { let r = 0.6 + age / 0.6 * ONDE.0; for j in 0..24 { let a = j as f64 / 24.0 * std::f64::consts::TAU; o.push(dr(crate::view::trs(c[0] + a.sin() * r, c[1], c[2] + a.cos() * r, a, 0.0, 1.0 - age / 0.6 * 0.6), md.part("onde_eclat"))); } }
         o
     }
