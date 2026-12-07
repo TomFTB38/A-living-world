@@ -103,7 +103,7 @@ pub fn danger_of(biome: i32, distance: i32, adapt: i32, structure: i32, event: i
 impl Ai { pub fn name(self) -> &'static str { match self { Ai::Repos => "repos", Ai::Patrouille => "patrouille", Ai::Soupcon => "soupçon", Ai::Detection => "détection", Ai::Poursuite => "poursuite", Ai::Combat => "combat", Ai::Recherche => "recherche", Ai::Retour => "retour", Ai::Fuite => "fuite", Ai::Embuscade => "embuscade" } } }
 #[derive(Clone, Debug)]
 pub struct Foe {
-    pub sp: usize, pub p: [f64; 3], pub yaw: f64, pub hp: f64, pub max: f64, pub state: Ai, t: f64, cd: f64,
+    pub sp: usize, pub p: [f64; 3], pub yaw: f64, pub hp: f64, pub max: f64, pub state: Ai, t: f64, pub cd: f64,
     /// Attaque annoncée en cours : temps restant avant le coup (0 : pas d'attaque).
     pub wind: f64, pub hit: f64, pub phase: f64, pub speed: f64, v: [f64; 3], gy: f64, /** gardien d'un lieu : le jour ne le chasse pas */ pub kept: bool, /** un pillard de l'assaut du village (campagne) */ pub assault: bool,
     /// Où elle croit le joueur, et depuis quand elle ne l'a plus vu ; l'éveil monte avec ce qu'elle voit et entend.
@@ -632,6 +632,11 @@ fn boss_cause(s: &Species, mv: u8) -> &'static str { match (s.id, mv) {
     ("gardien", MV_ECRASE) => "Le poing du gardien de la crypte", ("gardien", MV_CHARGE) => "La ruée du gardien de la crypte", ("gardien", _) => "Les griffes du gardien de la crypte",
     (_, MV_TAILLE) => "La taille d'un chef de guerre brigand", (_, MV_ECRASE) => "La frappe écrasante d'un chef de guerre brigand", (_, MV_CHARGE) => "La ruée d'un chef de guerre brigand", _ => "La grande hache d'un chef de guerre brigand" } }
 /// Ceux qu'appelle le boss à mi-vie.
+/// Les manières de se battre des boss sculptés : elles changent la marche, la garde, l'annonce du coup et le coup.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)] pub enum BossStyle { /** à deux mains, de haut, de tout son poids */ Lourd, /** il pique */ Lancier, /** il balaie de côté */ Escrimeur, /** il projette */ Mage, /** il fait tournoyer une chaîne */ Chaine }
+pub fn boss_style(skin: &str) -> BossStyle { match skin {
+    "colosse" | "colosse_gres" | "golem_minerai" | "titan" | "sylvain_ancestral" | "racine" | "forgeron" => BossStyle::Lourd,
+    "sentinelle" | "gsoleil" | "automate" | "capitaine" => BossStyle::Lancier, "astronome" | "archimage" | "roinoye" => BossStyle::Mage, "geolier" => BossStyle::Chaine, _ => BossStyle::Escrimeur } }
 /// L'inclinaison du marteau du Titan au repos (radians).
 const TITAN_REST: f64 = 1.3;
 fn boss_calls(s: &Species) -> &'static str { match s.id { "titan_bronze" => "automate_forge", "geolier" => "garde_cachots", "gardien" | "gardien_soleil" => "rodeur", "reine_glaces" => "fantome", "automate" => "rodeur", "astronome" => "rodeur", "mere_racine" => "rodeur", "capitaine_fantome" => "brigand", "golem_minerai" => "araignee", "champion" => "brigand", "gardien_chacal" => "rodeur", "archimage" => "rodeur", "capitaine" | "premier_roi" => "archer", "colosse" | "roi_noye" => "noye", "echo_neant" => "rodeur", "colosse_gres" => "rodeur", "gardien_givre" => "fantome", "leviathan" => "noye", "sylvain_ancestral" => "sylvain", "sentinelle" => "automate_ancien", "vaelkar" => "echo_neant", "neant" => "echo_neant", _ => "brigand" } }
@@ -1112,18 +1117,46 @@ impl Horde {
                         "gsoleil" => ("gso", 0.9, 0.25, 0.56, 0.62, 0.02, 0.11, 0.0, "gsoSpear"), "premroi" => ("prr", 0.88, 0.22, 0.55, 0.62, 0.02, 0.1, 0.06, "prrSword"), "automate" => ("aut", 0.86, 0.36, 0.6, 0.7, 0.0, 0.12, 0.04, "autLance"), "titan" => ("tit", 0.9, 0.44, 0.62, 0.74, 0.03, 0.14, 0.1, "titHammer"), "geolier" => ("geo", 0.88, 0.36, 0.6, 0.72, 0.06, 0.13, 0.14, "geoChaine"), "astronome" => ("ast", 0.9, 0.2, 0.56, 0.68, 0.02, 0.09, 0.1, "astStaff"), "racine" => ("mra", 0.86, 0.3, 0.6, 0.74, 0.04, 0.13, 0.12, "mraClub"), "capitaine" => ("cpt", 0.88, 0.22, 0.58, 0.7, 0.02, 0.1, 0.05, "cptSabre"), "golem_minerai" => ("gmi", 0.84, 0.44, 0.56, 0.66, 0.08, 0.17, 0.22, "gmiMaul"), "champion" => ("chp", 0.88, 0.27, 0.58, 0.66, 0.02, 0.11, 0.04, "chpSword"), "chacal" => ("jac", 0.9, 0.24, 0.6, 0.67, 0.03, 0.1, 0.06, "jacKhopesh"), "archimage" => ("mag", 0.9, 0.22, 0.6, 0.68, 0.03, 0.09, 0.08, "magStaff"), _ => ("mfo", 0.84, 0.42, 0.58, 0.66, 0.06, 0.15, 0.1, "mfoHammer") };
                     let n = |k: &str| -> &'static str { match (pre, k) { ("sya", "T") => "syaTorso", ("sya", "H") => "syaHead", ("sya", "A") => "syaArm", ("sya", _) => "syaLeg", ("sen", "T") => "senTorso", ("sen", "H") => "senHead", ("sen", "A") => "senArm", ("sen", _) => "senLeg", ("vak", "T") => "vakTorso", ("vak", "H") => "vakHead", ("vak", "A") => "vakArm", ("vak", _) => "vakLeg", ("ggv", "T") => "ggvTorso", ("ggv", "H") => "ggvHead", ("ggv", "A") => "ggvArm", ("ggv", _) => "ggvLeg", ("cgr", "T") => "cgrTorso", ("cgr", "H") => "cgrHead", ("cgr", "A") => "cgrArm", ("cgr", _) => "cgrLeg", ("col", "T") => "colTorso", ("col", "H") => "colHead", ("col", "A") => "colArm", ("col", _) => "colLeg", ("rny", "T") => "rnyTorso", ("rny", "H") => "rnyHead", ("rny", "A") => "rnyArm", ("rny", _) => "rnyLeg",
                         ("gso", "T") => "gsoTorso", ("gso", "H") => "gsoHead", ("gso", "A") => "gsoArm", ("gso", _) => "gsoLeg", ("prr", "T") => "prrTorso", ("prr", "H") => "prrHead", ("prr", "A") => "prrArm", ("prr", _) => "prrLeg", ("geo", "T") => "geoTorso", ("geo", "H") => "geoHead", ("geo", "A") => "geoArm", ("geo", _) => "geoLeg", ("tit", "T") => "titTorso", ("tit", "H") => "titHead", ("tit", "A") => "titArm", ("tit", _) => "titLeg", ("aut", "T") => "autTorso", ("aut", "H") => "autHead", ("aut", "A") => "autArm", ("aut", _) => "autLeg", ("ast", "T") => "astTorso", ("ast", "H") => "astHead", ("ast", "A") => "astArm", ("ast", _) => "astLeg", ("mra", "T") => "mraTorso", ("mra", "H") => "mraHead", ("mra", "A") => "mraArm", ("mra", _) => "mraLeg", ("cpt", "T") => "cptTorso", ("cpt", "H") => "cptHead", ("cpt", "A") => "cptArm", ("cpt", _) => "cptLeg", ("gmi", "T") => "gmiTorso", ("gmi", "H") => "gmiHead", ("gmi", "A") => "gmiArm", ("gmi", _) => "gmiLeg", ("chp", "T") => "chpTorso", ("chp", "H") => "chpHead", ("chp", "A") => "chpArm", ("chp", _) => "chpLeg", ("jac", "T") => "jacTorso", ("jac", "H") => "jacHead", ("jac", "A") => "jacArm", ("jac", _) => "jacLeg", ("mag", "T") => "magTorso", ("mag", "H") => "magHead", ("mag", "A") => "magArm", ("mag", _) => "magLeg", (_, "T") => "mfoTorso", (_, "H") => "mfoHead", (_, "A") => "mfoArm", _ => "mfoLeg" } };
-                    let t = f.phase; let stride = sw * (0.32 + 0.28 * run); let bob = -(f.phase * 2.0).sin().abs() * 0.03 * (0.4 + run);
-                    let lean = hunch + 0.1 * run - wind * 0.25 + strike * 0.45 - flinch * 0.5;
-                    let root = mul(&base, &trs(0.0, hips + bob, 0.0, 0.06 * stride, 0.0, 1.0)); let torso = mul(&root, &trs(0.0, 0.0, 0.0, -0.08 * stride, lean, 1.0));
-                    put(n("T"), torso); put(n("H"), mul(&torso, &trs(0.0, head_y, head_z, 0.12 * (t * 0.5).sin() * (1.0 - run), -lean * 0.6 + 0.1 * wind, 1.0)));
-                    let right = -0.25 - 2.5 * wind + 2.9 * strike + 0.35 * stride; let left = -0.3 * stride - 0.5 * wind - 0.2 * strike;
-                    let ar = mul(&torso, &mul(&trs(sh_x, sh_y, 0.0, 0.0, right, 1.0), &roll_z(0.1 + 0.15 * wind))); put(n("A"), ar);
-                    // le Titan, au repos, porte son marteau tête en avant, le manche couché le long de l'avant-bras (sinon la masse lui
-                    // cache le visage) ; il le redresse en levant le bras
+                    // Chacun bouge selon sa nature (voir `BossStyle`) : les colosses s'appuient de tout leur poids et frappent à deux
+                    // mains, de haut ; les lanciers ramènent l'arme en arrière et se fendent pour piquer ; les bretteurs tournent les
+                    // épaules et balaient de côté ; les mages lèvent les deux mains et projettent ; le Geôlier fait tournoyer sa
+                    // chaîne au-dessus de sa tête, voûté, en traînant la jambe ; l'Automate se meut par à-coups, comme un mécanisme.
+                    let style = boss_style(s.skin); let jerk = pre == "aut";
+                    let t = if jerk { (f.phase * 3.0).floor() / 3.0 } else { f.phase }; let breath = (t * 0.45).sin() * (1.0 - run);
+                    let (wind, strike) = if jerk { ((wind * 4.0).round() / 4.0, (strike * 3.0).round() / 3.0) } else { (wind, strike) };
+                    let ph = if jerk { (f.phase * 3.0).floor() / 3.0 } else { f.phase };
+                    let (stride_k, bob_k) = match style { BossStyle::Lourd => (0.24 + 0.22 * run, 0.06), BossStyle::Mage => (0.16 + 0.16 * run, 0.015), BossStyle::Chaine => (0.26 + 0.2 * run, 0.05), _ => (0.32 + 0.28 * run, 0.03) };
+                    let stride = if jerk { (sw * 4.0).round() / 4.0 } else { sw } * stride_k;
+                    let bob = -(ph * 2.0).sin().abs() * bob_k * (0.4 + run);
+                    // le poids qui passe d'un pied sur l'autre (les colosses roulent des épaules), la jambe traînée du Geôlier
+                    let sway = match style { BossStyle::Lourd => 0.07 * (ph).sin() * (0.3 + run) + 0.02 * breath, BossStyle::Chaine => 0.05 * (ph).sin().max(0.0) * (0.3 + run), BossStyle::Escrimeur => 0.03 * breath, _ => 0.0 };
+                    let (lean, twist, lunge) = match style {
+                        BossStyle::Lourd => (hunch + 0.08 * run - 0.35 * wind + 0.75 * strike - flinch * 0.5, 0.0, 0.1 * strike),
+                        BossStyle::Lancier => (hunch + 0.1 * run - 0.1 * wind + 0.35 * strike - flinch * 0.5, 0.55 * wind - 0.35 * strike, 0.45 * strike - 0.12 * wind),
+                        BossStyle::Escrimeur => (hunch + 0.12 * run + 0.05 * wind + 0.2 * strike - flinch * 0.5, 0.9 * wind - 0.8 * strike + 0.06 * breath, 0.2 * strike),
+                        BossStyle::Mage => (hunch + 0.06 * run - 0.2 * wind + 0.15 * strike - flinch * 0.5, 0.0, 0.0),
+                        BossStyle::Chaine => (hunch + 0.12 + 0.08 * run - 0.15 * wind + 0.5 * strike - flinch * 0.5, 0.3 * strike, 0.15 * strike) };
+                    let root = mul(&base, &mul(&trs(0.0, hips + bob - 0.06 * strike * (style == BossStyle::Lourd) as u8 as f64, lunge, 0.06 * stride, 0.0, 1.0), &roll_z(sway)));
+                    let torso = mul(&root, &trs(0.0, 0.015 * breath, 0.0, -0.08 * stride + twist, lean, 1.0));
+                    put(n("T"), torso); put(n("H"), mul(&torso, &trs(0.0, head_y, head_z, 0.12 * (t * 0.5).sin() * (1.0 - run) - twist * 0.6, -lean * 0.6 + 0.1 * wind, 1.0)));
+                    // les bras : (tangage, écart du corps) de la main de l'arme et de l'autre ; le Geôlier fait tourner la sienne
+                    let spin = if style == BossStyle::Chaine { (f.phase * 9.0) * wind } else { 0.0 };
+                    let (right, r_roll, left, l_roll) = match style {
+                        BossStyle::Lourd => (-0.2 - 2.8 * wind + 3.1 * strike + 0.3 * stride + 0.04 * breath, 0.1 + 0.3 * wind - 0.15 * strike, -0.2 - 2.6 * wind + 2.9 * strike - 0.3 * stride + 0.04 * breath, -0.1 - 0.3 * wind + 0.15 * strike),
+                        BossStyle::Lancier => (-0.35 + 0.75 * wind - 1.35 * strike + 0.3 * stride, 0.12 + 0.1 * wind, -0.7 - 0.2 * wind + 0.5 * strike - 0.2 * stride, -0.18),
+                        BossStyle::Escrimeur => (-0.5 - 0.3 * wind - 0.75 * strike + 0.3 * stride + 0.05 * breath, 0.15 + 1.25 * wind - 1.05 * strike, -0.55 - 0.3 * wind + 0.2 * strike - 0.25 * stride, -0.2 - 0.5 * wind),
+                        BossStyle::Mage => (-0.3 - 2.4 * wind - 1.2 * strike + 0.15 * stride + 0.05 * breath, 0.15 + 0.35 * wind - 0.1 * strike, -0.3 - 2.3 * wind - 1.25 * strike - 0.15 * stride + 0.05 * breath, -0.15 - 0.35 * wind + 0.1 * strike),
+                        BossStyle::Chaine => (-0.2 - 2.9 * wind - 0.2 * strike + 0.25 * stride + 0.25 * (spin).sin() * wind, 0.1 + 0.35 * (spin).cos() * wind - 0.2 * strike, -0.35 + 0.1 * breath - 0.4 * strike - 0.2 * stride, -0.25) };
+                    let ar = mul(&torso, &mul(&trs(sh_x, sh_y + 0.01 * breath, 0.0, 0.0, right, 1.0), &roll_z(r_roll))); put(n("A"), ar);
+                    // l'arme dans la main : le Titan, au repos, porte son marteau tête en avant (sinon la masse lui cache le visage) ;
+                    // les lanciers la couchent vers l'avant pour piquer ; les bretteurs la gardent pointée devant eux
                     let rest = if pre == "tit" { TITAN_REST * (1.0 - (wind * 2.0).min(1.0)) * (1.0 - strike) } else { 0.0 };
-                    put(weapon, mul(&ar, &trs(0.0, -0.62, 0.05, 0.0, -right - lean + 1.25 * strike + 0.15 + rest, 1.0)));
-                    put(n("A"), mul(&torso, &mul(&trs(-sh_x, sh_y, 0.0, 0.0, left, 1.0), &roll_z(-0.12 - 0.1 * wind))));
-                    for sx in [-1.0f64, 1.0] { put(n("L"), mul(&root, &trs(leg_x * sx, 0.0, 0.0, 0.0, sx * stride, 1.0))); }
+                    let tilt = match style { BossStyle::Lancier => 1.35 * strike + 1.0 * wind + 0.4 * (1.0 - wind) * (1.0 - strike), BossStyle::Escrimeur => 0.6 * (1.0 - wind) * (1.0 - strike) + 0.7 * wind + 1.3 * strike, BossStyle::Lourd => 1.25 * strike, BossStyle::Mage => 0.2 * strike, BossStyle::Chaine => 0.6 * strike };
+                    put(weapon, mul(&ar, &trs(0.0, -0.62, 0.05, spin * 0.3, -right - lean + tilt + 0.15 + rest, 1.0)));
+                    put(n("A"), mul(&torso, &mul(&trs(-sh_x, sh_y + 0.01 * breath, 0.0, 0.0, left, 1.0), &roll_z(l_roll))));
+                    // les jambes : le Geôlier traîne la gauche (elle balance à peine) ; les colosses écartent les pieds
+                    for sx in [-1.0f64, 1.0] { let st = if style == BossStyle::Chaine && sx < 0.0 { stride * 0.35 } else { stride }; let spread = if style == BossStyle::Lourd { 1.15 } else { 1.0 };
+                        put(n("L"), mul(&root, &trs(leg_x * sx * spread, 0.0, 0.0, 0.0, sx * st, 1.0))); }
                     if pre == "aut" { put("autKey", mul(&torso, &mul(&trs(0.0, 0.4, -0.25, 0.0, 0.0, 1.0), &roll_z(t * 1.6)))); } // la clé qui le remonte tourne dans son dos
                 }
                 Body::Humain if s.skin == "ombre" => {
