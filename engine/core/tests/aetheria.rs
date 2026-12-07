@@ -462,7 +462,8 @@ fn la_prison_des_sans_noms() {
     s.player.p = [bas[0] as f64 + 0.5, bas[1] as f64, bas[2] as f64 + 0.5]; ready(&mut s); run(&mut s, 0.5); skip(&mut s); run(&mut s, 0.3);
     assert!(s.camp.done.contains("a2_14.descendre"), "{:?}", s.camp.done);
     let (sl, sh) = (w(p.salle.0), w(p.salle.1)); let (cl, ch) = (w(p.cellules.0), w(p.cellules.1)); let couloir = ([sh[0] + 1, cl[1], cl[2] + 5], [ch[0], ch[1], ch[2] - 5]);
-    assert!(on_entre_a_pied(&s, bas, (sl, sh)), "par le couloir, on atteint la salle de surveillance");
+    let conduit = ([sl[0] - 2, cl[1], ch[2] - 4], [ch[0] + 14, ch[1], ch[2] + 6]); // le conduit, au sud des cellules
+    assert!(a_pied_sans(&s, bas, (sl, sh), conduit), "par le couloir (sans le conduit), on atteint la salle de surveillance");
     assert!(a_pied_sans(&s, bas, (sl, sh), couloir), "par le conduit de maintenance aussi, sans passer devant les yeux");
     let gardes = s.aeth.folk.iter().filter(|x| matches!(x.kind, 6 | 7) && x.p[0] >= cl[0] as f64 - 12.0 && x.p[0] <= ch[0] as f64 + 12.0 && (x.p[2] - (cl[2] + ch[2]) as f64 * 0.5).abs() < 16.0 && x.p[1] < (cl[1] + 3) as f64).count();
     let detenus = s.aeth.folk.iter().filter(|x| x.pose == 2 && x.p[1] < (cl[1] + 3) as f64 && (x.p[2] - (cl[2] + ch[2]) as f64 * 0.5).abs() < 10.0).count(); println!("gardes du bas {gardes}, détenus {detenus}"); assert!(gardes >= 2 && detenus >= 5, "les gardes et les prisonniers ont trouvé le sol du bas");

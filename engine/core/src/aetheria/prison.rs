@@ -42,7 +42,7 @@ pub(super) fn build(b: &mut B, r: [i32; 4], gy: i32) -> Prison {
     p.postes.push((cr(su + 2, s0 + 14), -std::f64::consts::FRAC_PI_2));
     // le couloir sécurisé : vers l'ouest, trois de large, sous la prison ; les cellules de part et d'autre
     let (cw0, cw1, cu0, cu1) = (s0 + 13, s0 + 15, su - 44, su - 5);
-    salle(b, &mut p, cu0, cw0, cu1, cw1, 4, "stone_bricks", "stone_bricks_dark");
+    salle(b, &mut p, cu0, cw0, cu1, cw1, 4, "stone_bricks", "stone_bricks_dark"); b.air([cu1 + 1, ya + 1, cw0], [cu1 + 1, ya + 3, cw1]); // l'entrée, depuis le corps de garde
     p.rondes.push((cr(cu0 + 3, cw0 + 1), cr(cu1 - 2, cw0 + 1)));
     let mut k = 0; let mut u = cu0 + 2;
     while u + 3 < cu1 { for (side, w0, w1, bars) in [(0, cw0 - 5, cw0 - 2, cw0 - 1), (1, cw1 + 2, cw1 + 5, cw1 + 1)] {
@@ -59,7 +59,7 @@ pub(super) fn build(b: &mut B, r: [i32; 4], gy: i32) -> Prison {
     let (vu0, vu1) = (cu0 - 10, cu0 - 1); salle(b, &mut p, vu0, cw0 - 4, vu1, cw1 + 4, 4, "polished_stone", "stone_bricks_dark");
     for w in cw0 - 3..=cw1 + 3 { b.n(vu0 - 1, ya + 3, w, "crystal_blue"); } b.put([vu0 + 1, ya + 1, cw0 - 1], [vu0 + 1, ya + 1, cw1 + 1], "table");
     p.pupitre = [vu0 + 1, ya + 2, cw0 + 1]; b.n(vu0 + 1, ya + 2, cw0 + 1, "lever"); b.n((vu0 + vu1) / 2, ya + 4, cw0 + 1, "lantern");
-    p.salle = ([vu0, ya, cw0 - 4], [vu1, ya + 4, cw1 + 4]); b.air([cu0 - 1, ya + 1, cw0], [cu0 - 1, ya + 3, cw1]); // la porte sur le couloir p.postes.push((cr(vu0 + 5, cw1 + 2), 0.0));
+    p.salle = ([vu0, ya, cw0 - 4], [vu1, ya + 4, cw1 + 4]); b.air([cu0, ya + 1, cw0], [cu0, ya + 3, cw1]); // la porte sur le couloir (le mur est de la salle, posé sur le bout du couloir) p.postes.push((cr(vu0 + 5, cw1 + 2), 0.0));
     // les archives secrètes, au nord de la salle de surveillance : des rayonnages, la table du registre
     let (aw0, aw1) = (cw0 - 13, cw0 - 6); salle(b, &mut p, vu0, aw0, vu1, aw1, 4, "planks_dark", "stone_bricks_dark"); b.air([vu0 + 4, ya + 1, aw1 + 1], [vu0 + 5, ya + 3, cw0 - 5]);
     for u in [vu0, vu1] { b.put([u, ya + 1, aw0], [u, ya + 3, aw1], "bookshelf"); } b.put([vu0 + 2, ya + 1, aw0], [vu1 - 2, ya + 3, aw0], "bookshelf");
