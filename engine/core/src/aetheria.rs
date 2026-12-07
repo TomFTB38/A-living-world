@@ -234,7 +234,7 @@ pub fn forge() -> &'static Forge { &layout().forge }
 mod citadelle;
 mod prison;
 mod infini;
-pub use infini::{Colonne, Infini};
+pub use infini::{Colonne, Infini, ANCRE_H};
 /// Le Sanctuaire interdit et le Temple de l'Infini (acte V).
 pub fn infini() -> &'static Infini { &layout().inf }
 pub use prison::Prison;
@@ -421,7 +421,7 @@ pub fn ilyan_spot() -> [i32; 3] {
         let (u, w) = (cx + side[0] * 42 + back[0] * -32, cz + side[1] * 42 + back[1] * -32); [u, land_top(0, u as f64, w as f64).map_or(L0, |y| y as i32) + 1, w] })
 }
 /// Les lieux d'Aethéria que reconnaissent les objectifs de quête (« zone aetheria.<nom> »), en coordonnées du monde.
-pub const ZONES: [&str; 39] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives", "prison_inf", "fosse", "sanctuaire", "anomalie", "infini_parvis", "infini_equilibres", "infini_pivot", "infini_suspendu", "infini_galerie", "infini_coeur"];
+pub const ZONES: [&str; 42] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives", "prison_inf", "fosse", "sanctuaire", "anomalie", "infini_parvis", "infini_equilibres", "infini_pivot", "infini_suspendu", "infini_galerie", "infini_coeur", "infini_toit", "originel", "originel_puits"];
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
     let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
     match name {
@@ -453,6 +453,9 @@ pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
         "primordiale" => { let p = &forge().primo; if p.vannes.is_empty() { return None; } let r = 20; let c = p.centre; w([c[0] - r, c[1] - 1, c[2] - r], [c[0] + r, c[1] + 20, c[2] + r]) }
         "sanctuaire" => { let (c, r) = (LANDS[3].1, LANDS[3].2 as i32); let e = bridge_pt(3, bridge_end(3) - 8, 0); w([c[0] - r - 30, 0, e[1].max(c[1] - r - 30)], [c[0] + r + 30, CH as i32 - 1, c[1] + r + 30]) }
         "anomalie" => { let r = infini().rocher; w(r.0, r.1) }
+        "infini_toit" => { let a = infini().arene; w(a.0, a.1) }
+        "originel" => { let a = infini().orig[1]; w(a.0, a.1) }
+        "originel_puits" => { let a = infini().orig[2]; w(a.0, a.1) }
         n @ ("infini_parvis" | "infini_equilibres" | "infini_pivot" | "infini_suspendu" | "infini_galerie" | "infini_coeur") => { let k = ["infini_parvis", "infini_equilibres", "infini_pivot", "infini_suspendu", "infini_galerie", "infini_coeur"].iter().position(|x| *x == n)?; let b = infini().salles[k]; w(b.0, b.1) }
         "labo_dedans" => { let (r, y, h) = labo()?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) }
         _ => None,
@@ -995,6 +998,7 @@ pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[
     /** les yeux de cristal de la Prison des Sans-Noms */ pub cachots: crate::rebelles::Cachots,
     /** le combat du Geôlier éternel */ pub geolier: crate::geolier::Geolier,
     /** les pouvoirs d'Éther (le choisi, les recharges, les effets) */ pub pouvoirs: crate::pouvoirs::Pouvoirs,
+    /** le combat de Chronos */ pub chronos: crate::chronos::Chronos,
     /** la Forge des Titans : ses automates sont-ils là, leurs places ; l'alarme (s), les renforts déjà sortis */ pub forge_pop: bool, pub forge_slots: [u8; 12], pub alarme: f64, pub renforts: u8,
     /** NEXUS bloqué depuis (s) */ pub nexus_stuck: f64,
     /** le Bouclier d'Éther rompu jusqu'à (instant de la partie) ; la contre-attaque ouverte jusqu'à */ pub ether_rompu: f64, pub riposte: f64 }

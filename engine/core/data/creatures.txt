@@ -138,6 +138,12 @@ espece titan_bronze | Le Titan de Bronze | niveau=6 corps=humain peau=titan tail
 # Prison des Sans-Noms. Il lance sa chaîne pour vous ramener à lui, allume les bouches de feu de la Fosse, et s'enfuit
 # quand ses protections tombent.
 espece geolier | Le Geôlier éternel | niveau=6 corps=humain peau=geolier taille=1.5 pv=120 degats=13 marche=0.95 course=4.2 portee=2.4 vue=26 ouie=26 recharge=1.9 armement=0.8 armure=0.35 faible=epee poids=0 groupe=1-1 fuite=0 talents=boss butin=iron_ingot:3-6:1.0,worn_coin:20-40:1.0,chain:2-4:1.0
+# Chronos, le Gardien du Temps (Aethéria, acte V) : l'entité artificielle que les Anciens ont chargée de garder leurs
+# connaissances, sur le toit du Temple de l'Infini. Un grand automate d'or au cadran pour poitrine et au sablier pour tête ;
+# il ralentit le temps autour de vous, change la gravité, déplace les plateformes et restaure ce qu'on lui brise.
+espece chronos | Chronos, le Gardien du Temps | niveau=7 corps=humain peau=chronos taille=2.4 pv=140 degats=15 marche=0.9 course=4.4 portee=3.4 vue=28 ouie=28 recharge=2.0 armement=0.85 armure=0.4 faible=marteau poids=0 groupe=1-1 fuite=0 talents=boss butin=worn_coin:50-80:1.0,noyau_ether:1-1:1.0
+# Les rouages gardiens, petits automates que Chronos tire du passé pour le défendre.
+espece rouage_gardien | Rouage gardien | niveau=4 corps=humain peau=automate taille=0.9 pv=26 degats=6 marche=1.2 course=4.6 portee=2.0 vue=22 ouie=18 recharge=1.6 armement=0.7 armure=0.3 faible=marteau poids=0 groupe=1-1 fuite=0 talents= butin=copper_ingot:0-1:0.5
 # Les gardes des cachots, que le Geôlier appelle à l'aide.
 espece garde_cachots | Garde des cachots | niveau=4 corps=humain peau=champion taille=1.0 pv=30 degats=7 marche=1.2 course=4.4 portee=2.0 vue=22 ouie=18 recharge=1.6 armement=0.7 armure=0.2 faible=marteau poids=0 groupe=1-1 fuite=0 talents= butin=worn_coin:2-6:0.8
 # Le Sylvain ancestral, au cœur de la forêt sans vie : un géant d'écorce morte, les veines pleines de Néant.

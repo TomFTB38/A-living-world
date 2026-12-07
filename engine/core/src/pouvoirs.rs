@@ -11,14 +11,19 @@
 //!   14 blocs), elle le saisit : il flotte à la distance où on l'a pris et suit le regard (il s'arrête devant ce qu'on vise) ;
 //!   lancée encore, elle le lâche : il tombe droit (une dalle libre juste à côté l'attire). Visée sur un levier, elle
 //!   l'actionne de loin. Un bloc lâché au-dessus du vide retourne à sa place.
-//! Les autres (impulsion, barrière, lévitation, voile) viendront avec les actes suivants.
+//! - Impulsion (fin de l'acte V) : 15 points, 3 s ; un bond dans le sens du regard (et un peu vers le haut), qui bouscule ce
+//!   qu'il rencontre devant soi ;
+//! - Lévitation (fin de l'acte V) : 10 points, 8 s ; cinq secondes durant, on ne tombe plus : on plane, on traverse un vide.
+//! Les autres (barrière, voile) viendront avec les actes suivants.
 use crate::infiltration::ETHER_MAX;
 use crate::player::Voxels;
 use crate::session::Session;
 use crate::blocks::Id;
 
 /// Les pouvoirs : nom, drapeau qui le débloque, coût, recharge (s).
-pub const POUVOIRS: [(&str, &str, f64, f64); 4] = [("Vision d'Éther", "aeth_pouvoir_vision", 5.0, 5.0), ("Foudre", "aeth_pouvoir_foudre", 20.0, 8.0), ("Onde de choc", "aeth_pouvoir_onde", 25.0, 12.0), ("Télékinésie", "aeth_pouvoir_telekinesie", 6.0, 0.6)];
+pub const POUVOIRS: [(&str, &str, f64, f64); 6] = [("Vision d'Éther", "aeth_pouvoir_vision", 5.0, 5.0), ("Foudre", "aeth_pouvoir_foudre", 20.0, 8.0), ("Onde de choc", "aeth_pouvoir_onde", 25.0, 12.0), ("Télékinésie", "aeth_pouvoir_telekinesie", 6.0, 0.6), ("Impulsion", "aeth_pouvoir_impulsion", 15.0, 3.0), ("Lévitation", "aeth_pouvoir_levitation", 10.0, 8.0)];
+/// L'impulsion (vitesse du bond, blocs/s) ; la durée de la lévitation (s), la chute la plus rapide pendant qu'on lévite.
+pub const IMPULSION: f64 = 15.0; pub const LEVITATION: (f64, f64) = (5.0, -0.5);
 /// L'indice de la télékinésie ; sa portée (blocs) ; la distance où flotte le bloc saisi.
 pub const TK: usize = 3; pub const TK_PORTEE: f64 = 14.0;
 /// La durée de la Vision (s), la portée de la Foudre et de l'Onde (blocs), leurs dégâts.
@@ -27,7 +32,7 @@ pub const VISION: f64 = 8.0; pub const FOUDRE: (f64, f64) = (18.0, 14.0); pub co
 const AUTOMATES: [&str; 4] = ["automate_forge", "titan_bronze", "automate", "geolier"];
 
 #[derive(Clone, Debug, Default)]
-pub struct Pouvoirs { /** le pouvoir choisi */ pub sel: usize, /** la recharge de chacun (s) */ pub cd: [f64; 4], /** le bloc d'Éther que tient la télékinésie (sa case, la distance où il flotte) */ pub tenu: Option<([i32; 3], f64)>, /** la Vision encore active (s) */ pub vision: f64,
+pub struct Pouvoirs { /** le pouvoir choisi */ pub sel: usize, /** la recharge de chacun (s) */ pub cd: [f64; 6], /** la lévitation encore (s) ; l'élan de l'impulsion (le temps qu'il dure, sa vitesse) */ pub lev: f64, pub elan: (f64, [f64; 2]), /** le bloc d'Éther que tient la télékinésie (sa case, la distance où il flotte) */ pub tenu: Option<([i32; 3], f64)>, /** la Vision encore active (s) */ pub vision: f64,
     /** l'éclair à dessiner (du bras à l'impact, le temps qui lui reste) ; l'onde (son centre, son âge) */ pub eclair: Option<([f64; 3], [f64; 3], f64)>, pub onde: Option<([f64; 3], f64)> }
 
 impl Session {
@@ -48,7 +53,7 @@ impl Session {
         if self.aeth.pouvoirs.cd[k] > 0.0 { return format!("{name} : encore {:.0} s.", self.aeth.pouvoirs.cd[k].ceil()); }
         if !self.creative && self.aeth.ether < cost { return format!("{name} : pas assez d'Éther ({:.0} sur {cost:.0}).", self.aeth.ether); }
         if !self.creative { self.aeth.ether -= cost; } self.aeth.pouvoirs.cd[k] = cd;
-        match k { 0 => self.vision(), 1 => self.foudre(), 2 => self.onde(), _ => self.telekinesie() }
+        match k { 0 => self.vision(), 1 => self.foudre(), 2 => self.onde(), 3 => self.telekinesie(), 4 => self.impulsion(), _ => self.levitation() }
     }
     fn vision(&mut self) -> String { self.aeth.pouvoirs.vision = VISION; self.sound.pickup(); "Vision d'Éther : le monde se teinte de bleu, ce qui vous guette s'allume.".into() }
     /// La Foudre : le long du regard, la première créature (ou le premier garde) touchée ; un mur l'arrête.
@@ -122,6 +127,16 @@ impl Session {
         let Some(q) = best else { return }; if q == c { return; }
         self.world.edit_many(&[(c[0], c[1], c[2], 0), (q[0], q[1], q[2], pb)]); self.aeth.pouvoirs.tenu = Some((q, dist)); self.dirty = true;
     }
+    /// L'Impulsion : un bond dans le sens du regard ; ce qui est juste devant est bousculé.
+    fn impulsion(&mut self) -> String {
+        let (yaw, pitch) = (self.player.yaw, self.player.pitch.clamp(-0.3, 0.9)); let d = [yaw.sin() * pitch.cos(), pitch.sin(), yaw.cos() * pitch.cos()];
+        self.player.v = [d[0] * IMPULSION, (d[1] * IMPULSION).max(4.5), d[2] * IMPULSION]; self.player.ground = false; self.aeth.pouvoirs.elan = (0.25, [d[0] * IMPULSION, d[2] * IMPULSION]); self.sound.roll(); let me = self.player.p; let mut n = 0;
+        for i in 0..self.horde.foes.len() { let f = &self.horde.foes[i]; if f.dead > 0.0 { continue; } let v = [f.p[0] - me[0], f.p[2] - me[2]]; let l = v[0].hypot(v[1]); if l > 4.0 || (f.p[1] - me[1]).abs() > 2.5 || (v[0] * d[0] + v[1] * d[2]) / l.max(0.1) < 0.5 { continue; }
+            self.horde.strike(i, 4.0, me, "impulsion", true); self.horde.stagger(i, me, 1.2); n += 1; }
+        if n > 0 { format!("Impulsion : vous bondissez, et bousculez {n} ennemi{} au passage !", if n > 1 { "s" } else { "" }) } else { "Impulsion : l'Éther vous projette en avant.".into() }
+    }
+    /// La Lévitation : quelques secondes sans tomber.
+    fn levitation(&mut self) -> String { self.aeth.pouvoirs.lev = LEVITATION.0; self.sound.pickup(); "Lévitation : l'Éther vous soulève ; cinq secondes durant, vous ne tombez plus.".into() }
     /// L'Onde de choc : tout ce qui est à portée est repoussé et ébranlé ; les murs fissurés tombent.
     fn onde(&mut self) -> String {
         let me = self.player.p; let mut n = 0;
@@ -138,13 +153,17 @@ impl Session {
     /// Chaque image : recharges, durée de la Vision, effets à dessiner ; hors d'Aethéria, l'Éther revient lentement ; les
     /// pouvoirs se débloquent avec les actes (aussi pour une partie déjà avancée).
     pub fn pouvoirs_tick(&mut self, dt: f64) {
-        for (q, f) in [("a2_08", "aeth_pouvoir_vision"), ("a2_12", "aeth_pouvoir_foudre"), ("a2_16", "aeth_pouvoir_onde")] {
+        for (q, f) in [("a2_08", "aeth_pouvoir_vision"), ("a2_12", "aeth_pouvoir_foudre"), ("a2_16", "aeth_pouvoir_onde"), ("a2_20", "aeth_pouvoir_impulsion"), ("a2_20", "aeth_pouvoir_levitation")] {
             if !self.flag(f) && self.quest_state(q) == crate::recit::St::Terminee { self.camp.flags.insert(f.into()); let k = POUVOIRS.iter().position(|p| p.1 == f).unwrap_or(0); self.aeth.pouvoirs.sel = k;
                 self.notes.push(format!("Nouveau pouvoir d'Éther : {}. Touche X pour le lancer, B pour changer de pouvoir.", POUVOIRS[k].0)); let _ = self.camp_do("codex pouvoirs_ether"); self.dirty = true; } }
-        // les stabilisateurs : un à la fin de chacun des actes II, III et IV (le quatrième viendra au Sanctuaire)
+        // les stabilisateurs : un à la fin de chacun des actes II, III et IV (le quatrième est sur l'autel du Sanctuaire originel)
         for (q, f) in [("a2_08", "aeth_stab1"), ("a2_12", "aeth_stab2"), ("a2_16", "aeth_stab3")] {
             if !self.flag(f) && self.quest_state(q) == crate::recit::St::Terminee { self.camp.flags.insert(f.into()); let _ = self.camp_do("donne stabilisateur 1"); self.notes.push("Vous recevez un stabilisateur d'Éther.".into()); self.dirty = true; } }
         self.tk_tick();
+        if self.aeth.pouvoirs.elan.0 > 0.0 { self.aeth.pouvoirs.elan.0 -= dt; let e = self.aeth.pouvoirs.elan.1; self.player.v[0] = e[0]; self.player.v[2] = e[1]; }
+        // la lévitation : la chute retenue (la pesanteur de l'image suivante est compensée d'avance)
+        if self.aeth.pouvoirs.lev > 0.0 { self.aeth.pouvoirs.lev = (self.aeth.pouvoirs.lev - dt).max(0.0); if self.dead.is_none() && !self.player.ground { self.player.v[1] = self.player.v[1].max(LEVITATION.1 + 26.0 * dt); }
+            if self.aeth.pouvoirs.lev == 0.0 { self.notes.push("La Lévitation s'éteint.".into()); } }
         let p = &mut self.aeth.pouvoirs; for c in p.cd.iter_mut() { *c = (*c - dt).max(0.0); } p.vision = (p.vision - dt).max(0.0);
         if let Some(e) = &mut p.eclair { e.2 -= dt; if e.2 <= 0.0 { p.eclair = None; } } if let Some(o) = &mut p.onde { o.1 += dt; if o.1 > 0.6 { p.onde = None; } }
         if !self.in_aetheria() && self.aeth.blade > 0 { self.aeth.ether = (self.aeth.ether + 1.0 * dt).min(ETHER_MAX); }
@@ -164,6 +183,7 @@ impl Session {
                 let q = [a[0] + d[0] * s + h(1) * jit, a[1] + d[1] * s + h(2) * jit, a[2] + d[2] * s + h(3) * jit]; let e = [q[0] - prev[0], q[1] - prev[1], q[2] - prev[2]]; let l = (e[0] * e[0] + e[1] * e[1] + e[2] * e[2]).sqrt().max(0.01);
                 let m = crate::view::trs((q[0] + prev[0]) * 0.5, (q[1] + prev[1]) * 0.5, (q[2] + prev[2]) * 0.5, e[0].atan2(e[2]), -(e[1] / l).asin(), 1.0); let mut m = m; for r in 8..11 { m[r] *= l as f32; } let _ = t;
                 o.push(dr(m, md.part("foudre_trait"))); prev = q; } }
+        if p.lev > 0.0 { for j in 0..10 { let a = self.elapsed * 3.0 + j as f64 * std::f64::consts::TAU / 10.0; o.push(dr(crate::view::trs(me[0] + a.cos() * 0.6, me[1] - 0.1 + 0.15 * (self.elapsed * 5.0 + j as f64).sin(), me[2] + a.sin() * 0.6, a, 0.0, 1.0), md.part("tk_eclat"))); } }
         if let Some((c, _)) = p.tenu { for j in 0..8 { let a = self.elapsed * 2.5 + j as f64 * std::f64::consts::TAU / 8.0; let y = c[1] as f64 + 0.5 + 0.6 * (self.elapsed * 3.0 + j as f64).sin();
             o.push(dr(crate::view::trs(c[0] as f64 + 0.5 + a.cos() * 0.95, y, c[2] as f64 + 0.5 + a.sin() * 0.95, a, 0.0, 1.0), md.part("tk_eclat"))); } }
         if let Some((c, age)) = p.onde { let r = 0.6 + age / 0.6 * ONDE.0; for j in 0..24 { let a = j as f64 / 24.0 * std::f64::consts::TAU; o.push(dr(crate::view::trs(c[0] + a.sin() * r, c[1], c[2] + a.cos() * r, a, 0.0, 1.0 - age / 0.6 * 0.6), md.part("onde_eclat"))); } }

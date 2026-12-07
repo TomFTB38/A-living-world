@@ -1802,7 +1802,25 @@ termine xp 650 ; quete a2_19 acceptee ; note Au cœur du Temple de l'Infini, un 
 quete a2_19
 titre Le Gardien du Temps
 chapitre Chapitre II · Acte V : La vérité des anciens
-resume Sur le toit du Temple de l'Infini veille Chronos, l'entité que les Anciens ont chargée de protéger leurs connaissances.
+resume Sur le toit du Temple de l'Infini veille Chronos, l'entité que les Anciens ont chargée de protéger leurs connaissances. Il ralentit le temps, tord la gravité et restaure ce qu'on lui brise.
+objectif toit | zone aetheria.infini_toit | Monter au toit du temple par l'escalier du cœur (son voile s'est dissipé) ! codex chronos
+objectif chronos | drapeau aeth_chronos_vaincu | Vaincre Chronos : briser ses quatre ancres du temps pour le figer, puis frapper
+termine xp 800 ; quete a2_20 acceptee ; note Chronos est tombé. Au bout de l'avenue, devant le sanctuaire, un puits s'est ouvert dans le sol.
+
+quete a2_20
+titre Le péché des anciens
+chapitre Chapitre II · Acte V : La vérité des anciens
+resume Sous l'avenue des colonnes, le Sanctuaire originel garde les archives des Anciens, et leurs souvenirs.
+objectif descendre | zone aetheria.originel | Descendre dans le Sanctuaire originel par le puits ouvert devant le sanctuaire (l'air y est lent ; une colonne de lumière remonte)
+objectif memoires | drapeau aeth_memoires | Écouter les quatre projections mémorielles des archives
+objectif revelation | drapeau aeth_revelation | Approcher la maquette du Puits, au fond, où attend une dernière projection ! codex puits_verite
+objectif stabilisateur | drapeau aeth_stab4 | Prendre le quatrième stabilisateur, sur l'autel de la salle du Puits
+termine xp 900 ; drapeau aeth_reconfigurer ; quete a2_21 acceptee ; note Acte V terminé. Le Puits d'Éther ne produit pas son énergie : il la prélève dans une autre dimension, et la frontière s'use. Azrael veut l'ouvrir pour de bon. Vous savez désormais comment reconfigurer le Puits. Nouveaux pouvoirs d'Éther : l'Impulsion et la Lévitation.
+
+quete a2_21
+titre La nuit sans Éther
+chapitre Chapitre II · Acte VI : L'effondrement
+resume De retour à la cité, la gemme centrale du Puits est devenue violette. Les infrastructures s'arrêtent, et des automates attaquent les habitants.
 a_venir
 
 perso kessa
@@ -2018,9 +2036,17 @@ codex temple_infini
 titre Le Temple de l'Infini
 texte Le temple des Anciens, au sud du Sanctuaire interdit. On n'y entre qu'en posant les trois blocs d'Éther du parvis sur leurs dalles. Dedans, la salle des Équilibres (un pont naît de ce qui pèse sur l'autre rive), la salle pivotante, les plateformes suspendues, la colonne de gravité, une galerie dont un mur n'existe pas, et au cœur, le Cristal de l'Infini. Un sablier ramène les blocs à leur place ; dans les gouffres, une colonne de lumière remonte qui y tombe.
 
+codex chronos
+titre Chronos, le Gardien du Temps
+texte L'entité artificielle que les Anciens ont chargée de protéger leurs connaissances dimensionnelles : un grand automate d'or, un cadran pour poitrine, un sablier pour tête. Quatre ancres du temps le tiennent hors du temps : tant qu'il en reste une, ses blessures se referment, et il reforme celles qu'on lui brise. Les quatre brisées, il se fige. Il ralentit le temps autour de vous, change la gravité, élève ses ancres et, à bout, remonte votre propre temps.
+
+codex puits_verite
+titre La vérité du Puits
+texte Le Puits d'Éther ne produit pas naturellement son énergie : il la prélève dans une autre dimension. Cette exploitation use la frontière entre les mondes ; les anomalies de la gravité du Sanctuaire en sont les premières fissures. Les Anciens bâtirent quatre stabilisateurs pour la retenir. Azrael, lui, veut l'ouvrir définitivement, pour puiser à la source. Les schémas gravés autour de l'autel du Sanctuaire originel disent comment reconfigurer le Puits.
+
 codex pouvoirs_ether
 titre Les pouvoirs d'Éther
-texte Le dispositif de canalisation puise dans la jauge d'Éther, distincte de la santé et de la faim. Touche X : lancer le pouvoir choisi ; touche B : en changer. Vision d'Éther (5 points) : huit secondes durant, les ennemis, les gardes et les mécanismes proches s'allument, même derrière les murs. Foudre (20 points) : une décharge devant soi, double contre les automates, qu'elle surcharge ; un garde touché tombe assommé. Onde de choc (25 points) : repousse et ébranle tout ce qui est à six pas, et brise les murs fissurés. Télékinésie (6 points) : saisit un bloc d'Éther à quatorze pas, qui flotte alors devant soi et suit le regard, jusqu'à ce qu'on le lâche ; visée sur un levier, elle l'actionne de loin.
+texte Le dispositif de canalisation puise dans la jauge d'Éther, distincte de la santé et de la faim. Touche X : lancer le pouvoir choisi ; touche B : en changer. Vision d'Éther (5 points) : huit secondes durant, les ennemis, les gardes et les mécanismes proches s'allument, même derrière les murs. Foudre (20 points) : une décharge devant soi, double contre les automates, qu'elle surcharge ; un garde touché tombe assommé. Onde de choc (25 points) : repousse et ébranle tout ce qui est à six pas, et brise les murs fissurés. Télékinésie (6 points) : saisit un bloc d'Éther à quatorze pas, qui flotte alors devant soi et suit le regard, jusqu'à ce qu'on le lâche ; visée sur un levier, elle l'actionne de loin. Impulsion (15 points) : un bond dans le sens du regard, qui bouscule ce qu'il rencontre. Lévitation (10 points) : cinq secondes durant, on ne tombe plus.
 
 codex yeux_cristal
 titre Les yeux de cristal

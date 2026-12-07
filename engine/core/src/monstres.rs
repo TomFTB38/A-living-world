@@ -721,6 +721,54 @@ fn surface(out: &mut Vec<(&'static str, VBuf)>) {
         rod(p, [0.0, -0.75, 0.0], [0.0, -0.9, 0.0], 0.04, 0.04, fe2, fe2, 2); rod(p, [0.0, -0.9, 0.0], [0.0, -0.98, 0.1], 0.035, 0.02, fe, fe, 2); rod(p, [0.0, -0.98, 0.1], [0.0, -0.88, 0.16], 0.02, 0.01, fe, fe, 2);
     });
     m("geoMaillon", Mat::Metal, 0.0, &|p| { p.rbox_m([-0.04, -0.03, -0.12, 0.04, 0.03, 0.12], fe, Mat::Metal); });
+    // ---- Chronos, le Gardien du Temps : l'entité que les Anciens ont chargée de garder leurs connaissances. Un grand automate
+    // d'or, mince ; pour poitrine, un cadran d'émail blanc cerclé d'or (douze index, deux aiguilles, un cœur d'Éther) ; pour
+    // tête, un sablier où coule un sable de lumière, sous un halo d'anneaux ; une jupe de plaques d'or qui s'effile en pointe
+    // (il flotte plus qu'il ne marche) ; pour arme, une immense aiguille d'horloge, dorée, à pointe de lumière.
+    let (or, or2, ord, email, noir, verre, sab) = ([0.86, 0.68, 0.28], [0.64, 0.48, 0.18], [0.36, 0.26, 0.1], [0.93, 0.91, 0.85], [0.1, 0.09, 0.12], [0.62, 0.78, 0.86], [0.55, 0.92, 1.0]);
+    // un anneau vertical (dans le plan x-y, face à +z) de `n` segments
+    let ring = |p: &mut Pen, c: [f64; 3], r: f64, th: f64, dz: f64, n: usize, col: C| { for k in 0..n { let a = k as f64 * std::f64::consts::TAU / n as f64; let (x, y) = (c[0] + a.sin() * r, c[1] + a.cos() * r); let l = std::f64::consts::PI * r / n as f64 * 1.15;
+        crate::mesher::obox(p.q, [x, y, c[2]], [[a.cos() * l, -a.sin() * l, 0.0], [a.sin() * th, a.cos() * th, 0.0], [0.0, 0.0, dz]], col, -1.0, 255.0, 0.0); } };
+    m("chrTorso", Mat::Metal, 0.016, &|p| {
+        egg(p, [0.0, 0.04, 0.0], [0.19, 0.12, 0.15], ord, or2, 10); rod(p, [0.0, 0.06, -0.04], [0.0, 0.62, -0.04], 0.07, 0.06, or2, ord, 6);
+        // le cadran : l'émail, le cercle d'or, les douze index, les deux aiguilles, le cœur d'Éther
+        egg(p, [0.0, 0.38, 0.08], [0.27, 0.27, 0.05], email, email, 16); ring(p, [0.0, 0.38, 0.12], 0.28, 0.035, 0.05, 28, or); ring(p, [0.0, 0.38, 0.1], 0.31, 0.02, 0.04, 28, or2);
+        for k in 0..12 { let a = k as f64 * std::f64::consts::TAU / 12.0; let (x, y) = (a.sin() * 0.22, 0.38 + a.cos() * 0.22); let h = if k % 3 == 0 { 0.035 } else { 0.02 }; p.rbox_m([x - 0.012, y - h, 0.125, x + 0.012, y + h, 0.14], noir, Mat::Metal); }
+        crate::mesher::obox(p.q, [0.0, 0.47, 0.145], [[0.0, 0.09, 0.0], [0.014, 0.0, 0.0], [0.0, 0.0, 0.008]], noir, -1.0, 255.0, 0.0);
+        crate::mesher::obox(p.q, [0.06, 0.34, 0.15], [[0.06, -0.04, 0.0], [0.01, 0.015, 0.0], [0.0, 0.0, 0.008]], noir, -1.0, 255.0, 0.0);
+        glow(p, [-0.025, 0.355, 0.14, 0.025, 0.405, 0.16], sab);
+        // derrière, deux engrenages ; le joug des épaules ; un col d'or
+        for (cx, cy, r) in [(-0.1, 0.42, 0.13), (0.12, 0.28, 0.1)] { ring(p, [cx, cy, -0.12], r, 0.03, 0.03, 14, or2); for k in 0..8 { let a = k as f64 * std::f64::consts::TAU / 8.0; p.rbox_m([cx + a.sin() * (r + 0.03) - 0.015, cy + a.cos() * (r + 0.03) - 0.015, -0.135, cx + a.sin() * (r + 0.03) + 0.015, cy + a.cos() * (r + 0.03) + 0.015, -0.105], or2, Mat::Metal); } }
+        p.rbox_m([-0.34, 0.6, -0.07, 0.34, 0.67, 0.03], or, Mat::Metal); for sx in [-1.0f64, 1.0] { egg(p, [sx * 0.33, 0.63, -0.02], [0.08, 0.06, 0.07], or, or2, 8); } egg(p, [0.0, 0.7, -0.03], [0.07, 0.05, 0.07], or2, ord, 8);
+    });
+    m("chrHead", Mat::Metal, 0.012, &|p| {
+        // le sablier : deux plateaux d'or, trois montants, deux bulbes de verre ; du sable de lumière en bas, un filet qui coule
+        for y in [0.0, 0.34] { egg(p, [0.0, y, 0.0], [0.13, 0.025, 0.13], or, or2, 10); }
+        for k in 0..3 { let a = k as f64 * std::f64::consts::TAU / 3.0 + 0.5; rod(p, [a.sin() * 0.11, 0.0, a.cos() * 0.11], [a.sin() * 0.11, 0.34, a.cos() * 0.11], 0.014, 0.014, or2, or, 3); }
+        egg(p, [0.0, 0.25, 0.0], [0.085, 0.08, 0.085], verre, verre, 10); egg(p, [0.0, 0.09, 0.0], [0.085, 0.08, 0.085], verre, verre, 10);
+        glow(p, [-0.06, 0.03, -0.06, 0.06, 0.085, 0.06], sab); glow(p, [-0.008, 0.09, -0.008, 0.008, 0.25, 0.008], sab); glow(p, [-0.04, 0.27, -0.04, 0.04, 0.31, 0.04], sab);
+        // le halo : deux anneaux d'or qui tournent autour du sablier, l'un à plat, l'autre penché
+        arc(p, [0.0, 0.0, 0.0], 0.2, 0.0, std::f64::consts::TAU, 0.2, 0.016, or, or, 20, 1.0); ring(p, [0.0, 0.17, 0.0], 0.21, 0.014, 0.02, 22, or2);
+    });
+    m("chrArm", Mat::Metal, 0.016, &|p| {
+        egg(p, [0.0, -0.02, 0.0], [0.09, 0.08, 0.09], or, or2, 8); rod(p, [0.0, -0.06, 0.0], [0.0, -0.36, 0.0], 0.045, 0.04, or2, ord, 4);
+        p.blob_m([0.0, -0.37, 0.0], [0.05, 0.05, 0.05], ord, or2, Mat::Metal); rod(p, [0.0, -0.4, 0.0], [0.0, -0.64, 0.02], 0.04, 0.045, or, or2, 4);
+        for y in [-0.46, -0.56] { arc(p, [0.0, 0.0, 0.0], 0.06, 0.0, std::f64::consts::TAU, y, 0.018, or, or, 10, 1.0); }
+        p.rbox_m([-0.05, -0.76, -0.04, 0.05, -0.64, 0.07], or2, Mat::Metal); glow(p, [-0.02, -0.7, 0.07, 0.02, -0.66, 0.08], sab);
+    });
+    m("chrLeg", Mat::Metal, 0.016, &|p| {
+        // une jambe en jupe de plaques d'or, qui s'effile en pointe : il flotte
+        egg(p, [0.0, 0.0, 0.0], [0.11, 0.08, 0.1], or2, ord, 8);
+        for k in 0..4 { let y = -0.06 - k as f64 * 0.17; let w = 0.2 - k as f64 * 0.04; slab(p, [0.0, y, 0.0], [0.0, y - 0.2, 0.0], w, w - 0.04, 0.12 - k as f64 * 0.02, [0.0, 0.0, 1.0], if k % 2 == 0 { or } else { or2 }, ord, 2); }
+        rod(p, [0.0, -0.7, 0.0], [0.0, -0.86, 0.0], 0.03, 0.006, or, or, 2); glow(p, [-0.012, -0.9, -0.012, 0.012, -0.85, 0.012], sab);
+    });
+    m("chrAiguille", Mat::Metal, 0.016, &|p| {
+        // l'aiguille : la poignée, le contrepoids en anneau, la lame longue et plate, ajourée, sa pointe de lumière
+        rod(p, [0.0, -0.3, 0.0], [0.0, 0.1, 0.0], 0.03, 0.03, ord, or2, 3); egg(p, [0.0, -0.32, 0.0], [0.05, 0.05, 0.05], or, or2, 8);
+        for k in 0..12 { let a = k as f64 * std::f64::consts::TAU / 12.0; p.rbox_m([a.sin() * 0.1 - 0.018, 0.16 + a.cos() * 0.1 - 0.018, -0.015, a.sin() * 0.1 + 0.018, 0.16 + a.cos() * 0.1 + 0.018, 0.015], or, Mat::Metal); }
+        slab(p, [0.0, 0.26, 0.0], [0.0, 1.35, 0.0], 0.13, 0.03, 0.03, [0.0, 0.0, 1.0], or, or2, 8); slab(p, [0.0, 0.5, 0.0], [0.0, 1.0, 0.0], 0.05, 0.02, 0.035, [0.0, 0.0, 1.0], ord, ord, 4);
+        glow(p, [-0.02, 1.3, -0.02, 0.02, 1.48, 0.02], sab);
+    });
     // ---- L'Astronome : un vieillard long et maigre, dans une robe bleu de nuit semée d'étoiles d'or, une cape étoilée, un capuchon
     // bordé d'or, une longue barbe blanche, une lunette d'oculaire vissée à l'œil, des yeux qui luisent ; pour bâton, une sphère
     // armillaire (trois anneaux croisés autour d'une étoile).

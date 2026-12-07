@@ -44,7 +44,14 @@ pub struct Infini {
     /** la galerie : le pan de mur qui n'existe pas */ pub cache: Vec<[i32; 3]>,
     /** le cœur : le Cristal de l'Infini (sur son socle) ; le sceau de l'escalier du toit */ pub cristal: [i32; 3], pub sceau: Vec<[i32; 3]>,
     /** les salles (coins) : parvis, équilibres, pivot, suspendue, galerie, cœur, tout le temple */ pub salles: [([i32; 3], [i32; 3]); 7],
+    /** le toit (le dessus des dalles) ; le centre du cadran (où l'on marche) ; le pied des quatre ancres du temps ; le haut de
+    l'escalier (qu'un voile ferme pendant le combat) ; l'arène (coins) */ pub toit: i32, pub cadran: [i32; 3], pub ancres: Vec<[i32; 3]>, pub trou: Vec<[i32; 3]>, pub arene: ([i32; 3], [i32; 3]),
+    /** le Sanctuaire originel : le haut du puits (son centre, au sol) ; son couvercle ; les cinq projections mémorielles (au
+    sol) ; l'autel du quatrième stabilisateur ; la faille (au-dessus de la maquette du Puits) ; ses salles (le puits, les
+    archives, la salle du Puits) */ pub orig_puits: [i32; 3], pub couvercle: Vec<[i32; 3]>, pub memoires: Vec<[i32; 3]>, pub autel: [i32; 3], pub faille: [f64; 3], pub orig: [([i32; 3], [i32; 3]); 3],
 }
+/// La hauteur des fûts des ancres du temps : au repos, puis quand Chronos les élève (phases 2 et 3).
+pub const ANCRE_H: [i32; 2] = [2, 10];
 
 const K: usize = 3;
 fn g(u: i32, w: i32) -> Option<i32> { land_top(K, u as f64 + 0.5, w as f64 + 0.5).map(|y| y as i32) }
@@ -182,8 +189,44 @@ pub(super) fn build(b: &mut B) -> Infini {
     for w in (mid + 3..w1 - 1).step_by(6) { lumiere(b, u0 + 1, f + 20, w); }
     // l'escalier du toit, le long du mur ouest, scellé d'un voile d'Éther en bas
     for i in 0..13 { let w = 652 + i; b.put([u0 + 1, f + 15, w], [u0 + 2, f + 15 + i, w], "aether_marble"); }
-    b.air([u0 + 1, f + 28, 663], [u0 + 2, f + 28, 665]); b.put([u0 + 3, f + 15, 651], [u0 + 3, f + 27, 665], "aether_marble");
+    b.air([u0 + 1, f + 28, 660], [u0 + 2, f + 28, 665]); b.put([u0 + 3, f + 15, 651], [u0 + 3, f + 27, 665], "aether_marble");
     for u in [u0 + 1, u0 + 2] { for y in f + 15..=f + 17 { b.n(u, y, 651, "aether_glass"); s.sceau.push([u, y, 651]); } }
+    // ---- 6. le toit : la salle du Temps, où veille Chronos ----
+    let r = f + 28; s.toit = r; let cc = [0, 663]; s.cadran = [cc[0], r + 1, cc[1]];
+    for u in u0 + 1..u1 { for w in mid + 1..w1 { let d = (((u - cc[0]) * (u - cc[0]) + (w - cc[1]) * (w - cc[1])) as f64).sqrt();
+        if d <= 15.5 { b.n(u, r, w, if (13.4..14.6).contains(&d) { "aether_rune" } else if d < 1.6 { "aether_rune" } else if d < 2.6 { "chiseled_stone" } else { "marble_black" }); } } }
+    for k in 0..12 { let a = k as f64 * std::f64::consts::TAU / 12.0; let (u, w) = (cc[0] + (a.sin() * 12.0).round() as i32, cc[1] - (a.cos() * 12.0).round() as i32); b.n(u, r, w, "crystal_white"); }
+    for i in 3..10 { b.n(cc[0], r, cc[1] - i, "polished_stone"); } for i in 3..7 { b.n(cc[0] + i, r, cc[1], "polished_stone"); } // les aiguilles (midi, trois heures)
+    // le parapet tout autour, des pilastres aux angles
+    for (a, z) in [([u0, mid], [u1, mid]), ([u0, w1], [u1, w1]), ([u0, mid], [u0, w1]), ([u1, mid], [u1, w1])] { b.put([a[0], r + 1, a[1]], [z[0], r + 2, z[1]], "aether_marble"); }
+    for (u, w) in [(u0, mid), (u1, mid), (u0, w1), (u1, w1)] { b.put([u, r + 1, w], [u, r + 6, w], "stone_pillar"); b.n(u, r + 7, w, "crystal_blue_point_up_2"); }
+    // les quatre ancres du temps : un socle, un fût, le cristal (l'ancre), et sur lui un levier (le verrou du temps)
+    for (du, dw) in [(0, -11), (11, 0), (0, 11), (-11, 0)] { let (u, w) = (cc[0] + du, cc[1] + dw); b.put([u - 1, r + 1, w - 1], [u + 1, r + 1, w + 1], "chiseled_stone");
+        b.put([u, r + 2, w], [u, r + 1 + ANCRE_H[0], w], "stone_pillar"); b.n(u, r + 2 + ANCRE_H[0], w, "crystal_white"); b.n(u, r + 3 + ANCRE_H[0], w, "lever"); s.ancres.push([u, r + 1, w]); }
+    for w in 660..=665 { for u in [u0 + 1, u0 + 2] { s.trou.push([u, r, w]); } }
+    s.arene = ([u0 + 1, r + 1, mid + 1], [u1 - 1, r + 30, w1 - 1]);
+    // ---- 7. le Sanctuaire originel, sous l'avenue : un puits (on y descend dans un air lent, une colonne d'anomalie remonte),
+    // un vestibule, les grandes archives et leurs cinq projections mémorielles, la salle du Puits et sa faille ----
+    let (pw, yb) = (566, 6); let gy0 = g(0, pw).unwrap_or(super::L0); s.orig_puits = [0, gy0, pw];
+    b.put([-4, yb, pw - 4], [4, gy0, pw + 4], "marble_black"); b.air([-2, yb + 1, pw - 2], [2, gy0 + 3, pw + 2]);
+    for u in -3..=3 { for w in pw - 3..=pw + 3 { if (u * u + (w - pw) * (w - pw)) >= 9 { b.n(u, gy0, w, "aether_rune"); } } }
+    for u in -2..=2 { for w in pw - 2..=pw + 2 { b.n(u, gy0, w, "aether_glass"); s.couvercle.push([u, gy0, w]); } }
+    for (u, w) in [(-3, pw - 3), (3, pw - 3), (-3, pw + 3), (3, pw + 3)] { b.put([u, gy0 + 1, w], [u, gy0 + 3, w], "stone_pillar"); b.n(u, gy0 + 4, w, "lantern"); }
+    s.colonnes.push(Colonne { a: [-2, pw - 2], n: [1, 5], y0: yb + 1, y1: gy0 + 2, fil: "" }); s.champs.push(([-2, yb, pw - 2], [2, gy0 + 4, pw + 2]));
+    b.air([-5, yb + 1, 558], [5, yb + 6, pw + 2]); b.put([-5, yb, 558], [5, yb, pw + 2], "polished_stone"); // le vestibule
+    b.air([-2, yb + 1, 548], [2, yb + 5, 557]); b.put([-2, yb, 548], [2, yb, 557], "polished_stone"); // le couloir
+    b.put([-19, yb - 1, 519], [19, yb + 11, 548], "marble_black"); b.air([-18, yb + 1, 520], [18, yb + 10, 547]); b.put([-18, yb, 520], [18, yb, 547], "polished_stone"); // les archives
+    b.air([-2, yb + 1, 547], [2, yb + 5, 548]);
+    for w in (522..=546).step_by(4) { for u in [-18, 18] { b.put([u, yb + 1, w], [u, yb + 4, w + 2], "bookshelf"); } }
+    for w in (523..=545).step_by(6) { for u in [-12, 12] { b.put([u, yb + 1, w], [u, yb + 10, w], "stone_pillar"); b.n(u, yb + 8, w + 1, "wall_lantern"); } }
+    for (u, w) in [(-6, 543), (6, 538), (-6, 533), (6, 528)] { for du in -1..=1 { for dw in -1..=1 { b.n(u + du, yb, w + dw, "aether_rune"); } } s.memoires.push([u, yb + 1, w]); b.n(u, yb + 1, w, "chiseled_stone"); }
+    for u in [-9, 9] { for w in [526, 536, 544] { b.n(u, yb + 1, w, "books_pile"); } }
+    b.put([-10, yb - 1, 503], [10, yb + 11, 520], "marble_black"); b.air([-9, yb + 1, 504], [9, yb + 10, 519]); b.put([-9, yb, 504], [9, yb, 519], "polished_stone"); b.air([-2, yb + 1, 519], [2, yb + 6, 520]); // la salle du Puits
+    // la maquette du Puits : un anneau de runes, un fût de cristal, la faille au-dessus ; l'autel au fond
+    for u in -4..=4 { for w in 507..=515 { let d = ((u * u + (w - 511) * (w - 511)) as f64).sqrt(); if (2.5..4.5).contains(&d) { b.n(u, yb, w, "aether_rune"); } else if d < 2.5 { b.n(u, yb, w, "marble_black"); } } }
+    b.put([0, yb + 1, 511], [0, yb + 3, 511], "crystal_blue"); b.n(0, yb + 4, 511, "crystal_blue_point_up_2"); s.faille = [0.5, (yb + 7) as f64, 511.5];
+    b.n(0, yb + 1, 505, "altar"); b.n(-1, yb + 1, 505, "lantern"); b.n(1, yb + 1, 505, "lantern"); s.autel = [0, yb + 1, 505]; s.memoires.push([0, yb + 1, 508]);
+    s.orig = [([-2, yb, pw - 2], [2, gy0 + 3, pw + 2]), ([-18, yb + 1, 520], [18, yb + 10, 547]), ([-9, yb + 1, 504], [9, yb + 10, 519])];
     // les salles
     s.salles = [([-30, gp, 606], [30, gp + 16, 625]), ([u0 + 1, f - 8, w0 + 1], [u1 - 1, f + 13, mid - 1]), ([u0 + 1, f - 8, mid + 1], [-1, f + 13, w1 - 1]), ([1, f - 8, mid + 1], [u1 - 1, f + 13, w1 - 1]),
         ([1, f + 15, mid + 1], [u1 - 1, f + 27, w1 - 1]), ([u0 + 1, f + 15, mid + 1], [-1, f + 27, w1 - 1]), ([u0, f - 8, w0], [u1, f + 28, w1])];

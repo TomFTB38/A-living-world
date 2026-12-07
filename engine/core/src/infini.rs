@@ -19,6 +19,14 @@ fn id(n: &str) -> Id { by_name(n).unwrap_or(0) }
 fn wb(a: ([i32; 3], [i32; 3])) -> ([i32; 3], [i32; 3]) { (world(a.0), world(a.1)) }
 fn dedans(p: [f64; 3], b: ([i32; 3], [i32; 3])) -> bool { (0..3).all(|i| p[i] >= b.0[i] as f64 && p[i] < (b.1[i] + 1) as f64) }
 
+/// Les projections mémorielles du Sanctuaire originel (les quatre des archives, puis celle de la salle du Puits).
+pub const MEMOIRES: [&str; 5] = [
+    "Projection mémorielle : une Ancienne devant un pupitre de cristal. « Nous avons percé le ciel. Sous le Puits, une autre lumière : un monde qui n'est pas le nôtre, dont l'énergie ne s'épuise pas. »",
+    "Projection mémorielle : deux Anciens penchés sur une maquette. « Le Puits ne produit rien. Il puise. Chaque goutte d'Éther qui fait voler nos îles est prise de l'autre côté. »",
+    "Projection mémorielle : un Ancien, inquiet, montre des fissures dans l'air. « La frontière s'use. Là où nous puisons, elle s'amincit. Les anomalies de la gravité en sont les premières fissures. »",
+    "Projection mémorielle : des ouvriers scellent un cristal. « Nous avons bâti quatre stabilisateurs pour retenir la frontière, aux quatre points du Puits. Qu'on ne les retire jamais. »",
+    "Une projection plus récente, d'une autre main : Azrael, devant la maquette du Puits. « Pourquoi retenir la frontière ? De l'autre côté est la source. Ouvrons-la, et Aethéria ne manquera plus jamais de rien. » La faille, au-dessus de la maquette, frémit.",
+];
 /// Les mécanismes du temple (dans le monde).
 pub fn mechs() -> Mech {
     let s = infini(); let mut m = Mech::default(); let w = world;
@@ -97,15 +105,38 @@ impl Session {
         let cr = world(s.cristal); if !self.flag("aeth_coeur_infini") && self.quest_state("a2_18").active() && (me[0] - cr[0] as f64 - 0.5).hypot(me[2] - cr[2] as f64 - 0.5) < 4.0 && (me[1] - cr[1] as f64).abs() < 3.0 {
             self.camp.flags.insert("aeth_coeur_infini".into()); self.dirty = true; self.sound.pickup();
             self.notes.push("Le Cristal de l'Infini tourne lentement sur lui-même. Dans ses facettes passent des images : des Anciens, un puits de lumière, une porte ouverte sur un ciel qui n'est pas le nôtre.".into()); }
+        // le Sanctuaire originel : le couvercle du puits s'efface quand la quête 20 commence ; les projections parlent ; l'autel
+        let q20 = self.quest_state("a2_20"); let q20_ouvert = q20.active() || q20 == crate::recit::St::Terminee;
+        if q20_ouvert { let c0 = world(s.couvercle[0]); if self.world.get(c0[0], c0[1], c0[2]) == Some(verre) {
+            let e: Vec<(i32, i32, i32, Id)> = s.couvercle.iter().map(|q| { let q = world(*q); (q[0], q[1], q[2], 0) }).collect(); self.world.edit_many(&e); self.dirty = true;
+            self.notes.push("Devant le sanctuaire, au bout de l'avenue, le couvercle de verre d'un puits s'est dissous : il descend sous l'île.".into()); } }
+        if q20.active() {
+            for (k, m) in s.memoires.iter().enumerate() { let key = format!("aeth_memoire{}", k + 1); if self.flag(&key) { continue; } let p = world(*m);
+                if (me[0] - p[0] as f64 - 0.5).hypot(me[2] - p[2] as f64 - 0.5) < 3.5 && (me[1] - p[1] as f64).abs() < 3.0 {
+                    if k == 4 && !(0..4).all(|j| self.flag(&format!("aeth_memoire{}", j + 1))) { continue; } // la dernière, quand on a entendu les autres
+                    self.camp.flags.insert(key); self.dirty = true; self.sound.pickup(); self.notes.push(MEMOIRES[k].into());
+                    if (0..4).all(|j| self.flag(&format!("aeth_memoire{}", j + 1))) { self.camp.flags.insert("aeth_memoires".into()); }
+                    if k == 4 { self.camp.flags.insert("aeth_revelation".into()); } } }
+            let a = world(s.autel); if !self.flag("aeth_stab4") && self.flag("aeth_revelation") && (me[0] - a[0] as f64 - 0.5).hypot(me[2] - a[2] as f64 - 0.5) < 3.0 && (me[1] - a[1] as f64).abs() < 3.0 {
+                self.camp.flags.insert("aeth_stab4".into()); let _ = self.camp_do("donne stabilisateur 1"); self.dirty = true; self.sound.pickup();
+                self.notes.push("Sur l'autel, le quatrième stabilisateur, et gravés autour, les schémas qui permettent de reconfigurer le Puits d'Éther.".into()); } }
         // les colonnes d'anomalie soulèvent ; dans les champs d'air lent, on tombe doucement
         if self.dead.is_none() && !self.player.fly {
             if self.colonnes_actives().iter().any(|c| { let (a, z) = (world([c.a[0], c.y0, c.a[1]]), world([c.a[0] + c.n[0] - 1, c.y1, c.a[1] + c.n[1] - 1])); me[0] >= a[0] as f64 - 0.25 && me[0] < z[0] as f64 + 1.25 && me[2] >= a[2] as f64 - 0.25 && me[2] < z[2] as f64 + 1.25 && me[1] >= a[1] as f64 - 0.5 && me[1] <= z[1] as f64 }) {
                 self.player.v[1] = self.player.v[1].max(POUSSEE); self.player.ground = false; }
             else if s.champs.iter().any(|b| dedans(me, wb(*b))) { self.player.v[1] = self.player.v[1].max(CHUTE_LENTE); } }
     }
-    /// Ce que montrent les anomalies : dans chaque colonne active, quatre fils de lumière aux coins et des éclats qui montent.
+    /// Ce que montrent les anomalies : dans chaque colonne active, quatre fils de lumière aux coins et des éclats qui montent ;
+    /// au Sanctuaire originel, les projections mémorielles (des silhouettes de lumière qui vacillent) et la faille.
     pub(crate) fn infini_draws(&self, md: &crate::actors::Models) -> Vec<crate::actors::Draw> {
-        let mut o = Vec::new(); if !self.pres_du_sanctuaire() { return o; } let me = self.player.p;
+        let mut o = Vec::new(); if !self.pres_du_sanctuaire() { return o; } let me = self.player.p; let s = infini();
+        let dr = |m, r| crate::actors::Draw { m, r, view: false, local: false, hero: false, dynamic: false, hurt: 0.0 };
+        let fa = world([0, 0, 0]); let fa = [s.faille[0] + fa[0] as f64, s.faille[1], s.faille[2] + fa[2] as f64];
+        if (fa[0] - me[0]).hypot(fa[2] - me[2]) < 60.0 && me[1] < s.gp as f64 {
+            for (k, m) in s.memoires.iter().enumerate() { let p = world(*m); let vac = 0.85 + 0.15 * (self.elapsed * 7.0 + k as f64 * 1.7).sin(); let yaw = (me[0] - p[0] as f64 - 0.5).atan2(me[2] - p[2] as f64 - 0.5);
+                o.push(dr(crate::view::trs(p[0] as f64 + 0.5, p[1] as f64 + 1.0 + 0.05 * (self.elapsed * 2.0).sin(), p[2] as f64 + 0.5, yaw, 0.0, vac), md.part(if k == 4 { "projection_azrael" } else { "projection" }))); }
+            for j in 0..36 { let a = j as f64 / 36.0 * std::f64::consts::TAU; let r = 1.2 + 0.9 * ((j % 3) as f64 / 2.0); let sp = self.elapsed * (0.8 + (j % 3) as f64 * 0.5);
+                o.push(dr(crate::view::trs(fa[0] + (a + sp).sin() * r, fa[1] + 0.3 * (a * 3.0 + self.elapsed).sin(), fa[2] + (a + sp).cos() * r, a + sp, 0.3, 1.0), md.part("faille_eclat"))); } }
         for (k, c) in self.colonnes_actives().iter().enumerate() { let a = world([c.a[0], c.y0, c.a[1]]); if (a[0] as f64 - me[0]).hypot(a[2] as f64 - me[2]) > 70.0 { continue; }
             let h = (c.y1 - c.y0 + 1) as f64; let n = (h * 1.5) as usize + 6;
             for (du, dw) in [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)] { let mut m = crate::view::trs(a[0] as f64 + du * c.n[0] as f64, a[1] as f64, a[2] as f64 + dw * c.n[1] as f64, 0.0, -std::f64::consts::FRAC_PI_2, 1.0); for r in 8..11 { m[r] *= h as f32; }
@@ -122,5 +153,10 @@ pub fn parts() -> Vec<(&'static str, crate::mesher::VBuf)> {
     let mut e = VBuf::new(80); bx(&mut e, -0.08, -0.22, -0.08, 0.08, 0.22, 0.08, 0.7, 0.9, 1.0, 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
     let mut t = VBuf::new(80); bx(&mut t, -0.07, -0.07, -0.07, 0.07, 0.07, 0.07, 0.55, 0.95, 1.0, 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
     let mut fil = VBuf::new(80); bx(&mut fil, -0.03, -0.03, 0.0, 0.03, 0.03, 1.0, 0.6, 0.85, 1.0, 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
-    vec![("anomalie", e), ("tk_eclat", t), ("colonne_fil", fil)]
+    // une projection mémorielle : une silhouette de lumière bleu pâle (tête, robe, bras) ; celle d'Azrael, violette
+    let silhouette = |c: [f64; 3]| { let mut o = VBuf::new(400); let q = |o: &mut VBuf, a: [f64; 6]| bx(o, a[0], a[1], a[2], a[3], a[4], a[5], c[0], c[1], c[2], 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
+        q(&mut o, [-0.12, 1.5, -0.12, 0.12, 1.76, 0.12]); q(&mut o, [-0.2, 0.75, -0.13, 0.2, 1.45, 0.13]); q(&mut o, [-0.26, 0.0, -0.18, 0.26, 0.8, 0.18]);
+        for sx in [-1.0f64, 1.0] { q(&mut o, [sx * 0.21 - 0.06, 0.8, -0.06, sx * 0.21 + 0.06, 1.42, 0.06]); } q(&mut o, [-0.03, 1.38, -0.03, 0.03, 1.5, 0.03]); o };
+    let mut f = VBuf::new(80); bx(&mut f, -0.05, -0.05, -0.25, 0.05, 0.05, 0.25, 0.85, 0.55, 1.0, 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
+    vec![("anomalie", e), ("tk_eclat", t), ("colonne_fil", fil), ("projection", silhouette([0.45, 0.78, 1.0])), ("projection_azrael", silhouette([0.78, 0.45, 1.0])), ("faille_eclat", f)]
 }
