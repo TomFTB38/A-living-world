@@ -1244,6 +1244,9 @@ fn capture(a: &[String]) {
             "bouclier" => { // l'épée d'Éther en main, le Bouclier d'Éther au bras, la garde levée (son halo déployé), devant le maître des forges
                 let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); s.player.fly = true; s.third = false;
                 s.player.p = [g[0] + c[0] as f64 + 7.0, g[1] + 2.0, g[2] + c[2] as f64 + 6.0]; let _ = s.camp_do("place maitre"); s.inv[s.sel] = Some(alw_core::session::Stack::new("ether_sword", None)); s.equip[5] = Some(alw_core::session::Stack::new("ether_shield", None)); s.anim.guard = 1.0; }
+            "fosse" => { // la Fosse, sous la Prison des Sans-Noms : le Geôlier éternel éveillé
+                for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11", "a2_12", "a2_13", "a2_14", "a2_15"] { let _ = s.camp_do(&format!("quete {q} terminee")); }
+                let c = alw_core::aetheria::world(alw_core::aetheria::citadelle().cachots.fosse_c); s.player.fly = true; s.player.p = [c[0] as f64 + 7.5, c[1] as f64 + 1.0, c[2] as f64 + 7.5]; }
             "cachots" => { // la Prison des Sans-Noms : le couloir sécurisé, ses cellules, les yeux de cristal qui le balaient
                 for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11", "a2_12", "a2_13"] { let _ = s.camp_do(&format!("quete {q} terminee")); }
                 let p = &alw_core::aetheria::citadelle().cachots; let (lo, hi) = (alw_core::aetheria::world(p.cellules.0), alw_core::aetheria::world(p.cellules.1)); s.player.fly = true; s.creative = true;
@@ -1299,6 +1302,9 @@ fn capture(a: &[String]) {
             "naelia" => { let r = alw_core::aetheria::refuge(); look_at(&mut s, w([r[0], r[1] + 1, r[2]])) }
             "bouclier" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 3.0, g[2] + c[2] as f64]); }
             "antre" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] + 4.0, g[2] + c[2] as f64]); }
+            "fosse" => { let c = alw_core::aetheria::world(alw_core::aetheria::citadelle().cachots.fosse_c); let c = [c[0] as f64 + 0.5, c[1] as f64, c[2] as f64 + 0.5]; let sp = alw_core::hostile::species("geolier");
+                if let Some(i) = s.horde.foes.iter().position(|f| Some(f.sp) == sp && f.dead == 0.0) { s.horde.foes[i].p = c; s.horde.foes[i].yaw = 0.8; s.horde.foes[i].speed = 0.0; }
+                s.player.p = [c[0] + 4.5, c[1] + 0.6, c[2] + 5.5]; look_at(&mut s, [c[0], c[1] + 2.0, c[2]]); }
             "cachots" => { let p = &alw_core::aetheria::citadelle().cachots; let (lo, hi) = (alw_core::aetheria::world(p.cellules.0), alw_core::aetheria::world(p.cellules.1)); look_at(&mut s, [hi[0] as f64, lo[1] as f64 + 1.6, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]); }
             "citadelle" | "poste" => { let ci = alw_core::aetheria::citadelle(); let f = alw_core::aetheria::world(if k == "citadelle" { ci.fort } else { ci.poste }); look_at(&mut s, [f[0] as f64, f[1] as f64 + 2.0, f[2] as f64]); }
             "lave" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] - 1.0, g[2] + c[2] as f64 + 11.0]); }

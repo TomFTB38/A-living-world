@@ -7,6 +7,9 @@ use crate::session::Session;
 impl Session {
     /// Deux fois par seconde suffit ; appelé depuis `terres_tick`.
     pub fn rebelles_tick(&mut self) {
+        // la mère de Naelia, sortie de la prison, attend à la forteresse auprès de Kessa
+        if self.flag("aeth_mere_sauvee") && self.quest_state("a2_16") == crate::recit::St::Terminee && !self.camp.npcs.contains_key("iriane") {
+            let r = world(crate::aetheria::cit_spot("iriane_libre").unwrap()); self.camp.npcs.insert("iriane".into(), crate::campagne::Npc { at: [r[0] as f64 + 0.5, r[1] as f64, r[2] as f64 + 0.5], fixed: true, village: None }); self.dirty = true; }
         if !self.quest_state("a2_13").active() { return; }
         if !self.flag("aeth_temoins") && ["oren", "lise", "brann"].iter().all(|w| self.flag(&format!("aeth_temoin_{w}"))) { self.camp.flags.insert("aeth_temoins".into()); self.notes.push("Trois témoins, trois morceaux d'une même histoire : retournez voir Kessa.".into()); self.dirty = true; }
         if self.camp.done.contains("a2_13.comparer") && !self.flag("aeth_prison_vue") { let p = world(citadelle().prison); let me = self.player.p;
@@ -34,7 +37,8 @@ impl Session {
         if !self.flag("aeth_yeux_coupes") { let q = world(p.pupitre); if self.world.get(q[0], q[1], q[2]).is_some_and(|b| crate::blocks::BLOCKS[b as usize].name.starts_with("lever_on")) {
             self.camp.flags.insert("aeth_yeux_coupes".into()); self.notes.push("Les yeux de cristal s'éteignent un à un : la surveillance du couloir est coupée.".into()); self.dirty = true; } }
         // le registre, sur la table des archives (pendant la quête 14, une seule fois)
-        if dedans && self.quest_state("a2_14").active() && !self.flag("aeth_registre_pose") { let a = world(p.archives); self.spill("registre_sans_noms", 1, [a[0] as f64 + 0.5, a[1] as f64 + 1.0, a[2] as f64 + 0.5]); self.camp.flags.insert("aeth_registre_pose".into()); self.dirty = true; }
+        if dedans && self.quest_state("a2_14").active() && !self.flag("aeth_registre_pose") && { let a = world(p.archives); (me[0] - a[0] as f64 - 0.5).hypot(me[2] - a[2] as f64 - 0.5) < 6.0 } { let a = world(p.archives); // (posé quand on entre aux archives : le voir compte pour l'objectif)
+            self.spill("registre_sans_noms", 1, [a[0] as f64 + 0.5, a[1] as f64 + 1.0, a[2] as f64 + 0.5]); self.camp.flags.insert("aeth_registre_pose".into()); self.dirty = true; }
         if !dedans || self.flag("aeth_yeux_coupes") || self.creative { self.aeth.cachots.vu = (self.aeth.cachots.vu - dt).max(0.0); return; }
         // un œil vous voit : dans son regard, à portée, sans mur entre vous ; il lui faut un instant pour vous reconnaître
         let chest = [me[0], me[1] + 1.0, me[2]]; let mut voit = false;

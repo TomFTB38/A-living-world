@@ -238,7 +238,7 @@ pub use citadelle::Citadelle;
 /// La Citadelle rebelle (territoire III) : ses lieux, pour le récit et la population.
 pub fn citadelle() -> &'static Citadelle { &layout().cit }
 /// La place des gens de la Citadelle rebelle (local, au sol) : Kessa, la cheffe des rebelles, et les trois témoins.
-pub fn cit_spot(who: &str) -> Option<[i32; 3]> { let c = citadelle(); match who { "kessa" => Some(c.kessa), "oren" => Some(c.temoins[0]), "lise" => Some(c.temoins[1]), "brann" => Some(c.temoins[2]), _ => None } }
+pub fn cit_spot(who: &str) -> Option<[i32; 3]> { let c = citadelle(); match who { "kessa" => Some(c.kessa), "oren" => Some(c.temoins[0]), "lise" => Some(c.temoins[1]), "brann" => Some(c.temoins[2]), "iriane" => Some(c.cachots.mere), "iriane_libre" => Some([c.kessa[0] + 2, c.kessa[1], c.kessa[2] + 3]), _ => None } }
 const FORGE_HALLS: [&str; 3] = ["centrale d'Éther", "atelier d'automates", "arsenal"];
 fn forge_build(b: &mut B) {
     let k = 1; let back = [-BRIDGE_DIR[k][0], -BRIDGE_DIR[k][1]]; let mut fo = Forge::default(); let g = |u: i32, w: i32| land_top(k, u as f64 + 0.5, w as f64 + 0.5).map_or(L0, |y| y as i32);
@@ -417,7 +417,7 @@ pub fn ilyan_spot() -> [i32; 3] {
         let (u, w) = (cx + side[0] * 42 + back[0] * -32, cz + side[1] * 42 + back[1] * -32); [u, land_top(0, u as f64, w as f64).map_or(L0, |y| y as i32) + 1, w] })
 }
 /// Les lieux d'Aethéria que reconnaissent les objectifs de quête (« zone aetheria.<nom> »), en coordonnées du monde.
-pub const ZONES: [&str; 29] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives"];
+pub const ZONES: [&str; 31] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives", "prison_inf", "fosse"];
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
     let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
     match name {
@@ -440,6 +440,8 @@ pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
         "prison_bas" => { let p = &citadelle().cachots; w(p.niveau.0, p.niveau.1) }
         "cellules" => { let p = &citadelle().cachots; w(p.cellules.0, p.cellules.1) }
         "archives" => { let p = &citadelle().cachots; w(p.arch.0, p.arch.1) }
+        "prison_inf" => { let p = &citadelle().cachots; w(p.bas_niveau.0, p.bas_niveau.1) }
+        "fosse" => { let p = &citadelle().cachots; w(p.fosse.0, p.fosse.1) }
         "poste" => { let ci = citadelle(); let r = ci.poste_r; w([r[0] - 4, ci.poste[1] - 6, r[1] - 4], [r[2] + 4, ci.poste[1] + 16, r[3] + 4]) }
         "forge" => { let (c, r) = (LANDS[1].1, LANDS[1].2 as i32); let e = bridge_pt(1, bridge_end(1) - 8, 0); w([c[0] - r - 30, 0, c[1] - r - 30], [c[0] + r + 30, CH as i32 - 1, e[1].min(c[1] + r + 30)]) }
         n @ ("atelier_dedans" | "centrale_dedans" | "arsenal_dedans") => { let name = match n { "atelier_dedans" => FORGE_HALLS[1], "centrale_dedans" => FORGE_HALLS[0], _ => FORGE_HALLS[2] };
@@ -983,6 +985,7 @@ pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[
     /** le combat de Prototype Zéro */ pub pz: crate::origines::Pz,
     /** le combat du Titan de Bronze */ pub titan: crate::primordiale::Titan,
     /** les yeux de cristal de la Prison des Sans-Noms */ pub cachots: crate::rebelles::Cachots,
+    /** le combat du Geôlier éternel */ pub geolier: crate::geolier::Geolier,
     /** la Forge des Titans : ses automates sont-ils là, leurs places ; l'alarme (s), les renforts déjà sortis */ pub forge_pop: bool, pub forge_slots: [u8; 12], pub alarme: f64, pub renforts: u8,
     /** NEXUS bloqué depuis (s) */ pub nexus_stuck: f64,
     /** le Bouclier d'Éther rompu jusqu'à (instant de la partie) ; la contre-attaque ouverte jusqu'à */ pub ether_rompu: f64, pub riposte: f64 }
@@ -1038,6 +1041,8 @@ impl Session {
         let here = self.in_aetheria(); self.aeth.here += ((here as u8 as f64) - self.aeth.here) * (dt / 2.0).min(1.0);
         // la lame d'Éther, remise par Naelia (le récit pose le drapeau « aeth_lame »)
         if self.flag("aeth_lame") && self.aeth.blade == 0 { self.aeth.blade = 1; self.aeth.ether = crate::infiltration::ETHER_MAX; self.notes.push("Lame d'Éther : le brassard se referme sur votre avant-bras droit. Touche F : une élimination silencieuse, par derrière, sur qui ne vous a pas repéré.".into()); }
+        // la lame stabilisée (niveau II), récompense de l'acte IV
+        if self.flag("aeth_lame2") && self.aeth.blade < 2 && self.aeth.blade > 0 { self.aeth.blade = 2; self.notes.push("Lame d'Éther stabilisée (niveau II) : elle perce désormais l'armure d'Éther des gardes d'élite.".into()); self.dirty = true; }
         if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world); self.infiltration_tick(dt); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
         self.terres_tick(dt);
         if self.dead.is_some() { self.aeth.pad_t = 0.0; return; }

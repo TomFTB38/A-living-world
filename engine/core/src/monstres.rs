@@ -676,6 +676,51 @@ fn surface(out: &mut Vec<(&'static str, VBuf)>) {
         p.rbox_m([-0.11, 0.92, -0.26, 0.11, 1.18, 0.26], bz2, Mat::Metal); for sz in [-1.0f64, 1.0] { p.rbox_m([-0.13, 0.9, sz * 0.25 - 0.05, 0.13, 1.2, sz * 0.25 + 0.05], irn, Mat::Metal); }
         for sx in [-1.0f64, 1.0] { for (k, z) in [-0.12, 0.0, 0.12].iter().enumerate() { let h = [0.06, 0.1, 0.06][k]; glow(p, [sx * 0.11 - 0.006, 1.05 - h * 0.5, z - 0.015, sx * 0.11 + 0.006, 1.05 + h * 0.5, z + 0.015], eth); } }
     });
+    // ---- Le Geôlier éternel : un ancien soldat des Gardiens de l'Ordre que la prison a changé en gardien mécanique. Grand,
+    // voûté, une armure de fer noirci aux rivets de bronze, un manteau en lambeaux rouge sombre, un heaume à grille d'où luisent
+    // deux yeux rouges ; des chaînes enroulées autour du torse, un carcan au cou, un bras gauche mécanique (pistons, engrenage
+    // à l'épaule) ; pour arme, une longue chaîne terminée par un croc, qu'il fait tournoyer et lance pour vous ramener à lui.
+    let (fe, fe2, fed, brz, rouge, rouge2, cuir, oeil) = ([0.26, 0.26, 0.29], [0.18, 0.18, 0.21], [0.1, 0.1, 0.12], [0.5, 0.36, 0.2], [0.36, 0.08, 0.07], [0.24, 0.05, 0.05], [0.28, 0.18, 0.11], [1.0, 0.28, 0.15]);
+    let glow_g = |p: &mut Pen, a: [f64; 6], c: C| crate::mesher::bx(p.q, a[0], a[1], a[2], a[3], a[4], a[5], c[0], c[1], c[2], 0.0, 255.0, 255.0, crate::mesher::kind::EMIT, true, 0.0, 255.0);
+    m("geoTorso", Mat::Metal, 0.02, &|p| {
+        // le plastron de fer, bombé, rivé de bronze ; le dos voûté ; le bassin ; une ceinture de cuir
+        egg(p, [0.0, 0.38, 0.0], [0.28, 0.3, 0.22], fe2, fe, 14); egg(p, [0.0, 0.5, -0.1], [0.26, 0.2, 0.17], fed, fe2, 10); egg(p, [0.0, 0.04, 0.0], [0.22, 0.14, 0.17], fed, fe2, 10);
+        for (x, y) in [(-0.16, 0.52), (0.16, 0.52), (-0.18, 0.32), (0.18, 0.32), (0.0, 0.6), (-0.1, 0.2), (0.1, 0.2)] { p.blob_m([x, y, 0.21 - (x as f64).abs() * 0.2], [0.022, 0.022, 0.022], brz, brz, Mat::Metal); }
+        arc(p, [0.0, 0.0, 0.0], 0.23, 0.0, std::f64::consts::TAU, 0.1, 0.035, cuir, cuir, 16, 0.8);
+        // les chaînes enroulées en bandoulière : des maillons le long d'une diagonale, devant et derrière
+        for k in 0..13 { let t = k as f64 / 12.0; let (x, y) = (-0.26 + 0.52 * t, 0.62 - 0.5 * t); for z in [0.22, -0.2] { let zz = z * (1.0 - (x.abs() * 1.2).min(0.5)); p.rbox_m([x - 0.03, y - 0.022, zz - 0.012, x + 0.03, y + 0.022, zz + 0.012], if k % 2 == 0 { fe } else { brz }, Mat::Metal); } }
+        // le carcan au cou ; l'engrenage de l'épaule gauche (mécanique) ; le manteau en lambeaux dans le dos
+        arc(p, [0.0, 0.0, 0.0], 0.15, 0.0, std::f64::consts::TAU, 0.66, 0.05, fed, fe, 14, 1.0);
+        for k in 0..8 { let a = k as f64 * std::f64::consts::TAU / 8.0; p.rbox_m([0.33 + a.cos() * 0.1 - 0.025, 0.6 + a.sin() * 0.1 - 0.025, 0.06, 0.33 + a.cos() * 0.1 + 0.025, 0.6 + a.sin() * 0.1 + 0.025, 0.12], brz, Mat::Metal); }
+        p.blob_m([0.33, 0.6, 0.06], [0.07, 0.07, 0.05], fed, brz, Mat::Metal);
+        for k in 0..7 { let x = -0.24 + k as f64 * 0.08; let l = 0.55 + 0.15 * ((k * 37 % 5) as f64 / 5.0); slab(p, [x, 0.62, -0.22], [x * 1.1, 0.62 - l, -0.3], 0.085, 0.07, 0.018, [0.0, 0.1, -1.0], if k % 2 == 0 { rouge } else { rouge2 }, rouge2, 3); }
+    });
+    m("geoHead", Mat::Metal, 0.016, &|p| {
+        // le heaume de fer, haut et étroit, une grille devant le visage, deux yeux rouges derrière ; une crête rivée
+        p.rbox_m([-0.12, 0.0, -0.13, 0.12, 0.27, 0.13], fe2, Mat::Metal); egg(p, [0.0, 0.27, 0.0], [0.12, 0.05, 0.13], fe, fe2, 10);
+        for k in 0..5 { let x = -0.08 + k as f64 * 0.04; p.rbox_m([x - 0.008, 0.04, 0.125, x + 0.008, 0.2, 0.145], fed, Mat::Metal); } p.rbox_m([-0.1, 0.12, 0.125, 0.1, 0.135, 0.145], fed, Mat::Metal);
+        for sx in [-1.0f64, 1.0] { glow_g(p, [sx * 0.03 - 0.018, 0.145, 0.11, sx * 0.03 + 0.018, 0.17, 0.125], oeil); }
+        p.rbox_m([-0.02, 0.2, -0.14, 0.02, 0.34, 0.14], brz, Mat::Metal);
+    });
+    m("geoArm", Mat::Metal, 0.02, &|p| {
+        // le bras : une épaulière de fer, le bras gainé, un brassard rivé, un gantelet ; des pistons le long de l'avant-bras
+        egg(p, [0.0, -0.02, 0.0], [0.13, 0.09, 0.12], fe, fe2, 10); rod(p, [0.0, -0.06, 0.0], [0.0, -0.34, 0.0], 0.07, 0.06, fe2, fed, 4);
+        p.blob_m([0.0, -0.36, 0.0], [0.065, 0.065, 0.065], brz, fed, Mat::Metal); rod(p, [0.0, -0.38, 0.0], [0.0, -0.6, 0.02], 0.065, 0.075, fe, fe2, 4);
+        for sx in [-1.0f64, 1.0] { rod(p, [sx * 0.07, -0.4, 0.03], [sx * 0.07, -0.58, 0.05], 0.014, 0.014, brz, brz, 1); }
+        p.rbox_m([-0.07, -0.74, -0.05, 0.07, -0.6, 0.09], fed, Mat::Metal);
+    });
+    m("geoLeg", Mat::Metal, 0.02, &|p| {
+        p.blob_m([0.0, 0.0, 0.0], [0.1, 0.09, 0.1], fed, fe2, Mat::Metal); rod(p, [0.0, -0.04, 0.0], [0.0, -0.4, 0.02], 0.09, 0.075, fe2, fe, 4);
+        p.blob_m([0.0, -0.42, 0.04], [0.07, 0.07, 0.06], brz, fed, Mat::Metal); rod(p, [0.0, -0.46, 0.02], [0.0, -0.78, 0.0], 0.075, 0.065, fe, fe2, 4);
+        p.rbox_m([-0.09, -0.86, -0.08, 0.09, -0.77, 0.16], fed, Mat::Metal);
+        for k in 0..3 { let y = -0.1 - k as f64 * 0.11; slab(p, [0.0, y, -0.1], [0.0, y - 0.13, -0.14], 0.17, 0.15, 0.015, [0.0, 0.0, -1.0], rouge2, rouge, 2); }
+    });
+    m("geoChaine", Mat::Metal, 0.02, &|p| {
+        // la chaîne enroulée autour du poing puis pendante, et son croc de fer
+        for k in 0..12 { let y = 0.1 - k as f64 * 0.07; let w = if k % 2 == 0 { (0.03, 0.012) } else { (0.012, 0.03) }; p.rbox_m([-w.0, y - 0.04, -w.1, w.0, y + 0.04, w.1], if k % 3 == 0 { brz } else { fe }, Mat::Metal); }
+        rod(p, [0.0, -0.75, 0.0], [0.0, -0.9, 0.0], 0.04, 0.04, fe2, fe2, 2); rod(p, [0.0, -0.9, 0.0], [0.0, -0.98, 0.1], 0.035, 0.02, fe, fe, 2); rod(p, [0.0, -0.98, 0.1], [0.0, -0.88, 0.16], 0.02, 0.01, fe, fe, 2);
+    });
+    m("geoMaillon", Mat::Metal, 0.0, &|p| { p.rbox_m([-0.04, -0.03, -0.12, 0.04, 0.03, 0.12], fe, Mat::Metal); });
     // ---- L'Astronome : un vieillard long et maigre, dans une robe bleu de nuit semée d'étoiles d'or, une cape étoilée, un capuchon
     // bordé d'or, une longue barbe blanche, une lunette d'oculaire vissée à l'œil, des yeux qui luisent ; pour bâton, une sphère
     // armillaire (trois anneaux croisés autour d'une étoile).

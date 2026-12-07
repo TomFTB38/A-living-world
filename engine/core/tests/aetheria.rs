@@ -480,3 +480,70 @@ fn la_prison_des_sans_noms() {
     let m = s.npc("kessa").unwrap(); s.player.p = [m[0] + 1.5, m[1], m[2] + 1.5]; ready(&mut s); s.talk_camp("kessa"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("ingénieure du Puits")), "{l:?}");
     skip(&mut s); run(&mut s, 0.5); assert_eq!(s.quest_state("a2_14"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_15") != St::Indisponible);
 }
+/// Jusqu'à la Fosse : les quêtes 15 et 16 jusqu'au réveil du Geôlier (le dossier, le levier, la Fosse).
+fn jusqu_a_la_fosse() -> Session {
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5); s.set_creative(false);
+    for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11", "a2_12", "a2_13", "a2_14"] { s.camp_do(&format!("quete {q} terminee")).unwrap(); } skip(&mut s); run(&mut s, 0.3);
+    assert!(s.quest_state("a2_15").active()); for who in ["kessa", "oren", "lise", "brann"] { if s.npc(who).is_none() { s.camp_do(&format!("place {who}")).unwrap(); } }
+    let p = ae::citadelle().cachots.clone(); let w = |q: [i32; 3]| ae::world(q); let near = |q: [i32; 3], r: i32| ([q[0] - r, q[1] - 1, q[2] - r], [q[0] + r, q[1] + 1, q[2] + r]);
+    // à pied : du bas de la descente à la cellule de la mère, de la cellule à la Fosse, de la Fosse à la sortie au jour
+    let bas = w(p.bas); s.player.p = [bas[0] as f64 + 0.5, bas[1] as f64, bas[2] as f64 + 0.5]; ready(&mut s);
+    let devant = { let m = w(p.mere); [m[0], m[1], m[2] + 5] }; assert!(on_entre_a_pied(&s, bas, near(devant, 1)), "du niveau du haut jusque devant la cellule de la mère");
+    let m = w(p.mere); s.player.p = [m[0] as f64 + 0.5, m[1] as f64, m[2] as f64 + 0.5]; ready(&mut s); run(&mut s, 0.6); skip(&mut s); run(&mut s, 0.3);
+    assert!(s.camp.done.contains("a2_15.descendre") && s.npc("iriane").is_some(), "{:?}", s.camp.done);
+    let g = w(p.galerie); s.player.p = [g[0] as f64 + 0.5, g[1] as f64, g[2] as f64 + 0.5]; ready(&mut s); assert!(on_entre_a_pied(&s, g, near(w(p.sortie), 2)), "de la galerie à la sortie au jour");
+    let so = w(p.sortie); s.player.p = [so[0] as f64 + 0.5, so[1] as f64, so[2] as f64 - 3.5]; ready(&mut s);
+    let gy = (0..120).rev().find(|y| s.world.get(so[0], *y, so[2] - 4).is_some_and(alw_core::blocks::is_solid)).unwrap_or(0); println!("sortie {so:?}, sol devant {gy}"); assert!((gy - so[1] + 1).abs() <= 3, "la sortie débouche au niveau du sol");
+    // la mère, le dossier, le levier
+    s.talk_camp("iriane"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("vous n'avez pas") || x.contains("Qui êtes-vous")), "{l:?}"); repondre(&mut s, "Naelia"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("Iriane")), "{l:?}"); skip(&mut s); run(&mut s, 0.3);
+    assert!(s.camp.done.contains("a2_15.mere"));
+    let b = w(p.bureau); s.player.p = [b[0] as f64 + 0.5, b[1] as f64, b[2] as f64 + 1.5]; ready(&mut s); run(&mut s, 2.0); assert_eq!(s.count("dossier_puits"), 1, "le dossier est ramassé");
+    let q = w(p.levier); assert!(s.lever_at(q)); run(&mut s, 0.3); skip(&mut s); run(&mut s, 0.3);
+    assert!(s.flag("aeth_cellules_ouvertes") && p.barreaux.iter().all(|b| { let c = w(*b); s.world.get(c[0], c[1], c[2]) == Some(0) }), "les cellules s'ouvrent");
+    assert!(s.quest_state("a2_16").active(), "{:?}", s.camp.done);
+    assert!(on_entre_a_pied(&s, m, near(w(p.fosse_c), 3)), "de la cellule ouverte jusqu'à la Fosse");
+    // la Fosse : le Geôlier s'éveille
+    let c = w(p.fosse_c); s.player.p = [c[0] as f64 + 6.5, c[1] as f64, c[2] as f64 + 0.5]; ready(&mut s); run(&mut s, 0.8); skip(&mut s); run(&mut s, 0.3);
+    assert!(s.camp.done.contains("a2_16.fosse")); assert_eq!(s.aeth.geolier.phase, 1, "{:?}", s.notes); s
+}
+fn le_geolier(s: &Session) -> usize { let sp = alw_core::hostile::species(alw_core::geolier::BOSS).unwrap(); s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("le Geôlier est là") }
+#[test]
+fn le_geolier_eternel_et_l_evacuation() {
+    use alw_core::recit::St; let mut s = jusqu_a_la_fosse(); let p = ae::citadelle().cachots.clone(); let w = |q: [i32; 3]| ae::world(q); let c = w(p.fosse_c);
+    assert!(p.grilles.iter().any(|q| name(&s, w(*q)) == "iron_bars"), "la grille de la Fosse retombe");
+    // la chaîne : il la fait tournoyer, puis vous ramène à lui
+    let mut tire = false; for _ in 0..600 { let i = le_geolier(&s); let f = s.horde.foes[i].p; s.player.p = [f[0] + 7.0, f[1], f[2]]; s.player.v = [0.0; 3]; s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); if s.cause.contains("chaîne") { tire = true; break; } }
+    assert!(tire && s.notes.iter().any(|n| n.contains("tournoyer")), "la chaîne : {:?}", s.notes); println!("tiré : vitesse {:?}", s.player.v);
+    // phase 2 : les bouches de feu rougissent, puis brûlent qui reste dessus
+    let i = le_geolier(&s); let max = s.horde.foes[i].max; s.horde.foes[i].hp = 0.5 * max; run(&mut s, 0.1); assert_eq!(s.aeth.geolier.phase, 2);
+    let mut vu1 = false; let mut brule = false;
+    for _ in 0..900 { let k = (0..4).find(|k| s.bouche_etat(*k) > 0); if let Some(k) = k { if s.bouche_etat(k) == 1 { vu1 = true; } let b = w(p.bouches[k]); s.player.p = [b[0] as f64 + 0.5, b[1] as f64, b[2] as f64 + 0.5]; }
+        s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); if s.cause.contains("bouches de feu") { brule = true; break; } }
+    assert!(vu1 && brule, "les bouches préviennent puis brûlent ({vu1}, {brule})");
+    // phase 3 : il fuit, la grille se relève, la prison s'effondre
+    let i = le_geolier(&s); s.horde.foes[i].hp = 0.25 * max; s.player.p = [c[0] as f64 + 6.5, c[1] as f64, c[2] as f64 + 0.5]; run(&mut s, 0.2);
+    assert_eq!(s.aeth.geolier.phase, 3); assert!(s.aeth.geolier.fuit.is_some() && s.aeth.geolier.chute.is_some()); assert!(p.grilles.iter().all(|q| name(&s, w(*q)) != "iron_bars"), "la grille se relève");
+    skip(&mut s); run(&mut s, 0.3); assert!(s.camp.done.contains("a2_16.geolier"));
+    // on retourne faire sortir la mère de Naelia ; il s'échappe ; l'effondrement finit
+    let m = s.npc("iriane").unwrap(); s.player.p = [m[0] + 1.0, m[1], m[2] + 0.5]; ready(&mut s); s.talk_camp("iriane"); lire(&mut s); repondre(&mut s, "Suivez-moi"); lire(&mut s); skip(&mut s); run(&mut s, 0.3);
+    assert!(s.flag("aeth_mere_sauvee") && s.npc("iriane").is_none());
+    for _ in 0..55 { s.vit = [100.0; 3]; run(&mut s, 1.0); } skip(&mut s); run(&mut s, 0.3);
+    assert!(s.flag("aeth_effondrement_fini") && !s.flag("aeth_mere_morte") && s.flag("aeth_geolier_enfui"), "{:?}", s.notes.iter().rev().take(6).collect::<Vec<_>>());
+    // Kessa : publier les preuves ; le quatrième pont, la lame stabilisée ; la mère attend à la forteresse
+    let k = s.npc("kessa").unwrap(); s.player.p = [k[0] + 1.5, k[1], k[2] + 1.5]; ready(&mut s); s.talk_camp("kessa"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("Vivante")), "{l:?}");
+    repondre(&mut s, "Publions"); lire(&mut s); skip(&mut s); run(&mut s, 0.6);
+    assert_eq!(s.quest_state("a2_16"), St::Terminee, "{:?}", s.camp.done); assert!(s.flag("aeth_preuves_publiees") && s.flag("aeth_pont4") && s.flag("aeth_lame2"));
+    run(&mut s, 1.0); assert!(s.npc("iriane").is_some(), "Iriane attend à la forteresse");
+}
+#[test]
+fn poursuivre_le_geolier_coute_la_mere_de_naelia() {
+    let mut s = jusqu_a_la_fosse(); let max = s.horde.foes[le_geolier(&s)].max;
+    let i = le_geolier(&s); s.horde.foes[i].hp = 0.25 * max; run(&mut s, 0.2); assert!(s.aeth.geolier.fuit.is_some());
+    // on le poursuit dans la galerie et on l'abat
+    run(&mut s, 3.0); let i = le_geolier(&s); s.horde.foes[i].hp = 0.0; s.horde.foes[i].dead = 0.01; run(&mut s, 0.5);
+    assert!(s.flag("aeth_geolier_mort") && !s.flag("aeth_geolier_enfui"), "{:?}", s.notes.iter().rev().take(4).collect::<Vec<_>>());
+    for _ in 0..55 { s.vit = [100.0; 3]; run(&mut s, 1.0); }
+    assert!(s.flag("aeth_mere_morte") && s.npc("iriane").is_none(), "la mère n'est pas sortie à temps");
+    skip(&mut s); run(&mut s, 0.3); assert!(s.camp.done.contains("a2_16.effondrement"));
+    let k = s.npc("kessa").unwrap(); s.player.p = [k[0] + 1.5, k[1], k[2] + 1.5]; ready(&mut s); s.talk_camp("kessa"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("gravats")), "{l:?}");
+}

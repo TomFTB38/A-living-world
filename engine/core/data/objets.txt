@@ -231,6 +231,7 @@ coeur_horloge | Cœur d'horloge | matieres | 0.6 | 1 | Le mouvement de laiton qu
 noyau_ether | Noyau d'Éther | matieres | 0.3 | 1 | Une sphère de cristal où l'Éther tourne en spirale, tirée de la centrale de la Forge des Titans. Le cœur d'un automate. |
 engrenage_aether | Engrenage d'Aether | matieres | 0.4 | 1 | Une roue dentée d'alliage d'Aether, encore tiède de la forge. Elle tourne seule quand on la lâche. |
 circuit_cristal | Circuit de cristal | matieres | 0.2 | 1 | Une plaque de cristal gravée de fils d'or, où courait la pensée d'un automate. |
+dossier_puits | Dossier du Puits d'Éther | matieres | 0.3 | 1 | Un dossier scellé de cire blanche et or : les relevés du Puits d'Éther que la mère de Naelia avait recopiés, et la preuve que le Conseil savait. |
 registre_sans_noms | Registre des Sans-Noms | matieres | 0.4 | 1 | Un registre relié de cuir rouge, frappé du sceau des Gardiens de l'Ordre : les prisonniers de la prison du poste, sans nom, un numéro chacun. |
 patron_ether | Patron d'arme énergétique | matieres | 0.1 | 1 | Une plaque de cristal gravée : les cotes d'une lame et d'un bouclier d'Éther, tirées des chaînes de l'arsenal. |
 astrolabe | Astrolabe de l'Astronome | matieres | 0.5 | 1 | Un disque d'or gravé d'étoiles, ses aiguilles ajourées. Tenu à bout de bras, on y lit l'heure de la nuit et la route du nord. |
@@ -585,6 +586,8 @@ egg_vaelkar | Œuf : Vaelkar | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y 
 egg_neant | Œuf : La manifestation du Néant | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : la manifestation du Néant. Pour essayer les créatures en créatif. |
 egg_bete_corrompue | Œuf : bête corrompue | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : une bête corrompue. Pour essayer les créatures en créatif. |
 egg_prototype_zero | Œuf : Prototype Zéro | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : Prototype Zéro. Pour essayer les créatures en créatif. |
+egg_geolier | Œuf : Geôlier éternel | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Geôlier éternel. Pour essayer les créatures en créatif. |
+egg_garde_cachots | Œuf : garde des cachots | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un garde des cachots. Pour essayer les créatures en créatif. |
 egg_titan_bronze | Œuf : Titan de Bronze | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Titan de Bronze. Pour essayer les créatures en créatif. |
 egg_automate_forge | Œuf : automate de la Forge | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un automate de la Forge. Pour essayer les créatures en créatif. |
 egg_automate_ancien | Œuf : automate antique | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un automate antique. Pour essayer les créatures en créatif. |

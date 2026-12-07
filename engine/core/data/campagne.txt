@@ -1754,11 +1754,36 @@ titre Une mère oubliée
 chapitre Chapitre II · Acte IV : Les prisonniers de l'Éternité
 resume Dans le registre, un numéro et une mention : « ingénieure du Puits, transférée au niveau inférieur ». La mère de Naelia est peut-être encore en vie, plus bas.
 avec kessa
+objectif descendre | zone aetheria.prison_inf | Descendre au niveau inférieur de la prison, par l'escalier au fond de la salle d'interrogatoire ! place iriane
+objectif mere | dialogue | Retrouver la mère de Naelia, dans la dernière cellule du couloir du bas @ iriane
+objectif documents | objet dossier_puits | Reprendre le dossier du Puits d'Éther, dans le bureau du Geôlier, à l'est
+objectif cellules | drapeau aeth_cellules_ouvertes | Ouvrir les cellules avec le levier du bureau, pour préparer l'évacuation
+termine xp 450 ; relation kessa +1 ; quete a2_16 acceptee
+
+quete a2_16
+titre Le Geôlier éternel
+chapitre Chapitre II · Acte IV : Les prisonniers de l'Éternité
+resume La seule issue des prisonniers passe par la Fosse, l'arène où le Geôlier éternel, un ancien soldat devenu machine, garde la galerie d'évacuation.
+avec iriane
+objectif fosse | zone aetheria.fosse | Entrer dans la Fosse, au-delà du bureau du Geôlier : la galerie d'évacuation part de là
+objectif geolier | drapeau aeth_geolier_fini | Affronter le Geôlier éternel (roulez quand il fait tournoyer sa chaîne) ! codex geolier
+objectif effondrement | drapeau aeth_effondrement_fini | La prison s'effondre : poursuivre le Geôlier dans la galerie, ou retourner faire sortir la mère de Naelia et les prisonniers
+objectif kessa | dialogue | Remonter par la galerie et rejoindre Kessa, à la forteresse @ kessa
+termine xp 700 ; drapeau aeth_pont4 ; drapeau aeth_lame2 ; quete a2_17 acceptee ; note Acte IV terminé. La lame d'Éther est stabilisée (niveau II). La porte du quatrième pont s'est effacée.
+
+quete a2_17
+titre Les lois oubliées
+chapitre Chapitre II · Acte V : La vérité des anciens
+resume Au bout du quatrième pont, le Sanctuaire interdit : des temples, des ruines, et des lois de la gravité qu'on croyait immuables.
 a_venir
 
 perso kessa
 nom Kessa
 role Cheffe des rebelles de la Citadelle
+entree kessa.verdict_sauvee ? quete a2_16 active, objectif a2_16.effondrement, drapeau aeth_mere_sauvee
+entree kessa.verdict ? quete a2_16 active, objectif a2_16.effondrement
+entree kessa.fosse ? quete a2_16 active
+entree kessa.bas ? quete a2_15 active
 entree kessa.registre ? quete a2_14 active, objectif a2_14.registre
 entree kessa.descente ? quete a2_14 active
 entree kessa.apres ? quete a2_13 terminee
@@ -1807,6 +1832,36 @@ dit Kessa | neutre | Va voir l'entrée. De loin. Si on t'y prend, tu y descendra
 
 noeud kessa.apres
 dit Kessa | grave | Il faut entrer là-dessous. Avant qu'il ne reste plus personne à sortir.
+
+noeud kessa.bas
+dit Kessa | neutre | Le niveau inférieur. Si elle est vivante, elle est là. Fais vite, et fais doucement.
+
+noeud kessa.fosse
+dit Kessa | grave | Une galerie au-delà de la Fosse ? Alors c'est par là qu'ils sortiront. Le Geôlier garde la Fosse depuis avant ma naissance. On dit qu'il n'a jamais dormi.
+
+noeud kessa.verdict_sauvee
+dit Kessa | sourire | Elle est là, près du feu. Vivante. Les autres aussi, pour la plupart. Je n'y croyais plus.
+apres kessa.preuves
+
+noeud kessa.verdict
+dit Kessa | grave | La moitié de la prison est sous les gravats. Ceux qui étaient en bas... On allumera un feu pour eux, ce soir.
+apres kessa.preuves
+
+noeud kessa.preuves
+dit Kessa | grave | Il reste le dossier. La preuve que le Conseil savait que le Puits faiblissait, et qu'il a enfermé ceux qui le disaient.
+dit Kessa | inquiet | Si on le publie, la ville basse se soulèvera. Il y aura des émeutes, des morts peut-être. Si on le garde, on peut négocier : la libération des exilés contre notre silence.
+choix Publions tout. La cité a le droit de savoir. -> kessa.publier
+choix Négocions en secret avec le Conseil. -> kessa.negocier
+
+noeud kessa.publier
+dit Kessa | grave | Alors on imprime. Lise a encore ses presses. Demain, chaque mur de la ville basse portera la vérité.
+effet drapeau aeth_preuves_publiees ; objectif a2_16.kessa ; relation kessa +2
+dit Kessa | neutre | Le quatrième pont s'est ouvert, il paraît. Le Sanctuaire interdit. Ce qui s'y cache explique peut-être tout le reste.
+
+noeud kessa.negocier
+dit Kessa | neutre | Une monnaie d'échange, donc. Ça ne me plaît pas. Mais des vivants valent mieux que des martyrs.
+effet drapeau aeth_negociation ; objectif a2_16.kessa ; relation kessa +1
+dit Kessa | neutre | Le quatrième pont s'est ouvert, il paraît. Le Sanctuaire interdit. Ce qui s'y cache explique peut-être tout le reste.
 
 noeud kessa.descente
 dit Kessa | neutre | L'escalier est au flanc est de la prison, sous un petit toit d'ardoise. Brann dit que la relève passe au crépuscule.
@@ -1881,6 +1936,51 @@ dit Brann | inquiet | Dis à Kessa que je ne suis pas un lâche. Seulement fatig
 codex citadelle
 titre La Citadelle rebelle
 texte Le troisième territoire, au bout du pont de l'est. Le Conseil y relègue ses exilés et ses opposants. Les Gardiens de l'Ordre, en rouge et bronze, tiennent la route depuis leur poste fortifié. Plus loin, des hameaux brûlés et vidés, et au bout de la route, la forteresse que les rebelles ont relevée, entourée des camps des réfugiés.
+
+perso iriane
+nom Iriane
+role Ingénieure du Puits d'Éther, la mère de Naelia
+entree iriane.libre ? drapeau aeth_mere_sauvee
+entree iriane.evacuer ? drapeau aeth_geolier_fini
+entree iriane.attente ? quete a2_15 active, objectif a2_15.mere
+entree iriane.rencontre ? quete a2_15 active
+entree iriane.inconnu
+
+noeud iriane.inconnu
+dit Iriane | neutre | Un visage nouveau. Ici, c'est rare. Et ce n'est jamais une bonne nouvelle.
+
+noeud iriane.rencontre
+dit Iriane | inquiet | Qui êtes-vous ? Vous n'avez pas l'uniforme... ni les chaînes.
+choix Naelia m'envoie. Votre fille. -> iriane.naelia
+choix Je cherche l'ingénieure du Puits d'Éther. -> iriane.naelia
+
+noeud iriane.naelia
+dit Iriane | grave | Naelia... Elle est vivante ? Elle travaille toujours au Puits ? Alors ils ne l'ont pas touchée.
+dit Iriane | grave | Je m'appelle Iriane. J'ai mesuré le Puits pendant vingt ans. Il faiblit, et le Conseil le sait depuis longtemps. Je l'ai écrit, et on m'a enfermée ici.
+dit Iriane | neutre | Mes relevés sont dans le bureau du Geôlier, à l'est. Prenez-les. Et le levier de son bureau ouvre toutes les cellules de ce couloir.
+effet objectif a2_15.mere ; relation iriane +2
+
+noeud iriane.attente
+dit Iriane | neutre | Le bureau du Geôlier, à l'est. Le dossier, puis le levier. Ensuite, la seule issue, c'est la Fosse. Et la Fosse, c'est lui.
+
+noeud iriane.evacuer
+dit Iriane | inquiet | La voûte s'effondre ! Les autres n'arriveront pas à sortir seuls.
+choix Suivez-moi, tous. On sort par la galerie, maintenant ! -> iriane.partir
+choix Attendez ici, je reviens. -> iriane.attendre
+
+noeud iriane.partir
+dit Iriane | grave | Tout le monde debout ! Par la Fosse, vers la galerie, et ne vous retournez pas !
+effet drapeau aeth_mere_sauvee ; retire iriane ; relation iriane +2
+
+noeud iriane.attendre
+dit Iriane | inquiet | Faites vite. Je ne crois pas que ce plafond nous attende.
+
+noeud iriane.libre
+dit Iriane | sourire | L'air libre. J'avais oublié l'odeur. Quand vous reverrez Naelia, dites-lui... non. Je le lui dirai moi-même.
+
+codex geolier
+titre Le Geôlier éternel
+texte Le maître de la Prison des Sans-Noms : un soldat des Gardiens de l'Ordre que la prison a changé, pièce après pièce, en gardien mécanique. Il lance une chaîne à croc pour ramener ses proies à lui (une roulade l'esquive), allume les bouches de feu de la Fosse, et les yeux de cristal le renseignent. Quand ses protections tombent, il fuit plutôt que de mourir.
 
 codex yeux_cristal
 titre Les yeux de cristal
