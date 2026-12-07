@@ -223,7 +223,7 @@ impl Session {
         self.world_step(dt); // baies, blé, feux, dépouilles
         let changes = self.flow.step(dt, &self.world); if !changes.is_empty() { self.world.edit_many(&changes); self.dirty = true; }
         if let Some(mut f) = self.falling.take() { if f.step(dt, &self.world) { self.sound.tree_land(); } if !f.done() { self.falling = Some(f); } }
-        if self.world.loaded() > 0 { let flat = self.gen.flat || self.in_aetheria(); /* Aethéria : ni bêtes ni oiseaux errants pour l'instant */ // un monde plat reste vide de bêtes sauvages : on y construit tranquille (les œufs y font naître les leurs)
+        if self.world.loaded() > 0 { let flat = self.gen.flat || (self.in_aetheria() && !self.pres_du_sanctuaire()); /* Aethéria : des bêtes et des oiseaux seulement dans les prés du Sanctuaire interdit */ // un monde plat reste vide de bêtes sauvages : on y construit tranquille (les œufs y font naître les leurs)
             if !flat { self.fauna.update(dt, &self.world, self.player.p, (self.sun_height() * 3.0).max(0.0)); }
             for e in std::mem::take(&mut self.fauna.ev) { match e { Ev::Bird(p, v) => self.sound.bird(p, v), Ev::Wings(p) => self.sound.wings(p), Ev::Hoof(p, f) => self.sound.hoof(p, f), Ev::Alarm(p) => self.sound.deer_alarm(p), Ev::Call(p) => self.sound.deer_call(p) } }
             self.wild.threats = self.horde.foes.iter().enumerate().filter(|(_, f)| f.dead == 0.0).map(|(i, f)| (i, f.p)).collect();

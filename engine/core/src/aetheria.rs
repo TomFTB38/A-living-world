@@ -791,8 +791,7 @@ fn land(b: &mut B, k: usize) {
         match k {
             0 => { if h < 0.5 { let t = 6 + (h * 14.0) as i32; b.put([x, y, z], [x, y + t, z], "dead_log"); for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { b.put([x + dx, y + t - 2, z + dz], [x + dx * 3, y + t - 1, z + dz * 3], "dead_branch"); } } else { b.put([x, y, z], [x, y + 1 + (h * 3.0) as i32, z], "crystal_violet"); b.n(x + 1, y, z, "glowcap_violet"); } }
             1 => { if h < 0.4 { b.put([x - 2, y - 1, z - 2], [x + 2, y - 1, z + 2], "obsidian"); b.put([x - 1, y, z - 1], [x + 1, y, z + 1], "basalt"); b.n(x, y, z, "magma"); } else { b.put([x - 1, y - 1, z - 1], [x + 1, y - 1, z + 1], "magma"); } } // des fumerolles, des plaques de magma
-            2 => {} // la Citadelle a ses propres rochers et buissons (citadelle.rs)
-            _ => { if h < 0.45 { b.put([x, y, z], [x, y + 3 + (h * 12.0) as i32, z], "marble_black"); if h < 0.2 { b.put([x, y + 9, z], [x + 4, y + 9, z], "marble_black"); } } else { b.put([x, y, z], [x, y + 1 + (h * 2.0) as i32, z], "crystal_blue"); } }
+            _ => {} // la Citadelle (citadelle.rs) et le Sanctuaire interdit (infini.rs) ont leur propre végétation et leurs rochers
         }
     }
     // le cœur : des bâtiments de la planche, tournés vers le pont (vers la capitale)
@@ -848,7 +847,7 @@ pub fn chunk(cx: i32, cz: i32) -> Option<Vec<Id>> {
     let (ox, oz) = (cx * CX as i32, cz * CX as i32); if !inside(ox as f64 + 16.0, oz as f64 + 16.0) { return None; }
     let mut v = vec![0 as Id; CA]; let n = CX as i32;
     let (ae_marble, ae_carved, balus, arched, pillar, brass_slab) = (id("aether_marble"), id("aether_carved"), id("balustrade_stone"), id("window_arched"), id("stone_pillar"), id("brass_slab"));
-    let (grass, _dirt, stone, _marble, pav, slab, dark, basalt, ash) = (id("grass"), id("dirt"), id("stone"), id("marble"), id("polished_stone"), id("marble_slab"), id("marble_black"), id("basalt"), id("ashlar"));
+    let (grass, _dirt, stone, _marble, pav, slab, _dark, basalt, ash) = (id("grass"), id("dirt"), id("stone"), id("marble"), id("polished_stone"), id("marble_slab"), id("marble_black"), id("basalt"), id("ashlar"));
     let (mossy, granite, ae_slab, water, lime) = (id("mossy_stone"), id("granite"), id("aether_marble_slab"), id("water"), id("limestone"));
     for lz in 0..n { for lx in 0..n {
         let (x, z) = (ox + lx, oz + lz); let (u, w) = ((x - C[0]) as f64 + 0.5, (z - C[1]) as f64 + 0.5);
@@ -857,7 +856,7 @@ pub fn chunk(cx: i32, cz: i32) -> Option<Vec<Id>> {
         let (top, under, cover, edge_r) = if let Some((t, avenue)) = capital_top(u, w) { let r = u.hypot(w); let e = (capital_r(w.atan2(u)) - r).max(0.0);
                 // une ville de pierre : tout est pavé (de pierre claire en ville basse, de marbre plus haut), sauf les jardins
                 let _ = pav; (t, if avenue || street(x - C[0], z - C[1]) > 0 { ae_marble } else if garden_block(block_of(x - C[0], z - C[1]).0) { grass } else if t < L2 as f64 { lime } else { ae_marble }, ae_marble, e) }
-            else if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let e = (land_r(k, dw.atan2(du)) - du.hypot(dw)).max(0.0); (t, [id("abyss_rock"), basalt, grass, dark][k], [id("abyss_rock"), basalt, ash, dark][k], e) }
+            else if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let e = (land_r(k, dw.atan2(du)) - du.hypot(dw)).max(0.0); (t, [id("abyss_rock"), basalt, grass, grass][k], [id("abyss_rock"), basalt, ash, _dirt][k], e) }
             else if let Some((t, e)) = islet_top(u, w) { (t, grass, stone, e) }
             else { continue };
         let yt = top.floor() as i32; let half = top - yt as f64 >= 0.5;

@@ -133,10 +133,18 @@ impl Session {
         let dr = |m, r| crate::actors::Draw { m, r, view: false, local: false, hero: false, dynamic: false, hurt: 0.0 };
         let fa = world([0, 0, 0]); let fa = [s.faille[0] + fa[0] as f64, s.faille[1], s.faille[2] + fa[2] as f64];
         if (fa[0] - me[0]).hypot(fa[2] - me[2]) < 60.0 && me[1] < s.gp as f64 {
-            for (k, m) in s.memoires.iter().enumerate() { let p = world(*m); let vac = 0.85 + 0.15 * (self.elapsed * 7.0 + k as f64 * 1.7).sin(); let yaw = (me[0] - p[0] as f64 - 0.5).atan2(me[2] - p[2] as f64 - 0.5);
-                o.push(dr(crate::view::trs(p[0] as f64 + 0.5, p[1] as f64 + 1.0 + 0.05 * (self.elapsed * 2.0).sin(), p[2] as f64 + 0.5, yaw, 0.0, vac), md.part(if k == 4 { "projection_azrael" } else { "projection" }))); }
+            for (k, m) in s.memoires.iter().enumerate() { let p = world(*m); let vac = 1.0 + 0.02 * (self.elapsed * 13.0 + k as f64 * 1.7).sin(); let yaw = (me[0] - p[0] as f64 - 0.5).atan2(me[2] - p[2] as f64 - 0.5);
+                o.push(dr(crate::view::trs(p[0] as f64 + 0.5, p[1] as f64 + 1.0 + 0.04 * (self.elapsed * 2.0).sin(), p[2] as f64 + 0.5, yaw, 0.0, vac), md.part(if k == 4 { "projection_azrael" } else { "projection" }))); }
             for j in 0..36 { let a = j as f64 / 36.0 * std::f64::consts::TAU; let r = 1.2 + 0.9 * ((j % 3) as f64 / 2.0); let sp = self.elapsed * (0.8 + (j % 3) as f64 * 0.5);
                 o.push(dr(crate::view::trs(fa[0] + (a + sp).sin() * r, fa[1] + 0.3 * (a * 3.0 + self.elapsed).sin(), fa[2] + (a + sp).cos() * r, a + sp, 0.3, 1.0), md.part("faille_eclat"))); } }
+        // des papillons au-dessus des prés en fleurs, autour du joueur (le jour)
+        if me[1] > s.gp as f64 - 4.0 && self.sun_height() > 0.0 { let (cu, cw) = ((me[0] / 24.0).floor() as i32, (me[2] / 24.0).floor() as i32);
+            for gu in cu - 1..=cu + 1 { for gw in cw - 1..=cw + 1 { for j in 0..5 { let hh = |n: i32| crate::noise::hash_float(gu, gw, j * 7 + n, 71);
+                let (bx0, bz0) = (gu as f64 * 24.0 + hh(1) * 24.0, gw as f64 * 24.0 + hh(2) * 24.0); let l = world([0, 0, 0]);
+                let Some(gy) = crate::aetheria::land_height(3, bx0 - l[0] as f64, bz0 - l[2] as f64) else { continue };
+                let t = self.elapsed * (0.5 + hh(3) * 0.4) + hh(4) * 20.0; let p = [bx0 + (t * 0.7).sin() * 2.5 + (t * 1.9).sin() * 0.6, gy as f64 + 1.3 + (t * 1.3).sin() * 0.5, bz0 + (t * 0.53).cos() * 2.5];
+                let yaw = ((t * 0.7).cos() * 0.7 * 2.5).atan2(-(t * 0.53).sin() * 0.53 * 2.5); let flap = (self.elapsed * 22.0 + j as f64).sin(); let part = md.part(["papillon_bleu", "papillon_jaune", "papillon_rose"][(hh(5) * 3.0) as usize % 3]);
+                for side in [0.0, std::f64::consts::PI] { let m = crate::view::mul(&crate::view::trs(p[0], p[1], p[2], yaw + side, 0.0, 1.0), &crate::view::roll_z(0.35 + flap * 0.55)); o.push(dr(m, part)); } } } } }
         for (k, c) in self.colonnes_actives().iter().enumerate() { let a = world([c.a[0], c.y0, c.a[1]]); if (a[0] as f64 - me[0]).hypot(a[2] as f64 - me[2]) > 70.0 { continue; }
             let h = (c.y1 - c.y0 + 1) as f64; let n = (h * 1.5) as usize + 6;
             for (du, dw) in [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)] { let mut m = crate::view::trs(a[0] as f64 + du * c.n[0] as f64, a[1] as f64, a[2] as f64 + dw * c.n[1] as f64, 0.0, -std::f64::consts::FRAC_PI_2, 1.0); for r in 8..11 { m[r] *= h as f32; }
@@ -153,10 +161,24 @@ pub fn parts() -> Vec<(&'static str, crate::mesher::VBuf)> {
     let mut e = VBuf::new(80); bx(&mut e, -0.08, -0.22, -0.08, 0.08, 0.22, 0.08, 0.7, 0.9, 1.0, 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
     let mut t = VBuf::new(80); bx(&mut t, -0.07, -0.07, -0.07, 0.07, 0.07, 0.07, 0.55, 0.95, 1.0, 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
     let mut fil = VBuf::new(80); bx(&mut fil, -0.03, -0.03, 0.0, 0.03, 0.03, 1.0, 0.6, 0.85, 1.0, 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
-    // une projection mémorielle : une silhouette de lumière bleu pâle (tête, robe, bras) ; celle d'Azrael, violette
-    let silhouette = |c: [f64; 3]| { let mut o = VBuf::new(400); let q = |o: &mut VBuf, a: [f64; 6]| bx(o, a[0], a[1], a[2], a[3], a[4], a[5], c[0], c[1], c[2], 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
-        q(&mut o, [-0.12, 1.5, -0.12, 0.12, 1.76, 0.12]); q(&mut o, [-0.2, 0.75, -0.13, 0.2, 1.45, 0.13]); q(&mut o, [-0.26, 0.0, -0.18, 0.26, 0.8, 0.18]);
-        for sx in [-1.0f64, 1.0] { q(&mut o, [sx * 0.21 - 0.06, 0.8, -0.06, sx * 0.21 + 0.06, 1.42, 0.06]); } q(&mut o, [-0.03, 1.38, -0.03, 0.03, 1.5, 0.03]); o };
+    // une projection mémorielle : une silhouette humaine en hologramme, faite de tranches de lumière (on voit l'air entre
+    // elles) : une tête sous un capuchon, des épaules, des bras détachés du corps (l'un levé, qui montre), une longue robe
+    // qui s'évase ; un disque à ses pieds. Bleu pâle ; celle d'Azrael, violette.
+    let silhouette = |c: [f64; 3]| { let mut o = VBuf::new(4000); let q = |o: &mut VBuf, a: [f64; 6], k: f64| bx(o, a[0], a[1], a[2], a[3], a[4], a[5], c[0] * k, c[1] * k, c[2] * k, 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
+        let (pas, ep) = (0.07, 0.048); let mut y: f64 = 0.04;
+        while y < 1.84 { let k = 0.8 + 0.2 * ((y * 9.0).sin() * 0.5 + 0.5);
+            // le corps : la robe (évasée), le buste, le cou, la tête (ronde, sous un capuchon)
+            let (hw, hd) = if y < 0.95 { let t = 1.0 - y / 0.95; (0.16 + 0.11 * t, 0.12 + 0.07 * t) } else if y < 1.3 { (0.16 + (y - 0.95) * 0.2, 0.11) } else if y < 1.4 { (0.22, 0.11) } else if y < 1.47 { (0.06, 0.06) }
+                else { let t = ((y - 1.64) / 0.19).clamp(-1.0, 1.0); let r = 0.115 * (1.0 - t * t).sqrt() + 0.015; (r + 0.02, r + 0.025) };
+            q(&mut o, [-hw, y, -hd, hw, y + ep, hd], k);
+            // les bras : le gauche pend, le droit se lève vers l'avant (il montre quelque chose)
+            if (0.82..1.36).contains(&y) { let x = 0.255 + (1.36 - y) * 0.06; q(&mut o, [-x - 0.05, y, -0.05, -x + 0.04, y + ep, 0.05], k); }
+            if (1.12..1.36).contains(&y) { q(&mut o, [0.2, y, -0.05, 0.29, y + ep, 0.05], k); }
+            y += pas; }
+        for i in 0..6 { let z0 = 0.05 + i as f64 * 0.075; q(&mut o, [0.21, 1.2 - i as f64 * 0.01, z0, 0.29, 1.27 - i as f64 * 0.01, z0 + 0.06], 1.0); } // l'avant-bras levé
+        for k in 0..16 { let a = k as f64 * std::f64::consts::TAU / 16.0; let (x, z) = (a.sin() * 0.42, a.cos() * 0.42); q(&mut o, [x - 0.06, 0.0, z - 0.06, x + 0.06, 0.025, z + 0.06], 0.9); }
+        o };
+    let papillon = |c: [f64; 3]| { let mut o = VBuf::new(120); bx(&mut o, 0.0, -0.005, -0.06, 0.11, 0.005, 0.05, c[0], c[1], c[2], 0.0, 255.0, 255.0, crate::mesher::kind::FLAT, true, 0.0, 255.0); bx(&mut o, 0.0, -0.005, -0.1, 0.07, 0.005, -0.05, c[0] * 0.8, c[1] * 0.8, c[2] * 0.8, 0.0, 255.0, 255.0, crate::mesher::kind::FLAT, true, 0.0, 255.0); o };
     let mut f = VBuf::new(80); bx(&mut f, -0.05, -0.05, -0.25, 0.05, 0.05, 0.25, 0.85, 0.55, 1.0, 0.0, 255.0, 255.0, EMIT, true, 0.0, 255.0);
-    vec![("anomalie", e), ("tk_eclat", t), ("colonne_fil", fil), ("projection", silhouette([0.45, 0.78, 1.0])), ("projection_azrael", silhouette([0.78, 0.45, 1.0])), ("faille_eclat", f)]
+    vec![("anomalie", e), ("tk_eclat", t), ("colonne_fil", fil), ("projection", silhouette([0.45, 0.78, 1.0])), ("projection_azrael", silhouette([0.78, 0.45, 1.0])), ("faille_eclat", f), ("papillon_bleu", papillon([0.3, 0.6, 1.0])), ("papillon_jaune", papillon([1.0, 0.85, 0.25])), ("papillon_rose", papillon([1.0, 0.5, 0.75]))]
 }

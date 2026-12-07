@@ -60,8 +60,11 @@ fn g(u: i32, w: i32) -> Option<i32> { land_top(K, u as f64 + 0.5, w as f64 + 0.5
 fn rocher(b: &mut B, c: [i32; 3], r: i32, seed: i32) {
     for du in -r..=r { for dw in -r..=r { let d = ((du * du + dw * dw) as f64).sqrt(); let rr = r as f64 * (1.0 + 0.18 * ((dw as f64).atan2(du as f64) * 3.0 + seed as f64).sin());
         if d > rr { continue; } let k = 1.0 - d / rr; let depth = 1 + (k * r as f64 * 1.3) as i32 + (hash_float(du, dw, seed, 5) * 2.0) as i32;
-        b.put([c[0] + du, c[1] - depth, c[2] + dw], [c[0] + du, c[1] - 1, c[2] + dw], "marble_black"); b.n(c[0] + du, c[1], c[2] + dw, if hash_float(du, dw, seed, 6) < 0.15 { "polished_stone" } else { "marble" });
-        if hash_float(du, dw, seed, 7) < 0.05 && k > 0.3 { b.n(c[0] + du, c[1] - depth - 1, c[2] + dw, "crystal_blue_point_down_2"); } } }
+        b.put([c[0] + du, c[1] - depth, c[2] + dw], [c[0] + du, c[1] - 2, c[2] + dw], "marble_black"); b.n(c[0] + du, c[1] - 1, c[2] + dw, "dirt");
+        b.n(c[0] + du, c[1], c[2] + dw, if d > rr - 1.2 { "mossy_stone" } else if hash_float(du, dw, seed, 6) < 0.12 { "marble" } else { "grass" });
+        let h = hash_float(du, dw, seed, 8); if d < rr - 1.5 && h < 0.35 { b.n(c[0] + du, c[1] + 1, c[2] + dw, if h < 0.2 { "tall_grass" } else if h < 0.27 { "pink_flower" } else { "daisy" }); }
+        let h = hash_float(du, dw, seed, 7); if k > 0.2 && h < 0.09 { if h < 0.04 { b.n(c[0] + du, c[1] - depth - 1, c[2] + dw, "crystal_blue_point_down_2"); } else { b.put([c[0] + du, c[1] - depth - 1 - (h * 60.0) as i32 % 4, c[2] + dw], [c[0] + du, c[1] - depth - 1, c[2] + dw], "glow_vine"); } } } }
+    if r >= 6 { super::blossom(b, c[0] + 1, c[1] + 1, c[2] - 1, 0.3 + (seed as f64 * 0.17).fract() * 0.4); }
 }
 /// Une colonne de marbre (fût, chapiteau) ; brisée, elle s'arrête plus bas et ses tambours flottent au-dessus.
 fn colonne(b: &mut B, u: i32, w: i32, h: i32, brisee: bool, seed: i32) {
@@ -75,8 +78,45 @@ fn colonne(b: &mut B, u: i32, w: i32, h: i32, brisee: bool, seed: i32) {
     let (fu, fw) = (u + if hash_float(u, w, seed, 4) < 0.5 { 2 } else { -2 }, w + 1); if let Some(fy) = g(fu, fw) { b.n(fu, fy + 1, fw, "stone_pillar"); }
 }
 
+/// Les emprises où la végétation ne pousse pas : les trois bâtiments du cœur, l'avenue, le puits, le parvis et le temple,
+/// la colonne de la stèle.
+fn libre(u: i32, w: i32) -> bool {
+    let dans = |a: [i32; 2], z: [i32; 2]| u >= a[0] && u <= z[0] && w >= a[1] && w <= z[1];
+    !(dans([-17, 572], [17, 606]) || dans([26, 572], [62, 608]) || dans([-58, 566], [-22, 602]) || dans([-5, 440], [5, 606]) || dans([-6, 558], [6, 574]) || dans([-34, 600], [34, 690]) || dans([46, 552], [58, 568]))
+}
+/// La vie du Sanctuaire : une prairie (herbes hautes, fougères, fleurs), des cerisiers le long de l'avenue et dans la
+/// plaine, des buissons, trois étangs à nénuphars, des pans de murs moussus, des grappes de cristal ; l'avenue est pavée.
+fn vie(b: &mut B) {
+    // l'avenue pavée, bordée de marbre, du pont au parvis
+    for w in 440..606 { for u in -4..=4 { let Some(y) = g(u, w) else { continue }; b.n(u, y, w, if u.abs() == 4 { "marble" } else if (w + u).rem_euclid(9) == 0 { "chiseled_stone" } else { "polished_stone" }); } }
+    // des cerisiers le long de l'avenue, entre les colonnes
+    for w in (491..600).step_by(18) { for u in [-7, 7] { if let Some(y) = g(u, w) { super::blossom(b, u, y + 1, w, 0.3 + hash_float(u, w, 31, 1) * 0.4); } } }
+    // trois étangs : de l'eau dans un creux, des nénuphars, des roseaux et des pierres moussues sur la rive
+    for (i, (cu, cw, r)) in [(-62, 520, 5.5), (70, 630, 6.5), (-78, 640, 4.5)].iter().enumerate() { let Some(y0) = g(*cu, *cw) else { continue };
+        for du in -9..=9 { for dw in -9..=9 { let (u, w) = (cu + du, cw + dw); let d = ((du * du + dw * dw) as f64).sqrt() / (r * (1.0 + 0.15 * ((dw as f64).atan2(du as f64) * 3.0 + i as f64).sin())); if d > 1.45 { continue; }
+            if d <= 1.0 { b.put([u, y0 - 2, w], [u, y0 - 2, w], "dirt"); b.put([u, y0 - 1, w], [u, y0, w], "water"); b.air([u, y0 + 1, w], [u, y0 + 3, w]); if hash_float(u, w, 33, 1) < 0.12 { b.n(u, y0 + 1, w, "lily_pad"); } }
+            else { b.put([u, y0 - 3, w], [u, y0, w], if hash_float(u, w, 33, 2) < 0.35 { "mossy_stone" } else { "grass" }); b.air([u, y0 + 1, w], [u, y0 + 4, w]); let h = hash_float(u, w, 33, 3); if h < 0.45 { b.n(u, y0 + 1, w, if h < 0.25 { "cotton_grass" } else { "fern" }); } } } } }
+    // des cerisiers et des chênes dans la plaine, des buissons ; des grappes de cristal ; des pans de murs moussus
+    let mut arbres: Vec<[i32; 2]> = Vec::new();
+    for i in 0..260 { let (u, w) = (((hash_float(i, 3, 37, 1) - 0.5) * 230.0) as i32, 590 + ((hash_float(i, 3, 37, 2) - 0.5) * 230.0) as i32); if !libre(u, w) { continue; } let Some(y) = g(u, w) else { continue };
+        if super::land_r(K, ((w - super::LANDS[K].1[1]) as f64).atan2((u - super::LANDS[K].1[0]) as f64)) - ((u - super::LANDS[K].1[0]) as f64).hypot((w - super::LANDS[K].1[1]) as f64) < 6.0 { continue; }
+        if arbres.iter().any(|a| (a[0] - u).abs() < 7 && (a[1] - w).abs() < 7) { continue; } let h = hash_float(i, 3, 37, 3);
+        if h < 0.42 { super::blossom(b, u, y + 1, w, h * 2.0); arbres.push([u, w]); }
+        else if h < 0.62 { let r = 1 + (h * 10.0) as i32 % 2; b.put([u - r, y + 1, w - 1], [u + r, y + 1, w + 1], "oak_leaves"); b.put([u - 1, y + 1, w - r], [u + 1, y + 2, w + r], "oak_leaves"); arbres.push([u, w]); }
+        else if h < 0.8 { b.put([u, y + 1, w], [u, y + 1 + (h * 20.0) as i32 % 3, w], "crystal_blue"); b.n(u + 1, y + 1, w, "crystal_blue"); b.n(u, y + 2 + (h * 20.0) as i32 % 3, w, "crystal_blue_point_up_2"); arbres.push([u, w]); }
+        else { let (len, ht) = (3 + (h * 50.0) as i32 % 4, 1 + (h * 70.0) as i32 % 4); let along = h < 0.9;
+            for k in 0..len { let (uu, ww) = if along { (u + k, w) } else { (u, w + k) }; let Some(yy) = g(uu, ww) else { continue }; let top = ht - (k * 7 + i).rem_euclid(3).min(ht - 1);
+                for y2 in yy + 1..=yy + top { b.n(uu, y2, ww, if hash_float(uu, y2, ww, 39) < 0.45 { "mossy_stone" } else { "marble" }); } }
+            arbres.push([u, w]); } }
+    // la prairie : des herbes hautes, des fougères, des fleurs, en touffes (un bruit les groupe)
+    for i in 0..9000 { let (u, w) = (((hash_float(i, 5, 41, 1) - 0.5) * 250.0) as i32, 590 + ((hash_float(i, 5, 41, 2) - 0.5) * 250.0) as i32); if !libre(u, w) || arbres.iter().any(|a| (a[0] - u).abs() <= 2 && (a[1] - w).abs() <= 2) { continue; }
+        let Some(y) = g(u, w) else { continue }; let n = super::noise().n2(u as f64 / 13.0, w as f64 / 13.0); let h = hash_float(i, 5, 41, 3);
+        let p = if n > 0.25 { if h < 0.3 { "pink_flower" } else if h < 0.55 { "daisy" } else if h < 0.7 { "yellow_flower" } else { "tall_grass" } } else if n < -0.3 { if h < 0.5 { "fern" } else { "feather_grass" } } else if h < 0.7 { "tall_grass" } else if h < 0.8 { "yellow_flower" } else { "grass_deep" };
+        b.n(u, y + 1, w, p); }
+}
+
 pub(super) fn build(b: &mut B) -> Infini {
-    let mut s = Infini::default();
+    let mut s = Infini::default(); vie(b);
     // l'avenue des colonnes, du pont au parvis (l'axe reste libre) ; une sur trois est brisée
     for (i, w) in (486..600).step_by(9).enumerate() { for u in [-12, 12] { colonne(b, u, w, 7, (i as i32 * 7 + u).rem_euclid(3) == 0, i as i32); } }
     // des rochers flottants, au-dessus de la plaine
@@ -131,10 +171,34 @@ pub(super) fn build(b: &mut B) -> Infini {
     for u in (u0..=u1).step_by(2) { b.n(u, f + 15, w0, "chiseled_stone"); b.n(u, f + 29, mid, "chiseled_stone"); b.n(u, f + 29, w1, "chiseled_stone"); }
     for w in (mid..=w1).step_by(2) { b.n(u0, f + 29, w, "chiseled_stone"); b.n(u1, f + 29, w, "chiseled_stone"); }
     // des vitraux bleus en haut des murs du fond (ils éclairent le cœur et la galerie)
-    for w in (mid + 4..w1 - 2).step_by(6) { for u in [u0, u1] { b.put([u, f + 18, w], [u, f + 23, w + 1], "stained_glass_blue"); } }
-    for u in (u0 + 4..u1 - 2).step_by(6) { if u.abs() < 3 { continue; } b.put([u, f + 18, w1], [u + 1, f + 23, w1], "stained_glass_blue"); }
+    for w in (650..w1 - 2).step_by(8) { for u in [u0, u1] { b.put([u, f + 18, w], [u, f + 23, w + 1], "stained_glass_blue"); } }
+    for u in (u0 + 4..u1 - 2).step_by(8) { b.put([u, f + 18, w1], [u + 1, f + 23, w1], "stained_glass_blue"); }
     // un fronton de cristal au-dessus de la porte
     b.put([-4, f + 9, w0 - 1], [4, f + 9, w0 - 1], "aether_rune"); b.n(0, f + 10, w0 - 1, "crystal_blue"); b.n(0, f + 11, w0 - 1, "crystal_blue_point_up_2");
+    // ---- l'extérieur : un portique de dix colonnes sous un fronton doré, des pilastres sur tous les murs, des corniches d'or,
+    // une frise de runes qui luit, de hautes verrières, quatre tours d'angle coiffées d'or ----
+    for u in u0 - 1..=u1 + 1 { if u.abs() <= 7 { continue; } b.put([u, gp - 2, 621], [u, f, w0 - 2], "marble"); }
+    for u in [-25, -21, -17, -13, -9, 9, 13, 17, 21, 25] { b.n(u, f + 1, 622, "chiseled_stone"); b.put([u, f + 2, 622], [u, f + 12, 622], "stone_pillar"); b.n(u, f + 13, 622, "chiseled_stone"); }
+    b.put([u0 - 1, f + 14, 621], [u1 + 1, f + 14, w0 - 1], "aether_marble"); b.put([u0 - 1, f + 15, 621], [u1 + 1, f + 15, 621], "aether_gold"); b.put([u0 - 1, f + 13, 621], [u1 + 1, f + 13, 621], "aether_marble");
+    for u in (u0..=u1).step_by(2) { b.n(u, f + 13, 621, "aether_rune"); }
+    for i in 0..8 { let half = 22 - i * 3; b.put([-half, f + 15 + i, 621], [half, f + 15 + i, 622], "aether_marble"); b.n(-half, f + 15 + i, 621, "aether_gold"); b.n(half, f + 15 + i, 621, "aether_gold"); b.n(-half - 1, f + 15 + i, 621, "aether_gold"); b.n(half + 1, f + 15 + i, 621, "aether_gold"); }
+    b.put([-1, f + 23, 621], [1, f + 23, 621], "aether_gold"); for (du, dy) in [(0, 0), (-1, 1), (1, 1), (0, 2), (-1, -1), (1, -1), (0, -2)] { b.n(du, f + 18 + dy, 620, "aether_rune"); } b.n(0, f + 18, 619, "crystal_blue");
+    for w in (w0 + 2..w1).step_by(4) { for u in [u0 - 1, u1 + 1] { b.put([u, f + 3, w], [u, if w <= mid { f + 13 } else { f + 27 }, w], "stone_pillar"); } }
+    for u in (u0 + 2..u1).step_by(4) { b.put([u, f + 3, w1 + 1], [u, f + 27, w1 + 1], "stone_pillar"); }
+    for (a, z, y) in [([u0 - 1, w0 - 1], [u1 + 1, mid], f + 14), ([u0 - 1, mid], [u1 + 1, w1 + 1], f + 28)] { for u in a[0]..=z[0] { for w in a[1]..=z[1] { if u == a[0] || u == z[0] || w == a[1] || w == z[1] { b.n(u, y, w, "aether_gold"); } } } }
+    for (a, z) in [([u0, mid], [u0, w1]), ([u1, mid], [u1, w1]), ([u0, w1], [u1, w1])] { for u in a[0]..=z[0] { for w in a[1]..=z[1] { if (u + w).rem_euclid(2) == 0 { b.n(u, f + 26, w, "aether_rune"); } } } }
+    for (a, z) in [([u0, w0], [u0, mid]), ([u1, w0], [u1, mid])] { for w in a[1]..=z[1] { if w % 2 == 0 { b.n(a[0], f + 12, w, "aether_rune"); } } }
+    // de hautes verrières (elles éclairent les salles du bas)
+    for w in (650..w1 - 2).step_by(8) { for u in [u0, u1] { b.put([u, f + 4, w], [u, f + 10, w + 1], "stained_glass_blue"); } }
+    for w in [630, 638] { for u in [u0, u1] { b.put([u, f + 4, w], [u, f + 10, w + 1], "stained_glass_blue"); } }
+    for u in [-20, -16, 15, 19] { b.put([u, f + 4, w0], [u + 1, f + 10, w0], "stained_glass_blue"); }
+    for u in (u0 + 4..u1 - 2).step_by(8) { b.put([u, f + 4, w1], [u + 1, f + 10, w1], "stained_glass_blue"); }
+    // les tours d'angle du corps du temple, coiffées d'une pyramide d'or ; des pinacles aux angles de la nef
+    for (u, w) in [(u0, mid), (u1, mid), (u0, w1), (u1, w1)] { b.put([u - 1, f + 29, w - 1], [u + 1, f + 36, w + 1], "aether_marble"); b.put([u - 1, f + 33, w - 1], [u + 1, f + 33, w + 1], "aether_rune");
+        b.put([u - 2, f + 37, w - 2], [u + 2, f + 37, w + 2], "aether_gold"); b.put([u - 1, f + 38, w - 1], [u + 1, f + 38, w + 1], "aether_gold"); b.n(u, f + 39, w, "aether_gold"); b.n(u, f + 40, w, "crystal_blue_point_up_2"); }
+    for u in [u0, u1] { b.put([u, f + 15, w0], [u, f + 18, w0], "stone_pillar"); b.n(u, f + 19, w0, "aether_gold"); b.n(u, f + 20, w0, "crystal_blue_point_up_2"); }
+    // les bannières bleues entre les colonnes du portique
+    for u in [-23, -19, -15, 15, 19, 23] { b.put([u, f + 9, w0 - 1], [u, f + 11, w0 - 1], "banner_blue"); }
     // la porte : un voile de verre d'Éther, qui s'efface quand les trois dalles portent leur bloc
     for u in -2..=2 { for y in f + 1..=f + 5 { b.n(u, y, w0, "aether_glass"); s.porte.push([u, y, w0]); } }
     let lumiere = |b: &mut B, u: i32, y: i32, w: i32| b.n(u, y, w, "wall_lantern");
@@ -176,6 +240,12 @@ pub(super) fn build(b: &mut B) -> Infini {
     s.champs.push(([18, f + 1, 672], [u1 - 1, f + 20, w1 - 1]));
     for (u, w) in [(2, mid + 2), (2, w1 - 2)] { b.put([u, f + 1, w], [u, f + 13, w], "stone_pillar"); }
     for w in (mid + 3..w1 - 1).step_by(6) { lumiere(b, 1, f + 6, w); lumiere(b, u1 - 1, f + 6, w); }
+    // la lumière : des lustres sous les plafonds, des runes qui luisent au bord des gouffres et au fond
+    for (u, w) in [(-12, 632), (0, 632), (12, 632), (-12, 641), (12, 641), (-19, 650), (-7, 650), (-19, 676), (-7, 676), (8, 652), (17, 652), (11, 668), (20, 668), (8, 676), (17, 676)] { b.n(u, f + 13, w, "chandelier"); }
+    for (u, w) in [(10, 655), (19, 663), (-13, 650), (-13, 676), (-22, 663), (12, 663)] { b.n(u, f + 26, w + 0, "chandelier"); let _ = (u, w); }
+    for w in mid + 1..=665 { b.n(4, f, w, "aether_rune"); } for u in 1..u1 { b.n(u, f, 672, "aether_rune"); } for u in u0 + 1..0 { b.n(u, f, 654, "aether_rune"); }
+    for u in (u0 + 2..u1 - 1).step_by(3) { for w in (mid + 2..w1 - 1).step_by(3) { if u != 0 { b.n(u, f - 8, w, "aether_rune"); } } }
+    for u in (u0 + 2..u1 - 1).step_by(4) { b.n(u, f, 633, "aether_rune"); b.n(u, f, 638, "aether_rune"); }
     // ---- 4. la galerie (au-dessus de la salle suspendue) ----
     for u in (3..u1 - 1).step_by(5) { b.n(u, f + 14, 655, "aether_rune"); b.n(u, f + 14, 667, "aether_rune"); }
     for w in (mid + 3..w1 - 1).step_by(5) { lumiere(b, u1 - 1, f + 20, w); }
