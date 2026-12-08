@@ -1256,6 +1256,8 @@ fn capture(a: &[String]) {
             "chronos" | "originel" => { // Chronos éveillé sur le toit du Temple de l'Infini ; les archives du Sanctuaire originel et leurs projections
                 let n = if k == "chronos" { 18 } else { 19 }; for q in 1..=n { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } let z = alw_core::aetheria::infini(); s.player.fly = true;
                 s.player.p = if k == "chronos" { w([9, z.toit + 3, 674]) } else { w([9, 10, 547]) }; }
+            "temple" => { // le Temple de l'Infini, de face, depuis le parvis : le portique, le fronton doré, les tours
+                for q in 1..=16 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } let z = alw_core::aetheria::infini(); s.player.fly = true; s.player.p = w([14, z.gp + 6, 592]); }
             "sanctuaire" | "infini" => { // le Sanctuaire interdit (l'avenue des colonnes, les rochers flottants, le temple) ; la salle des plateformes suspendues
                 for k in 1..=17 { let _ = s.camp_do(&format!("quete a2_{k:02} terminee")); } let z = alw_core::aetheria::infini(); s.player.fly = true;
                 s.player.p = if k == "sanctuaire" { w([26, z.gp + 16, 540]) } else { w([2, z.f + 5, 655]) }; }
@@ -1318,6 +1320,7 @@ fn capture(a: &[String]) {
                 s.player.p = [c[0] + 4.5, c[1] + 0.6, c[2] + 5.5]; look_at(&mut s, [c[0], c[1] + 2.0, c[2]]); }
             "cachots" => { let p = &alw_core::aetheria::citadelle().cachots; let (lo, hi) = (alw_core::aetheria::world(p.cellules.0), alw_core::aetheria::world(p.cellules.1)); look_at(&mut s, [hi[0] as f64, lo[1] as f64 + 1.6, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]); }
             "sanctuaire" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([0, z.f + 10, 650])); }
+            "temple" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([0, z.f + 14, 640])); }
             "chronos" => { let c = alw_core::session::Session::chronos_centre(); let sp = alw_core::hostile::species("chronos");
                 if let Some(i) = s.horde.foes.iter().position(|f| Some(f.sp) == sp && f.dead == 0.0) { s.horde.foes[i].p = c; s.horde.foes[i].yaw = 0.7; s.horde.foes[i].speed = 0.0; }
                 look_at(&mut s, [c[0], c[1] + 2.5, c[2]]); }

@@ -818,6 +818,9 @@ fn land(b: &mut B, k: usize) {
     if k == 1 { forge_build(b); }
     if k == 2 { let ci = citadelle::build(b); b.cit = ci; }
     if k == 3 { let s = infini::build(b); b.inf = s; }
+    // la forge : les quatre poteaux d'angle de la corniche du grand atelier restaient en l'air au-dessus des braseros du toit
+    // (le toit a été repris pour la Forge primordiale) : on les retire, rien d'un bâtiment ne doit flotter
+    if k == 1 { for u in [-21, 21] { for w in [-597, -567] { b.air([u, 57, w], [u, 59, w]); } } }
     if k == 0 { for c in cages() { b.air([c[0] - 2, c[1], c[2] - 2], [c[0] + 2, c[1] + 4, c[2] + 2]); b.put([c[0] - 1, c[1] - 1, c[2] - 1], [c[0] + 1, c[1] - 1, c[2] + 1], "obsidian"); for q in cage_cells(c) { b.n(q[0], q[1], q[2], "crystal_violet"); } } }
 }
 /// Le pont vers le territoire `k`, droit le long de son axe : un tablier de dix-sept blocs entre deux balustrades, des
@@ -844,6 +847,28 @@ fn bridge(b: &mut B, k: usize) -> Gate {
 }
 /// Un chunk de la dimension (coordonnées de chunk du monde), ou rien s'il n'en fait pas partie.
 pub fn chunk(cx: i32, cz: i32) -> Option<Vec<Id>> {
+    let mut v = chunk_brut(cx, cz)?; let (ox, oz) = (cx * CX as i32, cz * CX as i32);
+    ruin_pass(&mut v, ox, oz); forge_pass(&mut v, ox, oz); accroche(&mut v); Some(v)
+}
+/// Rien d'un bâtiment ne flotte : une lanterne posée dans le vide pend à une chaîne jusqu'au plafond (s'il y en a un à
+/// huit blocs au plus), sinon elle s'en va ; une bannière, une chaîne ou une lanterne murale qui ne touche rien s'en va aussi.
+/// (Au bord du morceau de monde, on ne juge pas : ce qui y touche peut tenir au-delà.)
+fn accroche(v: &mut [Id]) {
+    static K: OnceLock<(Vec<Id>, Vec<Id>, Id)> = OnceLock::new();
+    let (lant, autres, chain) = K.get_or_init(|| { let all = |p: &str| crate::blocks::BLOCKS.iter().filter(|b| b.name == p || b.name.starts_with(&format!("{p}@"))).map(|b| b.id).collect::<Vec<Id>>();
+        (all("lantern"), crate::blocks::BLOCKS.iter().filter(|b| b.name.starts_with("banner_") || b.name.starts_with("wall_lantern") || b.name == "chain").map(|b| b.id).collect(), id("chain")) });
+    let n = CX as usize; let at = |x: usize, y: usize, z: usize| crate::blocks::idx(x, y, z);
+    let plein = |v: &[Id], i: usize| v[i] != 0 && !crate::blocks::is_water(v[i]);
+    for x in 0..n { for z in 0..n { for y in 1..CH - 9 { let b = v[at(x, y, z)]; if b == 0 { continue; } let l = lant.contains(&b); if !l && !autres.contains(&b) { continue; }
+        // une lanterne tient par le haut ou par le bas ; le reste, par n'importe quel côté (au bord du morceau, on ne juge pas)
+        if plein(v, at(x, y + 1, z)) || plein(v, at(x, y - 1, z)) { continue; }
+        let bord = x == 0 || z == 0 || x == n - 1 || z == n - 1;
+        if !l && (bord || [(x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)].iter().any(|&(a, c, d)| plein(v, at(a, c, d)))) { continue; }
+        if l { if let Some(k) = (1..=8).find(|k| v[at(x, y + k, z)] != 0) { for j in 1..k { v[at(x, y + j, z)] = *chain; } continue; } }
+        v[at(x, y, z)] = 0; } } }
+}
+/// Un morceau d'Aethéria avant les passes qui rongent les ruines et changent la matière de la Forge.
+fn chunk_brut(cx: i32, cz: i32) -> Option<Vec<Id>> {
     let (ox, oz) = (cx * CX as i32, cz * CX as i32); if !inside(ox as f64 + 16.0, oz as f64 + 16.0) { return None; }
     let mut v = vec![0 as Id; CA]; let n = CX as i32;
     let (ae_marble, ae_carved, balus, arched, pillar, brass_slab) = (id("aether_marble"), id("aether_carved"), id("balustrade_stone"), id("window_arched"), id("stone_pillar"), id("brass_slab"));
@@ -899,7 +924,6 @@ pub fn chunk(cx: i32, cz: i32) -> Option<Vec<Id>> {
     if let Some(list) = layout().grid.get(&(cx, cz)) { for &i in list { let p = layout().pieces[i as usize];
         for y in p.a[1].max(0)..=p.b[1].min(CH as i32 - 1) { for z in (p.a[2] + C[1]).max(oz)..=(p.b[2] + C[1]).min(oz + n - 1) { for x in (p.a[0] + C[0]).max(ox)..=(p.b[0] + C[0]).min(ox + n - 1) {
             v[crate::blocks::idx((x - ox) as usize, y as usize, (z - oz) as usize)] = p.id; } } } } }
-    ruin_pass(&mut v, ox, oz); forge_pass(&mut v, ox, oz);
     Some(v)
 }
 /// La Forge des Titans, volcanique : à quel point le point (monde) y est (1 sur le territoire, 0 à 70 blocs de son bord).
@@ -947,28 +971,53 @@ fn shaped() -> &'static std::collections::HashMap<Id, (Id, Id)> {
 /// La corruption ronge les édifices des Terres : le marbre noircit et se fissure (plus près du sol, par plaques), des
 /// veines de cristal violet le traversent, les vitres sont brisées, l'or arraché, les murs troués par endroits, le toit
 /// crevé. Le sol de l'édifice et ses quatre premiers blocs restent entiers : on y entre, on y marche.
+/// Ce que la corruption (ou le feu) fait d'un bloc d'une ruine (0 : il est tombé) ; la même réponse pour une case, d'où
+/// qu'on la demande (le morceau de monde qui la contient ou son voisin).
+fn degrade(ru: &Ruin, x: i32, y: i32, z: i32, b: Id) -> Id {
+    let (crys0, dark, cracked, basalt, mossy) = (id("crystal_violet"), id("marble_black"), id("cracked_wall"), id("basalt"), id("mossy_stone"));
+    if b == 0 || b == crys0 { return b; } let crys = if ru.burnt { mossy } else { crys0 };
+    let br = [(ru.r[0] + (ru.r[2] - ru.r[0]) / 4, ru.r[1] + (ru.r[3] - ru.r[1]) / 3), (ru.r[2] - (ru.r[2] - ru.r[0]) / 3, ru.r[3] - (ru.r[3] - ru.r[1]) / 4)].map(|(u, w)| [(u + C[0]) as f64, (ru.y + ru.h) as f64 - 1.0, (w + C[1]) as f64]);
+    let rad = (ru.h as f64 * 0.3).clamp(4.0, 8.0);
+    let name = crate::blocks::BLOCKS[b as usize].name; let hy = (y - ru.y) as f64 / ru.h.max(1) as f64; let low = y < ru.y + 4;
+    let (fx, fy, fz) = (x as f64, y as f64, z as f64); let blob = noise().n3(fx / 5.0, fy / 5.0 + ru.seed as f64 * 7.0, fz / 5.0); let h = hash_float(x, z, y, 211 + ru.seed);
+    // deux brèches dans le toit, à des coins opposés ; des trous dans les murs
+    if !low && br.iter().any(|c| { let (dx, dy, dz) = (fx - c[0], (fy - c[1]) * 1.4, fz - c[2]); (dx * dx + dy * dy + dz * dz).sqrt() < rad }) { return 0; }
+    if !low && (blob > 0.62 || h < 0.035) { return 0; }
+    if name.contains("glass") || name.contains("window") || name.contains("pane") { return if h < 0.55 { 0 } else if h < 0.7 { crys } else { b }; }
+    if !low && (name.contains("gold") || name.contains("brass")) && h < 0.4 { return 0; }
+    if name.contains("banner") || name.contains("flower") || name.contains("leaves") || name.contains("blossom") { return if h < 0.7 { 0 } else { b }; }
+    // les colonnes, marches et demi-blocs de marbre : la même forme, d'ardoise ou de moellons
+    if let Some(&(dk, worn)) = shaped().get(&b) { let rot = blob + 0.7 * (1.0 - hy) + 0.02; return if rot > 0.45 { dk } else if rot > 0.2 || h < 0.1 { worn } else { b }; }
+    // le marbre et la pierre (les blocs pleins seulement : les marches, les dalles gardent leur forme)
+    let bk = &crate::blocks::BLOCKS[b as usize]; if !bk.solid || !matches!(bk.shape, crate::blocks::Shape::Cube) || bk.model.is_some() || ["stairs", "slab", "balustrade", "_top", "fence", "arch"].iter().any(|k| name.contains(k)) { return b; }
+    let rot = blob + 0.7 * (1.0 - hy) + 0.02; // la corruption monte du sol
+    if h < 0.04 + 0.05 * (1.0 - hy) { crys } else if rot > 0.45 { if h < 0.5 { dark } else { basalt } } else if rot > 0.2 { if h < 0.5 { cracked } else { mossy } } else if h < 0.12 { cracked } else { b }
+}
+/// Les ruines (les Terres corrompues, les hameaux brûlés de la Citadelle) : chaque bloc rongé (`degrade`), puis tout ce que
+/// les trous ont laissé en l'air tombe : rien d'un bâtiment ne flotte. Pour en juger, on regarde aussi les morceaux voisins
+/// (jusqu'à seize blocs autour : un débris est plus petit), rongés de la même façon.
 fn ruin_pass(v: &mut [Id], ox: i32, oz: i32) {
-    let n = CX as i32; let (crys, dark, cracked, basalt, mossy) = (id("crystal_violet"), id("marble_black"), id("cracked_wall"), id("basalt"), id("mossy_stone"));
+    let n = CX as i32; const M: i32 = 16;
     for ru in &layout().ruins { let (x0, x1, z0, z1) = ((ru.r[0] + C[0] - 2).max(ox), (ru.r[2] + C[0] + 2).min(ox + n - 1), (ru.r[1] + C[1] - 2).max(oz), (ru.r[3] + C[1] + 2).min(oz + n - 1)); if x0 > x1 || z0 > z1 { continue; }
-        // deux brèches dans le toit, à des coins opposés
-        let br = [(ru.r[0] + (ru.r[2] - ru.r[0]) / 4, ru.r[1] + (ru.r[3] - ru.r[1]) / 3), (ru.r[2] - (ru.r[2] - ru.r[0]) / 3, ru.r[3] - (ru.r[3] - ru.r[1]) / 4)].map(|(u, w)| [(u + C[0]) as f64, (ru.y + ru.h) as f64 - 1.0, (w + C[1]) as f64]);
-        let rad = (ru.h as f64 * 0.3).clamp(4.0, 8.0);
-        for z in z0..=z1 { for x in x0..=x1 { for y in (ru.y - 1).max(0)..(ru.y + ru.h + 4).min(CH as i32) {
-            let i = crate::blocks::idx((x - ox) as usize, y as usize, (z - oz) as usize); let b = v[i]; if b == 0 || b == crys { continue; } let crys = if ru.burnt { mossy } else { crys };
-            let name = crate::blocks::BLOCKS[b as usize].name; let hy = (y - ru.y) as f64 / ru.h.max(1) as f64; let low = y < ru.y + 4;
-            let (fx, fy, fz) = (x as f64, y as f64, z as f64); let blob = noise().n3(fx / 5.0, fy / 5.0 + ru.seed as f64 * 7.0, fz / 5.0); let h = hash_float(x, z, y, 211 + ru.seed);
-            if !low && br.iter().any(|c| { let (dx, dy, dz) = (fx - c[0], (fy - c[1]) * 1.4, fz - c[2]); (dx * dx + dy * dy + dz * dz).sqrt() < rad }) { v[i] = 0; continue; }
-            if !low && (blob > 0.62 || h < 0.035) { v[i] = 0; continue; } // des trous dans les murs
-            if name.contains("glass") || name.contains("window") || name.contains("pane") { if h < 0.55 { v[i] = 0; } else if h < 0.7 { v[i] = crys; } continue; }
-            if !low && (name.contains("gold") || name.contains("brass")) && h < 0.4 { v[i] = 0; continue; }
-            if name.contains("banner") || name.contains("flower") || name.contains("leaves") || name.contains("blossom") { if h < 0.7 { v[i] = 0; } continue; }
-            // les colonnes, marches et demi-blocs de marbre : la même forme, d'ardoise ou de moellons
-            if let Some(&(dk, worn)) = shaped().get(&b) { let rot = blob + 0.7 * (1.0 - hy) + 0.02; if rot > 0.45 { v[i] = dk; } else if rot > 0.2 || h < 0.1 { v[i] = worn; } continue; }
-            // le marbre et la pierre (les blocs pleins seulement : les marches, les dalles gardent leur forme)
-            let bk = &crate::blocks::BLOCKS[b as usize]; if !bk.solid || !matches!(bk.shape, crate::blocks::Shape::Cube) || bk.model.is_some() || ["stairs", "slab", "balustrade", "_top", "fence", "arch"].iter().any(|k| name.contains(k)) { continue; }
-            let rot = blob + 0.7 * (1.0 - hy) + 0.02; // la corruption monte du sol
-            v[i] = if h < 0.04 + 0.05 * (1.0 - hy) { crys } else if rot > 0.45 { if h < 0.5 { dark } else { basalt } } else if rot > 0.2 { if h < 0.5 { cracked } else { mossy } } else if h < 0.12 { cracked } else { b };
-        } } } }
+        let (y0, y1) = ((ru.y - 1).max(0), (ru.y + ru.h + 24).min(CH as i32 - 1));
+        // la région étendue (dans l'emprise de la ruine), lue dans les morceaux bruts voisins, puis rongée
+        let (ex0, ex1, ez0, ez1) = ((ru.r[0] + C[0] - 2).max(ox - M), (ru.r[2] + C[0] + 2).min(ox + n - 1 + M), (ru.r[1] + C[1] - 2).max(oz - M), (ru.r[3] + C[1] + 2).min(oz + n - 1 + M));
+        let (nx, ny, nz) = (ex1 - ex0 + 1, y1 - y0 + 1, ez1 - ez0 + 1); let k = |x: i32, y: i32, z: i32| (((y - y0) * nz + (z - ez0)) * nx + (x - ex0)) as usize;
+        let mut g = vec![0 as Id; (nx * ny * nz) as usize]; let mut brut: std::collections::HashMap<(i32, i32), Option<Vec<Id>>> = std::collections::HashMap::new();
+        for z in ez0..=ez1 { for x in ex0..=ex1 { let (cx, cz) = (x.div_euclid(n), z.div_euclid(n)); let mine = cx * n == ox && cz * n == oz;
+            let col: Option<&Vec<Id>> = if mine { None } else { brut.entry((cx, cz)).or_insert_with(|| chunk_brut(cx, cz)).as_ref() };
+            for y in y0..=y1 { let i = crate::blocks::idx(x.rem_euclid(n) as usize, y as usize, z.rem_euclid(n) as usize);
+                let b = if mine { v[i] } else { col.map_or(0, |c| c[i]) }; g[k(x, y, z)] = degrade(ru, x, y, z, b); } } }
+        // ce qui tient au sol : on part du sol de la ruine et du bord de la région étendue (au-delà, ça peut tenir)
+        let mut seen = vec![false; g.len()]; let mut q = Vec::new();
+        for z in ez0..=ez1 { for x in ex0..=ex1 { for y in y0..=y1 { let edge = y == y0 || (x == ex0 && ex0 == ox - M) || (x == ex1 && ex1 == ox + n - 1 + M) || (z == ez0 && ez0 == oz - M) || (z == ez1 && ez1 == oz + n - 1 + M);
+            if edge && g[k(x, y, z)] != 0 { seen[k(x, y, z)] = true; q.push([x, y, z]); } } } }
+        while let Some(p) = q.pop() { for d in [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] { let (x, y, z) = (p[0] + d[0], p[1] + d[1], p[2] + d[2]);
+            if x < ex0 || x > ex1 || y < y0 || y > y1 || z < ez0 || z > ez1 || seen[k(x, y, z)] || g[k(x, y, z)] == 0 { continue; } seen[k(x, y, z)] = true; q.push([x, y, z]); } }
+        for z in z0..=z1 { for x in x0..=x1 { for y in y0..=y1 { let i = crate::blocks::idx((x - ox) as usize, y as usize, (z - oz) as usize); let b = g[k(x, y, z)];
+            v[i] = if b != 0 && !seen[k(x, y, z)] && !crate::blocks::is_water(b) { 0 } else { b }; } } }
+        // au-dessus de la région (y1) : rien ne change
+    }
 }
 fn on_bridge_start(u: f64, w: f64) -> bool { (0..4).any(|k| { let (d, s) = (BRIDGE_DIR[k], bridge_start(k) + 6); let c = bridge_pt(k, s, 0); let _ = d; (u - c[0] as f64).hypot(w - c[1] as f64) < 14.0 }) }
 /// Un point du pont `k` : `s` le long de son cap, `q` en travers (le pont est décalé de `BRIDGE_OFF`).

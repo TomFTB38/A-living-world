@@ -2,6 +2,8 @@
 
 - Répondre en français ; le propriétaire n'est pas développeur : montrer de vraies captures, dire honnêtement ce qui est vérifié ou non.
 - Ne jamais prétendre qu'un système fonctionne sans l'avoir implémenté et vérifié ; ne rien supprimer sans justification.
+- Bâtiments : aucune partie ne flotte ; tout touche le sol ou la structure (une lanterne pend à une chaîne). À vérifier
+  avec `engine/tools/flottants.py` (voir son en-tête) après toute construction dans Aethéria.
 
 ## Deux plateformes : Windows et Mac
 Chaque envoi sur `main` compile le jeu sur les deux, et une modification n'est terminée que si **les deux** réussissent :

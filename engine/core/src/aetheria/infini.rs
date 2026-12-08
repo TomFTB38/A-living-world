@@ -1,5 +1,5 @@
 //! Le Sanctuaire interdit (Aethéria, territoire IV, acte V, quêtes 17 et 18) : au bout du quatrième pont, des ruines où les
-//! lois de la gravité ne tiennent plus. Une avenue de colonnes brisées (des tambours flottent au-dessus de leurs fûts), des
+//! lois de la gravité ne tiennent plus. Une avenue de colonnes brisées (leurs tambours gisent dans l'herbe), des
 //! rochers suspendus dans le vide, des colonnes d'anomalie (de l'air où montent des éclats de lumière, qui soulève ce qui y
 //! entre ; on les voit à leurs quatre fils lumineux) et, sur un
 //! rocher flottant à l'est, la stèle des lois oubliées, qui enseigne la télékinésie.
@@ -66,16 +66,14 @@ fn rocher(b: &mut B, c: [i32; 3], r: i32, seed: i32) {
         let h = hash_float(du, dw, seed, 7); if k > 0.2 && h < 0.09 { if h < 0.04 { b.n(c[0] + du, c[1] - depth - 1, c[2] + dw, "crystal_blue_point_down_2"); } else { b.put([c[0] + du, c[1] - depth - 1 - (h * 60.0) as i32 % 4, c[2] + dw], [c[0] + du, c[1] - depth - 1, c[2] + dw], "glow_vine"); } } } }
     if r >= 6 { bouleau(b, c[0] + 1, c[1] + 1, c[2] - 1, 0.3 + (seed as f64 * 0.17).fract() * 0.4); }
 }
-/// Une colonne de marbre (fût, chapiteau) ; brisée, elle s'arrête plus bas et ses tambours flottent au-dessus.
+/// Une colonne de marbre (fût, chapiteau) ; brisée, elle s'arrête plus bas, et ses tambours gisent dans l'herbe à son pied
+/// (rien d'un bâtiment ne flotte : tout touche le sol ou la structure).
 fn colonne(b: &mut B, u: i32, w: i32, h: i32, brisee: bool, seed: i32) {
     let Some(y) = g(u, w) else { return }; b.n(u, y, w, "chiseled_stone");
     if !brisee { b.put([u, y + 1, w], [u, y + h, w], "stone_pillar"); b.put([u - 1, y + h + 1, w - 1], [u + 1, y + h + 1, w + 1], "marble"); return; }
     let t = 2 + (hash_float(u, w, seed, 1) * 3.0) as i32; b.put([u, y + 1, w], [u, y + t, w], "stone_pillar");
-    // les tambours qui flottent (l'anomalie les tient), un peu décalés, et un éclat de cristal sous chacun
-    for k in 0..2 { let (du, dw) = ((hash_float(u, w, seed + k, 2) * 3.0) as i32 - 1, (hash_float(u, w, seed + k, 3) * 3.0) as i32 - 1); let yy = y + t + 3 + k * 3;
-        b.n(u + du, yy, w + dw, "stone_pillar"); b.n(u + du, yy - 1, w + dw, "crystal_blue_point_down_2"); }
-    // un tambour tombé dans l'herbe
-    let (fu, fw) = (u + if hash_float(u, w, seed, 4) < 0.5 { 2 } else { -2 }, w + 1); if let Some(fy) = g(fu, fw) { b.n(fu, fy + 1, fw, "stone_pillar"); }
+    // les tambours tombés dans l'herbe, couchés au pied du fût
+    let s = if hash_float(u, w, seed, 4) < 0.5 { 1 } else { -1 }; for (du, dw) in [(2 * s, 1), (3 * s, 1), (2 * s, -1)] { let (fu, fw) = (u + du, w + dw); if let Some(fy) = g(fu, fw) { b.n(fu, fy + 1, fw, "stone_pillar"); } }
 }
 
 /// Une glycine des Anciens : un tronc noueux, une large couronne violette dont les grappes retombent en rideaux.
@@ -101,7 +99,7 @@ fn motte(b: &mut B, c: [i32; 3], r: i32, seed: i32) {
 /// la colonne de la stèle.
 fn libre(u: i32, w: i32) -> bool {
     let dans = |a: [i32; 2], z: [i32; 2]| u >= a[0] && u <= z[0] && w >= a[1] && w <= z[1];
-    !(dans([-17, 572], [17, 606]) || dans([26, 572], [62, 608]) || dans([-58, 566], [-22, 602]) || dans([-5, 440], [5, 606]) || dans([-6, 558], [6, 574]) || dans([-34, 600], [34, 690]) || dans([46, 552], [58, 568]))
+    !(dans([-17, 572], [17, 606]) || dans([26, 572], [62, 608]) || dans([-58, 566], [-22, 602]) || dans([-5, 440], [5, 606]) || dans([-6, 558], [6, 574]) || dans([-34, 600], [34, 690]) || dans([46, 552], [58, 568]) || dans([-55, 627], [-33, 653]) || dans([33, 627], [55, 653]))
 }
 /// La végétation du Sanctuaire raconte l'île : un lieu des Anciens, scellé depuis des siècles, où l'Éther affleure et où
 /// la gravité ne tient plus.
@@ -165,7 +163,7 @@ pub(super) fn build(b: &mut B) -> Infini {
     let cu = su - 12; let cy = g(cu, sw).unwrap_or(super::L0);
     for (du, dw) in [(-1, -1), (2, -1), (-1, 2), (2, 2), (0, -1), (1, -1), (-1, 0), (-1, 1), (2, 0), (2, 1), (0, 2), (1, 2)] { b.n(cu + du, cy, sw + dw, "crystal_blue"); }
     // un chemin de pierres plates, de la colonne au rocher (on y saute au sommet)
-    for u in cu + 2..su - 8 { b.n(u, sy, sw, "marble"); b.n(u, sy, sw + 1, "marble"); b.n(u, sy - 1, sw, "marble_black"); b.n(u, sy - 1, sw + 1, "marble_black"); }
+    for u in cu + 2..su - 4 { b.n(u, sy, sw, "marble"); b.n(u, sy, sw + 1, "marble"); b.n(u, sy - 1, sw, "marble_black"); b.n(u, sy - 1, sw + 1, "marble_black"); }
     s.colonnes.push(Colonne { a: [cu, sw], n: [2, 2], y0: cy + 1, y1: sy + 3, fil: "" });
 
     // le parvis : une esplanade de pierre polie, au niveau du sol au droit du temple
@@ -176,7 +174,7 @@ pub(super) fn build(b: &mut B) -> Infini {
     // le premier bloc, sur l'esplanade
     s.blocs.push([-15, gp + 1, 610]);
     // le deuxième, que l'anomalie tient en l'air, à huit blocs au-dessus d'un cercle de runes (hors d'atteinte : il faut la télékinésie)
-    for (du, dw) in [(-1, -1), (1, -1), (-1, 1), (1, 1), (0, -1), (-1, 0), (1, 0), (0, 1)] { b.n(20 + du, gp, 600 + dw, "aether_rune"); } b.put([20, gp + 1, 600], [20, gp + 7, 600], "light_beam");
+    let ya = g(20, 600).unwrap_or(gp); for du in -1..=1 { for dw in -1..=1 { b.n(20 + du, ya, 600 + dw, "aether_rune"); } } b.air([20, ya + 1, 600], [20, gp + 7, 600]); b.put([20, ya + 1, 600], [20, gp + 7, 600], "light_beam");
     s.blocs.push([20, gp + 8, 600]); s.champs.push(([12, gp - 2, 592], [28, gp + 16, 608]));
     // le troisième, au fond d'un puits fermé d'une grille ; le levier de la grille, au sommet d'un pilier de dix blocs
     let (pu, pw) = (-24, 614); b.put([pu - 2, gp - 7, pw - 2], [pu + 2, gp, pw + 2], "marble_black"); b.air([pu - 1, gp - 6, pw - 1], [pu + 1, gp - 1, pw + 1]); b.put([pu - 1, gp, pw - 1], [pu + 1, gp, pw + 1], "iron_bars");
@@ -199,7 +197,7 @@ pub(super) fn build(b: &mut B) -> Infini {
     b.air([u0 + 1, f + 15, mid + 1], [-1, f + 27, w1 - 1]); b.air([1, f + 15, mid + 1], [u1 - 1, f + 27, w1 - 1]); // cœur, galerie
     // le pied des murs en marbre noir, une frise de runes, des pilastres
     for (a, z) in [([u0, w0], [u1, w0]), ([u0, w1], [u1, w1]), ([u0, w0], [u0, w1]), ([u1, w0], [u1, w1])] { b.put([a[0], f + 1, a[1]], [z[0], f + 2, z[1]], "marble_black"); }
-    for u in (u0..=u1).step_by(4) { b.put([u, f + 3, w0 - 1], [u, f + 13, w0 - 1], "stone_pillar"); b.n(u, f + 14, w0 - 1, "chiseled_stone"); }
+    for u in (u0..=u1).step_by(4) { b.put([u, f + 1, w0 - 1], [u, f + 13, w0 - 1], "stone_pillar"); b.n(u, f + 14, w0 - 1, "chiseled_stone"); }
     b.put([u0, f + 14, w0], [u1, f + 14, mid], "marble_black"); b.put([u0, f + 28, mid], [u1, f + 28, w1], "marble_black");
     for u in (u0..=u1).step_by(2) { b.n(u, f + 15, w0, "chiseled_stone"); b.n(u, f + 29, mid, "chiseled_stone"); b.n(u, f + 29, w1, "chiseled_stone"); }
     for w in (mid..=w1).step_by(2) { b.n(u0, f + 29, w, "chiseled_stone"); b.n(u1, f + 29, w, "chiseled_stone"); }
@@ -216,8 +214,8 @@ pub(super) fn build(b: &mut B) -> Infini {
     for u in (u0..=u1).step_by(2) { b.n(u, f + 13, 621, "aether_rune"); }
     for i in 0..8 { let half = 22 - i * 3; b.put([-half, f + 15 + i, 621], [half, f + 15 + i, 622], "aether_marble"); b.n(-half, f + 15 + i, 621, "aether_gold"); b.n(half, f + 15 + i, 621, "aether_gold"); b.n(-half - 1, f + 15 + i, 621, "aether_gold"); b.n(half + 1, f + 15 + i, 621, "aether_gold"); }
     b.put([-1, f + 23, 621], [1, f + 23, 621], "aether_gold"); for (du, dy) in [(0, 0), (-1, 1), (1, 1), (0, 2), (-1, -1), (1, -1), (0, -2)] { b.n(du, f + 18 + dy, 620, "aether_rune"); } b.n(0, f + 18, 619, "crystal_blue");
-    for w in (w0 + 2..w1).step_by(4) { for u in [u0 - 1, u1 + 1] { b.put([u, f + 3, w], [u, if w <= mid { f + 13 } else { f + 27 }, w], "stone_pillar"); } }
-    for u in (u0 + 2..u1).step_by(4) { b.put([u, f + 3, w1 + 1], [u, f + 27, w1 + 1], "stone_pillar"); }
+    for w in (w0 + 2..w1).step_by(4) { for u in [u0 - 1, u1 + 1] { b.put([u, f + 1, w], [u, if w <= mid { f + 13 } else { f + 27 }, w], "stone_pillar"); } }
+    for u in (u0 + 2..u1).step_by(4) { b.put([u, f + 1, w1 + 1], [u, f + 27, w1 + 1], "stone_pillar"); }
     for (a, z, y) in [([u0 - 1, w0 - 1], [u1 + 1, mid], f + 14), ([u0 - 1, mid], [u1 + 1, w1 + 1], f + 28)] { for u in a[0]..=z[0] { for w in a[1]..=z[1] { if u == a[0] || u == z[0] || w == a[1] || w == z[1] { b.n(u, y, w, "aether_gold"); } } } }
     for (a, z) in [([u0, mid], [u0, w1]), ([u1, mid], [u1, w1]), ([u0, w1], [u1, w1])] { for u in a[0]..=z[0] { for w in a[1]..=z[1] { if (u + w).rem_euclid(2) == 0 { b.n(u, f + 26, w, "aether_rune"); } } } }
     for (a, z) in [([u0, w0], [u0, mid]), ([u1, w0], [u1, mid])] { for w in a[1]..=z[1] { if w % 2 == 0 { b.n(a[0], f + 12, w, "aether_rune"); } } }
@@ -227,7 +225,7 @@ pub(super) fn build(b: &mut B) -> Infini {
     for u in [-20, -16, 15, 19] { b.put([u, f + 4, w0], [u + 1, f + 10, w0], "stained_glass_blue"); }
     for u in (u0 + 4..u1 - 2).step_by(8) { b.put([u, f + 4, w1], [u + 1, f + 10, w1], "stained_glass_blue"); }
     // les tours d'angle du corps du temple, coiffées d'une pyramide d'or ; des pinacles aux angles de la nef
-    for (u, w) in [(u0, mid), (u1, mid), (u0, w1), (u1, w1)] { b.put([u - 1, f + 29, w - 1], [u + 1, f + 36, w + 1], "aether_marble"); b.put([u - 1, f + 33, w - 1], [u + 1, f + 33, w + 1], "aether_rune");
+    for (u, w) in [(u0 + 1, mid + 1), (u1 - 1, mid + 1), (u0 + 1, w1 - 1), (u1 - 1, w1 - 1)] { b.put([u - 1, f + 29, w - 1], [u + 1, f + 36, w + 1], "aether_marble"); b.put([u - 1, f + 33, w - 1], [u + 1, f + 33, w + 1], "aether_rune");
         b.put([u - 2, f + 37, w - 2], [u + 2, f + 37, w + 2], "aether_gold"); b.put([u - 1, f + 38, w - 1], [u + 1, f + 38, w + 1], "aether_gold"); b.n(u, f + 39, w, "aether_gold"); b.n(u, f + 40, w, "crystal_blue_point_up_2"); }
     for u in [u0, u1] { b.put([u, f + 15, w0], [u, f + 18, w0], "stone_pillar"); b.n(u, f + 19, w0, "aether_gold"); b.n(u, f + 20, w0, "crystal_blue_point_up_2"); }
     // les bannières bleues entre les colonnes du portique
@@ -275,7 +273,7 @@ pub(super) fn build(b: &mut B) -> Infini {
     for w in (mid + 3..w1 - 1).step_by(6) { lumiere(b, 1, f + 6, w); lumiere(b, u1 - 1, f + 6, w); }
     // la lumière : des lustres sous les plafonds, des runes qui luisent au bord des gouffres et au fond
     for (u, w) in [(-12, 632), (0, 632), (12, 632), (-12, 641), (12, 641), (-19, 650), (-7, 650), (-19, 676), (-7, 676), (8, 652), (17, 652), (11, 668), (20, 668), (8, 676), (17, 676)] { b.n(u, f + 13, w, "chandelier"); }
-    for (u, w) in [(10, 655), (19, 663), (-13, 650), (-13, 676), (-22, 663), (12, 663)] { b.n(u, f + 26, w + 0, "chandelier"); let _ = (u, w); }
+    for (u, w) in [(10, 655), (19, 663), (-13, 650), (-13, 676), (-22, 663), (12, 663)] { b.n(u, f + 27, w, "chandelier"); let _ = (u, w); }
     for w in mid + 1..=665 { b.n(4, f, w, "aether_rune"); } for u in 1..u1 { b.n(u, f, 672, "aether_rune"); } for u in u0 + 1..0 { b.n(u, f, 654, "aether_rune"); }
     for u in (u0 + 2..u1 - 1).step_by(3) { for w in (mid + 2..w1 - 1).step_by(3) { if u != 0 { b.n(u, f - 8, w, "aether_rune"); } } }
     for u in (u0 + 2..u1 - 1).step_by(4) { b.n(u, f, 633, "aether_rune"); b.n(u, f, 638, "aether_rune"); }

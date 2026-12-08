@@ -59,8 +59,8 @@ fn tente(b: &mut B, c: [i32; 2], along_u: bool, color: &str, seed: i32) {
 /// Un feu de camp, des rondins autour pour s'asseoir, des caisses et des tonneaux.
 fn feu(b: &mut B, c: [i32; 2], seed: i32) {
     let Some(y) = g(c[0], c[1]) else { return }; b.air([c[0] - 3, y + 1, c[1] - 3], [c[0] + 3, y + 3, c[1] + 3]); b.n(c[0], y + 1, c[1], "campfire");
-    for (du, dw) in [(2, 0), (-2, 0), (0, 2), (0, -2)] { if hash_float(seed, du, dw, 53) < 0.7 { b.n(c[0] + du, y + 1, c[1] + dw, "spruce_log"); } }
-    for k in 0..3 { let a = hash_float(seed, k, 1, 59) * std::f64::consts::TAU; let (u, w) = (c[0] + (a.cos() * 4.5) as i32, c[1] + (a.sin() * 4.5) as i32); if let Some(yy) = g(u, w) { b.n(u, yy + 1, w, ["crate", "barrel", "hay_bale"][k as usize]); } }
+    for (du, dw) in [(2, 0), (-2, 0), (0, 2), (0, -2)] { if hash_float(seed, du, dw, 53) < 0.7 { let yy = super::land_top(2, (c[0] + du) as f64 + 0.5, (c[1] + dw) as f64 + 0.5).map_or(y, |t| t as i32); b.put([c[0] + du, yy + 1, c[1] + dw], [c[0] + du, y + 1, c[1] + dw], "spruce_log"); } }
+    for k in 0..3 { let a = hash_float(seed, k, 1, 59) * std::f64::consts::TAU; let (u, w) = (c[0] + (a.cos() * 4.5) as i32, c[1] + (a.sin() * 4.5) as i32); if let Some(yy) = g(u, w) { b.n(u, yy, w, "dirt"); b.n(u, yy + 1, w, ["crate", "barrel", "hay_bale"][k as usize]); } }
 }
 /// Un chemin de terre battue de `a` à `z`, large de `l`.
 fn chemin(b: &mut B, a: [i32; 2], z: [i32; 2], l: i32) {
