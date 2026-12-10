@@ -12,6 +12,25 @@ concurrency:
   group: moteur-windows
   cancel-in-progress: true
 jobs:
+  # Les tests du cœur tournent sur leur propre machine, en même temps que la compilation et les captures (elles n'en
+  # dépendent pas) : la série entière dure le temps du plus long des deux, pas leur somme.
+  tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            engine/core/target
+          key: windows-tests-${{ hashFiles('engine/**/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            windows-tests-${{ hashFiles('engine/**/Cargo.lock') }}-
+            windows-tests-
+      - name: Tests du cœur
+        run: cargo test --release --no-fail-fast
+        working-directory: engine/core
   windows:
     runs-on: windows-latest
     steps:
@@ -28,9 +47,6 @@ jobs:
           restore-keys: |
             windows-cargo-${{ hashFiles('engine/**/Cargo.lock') }}-
             windows-cargo-
-      - name: Tests du cœur
-        run: cargo test --release --no-fail-fast
-        working-directory: engine/core
       - name: Compilation
         run: cargo build --release
         working-directory: engine/game
@@ -375,14 +391,14 @@ jobs:
           shot aeth_infini -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_infini
           shot aeth_chronos -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_chronos
           shot aeth_originel -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_originel
-          shot aeth_crise -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_crise
-          shot aeth_profondeurs -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_profondeurs
-          shot aeth_noyau -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_noyau
-          shot aeth_azrael -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_azrael
-          shot aeth_reunion -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_reunion
-          shot aeth_quartier -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_quartier
-          shot aeth_siege -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_siege
-          shot aeth_duel -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_duel
+          shot aeth_crise -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_crise
+          shot aeth_profondeurs -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_profondeurs
+          shot aeth_noyau -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_noyau
+          shot aeth_azrael -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_azrael
+          shot aeth_reunion -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_reunion
+          shot aeth_quartier -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_quartier
+          shot aeth_siege -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_siege
+          shot aeth_duel -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_duel
           shot aeth_primordiale -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_primordiale
           shot minimale -38.5 53 0.5 -20 52 -30 16.4 5 1280 720 1024 minimale
           shot haute -38.5 53 0.5 -20 52 -30 16.4 8 1280 720 4096 haute

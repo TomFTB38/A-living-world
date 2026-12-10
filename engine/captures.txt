@@ -1,2 +1,3 @@
-# Captures prises par la compilation Windows : contrôle (spawn, jeu, creatif) + ce qui vient de changer.
-spawn jeu aeth_naelia aeth_labo aeth_origines aeth_forge aeth_volcan aeth_antre aeth_bouclier aeth_lave aeth_primordiale aeth_citadelle aeth_poste aeth_cachots aeth_fosse aeth_vision aeth_sanctuaire aeth_temple aeth_infini aeth_chronos aeth_originel aeth_crise aeth_profondeurs aeth_noyau aeth_azrael aeth_reunion aeth_quartier aeth_siege aeth_duel aeth_pnj aeth_puits
+# Captures prises par la compilation Windows : contrôle (spawn, jeu) + ce qui vient de changer, et rien d'autre (chaque
+# capture de la ville d'Aethéria coûte cinq à sept minutes sur la carte logicielle de la machine de compilation).
+spawn jeu aeth_reunion aeth_siege aeth_duel

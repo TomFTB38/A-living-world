@@ -11,6 +11,10 @@ Chaque envoi sur `main` compile le jeu sur les deux, et une modification n'est t
   `engine/captures.txt`, déposées sur la branche `captures`, publication `moteur-dev`.
 - `.github/workflows/macos.yml` (« Moteur Mac ») : programme universel (puces Apple et Intel), application signée
   localement, capture de contrôle `mac_jeu.bmp` sur la branche `captures-mac`, publication `moteur-mac`.
+- Pour que la vérification reste courte : `engine/captures.txt` ne liste que le contrôle (`spawn jeu`) et les scènes qui
+  viennent de changer (on retire les anciennes à chaque envoi) ; les scènes d'Aethéria se prennent avec un rayon de 6
+  chunks (au-delà de 7 minutes, une capture est abandonnée) ; les tests du cœur tournent sur leur propre machine, en
+  parallèle ; en local, ne relancer que les tests touchés (la série complète tourne de toute façon sur la compilation).
 - Toute modification du rendu (`engine/game/src/gpu.rs`, shaders) se vérifie sur les deux captures : la puce du Mac
   virtuel ignore `base_vertex` et `first_instance` (passer par `piece()` qui décale les tampons).
 - Code propre à une plateforme : `#[cfg(target_os = "macos")]` / `"windows"` (ex. `beside_exe` : sur Mac, les données
