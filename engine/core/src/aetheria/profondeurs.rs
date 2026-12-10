@@ -12,7 +12,7 @@
 //! - Niveau -44, le noyau d'AION (sol à y 4, au sud-ouest) : des défenses automatiques (des tourelles de cristal qui tirent
 //!   sur qui passe dans leur vue ; la Foudre les grille, le coupe-circuit des archives les éteint toutes), les archives de
 //!   sécurité (le registre), et la porte scellée du noyau (la quête 23).
-//! - Niveau -64, le récepteur (sol à y 0) : une salle en anneau sous la promenade, autour de la chambre énergétique ; la
+//! - Niveau -64, le récepteur (sol à y 1) : une salle en anneau sous la promenade, autour de la chambre énergétique ; la
 //!   sentinelle d'AION la garde.
 use super::{B, L0, PLAZA};
 
@@ -31,7 +31,9 @@ pub struct Profondeurs {
 }
 
 /// Les sols des quatre niveaux (le bloc du sol ; on marche un au-dessus).
-pub const SOLS: [i32; 4] = [12, 8, 4, 0];
+// (le dernier sol est à y = 1, pas 0 : le maillage ne dessine jamais la couche y = 0, le fond du monde, qu'on ne devait
+// pas voir ; un sol posé là serait transparent)
+pub const SOLS: [i32; 4] = [12, 8, 4, 1];
 
 /// Une salle : un caisson d'alliage creusé, sol d'alliage, une frise de runes au pied des murs, des lanternes murales.
 fn salle(b: &mut B, a: [i32; 2], z: [i32; 2], sol: i32, h: i32) {
@@ -107,12 +109,12 @@ pub(super) fn build(b: &mut B) -> Profondeurs {
     for w in [pw - 12, pw - 9, pw, pw + 3] { b.put([pu - 23, s3 + 1, w], [pu - 23, s3 + 2, w], "aether_alloy_circuit"); b.n(pu - 24, s3 + 1, w, "lever"); s.pupitres.push([pu - 24, s3 + 1, w]); }
     s.naelia = [pu - 27, s3 + 1, pw + 2]; s.salle_noyau = ([an[0], s3 + 1, an[1]], [zn[0], s3 + 5, zn[1]]);
     // l'escalier vers -64, dans le mur est (loin du bord de l'île, au sud)
-    escalier(b, [pu - 29, s3 + 1, pw + 10], [1, 0], 4);
+    escalier(b, [pu - 29, s3 + 1, pw + 10], [1, 0], 3);
     // ---- -64 : le récepteur, une salle en anneau sous la promenade, autour de la chambre énergétique ----
     let s4 = SOLS[3]; couloir(b, [pu - 24, pw + 10], [pu - 18, pw + 10], s4, 3);
     for u in pu - 22..=pu + 22 { for w in pw - 22..=pw + 22 { let d = (((u - pu) * (u - pu) + (w - pw) * (w - pw)) as f64).sqrt();
-        if (10.0..=21.5).contains(&d) { b.n(u, s4, w, if (d * 2.0) as i32 % 6 == 0 { "aether_rune" } else { "aether_alloy" }); b.air([u, s4 + 1, w], [u, s4 + 9, w], ); }
-        else if (21.5..=23.0).contains(&d) || (9.0..10.0).contains(&d) { b.put([u, s4, w], [u, s4 + 10, w], if (9.0..10.0).contains(&d) { "aether_alloy_circuit" } else { "aether_alloy" }); } } }
+        if (10.0..=21.5).contains(&d) { b.n(u, s4, w, if (d * 2.0) as i32 % 6 == 0 { "aether_rune" } else { "aether_alloy" }); b.air([u, s4 + 1, w], [u, s4 + 8, w]); }
+        else if (21.5..=23.0).contains(&d) || (9.0..10.0).contains(&d) { b.put([u, s4, w], [u, s4 + 9, w], if (9.0..10.0).contains(&d) { "aether_alloy_circuit" } else { "aether_alloy" }); } } }
     // une ouverture vers la chambre énergétique (la colonne de lumière, au centre) : quatre fenêtres de verre d'Éther
     for (du, dw) in [(0, -1), (0, 1), (-1, 0), (1, 0)] { for t in 6..=9 { let (u, w) = (pu + du * t, pw + dw * t); b.put([u - dw.abs(), s4 + 2, w - du.abs()], [u + dw.abs(), s4 + 4, w + du.abs()], "aether_glass"); } }
     for k in 0..8 { let a = k as f64 / 8.0 * std::f64::consts::TAU; let (u, w) = (pu + (a.cos() * 21.0).round() as i32, pw + (a.sin() * 21.0).round() as i32); b.n(u, s4 + 7, w, "wall_lantern"); }
@@ -126,6 +128,6 @@ pub(super) fn build(b: &mut B) -> Profondeurs {
     s.console = [pu + 3, s4 + 1, pw - 12]; b.n(pu + 3, s4 + 1, pw - 13, "aether_alloy_circuit"); b.n(pu + 3, s4 + 2, pw - 13, "aether_alloy_circuit"); b.n(s.console[0], s.console[1], s.console[2], "lever");
     s.azrael = [pu, s4 + 1, pw + 15]; for w in pw + 9..=pw + 11 { for y in s4 + 1..=s4 + 3 { s.barrage.push([pu - 19, y, w]); } }
     s.niveaux = [([a1[0], s1 + 1, a1[1]], [z1[0], s1 + 4, z1[1]]),
-        ([a2[0], s2 + 1, a2[1]], [z2[0], s2 + 4, z2[1]]), ([a3[0], s3 + 1, a3[1]], [z3[0], s3 + 4, z3[1]]), ([pu - 22, s4 + 1, pw - 22], [pu + 22, s4 + 9, pw + 22])];
+        ([a2[0], s2 + 1, a2[1]], [z2[0], s2 + 4, z2[1]]), ([a3[0], s3 + 1, a3[1]], [z3[0], s3 + 4, z3[1]]), ([pu - 22, s4 + 1, pw - 22], [pu + 22, s4 + 8, pw + 22])];
     s
 }
