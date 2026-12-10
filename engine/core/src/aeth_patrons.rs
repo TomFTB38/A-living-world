@@ -766,7 +766,7 @@ impl F<'_> {
                     self.ring(u, w, h - 3, 7.5, true); }
                 for (u, w) in [(u0 + 12, 6), (u1 - 12, 6), (u0 + 12, w1 - 22), (u1 - 12, w1 - 22)] { self.spire(u, w, 26, 14); } for (u, w) in [(-12, 14), (12, 14), (-12, w1 - 30), (12, w1 - 30)] { self.spire(u, w, 35, 16); }
                 for u in [-24, -12, 12, 24] { self.t(u, 14, w1 - 11, "banner_blue", 0); self.t(u, 15, w1 - 11, "banner_blue", 0); }
-                self.n(0, 1, 14, "throne"); self.bx(-1, 0, 15, 1, 0, w1 - 14, "banner_red"); for u in [-6, 6] { for w in (16..w1 - 14).step_by(6) { self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, 15, w, "column_shaft"); self.n(u, 16, w, "column_capital"); } }
+                self.n(0, 1, 14, "throne"); self.bx(-1, 1, 15, 1, 1, w1 - 14, "carpet_red"); for u in [-24, -12, 12, 24] { for w in (10..w1 - 14).step_by(12) { self.n(u, 14, w, "lantern"); } } // le tapis sur le dallage ; des lanternes pendues au plafond de la grande salle for u in [-6, 6] { for w in (16..w1 - 14).step_by(6) { self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, 15, w, "column_shaft"); self.n(u, 16, w, "column_capital"); } }
                 for (u, w) in [(u0 + 2, w1), (u1 - 2, w1), (u0 + 14, w1 - 3), (u1 - 14, w1 - 3)] { self.tree(u, w, 0); } }
         }
     }
