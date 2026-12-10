@@ -376,8 +376,10 @@ jobs:
           shot aeth_chronos -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_chronos
           shot aeth_originel -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_originel
           shot aeth_crise -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_crise
+          shot aeth_profondeurs -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_profondeurs
+          shot aeth_noyau -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_noyau
+          shot aeth_azrael -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_azrael
           shot aeth_primordiale -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_primordiale
-          shot aeth_temple -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_temple
           shot minimale -38.5 53 0.5 -20 52 -30 16.4 5 1280 720 1024 minimale
           shot haute -38.5 53 0.5 -20 52 -30 16.4 8 1280 720 4096 haute
           shot pluie -62 47 -55 -54 42 -51 16.4 4 1280 720 2048 pluie

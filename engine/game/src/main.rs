@@ -1258,8 +1258,17 @@ fn capture(a: &[String]) {
                 s.player.p = if k == "chronos" { w([9, z.toit + 3, 674]) } else { w([9, 10, 547]) }; }
             "crise" => { // la nuit sans Éther : la place du Puits, la gemme violette, la nuit
                 for q in 1..=20 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } s.player.fly = true; s.player.p = w([alw_core::aetheria::PLAZA[0] + 22, alw_core::aetheria::L0 + 9, alw_core::aetheria::PLAZA[1] - 30]); }
+            "profondeurs" => { // le niveau −64 : l'anneau du récepteur, les fenêtres sur la chambre, la sentinelle
+                for q in 1..=21 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } let _ = s.camp_do("quete a2_22 acceptee"); s.player.fly = true;
+                let (pu, pw) = (alw_core::aetheria::PLAZA[0], alw_core::aetheria::PLAZA[1]); s.player.p = w([pu - 17, 4, pw + 6]); }
+            "azrael" => { // le récepteur : Azrael, l'Aethérien, dans l'anneau ; un socle de stabilisateur ; les fenêtres sur la chambre
+                for q in 1..=23 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } for f in ["aeth_systemes", "aeth_crise_finie", "aeth_sentinelle", "aeth_tourelles_coupees"] { s.camp.flags.insert(f.into()); }
+                s.creative = true; s.player.fly = true; let (pu, pw) = (alw_core::aetheria::PLAZA[0], alw_core::aetheria::PLAZA[1]); s.player.p = w([pu - 17, 3, pw + 6]); }
+            "noyau" => { // le noyau d'AION : la colonne de cristal violette, les pupitres, Naelia
+                for q in 1..=22 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } s.camp.flags.insert("aeth_tourelles_coupees".into()); s.player.fly = true;
+                let (pu, pw) = (alw_core::aetheria::PLAZA[0], alw_core::aetheria::PLAZA[1]); s.player.p = w([pu - 26, 6, pw + 4]); }
             "temple" => { // le Temple de l'Infini, de face, depuis le parvis : le portique, le fronton doré, les tours
-                for q in 1..=16 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } let z = alw_core::aetheria::infini(); s.player.fly = true; s.player.p = w([14, z.gp + 6, 592]); }
+                for q in 1..=16 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } let z = alw_core::aetheria::infini(); s.player.fly = true; s.player.p = w([-10, z.gp + 7, 609]); }
             "sanctuaire" | "infini" => { // le Sanctuaire interdit (l'avenue des colonnes, les rochers flottants, le temple) ; la salle des plateformes suspendues
                 for k in 1..=17 { let _ = s.camp_do(&format!("quete a2_{k:02} terminee")); } let z = alw_core::aetheria::infini(); s.player.fly = true;
                 s.player.p = if k == "sanctuaire" { w([26, z.gp + 16, 540]) } else { w([2, z.f + 5, 655]) }; }
@@ -1324,6 +1333,9 @@ fn capture(a: &[String]) {
             "sanctuaire" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([0, z.f + 10, 650])); }
             "temple" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([0, z.f + 14, 640])); }
             "crise" => { look_at(&mut s, w([alw_core::aetheria::PLAZA[0], alw_core::aetheria::L0 + 6, alw_core::aetheria::PLAZA[1]])); }
+            "azrael" => { let (pu, pw) = (alw_core::aetheria::PLAZA[0], alw_core::aetheria::PLAZA[1]); let t = s.azrael_ici().map(|i| s.horde.foes[i].p).unwrap_or(w([pu, 1, pw + 15])); look_at(&mut s, [t[0], t[1] + 1.5, t[2]]); }
+            "noyau" => { look_at(&mut s, w([alw_core::aetheria::PLAZA[0] - 26, 6, alw_core::aetheria::PLAZA[1] - 6])); }
+            "profondeurs" => { look_at(&mut s, w([alw_core::aetheria::PLAZA[0] - 12, 3, alw_core::aetheria::PLAZA[1] - 14])); }
             "chronos" => { let c = alw_core::session::Session::chronos_centre(); let sp = alw_core::hostile::species("chronos");
                 if let Some(i) = s.horde.foes.iter().position(|f| Some(f.sp) == sp && f.dead == 0.0) { s.horde.foes[i].p = c; s.horde.foes[i].yaw = 0.7; s.horde.foes[i].speed = 0.0; }
                 look_at(&mut s, [c[0], c[1] + 2.5, c[2]]); }

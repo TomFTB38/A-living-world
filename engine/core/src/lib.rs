@@ -80,3 +80,6 @@ pub mod pouvoirs;
 pub mod infini;
 pub mod chronos;
 pub mod crise;
+pub mod puits;
+pub mod extinction;
+pub mod azrael;

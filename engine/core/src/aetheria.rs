@@ -168,13 +168,13 @@ fn land_base(k: usize, u: f64, w: f64) -> Option<f64> {
 
 /// Une boîte de blocs (bornes incluses), en coordonnées locales.
 #[derive(Clone, Copy)] pub(crate) struct Piece { a: [i32; 3], b: [i32; 3], id: Id }
-struct Layout { pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle, inf: Infini }
+struct Layout { pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle, inf: Infini, prof: Profondeurs }
 /// Un édifice que la corruption ronge (les Terres corrompues) : son emprise locale, le niveau de son sol, sa hauteur.
 #[derive(Clone, Copy)] struct Ruin { r: [i32; 4], y: i32, h: i32, seed: i32, /** brûlé et abandonné (la Citadelle), pas rongé par la corruption : pas de cristal */ burnt: bool }
 /// Une porte de pont : la barrière (les cases d'énergie, à ôter à l'ouverture) et la zone protégée autour.
 #[derive(Clone)] pub struct Gate { pub barrier: Vec<[i32; 3]>, pub zone: ([i32; 3], [i32; 3]) }
 
-pub(crate) struct B { pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle, inf: Infini }
+pub(crate) struct B { pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle, inf: Infini, prof: Profondeurs }
 impl B {
     pub(crate) fn put_id(&mut self, a: [i32; 3], b: [i32; 3], id: Id) { self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
     pub(crate) fn put(&mut self, a: [i32; 3], b: [i32; 3], n: &str) { let id = id(n); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
@@ -185,11 +185,11 @@ impl B {
 fn layout() -> &'static Layout {
     static L: OnceLock<Layout> = OnceLock::new();
     L.get_or_init(|| {
-        let mut b = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default() }; let mut gates = Vec::new();
-        city(&mut b); if catalogue_on() { catalogue(&mut b); } for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
+        let mut b = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default(), prof: Profondeurs::default() }; let mut gates = Vec::new();
+        city(&mut b); { let p = profondeurs::build(&mut b); b.prof = p; } if catalogue_on() { catalogue(&mut b); } for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
         let mut grid: std::collections::HashMap<(i32, i32), Vec<u32>> = Default::default();
         for (i, p) in b.p.iter().enumerate() { for gx in (p.a[0] + C[0]).div_euclid(CX as i32)..=(p.b[0] + C[0]).div_euclid(CX as i32) { for gz in (p.a[2] + C[1]).div_euclid(CX as i32)..=(p.b[2] + C[1]).div_euclid(CX as i32) { grid.entry((gx, gz)).or_default().push(i as u32); } } }
-        Layout { pieces: b.p, grid, gates, placed: b.placed, ruins: b.ruins, forge: b.forge, cit: b.cit, inf: b.inf }
+        Layout { pieces: b.p, grid, gates, placed: b.placed, ruins: b.ruins, forge: b.forge, cit: b.cit, inf: b.inf, prof: b.prof }
     })
 }
 pub fn gates() -> &'static [Gate] { &layout().gates }
@@ -235,6 +235,10 @@ mod citadelle;
 mod prison;
 mod infini;
 pub use infini::{Colonne, Infini, ANCRE_H};
+mod profondeurs;
+pub use profondeurs::{Profondeurs, SOLS};
+/// Les profondeurs du Puits (acte VI).
+pub fn profondeurs() -> &'static Profondeurs { &layout().prof }
 /// Le Sanctuaire interdit et le Temple de l'Infini (acte V).
 pub fn infini() -> &'static Infini { &layout().inf }
 pub use prison::Prison;
@@ -421,7 +425,7 @@ pub fn ilyan_spot() -> [i32; 3] {
         let (u, w) = (cx + side[0] * 42 + back[0] * -32, cz + side[1] * 42 + back[1] * -32); [u, land_top(0, u as f64, w as f64).map_or(L0, |y| y as i32) + 1, w] })
 }
 /// Les lieux d'Aethéria que reconnaissent les objectifs de quête (« zone aetheria.<nom> »), en coordonnées du monde.
-pub const ZONES: [&str; 42] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives", "prison_inf", "fosse", "sanctuaire", "anomalie", "infini_parvis", "infini_equilibres", "infini_pivot", "infini_suspendu", "infini_galerie", "infini_coeur", "infini_toit", "originel", "originel_puits"];
+pub const ZONES: [&str; 47] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives", "prison_inf", "fosse", "sanctuaire", "anomalie", "infini_parvis", "infini_equilibres", "infini_pivot", "infini_suspendu", "infini_galerie", "infini_coeur", "infini_toit", "originel", "originel_puits", "prof_12", "prof_28", "prof_44", "prof_64", "noyau"];
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
     let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
     match name {
@@ -453,6 +457,8 @@ pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
         "primordiale" => { let p = &forge().primo; if p.vannes.is_empty() { return None; } let r = 20; let c = p.centre; w([c[0] - r, c[1] - 1, c[2] - r], [c[0] + r, c[1] + 20, c[2] + r]) }
         "sanctuaire" => { let (c, r) = (LANDS[3].1, LANDS[3].2 as i32); let e = bridge_pt(3, bridge_end(3) - 8, 0); w([c[0] - r - 30, 0, e[1].max(c[1] - r - 30)], [c[0] + r + 30, CH as i32 - 1, c[1] + r + 30]) }
         "anomalie" => { let r = infini().rocher; w(r.0, r.1) }
+        n @ ("prof_12" | "prof_28" | "prof_44" | "prof_64") => { let k = ["prof_12", "prof_28", "prof_44", "prof_64"].iter().position(|x| *x == n)?; let b = profondeurs().niveaux[k]; w(b.0, b.1) }
+        "noyau" => { let b = profondeurs().salle_noyau; w(b.0, b.1) }
         "infini_toit" => { let a = infini().arene; w(a.0, a.1) }
         "originel" => { let a = infini().orig[1]; w(a.0, a.1) }
         "originel_puits" => { let a = infini().orig[2]; w(a.0, a.1) }
@@ -528,7 +534,7 @@ const ROW: [&[&str]; 7] = [
 /// par case (chaque case prend le bloc de l'endroit du modèle qui tombe dessus, ou à défaut d'un de ses voisins proches,
 /// pour que les murs en biais restent étanches). Rend le demi-côté de l'emprise.
 fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) -> i32 {
-    let mut t = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
+    let mut t = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default(), prof: Profondeurs::default() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
     let mut cells: std::collections::HashMap<(i32, i32, i32), Id> = Default::default();
     for p in &t.p { for yy in p.a[1]..=p.b[1] { for z in p.a[2]..=p.b[2] { for x in p.a[0]..=p.b[0] { if p.id == 0 { cells.remove(&(x, yy, z)); } else { cells.insert((x, yy, z), p.id); } } } } }
     let (mut x0, mut x1, mut z0, mut z1, mut y0m, mut y1) = (i32::MAX, i32::MIN, i32::MAX, i32::MIN, 0, 0); for &(x, yy, z) in cells.keys() { x0 = x0.min(x); x1 = x1.max(x); z0 = z0.min(z); z1 = z1.max(z); y0m = y0m.min(yy); y1 = y1.max(yy); }
@@ -1050,6 +1056,9 @@ pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[
     /** les pouvoirs d'Éther (le choisi, les recharges, les effets) */ pub pouvoirs: crate::pouvoirs::Pouvoirs,
     /** le combat de Chronos */ pub chronos: crate::chronos::Chronos,
     /** la nuit sans Éther (acte VI) */ pub crise: crate::crise::Crise,
+    /** les profondeurs du Puits (acte VI) */ pub puits: crate::puits::Puits,
+    /** le noyau d'AION (acte VI, quête 23) */ pub extinction: crate::extinction::Extinction,
+    /** le combat d'Azrael (acte VI, quête 24) */ pub azrael: crate::azrael::Azrael,
     /** la Forge des Titans : ses automates sont-ils là, leurs places ; l'alarme (s), les renforts déjà sortis */ pub forge_pop: bool, pub forge_slots: [u8; 12], pub alarme: f64, pub renforts: u8,
     /** NEXUS bloqué depuis (s) */ pub nexus_stuck: f64,
     /** le Bouclier d'Éther rompu jusqu'à (instant de la partie) ; la contre-attaque ouverte jusqu'à */ pub ether_rompu: f64, pub riposte: f64 }

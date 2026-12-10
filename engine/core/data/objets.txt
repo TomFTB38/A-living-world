@@ -592,6 +592,10 @@ egg_garde_cachots | Œuf : garde des cachots | oeufs | 0.1 | 64 | Clic droit sur
 egg_chronos | Œuf : Chronos | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : Chronos, le Gardien du Temps. Pour essayer les créatures en créatif. |
 egg_rouage_gardien | Œuf : rouage gardien | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un rouage gardien. Pour essayer les créatures en créatif. |
 egg_automate_corrompu | Œuf : automate corrompu | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un automate corrompu. Pour essayer les créatures en créatif. |
+egg_sentinelle_aion | Œuf : sentinelle d'AION | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : la sentinelle d'AION. Pour essayer les créatures en créatif. |
+egg_azrael | Œuf : Azrael, l'Aethérien | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : Azrael, l'Aethérien. Pour essayer les créatures en créatif. |
+egg_azrael_transcendant | Œuf : Azrael, le Transcendant | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : Azrael, le Transcendant. Pour essayer les créatures en créatif. |
+egg_azrael_abomination | Œuf : Azrael, l'Abomination | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : Azrael, l'Abomination. Pour essayer les créatures en créatif. |
 egg_titan_bronze | Œuf : Titan de Bronze | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Titan de Bronze. Pour essayer les créatures en créatif. |
 egg_automate_forge | Œuf : automate de la Forge | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un automate de la Forge. Pour essayer les créatures en créatif. |
 egg_automate_ancien | Œuf : automate antique | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un automate antique. Pour essayer les créatures en créatif. |

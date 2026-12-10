@@ -1287,6 +1287,11 @@ termine xp 250 ; oublie aeth_recherche ; drapeau aeth_pont1 ; codex crise ; quet
 perso naelia
 nom Naelia
 role Ingénieure de maintenance du Puits d'Éther
+entree naelia.victoire ? quete a2_24 terminee
+entree naelia.azrael ? quete a2_24 active
+entree naelia.aion_fait ? quete a2_23 active, objectif a2_23.choix
+entree naelia.aion_cle ? quete a2_23 active, objectif a2_23.systemes
+entree naelia.noyau ? quete a2_23 active
 entree naelia.crise_bilan ? quete a2_21 active, objectif a2_21.hospice
 entree naelia.crise_attente ? quete a2_21 active, objectif a2_21.naelia
 entree naelia.crise ? quete a2_21 active
@@ -1388,6 +1393,43 @@ dit Naelia | grave | L'hospice... Vous avez fait ce que vous pouviez. Nous avons
 dit Naelia | neutre | La gemme est toujours violette. Ce n'est pas la surface qui est malade : c'est le Puits, tout en bas. Le récepteur, le réacteur. AION est là-dessous.
 dit Naelia | grave | Ma mère connaissait les galeries mieux que personne. Moi, je connais la porte de maintenance, sous la place. On descend ensemble ?
 effet objectif a2_21.bilan
+
+noeud naelia.noyau
+dit Naelia | grave | Le cœur d'AION. Ma mère disait qu'il battait comme un pouls ; il bat de travers, maintenant. Approchez-vous : il vous montrera ce qu'il a dans la tête.
+dit Naelia | neutre | Les pupitres, contre le mur, relancent les systèmes un par un : la distribution, l'éclairage et les portes, la sécurité des automates. Azrael enverra ce qui lui reste pour nous en empêcher.
+dit Naelia | inquiet | Et le quatrième, le confinement du réacteur... ce n'est pas vital pour la cité. Mais si Azrael est en bas, au réacteur, je préférerais qu'il tienne. Pour nous deux.
+
+noeud naelia.aion_cle
+dit Naelia | sourire | La gemme est bleue. Vous entendez ? Là-haut, les gens sortent dans les rues.
+dit AION | neutre | « Clé d'Azrael révoquée. Protocoles en conflit : résolus. Une question demeure, que je ne peux pas trancher seule. Qui doit me commander ? »
+dit Naelia | grave | Le Conseil l'a laissée à Azrael. Je ne veux plus d'une seule clé. Mais c'est vous qui l'avez réveillée : à vous de lui répondre.
+choix « Reste autonome, AION : sans clé et sans maître, protège la cité. » -> naelia.aion_autonome ! drapeau aeth_aion_autonome ; relation naelia -1
+choix « Le contrôle passe aux habitants : un conseil élu, des clés partagées. » -> naelia.aion_habitants ! drapeau aeth_aion_habitants ; relation naelia +2 ; relation kessa +2
+
+noeud naelia.aion_autonome
+dit AION | neutre | « Autonomie confirmée. Protocole premier : protéger la population. Aucune clé ne pourra plus le réécrire. »
+dit Naelia | grave | Une machine qui ne répond plus à personne... J'espère que vous avez raison. Elle, au moins, ne trahira pas pour le pouvoir.
+apres naelia.aion_suite
+
+noeud naelia.aion_habitants
+dit AION | neutre | « Transfert du contrôle : accepté. J'attendrai les clés de ceux que la cité désignera. »
+dit Naelia | sourire | Des clés partagées. Kessa va en rire, puis elle viendra réclamer la sienne. C'est bien comme ça.
+apres naelia.aion_suite
+
+noeud naelia.aion_suite
+dit Naelia | inquiet | Écoutez... Sous nos pieds. Quand AION s'est rallumée, le réacteur a répondu. Azrael est en bas, sous le récepteur. Il ne cherche plus à tenir la cité : il ouvre le Néant.
+effet objectif a2_23.choix
+
+noeud naelia.aion_fait
+dit Naelia | grave | Azrael est au réacteur, sous le récepteur. Les quatre stabilisateurs : c'est avec eux qu'on coupera son lien au Néant.
+
+noeud naelia.azrael
+dit Naelia | grave | Azrael est au récepteur. Moi, je descends à la chambre du réacteur : s'il l'emballe, quelqu'un devra le tenir.
+dit Naelia | inquiet | Les socles des stabilisateurs sont devant les quatre fenêtres de l'anneau. Gardez-les bien, tous les quatre.
+
+noeud naelia.victoire
+dit Naelia | sourire | Le confinement a tenu. Sans lui, je serais restée en bas... Merci de m'avoir écoutée, au noyau.
+dit Naelia | grave | La cité est sauvée. Mais le Conseil ne gouverne plus rien, et cinq factions se disputent déjà le palais. Ce n'est pas fini.
 
 noeud naelia.fin
 dit Naelia | neutre | Le premier pont mène aux Terres corrompues, les anciens jardins du Savoir. Ce qui s'y passe ne figure dans aucun rapport.
@@ -1872,6 +1914,50 @@ quete a2_22
 titre Les profondeurs du puits
 chapitre Chapitre II · Acte VI : L'effondrement
 resume Sous la place, les galeries du Puits d'Éther descendent jusqu'au récepteur et à la chambre du réacteur. C'est de là qu'Azrael tient AION.
+avec naelia
+objectif porte | zone aetheria.prof_12 | Descendre par la porte de maintenance, dans le mur nord de la fosse du Puits (au niveau de la promenade) ! codex profondeurs
+objectif circuits | drapeau aeth_circuits | Niveau -12 : réparer les trois boîtiers de circuits (un bloc d'Éther sur la dalle de chacun)
+objectif distribution | zone aetheria.prof_28 | Descendre au niveau -28, par l'escalier de l'ouest
+objectif relais | drapeau aeth_relais_prof | Niveau -28 : réactiver les trois relais de distribution (le levier, puis tenir la recharge)
+objectif noyau | zone aetheria.prof_44 | Descendre au niveau -44, celui du noyau d'AION (gare aux tourelles)
+objectif archives | drapeau aeth_archives_securite | Lire le registre des archives de sécurité, à l'ouest (le coupe-circuit des tourelles y est aussi)
+objectif recepteur | zone aetheria.prof_64 | Descendre au niveau -64, au récepteur principal
+objectif sentinelle | drapeau aeth_sentinelle | Vaincre la sentinelle d'AION
+termine xp 1000 ; quete a2_23 acceptee ; note La sentinelle est tombée. La porte du noyau d'AION, au niveau -44, est encore scellée : la clé d'Azrael la tient.
+
+# Quête 23, le protocole d'extinction (extinction.rs). Drapeaux posés par le moteur : aeth_protocoles, aeth_systeme1..3 et
+# aeth_systemes (avec aeth_crise_finie : la gemme redevient bleue), aeth_confinement (le quatrième pupitre, facultatif : une
+# préparation dont dépend la survie de Naelia face à Azrael).
+
+quete a2_23
+titre Le protocole d'extinction
+chapitre Chapitre II · Acte VI : L'effondrement
+resume Au niveau -44, derrière une porte de verre, le noyau d'AION. Azrael y a glissé sa clé : les protocoles d'AION se contredisent, et la cité en meurt.
+avec naelia
+objectif porte | zone aetheria.noyau | Entrer dans le noyau d'AION, derrière la porte de verre du niveau -44 (elle a cédé avec la sentinelle) ! codex noyau_aion
+objectif protocoles | drapeau aeth_protocoles | Approcher le cœur d'AION, la colonne de cristal au milieu de la salle, et lire ses protocoles
+objectif systemes | drapeau aeth_systemes | Rétablir les trois systèmes essentiels aux pupitres du mur est (la distribution de l'Éther, l'éclairage et les portes, la sécurité des automates) : le levier, puis tenir le redémarrage. Le quatrième pupitre, le confinement du réacteur, n'est pas indispensable... mais Naelia y tient
+objectif choix | dialogue | Décider avec Naelia de ce que deviendra AION @ naelia
+termine xp 1100 ; quete a2_24 acceptee ; note La cité respire de nouveau. Mais sous le récepteur, quelque chose a répondu quand AION s'est rallumée : Azrael est descendu au réacteur, et il ouvre le Néant.
+
+# Quête 24, l'architecte du Néant (azrael.rs). Drapeaux posés par le moteur : aeth_socle1..4 (les stabilisateurs posés),
+# aeth_reacteur_instable, aeth_azrael_vaincu, aeth_naelia_vivante ou aeth_naelia_morte (selon aeth_confinement),
+# aeth_puits_reconfigure, aeth_cite_sauvee.
+
+quete a2_24
+titre L'architecte du Néant
+chapitre Chapitre II · Acte VI : L'effondrement
+resume Azrael s'est retranché au récepteur, au-dessus de la chambre du réacteur. Avec les quatre stabilisateurs, il faut couper son lien avec le Néant.
+objectif descendre | zone aetheria.prof_64 | Redescendre au récepteur, au niveau -64 (l'escalier est, au niveau -44) : Azrael s'y est retranché ! codex azrael
+objectif azrael | drapeau aeth_azrael_vaincu | Vaincre Azrael, l'architecte du Néant. Quand il se lie au Néant, poser les quatre stabilisateurs sur leurs socles, devant les quatre fenêtres de l'anneau
+objectif reconfigurer | drapeau aeth_puits_reconfigure | Reconfigurer le Puits d'Éther au pupitre du récepteur, au nord de l'anneau, pour réduire le prélèvement entre les dimensions
+objectif cite | drapeau aeth_cite_sauvee | Remonter à la place du Puits
+termine xp 2000 ; quete a2_25 acceptee ; note Acte VI terminé. La cité est sauvée, le Puits ne prélève plus qu'un filet d'énergie. Mais le gouvernement a perdu sa légitimité : les cinq factions revendiquent le pouvoir.
+
+quete a2_25
+titre Un trône contesté
+chapitre Chapitre II · Acte VII : La guerre des cinq factions
+resume La crise de l'Éther est finie ; la crise politique commence. Les dirigeants des cinq factions se réunissent au palais.
 a_venir
 
 perso kessa
@@ -2086,6 +2172,18 @@ texte Le quatrième territoire, au bout du pont du sud, que le Conseil a fermé 
 codex temple_infini
 titre Le Temple de l'Infini
 texte Le temple des Anciens, au sud du Sanctuaire interdit. On n'y entre qu'en posant les trois blocs d'Éther du parvis sur leurs dalles. Dedans, la salle des Équilibres (un pont naît de ce qui pèse sur l'autre rive), la salle pivotante, les plateformes suspendues, la colonne de gravité, une galerie dont un mur n'existe pas, et au cœur, le Cristal de l'Infini. Un sablier ramène les blocs à leur place ; dans les gouffres, une colonne de lumière remonte qui y tombe.
+
+codex azrael
+titre Azrael, l'architecte du Néant
+texte Ingénieur en chef du Puits d'Éther, puis maître de la sécurité d'AION, Azrael a compris avant tout le monde que le Puits prélève son énergie dans une autre dimension. Il n'a pas voulu l'arrêter : il a voulu ouvrir la frontière. Lié au Néant, il change de forme à mesure qu'on le blesse. Les quatre stabilisateurs des Anciens, posés autour du récepteur, peuvent couper ce lien.
+
+codex noyau_aion
+titre Le noyau d'AION
+texte Au niveau -44 des profondeurs du Puits, derrière une porte de verre, le cœur d'AION : une colonne de cristal qui bat comme un pouls. Quatre pupitres le servent : la distribution de l'Éther, l'éclairage et les portes, la sécurité des automates, le confinement du réacteur. Azrael y avait glissé sa propre clé, au-dessus de celle du gouvernement.
+
+codex profondeurs
+titre Les profondeurs du Puits
+texte Sous la place du Puits d'Éther, les galeries de service descendent jusqu'au récepteur. Les plaques de la maintenance numérotent les niveaux : -12, la maintenance et ses boîtiers de circuits ; -28, la distribution et ses relais ; -44, le noyau d'AION, ses défenses automatiques et les archives de sécurité ; -64, le récepteur principal, autour de la chambre énergétique.
 
 codex nuit_sans_ether
 titre La nuit sans Éther

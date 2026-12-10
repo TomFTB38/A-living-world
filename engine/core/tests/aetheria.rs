@@ -811,3 +811,126 @@ fn la_nuit_sans_ether() {
     s.talk_camp("naelia"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("réacteur")), "{l:?}"); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); }
     run(&mut s, 0.8); assert_eq!(s.quest_state("a2_21"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_22") != St::Indisponible);
 }
+
+#[test]
+fn les_profondeurs_du_puits() {
+    use alw_core::{puits as pt, recit::St};
+    let mut s = au_debut_de("a2_22"); let z = ae::profondeurs().clone(); let w = |q: [i32; 3]| ae::world(q); let (pu, pw) = (ae::PLAZA[0], ae::PLAZA[1]);
+    s.camp.flags.insert("aeth_pouvoir_foudre".into()); s.camp.flags.insert("aeth_pouvoir_telekinesie".into());
+    let niv = |k: usize| (w(z.niveaux[k].0), w(z.niveaux[k].1));
+    // la porte de maintenance s'ouvre ; de la promenade, on descend à pied au niveau -12
+    ici(&mut s, w([pu + 2, ae::SOLS[0] + 2, pw - 15])); run(&mut s, 0.5); assert!(z.porte.iter().all(|q| name(&s, w(*q)) == "air"), "la porte : {:?}", s.notes);
+    assert!(on_entre_a_pied(&s, w([pu + 2, ae::SOLS[0] + 2, pw - 15]), niv(0)), "de la promenade au niveau -12");
+    // -12 : quatre automates ; la grille ferme l'escalier tant que les circuits sont coupés
+    ici(&mut s, w([pu, ae::SOLS[0] + 1, pw - 34])); run(&mut s, 0.5); assert_eq!(s.horde.foes.iter().filter(|f| f.group == 94_000 && f.dead == 0.0).count(), 4, "les automates de maintenance");
+    abattre(&mut s, |g| g == 94_000); assert!(s.camp.done.contains("a2_22.porte"));
+    assert!(!on_entre_a_pied(&s, w([pu, ae::SOLS[0] + 1, pw - 34]), niv(1)), "la grille ferme l'escalier");
+    for d in &z.dalles { let p = w(*d); assert!(s.world.edit(p[0], p[1] + 1, p[2], by_name("push_block").unwrap())); } run(&mut s, 0.6);
+    assert!(s.flag("aeth_circuits"), "{:?}", s.notes); assert!(on_entre_a_pied(&s, w([pu, ae::SOLS[0] + 1, pw - 34]), niv(1)), "par l'escalier, au niveau -28");
+    // -28 : les trois relais de distribution
+    for k in 0..3 { let l = w(z.leviers[k]); ici(&mut s, [l[0] - 2, l[1], l[2] + 2]); assert!(s.lever_at(l)); run(&mut s, 0.4);
+        assert_eq!(s.horde.foes.iter().filter(|f| f.group == 94_100 + k as u32 && f.dead == 0.0).count(), 2, "les automates du relais {k}");
+        run(&mut s, pt::RECHARGE + 0.5); abattre(&mut s, |g| g == 94_100 + k as u32); run(&mut s, 1.5); assert!(s.flag(&format!("aeth_relais_prof{}", k + 1)), "le relais {k} : {:?}", s.notes); }
+    assert!(s.flag("aeth_relais_prof") && z.grille2.iter().all(|q| name(&s, w(*q)) == "air")); assert!(on_entre_a_pied(&s, w([pu - 50, ae::SOLS[1] + 1, pw - 34]), niv(2)), "au niveau -44");
+    // -44 : une tourelle tire sur qui est dans sa vue
+    let t0 = z.tourelles[0]; ici(&mut s, w([t0[0] + 5, ae::SOLS[2] + 1, t0[2] + 2])); s.vit = [100.0; 3]; for _ in 0..(4.0 / DT) as usize { s.tick(DT, Input::default(), Actions::default()); }
+    println!("après quatre secondes devant une tourelle : santé {:.0}", s.vit[0]); assert!(s.vit[0] < 100.0, "la tourelle tire");
+    // la Foudre en grille une
+    s.aeth.pouvoirs.sel = 1; s.aeth.pouvoirs.cd = [0.0; 6]; s.aeth.ether = 100.0; viser(&mut s, centre(w(t0))); let m = s.pouvoir(); run(&mut s, 0.05); assert_ne!(name(&s, w(t0)), "crystal_violet", "la Foudre la grille : {m}");
+    // le coupe-circuit des archives éteint les autres ; le registre
+    assert!(s.lever_at(w(z.coupe))); run(&mut s, 0.3); assert!(s.flag("aeth_tourelles_coupees") && z.tourelles.iter().all(|q| name(&s, w(*q)) != "crystal_violet"));
+    let a = z.archives; ici(&mut s, w([a[0], a[1], a[2] + 1])); run(&mut s, 0.6); assert!(s.flag("aeth_archives_securite") && s.camp.done.contains("a2_22.archives"), "{:?}", s.notes);
+    assert!(z.noyau.iter().all(|q| name(&s, w(*q)) == "aether_glass"), "la porte du noyau reste scellée");
+    assert!(on_entre_a_pied(&s, w([pu - 40, ae::SOLS[2] + 1, pw + 10]), niv(3)), "au niveau -64");
+    // -64 : la sentinelle
+    let c = z.sentinelle; ici(&mut s, w([c[0] + 3, c[1], c[2] + 2])); run(&mut s, 1.0); let sp = alw_core::hostile::species(pt::BOSS).unwrap();
+    let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("la sentinelle s'éveille"); let me = s.player.p; s.horde.strike(i, 9999.0, me, "épée", true); run(&mut s, 2.5);
+    assert!(s.flag("aeth_sentinelle"), "{:?}", s.notes); skip(&mut s); run(&mut s, 0.8); assert_eq!(s.quest_state("a2_22"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_23") != St::Indisponible);
+}
+
+#[test]
+fn le_protocole_d_extinction() {
+    use alw_core::{extinction as ex, recit::St};
+    let mut s = au_debut_de("a2_23"); let z = ae::profondeurs().clone(); let w = |q: [i32; 3]| ae::world(q); let (pu, pw) = (ae::PLAZA[0], ae::PLAZA[1]);
+    s.camp.flags.insert("aeth_tourelles_coupees".into());
+    // au niveau -44, la porte de verre a cédé ; Naelia attend dans la salle du noyau
+    let devant = w([pu - 34, ae::SOLS[2] + 1, pw - 3]); ici(&mut s, devant); run(&mut s, 0.5);
+    assert!(z.noyau.iter().all(|q| name(&s, w(*q)) == "air"), "la porte de verre : {:?}", s.notes);
+    let n = s.npc("naelia").expect("Naelia"); let c = w(z.coeur); assert!((n[0] - c[0] as f64).hypot(n[2] - c[2] as f64) < 10.0, "Naelia est descendue au noyau : {n:?}");
+    let salle = (w(z.salle_noyau.0), w(z.salle_noyau.1)); assert!(on_entre_a_pied(&s, devant, salle), "du niveau -44 à la salle du noyau, à pied");
+    ici(&mut s, w([pu - 27, ae::SOLS[2] + 1, pw + 2])); run(&mut s, 0.5); assert!(s.camp.done.contains("a2_23.porte"), "{:?}", s.camp.done);
+    s.talk_camp("naelia"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("pouls")), "{l:?}"); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); }
+    // les pupitres ne répondent pas avant qu'on ait lu les protocoles
+    let l0 = w(z.pupitres[0]); ici(&mut s, [l0[0] - 1, l0[1], l0[2]]); assert!(s.lever_at(l0)); run(&mut s, 0.5); assert_eq!(s.aeth.extinction.relance[0], 0.0, "rien ne redémarre encore");
+    assert!(s.lever_at(l0)); run(&mut s, 0.2);
+    // le cœur : les protocoles contradictoires
+    ici(&mut s, w([pu - 27, ae::SOLS[2] + 1, pw - 3])); run(&mut s, 0.5); assert!(s.flag("aeth_protocoles") && s.notes.iter().any(|n| n.contains("Extinction des habitants")), "{:?}", s.notes);
+    // un automate d'Azrael rôde encore dans la cité : la sécurité rétablie l'arrêtera
+    let sp = alw_core::hostile::species(alw_core::crise::ESPECE).unwrap(); let loin = { let p = w([pu + 40, ae::L0 + 1, pw - 40]); [p[0] as f64 + 0.5, p[1] as f64, p[2] as f64 + 0.5] }; let i = s.horde.put(sp, loin, 0.0, false); s.horde.foes[i].kept = true; s.horde.foes[i].group = 1;
+    // les trois systèmes essentiels
+    for k in 0..3 { let l = w(z.pupitres[k]); ici(&mut s, [l[0] - 1, l[1], l[2]]); assert!(s.lever_at(l)); run(&mut s, 0.4);
+        assert_eq!(s.horde.foes.iter().filter(|f| f.group == 95_000 + k as u32 && f.dead == 0.0).count(), 2, "les automates du pupitre {k} : {:?}", s.notes);
+        run(&mut s, ex::RELANCE + 0.5); abattre(&mut s, |g| g == 95_000 + k as u32); run(&mut s, 1.5); assert!(s.flag(&ex::drapeau(k)), "le système {k} : {:?}", s.notes); }
+    assert!(s.horde.foes.iter().filter(|f| f.group == 1).all(|f| f.dead > 0.0), "les automates d'Azrael s'arrêtent tous");
+    assert!(s.flag("aeth_systemes") && s.flag("aeth_crise_finie") && !s.crise_active());
+    assert_eq!(name(&s, w(z.coeur)), "crystal_blue", "le cœur d'AION redevient bleu");
+    let g = w([pu, ae::L0 + 6, pw]); let n = name(&s, g); println!("la gemme : {n}"); assert!(n == "crystal_white" || n == "crystal_blue", "la gemme redevient bleue : {n}");
+    // le confinement du réacteur (facultatif) : plus long, plus d'automates
+    let l = w(z.pupitres[3]); ici(&mut s, [l[0] - 1, l[1], l[2]]); assert!(s.lever_at(l)); run(&mut s, 0.4); assert_eq!(s.horde.foes.iter().filter(|f| f.group == 95_003 && f.dead == 0.0).count(), 4);
+    run(&mut s, ex::RELANCE + 1.0); abattre(&mut s, |g| g == 95_003); run(&mut s, 1.0); assert!(!s.flag("aeth_confinement"), "pas avant la fin du redémarrage");
+    run(&mut s, ex::RELANCE_CONFINEMENT - ex::RELANCE); run(&mut s, 0.5); assert!(s.flag("aeth_confinement"), "{:?}", s.notes);
+    // le choix : AION aux habitants
+    ici(&mut s, w([pu - 27, ae::SOLS[2] + 1, pw])); s.talk_camp("naelia"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("commander")), "{l:?}"); repondre(&mut s, "« Le contrôle passe"); lire(&mut s);
+    for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); }
+    run(&mut s, 0.5); assert!(s.flag("aeth_aion_habitants")); skip(&mut s); run(&mut s, 0.8); assert_eq!(s.quest_state("a2_23"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_24") != St::Indisponible);
+}
+
+/// Le combat d'Azrael, du début à la fin ; avec ou sans le confinement du réacteur renforcé (quête 23).
+fn combat_d_azrael(confinement: bool) -> Session {
+    use alw_core::azrael as az;
+    let mut s = au_debut_de("a2_24"); let z = ae::profondeurs().clone(); let w = |q: [i32; 3]| ae::world(q); let (pu, pw) = (ae::PLAZA[0], ae::PLAZA[1]);
+    for f in ["aeth_systemes", "aeth_crise_finie", "aeth_sentinelle"] { s.camp.flags.insert(f.into()); } if confinement { s.camp.flags.insert("aeth_confinement".into()); }
+    s.camp.flags.insert("aeth_pouvoir_foudre".into()); while s.count("stabilisateur") < 4 { s.camp_do("donne stabilisateur 1").unwrap(); }
+    // on entre dans l'anneau : Azrael paraît, le verre ferme le passage
+    ici(&mut s, w([pu - 17, ae::SOLS[3] + 1, pw + 6])); run(&mut s, 0.5); assert!(s.camp.done.contains("a2_24.descendre"));
+    let i = s.azrael_ici().expect("Azrael paraît"); assert!(z.barrage.iter().all(|q| name(&s, w(*q)) == "aether_glass"), "le passage se ferme");
+    let max = s.horde.foes[i].max; let sp = |n: &str| alw_core::hostile::species(n).unwrap(); assert_eq!(s.horde.foes[i].sp, sp("azrael"));
+    // l'Aethérien : rafales et foudre
+    s.vit = [100.0; 3]; for _ in 0..(8.0 / DT) as usize { s.vit[0] = s.vit[0].max(30.0); s.tick(DT, Input::default(), Actions::default()); } println!("l'Aethérien, huit secondes : santé {:.0}", s.vit[0]); assert!(s.vit[0] < 100.0, "il frappe à distance");
+    // le bouclier : les coups glissent ; la Foudre le brise
+    let i = s.azrael_ici().unwrap(); s.aeth.azrael.bouclier = 0.0; s.aeth.azrael.garde = s.horde.foes[i].hp; let a0 = s.horde.foes[i].hp;
+    for _ in 0..(14.0 / DT) as usize { if s.aeth.azrael.bouclier > 0.0 { break; } s.vit[0] = 100.0; s.tick(DT, Input::default(), Actions::default()); } assert!(s.aeth.azrael.bouclier > 0.0, "il lève un bouclier");
+    let i = s.azrael_ici().unwrap(); let me = s.player.p; s.horde.strike(i, 30.0, me, "épée", true); run(&mut s, 0.1); let i = s.azrael_ici().unwrap(); assert!(s.horde.foes[i].hp >= a0 - 0.01, "le bouclier : {} / {a0}", s.horde.foes[i].hp);
+    let b = s.horde.foes[i].p; s.aeth.pouvoirs.sel = 1; s.aeth.pouvoirs.cd = [0.0; 6]; s.aeth.ether = 100.0; viser(&mut s, [b[0], b[1] + 1.6, b[2]]); let m = s.pouvoir(); run(&mut s, 0.1); assert_eq!(s.aeth.azrael.bouclier, 0.0, "la Foudre brise le bouclier : {m} ; {:?}", s.notes);
+    // le Transcendant
+    let i = s.azrael_ici().unwrap(); s.horde.foes[i].hp = max * 0.6; run(&mut s, 0.2);
+    let i = s.azrael_ici().unwrap(); println!("PV {:.0}/{max:.0}", s.horde.foes[i].hp); assert_eq!(s.aeth.azrael.phase, 2); assert_eq!(s.horde.foes[i].sp, sp("azrael_transcendant"));
+    s.notes.clear(); for _ in 0..(9.0 / DT) as usize { s.vit[0] = 100.0; s.tick(DT, Input::default(), Actions::default()); } assert!(s.notes.iter().any(|n| n.contains("projette")), "la télékinésie : {:?}", s.notes);
+    // l'Abomination : liée au Néant, elle ne meurt pas tant que les quatre socles ne sont pas garnis
+    ici(&mut s, w([pu - 17, ae::SOLS[3] + 1, pw + 6])); let i = s.azrael_ici().unwrap(); let me = s.player.p; s.horde.foes[i].hp = max * 0.25; run(&mut s, 0.2);
+    let i = s.azrael_ici().expect("toujours là"); assert_eq!(s.aeth.azrael.phase, 3, "PV {:.0}", s.horde.foes[i].hp); assert_eq!(s.horde.foes[i].sp, sp("azrael_abomination"));
+    let h3 = s.horde.foes[i].hp; s.horde.strike(i, 99_999.0, me, "épée", false); run(&mut s, 0.3); let i = s.azrael_ici().expect("le lien au Néant le tient en vie"); assert!(s.horde.foes[i].hp >= h3 - 0.01);
+    for _ in 0..(5.0 / DT) as usize { s.vit[0] = 100.0; s.tick(DT, Input::default(), Actions::default()); }
+    for k in 0..4 { let c = w(z.socles[k]); ici(&mut s, [c[0] + 1, c[1] - 1, c[2] + 1]); s.vit[0] = 100.0; run(&mut s, 0.3); assert!(s.flag(&format!("aeth_socle{}", k + 1)), "le socle {k} : {:?}", s.notes); assert_eq!(name(&s, c), "crystal_white"); }
+    assert_eq!(s.count("stabilisateur"), 0); assert_eq!(s.flag("aeth_reacteur_instable"), !confinement, "le réacteur s'emballe sans confinement");
+    let i = s.azrael_ici().expect("Azrael"); let me = s.player.p; s.horde.strike(i, 99_999.0, me, "épée", false); run(&mut s, 0.5);
+    assert!(s.flag("aeth_azrael_vaincu"), "{:?}", s.notes); assert!(z.barrage.iter().all(|q| name(&s, w(*q)) == "air"), "le passage se rouvre"); assert!(s.azrael_ici().is_none()); let _ = az::FORMES;
+    s
+}
+
+#[test]
+fn l_architecte_du_neant() {
+    use alw_core::recit::St;
+    let mut s = combat_d_azrael(true); let z = ae::profondeurs().clone(); let w = |q: [i32; 3]| ae::world(q); let (pu, pw) = (ae::PLAZA[0], ae::PLAZA[1]);
+    assert!(s.flag("aeth_naelia_vivante") && s.npc("naelia").is_some(), "le confinement a tenu : Naelia vit");
+    // la reconfiguration du Puits, puis la surface
+    let l = w(z.console); ici(&mut s, [l[0] + 1, l[1], l[2] + 1]); assert!(s.lever_at(l)); run(&mut s, 0.3); assert!(s.flag("aeth_puits_reconfigure"), "{:?}", s.notes);
+    let (y, _) = ae::capital_top((pu + 30) as f64, (pw - 30) as f64).unwrap(); ici(&mut s, w([pu + 30, y as i32 + 1, pw - 30])); run(&mut s, 0.5); assert!(s.flag("aeth_cite_sauvee"), "{:?} ; {:?}", s.player.p, s.notes);
+    skip(&mut s); run(&mut s, 0.8); assert_eq!(s.quest_state("a2_24"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_25") != St::Indisponible);
+    s.talk_camp("naelia"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("confinement a tenu")), "{l:?}");
+}
+
+#[test]
+fn sans_le_confinement_naelia_ne_remonte_pas() {
+    let s = combat_d_azrael(false); assert!(s.flag("aeth_naelia_morte") && s.npc("naelia").is_none() && !s.flag("aeth_naelia_vivante"));
+}
