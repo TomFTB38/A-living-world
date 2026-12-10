@@ -1992,15 +1992,37 @@ resume Le Puits d'Éther est le dernier enjeu avant le palais. Vos adversaires p
 objectif coeur | drapeau aeth_coeur | Sécuriser la place du Puits : désamorcer les charges posées sur le Puits, et protéger les civils menacés au refuge (on ne pourra peut-être pas tout faire)
 termine xp 1200 ; quete a2_29 acceptee ; note Le Puits est à vous. Il ne reste que le palais de l'Éternité.
 
+# Quêtes 29 et 30 (siege.rs). Drapeaux posés par le moteur : aeth_herse_levee, aeth_galerie_ouverte, aeth_ambassade_ouverte,
+# aeth_palais_pris et aeth_route_<principale|souterrains|toits|galerie|ambassade>, aeth_dernier_vaincu, aeth_prison_dispo,
+# aeth_exil_dispo, aeth_victoire et aeth_vainqueur_<faction>. Posés par le récit : aeth_sort_<epargne|prison|exil|tue>,
+# aeth_sort_decide.
+
 quete a2_29
 titre Le siège de l'Éternité
 chapitre Chapitre II · Acte VII : La guerre des cinq factions
-resume Prendre le palais de l'Éternité : par l'entrée principale, les souterrains, les toits, les galeries techniques, ou par la diplomatie.
+resume Le palais de l'Éternité est le dernier bastion de vos adversaires. Il y a plus d'un chemin pour y entrer.
+objectif entrer | drapeau aeth_palais_pris | Entrer dans la grande salle du palais : par la grande porte (sa herse et sa garde), les souterrains (la trappe à l'ouest du parvis), les toits (l'échelle de la façade, à l'est), la galerie technique (la porte de service, à l'est, et son panneau d'accès) ou les ambassades (la porte de l'ouest, si l'on vous y reçoit) ! codex siege
+termine xp 1400 ; quete a2_30 acceptee
+
+quete a2_30
+titre Le dernier adversaire
+chapitre Chapitre II · Acte VII : La guerre des cinq factions
+resume Devant le trône vous attend le dirigeant de la faction rivale. Il ne lâchera pas le palais sans combattre.
+objectif duel | drapeau aeth_dernier_vaincu | Vaincre le dernier adversaire, dans la grande salle du palais ! codex adversaires
+objectif sort | drapeau aeth_sort_decide | Décider du sort du vaincu, à genoux devant le trône : l'épargner, l'emprisonner, l'exiler ou le tuer
+termine xp 2500 ; quete a2_31 acceptee ; note Acte VII terminé. La guerre des cinq factions est finie : votre faction gouverne Aethéria, de la ville basse au palais.
+
+quete a2_31
+titre Le héros de l'Éternité
+chapitre Chapitre II · Acte VIII : Le héros d'Aethéria
+resume La cité célèbre la fin de la guerre. Le nouveau gouvernement veut vous voir.
 a_venir
 
 perso seraphis
 nom Seraphis
 role Premier du Conseil de l'Éternité
+entree seraphis.vaincu ? quete a2_30 active, drapeau aeth_vaincu_seraphis, pas aeth_sort_decide
+entree seraphis.libre ? drapeau aeth_sort_epargne, drapeau aeth_vaincu_seraphis
 entree seraphis.choisi ? drapeau aeth_faction_conseil
 entree seraphis.rival ? drapeau aeth_faction_choisie
 entree seraphis.mission_rendre ? quete a2_26 active, drapeau aeth_mission_seraphis_faite, pas aeth_mission_seraphis_rendue
@@ -2013,6 +2035,8 @@ entree seraphis.ailleurs
 perso elara
 nom Elara
 role Doyenne des Héritiers du Savoir
+entree elara.vaincu ? quete a2_30 active, drapeau aeth_vaincu_elara, pas aeth_sort_decide
+entree elara.libre ? drapeau aeth_sort_epargne, drapeau aeth_vaincu_elara
 entree elara.choisi ? drapeau aeth_faction_savoir
 entree elara.rival ? drapeau aeth_faction_choisie
 entree elara.mission_rendre ? quete a2_26 active, drapeau aeth_mission_elara_faite, pas aeth_mission_elara_rendue
@@ -2024,6 +2048,8 @@ entree elara.ailleurs
 perso kaelos
 nom Kaelos
 role Commandant des Gardiens de l'Ordre
+entree kaelos.vaincu ? quete a2_30 active, drapeau aeth_vaincu_kaelos, pas aeth_sort_decide
+entree kaelos.libre ? drapeau aeth_sort_epargne, drapeau aeth_vaincu_kaelos
 entree kaelos.choisi ? drapeau aeth_faction_ordre
 entree kaelos.rival ? drapeau aeth_faction_choisie
 entree kaelos.mission_rendre ? quete a2_26 active, drapeau aeth_mission_kaelos_faite, pas aeth_mission_kaelos_rendue
@@ -2046,6 +2072,8 @@ entree orvann.ailleurs
 perso lysandra
 nom Lysandra
 role Première des Transcendants
+entree lysandra.vaincu ? quete a2_30 active, drapeau aeth_vaincu_lysandra, pas aeth_sort_decide
+entree lysandra.libre ? drapeau aeth_sort_epargne, drapeau aeth_vaincu_lysandra
 entree lysandra.choisi ? drapeau aeth_faction_transc
 entree lysandra.rival ? drapeau aeth_faction_choisie
 entree lysandra.mission_rendre ? quete a2_26 active, drapeau aeth_mission_lysandra_faite, pas aeth_mission_lysandra_rendue
@@ -2304,6 +2332,94 @@ dit Seraphis | neutre | Voilà où nous en sommes, étranger. Aucun d'entre nous
 effet objectif a2_25.dispute
 
 
+noeud seraphis.vaincu
+dit Seraphis | grave | Trois siècles de Conseil, et c'est moi qui le perds. Qu'allez-vous faire de moi ?
+choix Vous êtes libre. La cité aura besoin de tout le monde. -> seraphis.sort_epargne ! drapeau aeth_sort_epargne ; drapeau aeth_sort_decide ; relation seraphis 20
+choix Vous finirez vos jours en prison. -> seraphis.sort_prison ? drapeau aeth_prison_dispo ! drapeau aeth_sort_prison ; drapeau aeth_sort_decide
+choix Quittez Aethéria, et ne revenez jamais. -> seraphis.sort_exil ? drapeau aeth_exil_dispo ! drapeau aeth_sort_exil ; drapeau aeth_sort_decide
+choix Il n'y aura pas de pardon. -> seraphis.sort_tue ! drapeau aeth_sort_tue ; drapeau aeth_sort_decide ; relation seraphis -100
+
+noeud seraphis.sort_epargne
+dit Seraphis | neutre | Libre ? Vous êtes plus généreux que nous ne l'avons jamais été. Je ne l'oublierai pas.
+
+noeud seraphis.sort_prison
+dit Seraphis | grave | Une cellule. Là où le Conseil mettait ceux qui le gênaient. C'est juste, je suppose.
+
+noeud seraphis.sort_exil
+dit Seraphis | neutre | L'exil... Les routes que je voulais rouvrir me serviront à partir. Quelle ironie.
+
+noeud seraphis.sort_tue
+dit Seraphis | grave | Alors faites vite. Le Conseil, au moins, savait mourir dignement.
+
+noeud seraphis.libre
+dit Seraphis | neutre | Je n'ai plus de faction, plus de quartier. Mais je suis vivant, grâce à vous. On verra ce que la cité fera de nous.
+
+noeud elara.vaincu
+dit Elara | grave | Je voulais seulement comprendre le Puits. Qu'allez-vous faire de moi ?
+choix Vous êtes libre. La cité aura besoin de tout le monde. -> elara.sort_epargne ! drapeau aeth_sort_epargne ; drapeau aeth_sort_decide ; relation elara 20
+choix Vous finirez vos jours en prison. -> elara.sort_prison ? drapeau aeth_prison_dispo ! drapeau aeth_sort_prison ; drapeau aeth_sort_decide
+choix Quittez Aethéria, et ne revenez jamais. -> elara.sort_exil ? drapeau aeth_exil_dispo ! drapeau aeth_sort_exil ; drapeau aeth_sort_decide
+choix Il n'y aura pas de pardon. -> elara.sort_tue ! drapeau aeth_sort_tue ; drapeau aeth_sort_decide ; relation elara -100
+
+noeud elara.sort_epargne
+dit Elara | neutre | Libre... Alors laissez-moi au moins finir mes recherches. Elles serviront à votre cité aussi.
+
+noeud elara.sort_prison
+dit Elara | grave | Une cellule ? Donnez-moi du papier et de l'encre, et je ne verrai pas les murs.
+
+noeud elara.sort_exil
+dit Elara | neutre | L'exil. Il y a d'autres îles, et d'autres puits. J'irai les étudier.
+
+noeud elara.sort_tue
+dit Elara | grave | Vous détruisez ce que vous ne comprenez pas. Comme Azrael.
+
+noeud elara.libre
+dit Elara | neutre | Je n'ai plus de faction, plus de quartier. Mais je suis vivant, grâce à vous. On verra ce que la cité fera de nous.
+
+noeud kaelos.vaincu
+dit Kaelos | grave | J'ai perdu. Un soldat sait reconnaître une défaite. Qu'allez-vous faire de moi ?
+choix Vous êtes libre. La cité aura besoin de tout le monde. -> kaelos.sort_epargne ! drapeau aeth_sort_epargne ; drapeau aeth_sort_decide ; relation kaelos 20
+choix Vous finirez vos jours en prison. -> kaelos.sort_prison ? drapeau aeth_prison_dispo ! drapeau aeth_sort_prison ; drapeau aeth_sort_decide
+choix Quittez Aethéria, et ne revenez jamais. -> kaelos.sort_exil ? drapeau aeth_exil_dispo ! drapeau aeth_sort_exil ; drapeau aeth_sort_decide
+choix Il n'y aura pas de pardon. -> kaelos.sort_tue ! drapeau aeth_sort_tue ; drapeau aeth_sort_decide ; relation kaelos -100
+
+noeud kaelos.sort_epargne
+dit Kaelos | neutre | Libre ? Vous êtes fou. Ou plus fort que moi. Je ne lèverai plus l'épée contre vous.
+
+noeud kaelos.sort_prison
+dit Kaelos | grave | La prison de mes propres Gardiens. Je l'ai remplie ; je saurai y vivre.
+
+noeud kaelos.sort_exil
+dit Kaelos | neutre | L'exil. Soit. Un jour, la cité aura besoin d'un soldat ; elle saura où me trouver.
+
+noeud kaelos.sort_tue
+dit Kaelos | grave | Au moins, vous ne laissez pas un ennemi derrière vous. C'est ce que j'aurais fait.
+
+noeud kaelos.libre
+dit Kaelos | neutre | Je n'ai plus de faction, plus de quartier. Mais je suis vivant, grâce à vous. On verra ce que la cité fera de nous.
+
+noeud lysandra.vaincu
+dit Lysandra | grave | La pesanteur a gagné, cette fois. Qu'allez-vous faire de moi ?
+choix Vous êtes libre. La cité aura besoin de tout le monde. -> lysandra.sort_epargne ! drapeau aeth_sort_epargne ; drapeau aeth_sort_decide ; relation lysandra 20
+choix Vous finirez vos jours en prison. -> lysandra.sort_prison ? drapeau aeth_prison_dispo ! drapeau aeth_sort_prison ; drapeau aeth_sort_decide
+choix Quittez Aethéria, et ne revenez jamais. -> lysandra.sort_exil ? drapeau aeth_exil_dispo ! drapeau aeth_sort_exil ; drapeau aeth_sort_decide
+choix Il n'y aura pas de pardon. -> lysandra.sort_tue ! drapeau aeth_sort_tue ; drapeau aeth_sort_decide ; relation lysandra -100
+
+noeud lysandra.sort_epargne
+dit Lysandra | neutre | Libre... Vous avez peur de moi, mais vous me laissez partir. Intéressant.
+
+noeud lysandra.sort_prison
+dit Lysandra | grave | Une cellule ne retient pas ce qui flotte. Mais j'y resterai, puisque vous le voulez.
+
+noeud lysandra.sort_exil
+dit Lysandra | neutre | L'exil. Le ciel est grand, au-delà des îles. Peut-être est-ce là qu'il fallait aller.
+
+noeud lysandra.sort_tue
+dit Lysandra | grave | Vous coupez la branche qui montait le plus haut. La cité ne volera jamais.
+
+noeud lysandra.libre
+dit Lysandra | neutre | Je n'ai plus de faction, plus de quartier. Mais je suis vivant, grâce à vous. On verra ce que la cité fera de nous.
+
 perso kessa
 nom Kessa
 role Cheffe des rebelles de la Citadelle
@@ -2548,6 +2664,14 @@ texte On ne s'engage qu'auprès d'une seule faction, et pour de bon : les autres
 codex guerre_quartiers
 titre La guerre des quartiers
 texte Sept quartiers, sept étendards. On en prend un par la force (ses défenseurs à terre, tenir l'étendard), en s'y glissant sans être vu (s'accroupir, rester dans l'ombre), en sabotant la réserve d'Éther à son pied (la briser à la main ou à la Foudre), par les pourparlers (le levier : une faction qui vous estime cède, les autres pour cent pièces), ou avec l'appui de vos renforts (quand on tient le quartier militaire). Chaque quartier pris donne un avantage : le commerce, des ressources ; la science, un équipement d'énergie ; l'industrie, des automates ; le militaire, des renforts ; le résidentiel, des abris ; le gouvernement, l'accès diplomatique au palais ; le sacré, une bénédiction.
+
+codex siege
+titre Le siège de l'Éternité
+texte Cinq chemins mènent à la grande salle du palais. La grande porte : une herse, et une garde qui la tient (vos automates de l'industrie en retiennent une partie). Les souterrains : une trappe à l'ouest du parvis, un tunnel sous la façade. Les toits : une échelle sur la façade sud, à l'est, puis une trappe dans la terrasse. La galerie technique : la porte de service, à l'est, qu'ouvre le panneau d'accès d'AION à qui en a la clé ou les codes des quartiers savant et industriel. Les ambassades : la porte de l'ouest, qu'on n'ouvre qu'à ceux qu'on reçoit (le quartier du gouvernement tenu, ou l'estime de ceux qui tiennent le palais).
+
+codex adversaires
+titre Les derniers adversaires
+texte Chacun se bat à sa manière. Kaelos appelle sa garde rapprochée et s'abrite derrière un grand bouclier que la Foudre fend. Seraphis est intouchable tant que ses deux piliers d'or tiennent (les briser ; ils se reforment) et appelle la garde du Conseil. Elara tire à distance et pose des tourelles de cristal qui tirent à vue (les briser). Lysandra vole, vous soulève et vous projette, ouvre des orbes du Néant sous vos pas et bondit d'un bout à l'autre de la salle. Vaincu, l'adversaire se rend : on peut l'épargner, l'emprisonner (si l'on tient la caserne et ses cachots), l'exiler (si l'on tient les routes du commerce, ou si la Citadelle a signé la trêve), ou le tuer.
 
 codex azrael
 titre Azrael, l'architecte du Néant

@@ -1261,6 +1261,12 @@ fn capture(a: &[String]) {
             "profondeurs" => { // le niveau −64 : l'anneau du récepteur, les fenêtres sur la chambre, la sentinelle
                 for q in 1..=21 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } let _ = s.camp_do("quete a2_22 acceptee"); s.player.fly = true;
                 let (pu, pw) = (alw_core::aetheria::PLAZA[0], alw_core::aetheria::PLAZA[1]); s.player.p = w([pu - 17, 4, pw + 6]); }
+            "siege" => { // le siège du palais : la grande porte et sa herse, la garde sur les marches
+                for q in 1..=28 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } for f in ["aeth_faction_libres", "aeth_faction_choisie"] { s.camp.flags.insert(f.into()); }
+                s.creative = true; s.player.fly = true; let m = alw_core::siege::marches(); s.player.p = w([m[0] + 14, m[1] + 6, m[2] + 22]); }
+            "duel" => { // le dernier adversaire : Seraphis devant le trône, entre ses deux piliers d'or
+                for q in 1..=29 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } for f in ["aeth_faction_libres", "aeth_faction_choisie"] { s.camp.flags.insert(f.into()); }
+                s.creative = true; s.player.fly = true; s.player.p = w([6, alw_core::siege::SOL + 4, 2]); }
             "reunion" => { // la réunion des cinq dirigeants, sur le parvis du palais, autour de la table du Conseil
                 for q in 1..=24 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } for c in ["seraphis", "elara", "kaelos", "orvann", "lysandra"] { let _ = s.camp_do(&format!("place {c}")); }
                 s.player.fly = true; s.player.p = w([alw_core::aetheria::PALACE[0] + 3, alw_core::aetheria::L5 + 3, alw_core::aetheria::PALACE[1] + 47]); }
@@ -1339,6 +1345,8 @@ fn capture(a: &[String]) {
             "sanctuaire" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([0, z.f + 10, 650])); }
             "temple" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([0, z.f + 14, 640])); }
             "crise" => { look_at(&mut s, w([alw_core::aetheria::PLAZA[0], alw_core::aetheria::L0 + 6, alw_core::aetheria::PLAZA[1]])); }
+            "siege" => { let m = alw_core::siege::marches(); look_at(&mut s, w([m[0], m[1] + 4, m[2] - 5])); }
+            "duel" => { look_at(&mut s, w([0, alw_core::siege::SOL + 2, -19])); }
             "reunion" => { look_at(&mut s, w([alw_core::aetheria::PALACE[0], alw_core::aetheria::L5 + 2, alw_core::aetheria::PALACE[1] + 36])); }
             "quartier" => { let e = alw_core::guerre::etendards()[1].unwrap(); look_at(&mut s, w([e.pied[0], e.pied[1] + 2, e.pied[2]])); }
             "azrael" => { let (pu, pw) = (alw_core::aetheria::PLAZA[0], alw_core::aetheria::PLAZA[1]); let t = s.azrael_ici().map(|i| s.horde.foes[i].p).unwrap_or(w([pu, 1, pw + 15])); look_at(&mut s, [t[0], t[1] + 1.5, t[2]]); }

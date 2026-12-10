@@ -568,6 +568,8 @@ fn city(b: &mut B) {
     crate::crise::bati_relais(&mut |a, z, n| b.put(a, z, n));
     // le palais de l'Éternité, façade au sud
     let pal = model("palais de l'Éternité"); let (_, o) = place_of(pal, PALACE[0], PALACE[1], 0); put_model(b, pal, o, L5, 0, 1);
+    // ses chemins du siège (acte VII) : le souterrain, l'échelle et la trappe du toit, la porte de service, celle des ambassades
+    crate::siege::bati_palais(&mut |a, z, n| if n == "air" { b.air(a, z) } else { b.put(a, z, n) });
     // la grande halle du marché, à l'ouest de la place d'arrivée, son portique tourné vers la grande avenue du sud ; posée sur un
     // soubassement de marbre à la hauteur du plus haut point de son emprise
     let gh = model("grande halle"); let (ghr, gho) = place_of(gh, -70, 222, 1);
@@ -1069,6 +1071,7 @@ pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[
     /** le noyau d'AION (acte VI, quête 23) */ pub extinction: crate::extinction::Extinction,
     /** le combat d'Azrael (acte VI, quête 24) */ pub azrael: crate::azrael::Azrael,
     /** la guerre des cinq factions (acte VII) */ pub guerre: crate::guerre::Guerre,
+    /** le siège du palais et le dernier adversaire (acte VII) */ pub siege: crate::siege::Siege,
     /** la Forge des Titans : ses automates sont-ils là, leurs places ; l'alarme (s), les renforts déjà sortis */ pub forge_pop: bool, pub forge_slots: [u8; 12], pub alarme: f64, pub renforts: u8,
     /** NEXUS bloqué depuis (s) */ pub nexus_stuck: f64,
     /** le Bouclier d'Éther rompu jusqu'à (instant de la partie) ; la contre-attaque ouverte jusqu'à */ pub ether_rompu: f64, pub riposte: f64 }

@@ -1020,3 +1020,65 @@ fn le_coeur_de_la_cite() {
     let c = w(gu::charges_coeur()[2]); s.vit = [100.0; 3]; run(&mut s, gu::MECHE); run(&mut s, 0.5); assert_eq!(s.aeth.guerre.charges[2], 2); assert_eq!(name(&s, c), "air"); assert_eq!(s.relation("aeth_puits_degats"), 1);
     assert!(s.flag("aeth_coeur"), "{:?}", s.notes); skip(&mut s); run(&mut s, 0.5); assert_eq!(s.quest_state("a2_28"), St::Terminee);
 }
+
+/// Au début de la quête `q` de l'acte VII, engagé auprès de la faction `f` (son id).
+fn engage(q: &str, f: &str) -> Session { let mut s = au_debut_de(q); for x in [format!("aeth_faction_{f}"), "aeth_faction_choisie".into()] { s.camp.flags.insert(x); } run(&mut s, 0.3); s }
+
+#[test]
+fn le_siege_de_l_eternite() {
+    use alw_core::{recit::St, siege as sg};
+    let mut s = engage("a2_29", "libres"); let w = |q: [i32; 3]| ae::world(q); assert_eq!(s.adversaire(), Some(0), "pour les Libres Penseurs, le Conseil tient le palais");
+    // devant la grande porte : la herse, sa garde
+    let m = sg::marches(); ici(&mut s, w([m[0] + 3, m[1], m[2] + 8])); run(&mut s, 0.5);
+    assert!(sg::herse().iter().all(|q| matches!(name(&s, w(*q)), "iron_bars" | "stone_arch")), "la herse est baissée");
+    assert_eq!(s.horde.foes.iter().filter(|f| f.group == 98_000 && f.dead == 0.0).count(), sg::GARDE);
+    // la galerie technique : refusée sans clé ni codes ; ouverte avec les codes du quartier savant
+    let pn = w(sg::panneau()); ici(&mut s, [pn[0] + 1, pn[1], pn[2] + 1]); assert!(s.lever_at(pn)); run(&mut s, 0.3); assert!(s.notes.iter().any(|n| n.contains("Accès refusé")) && !s.flag("aeth_galerie_ouverte"));
+    s.camp.flags.insert("aeth_pris_scientifique".into()); assert!(s.lever_at(pn)); run(&mut s, 0.3); assert!(s.flag("aeth_galerie_ouverte") && sg::porte_service().iter().all(|q| name(&s, w(*q)) == "air"));
+    // les ambassades : on ne vous reçoit pas
+    let am = w(sg::porte_ambassade()[0]); ici(&mut s, [am[0] - 2, am[1], am[2]]); run(&mut s, 0.3); assert!(s.flag("aeth_ambassade_refus") && !s.flag("aeth_ambassade_ouverte"));
+    // la garde de la grande porte tombe : la herse se lève
+    abattre(&mut s, |g| g == 98_000); run(&mut s, 0.5); assert!(s.flag("aeth_herse_levee") && sg::herse().iter().all(|q| name(&s, w(*q)) != "iron_bars"));
+    // par les souterrains : la trappe du parvis, le tunnel, la trappe de la salle
+    let a = w(sg::trappe_parvis()); assert_eq!(name(&s, a), "trapdoor_open"); assert_eq!(name(&s, [a[0], a[1] - 1, a[2]]), "ladder");
+    ici(&mut s, w([sg::trappe_parvis()[0], 55, 18])); run(&mut s, 0.3); assert!((s.player.p[1] - 55.0).abs() < 0.6, "on tient dans le tunnel : {:?}", s.player.p);
+    let b = sg::trappe_salle(); ici(&mut s, w([b[0], b[1] + 1, b[2] + 1])); run(&mut s, 0.3); assert!(s.flag("aeth_palais_pris") && s.flag("aeth_route_souterrains"), "{:?}", s.notes);
+    skip(&mut s); run(&mut s, 0.5); assert_eq!(s.quest_state("a2_29"), St::Terminee); assert!(s.quest_state("a2_30").active());
+}
+
+#[test]
+fn le_dernier_adversaire_seraphis() {
+    use alw_core::{guerre as gu, recit::St, siege as sg};
+    let mut s = engage("a2_30", "libres"); let w = |q: [i32; 3]| ae::world(q);
+    ici(&mut s, w([0, sg::SOL + 1, -5])); run(&mut s, 0.5); let sp = alw_core::hostile::species("boss_seraphis").unwrap();
+    let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("Seraphis se lève"); assert!(s.npc("seraphis").is_none());
+    for q in sg::piliers() { assert_eq!(name(&s, [w(q)[0], w(q)[1] + 1, w(q)[2]]), "crystal_white", "les piliers d'or"); }
+    // intouchable tant que les piliers tiennent, même d'un coup mortel
+    let me = s.player.p; let h = s.horde.foes[i].hp; s.horde.strike(i, 99_999.0, me, "épée", false); run(&mut s, 0.3); let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("il se relève"); assert!(s.horde.foes[i].hp >= h - 0.01);
+    for q in sg::piliers() { let c = w(q); s.world.edit(c[0], c[1] + 1, c[2], 0); } run(&mut s, 0.3); assert!(s.aeth.siege.piliers.iter().all(|x| *x > 0.0));
+    let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).unwrap(); let me = s.player.p; s.horde.strike(i, 99_999.0, me, "épée", false); run(&mut s, 0.5);
+    assert!(s.flag("aeth_dernier_vaincu"), "{:?}", s.notes); assert!(s.npc("seraphis").is_some(), "à genoux devant le trône");
+    // son sort : ni la prison ni l'exil (on ne tient ni la caserne ni les routes) ; on le tue
+    s.talk_camp("seraphis"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("Qu'allez-vous faire")), "{l:?}"); let ch = s.camp_view().unwrap().choices.clone(); assert_eq!(ch.len(), 2, "{ch:?}");
+    repondre(&mut s, "Il n'y aura pas"); lire(&mut s); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); }
+    run(&mut s, 0.5); assert!(s.flag("aeth_sort_tue") && s.flag("aeth_vainqueur_libres")); assert!((0..7).all(|k| s.tenu_par(k) == 3), "les Libres Penseurs tiennent toute la cité"); assert!(s.npc("seraphis").is_none());
+    run(&mut s, 3.5); let ban = w([12, 77, 26]); assert_eq!(name(&s, ban), "banner_green", "les bannières du palais aux couleurs des Libres Penseurs"); skip(&mut s); run(&mut s, 0.5); assert_eq!(s.quest_state("a2_30"), St::Terminee); assert!(s.quest_state("a2_31") != St::Indisponible);
+    let _ = gu::FACTIONS;
+}
+
+#[test]
+fn les_autres_adversaires() {
+    use alw_core::siege as sg;
+    for (f, chef, boss) in [("conseil", "kaelos", "boss_kaelos"), ("savoir", "lysandra", "boss_lysandra"), ("transc", "elara", "boss_elara")] {
+        let mut s = engage("a2_30", f); let w = |q: [i32; 3]| ae::world(q); s.camp.flags.insert("aeth_pris_militaire".into());
+        s.camp.rel.insert("secteur_militaire".into(), alw_core::guerre::FACTIONS.iter().position(|x| x.0 == f).unwrap() as i32);
+        ici(&mut s, w([0, sg::SOL + 1, -5])); run(&mut s, 0.5); let sp = alw_core::hostile::species(boss).unwrap(); assert!(s.horde.foes.iter().any(|x| x.sp == sp && x.dead == 0.0), "{boss}");
+        s.notes.clear(); for _ in 0..(16.0 / DT) as usize { s.vit[0] = 100.0; s.tick(DT, Input::default(), Actions::default()); if !s.dans_la_cite() { break; } }
+        match chef { "kaelos" => assert!(s.notes.iter().any(|n| n.contains("la garde")), "{chef} : {:?}", s.notes), "lysandra" => assert!(s.notes.iter().any(|n| n.contains("pesanteur")), "{chef} : {:?}", s.notes), _ => assert!(s.notes.iter().any(|n| n.contains("tourelle")), "{chef} : {:?}", s.notes) }
+        // l'abattre (hors du bouclier) : il se rend ; la prison est possible (on tient la caserne)
+        ici(&mut s, w([0, sg::SOL + 1, -5])); for _ in 0..200 { s.aeth.siege.bouclier = 0.0; if let Some(i) = s.horde.foes.iter().position(|x| x.sp == sp && x.dead == 0.0) { let me = s.player.p; s.horde.strike(i, 99_999.0, me, "épée", false); } run(&mut s, 0.1); if s.flag("aeth_dernier_vaincu") { break; } }
+        assert!(s.flag(&format!("aeth_vaincu_{chef}")), "{chef} se rend : {:?}", s.notes);
+        s.talk_camp(chef); lire(&mut s); repondre(&mut s, "Vous finirez"); lire(&mut s); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); } run(&mut s, 0.5);
+        assert!(s.flag("aeth_sort_prison") && s.flag(&format!("aeth_vainqueur_{f}")), "{chef}");
+    }
+}
