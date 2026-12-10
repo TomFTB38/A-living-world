@@ -1287,6 +1287,9 @@ termine xp 250 ; oublie aeth_recherche ; drapeau aeth_pont1 ; codex crise ; quet
 perso naelia
 nom Naelia
 role Ingénieure de maintenance du Puits d'Éther
+entree naelia.crise_bilan ? quete a2_21 active, objectif a2_21.hospice
+entree naelia.crise_attente ? quete a2_21 active, objectif a2_21.naelia
+entree naelia.crise ? quete a2_21 active
 entree naelia.fin ? quete a2_04 terminee
 entree naelia.rapports ? quete a2_04 active, objectif a2_04.sortir
 entree naelia.conseil ? quete a2_04 active
@@ -1356,6 +1359,35 @@ dit Naelia | grave | Ce sont bien eux... Le Puits a perdu le tiers de sa puissan
 dit Naelia | grave | Il y a un nom en marge : Azrael. L'ancien directeur des recherches dimensionnelles. Ma mère travaillait pour lui.
 effet objectif a2_04.naelia ; relation naelia +2
 dit Naelia | sourire | J'ai un ami à l'intendance. Vous aurez un laissez-passer de visiteur : les gardes vous laisseront tranquille. Et le premier pont... je crois savoir comment l'ouvrir.
+
+noeud naelia.crise
+dit Naelia | inquiet | Vous voilà ! Vous avez vu la gemme ? Violette. Le Puits ne donne plus rien, et AION... AION ne répond plus. Pas à nous.
+dit Naelia | grave | Les automates de service ont tous tourné en même temps. Ils défoncent les portes. Quelqu'un les commande, et je crois savoir qui : Azrael.
+dit Naelia | grave | Il reste un peu d'Éther dans les trois relais des avenues, si on les rallume. Mais pas assez pour tout. Il faudra choisir où l'envoyer.
+choix Aux barrières des quartiers : que les habitants soient à l'abri. -> naelia.crise_quartiers ! drapeau aeth_crise_quartiers ; relation kessa +2 ; relation naelia +1
+choix Aux défenses du palais : si le Conseil tombe, plus personne ne commandera la Garde. -> naelia.crise_palais ! drapeau aeth_crise_palais ; relation kessa -2
+
+noeud naelia.crise_quartiers
+dit Naelia | sourire | Les quartiers, oui. Les barrières ralentiront les automates dans les ruelles. Kessa en entendra parler : les siens vivent là.
+apres naelia.crise_ordres
+
+noeud naelia.crise_palais
+dit Naelia | grave | Le palais, alors. La Garde tiendra mieux, et elle s'en souviendra. Mais les ruelles resteront ouvertes : il faudra être rapide.
+apres naelia.crise_ordres
+
+noeud naelia.crise_ordres
+dit Naelia | neutre | Les relais sont sur la chaussée des avenues ouest, nord et est : un fût, un cristal, un levier au pied. Abaissez-le, et tenez le temps qu'il se recharge. Le bruit attire les automates.
+dit Naelia | inquiet | Une fois les relais rallumés, on verra où sont les gens pris au piège. Allez-y. Je garde le refuge.
+effet objectif a2_21.naelia
+
+noeud naelia.crise_attente
+dit Naelia | inquiet | Les relais d'abord, puis les gens pris au piège. Je tiens le refuge avec ceux qui arrivent. Vite !
+
+noeud naelia.crise_bilan
+dit Naelia | grave | L'hospice... Vous avez fait ce que vous pouviez. Nous avons compté ceux qui sont là, ce matin.
+dit Naelia | neutre | La gemme est toujours violette. Ce n'est pas la surface qui est malade : c'est le Puits, tout en bas. Le récepteur, le réacteur. AION est là-dessous.
+dit Naelia | grave | Ma mère connaissait les galeries mieux que personne. Moi, je connais la porte de maintenance, sous la place. On descend ensemble ?
+effet objectif a2_21.bilan
 
 noeud naelia.fin
 dit Naelia | neutre | Le premier pont mène aux Terres corrompues, les anciens jardins du Savoir. Ce qui s'y passe ne figure dans aucun rapport.
@@ -1817,10 +1849,29 @@ objectif revelation | drapeau aeth_revelation | Approcher la maquette du Puits, 
 objectif stabilisateur | drapeau aeth_stab4 | Prendre le quatrième stabilisateur, sur l'autel de la salle du Puits
 termine xp 900 ; drapeau aeth_reconfigurer ; quete a2_21 acceptee ; note Acte V terminé. Le Puits d'Éther ne produit pas son énergie : il la prélève dans une autre dimension, et la frontière s'use. Azrael veut l'ouvrir pour de bon. Vous savez désormais comment reconfigurer le Puits. Nouveaux pouvoirs d'Éther : l'Impulsion et la Lévitation.
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Chapitre II · Acte VI : « L'effondrement ». Quête 21, la nuit sans Éther (crise.rs). Drapeaux posés par le moteur :
+# aeth_crise (la crise commence), aeth_relais1..3 et aeth_relais, aeth_cit1..6_sauve / _perdu et aeth_secours,
+# aeth_quartier, aeth_hospice. Les survivants sont comptés dans la relation « aeth_survivants » (et « gardiens »).
+
 quete a2_21
 titre La nuit sans Éther
 chapitre Chapitre II · Acte VI : L'effondrement
-resume De retour à la cité, la gemme centrale du Puits est devenue violette. Les infrastructures s'arrêtent, et des automates attaquent les habitants.
+resume De retour à la cité, la gemme centrale du Puits est devenue violette. Les infrastructures s'arrêtent, et des automates attaquent les habitants : Azrael a pris le contrôle d'une partie d'AION.
+avec naelia
+objectif retour | zone aetheria.puits | Revenir à la place du Puits d'Éther ! codex nuit_sans_ether
+objectif naelia | dialogue | Retrouver Naelia à son refuge, dans la ville basse @ naelia
+objectif relais | drapeau aeth_relais | Réactiver les trois relais d'Éther des avenues (ouest, nord, est) : abaisser le levier, puis tenir pendant la recharge
+objectif secours | drapeau aeth_secours | Secourir les habitants pris au piège dans les quartiers, avant qu'il ne soit trop tard
+objectif quartier | drapeau aeth_quartier | Protéger le quartier du refuge : trois vagues d'automates marchent sur les habitants
+objectif hospice | drapeau aeth_hospice | Évacuer l'hospice en feu, près de la place, avant que le toit ne cède
+objectif bilan | dialogue | Rejoindre Naelia @ naelia
+termine xp 900 ; quete a2_22 acceptee ; note La nuit s'achève. La gemme reste violette : ce qui ronge la cité vient d'en bas, des profondeurs du Puits.
+
+quete a2_22
+titre Les profondeurs du puits
+chapitre Chapitre II · Acte VI : L'effondrement
+resume Sous la place, les galeries du Puits d'Éther descendent jusqu'au récepteur et à la chambre du réacteur. C'est de là qu'Azrael tient AION.
 a_venir
 
 perso kessa
@@ -2035,6 +2086,10 @@ texte Le quatrième territoire, au bout du pont du sud, que le Conseil a fermé 
 codex temple_infini
 titre Le Temple de l'Infini
 texte Le temple des Anciens, au sud du Sanctuaire interdit. On n'y entre qu'en posant les trois blocs d'Éther du parvis sur leurs dalles. Dedans, la salle des Équilibres (un pont naît de ce qui pèse sur l'autre rive), la salle pivotante, les plateformes suspendues, la colonne de gravité, une galerie dont un mur n'existe pas, et au cœur, le Cristal de l'Infini. Un sablier ramène les blocs à leur place ; dans les gouffres, une colonne de lumière remonte qui y tombe.
+
+codex nuit_sans_ether
+titre La nuit sans Éther
+texte La nuit où la gemme du Puits devint violette. Azrael, depuis les profondeurs du Puits, prit le contrôle d'une partie d'AION : les automates de service se retournèrent contre les habitants, les infrastructures s'arrêtèrent. Trois relais d'Éther, sur les avenues, gardaient un peu d'énergie ; il fallut choisir à qui la donner, puis secourir, défendre et évacuer, le plus vite possible.
 
 codex chronos
 titre Chronos, le Gardien du Temps

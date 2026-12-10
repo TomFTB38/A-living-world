@@ -142,6 +142,8 @@ espece geolier | Le Geôlier éternel | niveau=6 corps=humain peau=geolier taill
 # connaissances, sur le toit du Temple de l'Infini. Un grand automate d'or au cadran pour poitrine et au sablier pour tête ;
 # il ralentit le temps autour de vous, change la gravité, déplace les plateformes et restaure ce qu'on lui brise.
 espece chronos | Chronos, le Gardien du Temps | niveau=7 corps=humain peau=chronos taille=2.4 pv=140 degats=15 marche=0.9 course=4.4 portee=3.4 vue=28 ouie=28 recharge=2.0 armement=0.85 armure=0.4 faible=marteau poids=0 groupe=1-1 fuite=0 talents=boss butin=worn_coin:50-80:1.0,noyau_ether:1-1:1.0
+# Les automates corrompus de la nuit sans Éther (acte VI) : des automates de service de la cité, qu'Azrael a pris à AION.
+espece automate_corrompu | Automate corrompu | niveau=4 corps=humain peau=automate taille=1.1 pv=40 degats=8 marche=1.0 course=4.4 portee=2.1 vue=24 ouie=20 recharge=1.8 armement=0.7 armure=0.35 faible=marteau poids=0 groupe=1-1 fuite=0 talents= butin=copper_ingot:0-1:0.5,worn_coin:1-4:0.6
 # Les rouages gardiens, petits automates que Chronos tire du passé pour le défendre.
 espece rouage_gardien | Rouage gardien | niveau=4 corps=humain peau=automate taille=0.9 pv=26 degats=6 marche=1.2 course=4.6 portee=2.0 vue=22 ouie=18 recharge=1.6 armement=0.7 armure=0.3 faible=marteau poids=0 groupe=1-1 fuite=0 talents= butin=copper_ingot:0-1:0.5
 # Les gardes des cachots, que le Geôlier appelle à l'aide.

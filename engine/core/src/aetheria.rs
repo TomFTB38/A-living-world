@@ -551,6 +551,8 @@ fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32, s
 /// Le nombre de bâtiments posés par le plan de la ville (pour les mesures).
 pub static HOUSES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 fn city(b: &mut B) {
+    // les trois relais d'Éther des avenues (la quête 21 les rallume)
+    crate::crise::bati_relais(&mut |a, z, n| b.put(a, z, n));
     // le palais de l'Éternité, façade au sud
     let pal = model("palais de l'Éternité"); let (_, o) = place_of(pal, PALACE[0], PALACE[1], 0); put_model(b, pal, o, L5, 0, 1);
     // la grande halle du marché, à l'ouest de la place d'arrivée, son portique tourné vers la grande avenue du sud ; posée sur un
@@ -1047,6 +1049,7 @@ pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[
     /** le combat du Geôlier éternel */ pub geolier: crate::geolier::Geolier,
     /** les pouvoirs d'Éther (le choisi, les recharges, les effets) */ pub pouvoirs: crate::pouvoirs::Pouvoirs,
     /** le combat de Chronos */ pub chronos: crate::chronos::Chronos,
+    /** la nuit sans Éther (acte VI) */ pub crise: crate::crise::Crise,
     /** la Forge des Titans : ses automates sont-ils là, leurs places ; l'alarme (s), les renforts déjà sortis */ pub forge_pop: bool, pub forge_slots: [u8; 12], pub alarme: f64, pub renforts: u8,
     /** NEXUS bloqué depuis (s) */ pub nexus_stuck: f64,
     /** le Bouclier d'Éther rompu jusqu'à (instant de la partie) ; la contre-attaque ouverte jusqu'à */ pub ether_rompu: f64, pub riposte: f64 }
@@ -1104,7 +1107,9 @@ impl Session {
         if self.flag("aeth_lame") && self.aeth.blade == 0 { self.aeth.blade = 1; self.aeth.ether = crate::infiltration::ETHER_MAX; self.notes.push("Lame d'Éther : le brassard se referme sur votre avant-bras droit. Touche F : une élimination silencieuse, par derrière, sur qui ne vous a pas repéré.".into()); }
         // la lame stabilisée (niveau II), récompense de l'acte IV
         if self.flag("aeth_lame2") && self.aeth.blade < 2 && self.aeth.blade > 0 { self.aeth.blade = 2; self.notes.push("Lame d'Éther stabilisée (niveau II) : elle perce désormais l'armure d'Éther des gardes d'élite.".into()); self.dirty = true; }
-        if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world); self.infiltration_tick(dt); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
+        if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world);
+            // la nuit sans Éther : les rues de la capitale se sont vidées (chacun s'est barricadé chez soi)
+            if self.crise_active() { let c = world([PALACE[0], 0, PALACE[1]]); for f in self.aeth.folk.iter_mut() { let (du, dw) = (f.p[0] - c[0] as f64, f.p[2] - c[2] as f64); if du.hypot(dw) < capital_r(dw.atan2(du)) + 10.0 { f.p[1] = -1000.0; } } } self.infiltration_tick(dt); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
         self.terres_tick(dt);
         if self.dead.is_some() { self.aeth.pad_t = 0.0; return; }
         let feet = [self.player.p[0].floor() as i32, (self.player.p[1] + 0.05).floor() as i32, self.player.p[2].floor() as i32];

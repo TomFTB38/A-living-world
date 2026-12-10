@@ -79,3 +79,4 @@ pub mod geolier;
 pub mod pouvoirs;
 pub mod infini;
 pub mod chronos;
+pub mod crise;

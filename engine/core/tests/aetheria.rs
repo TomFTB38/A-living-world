@@ -766,3 +766,48 @@ fn le_peche_des_anciens() {
     s.player.p[1] += 6.0; s.player.v = [0.0; 3]; s.aeth.pouvoirs.sel = 5; s.aeth.pouvoirs.cd = [0.0; 6]; let m = s.pouvoir(); let y0 = s.player.p[1]; run(&mut s, 1.0); println!("{m} : {:.2} bloc en 1 s", y0 - s.player.p[1]);
     assert!(y0 - s.player.p[1] < 1.0, "la Lévitation retient la chute"); assert!(s.quest_state("a2_21") != St::Indisponible);
 }
+
+/// Abattre tous les automates d'un groupe de la crise.
+fn abattre(s: &mut Session, g: impl Fn(u32) -> bool) -> usize { let me = s.player.p; let mut n = 0; for i in 0..s.horde.foes.len() { if g(s.horde.foes[i].group) && s.horde.foes[i].dead == 0.0 { s.horde.strike(i, 9999.0, me, "épée", true); n += 1; } } n }
+fn ici(s: &mut Session, w: [i32; 3]) { s.player.p = [w[0] as f64 + 0.5, w[1] as f64, w[2] as f64 + 0.5]; s.player.v = [0.0; 3]; ready(s); s.player.p = [w[0] as f64 + 0.5, w[1] as f64, w[2] as f64 + 0.5]; run(s, 0.3); }
+
+#[test]
+fn la_nuit_sans_ether() {
+    use alw_core::{crise as cr, recit::St};
+    let mut s = au_debut_de("a2_21"); let w = |q: [i32; 3]| ae::world(q);
+    // le retour : la crise commence dans la cité
+    aller(&mut s, "puits"); run(&mut s, 0.5); assert!(s.flag("aeth_crise") && s.crise_active(), "{:?}", s.notes); assert!(s.hour > 20.0 && s.hour < 23.0, "la nuit tombe : {}", s.hour);
+    assert!(s.camp.done.contains("a2_21.retour"), "{:?}", s.camp.done);
+    let p = w([ae::PLAZA[0], 0, ae::PLAZA[1]]); let violet = (p[0] - 5..=p[0] + 5).flat_map(|x| (p[2] - 5..=p[2] + 5).flat_map(move |z| (ae::L0..ae::L0 + 14).map(move |y| [x, y, z]))).filter(|q| name(&s, *q) == "crystal_violet").count();
+    println!("gemme : {violet} cristaux violets"); assert!(violet > 20, "la gemme est violette");
+    let cit = ae::world([0, 0, 0]); assert!(s.aeth.folk.iter().filter(|f| ((f.p[0] - cit[0] as f64).hypot(f.p[2] - cit[2] as f64)) < 250.0).all(|f| f.p[1] < -500.0), "les rues sont vides");
+    // Naelia : le choix des relais
+    s.talk_camp("naelia"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("Violette")), "{l:?}"); repondre(&mut s, "Aux barrières"); lire(&mut s); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); }
+    run(&mut s, 0.5); assert!(s.flag("aeth_crise_quartiers") && s.camp.done.contains("a2_21.naelia"), "{:?}", s.camp.done);
+    // les trois relais : le levier, la recharge, les automates
+    for k in 0..3 { let l = w(cr::relais_levier(k)); ici(&mut s, [l[0] + 3, l[1], l[2] + 3]); assert_eq!(name(&s, w(cr::relais_cristal(k))), "crystal_violet", "le relais {k} est éteint"); assert!(s.lever_at(l)); run(&mut s, 0.5);
+        let n = s.horde.foes.iter().filter(|f| f.group == 91_000 + k as u32 && f.dead == 0.0).count(); assert_eq!(n, 3, "trois automates attaquent le relais {k}");
+        run(&mut s, cr::RECHARGE + 0.5); assert!(!s.flag(&format!("aeth_relais{}", k + 1)), "tant que ses automates sont là, le relais attend");
+        abattre(&mut s, |g| g == 91_000 + k as u32); run(&mut s, 2.5); assert!(s.flag(&format!("aeth_relais{}", k + 1)), "le relais {k} : {:?}", s.notes); assert_eq!(name(&s, w(cr::relais_cristal(k))), "crystal_blue"); }
+    run(&mut s, 0.6); assert!(s.flag("aeth_relais") && s.camp.done.contains("a2_21.relais"));
+    // les habitants pris au piège : cinq sauvés, un trop tard
+    for k in 0..5 { let c = w(cr::pieges()[k]); ici(&mut s, [c[0] + 10, c[1], c[2]]); run(&mut s, 0.3); assert!(s.aeth.crise.piege_g[k], "ses automates sont là");
+        abattre(&mut s, |g| g == 92_000 + k as u32); run(&mut s, 2.0); ici(&mut s, c); run(&mut s, 0.3); assert!(s.flag(&format!("aeth_cit{}_sauve", k + 1)), "l'habitant {k} : {:?}", s.notes); }
+    s.aeth.crise.piege[5] = 0.05; run(&mut s, 0.5); assert!(s.flag("aeth_cit6_perdu")); run(&mut s, 0.6); assert!(s.flag("aeth_secours") && s.camp.done.contains("a2_21.secours"));
+    // le quartier du refuge : trois vagues ; un automate qui atteint les habitants en tue un
+    let (c, _) = cr::quartier(); ici(&mut s, w(c)); run(&mut s, 4.0); assert_eq!(s.aeth.crise.vague, 1); let g1 = 93_001;
+    let n1 = s.horde.foes.iter().filter(|f| f.group == g1 && f.dead == 0.0).count(); assert_eq!(n1, 2, "la première vague (barrières des quartiers : un automate de moins)");
+    let i = s.horde.foes.iter().position(|f| f.group == g1 && f.dead == 0.0).unwrap(); let cw = w(c); s.horde.foes[i].p = [cw[0] as f64 + 1.5, cw[1] as f64, cw[2] as f64 + 0.5]; s.player.p[0] += 15.0; run(&mut s, 0.3);
+    assert_eq!(s.aeth.crise.reunis, cr::REUNIS - 1, "un habitant tombe : {:?}", s.notes);
+    for v in 1..=3 { if v > 1 { run(&mut s, 4.5); } abattre(&mut s, |g| g == 93_000 + v); run(&mut s, 2.0); }
+    run(&mut s, 0.6); assert!(s.flag("aeth_quartier"), "{:?} vague {}", s.notes, s.aeth.crise.vague);
+    // l'hospice en feu : on sort les malades à temps
+    let (r, y) = cr::hospice().expect("l'hospice"); let ctr = w([(r[0] + r[2]) / 2, y, (r[1] + r[3]) / 2]); ici(&mut s, [ctr[0], y + 1, r[1] - 6 + ae::world([0, 0, 0])[2]]); run(&mut s, 0.5);
+    println!("malades : {:?} ; temps {}", s.aeth.crise.malades, s.aeth.crise.hosp_t); assert_eq!(s.aeth.crise.malades.len(), cr::MALADES, "quatre malades dans l'hospice"); assert!(s.aeth.crise.hosp_t > 0.0);
+    for p in s.aeth.crise.malades.clone() { s.player.p = p; s.player.v = [0.0; 3]; run(&mut s, 0.3); }
+    run(&mut s, 0.6); assert!(s.flag("aeth_hospice") && s.camp.done.contains("a2_21.hospice"), "{:?}", s.notes);
+    // le bilan : 5 rescapés, 7 habitants du refuge, 4 malades
+    assert_eq!(s.camp.rel.get("aeth_survivants").copied(), Some(16), "les survivants");
+    s.talk_camp("naelia"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("réacteur")), "{l:?}"); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); }
+    run(&mut s, 0.8); assert_eq!(s.quest_state("a2_21"), St::Terminee, "{:?}", s.camp.done); assert!(s.quest_state("a2_22") != St::Indisponible);
+}
