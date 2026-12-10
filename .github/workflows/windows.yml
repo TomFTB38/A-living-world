@@ -365,7 +365,7 @@ jobs:
           shot aeth_pont -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 6144 aeth_pont
           shot aeth_terres -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 6144 aeth_terres
           shot aeth_colline -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 6144 aeth_colline
-          shot aeth_rue -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_rue
+          shot aeth_rue -38.5 53 0.5 -20 52 -30 16.5 10 1280 720 4096 aeth_rue
           shot aeth_ruelle -38.5 53 0.5 -20 52 -30 16.5 8 1280 720 4096 aeth_ruelle
           shot aeth_puits -38.5 53 0.5 -20 52 -30 16.5 8 1280 720 4096 aeth_puits
           shot aeth_palais -38.5 53 0.5 -20 52 -30 16.5 12 1280 720 4096 aeth_palais
