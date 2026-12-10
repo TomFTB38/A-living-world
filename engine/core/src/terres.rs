@@ -30,7 +30,7 @@ impl Session {
             self.horde.foes.retain(|f| (f.home[0] - x0[0] as f64).hypot(f.home[2] - x0[2] as f64) > r); self.aeth.terres_pop = false; self.aeth.terres_slots = [0; 12]; }
         if near { self.aeth.terres_pop = true; }
         if self.in_aetheria() { self.origines_tick(dt); }
-        self.forge_tick(dt); if self.in_aetheria() { self.primo_tick(dt); self.cachots_tick(dt); self.geolier_tick(dt); self.infini_tick(dt); self.chronos_tick(dt); self.crise_tick(dt); self.puits_tick(dt); self.extinction_tick(dt); self.azrael_tick(dt); }
+        self.forge_tick(dt); if self.in_aetheria() { self.primo_tick(dt); self.cachots_tick(dt); self.geolier_tick(dt); self.infini_tick(dt); self.chronos_tick(dt); self.crise_tick(dt); self.puits_tick(dt); self.extinction_tick(dt); self.azrael_tick(dt); self.guerre_tick(dt); }
         self.aeth.terres_t += dt; if self.aeth.terres_t < 0.5 { return; } self.aeth.terres_t = 0.0;
         if near { self.terres_peupler(); self.origines_wake(); }
         if self.in_aetheria() { self.rebelles_tick(); }

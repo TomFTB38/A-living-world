@@ -379,6 +379,8 @@ jobs:
           shot aeth_profondeurs -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_profondeurs
           shot aeth_noyau -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_noyau
           shot aeth_azrael -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_azrael
+          shot aeth_reunion -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_reunion
+          shot aeth_quartier -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_quartier
           shot aeth_primordiale -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_primordiale
           shot minimale -38.5 53 0.5 -20 52 -30 16.4 5 1280 720 1024 minimale
           shot haute -38.5 53 0.5 -20 52 -30 16.4 8 1280 720 4096 haute

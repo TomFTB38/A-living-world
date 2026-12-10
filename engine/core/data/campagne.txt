@@ -1954,11 +1954,355 @@ objectif reconfigurer | drapeau aeth_puits_reconfigure | Reconfigurer le Puits d
 objectif cite | drapeau aeth_cite_sauvee | Remonter à la place du Puits
 termine xp 2000 ; quete a2_25 acceptee ; note Acte VI terminé. La cité est sauvée, le Puits ne prélève plus qu'un filet d'énergie. Mais le gouvernement a perdu sa légitimité : les cinq factions revendiquent le pouvoir.
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Chapitre II · Acte VII : « La guerre des cinq factions » (guerre.rs). La réputation auprès d'une faction est la relation
+# avec son dirigeant (seraphis, elara, kaelos, orvann, lysandra). Drapeaux posés par le moteur : aeth_ecoute_toutes,
+# aeth_mission_<chef>_faite (sauf Orvann : le pain se rend au dialogue), aeth_missions_2, aeth_pris_<quartier>,
+# aeth_quartiers, aeth_coeur, aeth_civils_sauves ou aeth_civils_perdus. Posés par le récit : aeth_ecoute_<chef>,
+# aeth_mission_<chef> et _rendue, aeth_faction_<id> et aeth_faction_choisie (définitifs).
+
 quete a2_25
 titre Un trône contesté
 chapitre Chapitre II · Acte VII : La guerre des cinq factions
-resume La crise de l'Éther est finie ; la crise politique commence. Les dirigeants des cinq factions se réunissent au palais.
+resume La crise de l'Éther est finie ; la crise politique commence. Les dirigeants des cinq factions se réunissent sur le parvis du palais, autour de la table du Conseil.
+objectif parvis | zone aetheria.parvis | Rejoindre la réunion des dirigeants, sur le parvis du palais ! codex cinq_factions ; place seraphis ; place elara ; place kaelos ; place orvann ; place lysandra
+objectif ecouter | drapeau aeth_ecoute_toutes | Écouter chacun des cinq dirigeants : Seraphis, Elara, Kaelos, Orvann et Lysandra
+objectif dispute | dialogue | Laisser Seraphis conclure la réunion @ seraphis
+termine xp 600 ; quete a2_26 acceptee ; note La réunion s'est achevée sans accord. Chacun des cinq vous a fait comprendre la même chose : il faudra choisir.
+
+quete a2_26
+titre L'heure du choix
+chapitre Chapitre II · Acte VII : La guerre des cinq factions
+resume Chaque dirigeant veut vous voir à ses côtés. Avant de vous engager, vous pouvez rendre service à plusieurs d'entre eux. Mais l'engagement, lui, sera définitif.
+objectif missions | drapeau aeth_missions_2 | Rendre service à au moins deux factions : chaque dirigeant, sur le parvis, propose une mission (on peut toutes les faire)
+objectif choix | drapeau aeth_faction_choisie | S'engager auprès d'une faction, auprès de son dirigeant. Ce choix est définitif ! codex consequences
+termine xp 900 ; quete a2_27 acceptee ; note Votre camp est choisi. Dans la nuit, les bannières des cinq factions montent sur les quartiers de la ville.
+
+quete a2_27
+titre La guerre des quartiers
+chapitre Chapitre II · Acte VII : La guerre des cinq factions
+resume Chaque quartier est tenu par une faction, son étendard planté devant son grand édifice. Prenez-les, par la force, la ruse ou la parole.
+objectif quartiers | drapeau aeth_quartiers | Tenir cinq des sept quartiers (résidentiel, commerçant, savant, industriel, militaire, gouvernement, sacré) : à leur étendard, par la force, l'infiltration, le sabotage de la réserve d'Éther, les pourparlers, ou avec l'appui de vos renforts ! codex guerre_quartiers
+termine xp 1200 ; quete a2_28 acceptee ; note Les quartiers sont à vous. Mais tout le monde sait que celui qui tient le Puits tient la cité.
+
+quete a2_28
+titre Le cœur de la cité
+chapitre Chapitre II · Acte VII : La guerre des cinq factions
+resume Le Puits d'Éther est le dernier enjeu avant le palais. Vos adversaires préféreraient le voir détruit plutôt qu'entre vos mains.
+objectif coeur | drapeau aeth_coeur | Sécuriser la place du Puits : désamorcer les charges posées sur le Puits, et protéger les civils menacés au refuge (on ne pourra peut-être pas tout faire)
+termine xp 1200 ; quete a2_29 acceptee ; note Le Puits est à vous. Il ne reste que le palais de l'Éternité.
+
+quete a2_29
+titre Le siège de l'Éternité
+chapitre Chapitre II · Acte VII : La guerre des cinq factions
+resume Prendre le palais de l'Éternité : par l'entrée principale, les souterrains, les toits, les galeries techniques, ou par la diplomatie.
 a_venir
+
+perso seraphis
+nom Seraphis
+role Premier du Conseil de l'Éternité
+entree seraphis.choisi ? drapeau aeth_faction_conseil
+entree seraphis.rival ? drapeau aeth_faction_choisie
+entree seraphis.mission_rendre ? quete a2_26 active, drapeau aeth_mission_seraphis_faite, pas aeth_mission_seraphis_rendue
+entree seraphis.q26 ? quete a2_26 active
+entree seraphis.cloture ? quete a2_25 active, drapeau aeth_ecoute_toutes
+entree seraphis.reunion ? quete a2_25 active, pas aeth_ecoute_seraphis
+entree seraphis.reunion_vu ? quete a2_25 active
+entree seraphis.ailleurs
+
+perso elara
+nom Elara
+role Doyenne des Héritiers du Savoir
+entree elara.choisi ? drapeau aeth_faction_savoir
+entree elara.rival ? drapeau aeth_faction_choisie
+entree elara.mission_rendre ? quete a2_26 active, drapeau aeth_mission_elara_faite, pas aeth_mission_elara_rendue
+entree elara.q26 ? quete a2_26 active
+entree elara.reunion ? quete a2_25 active, pas aeth_ecoute_elara
+entree elara.reunion_vu ? quete a2_25 active
+entree elara.ailleurs
+
+perso kaelos
+nom Kaelos
+role Commandant des Gardiens de l'Ordre
+entree kaelos.choisi ? drapeau aeth_faction_ordre
+entree kaelos.rival ? drapeau aeth_faction_choisie
+entree kaelos.mission_rendre ? quete a2_26 active, drapeau aeth_mission_kaelos_faite, pas aeth_mission_kaelos_rendue
+entree kaelos.q26 ? quete a2_26 active
+entree kaelos.reunion ? quete a2_25 active, pas aeth_ecoute_kaelos
+entree kaelos.reunion_vu ? quete a2_25 active
+entree kaelos.ailleurs
+
+perso orvann
+nom Orvann
+role Porte-parole des Libres Penseurs
+entree orvann.choisi ? drapeau aeth_faction_libres
+entree orvann.rival ? drapeau aeth_faction_choisie
+entree orvann.mission_rendre ? quete a2_26 active, drapeau aeth_mission_orvann, pas aeth_mission_orvann_rendue, objet bread 6
+entree orvann.q26 ? quete a2_26 active
+entree orvann.reunion ? quete a2_25 active, pas aeth_ecoute_orvann
+entree orvann.reunion_vu ? quete a2_25 active
+entree orvann.ailleurs
+
+perso lysandra
+nom Lysandra
+role Première des Transcendants
+entree lysandra.choisi ? drapeau aeth_faction_transc
+entree lysandra.rival ? drapeau aeth_faction_choisie
+entree lysandra.mission_rendre ? quete a2_26 active, drapeau aeth_mission_lysandra_faite, pas aeth_mission_lysandra_rendue
+entree lysandra.q26 ? quete a2_26 active
+entree lysandra.reunion ? quete a2_25 active, pas aeth_ecoute_lysandra
+entree lysandra.reunion_vu ? quete a2_25 active
+entree lysandra.ailleurs
+
+noeud seraphis.reunion
+dit Seraphis | neutre | Le Conseil a gouverné Aethéria pendant trois siècles. Il a fait des erreurs ; la plus grave porte le nom d'Azrael. Mais sans lui, il n'y a ni lois, ni monnaie, ni routes entre les îles.
+dit Seraphis | neutre | Notre projet : un Conseil élargi aux notables des sept quartiers, les routes de commerce rouvertes vers les terres, et AION remise sous l'autorité des lois.
+dit Seraphis | neutre | Ce que vous y gagnerez : la stabilité, la prospérité, des traités. Ce qu'on vous reprochera : les privilèges, les secrets d'État. Je ne vous mentirai pas : nous en avons.
+effet drapeau aeth_ecoute_seraphis ; codex f_conseil
+
+noeud seraphis.reunion_vu
+dit Seraphis | neutre | Vous connaissez notre projet. Écoutez les autres : vous verrez la différence.
+
+noeud seraphis.q26
+dit Seraphis | neutre | Alors ? Avez-vous réfléchi ? Personne ici ne confie sa bannière à un inconnu : rendez d'abord service à la cité, à nous ou à d'autres.
+choix Avez-vous une mission pour moi ? -> seraphis.mission ? pas aeth_mission_seraphis
+choix Je veux me battre à vos côtés. -> seraphis.engager ? pas aeth_faction_choisie, drapeau aeth_missions_2, relation seraphis >= -10
+choix Je veux me battre à vos côtés. -> seraphis.mefiance ? pas aeth_faction_choisie, drapeau aeth_missions_2, relation seraphis <= -11
+choix Pas encore. -> seraphis.fin
+
+noeud seraphis.mission
+dit Seraphis | neutre | « Un traité fragile ». Portez ce traité à Kessa, à la Citadelle, au bout du pont de l'est. Si les rebelles signent une trêve avec le Conseil, la ville respirera.
+effet drapeau aeth_mission_seraphis
+
+noeud seraphis.mission_rendre
+dit Seraphis | sourire | Kessa a signé ? Avec une condition en marge, je vois. Bien : c'est un début de paix.
+effet drapeau aeth_mission_seraphis_rendue ; relation seraphis 15 ; relation orvann -5 ; xp 200
+
+noeud seraphis.engager
+dit Seraphis | grave | Le Conseil reprendra la cité, ses lois et ses routes. Kaelos et ses Gardiens se dresseront contre nous : c'est lui que vous affronterez au bout du chemin.
+dit Seraphis | grave | Les autres factions deviendront vos ennemies. Et il n'y aura pas de retour en arrière : une fois engagé, vous l'êtes pour de bon.
+choix Je m'engage auprès de vous. C'est définitif. -> seraphis.engage ! drapeau aeth_faction_conseil ; drapeau aeth_faction_choisie ; relation seraphis 20
+choix Laissez-moi y réfléchir encore. -> seraphis.fin
+
+noeud seraphis.engage
+dit Seraphis | sourire | Alors nous irons jusqu'au bout ensemble. Je vous attends dans notre quartier : la guerre commence.
+
+noeud seraphis.mefiance
+dit Seraphis | grave | Vous, à nos côtés ? Après ce que vous avez fait ? Prouvez-le d'abord : ma mission, et nous verrons.
+
+noeud seraphis.fin
+dit Seraphis | neutre | Ne tardez pas trop. La cité, elle, n'attendra pas.
+
+noeud seraphis.choisi
+dit Seraphis | sourire | Nous tenons bon, grâce à vous. Les quartiers d'abord, puis le Puits, puis le palais.
+
+noeud seraphis.rival
+dit Seraphis | grave | Vous avez choisi votre camp. Nous n'avons plus rien à nous dire.
+
+noeud seraphis.ailleurs
+dit Seraphis | neutre | Pas maintenant. Il y a une cité à relever.
+
+noeud elara.reunion
+dit Elara | sourire | L'Académie a compris le Puits avant le Conseil, et bien avant Azrael. On ne gouverne pas une cité d'Éther sans comprendre l'Éther.
+dit Elara | neutre | Notre projet : faire du Puits un lieu de recherche, inventer une énergie qui ne prenne rien à l'autre dimension, des machines pour reconstruire, des remèdes pour la corruption.
+dit Elara | neutre | Les risques ? Des expériences qui iront trop loin, parfois. Le progrès a un prix ; nous préférons le payer en le sachant.
+effet drapeau aeth_ecoute_elara ; codex f_savoir
+
+noeud elara.reunion_vu
+dit Elara | neutre | Vous connaissez notre projet. Écoutez les autres : vous verrez la différence.
+
+noeud elara.q26
+dit Elara | neutre | Alors ? Avez-vous réfléchi ? Personne ici ne confie sa bannière à un inconnu : rendez d'abord service à la cité, à nous ou à d'autres.
+choix Avez-vous une mission pour moi ? -> elara.mission ? pas aeth_mission_elara
+choix Je veux me battre à vos côtés. -> elara.engager ? pas aeth_faction_choisie, drapeau aeth_missions_2, relation elara >= -10
+choix Je veux me battre à vos côtés. -> elara.mefiance ? pas aeth_faction_choisie, drapeau aeth_missions_2, relation elara <= -11
+choix Pas encore. -> elara.fin
+
+noeud elara.mission
+dit Elara | neutre | « Une énergie inconnue ». Descendez au récepteur, au fond du Puits, et approchez mon instrument du pupitre de reconfiguration. Je veux savoir ce qui passe encore.
+effet drapeau aeth_mission_elara
+
+noeud elara.mission_rendre
+dit Elara | sourire | Il passe encore quelque chose... Vous venez de nous donner des années de recherche. Merci.
+effet drapeau aeth_mission_elara_rendue ; relation elara 15 ; relation lysandra -5 ; xp 200
+
+noeud elara.engager
+dit Elara | grave | L'Académie gouvernera par la connaissance. Lysandra et ses Transcendants ne nous laisseront pas le Puits : c'est elle que vous affronterez au bout du chemin.
+dit Elara | grave | Les autres factions deviendront vos ennemies. Et il n'y aura pas de retour en arrière : une fois engagé, vous l'êtes pour de bon.
+choix Je m'engage auprès de vous. C'est définitif. -> elara.engage ! drapeau aeth_faction_savoir ; drapeau aeth_faction_choisie ; relation elara 20
+choix Laissez-moi y réfléchir encore. -> elara.fin
+
+noeud elara.engage
+dit Elara | sourire | Alors nous irons jusqu'au bout ensemble. Je vous attends dans notre quartier : la guerre commence.
+
+noeud elara.mefiance
+dit Elara | grave | Vous, à nos côtés ? Après ce que vous avez fait ? Prouvez-le d'abord : ma mission, et nous verrons.
+
+noeud elara.fin
+dit Elara | neutre | Ne tardez pas trop. La cité, elle, n'attendra pas.
+
+noeud elara.choisi
+dit Elara | sourire | Nous tenons bon, grâce à vous. Les quartiers d'abord, puis le Puits, puis le palais.
+
+noeud elara.rival
+dit Elara | grave | Vous avez choisi votre camp. Nous n'avons plus rien à nous dire.
+
+noeud elara.ailleurs
+dit Elara | neutre | Pas maintenant. Il y a une cité à relever.
+
+noeud kaelos.reunion
+dit Kaelos | grave | Une nuit sans Éther, et la cité a failli mourir. Ni les savants ni les marchands ne l'ont défendue : mes Gardiens, si.
+dit Kaelos | neutre | Notre projet : une loi martiale jusqu'à la reconstruction, des remparts, des automates de défense, une garde à chaque pont. La survie d'abord, le reste ensuite.
+dit Kaelos | neutre | On nous traitera de tyrans. La surveillance, la prison des Sans-Noms... je sais ce qu'on en dit. Mais vous étiez là, cette nuit-là. Vous savez ce que coûte le désordre.
+effet drapeau aeth_ecoute_kaelos ; codex f_ordre
+
+noeud kaelos.reunion_vu
+dit Kaelos | neutre | Vous connaissez notre projet. Écoutez les autres : vous verrez la différence.
+
+noeud kaelos.q26
+dit Kaelos | neutre | Alors ? Avez-vous réfléchi ? Personne ici ne confie sa bannière à un inconnu : rendez d'abord service à la cité, à nous ou à d'autres.
+choix Avez-vous une mission pour moi ? -> kaelos.mission ? pas aeth_mission_kaelos
+choix Je veux me battre à vos côtés. -> kaelos.engager ? pas aeth_faction_choisie, drapeau aeth_missions_2, relation kaelos >= -10
+choix Je veux me battre à vos côtés. -> kaelos.mefiance ? pas aeth_faction_choisie, drapeau aeth_missions_2, relation kaelos <= -11
+choix Pas encore. -> kaelos.fin
+
+noeud kaelos.mission
+dit Kaelos | neutre | « La patrouille perdue ». Une de mes patrouilles ne répond plus, près du réservoir d'Éther, dans le quartier industriel. Trouvez-la. Ramenez-la vivante, si vous pouvez.
+effet drapeau aeth_mission_kaelos
+
+noeud kaelos.mission_rendre
+dit Kaelos | sourire | Mes hommes sont rentrés. Je n'oublie pas ce genre de chose.
+effet drapeau aeth_mission_kaelos_rendue ; relation kaelos 15 ; relation orvann -5 ; xp 200
+
+noeud kaelos.engager
+dit Kaelos | grave | Les Gardiens tiendront la cité d'une main ferme. Seraphis et ce qu'il reste du Conseil s'accrocheront au palais : c'est lui que vous affronterez au bout du chemin.
+dit Kaelos | grave | Les autres factions deviendront vos ennemies. Et il n'y aura pas de retour en arrière : une fois engagé, vous l'êtes pour de bon.
+choix Je m'engage auprès de vous. C'est définitif. -> kaelos.engage ! drapeau aeth_faction_ordre ; drapeau aeth_faction_choisie ; relation kaelos 20
+choix Laissez-moi y réfléchir encore. -> kaelos.fin
+
+noeud kaelos.engage
+dit Kaelos | sourire | Alors nous irons jusqu'au bout ensemble. Je vous attends dans notre quartier : la guerre commence.
+
+noeud kaelos.mefiance
+dit Kaelos | grave | Vous, à nos côtés ? Après ce que vous avez fait ? Prouvez-le d'abord : ma mission, et nous verrons.
+
+noeud kaelos.fin
+dit Kaelos | neutre | Ne tardez pas trop. La cité, elle, n'attendra pas.
+
+noeud kaelos.choisi
+dit Kaelos | sourire | Nous tenons bon, grâce à vous. Les quartiers d'abord, puis le Puits, puis le palais.
+
+noeud kaelos.rival
+dit Kaelos | grave | Vous avez choisi votre camp. Nous n'avons plus rien à nous dire.
+
+noeud kaelos.ailleurs
+dit Kaelos | neutre | Pas maintenant. Il y a une cité à relever.
+
+noeud orvann.reunion
+dit Orvann | sourire | Pendant que le Conseil se cachait au palais, ce sont les artisans qui ont ouvert leurs caves aux voisins. Le pouvoir doit revenir à ceux qui tiennent la cité debout.
+dit Orvann | neutre | Notre projet : des assemblées de quartier, les ateliers aux ouvriers, des maisons pour ceux qui les bâtissent, et des clés d'AION partagées entre les citoyens.
+dit Orvann | neutre | Nous ne sommes pas d'accord entre nous, je l'avoue : sept quartiers, sept avis. Ce sera lent, et parfois bancal. Mais ce sera à tout le monde.
+effet drapeau aeth_ecoute_orvann ; codex f_libres
+
+noeud orvann.reunion_vu
+dit Orvann | neutre | Vous connaissez notre projet. Écoutez les autres : vous verrez la différence.
+
+noeud orvann.q26
+dit Orvann | neutre | Alors ? Avez-vous réfléchi ? Personne ici ne confie sa bannière à un inconnu : rendez d'abord service à la cité, à nous ou à d'autres.
+choix Avez-vous une mission pour moi ? -> orvann.mission ? pas aeth_mission_orvann
+choix Je veux me battre à vos côtés. -> orvann.engager ? pas aeth_faction_choisie, drapeau aeth_missions_2, relation orvann >= -10
+choix Je veux me battre à vos côtés. -> orvann.mefiance ? pas aeth_faction_choisie, drapeau aeth_missions_2, relation orvann <= -11
+choix Pas encore. -> orvann.fin
+
+noeud orvann.mission
+dit Orvann | neutre | « Le pain du peuple ». Les fours de la ville basse sont froids depuis la nuit sans Éther. Apportez-nous six pains : on les partagera dans les cours.
+effet drapeau aeth_mission_orvann
+
+noeud orvann.mission_rendre
+dit Orvann | sourire | Six pains, c'est six familles qui mangent ce soir. Ça compte plus que des discours.
+effet drapeau aeth_mission_orvann_rendue ; relation orvann 15 ; relation kaelos -5 ; xp 200 ; prend bread 6
+
+noeud orvann.engager
+dit Orvann | grave | Les quartiers se gouverneront eux-mêmes. Seraphis ne lâchera pas le palais sans combattre : c'est lui que vous affronterez au bout du chemin.
+dit Orvann | grave | Les autres factions deviendront vos ennemies. Et il n'y aura pas de retour en arrière : une fois engagé, vous l'êtes pour de bon.
+choix Je m'engage auprès de vous. C'est définitif. -> orvann.engage ! drapeau aeth_faction_libres ; drapeau aeth_faction_choisie ; relation orvann 20
+choix Laissez-moi y réfléchir encore. -> orvann.fin
+
+noeud orvann.engage
+dit Orvann | sourire | Alors nous irons jusqu'au bout ensemble. Je vous attends dans notre quartier : la guerre commence.
+
+noeud orvann.mefiance
+dit Orvann | grave | Vous, à nos côtés ? Après ce que vous avez fait ? Prouvez-le d'abord : ma mission, et nous verrons.
+
+noeud orvann.fin
+dit Orvann | neutre | Ne tardez pas trop. La cité, elle, n'attendra pas.
+
+noeud orvann.choisi
+dit Orvann | sourire | Nous tenons bon, grâce à vous. Les quartiers d'abord, puis le Puits, puis le palais.
+
+noeud orvann.rival
+dit Orvann | grave | Vous avez choisi votre camp. Nous n'avons plus rien à nous dire.
+
+noeud orvann.ailleurs
+dit Orvann | neutre | Pas maintenant. Il y a une cité à relever.
+
+noeud lysandra.reunion
+dit Lysandra | neutre | Vous avez vu ce que l'Éther fait de nous : la Foudre, la Lévitation, sous vos doigts. Et vous voudriez qu'on s'arrête là, qu'on reste des corps fragiles sur un caillou volant ?
+dit Lysandra | neutre | Notre projet : dépasser les limites du corps par l'Éther. Maîtriser la gravité, l'énergie, et rouvrir un peu le Puits que vous avez refermé.
+dit Lysandra | neutre | Le risque, c'est la corruption, le Néant qui s'infiltre. Nous le connaissons mieux que personne. Ceux qui ont peur de lui ne le comprendront jamais.
+effet drapeau aeth_ecoute_lysandra ; codex f_transc
+
+noeud lysandra.reunion_vu
+dit Lysandra | neutre | Vous connaissez notre projet. Écoutez les autres : vous verrez la différence.
+
+noeud lysandra.q26
+dit Lysandra | neutre | Alors ? Avez-vous réfléchi ? Personne ici ne confie sa bannière à un inconnu : rendez d'abord service à la cité, à nous ou à d'autres.
+choix Avez-vous une mission pour moi ? -> lysandra.mission ? pas aeth_mission_lysandra
+choix Je veux me battre à vos côtés. -> lysandra.engager ? pas aeth_faction_choisie, drapeau aeth_missions_2, relation lysandra >= -10
+choix Je veux me battre à vos côtés. -> lysandra.mefiance ? pas aeth_faction_choisie, drapeau aeth_missions_2, relation lysandra <= -11
+choix Pas encore. -> lysandra.fin
+
+noeud lysandra.mission
+dit Lysandra | neutre | « Au-delà de la gravité ». Prenez ce cristal et entrez dans l'anomalie du Sanctuaire interdit, là où la pesanteur hésite. Revenez me dire ce que vous avez vu.
+effet drapeau aeth_mission_lysandra
+
+noeud lysandra.mission_rendre
+dit Lysandra | sourire | Vous avez flotté, n'est-ce pas ? Le cristal en a gardé la trace. Vous êtes plus proche de nous que vous ne le croyez.
+effet drapeau aeth_mission_lysandra_rendue ; relation lysandra 15 ; relation elara -5 ; xp 200
+
+noeud lysandra.engager
+dit Lysandra | grave | Les Transcendants mèneront Aethéria au-delà de ses limites. Elara et ses savants voudront nous en empêcher : c'est elle que vous affronterez au bout du chemin.
+dit Lysandra | grave | Les autres factions deviendront vos ennemies. Et il n'y aura pas de retour en arrière : une fois engagé, vous l'êtes pour de bon.
+choix Je m'engage auprès de vous. C'est définitif. -> lysandra.engage ! drapeau aeth_faction_transc ; drapeau aeth_faction_choisie ; relation lysandra 20
+choix Laissez-moi y réfléchir encore. -> lysandra.fin
+
+noeud lysandra.engage
+dit Lysandra | sourire | Alors nous irons jusqu'au bout ensemble. Je vous attends dans notre quartier : la guerre commence.
+
+noeud lysandra.mefiance
+dit Lysandra | grave | Vous, à nos côtés ? Après ce que vous avez fait ? Prouvez-le d'abord : ma mission, et nous verrons.
+
+noeud lysandra.fin
+dit Lysandra | neutre | Ne tardez pas trop. La cité, elle, n'attendra pas.
+
+noeud lysandra.choisi
+dit Lysandra | sourire | Nous tenons bon, grâce à vous. Les quartiers d'abord, puis le Puits, puis le palais.
+
+noeud lysandra.rival
+dit Lysandra | grave | Vous avez choisi votre camp. Nous n'avons plus rien à nous dire.
+
+noeud lysandra.ailleurs
+dit Lysandra | neutre | Pas maintenant. Il y a une cité à relever.
+
+noeud seraphis.cloture
+dit Seraphis | grave | Assez ! Vous l'avez entendu comme moi : cinq projets, et pas un qui laisse sa place aux autres.
+dit Kaelos | grave | Il n'y a qu'un projet qui tienne quand les automates enfoncent les portes. Le mien.
+dit Orvann | grave | Le vôtre, Kaelos, c'est la prison des Sans-Noms pour tout le monde.
+dit Lysandra | neutre | Et le vôtre, Orvann, c'est sept assemblées qui votent pendant que le Néant attend.
+dit Elara | grave | Vous parlez tous de pouvoir. Personne ne parle de ce qui passe encore par le Puits.
+dit Seraphis | neutre | Voilà où nous en sommes, étranger. Aucun d'entre nous ne pliera de lui-même. La cité vous a vu sauver le Puits : celui que vous suivrez aura un avantage que les autres n'auront pas.
+effet objectif a2_25.dispute
+
 
 perso kessa
 nom Kessa
@@ -2172,6 +2516,38 @@ texte Le quatrième territoire, au bout du pont du sud, que le Conseil a fermé 
 codex temple_infini
 titre Le Temple de l'Infini
 texte Le temple des Anciens, au sud du Sanctuaire interdit. On n'y entre qu'en posant les trois blocs d'Éther du parvis sur leurs dalles. Dedans, la salle des Équilibres (un pont naît de ce qui pèse sur l'autre rive), la salle pivotante, les plateformes suspendues, la colonne de gravité, une galerie dont un mur n'existe pas, et au cœur, le Cristal de l'Infini. Un sablier ramène les blocs à leur place ; dans les gouffres, une colonne de lumière remonte qui y tombe.
+
+codex cinq_factions
+titre Les cinq factions
+texte Le Conseil de l'Éternité (blanc et or, Seraphis) veut l'ordre, les traditions et la prospérité. Les Héritiers du Savoir (blanc et bleu, Elara) veulent la recherche et la technologie. Les Gardiens de l'Ordre (rouge et bronze, Kaelos) veulent une autorité forte. Les Libres Penseurs (vert et brun, Orvann) veulent rendre le pouvoir aux citoyens et aux artisans. Les Transcendants (violet et noir, Lysandra) veulent dépasser les limites du corps par l'Éther. Votre réputation auprès de chacun : {reputations}.
+
+codex f_conseil
+titre Le Conseil de l'Éternité
+texte Le gouvernement historique. Forces : le commerce, la diplomatie, la richesse, des institutions qui tiennent. Défauts : les inégalités, les secrets, les privilèges de quelques familles. S'il l'emporte : des traités, des routes rouvertes, et un palais qui garde ses archives scellées.
+
+codex f_savoir
+titre Les Héritiers du Savoir
+texte Les savants de l'Académie. Forces : les machines avancées, la recherche, les technologies de l'énergie. Défauts : des expériences contestées, le progrès parfois placé avant les gens. S'ils l'emportent : le Puits devient un laboratoire, la cité, une vitrine de ses inventions.
+
+codex f_ordre
+titre Les Gardiens de l'Ordre
+texte Les militaires de la cité. Forces : les armes, les armures, les automates de défense, la sécurité. Défauts : l'autoritarisme, la surveillance, la répression. S'ils l'emportent : une loi martiale, des remparts, une garde partout ; la prison des Sans-Noms reste ouverte.
+
+codex f_libres
+titre Les Libres Penseurs
+texte Les ouvriers, les artisans, les citoyens des quartiers. Forces : la construction, l'artisanat, l'économie locale. Défauts : les divisions, l'instabilité, la lenteur. S'ils l'emportent : des assemblées de quartier, les ateliers aux ouvriers, des clés d'AION partagées.
+
+codex f_transc
+titre Les Transcendants
+texte Ceux qui veulent dépasser le corps par l'Éther. Forces : les pouvoirs énergétiques, la maîtrise de la gravité, les techniques expérimentales. Défauts : le risque de corruption par le Néant. S'ils l'emportent : la cité apprend à voler, et le Puits rouvert attire à nouveau ce qu'il y a de l'autre côté.
+
+codex consequences
+titre S'engager
+texte On ne s'engage qu'auprès d'une seule faction, et pour de bon : les autres deviennent des adversaires. La faction choisie mène la guerre des quartiers, puis le siège du palais ; son adversaire de toujours sera le dernier à vaincre (Kaelos pour le Conseil, Lysandra pour les Héritiers du Savoir, Seraphis pour les Gardiens comme pour les Libres Penseurs, Elara pour les Transcendants). La faction victorieuse gouvernera toute la cité.
+
+codex guerre_quartiers
+titre La guerre des quartiers
+texte Sept quartiers, sept étendards. On en prend un par la force (ses défenseurs à terre, tenir l'étendard), en s'y glissant sans être vu (s'accroupir, rester dans l'ombre), en sabotant la réserve d'Éther à son pied (la briser à la main ou à la Foudre), par les pourparlers (le levier : une faction qui vous estime cède, les autres pour cent pièces), ou avec l'appui de vos renforts (quand on tient le quartier militaire). Chaque quartier pris donne un avantage : le commerce, des ressources ; la science, un équipement d'énergie ; l'industrie, des automates ; le militaire, des renforts ; le résidentiel, des abris ; le gouvernement, l'accès diplomatique au palais ; le sacré, une bénédiction.
 
 codex azrael
 titre Azrael, l'architecte du Néant

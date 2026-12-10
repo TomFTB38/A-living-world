@@ -934,3 +934,89 @@ fn l_architecte_du_neant() {
 fn sans_le_confinement_naelia_ne_remonte_pas() {
     let s = combat_d_azrael(false); assert!(s.flag("aeth_naelia_morte") && s.npc("naelia").is_none() && !s.flag("aeth_naelia_vivante"));
 }
+
+/// Parler à un dirigeant et lire jusqu'au bout (en choisissant la réponse qui commence par `rep`, s'il y en a une).
+fn parler(s: &mut Session, qui: &str, rep: &[&str]) -> Vec<String> {
+    s.talk_camp(qui); let mut l = lire(s); for r in rep { repondre(s, r); l.extend(lire(s)); }
+    for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); l.extend(lire(s)); } run(s, 0.3); l
+}
+
+#[test]
+fn un_trone_conteste_puis_l_heure_du_choix() {
+    use alw_core::{guerre as gu, recit::St};
+    let mut s = au_debut_de("a2_25"); let w = |q: [i32; 3]| ae::world(q);
+    // la réunion, sur le parvis
+    ici(&mut s, w([ae::PALACE[0], ae::L5 + 1, ae::PALACE[1] + 44])); run(&mut s, 0.5); assert!(s.camp.done.contains("a2_25.parvis"), "{:?}", s.camp.done);
+    for (k, f) in gu::FACTIONS.iter().enumerate() { let p = s.npc(f.1).unwrap_or_else(|| panic!("{} est à la réunion", f.1)); let q = w(gu::place_reunion(k)); assert!((p[0] - q[0] as f64 - 0.5).abs() < 0.01 && (p[2] - q[2] as f64 - 0.5).abs() < 0.01);
+        assert_eq!(name(&s, q), "air", "{} : sa place est libre", f.1); assert_ne!(name(&s, [q[0], q[1] - 1, q[2]]), "air", "{} : il a un sol", f.1); }
+    println!("réputations de départ : {}", s.texte_reputations());
+    for f in gu::FACTIONS.iter() { let l = parler(&mut s, f.1, &[]); assert!(s.flag(&format!("aeth_ecoute_{}", f.1)), "{} : {l:?}", f.1); }
+    run(&mut s, 0.3); assert!(s.flag("aeth_ecoute_toutes"));
+    let l = parler(&mut s, "seraphis", &[]); assert!(l.iter().any(|x| x.contains("Assez")), "{l:?}"); run(&mut s, 0.5);
+    assert_eq!(s.quest_state("a2_25"), St::Terminee); assert!(s.quest_state("a2_26").active());
+    // pas d'engagement avant d'avoir rendu deux services
+    s.talk_camp("kaelos"); lire(&mut s); assert!(!s.camp_view().unwrap().choices.iter().any(|c| c.starts_with("Je veux")), "{:?}", s.camp_view().unwrap().choices); repondre(&mut s, "Avez-vous"); lire(&mut s); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); }
+    assert!(s.flag("aeth_mission_kaelos"));
+    // la patrouille perdue
+    let e = gu::etendards()[3].expect("l'étendard du quartier industriel"); ici(&mut s, w([e.pied[0] + 15, e.pied[1], e.pied[2]])); run(&mut s, 0.5); assert_eq!(s.horde.foes.iter().filter(|f| f.group == 97_100 && f.dead == 0.0).count(), 4, "{:?}", s.notes);
+    abattre(&mut s, |g| g == 97_100); run(&mut s, 1.0); assert!(s.flag("aeth_mission_kaelos_faite"));
+    let k0 = s.relation("kaelos"); let o0 = s.relation("orvann"); parler(&mut s, "kaelos", &[]); assert!(s.flag("aeth_mission_kaelos_rendue")); assert_eq!(s.relation("kaelos"), k0 + 15); assert_eq!(s.relation("orvann"), o0 - 5, "le rival s'en froisse");
+    // le pain du peuple
+    parler(&mut s, "orvann", &["Avez-vous"]); s.camp_do("donne bread 6").unwrap(); parler(&mut s, "orvann", &[]); assert!(s.flag("aeth_mission_orvann_rendue")); assert_eq!(s.count("bread"), 0);
+    run(&mut s, 0.3); assert!(s.flag("aeth_missions_2") && s.camp.done.contains("a2_26.missions"));
+    // Lysandra se méfie (le Puits refermé) : elle demande d'abord sa mission
+    assert!(s.relation("lysandra") <= -11, "{}", s.relation("lysandra")); let l = parler(&mut s, "lysandra", &["Je veux"]); assert!(l.iter().any(|x| x.contains("Prouvez")), "{l:?}"); assert!(!s.flag("aeth_faction_choisie"));
+    // l'engagement, avec ses conséquences, puis c'est définitif
+    let l = parler(&mut s, "kaelos", &["Je veux", "Je m'engage"]); assert!(l.iter().any(|x| x.contains("Seraphis") && x.contains("affronterez")), "{l:?}");
+    run(&mut s, 0.5); assert!(s.flag("aeth_faction_ordre") && s.faction_choisie() == Some(2)); assert_eq!(s.quest_state("a2_26"), St::Terminee); assert!(s.quest_state("a2_27").active());
+    for c in ["seraphis", "elara", "orvann", "lysandra"] { assert!(s.npc(c).is_none(), "{c} quitte le parvis"); } assert!(s.npc("kaelos").is_some());
+    s.camp.npcs.insert("seraphis".into(), alw_core::campagne::Npc { at: s.player.p, fixed: true, village: None }); let l = parler(&mut s, "seraphis", &[]); assert!(l.iter().any(|x| x.contains("choisi votre camp")), "pas de retour en arrière : {l:?}");
+    assert!(s.texte_reputations().contains("votre faction"));
+}
+
+#[test]
+fn la_guerre_des_quartiers() {
+    use alw_core::{guerre as gu, recit::St};
+    let mut s = au_debut_de("a2_27"); let w = |q: [i32; 3]| ae::world(q); for f in ["aeth_faction_ordre", "aeth_faction_choisie"] { s.camp.flags.insert(f.into()); }
+    run(&mut s, 0.3); assert_eq!(s.quartiers_tenus(), 2, "les Gardiens tiennent l'industriel et le militaire");
+    let defenseurs = |s: &Session, k: usize| s.horde.foes.iter().filter(|f| f.group == 97_000 + k as u32 && f.dead == 0.0).count();
+    let approcher = |s: &mut Session, k: usize| { let e = gu::etendards()[k].unwrap(); ici(s, w([e.pied[0] + 14, e.pied[1], e.pied[2]])); run(s, 0.5); e };
+    // l'étendard est posé, aux couleurs de qui tient le quartier ; ses défenseurs paraissent (renforts : deux de moins)
+    let e = approcher(&mut s, 1); let p = w(e.pied); assert_eq!(name(&s, p), "aether_carved"); assert_eq!(name(&s, [p[0], p[1] + 3, p[2] + 1]), "banner_gold"); assert_eq!(name(&s, w(e.reserve)), "crystal_blue"); assert!(name(&s, w(e.levier)).starts_with("lever"));
+    assert_eq!(defenseurs(&s, 1), gu::DEFENSEURS - 2, "{:?}", s.notes);
+    // par la force
+    abattre(&mut s, |g| g == 97_001); let c0 = s.count("worn_coin"); ici(&mut s, [p[0] + 1, p[1], p[2] + 1]); run(&mut s, gu::TENIR + 0.5);
+    assert_eq!(s.tenu_par(1), 2, "{:?}", s.notes); assert!(s.notes.iter().any(|n| n.contains("par la force")), "{:?}", s.notes); assert_eq!(s.count("worn_coin"), c0 + 120, "le commerce : des ressources");
+    assert_eq!(name(&s, [p[0], p[1] + 3, p[2] + 1]), "banner_red", "les couleurs des Gardiens");
+    // par le sabotage : la réserve d'Éther brisée
+    let e = approcher(&mut s, 2); assert_eq!(defenseurs(&s, 2), 3); let r = w(e.reserve); s.world.edit(r[0], r[1], r[2], 0); run(&mut s, 0.3);
+    assert!(s.horde.foes.iter().filter(|f| f.group == 97_002 && f.dead == 0.0).all(|f| f.hp < f.max * 0.3), "les défenseurs sonnés");
+    abattre(&mut s, |g| g == 97_002); let p = w(e.pied); ici(&mut s, [p[0] + 1, p[1], p[2] + 1]); run(&mut s, gu::TENIR + 0.5); assert_eq!(s.tenu_par(2), 2); assert!(s.notes.iter().any(|n| n.contains("par le sabotage")));
+    // par l'infiltration : jusqu'à l'étendard sans être vu
+    let e = approcher(&mut s, 0); assert_eq!(defenseurs(&s, 0), 3); let p = w(e.pied);
+    for f in s.horde.foes.iter_mut() { if f.group == 97_000 { f.p = [p[0] as f64 + 30.0, f.p[1], p[2] as f64 + 30.0]; } }
+    ici(&mut s, [p[0] + 1, p[1], p[2] + 1]); s.player.crouch = true; for f in s.horde.foes.iter_mut() { if f.group == 97_000 { f.alert = 0.0; f.state = alw_core::hostile::Ai::Patrouille; f.seen = None; } }
+    run(&mut s, gu::TENIR + 0.5); assert_eq!(s.tenu_par(0), 2, "{:?}", s.notes); assert!(s.notes.iter().any(|n| n.contains("par l'infiltration")), "{:?}", s.notes);
+    // les pourparlers : refusés sans estime ni argent, acceptés quand le Conseil vous estime
+    let e = approcher(&mut s, 5); let l = w(e.levier); let piece = s.count("worn_coin"); if piece > 0 { s.camp_do(&format!("prend worn_coin {piece}")).unwrap(); }
+    s.camp.rel.insert("seraphis".into(), 0); assert!(s.lever_at(l)); run(&mut s, 0.3); assert_ne!(s.tenu_par(5), 2, "pas d'estime, pas d'argent"); assert!(s.notes.iter().any(|n| n.contains("Pas de pourparlers")));
+    s.camp.rel.insert("seraphis".into(), 35); assert!(s.lever_at(l)); run(&mut s, 0.3); assert_eq!(s.tenu_par(5), 2, "{:?}", s.notes); assert!(s.flag("aeth_pris_gouvernemental"));
+    run(&mut s, 0.5); assert!(s.flag("aeth_quartiers")); skip(&mut s); run(&mut s, 0.5); assert_eq!(s.quest_state("a2_27"), St::Terminee); assert!(s.quest_state("a2_28").active());
+    assert!(s.relation("seraphis") < 35, "le Conseil délogé vous en veut");
+}
+
+#[test]
+fn le_coeur_de_la_cite() {
+    use alw_core::{guerre as gu, recit::St};
+    let mut s = au_debut_de("a2_28"); let w = |q: [i32; 3]| ae::world(q); for f in ["aeth_faction_libres", "aeth_faction_choisie"] { s.camp.flags.insert(f.into()); }
+    for c in gu::charges_coeur() { assert_eq!(name(&s, w(c)), "air", "la charge {c:?} a sa place"); assert_ne!(name(&s, w([c[0], c[1] - 1, c[2]])), "air", "et un sol"); }
+    let (y, _) = ae::capital_top((ae::PLAZA[0] + 16) as f64, (ae::PLAZA[1] - 16) as f64).unwrap(); ici(&mut s, w([ae::PLAZA[0] + 16, y as i32 + 1, ae::PLAZA[1] - 16])); run(&mut s, 0.5);
+    assert!(s.aeth.guerre.coeur, "{:?}", s.notes); for c in gu::charges_coeur() { assert_eq!(name(&s, w(c)), "crate"); }
+    // deux charges désamorcées, la troisième saute ; les civils secourus
+    for c in &gu::charges_coeur()[..2] { let l = w([c[0], c[1] + 1, c[2]]); ici(&mut s, [l[0] + 1, l[1] - 1, l[2] + 1]); assert!(s.lever_at(l)); run(&mut s, 0.3); }
+    assert_eq!(s.aeth.guerre.charges, [1, 1, 0]);
+    let (civ, _) = alw_core::crise::quartier(); ici(&mut s, w([civ[0] + 8, civ[1], civ[2]])); run(&mut s, 0.3); assert_eq!(s.horde.foes.iter().filter(|f| f.group == 97_300 && f.dead == 0.0).count(), 3, "les agresseurs des civils");
+    abattre(&mut s, |g| g == 97_300); run(&mut s, 0.5); assert!(s.flag("aeth_civils_sauves"));
+    let c = w(gu::charges_coeur()[2]); s.vit = [100.0; 3]; run(&mut s, gu::MECHE); run(&mut s, 0.5); assert_eq!(s.aeth.guerre.charges[2], 2); assert_eq!(name(&s, c), "air"); assert_eq!(s.relation("aeth_puits_degats"), 1);
+    assert!(s.flag("aeth_coeur"), "{:?}", s.notes); skip(&mut s); run(&mut s, 0.5); assert_eq!(s.quest_state("a2_28"), St::Terminee);
+}

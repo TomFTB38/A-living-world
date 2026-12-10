@@ -83,3 +83,4 @@ pub mod crise;
 pub mod puits;
 pub mod extinction;
 pub mod azrael;
+pub mod guerre;

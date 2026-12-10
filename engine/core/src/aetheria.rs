@@ -429,7 +429,9 @@ pub fn ilyan_spot() -> [i32; 3] {
         let (u, w) = (cx + side[0] * 42 + back[0] * -32, cz + side[1] * 42 + back[1] * -32); [u, land_top(0, u as f64, w as f64).map_or(L0, |y| y as i32) + 1, w] })
 }
 /// Les lieux d'Aethéria que reconnaissent les objectifs de quête (« zone aetheria.<nom> »), en coordonnées du monde.
-pub const ZONES: [&str; 47] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives", "prison_inf", "fosse", "sanctuaire", "anomalie", "infini_parvis", "infini_equilibres", "infini_pivot", "infini_suspendu", "infini_galerie", "infini_coeur", "infini_toit", "originel", "originel_puits", "prof_12", "prof_28", "prof_44", "prof_64", "noyau"];
+pub const ZONES: [&str; 48] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives", "prison_inf", "fosse", "sanctuaire", "anomalie", "infini_parvis", "infini_equilibres", "infini_pivot", "infini_suspendu", "infini_galerie", "infini_coeur", "infini_toit", "originel", "originel_puits", "prof_12", "prof_28", "prof_44", "prof_64", "noyau", "parvis"];
+/// Le point (du monde) est-il dans cette zone ?
+pub fn zone_contains(name: &str, p: [f64; 3]) -> bool { zone(name).is_some_and(|(a, b)| (0..3).all(|i| p[i] >= a[i] as f64 - 0.5 && p[i] <= b[i] as f64 + 1.5)) }
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
     let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
     match name {
@@ -463,6 +465,7 @@ pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
         "anomalie" => { let r = infini().rocher; w(r.0, r.1) }
         n @ ("prof_12" | "prof_28" | "prof_44" | "prof_64") => { let k = ["prof_12", "prof_28", "prof_44", "prof_64"].iter().position(|x| *x == n)?; let b = profondeurs().niveaux[k]; w(b.0, b.1) }
         "noyau" => { let b = profondeurs().salle_noyau; w(b.0, b.1) }
+        "parvis" => w([PALACE[0] - 16, L5 - 2, PALACE[1] + 30], [PALACE[0] + 16, L5 + 12, PALACE[1] + 46]), // le parvis du palais, où se réunissent les dirigeants
         "infini_toit" => { let a = infini().arene; w(a.0, a.1) }
         "originel" => { let a = infini().orig[1]; w(a.0, a.1) }
         "originel_puits" => { let a = infini().orig[2]; w(a.0, a.1) }
@@ -579,6 +582,8 @@ fn city(b: &mut B) {
     put_model(b, hc, hco, hy, 1, 7); HOUSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     // le Puits d'Éther, cœur énergétique de la cité, au milieu de la place d'arrivée, sur la grande avenue du sud
     let pe = model("puits d'Éther"); let (_, peo) = place_of(pe, PLAZA[0], PLAZA[1], 0); put_model(b, pe, peo, L0, 0, 6);
+    // la table du conseil, sur le parvis (la réunion des cinq dirigeants, quête 25)
+    for q in crate::guerre::table_reunion() { b.n(q[0], q[1], q[2], "table"); }
     // deux colosses gardent le parvis du palais, de part et d'autre de la grande avenue du sud
     for (n, u) in [("colosse de Zeus", PALACE[0] - 21), ("colosse d'Athéna", PALACE[0] + 21)] { let m = model(n); let (_, o) = place_of(m, u, PALACE[1] + 48, 0); put_model(b, m, o, L5, 0, 5); }
     // le portail dimensionnel, la plate-forme d'arrivée et son escalier
@@ -1063,6 +1068,7 @@ pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[
     /** les profondeurs du Puits (acte VI) */ pub puits: crate::puits::Puits,
     /** le noyau d'AION (acte VI, quête 23) */ pub extinction: crate::extinction::Extinction,
     /** le combat d'Azrael (acte VI, quête 24) */ pub azrael: crate::azrael::Azrael,
+    /** la guerre des cinq factions (acte VII) */ pub guerre: crate::guerre::Guerre,
     /** la Forge des Titans : ses automates sont-ils là, leurs places ; l'alarme (s), les renforts déjà sortis */ pub forge_pop: bool, pub forge_slots: [u8; 12], pub alarme: f64, pub renforts: u8,
     /** NEXUS bloqué depuis (s) */ pub nexus_stuck: f64,
     /** le Bouclier d'Éther rompu jusqu'à (instant de la partie) ; la contre-attaque ouverte jusqu'à */ pub ether_rompu: f64, pub riposte: f64 }
