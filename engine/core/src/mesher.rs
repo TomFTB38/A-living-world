@@ -1106,10 +1106,13 @@ fn aeth_tips(cx0: f64, cz0: f64) -> (Vec<u8>, usize) {
     let x_of = |i: i32| bx0 + i as f64 * S as f64 - cx0; let z_of = |j: i32| bz0 + j as f64 * S as f64 - cz0; const TOP: f64 = 10.0; // jusque dans la roche des chunks : pas de jour entre les deux
     for j in 0..n { for i in 0..n { let k = (i + 1) as usize + (j + 1) as usize * m; let b = tip[k]; if b.is_nan() { continue; }
         let h = crate::noise::hash_float(i, j, 41, 3); let mat = mats[(h * mats.len() as f64) as usize % mats.len()]; let l = BLOCKS[mat as usize].dir_faces[0] as f64;
-        let bx = [x_of(i), b, z_of(j), x_of(i + 1), TOP, z_of(j + 1)];
+        // sous les profondeurs du Puits, la colonne s'arrête au fond du monde (les salles y descendent jusqu'à y = 0)
+        let (cu, cw) = (bx0 + i as f64 * S as f64 + 2.0 - c[0] as f64, bz0 + j as f64 * S as f64 + 2.0 - c[1] as f64);
+        let top = if crate::aetheria::sous_les_profondeurs(cu, cw) { 0.0 } else { TOP }; if b >= top { continue; }
+        let bx = [x_of(i), b, z_of(j), x_of(i + 1), top, z_of(j + 1)];
         far_face(&mut o, 1, bx, l, TEX, block_tint(mat), 180.0); // le dessous
         for (f, di, dj) in [(2usize, 0i32, 1i32), (3, 0, -1), (4, 1, 0), (5, -1, 0)] { // les tranches, vers chaque voisine moins profonde
-            let nb = tip[(i + 1 + di) as usize + (j + 1 + dj) as usize * m]; let lo = if nb.is_nan() { TOP } else { nb.min(TOP) }; if lo <= b { continue; }
+            let nb = tip[(i + 1 + di) as usize + (j + 1 + dj) as usize * m]; let lo = if nb.is_nan() { top } else { nb.min(top) }; if lo <= b { continue; }
             let mut y = b; while y < lo { let y1 = (y + 24.0).min(lo); let hb = crate::noise::hash_float(i * 7 + f as i32, j, (y as i32).div_euclid(24), 5); let mt = mats[(hb * mats.len() as f64) as usize % mats.len()];
                 far_face(&mut o, f, [bx[0], y, bx[2], bx[3], y1, bx[5]], BLOCKS[mt as usize].dir_faces[0] as f64, TEX, block_tint(mt), 205.0); y = y1; } }
     } }

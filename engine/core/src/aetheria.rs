@@ -239,6 +239,10 @@ mod profondeurs;
 pub use profondeurs::{Profondeurs, SOLS};
 /// Les profondeurs du Puits (acte VI).
 pub fn profondeurs() -> &'static Profondeurs { &layout().prof }
+/// Sous la place du Puits, là où les profondeurs descendent jusqu'au fond du monde (coordonnées locales) : la roche des
+/// chunks y va jusqu'à y = 0, et la pointe dessinée en relief lointain s'arrête dessous (ailleurs, elle remonte jusqu'à
+/// y = 10 dans la roche pour qu'aucun jour ne s'ouvre ; ici, elle traverserait les salles).
+pub fn sous_les_profondeurs(u: f64, w: f64) -> bool { (PLAZA[0] as f64 - 90.0..PLAZA[0] as f64 + 32.0).contains(&u) && (PLAZA[1] as f64 - 62.0..PLAZA[1] as f64 + 32.0).contains(&w) }
 /// Le Sanctuaire interdit et le Temple de l'Infini (acte V).
 pub fn infini() -> &'static Infini { &layout().inf }
 pub use prison::Prison;
@@ -894,7 +898,7 @@ fn chunk_brut(cx: i32, cz: i32) -> Option<Vec<Id>> {
             else { continue };
         let yt = top.floor() as i32; let half = top - yt as f64 >= 0.5;
         // le dessous : une falaise qui plonge en pointes (des aiguilles de roche), moussue
-        let bottom = under_tip(x as f64 + 0.5, z as f64 + 0.5).unwrap_or(yt as f64 - 8.0).max(2.0) as i32; let band = if cover == ae_marble { 10 } else { 3 }; // plus bas que le fond du monde, la pointe continue en relief lointain (`under_tip`)
+        let bottom = under_tip(x as f64 + 0.5, z as f64 + 0.5).unwrap_or(yt as f64 - 8.0).max(if sous_les_profondeurs(u, w) { 0.0 } else { 2.0 }) as i32; let band = if cover == ae_marble { 10 } else { 3 }; // plus bas que le fond du monde, la pointe continue en relief lointain (`under_tip`)
         let moss = |y: i32| noise().n2(u / 7.0 + y as f64 / 9.0, w / 7.0) > 0.15;
         for y in bottom..=yt { set(&mut v, y, if y == yt { under } else if yt - y <= band { cover } else if moss(y) { mossy } else if (y + x + z).rem_euclid(7) == 0 { granite } else { stone }); }
         if half { set(&mut v, yt + 1, if cover == ae_marble { ae_slab } else { slab }); }
