@@ -1261,6 +1261,9 @@ fn capture(a: &[String]) {
             "profondeurs" => { // le niveau −64 : l'anneau du récepteur, les fenêtres sur la chambre, la sentinelle
                 for q in 1..=21 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } let _ = s.camp_do("quete a2_22 acceptee"); s.player.fly = true;
                 let (pu, pw) = (alw_core::aetheria::PLAZA[0], alw_core::aetheria::PLAZA[1]); s.player.p = w([pu - 17, 4, pw + 6]); }
+            "maison" => { // l'intérieur d'une maison de la ville basse : le salon, ses meubles, son tapis, son lustre
+                s.player.fly = true; s.creative = true; let (r, y, _) = alw_core::aetheria::placed_near("maison résidentielle", alw_core::aetheria::PLAZA).unwrap_or(([0, 0, 4, 4], 22, 0));
+                s.player.p = w([(r[0] + r[2]) / 2 + 1, y + 2, (r[1] + r[3]) / 2 + 1]); }
             "siege" => { // le siège du palais : la grande porte et sa herse, la garde sur les marches
                 for q in 1..=28 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } for f in ["aeth_faction_libres", "aeth_faction_choisie"] { s.camp.flags.insert(f.into()); }
                 s.creative = true; s.player.fly = true; let m = alw_core::siege::marches(); s.player.p = w([m[0] + 14, m[1] + 6, m[2] + 22]); }
@@ -1345,6 +1348,7 @@ fn capture(a: &[String]) {
             "sanctuaire" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([0, z.f + 10, 650])); }
             "temple" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([0, z.f + 14, 640])); }
             "crise" => { look_at(&mut s, w([alw_core::aetheria::PLAZA[0], alw_core::aetheria::L0 + 6, alw_core::aetheria::PLAZA[1]])); }
+            "maison" => { let (r, y, _) = alw_core::aetheria::placed_near("maison résidentielle", alw_core::aetheria::PLAZA).unwrap_or(([0, 0, 4, 4], 22, 0)); look_at(&mut s, w([r[0] + 1, y + 2, r[1] + 1])); }
             "siege" => { let m = alw_core::siege::marches(); look_at(&mut s, w([m[0], m[1] + 4, m[2] - 5])); }
             "duel" => { look_at(&mut s, w([0, alw_core::siege::SOL + 2, -19])); }
             "reunion" => { look_at(&mut s, w([alw_core::aetheria::PALACE[0], alw_core::aetheria::L5 + 2, alw_core::aetheria::PALACE[1] + 36])); }

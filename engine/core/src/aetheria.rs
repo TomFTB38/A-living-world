@@ -510,7 +510,7 @@ fn catalogue(b: &mut B) {
 /// Pose un modèle (origine en coordonnées locales, au niveau `y` du sol).
 fn put_model(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32) { put_model_st(b, m, o, y, rot, seed, 0) }
 /// Pareil, dans le style d'un quartier (voir `STYLES`).
-fn put_model_st(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) { b.placed.push((m.name, o, y, rot)); let mut f = F { b, o: [o[0], y + 1, o[1]], rot, seed, st }; f.build(m); }
+fn put_model_st(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) { b.placed.push((m.name, o, y, rot)); let mut f = F { b, o: [o[0], y + 1, o[1]], rot, seed, st, flip: None }; f.build(m); }
 
 /// Pour finir, dans les petits espaces restés libres : des kiosques, des fontaines, des étals, des loges.
 const TINY: [&[&str]; 7] = [&["kiosque", "petite fontaine", "loge", "fontaine à vasques"], &["loge", "étal", "petite fontaine", "maisonnette"], &["étal", "kiosque", "loge", "petite fontaine"], &["kiosque", "loge", "petite fontaine"], &["loge", "étal", "kiosque"], &["kiosque", "petite fontaine", "loge"], &["étal", "loge", "kiosque"]];
@@ -541,7 +541,7 @@ const ROW: [&[&str]; 7] = [
 /// par case (chaque case prend le bloc de l'endroit du modèle qui tombe dessus, ou à défaut d'un de ses voisins proches,
 /// pour que les murs en biais restent étanches). Rend le demi-côté de l'emprise.
 fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) -> i32 {
-    let mut t = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default(), prof: Profondeurs::default() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st }; f.build(m); }
+    let mut t = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default(), prof: Profondeurs::default() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st, flip: None }; f.build(m); }
     let mut cells: std::collections::HashMap<(i32, i32, i32), Id> = Default::default();
     for p in &t.p { for yy in p.a[1]..=p.b[1] { for z in p.a[2]..=p.b[2] { for x in p.a[0]..=p.b[0] { if p.id == 0 { cells.remove(&(x, yy, z)); } else { cells.insert((x, yy, z), p.id); } } } } }
     let (mut x0, mut x1, mut z0, mut z1, mut y0m, mut y1) = (i32::MAX, i32::MIN, i32::MAX, i32::MIN, 0, 0); for &(x, yy, z) in cells.keys() { x0 = x0.min(x); x1 = x1.max(x); z0 = z0.min(z); z1 = z1.max(z); y0m = y0m.min(yy); y1 = y1.max(yy); }
@@ -586,6 +586,9 @@ fn city(b: &mut B) {
     let pe = model("puits d'Éther"); let (_, peo) = place_of(pe, PLAZA[0], PLAZA[1], 0); put_model(b, pe, peo, L0, 0, 6);
     // la table du conseil, sur le parvis (la réunion des cinq dirigeants, quête 25)
     for q in crate::guerre::table_reunion() { b.n(q[0], q[1], q[2], "table"); }
+    // le long de la façade du palais, sur le parvis : des fougères et des fleurs en pots, et quatre réverbères
+    for u in (-42i32..=42).step_by(4) { if u.abs() > 18 { b.n(PALACE[0] + u, L5 + 1, PALACE[1] + 30, if (u / 4) % 2 == 0 { "potted_fern" } else { "flower_pot" }); } }
+    for u in [-22, 22, -40, 40] { let (x, z) = (PALACE[0] + u, PALACE[1] + 32); b.n(x, L5 + 1, z, "aether_carved"); b.put([x, L5 + 2, z], [x, L5 + 3, z], "stone_pillar"); b.n(x, L5 + 4, z, "lantern"); }
     // deux colosses gardent le parvis du palais, de part et d'autre de la grande avenue du sud
     for (n, u) in [("colosse de Zeus", PALACE[0] - 21), ("colosse d'Athéna", PALACE[0] + 21)] { let m = model(n); let (_, o) = place_of(m, u, PALACE[1] + 48, 0); put_model(b, m, o, L5, 0, 5); }
     // le portail dimensionnel, la plate-forme d'arrivée et son escalier
@@ -720,6 +723,21 @@ fn city(b: &mut B) {
         let h = hash_float(u, w, 53, 1); let g = garden_block(block_of(u, w).0); if !g || h > 0.55 { continue; }
         let c = ((noise().n2(u as f64 / 6.0, w as f64 / 6.0) * 0.5 + 0.5) * 5.0) as usize; b.n(u, y as i32 + 1, w, ["pink_flower", "gentian", "lupine", "edelweiss", "pink_flower"][c.min(4)]);
     } }
+    // Le mobilier des rues : au bord d'une rue ou d'une ruelle assez large (deux cases libres de l'autre côté), contre
+    // une maison, de loin en loin : un réverbère (un socle sculpté, un fût, une lanterne), un banc entre deux pots de
+    // fleurs, une fougère en pot, un cyprès ; jamais deux à moins de quatre pas.
+    let mut deco = vec![false; n * n];
+    for w in -R + 3..R - 3 { for u in -R + 3..R - 3 { let i = at(u, w); let y = lv[i]; if y < 0 || busy[i] || !(way[i] == 1 || way[i] == 3) { continue; }
+        let h = hash_float(u, w, 211, 1); if h > 0.16 { continue; }
+        let rue = |busy: &Vec<bool>, a: i32, c: i32| { let j = at(a, c); lv[j] == y && !busy[j] && (way[j] == 1 || way[j] == 3) };
+        let Some(&(du, dw)) = [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().find(|(a, c)| busy[at(u + a, w + c)] && rue(&busy, u - a, w - c) && rue(&busy, u - 2 * a, w - 2 * c)) else { continue };
+        if (-4..=4).any(|a| (-4..=4).any(|c| deco[at(u + a, w + c)])) { continue; }
+        let (y, k) = (y as i32, hash_float(u, w, 213, 1));
+        if k < 0.4 { b.n(u, y + 1, w, "aether_carved"); b.put([u, y + 2, w], [u, y + 3, w], "stone_pillar"); b.n(u, y + 4, w, "lantern"); }
+        else if k < 0.65 { b.n(u, y + 1, w, "bench"); for s in [1, -1] { let (a, c) = (u + dw * s, w + du * s); if rue(&busy, a, c) && busy[at(a + du, c + dw)] { b.n(a, y + 1, c, if (u + w) % 2 == 0 { "flower_pot" } else { "potted_fern" }); busy[at(a, c)] = true; deco[at(a, c)] = true; } } }
+        else if k < 0.85 { b.n(u, y + 1, w, "potted_fern"); }
+        else { cypress(b, u, y + 1, w, k); }
+        busy[i] = true; deco[i] = true; } }
     // Où l'on marche : les rues et les ruelles que les maisons, les arbres et les monuments ont laissées libres, et les
     // passages pavés entre les maisons ; chaque case garde la hauteur de sa terrasse (pour les habitants, `walk_level`).
     let _ = WALK.set((0..n * n).map(|i| if lv[i] >= 0 && (alley[i] || ((way[i] == 1 || way[i] == 3) && !busy[i])) { lv[i] } else { -1 }).collect());
@@ -858,7 +876,7 @@ fn bridge(b: &mut B, k: usize) -> Gate {
     }
     // la porte monumentale, tournée vers le territoire, à quatorze blocs du bord de la capitale
     let m = model("porte monumentale"); let gs = start + 14; let c = p(gs, 0); let (_, o) = place_of(m, c[0], c[1], face); put_model(b, m, o, y, face, 50 + k as i32);
-    let f = F { b, o: [o[0], y + 1, o[1]], rot: face, seed: 0, st: 0 }; let (wd, dd, ht) = m.size; let (u0, u1) = (-wd / 2, -wd / 2 + wd - 1); let r = 5; let mid = (dd - 1) / 2;
+    let f = F { b, o: [o[0], y + 1, o[1]], rot: face, seed: 0, st: 0, flip: None }; let (wd, dd, ht) = m.size; let (u0, u1) = (-wd / 2, -wd / 2 + wd - 1); let r = 5; let mid = (dd - 1) / 2;
     let mut barrier = Vec::new(); for u in u0 + 2 * r + 1..u1 - 2 * r { let x = u as f64 / (u1 - 2 * r) as f64; let top = 12 + ((1.0 - x * x) * 5.0) as i32; for v in 0..top { barrier.push(f.at(u, v, mid)); } }
     let _ = ht; let b = f.b; for c in &barrier { b.n(c[0], c[1], c[2], "aether_glass"); }
     let (z0, z1) = (p(gs - 18, -24), p(gs + 18, 24)); let lo = [z0[0].min(z1[0]), y - 8, z0[1].min(z1[1])]; let hi = [z0[0].max(z1[0]), CH as i32 - 1, z0[1].max(z1[1])];

@@ -57,7 +57,7 @@ fn p(u: i32, y: i32, w: i32) -> [i32; 3] { [PALACE[0] + u, y, PALACE[1] + w] }
 /// Le sol de la grande salle (le bloc ; on marche un au-dessus), ses coins intérieurs (local).
 pub const SOL: i32 = 63; pub fn salle() -> ([i32; 3], [i32; 3]) { (p(-44, SOL, -36), p(44, SOL + 14, 24)) } // (depuis le sol même : le tapis rouge, au milieu, est une bannière où l'on s'enfonce)
 /// Le trône ; où se tient le vaincu.
-pub fn trone() -> [i32; 3] { p(0, SOL + 1, -23) }
+pub fn trone() -> [i32; 3] { p(0, SOL + 2, -25) } // (sur son estrade)
 pub fn genoux() -> [i32; 3] { p(0, SOL + 1, -19) }
 /// La herse de l'entrée principale (ses cases), la garde sur les marches.
 pub fn herse() -> Vec<[i32; 3]> { (-3..=3).flat_map(|u| (SOL + 1..=SOL + 10).map(move |y| p(u, y, 25))).collect() }

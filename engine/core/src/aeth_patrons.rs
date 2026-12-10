@@ -40,6 +40,8 @@ pub enum Arch {
 }
 /// Ce qui meuble l'intérieur.
 #[derive(Clone, Copy, Debug, PartialEq)] pub enum Inner { Rien, Livres, Tonneaux, Trone, Lits, Etabli, Cristaux }
+/// Les pièces qu'on meuble (voir `F::piece`).
+#[derive(Clone, Copy, Debug, PartialEq)] enum Piece { Chambre, Salon, Cuisine, Bibliotheque, Boutique, Reserve, Atelier, Labo, Garde, Salle }
 /// Un modèle : son nom, sa famille, ses dimensions (largeur, profondeur, hauteur) et son archétype.
 pub struct Model { pub name: &'static str, pub cat: &'static str, pub size: (i32, i32, i32), pub arch: Arch }
 const fn corps(walls: f32, dome: bool, colonnade: bool, spires: bool, towers: bool, glass: bool, garden: bool, awning: bool, inner: Inner, portal: bool) -> Arch { Arch::Corps { walls, dome, colonnade, spires, towers, glass, garden, awning, inner, portal } }
@@ -164,7 +166,7 @@ pub const MODELS: &[Model] = &[
 pub fn model(name: &str) -> &'static Model { MODELS.iter().find(|m| m.name == name).unwrap_or_else(|| panic!("modèle inconnu : {name}")) }
 
 /// Un repère posé : origine (le milieu du bord du fond, au sol), quart de tour (0 : façade vers +z, 1 : +x, 2 : -z, 3 : -x).
-pub struct F<'a> { pub(crate) b: &'a mut B, pub o: [i32; 3], pub rot: u8, pub seed: i32, pub st: u8 }
+pub struct F<'a> { pub(crate) b: &'a mut B, pub o: [i32; 3], pub rot: u8, pub seed: i32, pub st: u8, /** un miroir en w (w devient `s − w`), le temps de meubler une pièce dont la porte est au fond */ pub flip: Option<i32> }
 /// Le style d'un quartier : les matériaux qui remplacent ceux du marbre aethérien (murs, et leurs dalles, escaliers et
 /// pilastres ; pierre sculptée ; larmier), ceux des toits (à la place de l'émail bleu et de l'or), la couleur des
 /// bannières, et ce que préfère le quartier (toits en pente, coupoles, verrières, étages).
@@ -191,7 +193,7 @@ impl F<'_> {
         // l'or ancien poli partout à la place du laiton ; la bannière violette des planches dans la ville noble
         match n { "brass" => "aether_gold", "brass_slab" => "aether_gold_slab", "brass_stairs" => "aether_gold_stairs", "brass_peak" => "aether_gold_peak", "brass_ridge" => "aether_gold_ridge", "brass_slope" => "aether_gold_slope", "brass_corner" => "aether_gold_corner",
             "banner_blue" => "banner_violet", _ => n } }
-    fn xz(&self, u: i32, w: i32) -> (i32, i32) { let (x, z) = match self.rot % 4 { 0 => (u, w), 1 => (w, -u), 2 => (-u, -w), _ => (-w, u) }; (self.o[0] + x, self.o[2] + z) }
+    fn xz(&self, u: i32, w: i32) -> (i32, i32) { let w = self.flip.map_or(w, |s| s - w); let (x, z) = match self.rot % 4 { 0 => (u, w), 1 => (w, -u), 2 => (-u, -w), _ => (-w, u) }; (self.o[0] + x, self.o[2] + z) }
     pub(crate) fn at(&self, u: i32, v: i32, w: i32) -> [i32; 3] { let (x, z) = self.xz(u, w); [x, self.o[1] + v, z] }
     fn bx(&mut self, u0: i32, v0: i32, w0: i32, u1: i32, v1: i32, w1: i32, n: &str) { let n = self.m(n); let (a, b) = (self.at(u0, v0, w0), self.at(u1, v1, w1)); self.b.put(a, b, n); }
     fn air(&mut self, u0: i32, v0: i32, w0: i32, u1: i32, v1: i32, w1: i32) { let (a, b) = (self.at(u0, v0, w0), self.at(u1, v1, w1)); self.b.air(a, b); }
@@ -468,7 +470,10 @@ impl F<'_> {
         // les bannières sur la façade, le lierre sur un côté
         if floors >= 2 { for u in [u0 + 2, u1 - 2] { for k in 0..3 { self.t(u, SH + 1 + k, fw + 1, "banner_blue", 0); } } }
         if self.h(8) < 0.5 { let u = if self.h(9) < 0.5 { u0 - 1 } else { u1 + 1 }; for w in (2..fw).step_by(2) { let n = 2 + (self.h(500 + w) * (top_v as f64 - 2.0)) as i32; for v in 1..=n.min(top_v) { self.n(u, v, w, "vine"); } } }
-        self.n(u0 + 2, 1, 2, "bed"); self.n(u1 - 2, 1, 2, if shop { "barrel" } else { "table" }); self.n(0, 1, 2, "chest");
+        // l'intérieur, étage par étage : au rez-de-chaussée le salon et la cuisine (la boutique et sa réserve pour un
+        // commerce), en haut les chambres
+        for (fi, (b, vt)) in tops.iter().enumerate() { let v0 = vt - SH; let inner = if shop && fi == 0 { Tonneaux } else { Lits };
+            self.meubler(inner, m.cat, b.0 + 1, b.1 + 1, b.2 - 1, b.3 - 1, v0 + 1, SH - 1, fi as i32); }
         if shop { self.trade(m.name, u0, u1, fw, top_v); }
     }
 
@@ -509,6 +514,94 @@ impl F<'_> {
         if sign { self.t(-2, 4, w, "hanging_sign", 0); }
     }
 
+    // -------- les intérieurs
+    /// Meubler un intérieur (u0..u1, w0..w1 : les cases libres ; on marche à `v`, `h` cases de haut ; la porte au milieu
+    /// du mur w1 + 1). Assez grand, il est partagé en deux pièces par une cloison percée d'une porte ; chaque pièce reçoit
+    /// ce qui va à son usage, contre les murs ; l'allée du milieu (|u| ≤ 1) reste libre, de la porte au fond. Un lustre ou
+    /// une lanterne pend du plafond, un tapis couvre le milieu, des plantes en pot garnissent les coins.
+    fn meubler(&mut self, inner: Inner, cat: &str, u0: i32, w0: i32, u1: i32, w1: i32, v: i32, h: i32, etage: i32) {
+        if u1 - u0 < 3 || w1 - w0 < 3 || h < 3 { return; }
+        let (front, back) = match inner { Lits => if etage == 0 { (Piece::Salon, Piece::Cuisine) } else { (Piece::Chambre, Piece::Chambre) }, Livres => (Piece::Bibliotheque, Piece::Bibliotheque),
+            Tonneaux => (Piece::Boutique, Piece::Reserve), Etabli => (Piece::Atelier, Piece::Reserve), Cristaux => (Piece::Labo, Piece::Labo), Trone => (Piece::Salle, Piece::Salle),
+            Rien => match cat { "recherche" => (Piece::Bibliotheque, Piece::Labo), "commerce" => (Piece::Boutique, Piece::Reserve), "defense" => (Piece::Garde, Piece::Garde), "habitation" => (Piece::Salon, Piece::Chambre),
+                "industrie" => (Piece::Atelier, Piece::Reserve), "culture" | "gouvernance" => (Piece::Salle, Piece::Bibliotheque), _ => (Piece::Salle, Piece::Salle) } };
+        if w1 - w0 >= 9 && u1 - u0 >= 6 { let wp = (w0 + w1) / 2;
+            self.bx(u0, v, wp, u1, v + h - 1, wp, "aether_marble"); self.air(-1, v, wp, 1, v + 2.min(h - 1), wp);
+            self.piece(back, u0, w0, u1, wp - 1, v, h); self.piece(front, u0, wp + 1, u1, w1, v, h); }
+        else { self.piece(front, u0, w0, u1, w1, v, h); }
+    }
+    fn piece(&mut self, k: Piece, u0: i32, w0: i32, u1: i32, w1: i32, v: i32, h: i32) {
+        let cu = (u0 + u1) / 2; // le milieu de la pièce (l'allée, le tapis, le lustre)
+        let tapis = ["carpet_red", "carpet_blue", "carpet_green", "berber_rug"][((self.h(400 + u0 + w0 * 3) * 4.0) as usize) % 4];
+        // la lumière, le tapis, les plantes des coins
+        self.n(cu, v + h - 1, (w0 + w1) / 2, if h >= 5 && u1 - u0 >= 6 { "chandelier" } else { "lantern" });
+        if u1 - u0 >= 4 && w1 - w0 >= 4 { self.bx(cu - 1, v, w0 + 1, cu + 1, v, w1 - 1, tapis); }
+        for (u, w) in [(u0, w0), (u1, w0)] { self.n(u, v, w, if self.h(410 + u) < 0.5 { "potted_fern" } else { "flower_pot" }); }
+        // le long des murs : la rangée du fond (w0), et les deux côtés (u0, u1), hors des coins et de l'allée
+        let cote: Vec<i32> = (w0 + 1..=w1).collect(); let fond: Vec<i32> = (u0 + 1..u1).filter(|u| (u - cu).abs() > 1).collect();
+        let pick = |s: &Self, k: i32, l: &[&'static str]| l[((s.h(k) * l.len() as f64) as usize) % l.len()];
+        match k {
+            Piece::Chambre => { // des lits au fond, leur coffre au pied, une armoire, un bureau et sa chaise
+                for &u in fond.iter().step_by(3) { self.t(u, v, w0, "bed", 0); if w0 + 1 < w1 { self.n(u, v, w0 + 1, "chest"); } }
+                if let Some(&w) = cote.get(1) { self.t(u0, v, w, "wardrobe", 3); } if let Some(&w) = cote.get(1) { self.t(u1, v, w, "writing_desk", 1); self.t(u1 - 1, v, w, "chair", 1); self.n(u1, v + 1, w, "candle"); }
+                if let Some(&w) = cote.get(3) { self.t(u0, v, w, "shelf", 3); } }
+            Piece::Salon => { // la cheminée, les fauteuils autour d'une table ronde, une bibliothèque, un tableau
+                if let Some(&w) = cote.get(1) { self.t(u0, v, w, "fireplace", 3); self.t(u0 + 1, v, w + 1, "armchair", 3); self.t(u0 + 1, v, w - 1, "armchair", 3); if u0 + 2 < cu - 1 { self.n(u0 + 2, v, w, "round_table"); self.n(u0 + 2, v + 1, w, "candle"); } }
+                for &u in fond.iter().take(3) { self.t(u, v, w0, "bookshelf", 0); } if let Some(&w) = cote.get(2) { self.t(u1, v + 1, w, "painting", 1); self.t(u1, v, w, "bench", 1); } }
+            Piece::Cuisine => { // une table et ses chaises, le foyer, les tonneaux, l'étagère
+                let (cu, cw) = ((u0 + 2).min(cu - 2), (w0 + w1) / 2); self.n(cu, v, cw, "table"); self.n(cu, v + 1, cw, "bread_basket"); self.t(cu, v, cw - 1, "chair", 2); self.t(cu, v, cw + 1, "chair", 0);
+                if let Some(&u) = fond.last() { self.t(u, v, w0, "long_hearth", 0); self.n(u, v + 1, w0, "cauldron"); } for &w in cote.iter().take(3) { self.n(u1, v, w, "barrel"); } self.t(u1, v + 2, w0 + 1, "wall_shelf", 1); }
+            Piece::Bibliotheque => { // des rayonnages sur deux hauteurs contre tous les murs, une table de lecture
+                for &u in &fond { self.bx(u, v, w0, u, v + 1.min(h - 2), w0, "bookshelf"); } for &w in cote.iter().filter(|w| (*w - w0) % 4 != 3) { self.bx(u0, v, w, u0, v + 1.min(h - 2), w, "bookshelf"); self.bx(u1, v, w, u1, v + 1.min(h - 2), w, "bookshelf"); }
+                let cw = (w0 + w1) / 2; for u in [u0 + 2, u1 - 2] { if (u - cu).abs() > 1 { self.n(u, v, cw, "writing_desk"); self.n(u, v + 1, cw, "candle"); self.t(u, v, cw + 1, "chair", 0); } } }
+            Piece::Boutique => { // un comptoir de tables, des étagères, des caisses et des sacs
+                for u in u0 + 1..u1 { if (u - cu).abs() > 1 { self.n(u, v, w0 + 1, "table"); if self.h(420 + u) < 0.4 { self.n(u, v + 1, w0 + 1, pick(self, 421 + u, &["bread_basket", "candle", "flower_pot"])); } } }
+                for &u in &fond { self.t(u, v, w0, "shelf", 0); } for &w in cote.iter().skip(2).step_by(2) { self.n(u0, v, w, pick(self, 430 + w, &["crate", "barrel", "sack"])); self.n(u1, v, w, pick(self, 440 + w, &["crate", "barrel", "sack"])); } }
+            Piece::Reserve => { for &w in &cote { self.n(u0, v, w, pick(self, 450 + w, &["crate", "barrel", "sack", "crate"])); if self.h(460 + w) < 0.5 { self.n(u0, v + 1, w, "crate"); } self.n(u1, v, w, pick(self, 470 + w, &["barrel", "crate", "sack"])); }
+                for &u in &fond { self.n(u, v, w0, "crate"); } }
+            Piece::Atelier => { if let Some(&u) = fond.first() { self.t(u, v, w0, "workbench", 0); } if let Some(&u) = fond.last() { self.n(u, v, w0, "anvil"); }
+                for &w in cote.iter().take(4) { self.t(u0, v, w, "weapon_rack", 3); } for &w in cote.iter().skip(1).step_by(2) { self.n(u1, v, w, pick(self, 480 + w, &["crate", "barrel", "log_pile"])); } }
+            Piece::Labo => { let cw = (w0 + w1) / 2; for u in [u0 + 1, u1 - 1] { if (u - cu).abs() > 1 { self.n(u, v, cw, "table"); self.n(u, v + 1, cw, pick(self, 490 + u, &["crystal_blue_point_up_1", "crystal_violet_point_up_1", "bottles", "candle"])); } }
+                for &u in &fond { self.n(u, v, w0, if (u + w0) % 2 == 0 { "aether_alloy_circuit" } else { "bookshelf" }); } if let Some(&w) = cote.get(1) { self.n(u1, v, w, "cauldron"); } }
+            Piece::Garde => { for &w in cote.iter().step_by(2) { self.t(u0, v, w, "weapon_rack", 3); self.n(u1, v, w, "bedroll"); } if let Some(&u) = fond.first() { self.n(u, v, w0 + 1, "table"); self.t(u, v, w0 + 2, "stool", 0); } }
+            Piece::Salle => { // une salle commune : des bancs et des tables rondes, de part et d'autre de l'allée
+                for w in (w0 + 1..w1).step_by(3) { for u in [u0 + 1, u1 - 1] { if (u - cu).abs() > 1 { if (w - w0) % 6 == 1 { self.n(u, v, w, "round_table"); self.n(u, v + 1, w, "candle"); } else { self.t(u, v, w, "bench", if u < 0 { 1 } else { 3 }); } } } } }
+        }
+    }
+
+    /// La grande salle du palais de l'Éternité (u de -44 à 44, w de 1 à w1 − 13, on marche à v 1, plafond à 15) : le trône
+    /// sur son estrade au nord, le tapis jusqu'à la porte, des lustres ; à l'ouest la table du banquet, à l'est les bancs
+    /// de la cour ; des bannières et des plantes contre les murs ; les quatre tours d'angle deviennent des pièces (les
+    /// archives, la salle du conseil, la salle des gardes, le trésor), ouvertes sur la salle.
+    fn palais_interieur(&mut self, w1: i32) {
+        let fin = w1 - 13; // la dernière rangée libre, devant le mur de la façade
+        // l'estrade, le trône, les cristaux de part et d'autre, les bannières derrière
+        self.bx(-5, 1, 9, 5, 1, 15, "aether_carved"); self.bx(-4, 1, 10, 4, 1, 14, "aether_gold_slab"); for u in -3..=3 { self.t(u, 1, 16, "aether_marble_stairs", 0); }
+        self.n(0, 2, 12, "throne"); for u in [-4, 4] { self.n(u, 2, 10, "aether_carved"); self.n(u, 3, 10, "crystal_blue_point_up_2"); }
+        for u in [-3, 3] { for v in 4..=9 { self.t(u, v, 1, "banner_gold", 2); } } for u in [-8, 8] { for v in 5..=10 { self.t(u, v, 1, "banner_blue", 2); } }
+        // le tapis, de l'estrade à la porte ; des lustres au-dessus, et de part et d'autre
+        self.bx(-1, 1, 17, 1, 1, fin, "carpet_red"); for w in (20..fin).step_by(10) { for u in [-20, 0, 20] { self.n(u, 14, w, "chandelier"); } }
+        // à l'ouest : la table du banquet, ses chaises, ses chandelles et ses corbeilles
+        for w in 22..=46 { for (u, f) in [(-17, 0u8), (-29, 0)] { let _ = f; self.n(u, 1, w, "table"); self.t(u - 1, 1, w, "chair", 1); self.t(u + 1, 1, w, "chair", 3); if w % 4 == 0 { self.n(u, 2, w, if w % 8 == 0 { "candle" } else { "bread_basket" }); } } }
+        for u in [-17, -29] { self.t(u, 1, 21, "chair", 0); self.t(u, 1, 47, "chair", 2); }
+        // à l'est : les bancs de la cour, tournés vers l'allée, et la table ronde des pétitionnaires
+        for w in (22..=46).step_by(4) { for u in (12..=32).step_by(2) { self.t(u, 1, w, "bench", 1); } } for (u, w) in [(26, 51), (34, 51)] { self.n(u, 1, w, "round_table"); self.n(u, 2, w, "candle"); for (du, dw, f) in [(-1, 0, 3u8), (1, 0, 1), (0, -1, 2), (0, 1, 0)] { self.t(u + du, 1, w + dw, "chair", f); } }
+        // contre les grands murs : des plantes au pied, des bannières plus haut ; des gardes d'armes près de la porte
+        for w in (12..=50).step_by(6) { for (u, f) in [(-44, 3u8), (44, 1)] { { self.n(u, 1, w, if (w / 6) % 2 == 0 { "potted_fern" } else { "flower_pot" }); for v in 6..=8 { self.t(u, v, w, if (w / 6) % 2 == 0 { "banner_gold" } else { "banner_blue" }, f); } } } }
+        for u in [-6, 6] { for w in [fin - 1, fin - 3] { self.n(u, 1, w, "weapon_rack"); } }
+        // les tours d'angle : une porte sur la salle, un plafond à mi-hauteur, une pièce meublée
+        for (k, (cu, cw)) in [(-41, 4), (41, 4), (-41, w1 - 16), (41, w1 - 16)].into_iter().enumerate() {
+            let nord = cw > 30; let dw = if nord { cw - 5 } else { cw + 5 }; self.air(cu - 1, 1, dw, cu + 1, 3, dw); self.bx(cu - 4, 6, cw - 4, cu + 4, 6, cw + 4, "aether_marble");
+            if nord { self.flip = Some(2 * cw); }
+            let (u0, w0, u1, w1_) = (cu - 4, cw - 4, cu + 4, cw + 4);
+            match k { 0 => self.piece(Piece::Bibliotheque, u0, w0, u1, w1_, 1, 5),
+                1 => { self.n(cu, 5, cw, "chandelier"); self.n(cu, 1, cw, "round_table"); self.n(cu, 2, cw, "candle"); for (du, dw, f) in [(-1, 0, 3u8), (1, 0, 1), (0, -1, 2), (0, 1, 0)] { self.t(cu + du, 1, cw + dw, "armchair", f); }
+                    for u in u0..=u1 { if (u - cu).abs() > 1 { self.n(u, 1, w0, "bookshelf"); } } self.t(u0, 2, cw, "painting", 3); self.t(u1, 2, cw, "painting", 1); }
+                2 => self.piece(Piece::Garde, u0, w0, u1, w1_, 1, 5),
+                _ => { self.piece(Piece::Reserve, u0, w0, u1, w1_, 1, 5); for u in u0 + 2..=u1 - 2 { if (u - cu).abs() > 1 { self.n(u, 1, w0 + 1, "chest"); } } for v in 2..=4 { self.t(cu, v, w0, "banner_gold", 2); } } }
+            self.flip = None; }
+    }
+
     // -------- les modèles
     pub fn build(&mut self, m: &Model) {
         let (wd, d, ht) = m.size; let (u0, u1, w1) = (-wd / 2, -wd / 2 + wd - 1, d - 1);
@@ -529,13 +622,8 @@ impl F<'_> {
                 if towers { let r = (wd / 10).clamp(2, 4); let th = (ht - 6).max(hw + 4); for (u, w) in [(bu0 + r, r), (bu1 - r, r), (bu0 + r, bw1 - r), (bu1 - r, bw1 - r)] { self.tower(u, w, base, r, th - base); } }
                 if dome { let r = rmax.min((ht - hw - base - 4).max(2)).min(9); if ht - base - hw > r + 8 { self.body(-r - 1, cw - r - 1, r + 1, cw + r + 1, top - 1, top + 3, glass); self.dome(0, cw, top + 4, r, if glass { "aether_glass" } else { "brass" }); } else { self.dome(0, cw, top, r, if glass { "aether_glass" } else { "brass" }); } }
                 if spires { for (u, w) in [(bu0, 0), (bu1, 0), (bu0, bw1), (bu1, bw1)] { self.spire(u, w, top + 1, ((ht - top) / 2).max(4)); } }
-                match inner { Livres => { for w in (3..bw1 - 2).step_by(4) { self.bx(bu0 + 2, base + 1, w, -3, base + (hw - 2).min(7), w, "bookshelf"); self.bx(3, base + 1, w, bu1 - 2, base + (hw - 2).min(7), w, "bookshelf"); } }
-                    Tonneaux => { for u in (bu0 + 2..bu1 - 1).step_by(2) { self.n(u, base + 1, 2, "barrel"); } self.n(0, base + 1, 3, "chest"); }
-                    Trone => { self.n(0, base + 1, 2, "throne"); self.bx(-1, base, 3, 1, base, bw1 - 1, "banner_red"); }
-                    Lits => { self.n(bu0 + 2, base + 1, 2, "bed"); self.n(bu1 - 2, base + 1, 2, "table"); self.n(0, base + 1, 2, "chest"); }
-                    Etabli => { self.n(bu0 + 2, base + 1, 2, "workbench"); self.n(bu0 + 4, base + 1, 2, "anvil"); self.n(bu1 - 2, base + 1, 2, "barrel"); }
-                    Cristaux => { for (u, w) in [(-3, 3), (3, 3), (0, bw1 / 2)] { self.bx(u, base + 1, w, u, base + 3, w, "crystal_blue"); self.n(u, base + 4, w, "crystal_blue_point_up_2"); } }
-                    Rien => {} }
+                // l'intérieur (le trône garde sa salle et son tapis ; les autres pièces sont meublées)
+                if inner == Trone { self.n(0, base + 1, 2, "throne"); self.bx(-1, base + 1, 3, 1, base + 1, bw1 - 1, "carpet_red"); } else { let cat = m.cat; self.meubler(inner, cat, bu0 + 1, 1, bu1 - 1, bw1 - 1, base + 1, hw - 1, 0); }
                 if portal { let (pc, r) = (bw1 / 2, (hw / 3).clamp(2, 5)); for v in base + 1..base + 1 + 2 * r { for u in -r..=r { if (u * u) as f64 + ((v - base - r) as f64).powi(2) < (r * r) as f64 { self.n(u, v, pc, "light_beam"); } } } self.bx(-r - 1, base + 2 * r + 1, pc, r + 1, base + 2 * r + 1, pc, "crystal_blue"); for u in [-r - 1, r + 1] { self.bx(u, base + 1, pc, u, base + 2 * r, pc, "stone_pillar"); } }
                 if wd >= 15 && !towers { self.tree(u0, w1, 0); self.tree(u1, w1, 0); }
             }
@@ -766,7 +854,7 @@ impl F<'_> {
                     self.ring(u, w, h - 3, 7.5, true); }
                 for (u, w) in [(u0 + 12, 6), (u1 - 12, 6), (u0 + 12, w1 - 22), (u1 - 12, w1 - 22)] { self.spire(u, w, 26, 14); } for (u, w) in [(-12, 14), (12, 14), (-12, w1 - 30), (12, w1 - 30)] { self.spire(u, w, 35, 16); }
                 for u in [-24, -12, 12, 24] { self.t(u, 14, w1 - 11, "banner_blue", 0); self.t(u, 15, w1 - 11, "banner_blue", 0); }
-                self.n(0, 1, 14, "throne"); self.bx(-1, 1, 15, 1, 1, w1 - 14, "carpet_red"); for u in [-24, -12, 12, 24] { for w in (10..w1 - 14).step_by(12) { self.n(u, 14, w, "lantern"); } } // le tapis sur le dallage ; des lanternes pendues au plafond de la grande salle for u in [-6, 6] { for w in (16..w1 - 14).step_by(6) { self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, 15, w, "column_shaft"); self.n(u, 16, w, "column_capital"); } }
+                self.palais_interieur(w1); for u in [-6, 6] { for w in (16..w1 - 14).step_by(6) { self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, 15, w, "column_shaft"); self.n(u, 16, w, "column_capital"); } }
                 for (u, w) in [(u0 + 2, w1), (u1 - 2, w1), (u0 + 14, w1 - 3), (u1 - 14, w1 - 3)] { self.tree(u, w, 0); } }
         }
     }
