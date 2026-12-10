@@ -581,11 +581,32 @@ impl F<'_> {
         for u in [-3, 3] { for v in 4..=9 { self.t(u, v, 1, "banner_gold", 2); } } for u in [-8, 8] { for v in 5..=10 { self.t(u, v, 1, "banner_blue", 2); } }
         // le tapis, de l'estrade à la porte ; des lustres au-dessus, et de part et d'autre
         self.bx(-1, 1, 17, 1, 1, fin, "carpet_red"); for w in (20..fin).step_by(10) { for u in [-20, 0, 20] { self.n(u, 14, w, "chandelier"); } }
-        // à l'ouest : la table du banquet, ses chaises, ses chandelles et ses corbeilles
-        for w in 22..=46 { for (u, f) in [(-17, 0u8), (-29, 0)] { let _ = f; self.n(u, 1, w, "table"); self.t(u - 1, 1, w, "chair", 1); self.t(u + 1, 1, w, "chair", 3); if w % 4 == 0 { self.n(u, 2, w, if w % 8 == 0 { "candle" } else { "bread_basket" }); } } }
-        for u in [-17, -29] { self.t(u, 1, 21, "chair", 0); self.t(u, 1, 47, "chair", 2); }
+        // des tapis sous le banquet (à l'ouest) et sous la cour (à l'est)
+        self.bx(-33, 1, 20, -14, 1, 48, "berber_rug"); self.bx(11, 1, 21, 33, 1, 47, "carpet_blue");
+        // à l'ouest : trois grandes tablées (deux tables de large), leurs chaises, chandelles, corbeilles et bouteilles
+        for (a, w0, w1_) in [(-18, 22, 46), (-30, 22, 46), (-40, 22, 36)] { for w in w0..=w1_ { self.n(a, 1, w, "table"); self.n(a + 1, 1, w, "table"); self.t(a - 1, 1, w, "chair", 1); self.t(a + 2, 1, w, "chair", 3);
+                if w % 3 == 0 { self.n(a, 2, w, ["candle", "bread_basket", "bottles"][(w / 3 % 3) as usize]); } if w % 3 == 1 { self.n(a + 1, 2, w, ["bottles", "candle", "bread_basket"][(w / 3 % 3) as usize]); } }
+            self.t(a, 1, w0 - 1, "armchair", 0); self.t(a + 1, 1, w1_ + 1, "armchair", 2); }
+        // le comptoir du buffet, contre le mur ouest : des tables chargées, des tonneaux derrière
+        for w in 14..=20 { self.n(-43, 1, w, "barrel"); self.n(-42, 1, w, "table"); if w % 2 == 0 { self.n(-42, 2, w, ["bread_basket", "bottles", "candle"][(w / 2 % 3) as usize]); } }
         // à l'est : les bancs de la cour, tournés vers l'allée, et la table ronde des pétitionnaires
         for w in (22..=46).step_by(4) { for u in (12..=32).step_by(2) { self.t(u, 1, w, "bench", 1); } } for (u, w) in [(26, 51), (34, 51)] { self.n(u, 1, w, "round_table"); self.n(u, 2, w, "candle"); for (du, dw, f) in [(-1, 0, 3u8), (1, 0, 1), (0, -1, 2), (0, 1, 0)] { self.t(u + du, 1, w + dw, "chair", f); } }
+        // le comptoir des scribes, contre le mur est : des pupitres, leurs chaises, des rayonnages derrière
+        for w in 14..=44 { self.t(43, 1, w, if w % 2 == 0 { "bookshelf" } else { "shelf" }, 1); if w % 3 != 0 { self.n(41, 1, w, "writing_desk"); self.t(40, 1, w, "chair", 3); if w % 3 == 1 { self.n(41, 2, w, "candle"); } } }
+        // contre le mur du fond, de part et d'autre de l'estrade : armoires et bibliothèques
+        for u in (10..=34).chain(-34..=-10) { let k = (u + 40) % 3; self.t(u, 1, 1, ["wardrobe", "bookshelf", "bookshelf"][k as usize], 2); if k != 0 { self.t(u, 2, 1, "bookshelf", 2); } }
+        // des statues : deux devant l'estrade, d'autres le long de l'allée, deux près de la porte
+        for (u, w) in [(-7, 11), (7, 11), (-9, 28), (9, 28), (-9, 40), (9, 40), (-9, 52), (9, 52), (-4, fin - 2), (4, fin - 2)] { self.n(u, 1, w, "aether_carved"); self.n(u, 2, w, "statue_base"); self.n(u, 3, w, "statue_top"); }
+        // au nord, de part et d'autre : la galerie des reliques, des socles sculptés qui portent cristaux, coffres et statues
+        for w in [13, 17] { for u in (14..=34).step_by(5).flat_map(|u| [u, -u]) { self.n(u, 1, w, "aether_carved"); match ((u.abs() / 5) + w) % 3 { 0 => { self.n(u, 2, w, "statue_base"); self.n(u, 3, w, "statue_top"); }
+            1 => self.n(u, 2, w, "crystal_blue_point_up_2"), _ => self.n(u, 2, w, "chest") } } }
+        // près de la porte, à l'ouest : un salon d'attente (des tables rondes, des fauteuils) et le comptoir d'accueil
+        for (u, w) in [(-24, 54), (-34, 54)] { self.n(u, 1, w, "round_table"); self.n(u, 2, w, "candle"); for (du, dw, f) in [(-1, 0, 3u8), (1, 0, 1), (0, -1, 2), (0, 1, 0)] { self.t(u + du, 1, w + dw, "armchair", f); } }
+        for u in -16..=-10 { self.n(u, 1, 50, "table"); self.t(u, 1, 49, "chair", 0); if u % 2 == 0 { self.n(u, 2, 50, "candle"); } }
+        // à l'est, devant la porte : un second comptoir, des caisses et des tonneaux de l'intendance
+        for u in 12..=20 { self.n(u, 1, 56, "table"); if u % 3 == 0 { self.n(u, 2, 56, "bottles"); } } for u in 12..=20 { self.n(u, 1, 58, if u % 2 == 0 { "crate" } else { "barrel" }); }
+        // des fleurs au pied des colonnes, des lustres en plus
+        for w in (28..=58).step_by(6) { for u in [-7, 7] { self.n(u, 1, w, if w % 12 == 4 { "potted_fern" } else { "flower_pot" }); } } for w in (20..fin).step_by(10) { for u in [-36, -10, 10, 36] { self.n(u, 14, w, "chandelier"); } }
         // contre les grands murs : des plantes au pied, des bannières plus haut ; des gardes d'armes près de la porte
         for w in (12..=50).step_by(6) { for (u, f) in [(-44, 3u8), (44, 1)] { { self.n(u, 1, w, if (w / 6) % 2 == 0 { "potted_fern" } else { "flower_pot" }); for v in 6..=8 { self.t(u, v, w, if (w / 6) % 2 == 0 { "banner_gold" } else { "banner_blue" }, f); } } } }
         for u in [-6, 6] { for w in [fin - 1, fin - 3] { self.n(u, 1, w, "weapon_rack"); } }
