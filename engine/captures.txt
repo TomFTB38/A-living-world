@@ -1,3 +1,3 @@
 # Captures prises par la compilation Windows : contrôle (spawn, jeu) + ce qui vient de changer, et rien d'autre (chaque
 # capture de la ville d'Aethéria coûte cinq à sept minutes sur la carte logicielle de la machine de compilation).
-spawn jeu aeth_palais_trone aeth_palais_conseil aeth_palais_archives
+spawn jeu aeth_palais_hall aeth_palais_trone aeth_palais_conseil aeth_palais_archives

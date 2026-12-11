@@ -126,7 +126,7 @@ impl F<'_> {
         for v in [SOL_N1, SOL_N2, TOIT] { for u in -45..=45 { self.n(u, v, 0, "brass"); self.n(u, v, 67, "brass"); } for w in 0..=67 { self.n(-45, v, w, "brass"); self.n(45, v, w, "brass"); } }
         // ===== toutes les salles
         for s in SALLES { let sol = match s.niveau { -2 => "obsidian", -1 => "stone_bricks", _ => "polished_stone" }; self.creuser(s, sol); }
-        self.sous_sols(); self.rdc(); self.premier(); self.deuxieme(); self.toits(); self.facades(); self.jardins(); self.passages();
+        self.sous_sols(); self.rdc(); self.premier(); self.deuxieme(); self.toits(); self.eclairer(); self.facades(); self.jardins(); self.passages();
     }
 
     fn sous_sols(&mut self) {
@@ -186,7 +186,7 @@ impl F<'_> {
         for w in [55, 61] { self.statuette(-6, v, w); self.statuette(6, v, w); }
         for (u, w) in [(-11, 64), (11, 64)] { self.t(u, v, w, "weapon_rack", if u < 0 { 3 } else { 1 }); self.brut(u, v + 2, w, "lantern"); }
         // le grand lustre de cristal : une couronne d'or et de cristaux au bout d'une chaîne, au centre du hall
-        let (cw, vr) = (57, 13); self.bx(0, vr + 1, cw, 0, 18, cw, "chain");
+        let (cw, vr) = (57, 9); self.bx(0, vr + 1, cw, 0, 18, cw, "chain");
         for du in -3i32..=3 { for dw in -3i32..=3 { let d = ((du * du + dw * dw) as f64).sqrt(); if (2.2..=3.5).contains(&d) || du == 0 || dw == 0 { self.n(du, vr, cw + dw, "aether_gold"); } } }
         for (du, dw) in [(3, 0), (-3, 0), (0, 3), (0, -3), (2, 2), (-2, 2), (2, -2), (-2, -2)] { self.n(du, vr - 1, cw + dw, "lantern"); self.n(du, vr + 1, cw + dw, "crystal_blue_point_up_1"); } self.n(0, vr - 1, cw, "chandelier");
         self.porte_w(-13, 57, 59, v, 3); self.porte_w(13, 57, 59, v, 3); // vers le banquet, vers la réception
@@ -277,13 +277,14 @@ impl F<'_> {
         // pour les conseillers, des balcons d'observation au deuxième étage
         // trois gradins en anneaux (un, deux, trois blocs de haut) autour de l'arène, coupés par trois allées au niveau du sol
         // (vers la porte du hall au sud, vers les galeries à l'est et à l'ouest) ; sur le bord de chaque gradin, des sièges
-        // tournés vers la table (le dossier vers l'extérieur)
+        // des marches de marbre qui montent vers l'extérieur
         let (cu, cw) = (0, 34); let dos = |du: i32, dw: i32| -> u8 { if dw.abs() >= du.abs() { if dw > 0 { 0 } else { 2 } } else if du > 0 { 1 } else { 3 } };
         for du in -12i32..=12 { for dw in -11i32..=11 { let d = ((du * du + dw * dw) as f64).sqrt(); let (u, w) = (cu + du, cw + dw);
             if (4.5..5.5).contains(&d) { self.n(u, v, w, "round_table"); continue; }
             let allee = (du.abs() <= 1 && dw > 0) || (dw.abs() <= 1 && du.abs() > 5); if allee || d < 7.5 { continue; }
-            let h = if d < 9.0 { 1 } else if d < 10.5 { 2 } else { 3 }; self.bx(u, v, w, u, v + h - 2, w, "aether_marble"); self.n(u, v + h - 1, w, "polished_stone");
-            let bord = [7.5, 9.0, 10.5][(h - 1) as usize]; if d < bord + 0.9 && (du + dw).rem_euclid(2) == 0 { self.t(u, v + h, w, "chair", dos(du, dw)); } } }
+            // le bord de chaque gradin est une marche (on s'y assoit), le dessus du gradin derrière elle est plein
+            let h = if d < 9.0 { 1 } else if d < 10.5 { 2 } else { 3 }; self.bx(u, v, w, u, v + h - 2, w, "aether_marble");
+            let bord = [7.5, 9.0, 10.5][(h - 1) as usize]; if d < bord + 0.9 { self.t(u, v + h - 1, w, "aether_marble_stairs", dos(du, dw)); } else { self.n(u, v + h - 1, w, "polished_stone"); } } }
         self.bx(cu - 1, v - 1, cw - 1, cu + 1, v - 1, cw + 1, "aether_rune"); self.n(cu, v - 1, cw, "crystal_blue"); self.bx(cu, v, cw, cu, v + 6, cw, "light_beam"); self.n(cu, v + 7, cw, "crystal_blue"); self.lustre_a(cu, v + 10, cw, 28);
         let couleurs = ["wool_white", "wool_blue", "wool_red", "wool_green", "wool_purple"]; let bannieres = ["banner_gold", "banner_blue", "banner_red", "banner_green", "banner_violet"];
         for k in 0..5 { let a = k as f64 / 5.0 * std::f64::consts::TAU + std::f64::consts::FRAC_PI_2; let (du, dw) = ((a.cos() * 6.5).round() as i32, (a.sin() * 6.5).round() as i32);
@@ -306,7 +307,7 @@ impl F<'_> {
         for u in [-30, -22] { self.bx(u, p, 63, u, p, 63, "air"); for y in v..=28 { self.t(u, y, 63, "ladder", 0); } }
         for w in [53, 58] { self.bx(a0 + 1, p, w, a0 + 1, p, w, "air"); for y in v..=28 { self.t(a0 + 1, y, w, "ladder", 3); } }
         for u in [-34, -28, -22] { for w in [54, 58] { self.n(u, v, w, "table"); self.n(u + 1, v, w, "table"); self.n(u, v + 1, w, "candle"); self.n(u + 1, v + 1, w, "books_pile"); self.t(u, v, w - 1, "chair", 2); self.t(u + 1, v, w + 1, "chair", 0); } }
-        for u in [-31, -25] { self.n(u, v, 56, "aether_carved"); self.n(u, v + 1, 56, "crystal_violet_point_up_1"); } for w in [53, 59] { for u in [-34, -24] { self.lustre_a(u, v + 7, w, 29); } }
+        for u in [-31, -25] { self.n(u, v, 56, "aether_carved"); self.n(u, v + 1, 56, "crystal_violet_point_up_1"); } 
         self.bx(-42, v, 55, -40, v + 2, 55, "iron_bars"); self.n(-42, v, 52, "rune_chest"); self.n(-41, v, 52, "rune_chest"); // les archives interdites (un coin fermé)
         self.porte_w(-14, 50, 51, v, 3); // depuis le balcon du hall
         // ---- le quartier diplomatique : un couloir, et chaque pièce meublée ; de petites terrasses sur la façade
@@ -346,7 +347,7 @@ impl F<'_> {
         self.porte_w(26, 57, 59, v, 3); self.porte_u(58, 21, 22, v, 3); self.porte_u(46, 30, 31, v, 3); /* l'entrée des appartements, depuis la galerie est */ self.porte_w(13, 59, 61, v, 3); self.porte_w(14, 59, 61, v, 3); self.porte_u(55, 6, 7, v, 3); self.porte_u(55, -6, -5, v, 3); self.porte_w(2, 50, 52, v, 3); self.porte_u(49, 33, 34, v, 3);
         self.porte_w(13, 47, 48, v, 3); self.porte_w(14, 47, 48, v, 3); // vers la galerie du deuxième est
         // la terrasse panoramique : sur le portique, au-dessus de l'entrée
-        self.air(-3, v, 65, 3, v + 3, 67); self.bx(-13, SOL_N2, 68, 13, SOL_N2, 72, "aether_marble"); for u in -13..=13 { self.n(u, v, 72, "balustrade_stone"); } for w in 68..=71 { self.n(-13, v, w, "balustrade_stone"); self.n(13, v, w, "balustrade_stone"); }
+        self.air(-3, v, 65, 3, v + 2, 67); self.bx(-13, SOL_N2, 68, 13, SOL_N2, 72, "aether_marble"); for u in -13..=13 { self.n(u, v, 72, "balustrade_stone"); } for w in 68..=71 { self.n(-13, v, w, "balustrade_stone"); self.n(13, v, w, "balustrade_stone"); }
         for u in [-10, -6, 6, 10] { self.n(u, v, 70, "potted_fern"); } self.t(-2, v, 70, "bench", 0); self.t(2, v, 70, "bench", 0);
         // ---- les galeries et couloirs du deuxième, deux appartements de dignitaires
         for (a, b) in [(-34, -18), (18, 34)] { self.air(a, SOL_N2, 27, b, SOL_N2 + 9, 43); for w in [26, 44] { for u in a..=b { self.n(u, v, w, "balustrade_stone"); } } }
@@ -383,6 +384,41 @@ impl F<'_> {
         self.porte_u(42, -1, 1, v, 3); self.dome(0, 34, TOIT + 14, 6, "aether_blue"); self.n(0, TOIT + 26, 34, "crystal_blue_point_up_2"); self.lustre_a(0, v + 9, 34, TOIT + 13);
         // le toit du hall et du conseil (plus haut) : des terrasses à balustrade
         for u in -13..=13 { self.n(u, v, 46, "balustrade_stone"); }
+    }
+
+    /// La lumière : une lanterne ne porte qu'à quatorze blocs, en perdant un niveau à chaque bloc (en ligne brisée, pas à vol
+    /// d'oiseau), et le jour n'entre que par le haut ; une grande salle éclairée par un seul lustre au plafond reste donc dans
+    /// la pénombre. Ici : des lanternes murales tout autour de chaque pièce (tous les quatre blocs, au-dessus des portes), des
+    /// lustres bas (quatre blocs au-dessus du sol, tous les six blocs) dans les pièces d'un étage, et des lumières posées à la
+    /// main dans les grandes salles (le hall, le trône, le Conseil, les archives, le sanctuaire).
+    fn eclairer(&mut self) {
+        let a_la_main = ["Grand hall", "Galerie de", "Salle du trône", "Salle du Conseil", "Archives", "Jardin", "Sanctuaire"];
+        for s in SALLES { if a_la_main.iter().any(|n| s.nom.starts_with(n)) { continue; } let (u0, w0, u1, w1, v0, v1) = s.b; let y = v0 + 3.min(v1 - v0);
+            // (contre un mur seulement : pas devant une fenêtre, dont les embrasures tombent en u ≡ 2 ou 3 (mod 5) et en w ≡ 3
+            // ou 4 (mod 6), ni là où la pièce s'ouvre sur une autre)
+            for u in u0..=u1 { if u.rem_euclid(5) == 4 { if !dans_salle(u, y, w0 - 1) { self.n(u, y, w0, "wall_lantern"); } if !dans_salle(u, y, w1 + 1) { self.n(u, y, w1, "wall_lantern"); } } }
+            for w in w0..=w1 { if w.rem_euclid(6) == 0 { if !dans_salle(u0 - 1, y, w) { self.n(u0, y, w, "wall_lantern"); } if !dans_salle(u1 + 1, y, w) { self.n(u1, y, w, "wall_lantern"); } } }
+            if v1 - v0 <= 12 && u1 - u0 >= 6 && !s.nom.starts_with("Galeries") && w1 - w0 >= 6 { let h = (v0 + 4).min(v1); let mut u = u0 + 3; while u <= u1 - 3 { let mut w = w0 + 3; while w <= w1 - 3 { self.lustre_a(u, h, w, v1 + 1); w += 6; } u += 6; } } }
+        // le grand hall : des lanternes aux murs, des lustres sous les balcons
+        let v = SOL_RDC + 1; for u in [-8, -4, 4, 8] { self.n(u, v + 3, 65, "wall_lantern"); self.n(u, v + 3, 47, "wall_lantern"); } // (les murs de l'est et de l'ouest portent les escaliers)
+        for (u, w) in [(-10, 48), (10, 48), (-5, 48), (5, 48)] { self.lustre_a(u, v + 5, w, SOL_N1); }
+        for w in [53, 59, 64] { for u in [-9, -7, 7, 9] { self.n(u, v + 3, w, "wall_lantern"); } } // (contre les colonnes)
+        // la galerie de l'Éternité : des lanternes contre les colonnes
+        for w in (26..=44).step_by(4) { for u in [-5, 5] { self.n(u, v + 3, w, "wall_lantern"); } }
+        // les cages d'escalier des ailes : des lanternes à chaque étage, contre le mur intérieur
+        for (u, w) in [(-38, 31), (-38, 43), (38, 31), (38, 43)] { for y in [v + 3, SOL_N1 + 4, SOL_N2 + 4] { self.n(u, y, w, "wall_lantern"); } }
+        // la salle du trône : des lanternes le long des murs (sous les balcons), et sur le mur du sud
+        for w in (4..=20).step_by(4) { self.n(-17, v + 3, w, "wall_lantern"); self.n(17, v + 3, w, "wall_lantern"); } for w in (8..=20).step_by(4) { for u in [-11, -9, 9, 11] { self.n(u, v + 3, w, "wall_lantern"); } } for u in [-14, -9, 9, 14] { self.n(u, v + 3, 21, "wall_lantern"); }
+        for (u, w) in [(-15, 5), (15, 5), (-15, 12), (15, 12), (-15, 19), (15, 19)] { self.lustre_a(u, v + 5, w, SOL_N1); }
+        // le Conseil : des lanternes sur le haut des gradins contre les murs, quatre lustres au-dessus de l'arène
+        let v = SOL_N1 + 1; for w in [26, 30, 38, 42] { self.n(-12, v + 3, w, "wall_lantern"); self.n(12, v + 3, w, "wall_lantern"); } for u in [-8, -4, 4, 8] { self.n(u, v + 3, 23, "wall_lantern"); self.n(u, v + 3, 45, "wall_lantern"); }
+        for (du, dw) in [(-4, -4), (4, -4), (-4, 4), (4, 4)] { self.lustre_a(du, v + 6, 34 + dw, 28); }
+        for k in 0..5 { let a = (k as f64 + 0.5) / 5.0 * std::f64::consts::TAU + std::f64::consts::FRAC_PI_2; self.n((a.cos() * 6.5).round() as i32, v, 34 + (a.sin() * 6.5).round() as i32, "brazier_stand"); } // entre les sièges des dirigeants
+        // les archives : des lanternes dans les rayonnages, en bas et au niveau de la passerelle ; plus de lustres, plus bas
+        for u in (-40..=-18).step_by(4) { for y in [v + 3, SOL_N2 + 3] { self.n(u, y, 48, "wall_lantern"); self.n(u, y, 64, "wall_lantern"); } } for w in (51..=61).step_by(5) { for y in [v + 3, SOL_N2 + 3] { self.n(-43, y, w, "wall_lantern"); } self.n(-15, v + 3, w + 1, "wall_lantern"); }
+        for (u, w) in [(-34, 53), (-24, 53), (-34, 59), (-24, 59), (-29, 56), (-19, 56)] { self.lustre_a(u, v + 5, w, 29); }
+        // le sanctuaire : quatre braseros de plus (il reste plus sombre que le reste, c'est voulu)
+        for (u, w) in [(-6, 4), (6, 4), (-9, 14), (10, 14)] { self.n(u, SOL_SS2 + 1, w, "brazier_stand"); }
     }
 
     fn facades(&mut self) {

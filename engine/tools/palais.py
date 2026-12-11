@@ -5,6 +5,7 @@
     python3 palais.py acces palais.json [--prisme]  # peut-on aller à pied de l'entrée à chaque salle ? (--prisme : passage du trône ouvert)
     python3 palais.py plans palais.json dossier/    # un plan coté par niveau (PNG), vu de dessus, une case = un bloc
     python3 palais.py blocs palais.json             # la liste des blocs (et leur nombre)
+    python3 palais.py lumiere palais.json           # la lumière des lanternes, salle par salle
     python3 palais.py coupe palais.json f.png [w]   # une coupe (tout ce qui est au sud de w retiré), vue du sud
 
 « À pied » : on tient debout dans une case libre (deux cases de haut) posée sur un bloc solide ; on passe à la case
@@ -148,9 +149,41 @@ def coupe(p, fichier, cut=40):
     dr.text((8, 6), f"Palais de l'Éternité — coupe en w = {cut} (tout ce qui est au sud retiré), vue du sud", fill=(20, 20, 60), font=fg)
     im.save(fichier); print(fichier)
 
+def lumiere(p):
+    """La lumière des lanternes (pas celle du jour) à hauteur des yeux, salle par salle, comme le jeu la calcule : chaque
+    bloc lumineux éclaire à son niveau (14 pour une lanterne), et la lumière perd un niveau par bloc traversé (six voisins),
+    arrêtée par les blocs opaques. Donne la moyenne et la part des cases où l'on tient debout qui sont sous le niveau 6."""
+    d, b, noms, sol = charger(p)
+    op = d["opaques"]; em = d["lumieres"]
+    (u0, u1), (w0, w1), (v0, v1) = d["u"], d["w"], d["v"]
+    nu, nw, nv = u1 - u0 + 1, w1 - w0 + 1, v1 - v0 + 1
+    vol = d["volume"]; L = bytearray(len(vol)); niv = [[] for _ in range(16)]
+    for i, k in enumerate(vol):
+        if em[k]: L[i] = em[k]; niv[em[k]].append(i)
+    for l in range(15, 1, -1):
+        for i in niv[l]:
+            if L[i] != l: continue
+            x = i % nu; z = (i // nu) % nw; y = i // (nu * nw)
+            for dx, dz, dy in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)):
+                a, c, e = x + dx, z + dz, y + dy
+                if not (0 <= a < nu and 0 <= c < nw and 0 <= e < nv): continue
+                j = (e * nw + c) * nu + a
+                if op[vol[j]] or L[j] >= l - 1: continue
+                L[j] = l - 1; niv[l - 1].append(j)
+    print(f"{'salle':48} moyenne  sous 6")
+    for s in d["salles"]:
+        a0, c0, a1, c1, b0, b1 = s["b"]; vals = []
+        for v in range(b0, b1 + 1):
+            for w in range(c0, c1 + 1):
+                for u in range(a0, a1 + 1):
+                    k = b(u, v, w); kb = b(u, v - 1, w)
+                    if not sol[k] and sol[kb] and not sol[b(u, v + 1, w)]: vals.append(L[((v + 1 - v0) * nw + (w - w0)) * nu + (u - u0)])
+        if vals: print(f"{s['nom'][:48]:48} {sum(vals) / len(vals):6.1f}  {100 * sum(1 for x in vals if x < 6) / len(vals):5.0f} %")
+
 if __name__ == "__main__":
     c = sys.argv[1]
     if c == "acces": sys.exit(acces(sys.argv[2], "--prisme" in sys.argv))
     if c == "plans": plans(sys.argv[2], sys.argv[3])
     if c == "blocs": blocs(sys.argv[2])
+    if c == "lumiere": lumiere(sys.argv[2])
     if c == "coupe": coupe(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 40)
