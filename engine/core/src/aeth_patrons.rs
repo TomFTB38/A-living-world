@@ -185,6 +185,7 @@ pub const STYLES: [Style; 7] = [
     Style { name: "sacré", walls: &[["limestone_masonry", "limestone_masonry_slab", "limestone_masonry_stairs", "limestone_masonry_vslab"], AE], carved: "aether_carved", trim: "brass_slab", roofs: ["copper_roof", "brass"], banner: "banner_blue", slope: 0.3, domes: 0.45, max_floors: 3, glass: false },
     Style { name: "industriel", walls: &[["clay_bricks", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"], ["stone_bricks_dark", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"], ["aether_alloy_diag", "aether_alloy_slab", "aether_alloy_stairs", "aether_alloy_vslab"]], carved: "brass_dark", trim: "brass_slab", roofs: ["copper_roof", "slate"], banner: "banner_gold", slope: 0.55, domes: 0.0, max_floors: 3, glass: true },
 ];
+#[path = "aeth_palais.rs"] pub mod palais;
 impl F<'_> {
     /// Le matériau du style du quartier à la place de celui du marbre aethérien (les murs changent d'une maison à l'autre).
     fn m<'x>(&self, n: &'x str) -> &'x str {
@@ -569,72 +570,6 @@ impl F<'_> {
         }
     }
 
-    /// La grande salle du palais de l'Éternité (u de -44 à 44, w de 1 à w1 − 13, on marche à v 1, plafond à 15) : le trône
-    /// sur son estrade au nord, le tapis jusqu'à la porte, des lustres ; à l'ouest la table du banquet, à l'est les bancs
-    /// de la cour ; des bannières et des plantes contre les murs ; les quatre tours d'angle deviennent des pièces (les
-    /// archives, la salle du conseil, la salle des gardes, le trésor), ouvertes sur la salle.
-    /// Un lustre au bout d'une chaîne pendue au plafond de la grande salle (à v 15).
-    fn lustre(&mut self, u: i32, v: i32, w: i32) { self.bx(u, v + 1, w, u, 14, w, "chain"); self.n(u, v, w, "chandelier"); }
-    fn palais_interieur(&mut self, w1: i32) {
-        let fin = w1 - 13; // la dernière rangée libre, devant le mur de la façade
-        // l'estrade, le trône, les cristaux de part et d'autre, les bannières derrière
-        self.bx(-5, 1, 9, 5, 1, 15, "aether_carved"); self.bx(-4, 1, 10, 4, 1, 14, "aether_gold_slab"); for u in -3..=3 { self.t(u, 1, 16, "aether_marble_stairs", 0); }
-        self.n(0, 2, 12, "throne"); for u in [-4, 4] { self.n(u, 2, 10, "aether_carved"); self.n(u, 3, 10, "crystal_blue_point_up_2"); }
-        for u in [-3, 3] { for v in 4..=9 { self.t(u, v, 1, "banner_gold", 2); } } for u in [-8, 8] { for v in 5..=10 { self.t(u, v, 1, "banner_blue", 2); } }
-        // le tapis, de l'estrade à la porte ; des lustres au-dessus, et de part et d'autre
-        // (un lustre pend au bout d'une chaîne, à mi-hauteur : collé au plafond, à quatorze blocs du sol, sa lumière n'y
-        // arrivait pas)
-        self.bx(-1, 1, 17, 1, 1, fin, "carpet_red"); for w in (20..fin).step_by(10) { for u in [-20, 0, 20] { if u != 0 || (w != 30 && w != 40) { self.lustre(u, 9, w); } } }
-        // le grand lustre, au centre de la salle : une couronne d'or pendue à une chaîne, huit lanternes dessous, des
-        // chandelles dessus, un lustre au cœur
-        let (cw, vr) = (35, 8); self.bx(0, vr + 1, cw, 0, 14, cw, "chain");
-        for du in -3i32..=3 { for dw in -3i32..=3 { let d = ((du * du + dw * dw) as f64).sqrt(); if (2.2..=3.5).contains(&d) || du == 0 || dw == 0 { self.n(du, vr, cw + dw, "aether_gold"); } } }
-        for (du, dw) in [(3, 0), (-3, 0), (0, 3), (0, -3), (2, 2), (-2, 2), (2, -2), (-2, -2)] { self.n(du, vr - 1, cw + dw, "lantern"); self.n(du, vr + 1, cw + dw, "candle"); }
-        self.n(0, vr - 1, cw, "chandelier");
-        // des braseros le long de l'allée
-        for w in (22..=58).step_by(12) { for u in [-3, 3] { self.n(u, 1, w, "brazier_stand"); } }
-        // des tapis sous le banquet (à l'ouest) et sous la cour (à l'est)
-        self.bx(-33, 1, 20, -14, 1, 48, "berber_rug"); self.bx(11, 1, 21, 33, 1, 47, "carpet_blue");
-        // à l'ouest : trois grandes tablées (deux tables de large), leurs chaises, chandelles, corbeilles et bouteilles
-        for (a, w0, w1_) in [(-18, 22, 46), (-30, 22, 46), (-40, 22, 36)] { for w in w0..=w1_ { self.n(a, 1, w, "table"); self.n(a + 1, 1, w, "table"); self.t(a - 1, 1, w, "chair", 1); self.t(a + 2, 1, w, "chair", 3);
-                if w % 3 == 0 { self.n(a, 2, w, ["candle", "bread_basket", "bottles"][(w / 3 % 3) as usize]); } if w % 3 == 1 { self.n(a + 1, 2, w, ["bottles", "candle", "bread_basket"][(w / 3 % 3) as usize]); } }
-            self.t(a, 1, w0 - 1, "armchair", 0); self.t(a + 1, 1, w1_ + 1, "armchair", 2); }
-        // le comptoir du buffet, contre le mur ouest : des tables chargées, des tonneaux derrière
-        for w in 14..=20 { self.n(-43, 1, w, "barrel"); self.n(-42, 1, w, "table"); if w % 2 == 0 { self.n(-42, 2, w, ["bread_basket", "bottles", "candle"][(w / 2 % 3) as usize]); } }
-        // à l'est : les bancs de la cour, tournés vers l'allée, et la table ronde des pétitionnaires
-        for w in (22..=46).step_by(4) { for u in (12..=32).step_by(2) { self.t(u, 1, w, "bench", 1); } } for (u, w) in [(26, 51), (34, 51)] { self.n(u, 1, w, "round_table"); self.n(u, 2, w, "candle"); for (du, dw, f) in [(-1, 0, 3u8), (1, 0, 1), (0, -1, 2), (0, 1, 0)] { self.t(u + du, 1, w + dw, "chair", f); } }
-        // le comptoir des scribes, contre le mur est : des pupitres, leurs chaises, des rayonnages derrière
-        for w in 14..=44 { self.t(43, 1, w, if w % 2 == 0 { "bookshelf" } else { "shelf" }, 1); if w % 3 != 0 { self.n(41, 1, w, "writing_desk"); self.t(40, 1, w, "chair", 3); if w % 3 == 1 { self.n(41, 2, w, "candle"); } } }
-        // contre le mur du fond, de part et d'autre de l'estrade : armoires et bibliothèques
-        for u in (10..=34).chain(-34..=-10) { let k = (u + 40) % 3; self.t(u, 1, 1, ["wardrobe", "bookshelf", "bookshelf"][k as usize], 2); if k != 0 { self.t(u, 2, 1, "bookshelf", 2); } }
-        // des statues : deux devant l'estrade, d'autres le long de l'allée, deux près de la porte
-        for (u, w) in [(-7, 11), (7, 11), (-9, 28), (9, 28), (-9, 40), (9, 40), (-9, 52), (9, 52), (-4, fin - 2), (4, fin - 2)] { self.n(u, 1, w, "aether_carved"); self.n(u, 2, w, "statue_base"); self.n(u, 3, w, "statue_top"); }
-        // au nord, de part et d'autre : la galerie des reliques, des socles sculptés qui portent cristaux, coffres et statues
-        for w in [13, 17] { for u in (14..=34).step_by(5).flat_map(|u| [u, -u]) { self.n(u, 1, w, "aether_carved"); match ((u.abs() / 5) + w) % 3 { 0 => { self.n(u, 2, w, "statue_base"); self.n(u, 3, w, "statue_top"); }
-            1 => self.n(u, 2, w, "crystal_blue_point_up_2"), _ => self.n(u, 2, w, "chest") } } }
-        // près de la porte, à l'ouest : un salon d'attente (des tables rondes, des fauteuils) et le comptoir d'accueil
-        for (u, w) in [(-24, 54), (-34, 54)] { self.n(u, 1, w, "round_table"); self.n(u, 2, w, "candle"); for (du, dw, f) in [(-1, 0, 3u8), (1, 0, 1), (0, -1, 2), (0, 1, 0)] { self.t(u + du, 1, w + dw, "armchair", f); } }
-        for u in -16..=-10 { self.n(u, 1, 50, "table"); self.t(u, 1, 49, "chair", 0); if u % 2 == 0 { self.n(u, 2, 50, "candle"); } }
-        // à l'est, devant la porte : un second comptoir, des caisses et des tonneaux de l'intendance
-        for u in 12..=20 { self.n(u, 1, 56, "table"); if u % 3 == 0 { self.n(u, 2, 56, "bottles"); } } for u in 12..=20 { self.n(u, 1, 58, if u % 2 == 0 { "crate" } else { "barrel" }); }
-        // des fleurs au pied des colonnes, des lustres en plus
-        for w in (28..=58).step_by(6) { for u in [-7, 7] { self.n(u, 1, w, if w % 12 == 4 { "potted_fern" } else { "flower_pot" }); } } for w in (20..fin).step_by(10) { for u in [-36, -10, 10, 36] { self.lustre(u, 9, w); } }
-        // contre les grands murs : des plantes au pied, des bannières plus haut ; des gardes d'armes près de la porte
-        for w in (12..=50).step_by(6) { for (u, f) in [(-44, 3u8), (44, 1)] { { self.n(u, 1, w, if (w / 6) % 2 == 0 { "potted_fern" } else { "flower_pot" }); for v in 6..=8 { self.t(u, v, w, if (w / 6) % 2 == 0 { "banner_gold" } else { "banner_blue" }, f); } } } }
-        for u in [-6, 6] { for w in [fin - 1, fin - 3] { self.n(u, 1, w, "weapon_rack"); } }
-        // les tours d'angle : une porte sur la salle, un plafond à mi-hauteur, une pièce meublée
-        for (k, (cu, cw)) in [(-41, 4), (41, 4), (-41, w1 - 16), (41, w1 - 16)].into_iter().enumerate() {
-            let nord = cw > 30; let dw = if nord { cw - 5 } else { cw + 5 }; self.air(cu - 1, 1, dw, cu + 1, 3, dw); self.bx(cu - 4, 6, cw - 4, cu + 4, 6, cw + 4, "aether_marble");
-            if nord { self.flip = Some(2 * cw); }
-            let (u0, w0, u1, w1_) = (cu - 4, cw - 4, cu + 4, cw + 4);
-            match k { 0 => self.piece(Piece::Bibliotheque, u0, w0, u1, w1_, 1, 5),
-                1 => { self.n(cu, 5, cw, "chandelier"); self.n(cu, 1, cw, "round_table"); self.n(cu, 2, cw, "candle"); for (du, dw, f) in [(-1, 0, 3u8), (1, 0, 1), (0, -1, 2), (0, 1, 0)] { self.t(cu + du, 1, cw + dw, "armchair", f); }
-                    for u in u0..=u1 { if (u - cu).abs() > 1 { self.n(u, 1, w0, "bookshelf"); } } self.t(u0, 2, cw, "painting", 3); self.t(u1, 2, cw, "painting", 1); }
-                2 => self.piece(Piece::Garde, u0, w0, u1, w1_, 1, 5),
-                _ => { self.piece(Piece::Reserve, u0, w0, u1, w1_, 1, 5); for u in u0 + 2..=u1 - 2 { if (u - cu).abs() > 1 { self.n(u, 1, w0 + 1, "chest"); } } for v in 2..=4 { self.t(cu, v, w0, "banner_gold", 2); } } }
-            self.flip = None; }
-    }
-
     // -------- les modèles
     pub fn build(&mut self, m: &Model) {
         let (wd, d, ht) = m.size; let (u0, u1, w1) = (-wd / 2, -wd / 2 + wd - 1, d - 1);
@@ -872,23 +807,7 @@ impl F<'_> {
                     self.bx(0, 3, c, 0, ht - 4, c, if self.h(16) < 0.5 { "aether_alloy_chevron" } else { "aether_marble" }); self.n(0, 3, c, "aether_carved"); self.n(0, ht - 3, c, "brass"); self.n(0, ht - 2, c, "crystal_blue"); self.n(0, ht - 1, c, "crystal_blue_point_up_2");
                     for (k, (du, dw)) in [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0)].iter().enumerate() { self.n(*du, ht - 7, c + dw, if k % 2 == 0 { "crystal_blue" } else { "brass_slab" }); } }
                 else { self.n(0, 0, c, "aether_carved"); self.n(0, 1, c, "column_base"); self.bx(0, 2, c, 0, ht - 3, c, "column_shaft"); self.n(0, ht - 2, c, "column_capital"); self.n(0, ht - 1, c, "brass"); self.n(0, ht, c, "crystal_blue_point_up_1"); } }
-            Arch::Palais => { // un grand corps à terrasses, une cour d'honneur, quatre tours d'angle, le donjon central et sa flèche de cristal
-                let mid = (14 + w1 - 30) / 2;
-                self.body(u0 + 2, 0, u1 - 2, w1 - 12, 0, 15, false); self.body(u0 + 12, 6, u1 - 12, w1 - 22, 15, 25, false); self.body(-12, 14, 12, w1 - 30, 25, 34, false);
-                self.colonnade(-14, 14, w1 - 10, 1, 12, 2); self.door(0, w1 - 12, 0, 7, 9); self.steps(-16, 16, w1 - 11, 5);
-                // la tour centrale : un fût de verre d'Éther serti de marbre, un second étage, une coupole d'or, la couronne de
-                // cristal au plafond du monde ; autour, des anneaux d'or qui flottent sans appui, sertis de cristaux, et quatre
-                // colonnes de lumière
-                self.body(-9, mid - 9, 9, mid + 9, 34, 48, true); self.body(-6, mid - 6, 6, mid + 6, 48, 52, false); for (a, b) in [(-6, mid - 6), (6, mid + 6)] { self.bx(-6, 49, b, 6, 51, b, "aether_alloy_circuit"); self.bx(a, 49, mid - 6, a, 51, mid + 6, "aether_alloy_circuit"); } self.dome(0, mid, 53, 5, "brass");
-                for (r, v, from) in [(15.5, 40, 9), (12.5, 47, 9), (9.5, 52, 6)] { for (du, dw) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { for t in from..=r as i32 { self.n(du * t, v, mid + dw * t, "brass_slab"); } } self.ring(0, mid, v, r, true); }
-                for (u, w) in [(-11, mid - 11), (11, mid - 11), (-11, mid + 11), (11, mid + 11)] { self.bx(u, 35, w, u, 46, w, "light_beam"); self.n(u, 34, w, "crystal_blue"); self.n(u, 47, w, "crystal_blue_point_up_2"); }
-                for (u, w, h) in [(u0 + 6, 4, 44), (u1 - 6, 4, 44), (u0 + 6, w1 - 16, 38), (u1 - 6, w1 - 16, 38)] { self.tower(u, w, 0, 5, h); for v in [h / 2, h / 2 + 1, h / 2 + 2] { self.t(u, v, w + 6, "banner_blue", 0); }
-                    for (du, dw) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { for t in 5..=7 { self.n(u + du * t, h - 3, w + dw * t, "brass_slab"); } }
-                    self.ring(u, w, h - 3, 7.5, true); }
-                for (u, w) in [(u0 + 12, 6), (u1 - 12, 6), (u0 + 12, w1 - 22), (u1 - 12, w1 - 22)] { self.spire(u, w, 26, 14); } for (u, w) in [(-12, 14), (12, 14), (-12, w1 - 30), (12, w1 - 30)] { self.spire(u, w, 35, 16); }
-                for u in [-24, -12, 12, 24] { self.t(u, 14, w1 - 11, "banner_blue", 0); self.t(u, 15, w1 - 11, "banner_blue", 0); }
-                self.palais_interieur(w1); for u in [-6, 6] { for w in (16..w1 - 14).step_by(6) { self.n(u, 1, w, "column_base"); self.bx(u, 2, w, u, 15, w, "column_shaft"); self.n(u, 16, w, "column_capital"); } }
-                for (u, w) in [(u0 + 2, w1), (u1 - 2, w1), (u0 + 14, w1 - 3), (u1 - 14, w1 - 3)] { self.tree(u, w, 0); } }
+            Arch::Palais => self.palais(), // le palais de l'Éternité (aeth_palais.rs)
         }
     }
 }

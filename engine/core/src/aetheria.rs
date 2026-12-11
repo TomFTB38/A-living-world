@@ -201,6 +201,10 @@ pub fn placed(name: &str) -> Option<([i32; 4], i32, i32)> {
         (place_of(m, o[0] + bu, o[1] + bw, rot).0, y, h) }).min_by_key(|(r, _, _)| (r[0] + r[2]).pow(2) + (r[1] + r[3]).pow(2))
 }
 /// Le même, mais l'exemplaire le plus proche du point local `at` (le laboratoire des Terres corrompues, pas celui de la ville).
+/// L'origine du modèle du palais de l'Éternité (local) : le point (u, v, w) = (0, 0, 0) du repère de `aeth_palais.rs`.
+pub fn palais_origine() -> [i32; 3] { let m = crate::aeth_patrons::MODELS.iter().find(|m| m.name == "palais de l'Éternité").unwrap(); let (_, o) = place_of(m, PALACE[0], PALACE[1], 0); [o[0], L5 + 1, o[1]] }
+/// Un point du repère du palais (u, v, w) en coordonnées locales de la capitale.
+pub fn palais(u: i32, v: i32, w: i32) -> [i32; 3] { let o = palais_origine(); [o[0] + u, o[1] + v, o[2] + w] }
 pub fn placed_near(name: &str, at: [i32; 2]) -> Option<([i32; 4], i32, i32)> { near_in(&layout().placed, name, at) }
 fn near_in(list: &[(&'static str, [i32; 2], i32, u8)], name: &str, at: [i32; 2]) -> Option<([i32; 4], i32, i32)> {
     let m = crate::aeth_patrons::MODELS.iter().find(|m| m.name == name)?;
@@ -586,9 +590,6 @@ fn city(b: &mut B) {
     let pe = model("puits d'Éther"); let (_, peo) = place_of(pe, PLAZA[0], PLAZA[1], 0); put_model(b, pe, peo, L0, 0, 6);
     // la table du conseil, sur le parvis (la réunion des cinq dirigeants, quête 25)
     for q in crate::guerre::table_reunion() { b.n(q[0], q[1], q[2], "table"); }
-    // le long de la façade du palais, sur le parvis : des fougères et des fleurs en pots, et quatre réverbères
-    for u in (-42i32..=42).step_by(4) { if u.abs() > 18 { b.n(PALACE[0] + u, L5 + 1, PALACE[1] + 30, if (u / 4) % 2 == 0 { "potted_fern" } else { "flower_pot" }); } }
-    for u in [-22, 22, -40, 40] { let (x, z) = (PALACE[0] + u, PALACE[1] + 32); b.n(x, L5 + 1, z, "aether_carved"); b.put([x, L5 + 2, z], [x, L5 + 3, z], "stone_pillar"); b.n(x, L5 + 4, z, "lantern"); }
     // deux colosses gardent le parvis du palais, de part et d'autre de la grande avenue du sud
     for (n, u) in [("colosse de Zeus", PALACE[0] - 21), ("colosse d'Athéna", PALACE[0] + 21)] { let m = model(n); let (_, o) = place_of(m, u, PALACE[1] + 48, 0); put_model(b, m, o, L5, 0, 5); }
     // le portail dimensionnel, la plate-forme d'arrivée et son escalier

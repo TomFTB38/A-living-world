@@ -23,7 +23,7 @@
 //! À bout de forces, il se rend : à genoux devant le trône. On décide de son sort (l'épargner, l'emprisonner si l'on tient la
 //! caserne et ses cachots, l'exiler si les routes ou la Citadelle l'accueillent, le tuer). Puis la faction victorieuse prend
 //! toute la cité : chaque quartier, et les bannières du palais, à ses couleurs.
-use crate::aetheria::{world, PALACE};
+use crate::aetheria::world;
 use crate::blocks::{by_name, Id, BLOCKS};
 use crate::guerre::{DE, FACTIONS, SECTEURS};
 use crate::hostile::Ai;
@@ -52,42 +52,48 @@ fn id(n: &str) -> Id { by_name(n).unwrap_or(0) }
 fn nom(b: Option<Id>) -> &'static str { b.map_or("", |b| BLOCKS[b as usize].name) }
 fn centre(q: [i32; 3]) -> [f64; 3] { let w = world(q); [w[0] as f64 + 0.5, w[1] as f64, w[2] as f64 + 0.5] }
 fn d2(a: [f64; 3], b: [f64; 3]) -> f64 { (a[0] - b[0]).hypot(a[2] - b[2]) }
-fn p(u: i32, y: i32, w: i32) -> [i32; 3] { [PALACE[0] + u, y, PALACE[1] + w] }
 
-/// Le sol de la grande salle (le bloc ; on marche un au-dessus), ses coins intérieurs (local).
-pub const SOL: i32 = 63; pub fn salle() -> ([i32; 3], [i32; 3]) { (p(-44, SOL, -36), p(44, SOL + 14, 24)) } // (depuis le sol même : le tapis rouge, au milieu, est une bannière où l'on s'enfonce)
-/// Le trône ; où se tient le vaincu.
-pub fn trone() -> [i32; 3] { p(0, SOL + 2, -25) } // (sur son estrade)
-pub fn genoux() -> [i32; 3] { p(0, SOL + 1, -19) }
-/// La herse de l'entrée principale (ses cases), la garde sur les marches.
-pub fn herse() -> Vec<[i32; 3]> { (-3..=3).flat_map(|u| (SOL + 1..=SOL + 10).map(move |y| p(u, y, 25))).collect() }
-pub fn marches() -> [i32; 3] { p(0, SOL + 1, 30) }
-/// Les souterrains : la trappe du parvis, celle de la salle (la case de la trappe).
-pub fn trappe_parvis() -> [i32; 3] { p(-40, SOL - 1, 33) } pub fn trappe_salle() -> [i32; 3] { p(-40, SOL, 5) }
-/// Les toits : le pied de l'échelle de la façade, la trappe du toit.
-pub fn echelle_toit() -> [i32; 3] { p(30, SOL + 1, 26) } pub fn trappe_toit() -> [i32; 3] { p(30, SOL + 15, 20) }
-/// La galerie technique (la porte de service, à l'est) et son panneau ; la porte des ambassades (à l'ouest).
-pub fn porte_service() -> Vec<[i32; 3]> { (SOL + 1..=SOL + 3).map(|y| p(45, y, -2)).collect() } pub fn panneau() -> [i32; 3] { p(47, SOL, -1) }
-pub fn porte_ambassade() -> Vec<[i32; 3]> { (SOL + 1..=SOL + 3).map(|y| p(-45, y, -2)).collect() }
-/// Les piliers d'or de Seraphis.
-pub fn piliers() -> [[i32; 3]; 2] { [p(-8, SOL + 1, -18), p(8, SOL + 1, -18)] }
+/// Un point du palais, dans le repère de son modèle (`aeth_palais.rs` : u d'ouest en est, w du fond à la façade, v la
+/// hauteur au-dessus du parvis), en coordonnées locales.
+fn pal(u: i32, v: i32, w: i32) -> [i32; 3] { crate::aetheria::palais(u, v, w) }
+/// Le niveau du parvis (on y marche) ; le rez-de-chaussée du palais est trois blocs plus haut.
+pub const SOL: i32 = 63;
+/// La salle du trône (ses coins intérieurs, depuis le sol même).
+pub fn salle() -> ([i32; 3], [i32; 3]) { (pal(-17, 2, 2), pal(17, 26, 21)) }
+/// Le trône ; où se tient le vaincu (au pied de l'estrade).
+pub fn trone() -> [i32; 3] { pal(0, 6, 3) }
+pub fn genoux() -> [i32; 3] { pal(0, 3, 10) }
+/// La herse de l'entrée principale (ses cases : toute la baie de la grande porte), la garde au bas du grand escalier.
+pub fn herse() -> Vec<[i32; 3]> { (-4..=4).flat_map(|u| (3..=12).map(move |v| pal(u, v, 67))).collect() }
+pub fn marches() -> [i32; 3] { pal(0, 0, 74) }
+/// Les souterrains : la trappe du parvis (dans le jardin ouest ; un tunnel mène aux celliers du sous-sol), et la trappe
+/// de l'armurerie de la garde (une échelle monte des cellules du sous-sol), le chemin le plus court vers la salle du trône.
+pub fn trappe_parvis() -> [i32; 3] { pal(-40, -1, 72) } pub fn trappe_salle() -> [i32; 3] { pal(-42, 2, 15) }
+/// Le tunnel : son sol (le bloc), sa case du milieu.
+pub fn tunnel() -> [i32; 3] { pal(-40, -4, 68) }
+/// Les toits : le pied de l'échelle de la façade (côté est), la trappe du toit (elle descend dans la chambre royale).
+pub fn echelle_toit() -> [i32; 3] { pal(35, 0, 68) } pub fn trappe_toit() -> [i32; 3] { pal(30, 32, 60) }
+/// La galerie technique (la porte de service, à l'est) et son panneau ; la porte des ambassades (à l'ouest) : des
+/// barreaux d'alliage, posés par le palais lui-même.
+pub fn porte_service() -> Vec<[i32; 3]> { (3..=5).flat_map(|v| [pal(45, v, 30), pal(45, v, 31)]).collect() } pub fn panneau() -> [i32; 3] { pal(46, 1, 33) }
+pub fn porte_ambassade() -> Vec<[i32; 3]> { (3..=5).flat_map(|v| [pal(-45, v, 56), pal(-45, v, 57)]).collect() }
+/// Les piliers d'or de Seraphis (de part et d'autre de l'allée, devant l'estrade).
+pub fn piliers() -> [[i32; 3]; 2] { [pal(-6, 3, 13), pal(6, 3, 13)] }
 
-/// Les chemins du palais, dans le plan de la cité (après le palais) : le souterrain, l'échelle et la trappe du toit, la
-/// porte de service et la porte des ambassades (des barreaux d'alliage), le panneau d'accès.
+/// Les chemins du palais, dans le plan de la cité (après le palais) : la trappe du parvis et le tunnel jusqu'aux celliers,
+/// l'échelle de la façade jusqu'au toit, la trappe du toit ouverte (les portes latérales, leurs marches et le panneau
+/// d'accès sont ceux du palais).
 pub fn bati_palais(put: &mut dyn FnMut([i32; 3], [i32; 3], &str)) {
     let one = |put: &mut dyn FnMut([i32; 3], [i32; 3], &str), q: [i32; 3], n: &str| put(q, q, n);
-    // le souterrain : la trappe du parvis, l'échelle, le tunnel (sol à y 54) vers le nord, sous la façade, l'échelle et la trappe de la salle
-    let (a, b) = (trappe_parvis(), trappe_salle()); let f = 54;
-    put([a[0] - 1, f + 1, b[2]], [a[0] + 1, f + 3, a[2]], "air"); put([a[0] - 1, f, b[2]], [a[0] + 1, f, a[2]], "stone_bricks");
+    // le souterrain : la trappe dans le jardin ouest, l'échelle, le tunnel (trois de large) vers le nord, sous la façade,
+    // jusqu'au mur sud des celliers (w 64)
+    let a = trappe_parvis(); let f = tunnel()[1] - 1; let (n0, n1) = (pal(-41, 0, 64), pal(-39, 0, 72));
+    put([n0[0], f + 1, n0[2]], [n1[0], f + 3, n1[2]], "air"); put([n0[0], f, n0[2]], [n1[0], f, n1[2]], "stone_bricks"); put([n0[0], f + 4, n0[2] + 1], [n1[0], f + 4, n1[2]], "stone_bricks");
     for y in f + 1..a[1] { one(put, [a[0], y, a[2]], "ladder"); } one(put, a, "trapdoor_open");
-    for y in f + 1..b[1] { one(put, [b[0], y, b[2]], "ladder"); } one(put, b, "trapdoor_open");
-    for w in (b[2] + 2..a[2]).step_by(7) { one(put, [a[0] - 1, f + 3, w], "lantern"); } // (pendues au plafond de roche, juste au-dessus)
-    // les toits : l'échelle contre la façade sud, du parvis au toit ; la trappe du toit et l'échelle qui descend dans la salle
-    let e = echelle_toit(); for y in e[1]..=SOL + 16 { one(put, [e[0], y, e[2]], "ladder"); } one(put, [e[0], SOL + 16, e[2] - 1], "air"); // (un balustre de moins, au bord du toit, pour passer)
-    let t = trappe_toit(); one(put, t, "trapdoor_open"); for y in SOL + 1..t[1] { one(put, [t[0], y, t[2]], "ladder"); }
-    // la galerie technique et les ambassades : des barreaux d'alliage dans le mur, le panneau d'accès (un levier sur un socle de circuits)
-    for q in porte_service() { one(put, q, "aether_alloy_lattice"); } for q in porte_ambassade() { one(put, q, "aether_alloy_lattice"); }
-    let pn = panneau(); one(put, [pn[0], pn[1] - 1, pn[2]], "aether_alloy_circuit"); one(put, pn, "lever");
+    one(put, [a[0] - 1, f + 3, a[2] - 4], "lantern");
+    // les toits : l'échelle contre la façade sud, du parvis au toit (un balustre de moins, en haut, pour passer)
+    let e = echelle_toit(); let haut = pal(0, 33, 0)[1]; for y in e[1]..=haut { one(put, [e[0], y, e[2]], "ladder"); } one(put, [e[0], haut, e[2] - 1], "air");
+    one(put, trappe_toit(), "trapdoor_open");
 }
 
 impl Session {
@@ -122,7 +128,7 @@ impl Session {
         if !porte_ouverte && self.world.get(h0[0], h0[1], h0[2]) == Some(0) { let v: Vec<(i32, i32, i32, Id)> = h.iter().map(|q| world(*q)).filter(|q| self.world.get(q[0], q[1], q[2]) == Some(0)).map(|q| (q[0], q[1], q[2], id("iron_bars"))).collect(); self.world.edit_many(&v); self.dirty = true; }
         // les gardes des chemins, à l'approche
         if !self.aeth.siege.gardes && d2(me, front) < 45.0 { self.aeth.siege.gardes = true; let n = if self.flag("aeth_pris_industriel") { GARDE - 2 } else { GARDE };
-            self.gardes_de(front, n, G_ROUTE, false); let t = centre([trappe_parvis()[0], 55, 18]); self.gardes_de(t, 2, G_ROUTE + 1, false); let r = centre(p(30, SOL + 16, 20)); self.gardes_de(r, 2, G_ROUTE + 2, true);
+            self.gardes_de(front, n, G_ROUTE, false); let t = centre(tunnel()); self.gardes_de(t, 2, G_ROUTE + 1, false); let r = centre(pal(30, 33, 56)); self.gardes_de(r, 2, G_ROUTE + 2, true);
             if self.flag("aeth_pris_industriel") { self.notes.push("Vos automates de l'industrie occupent une partie de la garde de la grande porte : deux gardes de moins.".into()); } }
         if self.aeth.siege.gardes && !porte_ouverte && self.vivants_siege(G_ROUTE) == 0 { self.camp.flags.insert("aeth_herse_levee".into()); let v: Vec<(i32, i32, i32, Id)> = h.iter().map(|q| { let q = world(*q); (q[0], q[1], q[2], 0) }).filter(|x| nom(self.world.get(x.0, x.1, x.2)) == "iron_bars").collect(); self.world.edit_many(&v); self.dirty = true;
             self.notes.push("La garde de la grande porte est tombée : vos partisans lèvent la herse.".into()); }
@@ -143,7 +149,7 @@ impl Session {
         let r = if pres(herse()[3], 4.0) { Some(0) } else if pres(trappe_salle(), 3.0) || pres(trappe_parvis(), 3.0) { Some(1) } else if pres(trappe_toit(), 3.0) || pres(echelle_toit(), 2.5) { Some(2) } else if pres(porte_service()[0], 3.0) { Some(3) } else if pres(porte_ambassade()[0], 3.0) { Some(4) } else { None };
         if r.is_some() { self.aeth.siege.route = r; }
         if self.dans_salle(me) && !self.flag("aeth_palais_pris") { let r = self.aeth.siege.route.unwrap_or(0); self.camp.flags.insert("aeth_palais_pris".into()); self.camp.flags.insert(format!("aeth_route_{}", ROUTES[r])); self.dirty = true;
-            self.notes.push(format!("Vous voilà dans la grande salle du palais, par {}. Au fond, devant le trône, on vous attend.", ["la grande porte", "les souterrains", "les toits", "la galerie technique", "les ambassades"][r])); }
+            self.notes.push(format!("Vous voilà dans la salle du trône, par {}. Au fond, devant le trône, on vous attend.", ["la grande porte", "les souterrains", "les toits", "la galerie technique", "les ambassades"][r])); }
     }
 
     fn duel_tick(&mut self, adv: usize, dt: f64, me: [f64; 3]) {
@@ -194,7 +200,7 @@ impl Session {
                 if self.aeth.siege.cd[3] <= 0.0 { self.aeth.siege.cd[3] = 8.0; let (dx, dz) = (me[0] - b[0], me[2] - b[2]); let l = dx.hypot(dz).max(0.5); if !self.creative && !self.player.fly { self.player.v = [dx / l * 6.0, 9.5, dz / l * 6.0]; self.player.ground = false; } self.notes.push("Lysandra lève la main : la pesanteur vous lâche, puis vous rattrape.".into()); }
                 if self.aeth.siege.cd[4] <= 0.0 { self.aeth.siege.cd[4] = 4.5; self.aeth.siege.orbes.push((me, -1.0)); }
                 let mut mal = 0.0; for o in self.aeth.siege.orbes.iter_mut() { o.1 += dt; if o.1 > 0.0 && d2(me, o.0) < 1.8 && (me[1] - o.0[1]).abs() < 2.5 { mal += 6.0 * dt; } } self.aeth.siege.orbes.retain(|o| o.1 < 5.0); if mal > 0.0 { self.harm(mal, "Un orbe du Néant", false); }
-                if self.aeth.siege.cd[2] <= 0.0 { self.aeth.siege.cd[2] = 10.0; let a = self.aeth.siege.t * 2.3; let c = centre(p((a.cos() * 22.0) as i32, SOL + 1, -6 + (a.sin() * 14.0) as i32)); let f = &mut self.horde.foes[i]; f.p = [c[0], c[1] + 2.0, c[2]]; self.notes.push("Lysandra se dissout et reparaît à l'autre bout de la salle.".into()); } }
+                if self.aeth.siege.cd[2] <= 0.0 { self.aeth.siege.cd[2] = 10.0; let a = self.aeth.siege.t * 2.3; let c = centre(pal((a.cos() * 7.0) as i32, 3, 12 + (a.sin() * 6.0) as i32)); let f = &mut self.horde.foes[i]; f.p = [c[0], c[1] + 2.0, c[2]]; self.notes.push("Lysandra se dissout et reparaît à l'autre bout de la salle.".into()); } }
         }
         if let Some((t, _, _)) = self.aeth.siege.trait_ { if self.elapsed - t > 0.25 { self.aeth.siege.trait_ = None; } }
         // les blessures se referment tant qu'il est protégé ; un coup mortel ne l'achève pas : il se rend
@@ -229,7 +235,7 @@ impl Session {
         // (on repeint ce qui est chargé, toutes les trois secondes, jusqu'à ce que tout le palais l'ait été)
         if self.flag("aeth_palais_couleurs") { return; } let me = self.player.p; if d2(me, centre(trone())) > 90.0 { return; }
         self.aeth.siege.t += 1.0 / 60.0; if self.aeth.siege.t < 3.0 { return; } self.aeth.siege.t = 0.0;
-        let (a, b) = (world(p(-50, 60, -42)), world(p(50, 130, 32))); let tout = [a, b, [a[0], 60, b[2]], [b[0], 60, a[2]]].iter().all(|q| self.world.get(q[0], q[1], q[2]).is_some());
+        let (a, b) = (world(pal(-50, -3, -5)), world(pal(50, 64, 80))); let tout = [a, b, [a[0], 60, b[2]], [b[0], 60, a[2]]].iter().all(|q| self.world.get(q[0], q[1], q[2]).is_some());
         let veut = id(FACTIONS[moi].3); let mut v = Vec::new();
         for x in a[0]..=b[0] { for z in a[2]..=b[2] { if self.world.get(x, 64, z).is_none() { continue; } for y in a[1]..=b[1] { if let Some(bk) = self.world.get(x, y, z) { let n = BLOCKS[bk as usize].name; if n.starts_with("banner_") && n != "banner_red" && bk != veut { v.push((x, y, z, veut)); } } } } }
         if !v.is_empty() { self.world.edit_many(&v); self.dirty = true; } if tout { self.camp.flags.insert("aeth_palais_couleurs".into()); }

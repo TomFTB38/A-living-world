@@ -1263,8 +1263,8 @@ fn capture(a: &[String]) {
                 let (pu, pw) = (alw_core::aetheria::PLAZA[0], alw_core::aetheria::PLAZA[1]); s.player.p = w([pu - 17, 4, pw + 6]); }
             "decor" => { // le mobilier d'une rue de la ville moyenne : un banc entre deux pots, des réverbères, des fougères
                 s.player.fly = true; s.creative = true; s.player.p = w([57, 55, 186]); }
-            "palais_salle" => { // la grande salle du palais, vue de l'angle sud-est : les tablées du banquet, les reliques, l'estrade
-                s.player.fly = true; s.creative = true; s.player.p = w([36, alw_core::siege::SOL + 8, 20]); }
+            k if alw_core::aeth_patrons::palais::vue(k).is_some() => { // le palais de l'Éternité : ses salles (aeth_palais.rs, VUES)
+                let (c, _) = alw_core::aeth_patrons::palais::vue(k).unwrap(); s.player.fly = true; s.creative = true; s.player.p = w(c); }
             "maison" => { // l'intérieur d'une maison de la ville basse : le salon, ses meubles, son tapis, son lustre
                 s.player.fly = true; s.creative = true; let (r, y, _) = alw_core::aetheria::placed_near("maison résidentielle", alw_core::aetheria::PLAZA).unwrap_or(([0, 0, 4, 4], 22, 0));
                 s.player.p = w([(r[0] + r[2]) / 2 + 1, y + 2, (r[1] + r[3]) / 2 + 1]); }
@@ -1273,7 +1273,7 @@ fn capture(a: &[String]) {
                 s.creative = true; s.player.fly = true; let m = alw_core::siege::marches(); s.player.p = w([m[0] + 14, m[1] + 6, m[2] + 22]); }
             "duel" => { // le dernier adversaire : Seraphis devant le trône, entre ses deux piliers d'or
                 for q in 1..=29 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } for f in ["aeth_faction_libres", "aeth_faction_choisie"] { s.camp.flags.insert(f.into()); }
-                s.creative = true; s.player.fly = true; s.player.p = w([6, alw_core::siege::SOL + 4, 2]); }
+                s.creative = true; s.player.fly = true; s.player.p = w(alw_core::aetheria::palais(7, 6, 19)); }
             "reunion" => { // la réunion des cinq dirigeants, sur le parvis du palais, autour de la table du Conseil
                 for q in 1..=24 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } for c in ["seraphis", "elara", "kaelos", "orvann", "lysandra"] { let _ = s.camp_do(&format!("place {c}")); }
                 s.player.fly = true; s.player.p = w([alw_core::aetheria::PALACE[0] + 3, alw_core::aetheria::L5 + 3, alw_core::aetheria::PALACE[1] + 47]); }
@@ -1353,10 +1353,10 @@ fn capture(a: &[String]) {
             "temple" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([0, z.f + 14, 640])); }
             "crise" => { look_at(&mut s, w([alw_core::aetheria::PLAZA[0], alw_core::aetheria::L0 + 6, alw_core::aetheria::PLAZA[1]])); }
             "decor" => { look_at(&mut s, w([51, 50, 179])); }
-            "palais_salle" => { look_at(&mut s, w([-22, alw_core::siege::SOL + 1, -12])); }
+            k if alw_core::aeth_patrons::palais::vue(k).is_some() => { let (_, t) = alw_core::aeth_patrons::palais::vue(k).unwrap(); look_at(&mut s, w(t)); }
             "maison" => { let (r, y, _) = alw_core::aetheria::placed_near("maison résidentielle", alw_core::aetheria::PLAZA).unwrap_or(([0, 0, 4, 4], 22, 0)); look_at(&mut s, w([r[0] + 1, y + 2, r[1] + 1])); }
             "siege" => { let m = alw_core::siege::marches(); look_at(&mut s, w([m[0], m[1] + 4, m[2] - 5])); }
-            "duel" => { look_at(&mut s, w([0, alw_core::siege::SOL + 2, -19])); }
+            "duel" => { look_at(&mut s, w(alw_core::aetheria::palais(0, 5, 8))); }
             "reunion" => { look_at(&mut s, w([alw_core::aetheria::PALACE[0], alw_core::aetheria::L5 + 2, alw_core::aetheria::PALACE[1] + 36])); }
             "quartier" => { let e = alw_core::guerre::etendards()[1].unwrap(); look_at(&mut s, w([e.pied[0], e.pied[1] + 2, e.pied[2]])); }
             "azrael" => { let (pu, pw) = (alw_core::aetheria::PLAZA[0], alw_core::aetheria::PLAZA[1]); let t = s.azrael_ici().map(|i| s.horde.foes[i].p).unwrap_or(w([pu, 1, pw + 15])); look_at(&mut s, [t[0], t[1] + 1.5, t[2]]); }
