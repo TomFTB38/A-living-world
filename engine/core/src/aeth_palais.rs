@@ -70,7 +70,7 @@ pub fn dans_salle(u: i32, v: i32, w: i32) -> bool { SALLES.iter().any(|s| { let 
 /// Les vues du palais pour les captures : le nom de la scène, la caméra, le point regardé (repère du modèle).
 pub const VUES: &[(&str, [i32; 3], [i32; 3])] = &[
     ("palais_facade", [34, 26, 118], [0, 18, 50]), ("palais_hall", [6, 10, 64], [-2, 9, 48]), ("palais_conseil", [-9, 22, 44], [0, 15, 33]),
-    ("palais_archives", [-17, 22, 62], [-38, 17, 52]), ("palais_chambre", [41, 28, 63], [33, 25, 52]), ("palais_jardin", [-33, 9, 42], [-22, 4, 29]),
+    ("palais_archives", [-16, 19, 60], [-40, 20, 50]), ("palais_trone", [0, 10, 21], [0, 9, 3]), ("palais_chambre", [41, 28, 63], [33, 25, 52]), ("palais_jardin", [-33, 9, 42], [-22, 4, 29]),
     ("palais_sanctuaire", [-9, -11, 4], [0, -16, 15]),
 ];
 pub fn vue(nom: &str) -> Option<([i32; 3], [i32; 3])> { VUES.iter().find(|v| v.0 == nom).map(|v| (super::super::aetheria::palais(v.1[0], v.1[1], v.1[2]), super::super::aetheria::palais(v.2[0], v.2[1], v.2[2]))) }
@@ -204,9 +204,15 @@ impl F<'_> {
         // portes latérales ; derrière le trône, l'entrée (scellée) du passage vers le Prisme
         self.bx(-2, SOL_RDC, 10, 2, SOL_RDC, 21, "carpet_blue"); self.bx(-1, SOL_RDC, 10, 1, SOL_RDC, 21, "carpet_red");
         self.bx(-6, v, 2, 6, v, 7, "aether_marble"); self.bx(-4, v + 1, 2, 4, v + 1, 5, "aether_marble"); self.bx(-2, v + 2, 2, 2, v + 2, 4, "brass_dark");
-        for u in -6..=6 { self.t(u, v, 8, "aether_marble_stairs", 0); } for u in -4..=4 { self.t(u, v + 1, 6, "aether_marble_stairs", 0); } for u in -2..=2 { self.t(u, v + 2, 5, "aether_marble_stairs", 0); }
-        self.n(0, v + 3, 3, "throne"); for u in [-1, 1] { self.n(u, v + 3, 3, "crystal_blue_point_up_1"); } self.bx(-2, v + 3, 2, 2, v + 6, 2, "aether_marble"); self.bx(-1, v + 7, 2, 1, v + 8, 2, "crystal_blue");
+        for u in -6..=6 { self.t(u, v, 8, "aether_marble_stairs", 2); } for u in -4..=4 { self.t(u, v + 1, 6, "aether_marble_stairs", 2); } for u in -2..=2 { self.t(u, v + 2, 5, "aether_marble_stairs", 2); }
+        self.t(0, v + 3, 3, "throne", 2); for u in [-1, 1] { self.n(u, v + 3, 3, "crystal_blue_point_up_1"); } self.bx(-2, v + 3, 2, 2, v + 6, 2, "aether_marble"); self.bx(-1, v + 7, 2, 1, v + 8, 2, "crystal_blue");
         for (u, w) in [(-9, 4), (9, 4)] { self.statuette(u, v, w); }
+        // le dossier du trône (un éventail d'or et de cristaux contre le mur du fond), le baldaquin sur ses quatre colonnes
+        for (du, h) in [(-3, 5), (-2, 7), (-1, 9), (0, 10), (1, 9), (2, 7), (3, 5)] { self.bx(du, v + 3, 1, du, v + 2 + h, 1, "aether_gold"); self.n(du, v + 3 + h, 1, if du == 0 { "crystal_blue_point_up_2" } else { "crystal_blue_point_up_1" }); }
+        for (du, dv) in [(0, 8), (-1, 6), (1, 6), (0, 5)] { self.n(du, v + 3 + dv, 2, "crystal_blue"); }
+        for (u, w) in [(-4, 2), (4, 2), (-4, 6), (4, 6)] { let b = if w == 2 { v + 2 } else { v + 2 }; self.bx(u, b, w, u, v + 11, w, "brass"); }
+        self.bx(-4, v + 12, 2, 4, v + 12, 6, "aether_gold_slab"); for u in [-2, 0, 2] { for k in 0..3 { self.brut_t(u, v + 11 - k, 6, "banner_blue", 0); } }
+        for (u, w) in [(-6, 7), (6, 7)] { self.n(u, v + 1, w, "brazier_stand"); } for w in (11..=19).step_by(4) { for u in [-4, 4] { self.n(u, v, w, "brazier_stand"); } }
         for w in (8..=20).step_by(4) { for u in [-10, 10] { self.colonne(u, w, v, 24); } }
         for u in [-16, 16] { for w in (4..=16).step_by(4) { for k in 0..5 { self.brut_t(u + if u < 0 { -1 } else { 1 }, v + 15 + k, w, "banner_blue", if u < 0 { 1 } else { 3 }); } } }
         // la baie vitrée du fond, sur deux étages
@@ -215,13 +221,13 @@ impl F<'_> {
         for (a, b, e) in [(-17, -14, -13), (14, 17, 13)] { self.bx(a, SOL_N1, 3, b, SOL_N1, 21, "polished_stone"); for w in 3..=21 { self.n(if a < 0 { b } else { a }, SOL_N1 + 1, w, "balustrade_stone"); } let _ = e; }
         // des cristaux suspendus et des lustres
         for (u, w) in [(-5, 10), (5, 10), (-5, 18), (5, 18), (0, 14)] { self.bx(u, v + 18, w, u, 26, w, "chain"); self.n(u, v + 17, w, "crystal_blue"); self.n(u, v + 16, w, "crystal_blue_point_down_2"); }
-        for w in [8, 16] { for u in [-13, 13] { self.lustre_a(u, v + 9, w, 27); } }
+        for w in [6, 12, 18] { for u in [-13, 13] { self.lustre_a(u, v + 7, w, 27); } } for w in [10, 18] { self.lustre_a(0, v + 9, w, 27); }
         self.porte_w(-18, 12, 14, v, 3); self.porte_w(18, 12, 14, v, 3); // les portes secondaires
         // ---- le banquet : la table royale, des tables secondaires, des chaises, des lustres, des buffets, des tapis, l'office
         self.bx(-36, SOL_RDC, 50, -16, SOL_RDC, 62, "berber_rug");
-        for u in -33..=-19 { self.n(u, v, 55, "table"); self.n(u, v, 56, "table"); self.t(u, v, 54, "chair", 0); self.t(u, v, 57, "chair", 2); if u % 3 == 0 { self.n(u, v + 1, 55, "candelabra"); } if u % 3 == 1 { self.n(u, v + 1, 56, "bread_basket"); } }
-        self.t(-34, v, 55, "throne", 1); self.t(-18, v, 56, "armchair", 3);
-        for (u0, w) in [(-34, 50), (-34, 61), (-22, 50), (-22, 61)] { for u in u0..u0 + 6 { self.n(u, v, w, "table"); if u % 2 == 0 { self.n(u, v + 1, w, "bottles"); } } for u in u0..u0 + 6 { self.t(u, v, if w == 50 { 51 } else { 60 }, "chair", if w == 50 { 2 } else { 0 }); } }
+        for u in -33..=-19 { self.n(u, v, 55, "table"); self.n(u, v, 56, "table"); self.t(u, v, 54, "chair", 2); self.t(u, v, 57, "chair", 0); if u % 3 == 0 { self.n(u, v + 1, 55, "candelabra"); } if u % 3 == 1 { self.n(u, v + 1, 56, "bread_basket"); } }
+        self.t(-34, v, 55, "throne", 3); self.t(-18, v, 56, "armchair", 1);
+        for (u0, w) in [(-34, 50), (-34, 61), (-22, 50), (-22, 61)] { for u in u0..u0 + 6 { self.n(u, v, w, "table"); if u % 2 == 0 { self.n(u, v + 1, w, "bottles"); } } for u in u0..u0 + 6 { self.t(u, v, if w == 50 { 51 } else { 60 }, "chair", if w == 50 { 0 } else { 2 }); } }
         for w in (50..=62).step_by(3) { self.n(-16, v, w, "barrel"); self.n(-36, v, w, "crate"); } for w in [52, 58] { for u in [-30, -22] { self.lustre_a(u, v + 6, w, 13); } }
         self.porte_w(-38, 56, 58, v, 3); // vers l'office
         self.escalier(-43, 50, SOL_SS1 + 1, 0, 1, 7, 3, "stone_bricks_stairs"); // l'escalier de service : des celliers (w 49) à l'office (w 57)
@@ -269,29 +275,39 @@ impl F<'_> {
         // ---- la salle du Conseil des cinq factions : une table ronde, la projection de la capitale (un cercle de cristal et un
         // rayon de lumière au-dessus du Puits en miniature), cinq sièges aux couleurs des factions, des gradins, des places
         // pour les conseillers, des balcons d'observation au deuxième étage
-        let (cu, cw) = (0, 34);
-        for du in -12i32..=12 { for dw in -12i32..=12 { let d = ((du * du + dw * dw) as f64).sqrt(); if d > 12.4 { continue; }
-            if (4.6..5.6).contains(&d) { self.n(cu + du, v, cw + dw, "round_table"); } else if (8.6..9.6).contains(&d) { self.t(cu + du, v, cw + dw, "aether_marble_stairs", if dw.abs() > du.abs() { if dw > 0 { 2 } else { 0 } } else if du > 0 { 3 } else { 1 }); }
-            else if (9.6..11.6).contains(&d) { self.n(cu + du, v, cw + dw, "aether_marble"); if d >= 10.6 { self.t(cu + du, v + 1, cw + dw, "aether_marble_stairs", if dw.abs() > du.abs() { if dw > 0 { 2 } else { 0 } } else if du > 0 { 3 } else { 1 }); } } } }
+        // trois gradins en anneaux (un, deux, trois blocs de haut) autour de l'arène, coupés par trois allées au niveau du sol
+        // (vers la porte du hall au sud, vers les galeries à l'est et à l'ouest) ; sur le bord de chaque gradin, des sièges
+        // tournés vers la table (le dossier vers l'extérieur)
+        let (cu, cw) = (0, 34); let dos = |du: i32, dw: i32| -> u8 { if dw.abs() >= du.abs() { if dw > 0 { 0 } else { 2 } } else if du > 0 { 1 } else { 3 } };
+        for du in -12i32..=12 { for dw in -11i32..=11 { let d = ((du * du + dw * dw) as f64).sqrt(); let (u, w) = (cu + du, cw + dw);
+            if (4.5..5.5).contains(&d) { self.n(u, v, w, "round_table"); continue; }
+            let allee = (du.abs() <= 1 && dw > 0) || (dw.abs() <= 1 && du.abs() > 5); if allee || d < 7.5 { continue; }
+            let h = if d < 9.0 { 1 } else if d < 10.5 { 2 } else { 3 }; self.bx(u, v, w, u, v + h - 2, w, "aether_marble"); self.n(u, v + h - 1, w, "polished_stone");
+            let bord = [7.5, 9.0, 10.5][(h - 1) as usize]; if d < bord + 0.9 && (du + dw).rem_euclid(2) == 0 { self.t(u, v + h, w, "chair", dos(du, dw)); } } }
         self.bx(cu - 1, v - 1, cw - 1, cu + 1, v - 1, cw + 1, "aether_rune"); self.n(cu, v - 1, cw, "crystal_blue"); self.bx(cu, v, cw, cu, v + 6, cw, "light_beam"); self.n(cu, v + 7, cw, "crystal_blue"); self.lustre_a(cu, v + 10, cw, 28);
         let couleurs = ["wool_white", "wool_blue", "wool_red", "wool_green", "wool_purple"]; let bannieres = ["banner_gold", "banner_blue", "banner_red", "banner_green", "banner_violet"];
-        for k in 0..5 { let a = k as f64 / 5.0 * std::f64::consts::TAU + std::f64::consts::FRAC_PI_2; let (du, dw) = ((a.cos() * 7.0).round() as i32, (a.sin() * 7.0).round() as i32);
-            self.n(cu + du, v - 1, cw + dw, couleurs[k]); self.t(cu + du, v, cw + dw, "armchair", if dw.abs() > du.abs() { if dw > 0 { 2 } else { 0 } } else if du > 0 { 3 } else { 1 });
+        for k in 0..5 { let a = k as f64 / 5.0 * std::f64::consts::TAU + std::f64::consts::FRAC_PI_2; let (du, dw) = ((a.cos() * 6.5).round() as i32, (a.sin() * 6.5).round() as i32);
+            self.n(cu + du, v - 1, cw + dw, couleurs[k]); self.t(cu + du, v, cw + dw, "armchair", dos(du, dw));
             let (bu, bw) = [(0, -11), (-12, -6), (12, -6), (-12, 8), (12, 8)][k]; for y in v + 3..=v + 7 { self.brut(cu + bu, y, cw + bw, bannieres[k]); } } // contre les murs
         self.bx(-12, SOL_N2, 23, -10, SOL_N2, 45, "polished_stone"); self.bx(10, SOL_N2, 23, 12, SOL_N2, 45, "polished_stone"); for w in 23..=45 { self.n(-10, SOL_N2 + 1, w, "balustrade_stone"); self.n(10, SOL_N2 + 1, w, "balustrade_stone"); }
         self.porte_u(46, -2, 2, v, 3); self.porte_u(47, -2, 2, v, 3); self.porte_w(-13, 33, 35, v, 3); self.porte_w(13, 33, 35, v, 3); self.porte_w(-13, 33, 35, SOL_N2 + 1, 3); self.porte_w(13, 33, 35, SOL_N2 + 1, 3);
         // ---- les archives royales, sur deux hauteurs : rayonnages contre les murs, une passerelle au deuxième (avec échelles et
         // un escalier), des tables de lecture, des cristaux de mémoire ; les archives interdites derrière des barreaux ; une
         // salle de consultation privée
-        let (a0, a1) = (-43, -15);
-        for u in a0..=a1 { for k in 0..2 { self.n(u, v + k, 48, "bookshelf"); self.n(u, v + k, 64, "bookshelf"); self.n(u, SOL_N2 + 1 + k, 48, "bookshelf"); self.n(u, SOL_N2 + 1 + k, 64, "bookshelf"); } }
-        for w in 49..=63 { if w < 55 || w > 57 { for k in 0..2 { self.n(a0, v + k, w, "bookshelf"); self.n(a0, SOL_N2 + 1 + k, w, "bookshelf"); } } }
-        self.bx(a0, SOL_N2, 48, a1, SOL_N2, 50, "planks_dark"); self.bx(a0, SOL_N2, 62, a1, SOL_N2, 64, "planks_dark"); self.bx(a0, SOL_N2, 48, a0 + 2, SOL_N2, 64, "planks_dark");
-        for u in a0 + 3..=a1 { self.n(u, SOL_N2 + 1, 51, "balustrade_wood"); self.n(u, SOL_N2 + 1, 61, "balustrade_wood"); } for w in 51..=61 { self.n(a0 + 3, SOL_N2 + 1, w, "balustrade_wood"); }
-        for w in [52, 60] { self.bx(-17, v, w, -17, SOL_N2, w, "ladder"); } self.escalier(-40, 61, v, 0, -1, 9, 2, "planks_stairs");
-        for u in [-34, -28, -22] { for w in [54, 58] { self.n(u, v, w, "table"); self.n(u + 1, v, w, "table"); self.n(u, v + 1, w, "candle"); self.n(u + 1, v + 1, w, "books_pile"); self.t(u, v, w - 1, "chair", 0); self.t(u + 1, v, w + 1, "chair", 2); } }
+        let (a0, a1) = (-43, -15); let p = SOL_N2;
+        // les rayonnages, du sol jusqu'au plafond, contre les quatre murs (la porte de l'est exceptée)
+        for y in v..=28 { for u in a0..=a1 { self.n(u, y, 48, "bookshelf"); self.n(u, y, 64, "bookshelf"); } for w in 49..=63 { self.n(a0, y, w, "bookshelf"); if !((50..=51).contains(&w) && y <= v + 2) { self.n(a1, y, w, "bookshelf"); } } }
+        // la passerelle (au niveau du deuxième étage) le long des rayonnages du nord, du sud et de l'ouest, sa balustrade
+        self.bx(a0 + 1, p, 49, a1 - 1, p, 51, "planks_dark"); self.bx(a0 + 1, p, 61, a1 - 1, p, 63, "planks_dark"); self.bx(a0 + 1, p, 49, a0 + 3, p, 63, "planks_dark");
+        for u in a0 + 4..=a1 - 1 { if u != -38 && u != -37 { self.n(u, p + 1, 52, "balustrade_wood"); } self.n(u, p + 1, 60, "balustrade_wood"); } for w in 52..=60 { self.n(a0 + 4, p + 1, w, "balustrade_wood"); }
+        self.escalier(-38, 61, v, 0, -1, 10, 2, "planks_stairs"); // l'escalier de la passerelle, de w 61 (en bas) à w 52
+        // des échelles contre les rayonnages, du sol au plafond (elles traversent la passerelle)
+        for u in [-33, -25, -19] { self.bx(u, p, 49, u, p, 49, "air"); for y in v..=28 { self.t(u, y, 49, "ladder", 2); } }
+        for u in [-30, -22] { self.bx(u, p, 63, u, p, 63, "air"); for y in v..=28 { self.t(u, y, 63, "ladder", 0); } }
+        for w in [53, 58] { self.bx(a0 + 1, p, w, a0 + 1, p, w, "air"); for y in v..=28 { self.t(a0 + 1, y, w, "ladder", 3); } }
+        for u in [-34, -28, -22] { for w in [54, 58] { self.n(u, v, w, "table"); self.n(u + 1, v, w, "table"); self.n(u, v + 1, w, "candle"); self.n(u + 1, v + 1, w, "books_pile"); self.t(u, v, w - 1, "chair", 2); self.t(u + 1, v, w + 1, "chair", 0); } }
         for u in [-31, -25] { self.n(u, v, 56, "aether_carved"); self.n(u, v + 1, 56, "crystal_violet_point_up_1"); } for w in [53, 59] { for u in [-34, -24] { self.lustre_a(u, v + 7, w, 29); } }
-        self.bx(-43, v, 55, -40, v + 2, 55, "iron_bars"); self.n(-42, v, 52, "rune_chest"); self.n(-41, v, 52, "rune_chest"); // les archives interdites (un coin fermé)
+        self.bx(-42, v, 55, -40, v + 2, 55, "iron_bars"); self.n(-42, v, 52, "rune_chest"); self.n(-41, v, 52, "rune_chest"); // les archives interdites (un coin fermé)
         self.porte_w(-14, 50, 51, v, 3); // depuis le balcon du hall
         // ---- le quartier diplomatique : un couloir, et chaque pièce meublée ; de petites terrasses sur la façade
         self.piece(Piece::Salle, 15, 48, 27, 53, v, 9); self.piece(Piece::Bibliotheque, 29, 48, 35, 53, v, 9); self.piece(Piece::Salle, 37, 48, 43, 53, v, 9);
@@ -312,7 +328,7 @@ impl F<'_> {
     fn appartement(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32, h: i32) {
         let wm = (w0 + w1) / 2; self.bx(u0, v, wm, u1, v + h - 1, wm, "aether_marble"); self.air((u0 + u1) / 2, v, wm, (u0 + u1) / 2, v + 2, wm);
         self.piece(Piece::Chambre, u0, w0, u1, wm - 1, v, h); self.piece(Piece::Salon, u0, wm + 1, u1, w1, v, h);
-        self.n(u1, v, wm - 2, "wardrobe"); self.n(u0, v, wm + 2, "writing_desk"); self.t(u0 + 1, v, wm + 2, "chair", 3); self.n(u1, v, wm + 2, "cauldron"); self.n(u1, v, wm + 3, "bucket");
+        self.n(u1, v, wm - 2, "wardrobe"); self.n(u0, v, wm + 2, "writing_desk"); self.t(u0 + 1, v, wm + 2, "chair", 1); self.n(u1, v, wm + 2, "cauldron"); self.n(u1, v, wm + 3, "bucket");
     }
 
     fn deuxieme(&mut self) {
@@ -325,7 +341,7 @@ impl F<'_> {
         for u in 16..=24 { self.n(u, v, 64, "wardrobe"); } for u in 16..=24 { if u % 2 == 0 { self.n(u, v, 59, "dresser"); } } self.n(20, v, 62, "sun_mirror");
         self.bx(17, SOL_N2, 50, 23, SOL_N2, 55, "aether_marble"); self.bx(18, v - 1, 51, 22, v - 1, 54, "water"); for u in 17..=23 { self.n(u, v, 50, "aether_carved"); self.n(u, v, 55, "aether_carved"); } for w in 51..=54 { self.n(17, v, w, "aether_carved"); self.n(23, v, w, "aether_carved"); } self.n(16, v, 49, "flower_pot");
         self.piece(Piece::Salon, -12, 56, 12, 64, v, 8); self.piece(Piece::Bibliotheque, 3, 47, 12, 54, v, 8);
-        for u in -10..=-2 { self.n(u, v, 50, "table"); self.n(u, v, 51, "table"); self.t(u, v, 49, "chair", 0); self.t(u, v, 52, "chair", 2); if u % 2 == 0 { self.n(u, v + 1, 50, "candelabra"); } } self.lustre_a(-6, v + 5, 50, TOIT);
+        for u in -10..=-2 { self.n(u, v, 50, "table"); self.n(u, v, 51, "table"); self.t(u, v, 49, "chair", 2); self.t(u, v, 52, "chair", 0); if u % 2 == 0 { self.n(u, v + 1, 50, "candelabra"); } } self.lustre_a(-6, v + 5, 50, TOIT);
         for u in 27..=43 { self.t(u, v, 47, "bookshelf", 0); }
         self.porte_w(26, 57, 59, v, 3); self.porte_u(58, 21, 22, v, 3); self.porte_u(46, 30, 31, v, 3); /* l'entrée des appartements, depuis la galerie est */ self.porte_w(13, 59, 61, v, 3); self.porte_w(14, 59, 61, v, 3); self.porte_u(55, 6, 7, v, 3); self.porte_u(55, -6, -5, v, 3); self.porte_w(2, 50, 52, v, 3); self.porte_u(49, 33, 34, v, 3);
         self.porte_w(13, 47, 48, v, 3); self.porte_w(14, 47, 48, v, 3); // vers la galerie du deuxième est

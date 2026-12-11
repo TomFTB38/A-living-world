@@ -544,7 +544,7 @@ impl F<'_> {
         match k {
             Piece::Chambre => { // des lits au fond, leur coffre au pied, une armoire, un bureau et sa chaise
                 for &u in fond.iter().step_by(3) { self.t(u, v, w0, "bed", 0); if w0 + 1 < w1 { self.n(u, v, w0 + 1, "chest"); } }
-                if let Some(&w) = cote.get(1) { self.t(u0, v, w, "wardrobe", 3); } if let Some(&w) = cote.get(1) { self.t(u1, v, w, "writing_desk", 1); self.t(u1 - 1, v, w, "chair", 1); self.n(u1, v + 1, w, "candle"); }
+                if let Some(&w) = cote.get(1) { self.t(u0, v, w, "wardrobe", 3); } if let Some(&w) = cote.get(1) { self.t(u1, v, w, "writing_desk", 1); self.t(u1 - 1, v, w, "chair", 3); self.n(u1, v + 1, w, "candle"); }
                 if let Some(&w) = cote.get(3) { self.t(u0, v, w, "shelf", 3); } }
             Piece::Salon => { // la cheminée, les fauteuils autour d'une table ronde, une bibliothèque, un tableau
                 if let Some(&w) = cote.get(1) { self.t(u0, v, w, "fireplace", 3); self.t(u0 + 1, v, w + 1, "armchair", 3); self.t(u0 + 1, v, w - 1, "armchair", 3); if u0 + 2 < cu - 1 { self.n(u0 + 2, v, w, "round_table"); self.n(u0 + 2, v + 1, w, "candle"); } }

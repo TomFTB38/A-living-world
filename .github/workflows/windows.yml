@@ -403,6 +403,7 @@ jobs:
           shot aeth_palais_facade -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_facade
           shot aeth_palais_hall -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_hall
           shot aeth_palais_conseil -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_conseil
+          shot aeth_palais_trone -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_trone
           shot aeth_palais_archives -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_archives
           shot aeth_palais_chambre -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_chambre
           shot aeth_palais_jardin -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_jardin
