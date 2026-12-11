@@ -150,17 +150,17 @@ def coupe(p, fichier, cut=40):
     im.save(fichier); print(fichier)
 
 def lumiere(p):
-    """La lumière des lanternes (pas celle du jour) à hauteur des yeux, salle par salle, comme le jeu la calcule : chaque
-    bloc lumineux éclaire à son niveau (14 pour une lanterne), et la lumière perd un niveau par bloc traversé (six voisins),
-    arrêtée par les blocs opaques. Donne la moyenne et la part des cases où l'on tient debout qui sont sous le niveau 6."""
+    """La lumière à hauteur des yeux, salle par salle, comme le jeu la calcule : chaque bloc lumineux éclaire à son niveau
+    (14 pour une lanterne), le ciel à 15 tout droit vers le bas jusqu'au premier bloc opaque (le verre plein en est un, pas
+    les vitres en arc), et la lumière perd un niveau par bloc traversé (six voisins). Pour la nuit (les lanternes seules) et
+    le jour (le plus fort des deux) : la moyenne, et la part des cases où l'on tient debout qui sont sous le niveau 6."""
     d, b, noms, sol = charger(p)
     op = d["opaques"]; em = d["lumieres"]
     (u0, u1), (w0, w1), (v0, v1) = d["u"], d["w"], d["v"]
     nu, nw, nv = u1 - u0 + 1, w1 - w0 + 1, v1 - v0 + 1
-    vol = d["volume"]; L = bytearray(len(vol)); niv = [[] for _ in range(16)]
-    for i, k in enumerate(vol):
-        if em[k]: L[i] = em[k]; niv[em[k]].append(i)
-    for l in range(15, 1, -1):
+    vol = d["volume"]
+    def propage(L, niv):
+      for l in range(15, 1, -1):
         for i in niv[l]:
             if L[i] != l: continue
             x = i % nu; z = (i // nu) % nw; y = i // (nu * nw)
@@ -170,15 +170,31 @@ def lumiere(p):
                 j = (e * nw + c) * nu + a
                 if op[vol[j]] or L[j] >= l - 1: continue
                 L[j] = l - 1; niv[l - 1].append(j)
-    print(f"{'salle':48} moyenne  sous 6")
+    # les lanternes
+    L = bytearray(len(vol)); niv = [[] for _ in range(16)]
+    for i, k in enumerate(vol):
+        if em[k]: L[i] = em[k]; niv[em[k]].append(i)
+    propage(L, niv)
+    # le jour : 15 tout droit depuis le ciel jusqu'au premier bloc opaque, puis la même diffusion
+    J = bytearray(len(vol)); nj = [[] for _ in range(16)]
+    for z in range(nw):
+        for x in range(nu):
+            for y in range(nv - 1, -1, -1):
+                i = (y * nw + z) * nu + x
+                if op[vol[i]]: break
+                J[i] = 15; nj[15].append(i)
+    propage(J, nj)
+    jour = [max(a, c) for a, c in zip(L, J)]
+    print(f"{'salle':48} nuit  sous 6   jour  sous 6")
     for s in d["salles"]:
-        a0, c0, a1, c1, b0, b1 = s["b"]; vals = []
+        a0, c0, a1, c1, b0, b1 = s["b"]; vals = []; valj = []
         for v in range(b0, b1 + 1):
             for w in range(c0, c1 + 1):
                 for u in range(a0, a1 + 1):
                     k = b(u, v, w); kb = b(u, v - 1, w)
-                    if not sol[k] and sol[kb] and not sol[b(u, v + 1, w)]: vals.append(L[((v + 1 - v0) * nw + (w - w0)) * nu + (u - u0)])
-        if vals: print(f"{s['nom'][:48]:48} {sum(vals) / len(vals):6.1f}  {100 * sum(1 for x in vals if x < 6) / len(vals):5.0f} %")
+                    if not sol[k] and sol[kb] and not sol[b(u, v + 1, w)]: i = ((v + 1 - v0) * nw + (w - w0)) * nu + (u - u0); vals.append(L[i]); valj.append(jour[i])
+        f = lambda t: f"{sum(t) / len(t):5.1f} {100 * sum(1 for x in t if x < 6) / len(t):5.0f} %"
+        if vals: print(f"{s['nom'][:48]:48} {f(vals)}  {f(valj)}")
 
 if __name__ == "__main__":
     c = sys.argv[1]
