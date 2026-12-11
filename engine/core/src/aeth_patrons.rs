@@ -573,6 +573,8 @@ impl F<'_> {
     /// sur son estrade au nord, le tapis jusqu'à la porte, des lustres ; à l'ouest la table du banquet, à l'est les bancs
     /// de la cour ; des bannières et des plantes contre les murs ; les quatre tours d'angle deviennent des pièces (les
     /// archives, la salle du conseil, la salle des gardes, le trésor), ouvertes sur la salle.
+    /// Un lustre au bout d'une chaîne pendue au plafond de la grande salle (à v 15).
+    fn lustre(&mut self, u: i32, v: i32, w: i32) { self.bx(u, v + 1, w, u, 14, w, "chain"); self.n(u, v, w, "chandelier"); }
     fn palais_interieur(&mut self, w1: i32) {
         let fin = w1 - 13; // la dernière rangée libre, devant le mur de la façade
         // l'estrade, le trône, les cristaux de part et d'autre, les bannières derrière
@@ -580,7 +582,17 @@ impl F<'_> {
         self.n(0, 2, 12, "throne"); for u in [-4, 4] { self.n(u, 2, 10, "aether_carved"); self.n(u, 3, 10, "crystal_blue_point_up_2"); }
         for u in [-3, 3] { for v in 4..=9 { self.t(u, v, 1, "banner_gold", 2); } } for u in [-8, 8] { for v in 5..=10 { self.t(u, v, 1, "banner_blue", 2); } }
         // le tapis, de l'estrade à la porte ; des lustres au-dessus, et de part et d'autre
-        self.bx(-1, 1, 17, 1, 1, fin, "carpet_red"); for w in (20..fin).step_by(10) { for u in [-20, 0, 20] { self.n(u, 14, w, "chandelier"); } }
+        // (un lustre pend au bout d'une chaîne, à mi-hauteur : collé au plafond, à quatorze blocs du sol, sa lumière n'y
+        // arrivait pas)
+        self.bx(-1, 1, 17, 1, 1, fin, "carpet_red"); for w in (20..fin).step_by(10) { for u in [-20, 0, 20] { if u != 0 || (w != 30 && w != 40) { self.lustre(u, 9, w); } } }
+        // le grand lustre, au centre de la salle : une couronne d'or pendue à une chaîne, huit lanternes dessous, des
+        // chandelles dessus, un lustre au cœur
+        let (cw, vr) = (35, 8); self.bx(0, vr + 1, cw, 0, 14, cw, "chain");
+        for du in -3i32..=3 { for dw in -3i32..=3 { let d = ((du * du + dw * dw) as f64).sqrt(); if (2.2..=3.5).contains(&d) || du == 0 || dw == 0 { self.n(du, vr, cw + dw, "aether_gold"); } } }
+        for (du, dw) in [(3, 0), (-3, 0), (0, 3), (0, -3), (2, 2), (-2, 2), (2, -2), (-2, -2)] { self.n(du, vr - 1, cw + dw, "lantern"); self.n(du, vr + 1, cw + dw, "candle"); }
+        self.n(0, vr - 1, cw, "chandelier");
+        // des braseros le long de l'allée
+        for w in (22..=58).step_by(12) { for u in [-3, 3] { self.n(u, 1, w, "brazier_stand"); } }
         // des tapis sous le banquet (à l'ouest) et sous la cour (à l'est)
         self.bx(-33, 1, 20, -14, 1, 48, "berber_rug"); self.bx(11, 1, 21, 33, 1, 47, "carpet_blue");
         // à l'ouest : trois grandes tablées (deux tables de large), leurs chaises, chandelles, corbeilles et bouteilles
@@ -606,7 +618,7 @@ impl F<'_> {
         // à l'est, devant la porte : un second comptoir, des caisses et des tonneaux de l'intendance
         for u in 12..=20 { self.n(u, 1, 56, "table"); if u % 3 == 0 { self.n(u, 2, 56, "bottles"); } } for u in 12..=20 { self.n(u, 1, 58, if u % 2 == 0 { "crate" } else { "barrel" }); }
         // des fleurs au pied des colonnes, des lustres en plus
-        for w in (28..=58).step_by(6) { for u in [-7, 7] { self.n(u, 1, w, if w % 12 == 4 { "potted_fern" } else { "flower_pot" }); } } for w in (20..fin).step_by(10) { for u in [-36, -10, 10, 36] { self.n(u, 14, w, "chandelier"); } }
+        for w in (28..=58).step_by(6) { for u in [-7, 7] { self.n(u, 1, w, if w % 12 == 4 { "potted_fern" } else { "flower_pot" }); } } for w in (20..fin).step_by(10) { for u in [-36, -10, 10, 36] { self.lustre(u, 9, w); } }
         // contre les grands murs : des plantes au pied, des bannières plus haut ; des gardes d'armes près de la porte
         for w in (12..=50).step_by(6) { for (u, f) in [(-44, 3u8), (44, 1)] { { self.n(u, 1, w, if (w / 6) % 2 == 0 { "potted_fern" } else { "flower_pot" }); for v in 6..=8 { self.t(u, v, w, if (w / 6) % 2 == 0 { "banner_gold" } else { "banner_blue" }, f); } } } }
         for u in [-6, 6] { for w in [fin - 1, fin - 3] { self.n(u, 1, w, "weapon_rack"); } }
