@@ -186,6 +186,7 @@ pub const STYLES: [Style; 7] = [
     Style { name: "industriel", walls: &[["clay_bricks", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"], ["stone_bricks_dark", "stone_bricks_slab", "stone_bricks_stairs", "stone_bricks_vslab"], ["aether_alloy_diag", "aether_alloy_slab", "aether_alloy_stairs", "aether_alloy_vslab"]], carved: "brass_dark", trim: "brass_slab", roofs: ["copper_roof", "slate"], banner: "banner_gold", slope: 0.55, domes: 0.0, max_floors: 3, glass: true },
 ];
 #[path = "aeth_palais.rs"] pub mod palais;
+#[path = "aeth_capitale.rs"] pub mod capitale;
 impl F<'_> {
     /// Le matériau du style du quartier à la place de celui du marbre aethérien (les murs changent d'une maison à l'autre).
     fn m<'x>(&self, n: &'x str) -> &'x str {

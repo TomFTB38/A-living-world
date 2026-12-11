@@ -4,7 +4,7 @@ use crate::blocks::{Block, Shape};
 pub const VARIANTS: u32 = 4;
 pub const MATERIALS: [&str; 126] = ["grass_top", "grass_side", "dirt", "path", "stone", "mossy_stone", "limestone", "granite", "gravel", "sand", "bark_oak", "bark_birch", "bark_beech", "leaf_oak", "leaf_birch", "leaf_beech", "planks", "forest_soil", "water_foam", "end_oak", "end_birch", "end_beech", "snow", "snow_side", "ice", "bark_spruce", "end_spruce", "leaf_spruce", "leaf_snow", "grass_dry_top", "grass_dry_side", "dry_earth", "bark_dead", "end_dead", "lichen", "bark_acacia", "end_acacia", "leaf_acacia", "bone", "wood_inner", "sandstone", "sandstone_top", "red_sandstone", "cactus_side", "cactus_top", "bark_palm", "end_palm", "leaf_palm", "ore_copper", "ore_tin", "ore_iron", "ore_coal", "clay", "stone_bricks", "bricks", "thatch", "planks_birch", "planks_spruce", "cobble", "farmland_top", "plaster", "dark_timber", "roof_tiles", "slate", "marble", "ashlar", "fieldstone", "setts", "polished_stone", "checker", "terracotta", "parquet", "shingles", "wool", "rug", "frame_square", "frame_cross", "frame_diag", "wattle", "books", "hay", "crate", "chiseled", "stained_glass", "iron_plate", "verdigris", "coral", "planks_wreck", "lime_masonry", "rubble", "beam_end", "boards", "tiles_moss", "path_top", "flowstone", "basalt", "obsidian", "lava", "magma", "crystal_violet", "crystal_blue", "crystal_pink", "crystal_white", "abyss_rock", "glow_moss", "mycelium", "mushroom_stem", "cap_red", "cap_violet", "cap_blue", "gills", "ice_blue", "rail_bed", "leaf_cherry", "leaf_maple_red", "leaf_maple_orange", "leaf_birch_gold", "turf", "aether_pane", "aether_gold", "aether_alloy", "aether_rune", "aether_alloy_diag", "aether_alloy_chevron", "aether_alloy_lattice", "aether_alloy_circuit"];
 
-pub const BLOCKS: [Block; 1653] = [
+pub const BLOCKS: [Block; 1813] = [
     Block { id: 0, name: "air", shape: Shape::Air, hardness: 0.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "decor", drop: Some("air") },
     Block { id: 1, name: "grass", shape: Shape::Cube, hardness: 0.5, faces: [0,4,8], dir_faces: [4,0,8,4], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
     Block { id: 2, name: "dirt", shape: Shape::Cube, hardness: 0.45, faces: [8,8,8], dir_faces: [8,8,8,8], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
@@ -1658,6 +1658,166 @@ pub const BLOCKS: [Block; 1653] = [
     Block { id: 1650, name: "lava_5", shape: Shape::Cube, hardness: 100.0, faces: [388,388,388], dir_faces: [388,388,388,388], grain: [0,0,0,0], solid: false, opaque: false, light: 15, tint: [1.0,1.0,1.0], model: None, cat: "liquid", drop: None },
     Block { id: 1651, name: "lava_6", shape: Shape::Cube, hardness: 100.0, faces: [388,388,388], dir_faces: [388,388,388,388], grain: [0,0,0,0], solid: false, opaque: false, light: 15, tint: [1.0,1.0,1.0], model: None, cat: "liquid", drop: None },
     Block { id: 1652, name: "lava_7", shape: Shape::Cube, hardness: 100.0, faces: [388,388,388], dir_faces: [388,388,388,388], grain: [0,0,0,0], solid: false, opaque: false, light: 15, tint: [1.0,1.0,1.0], model: None, cat: "liquid", drop: None },
+    Block { id: 1653, name: "roof_tiles_blue", shape: Shape::Cube, hardness: 0.9, faces: [248,248,248], dir_faces: [248,248,248,248], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [0.42,0.55,1.25], model: None, cat: "rock", drop: Some("roof_tiles_blue") },
+    Block { id: 1654, name: "roof_tiles_blue_stairs", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_blue_stairs") },
+    Block { id: 1655, name: "roof_tiles_blue_stairs_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_blue_stairs") },
+    Block { id: 1656, name: "roof_tiles_blue_stairs_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_blue_stairs") },
+    Block { id: 1657, name: "roof_tiles_blue_stairs_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_blue_stairs") },
+    Block { id: 1658, name: "roof_tiles_blue_stairs_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_blue_stairs") },
+    Block { id: 1659, name: "roof_tiles_blue_stairs_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_blue_stairs") },
+    Block { id: 1660, name: "roof_tiles_blue_stairs_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_blue_stairs") },
+    Block { id: 1661, name: "roof_tiles_blue_stairs_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_blue_stairs") },
+    Block { id: 1662, name: "roof_tiles_blue_slab", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_blue_slab") },
+    Block { id: 1663, name: "roof_tiles_blue_slab_top", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_blue_slab") },
+    Block { id: 1664, name: "roof_tiles_blue_vslab", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_blue_vslab") },
+    Block { id: 1665, name: "roof_tiles_blue_vslab_1", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_blue_vslab") },
+    Block { id: 1666, name: "roof_tiles_blue_vslab_2", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_blue_vslab") },
+    Block { id: 1667, name: "roof_tiles_blue_vslab_3", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_blue_vslab") },
+    Block { id: 1668, name: "roof_tiles_blue_slope", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_slope") },
+    Block { id: 1669, name: "roof_tiles_blue_slope_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_slope") },
+    Block { id: 1670, name: "roof_tiles_blue_slope_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_slope") },
+    Block { id: 1671, name: "roof_tiles_blue_slope_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_slope") },
+    Block { id: 1672, name: "roof_tiles_blue_slope_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_slope") },
+    Block { id: 1673, name: "roof_tiles_blue_slope_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_slope") },
+    Block { id: 1674, name: "roof_tiles_blue_slope_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_slope") },
+    Block { id: 1675, name: "roof_tiles_blue_slope_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_slope") },
+    Block { id: 1676, name: "roof_tiles_blue_corner", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_corner") },
+    Block { id: 1677, name: "roof_tiles_blue_corner_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_corner") },
+    Block { id: 1678, name: "roof_tiles_blue_corner_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_corner") },
+    Block { id: 1679, name: "roof_tiles_blue_corner_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_corner") },
+    Block { id: 1680, name: "roof_tiles_blue_corner_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_corner") },
+    Block { id: 1681, name: "roof_tiles_blue_corner_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_corner") },
+    Block { id: 1682, name: "roof_tiles_blue_corner_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_corner") },
+    Block { id: 1683, name: "roof_tiles_blue_corner_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_corner") },
+    Block { id: 1684, name: "roof_tiles_blue_valley", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_valley") },
+    Block { id: 1685, name: "roof_tiles_blue_valley_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_valley") },
+    Block { id: 1686, name: "roof_tiles_blue_valley_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_valley") },
+    Block { id: 1687, name: "roof_tiles_blue_valley_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_valley") },
+    Block { id: 1688, name: "roof_tiles_blue_valley_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_valley") },
+    Block { id: 1689, name: "roof_tiles_blue_valley_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_valley") },
+    Block { id: 1690, name: "roof_tiles_blue_valley_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_valley") },
+    Block { id: 1691, name: "roof_tiles_blue_valley_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_valley") },
+    Block { id: 1692, name: "roof_tiles_blue_ridge", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_ridge") },
+    Block { id: 1693, name: "roof_tiles_blue_ridge_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_ridge") },
+    Block { id: 1694, name: "roof_tiles_blue_ridge_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_ridge") },
+    Block { id: 1695, name: "roof_tiles_blue_ridge_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_ridge") },
+    Block { id: 1696, name: "roof_tiles_blue_peak", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_peak") },
+    Block { id: 1697, name: "roof_tiles_blue_peak_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_blue_peak") },
+    Block { id: 1698, name: "roof_tiles_violet", shape: Shape::Cube, hardness: 0.9, faces: [248,248,248], dir_faces: [248,248,248,248], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [0.85,0.5,1.2], model: None, cat: "rock", drop: Some("roof_tiles_violet") },
+    Block { id: 1699, name: "roof_tiles_violet_stairs", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_violet_stairs") },
+    Block { id: 1700, name: "roof_tiles_violet_stairs_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_violet_stairs") },
+    Block { id: 1701, name: "roof_tiles_violet_stairs_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_violet_stairs") },
+    Block { id: 1702, name: "roof_tiles_violet_stairs_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_violet_stairs") },
+    Block { id: 1703, name: "roof_tiles_violet_stairs_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_violet_stairs") },
+    Block { id: 1704, name: "roof_tiles_violet_stairs_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_violet_stairs") },
+    Block { id: 1705, name: "roof_tiles_violet_stairs_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_violet_stairs") },
+    Block { id: 1706, name: "roof_tiles_violet_stairs_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_violet_stairs") },
+    Block { id: 1707, name: "roof_tiles_violet_slab", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_violet_slab") },
+    Block { id: 1708, name: "roof_tiles_violet_slab_top", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_violet_slab") },
+    Block { id: 1709, name: "roof_tiles_violet_vslab", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_violet_vslab") },
+    Block { id: 1710, name: "roof_tiles_violet_vslab_1", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_violet_vslab") },
+    Block { id: 1711, name: "roof_tiles_violet_vslab_2", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_violet_vslab") },
+    Block { id: 1712, name: "roof_tiles_violet_vslab_3", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_violet_vslab") },
+    Block { id: 1713, name: "roof_tiles_violet_slope", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_slope") },
+    Block { id: 1714, name: "roof_tiles_violet_slope_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_slope") },
+    Block { id: 1715, name: "roof_tiles_violet_slope_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_slope") },
+    Block { id: 1716, name: "roof_tiles_violet_slope_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_slope") },
+    Block { id: 1717, name: "roof_tiles_violet_slope_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_slope") },
+    Block { id: 1718, name: "roof_tiles_violet_slope_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_slope") },
+    Block { id: 1719, name: "roof_tiles_violet_slope_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_slope") },
+    Block { id: 1720, name: "roof_tiles_violet_slope_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_slope") },
+    Block { id: 1721, name: "roof_tiles_violet_corner", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_corner") },
+    Block { id: 1722, name: "roof_tiles_violet_corner_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_corner") },
+    Block { id: 1723, name: "roof_tiles_violet_corner_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_corner") },
+    Block { id: 1724, name: "roof_tiles_violet_corner_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_corner") },
+    Block { id: 1725, name: "roof_tiles_violet_corner_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_corner") },
+    Block { id: 1726, name: "roof_tiles_violet_corner_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_corner") },
+    Block { id: 1727, name: "roof_tiles_violet_corner_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_corner") },
+    Block { id: 1728, name: "roof_tiles_violet_corner_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_corner") },
+    Block { id: 1729, name: "roof_tiles_violet_valley", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_valley") },
+    Block { id: 1730, name: "roof_tiles_violet_valley_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_valley") },
+    Block { id: 1731, name: "roof_tiles_violet_valley_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_valley") },
+    Block { id: 1732, name: "roof_tiles_violet_valley_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_valley") },
+    Block { id: 1733, name: "roof_tiles_violet_valley_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_valley") },
+    Block { id: 1734, name: "roof_tiles_violet_valley_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_valley") },
+    Block { id: 1735, name: "roof_tiles_violet_valley_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_valley") },
+    Block { id: 1736, name: "roof_tiles_violet_valley_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_valley") },
+    Block { id: 1737, name: "roof_tiles_violet_ridge", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_ridge") },
+    Block { id: 1738, name: "roof_tiles_violet_ridge_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_ridge") },
+    Block { id: 1739, name: "roof_tiles_violet_ridge_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_ridge") },
+    Block { id: 1740, name: "roof_tiles_violet_ridge_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_ridge") },
+    Block { id: 1741, name: "roof_tiles_violet_peak", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_peak") },
+    Block { id: 1742, name: "roof_tiles_violet_peak_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_violet_peak") },
+    Block { id: 1743, name: "roof_tiles_teal", shape: Shape::Cube, hardness: 0.9, faces: [248,248,248], dir_faces: [248,248,248,248], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [0.45,0.95,0.95], model: None, cat: "rock", drop: Some("roof_tiles_teal") },
+    Block { id: 1744, name: "roof_tiles_teal_stairs", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_teal_stairs") },
+    Block { id: 1745, name: "roof_tiles_teal_stairs_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_teal_stairs") },
+    Block { id: 1746, name: "roof_tiles_teal_stairs_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_teal_stairs") },
+    Block { id: 1747, name: "roof_tiles_teal_stairs_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_teal_stairs") },
+    Block { id: 1748, name: "roof_tiles_teal_stairs_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_teal_stairs") },
+    Block { id: 1749, name: "roof_tiles_teal_stairs_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_teal_stairs") },
+    Block { id: 1750, name: "roof_tiles_teal_stairs_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_teal_stairs") },
+    Block { id: 1751, name: "roof_tiles_teal_stairs_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("roof_tiles_teal_stairs") },
+    Block { id: 1752, name: "roof_tiles_teal_slab", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_teal_slab") },
+    Block { id: 1753, name: "roof_tiles_teal_slab_top", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_teal_slab") },
+    Block { id: 1754, name: "roof_tiles_teal_vslab", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_teal_vslab") },
+    Block { id: 1755, name: "roof_tiles_teal_vslab_1", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_teal_vslab") },
+    Block { id: 1756, name: "roof_tiles_teal_vslab_2", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_teal_vslab") },
+    Block { id: 1757, name: "roof_tiles_teal_vslab_3", shape: Shape::Deco, hardness: 0.54, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("roof_tiles_teal_vslab") },
+    Block { id: 1758, name: "roof_tiles_teal_slope", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_slope") },
+    Block { id: 1759, name: "roof_tiles_teal_slope_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_slope") },
+    Block { id: 1760, name: "roof_tiles_teal_slope_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_slope") },
+    Block { id: 1761, name: "roof_tiles_teal_slope_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_slope") },
+    Block { id: 1762, name: "roof_tiles_teal_slope_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_slope") },
+    Block { id: 1763, name: "roof_tiles_teal_slope_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_slope") },
+    Block { id: 1764, name: "roof_tiles_teal_slope_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_slope") },
+    Block { id: 1765, name: "roof_tiles_teal_slope_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_slope") },
+    Block { id: 1766, name: "roof_tiles_teal_corner", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_corner") },
+    Block { id: 1767, name: "roof_tiles_teal_corner_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_corner") },
+    Block { id: 1768, name: "roof_tiles_teal_corner_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_corner") },
+    Block { id: 1769, name: "roof_tiles_teal_corner_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_corner") },
+    Block { id: 1770, name: "roof_tiles_teal_corner_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_corner") },
+    Block { id: 1771, name: "roof_tiles_teal_corner_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_corner") },
+    Block { id: 1772, name: "roof_tiles_teal_corner_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_corner") },
+    Block { id: 1773, name: "roof_tiles_teal_corner_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_corner") },
+    Block { id: 1774, name: "roof_tiles_teal_valley", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_valley") },
+    Block { id: 1775, name: "roof_tiles_teal_valley_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_valley") },
+    Block { id: 1776, name: "roof_tiles_teal_valley_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_valley") },
+    Block { id: 1777, name: "roof_tiles_teal_valley_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_valley") },
+    Block { id: 1778, name: "roof_tiles_teal_valley_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_valley") },
+    Block { id: 1779, name: "roof_tiles_teal_valley_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_valley") },
+    Block { id: 1780, name: "roof_tiles_teal_valley_top_2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_valley") },
+    Block { id: 1781, name: "roof_tiles_teal_valley_top_3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_valley") },
+    Block { id: 1782, name: "roof_tiles_teal_ridge", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_ridge") },
+    Block { id: 1783, name: "roof_tiles_teal_ridge_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_ridge") },
+    Block { id: 1784, name: "roof_tiles_teal_ridge_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_ridge") },
+    Block { id: 1785, name: "roof_tiles_teal_ridge_top_1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_ridge") },
+    Block { id: 1786, name: "roof_tiles_teal_peak", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_peak") },
+    Block { id: 1787, name: "roof_tiles_teal_peak_top", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("roof_tiles_teal_peak") },
+    Block { id: 1788, name: "shutter_blue", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_blue"), cat: "wood", drop: Some("shutter_blue") },
+    Block { id: 1789, name: "shutter_blue@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_blue"), cat: "wood", drop: Some("shutter_blue") },
+    Block { id: 1790, name: "shutter_blue@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_blue"), cat: "wood", drop: Some("shutter_blue") },
+    Block { id: 1791, name: "shutter_blue@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_blue"), cat: "wood", drop: Some("shutter_blue") },
+    Block { id: 1792, name: "shutter_green", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_green"), cat: "wood", drop: Some("shutter_green") },
+    Block { id: 1793, name: "shutter_green@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_green"), cat: "wood", drop: Some("shutter_green") },
+    Block { id: 1794, name: "shutter_green@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_green"), cat: "wood", drop: Some("shutter_green") },
+    Block { id: 1795, name: "shutter_green@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_green"), cat: "wood", drop: Some("shutter_green") },
+    Block { id: 1796, name: "shutter_red", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_red"), cat: "wood", drop: Some("shutter_red") },
+    Block { id: 1797, name: "shutter_red@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_red"), cat: "wood", drop: Some("shutter_red") },
+    Block { id: 1798, name: "shutter_red@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_red"), cat: "wood", drop: Some("shutter_red") },
+    Block { id: 1799, name: "shutter_red@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shutter_red"), cat: "wood", drop: Some("shutter_red") },
+    Block { id: 1800, name: "awning_violet", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_violet"), cat: "wood", drop: Some("awning_violet") },
+    Block { id: 1801, name: "awning_violet@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_violet"), cat: "wood", drop: Some("awning_violet") },
+    Block { id: 1802, name: "awning_violet@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_violet"), cat: "wood", drop: Some("awning_violet") },
+    Block { id: 1803, name: "awning_violet@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_violet"), cat: "wood", drop: Some("awning_violet") },
+    Block { id: 1804, name: "awning_green", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_green"), cat: "wood", drop: Some("awning_green") },
+    Block { id: 1805, name: "awning_green@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_green"), cat: "wood", drop: Some("awning_green") },
+    Block { id: 1806, name: "awning_green@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_green"), cat: "wood", drop: Some("awning_green") },
+    Block { id: 1807, name: "awning_green@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_green"), cat: "wood", drop: Some("awning_green") },
+    Block { id: 1808, name: "awning_teal", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_teal"), cat: "wood", drop: Some("awning_teal") },
+    Block { id: 1809, name: "awning_teal@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_teal"), cat: "wood", drop: Some("awning_teal") },
+    Block { id: 1810, name: "awning_teal@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_teal"), cat: "wood", drop: Some("awning_teal") },
+    Block { id: 1811, name: "awning_teal@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("awning_teal"), cat: "wood", drop: Some("awning_teal") },
+    Block { id: 1812, name: "carpet_violet", shape: Shape::Deco, hardness: 0.2, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("carpet_violet"), cat: "wood", drop: Some("carpet_violet") },
 ];
 
 #[allow(non_snake_case)]
@@ -3060,4 +3220,146 @@ pub mod B {
     pub const LAVA_5: crate::blocks::Id = 1650;
     pub const LAVA_6: crate::blocks::Id = 1651;
     pub const LAVA_7: crate::blocks::Id = 1652;
+    pub const ROOF_TILES_BLUE: crate::blocks::Id = 1653;
+    pub const ROOF_TILES_BLUE_STAIRS: crate::blocks::Id = 1654;
+    pub const ROOF_TILES_BLUE_STAIRS_1: crate::blocks::Id = 1655;
+    pub const ROOF_TILES_BLUE_STAIRS_2: crate::blocks::Id = 1656;
+    pub const ROOF_TILES_BLUE_STAIRS_3: crate::blocks::Id = 1657;
+    pub const ROOF_TILES_BLUE_STAIRS_TOP: crate::blocks::Id = 1658;
+    pub const ROOF_TILES_BLUE_STAIRS_TOP_1: crate::blocks::Id = 1659;
+    pub const ROOF_TILES_BLUE_STAIRS_TOP_2: crate::blocks::Id = 1660;
+    pub const ROOF_TILES_BLUE_STAIRS_TOP_3: crate::blocks::Id = 1661;
+    pub const ROOF_TILES_BLUE_SLAB: crate::blocks::Id = 1662;
+    pub const ROOF_TILES_BLUE_SLAB_TOP: crate::blocks::Id = 1663;
+    pub const ROOF_TILES_BLUE_VSLAB: crate::blocks::Id = 1664;
+    pub const ROOF_TILES_BLUE_VSLAB_1: crate::blocks::Id = 1665;
+    pub const ROOF_TILES_BLUE_VSLAB_2: crate::blocks::Id = 1666;
+    pub const ROOF_TILES_BLUE_VSLAB_3: crate::blocks::Id = 1667;
+    pub const ROOF_TILES_BLUE_SLOPE: crate::blocks::Id = 1668;
+    pub const ROOF_TILES_BLUE_SLOPE_1: crate::blocks::Id = 1669;
+    pub const ROOF_TILES_BLUE_SLOPE_2: crate::blocks::Id = 1670;
+    pub const ROOF_TILES_BLUE_SLOPE_3: crate::blocks::Id = 1671;
+    pub const ROOF_TILES_BLUE_SLOPE_TOP: crate::blocks::Id = 1672;
+    pub const ROOF_TILES_BLUE_SLOPE_TOP_1: crate::blocks::Id = 1673;
+    pub const ROOF_TILES_BLUE_SLOPE_TOP_2: crate::blocks::Id = 1674;
+    pub const ROOF_TILES_BLUE_SLOPE_TOP_3: crate::blocks::Id = 1675;
+    pub const ROOF_TILES_BLUE_CORNER: crate::blocks::Id = 1676;
+    pub const ROOF_TILES_BLUE_CORNER_1: crate::blocks::Id = 1677;
+    pub const ROOF_TILES_BLUE_CORNER_2: crate::blocks::Id = 1678;
+    pub const ROOF_TILES_BLUE_CORNER_3: crate::blocks::Id = 1679;
+    pub const ROOF_TILES_BLUE_CORNER_TOP: crate::blocks::Id = 1680;
+    pub const ROOF_TILES_BLUE_CORNER_TOP_1: crate::blocks::Id = 1681;
+    pub const ROOF_TILES_BLUE_CORNER_TOP_2: crate::blocks::Id = 1682;
+    pub const ROOF_TILES_BLUE_CORNER_TOP_3: crate::blocks::Id = 1683;
+    pub const ROOF_TILES_BLUE_VALLEY: crate::blocks::Id = 1684;
+    pub const ROOF_TILES_BLUE_VALLEY_1: crate::blocks::Id = 1685;
+    pub const ROOF_TILES_BLUE_VALLEY_2: crate::blocks::Id = 1686;
+    pub const ROOF_TILES_BLUE_VALLEY_3: crate::blocks::Id = 1687;
+    pub const ROOF_TILES_BLUE_VALLEY_TOP: crate::blocks::Id = 1688;
+    pub const ROOF_TILES_BLUE_VALLEY_TOP_1: crate::blocks::Id = 1689;
+    pub const ROOF_TILES_BLUE_VALLEY_TOP_2: crate::blocks::Id = 1690;
+    pub const ROOF_TILES_BLUE_VALLEY_TOP_3: crate::blocks::Id = 1691;
+    pub const ROOF_TILES_BLUE_RIDGE: crate::blocks::Id = 1692;
+    pub const ROOF_TILES_BLUE_RIDGE_1: crate::blocks::Id = 1693;
+    pub const ROOF_TILES_BLUE_RIDGE_TOP: crate::blocks::Id = 1694;
+    pub const ROOF_TILES_BLUE_RIDGE_TOP_1: crate::blocks::Id = 1695;
+    pub const ROOF_TILES_BLUE_PEAK: crate::blocks::Id = 1696;
+    pub const ROOF_TILES_BLUE_PEAK_TOP: crate::blocks::Id = 1697;
+    pub const ROOF_TILES_VIOLET: crate::blocks::Id = 1698;
+    pub const ROOF_TILES_VIOLET_STAIRS: crate::blocks::Id = 1699;
+    pub const ROOF_TILES_VIOLET_STAIRS_1: crate::blocks::Id = 1700;
+    pub const ROOF_TILES_VIOLET_STAIRS_2: crate::blocks::Id = 1701;
+    pub const ROOF_TILES_VIOLET_STAIRS_3: crate::blocks::Id = 1702;
+    pub const ROOF_TILES_VIOLET_STAIRS_TOP: crate::blocks::Id = 1703;
+    pub const ROOF_TILES_VIOLET_STAIRS_TOP_1: crate::blocks::Id = 1704;
+    pub const ROOF_TILES_VIOLET_STAIRS_TOP_2: crate::blocks::Id = 1705;
+    pub const ROOF_TILES_VIOLET_STAIRS_TOP_3: crate::blocks::Id = 1706;
+    pub const ROOF_TILES_VIOLET_SLAB: crate::blocks::Id = 1707;
+    pub const ROOF_TILES_VIOLET_SLAB_TOP: crate::blocks::Id = 1708;
+    pub const ROOF_TILES_VIOLET_VSLAB: crate::blocks::Id = 1709;
+    pub const ROOF_TILES_VIOLET_VSLAB_1: crate::blocks::Id = 1710;
+    pub const ROOF_TILES_VIOLET_VSLAB_2: crate::blocks::Id = 1711;
+    pub const ROOF_TILES_VIOLET_VSLAB_3: crate::blocks::Id = 1712;
+    pub const ROOF_TILES_VIOLET_SLOPE: crate::blocks::Id = 1713;
+    pub const ROOF_TILES_VIOLET_SLOPE_1: crate::blocks::Id = 1714;
+    pub const ROOF_TILES_VIOLET_SLOPE_2: crate::blocks::Id = 1715;
+    pub const ROOF_TILES_VIOLET_SLOPE_3: crate::blocks::Id = 1716;
+    pub const ROOF_TILES_VIOLET_SLOPE_TOP: crate::blocks::Id = 1717;
+    pub const ROOF_TILES_VIOLET_SLOPE_TOP_1: crate::blocks::Id = 1718;
+    pub const ROOF_TILES_VIOLET_SLOPE_TOP_2: crate::blocks::Id = 1719;
+    pub const ROOF_TILES_VIOLET_SLOPE_TOP_3: crate::blocks::Id = 1720;
+    pub const ROOF_TILES_VIOLET_CORNER: crate::blocks::Id = 1721;
+    pub const ROOF_TILES_VIOLET_CORNER_1: crate::blocks::Id = 1722;
+    pub const ROOF_TILES_VIOLET_CORNER_2: crate::blocks::Id = 1723;
+    pub const ROOF_TILES_VIOLET_CORNER_3: crate::blocks::Id = 1724;
+    pub const ROOF_TILES_VIOLET_CORNER_TOP: crate::blocks::Id = 1725;
+    pub const ROOF_TILES_VIOLET_CORNER_TOP_1: crate::blocks::Id = 1726;
+    pub const ROOF_TILES_VIOLET_CORNER_TOP_2: crate::blocks::Id = 1727;
+    pub const ROOF_TILES_VIOLET_CORNER_TOP_3: crate::blocks::Id = 1728;
+    pub const ROOF_TILES_VIOLET_VALLEY: crate::blocks::Id = 1729;
+    pub const ROOF_TILES_VIOLET_VALLEY_1: crate::blocks::Id = 1730;
+    pub const ROOF_TILES_VIOLET_VALLEY_2: crate::blocks::Id = 1731;
+    pub const ROOF_TILES_VIOLET_VALLEY_3: crate::blocks::Id = 1732;
+    pub const ROOF_TILES_VIOLET_VALLEY_TOP: crate::blocks::Id = 1733;
+    pub const ROOF_TILES_VIOLET_VALLEY_TOP_1: crate::blocks::Id = 1734;
+    pub const ROOF_TILES_VIOLET_VALLEY_TOP_2: crate::blocks::Id = 1735;
+    pub const ROOF_TILES_VIOLET_VALLEY_TOP_3: crate::blocks::Id = 1736;
+    pub const ROOF_TILES_VIOLET_RIDGE: crate::blocks::Id = 1737;
+    pub const ROOF_TILES_VIOLET_RIDGE_1: crate::blocks::Id = 1738;
+    pub const ROOF_TILES_VIOLET_RIDGE_TOP: crate::blocks::Id = 1739;
+    pub const ROOF_TILES_VIOLET_RIDGE_TOP_1: crate::blocks::Id = 1740;
+    pub const ROOF_TILES_VIOLET_PEAK: crate::blocks::Id = 1741;
+    pub const ROOF_TILES_VIOLET_PEAK_TOP: crate::blocks::Id = 1742;
+    pub const ROOF_TILES_TEAL: crate::blocks::Id = 1743;
+    pub const ROOF_TILES_TEAL_STAIRS: crate::blocks::Id = 1744;
+    pub const ROOF_TILES_TEAL_STAIRS_1: crate::blocks::Id = 1745;
+    pub const ROOF_TILES_TEAL_STAIRS_2: crate::blocks::Id = 1746;
+    pub const ROOF_TILES_TEAL_STAIRS_3: crate::blocks::Id = 1747;
+    pub const ROOF_TILES_TEAL_STAIRS_TOP: crate::blocks::Id = 1748;
+    pub const ROOF_TILES_TEAL_STAIRS_TOP_1: crate::blocks::Id = 1749;
+    pub const ROOF_TILES_TEAL_STAIRS_TOP_2: crate::blocks::Id = 1750;
+    pub const ROOF_TILES_TEAL_STAIRS_TOP_3: crate::blocks::Id = 1751;
+    pub const ROOF_TILES_TEAL_SLAB: crate::blocks::Id = 1752;
+    pub const ROOF_TILES_TEAL_SLAB_TOP: crate::blocks::Id = 1753;
+    pub const ROOF_TILES_TEAL_VSLAB: crate::blocks::Id = 1754;
+    pub const ROOF_TILES_TEAL_VSLAB_1: crate::blocks::Id = 1755;
+    pub const ROOF_TILES_TEAL_VSLAB_2: crate::blocks::Id = 1756;
+    pub const ROOF_TILES_TEAL_VSLAB_3: crate::blocks::Id = 1757;
+    pub const ROOF_TILES_TEAL_SLOPE: crate::blocks::Id = 1758;
+    pub const ROOF_TILES_TEAL_SLOPE_1: crate::blocks::Id = 1759;
+    pub const ROOF_TILES_TEAL_SLOPE_2: crate::blocks::Id = 1760;
+    pub const ROOF_TILES_TEAL_SLOPE_3: crate::blocks::Id = 1761;
+    pub const ROOF_TILES_TEAL_SLOPE_TOP: crate::blocks::Id = 1762;
+    pub const ROOF_TILES_TEAL_SLOPE_TOP_1: crate::blocks::Id = 1763;
+    pub const ROOF_TILES_TEAL_SLOPE_TOP_2: crate::blocks::Id = 1764;
+    pub const ROOF_TILES_TEAL_SLOPE_TOP_3: crate::blocks::Id = 1765;
+    pub const ROOF_TILES_TEAL_CORNER: crate::blocks::Id = 1766;
+    pub const ROOF_TILES_TEAL_CORNER_1: crate::blocks::Id = 1767;
+    pub const ROOF_TILES_TEAL_CORNER_2: crate::blocks::Id = 1768;
+    pub const ROOF_TILES_TEAL_CORNER_3: crate::blocks::Id = 1769;
+    pub const ROOF_TILES_TEAL_CORNER_TOP: crate::blocks::Id = 1770;
+    pub const ROOF_TILES_TEAL_CORNER_TOP_1: crate::blocks::Id = 1771;
+    pub const ROOF_TILES_TEAL_CORNER_TOP_2: crate::blocks::Id = 1772;
+    pub const ROOF_TILES_TEAL_CORNER_TOP_3: crate::blocks::Id = 1773;
+    pub const ROOF_TILES_TEAL_VALLEY: crate::blocks::Id = 1774;
+    pub const ROOF_TILES_TEAL_VALLEY_1: crate::blocks::Id = 1775;
+    pub const ROOF_TILES_TEAL_VALLEY_2: crate::blocks::Id = 1776;
+    pub const ROOF_TILES_TEAL_VALLEY_3: crate::blocks::Id = 1777;
+    pub const ROOF_TILES_TEAL_VALLEY_TOP: crate::blocks::Id = 1778;
+    pub const ROOF_TILES_TEAL_VALLEY_TOP_1: crate::blocks::Id = 1779;
+    pub const ROOF_TILES_TEAL_VALLEY_TOP_2: crate::blocks::Id = 1780;
+    pub const ROOF_TILES_TEAL_VALLEY_TOP_3: crate::blocks::Id = 1781;
+    pub const ROOF_TILES_TEAL_RIDGE: crate::blocks::Id = 1782;
+    pub const ROOF_TILES_TEAL_RIDGE_1: crate::blocks::Id = 1783;
+    pub const ROOF_TILES_TEAL_RIDGE_TOP: crate::blocks::Id = 1784;
+    pub const ROOF_TILES_TEAL_RIDGE_TOP_1: crate::blocks::Id = 1785;
+    pub const ROOF_TILES_TEAL_PEAK: crate::blocks::Id = 1786;
+    pub const ROOF_TILES_TEAL_PEAK_TOP: crate::blocks::Id = 1787;
+    pub const SHUTTER_BLUE: crate::blocks::Id = 1788;
+    pub const SHUTTER_GREEN: crate::blocks::Id = 1792;
+    pub const SHUTTER_RED: crate::blocks::Id = 1796;
+    pub const AWNING_VIOLET: crate::blocks::Id = 1800;
+    pub const AWNING_GREEN: crate::blocks::Id = 1804;
+    pub const AWNING_TEAL: crate::blocks::Id = 1808;
+    pub const CARPET_VIOLET: crate::blocks::Id = 1812;
 }

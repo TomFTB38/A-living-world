@@ -9,14 +9,14 @@ const WOOD: C = [0.46, 0.31, 0.17]; const DARK: C = [0.3, 0.19, 0.1]; const IRON
 const FLAME: C = [2.6, 1.4, 0.4]; const CORE: C = [2.9, 2.1, 0.9]; const WAX: C = [0.92, 0.88, 0.76]; const CLAY: C = [0.66, 0.36, 0.22];
 
 /// Les modèles de ce module.
-pub const MODELS: [&str; 140] = ["sapling", "chest", "gravestone", "grave_cross", "bell", "chain", "wall_clock", "cross", "flag", "tanning_vat", "lime_vat", "hides", "sawhorse", "chopping_block", "cart", "trough", "coal_heap", "tool_rack", "fishing_net", "fish_rack", "creel", "mooring_post", "buoy", "net_pile", "anchor", "oars", "rope_rail", "sail", "pennant", "fish_crate", "boat_bench", "chest_open", "bed", "bed_foot", "torch_wall", "chair", "bench", "armchair", "cupboard", "fireplace", "painting", "banner_red", "banner_blue", "banner_green", "banner_gold", "banner_violet", "weapon_rack", "wall_sconce",
+pub const MODELS: [&str; 147] = ["sapling", "chest", "gravestone", "grave_cross", "bell", "chain", "wall_clock", "cross", "flag", "tanning_vat", "lime_vat", "hides", "sawhorse", "chopping_block", "cart", "trough", "coal_heap", "tool_rack", "fishing_net", "fish_rack", "creel", "mooring_post", "buoy", "net_pile", "anchor", "oars", "rope_rail", "sail", "pennant", "fish_crate", "boat_bench", "chest_open", "bed", "bed_foot", "torch_wall", "chair", "bench", "armchair", "cupboard", "fireplace", "painting", "banner_red", "banner_blue", "banner_green", "banner_gold", "banner_violet", "weapon_rack", "wall_sconce",
     "loom", "spinning_wheel", "grindstone", "signpost", "throne", "curtain", "wall_shelf", "table", "round_table", "stool", "candle", "candelabra", "chandelier", "brazier", "sack",
     "amphora", "flower_pot", "cauldron", "bucket", "log_pile", "carpet_red", "carpet_blue", "carpet_green", "iron_bars", "potted_fern", "books_pile", "bottles", "beehive", "cheese", "bread_basket",
     "lever", "lever_on", "spikes", "spikes_down", "dart_trap",
     "column_base", "column_shaft", "column_capital", "statue_base", "statue_top", "tomb_head", "tomb_foot", "wall_relief", "lintel", "funeral_urn", "altar", "brazier_stand", "great_chain",
     "sun_mirror", "sun_disc", "sun_receptor", "sun_receptor_on", "light_beam", "ossuary_wall", "bone_pile",
     "balustrade_stone", "balustrade_wood", "iron_railing", "picket_fence", "garden_gate", "flower_box", "awning_red", "awning_blue", "wall_lantern", "window_arched", "corbel", "chimney_pot", "stone_arch", "lattice_roses", "drainpipe", "hanging_sign", "shelf",
-    "pouf", "sedari", "tray_table", "moroccan_lantern", "berber_rug", "mashrabiya", "sea_chest", "ship_wheel", "storm_lantern", "rope_coil", "fur_bench", "rune_chest", "round_shield", "long_hearth", "antlers", "wardrobe", "dresser", "writing_desk", "wine_rack", "cairn"];
+    "pouf", "sedari", "tray_table", "moroccan_lantern", "berber_rug", "mashrabiya", "sea_chest", "ship_wheel", "storm_lantern", "rope_coil", "fur_bench", "rune_chest", "round_shield", "long_hearth", "antlers", "wardrobe", "dresser", "writing_desk", "wine_rack", "shutter_blue", "shutter_green", "shutter_red", "awning_violet", "awning_green", "awning_teal", "carpet_violet", "cairn"];
 pub fn has(model: &str) -> bool { MODELS.contains(&model) }
 /// La couche de texture d'une matière (« rug », « hay »…) ou, à défaut, de la face d'un bloc du même nom.
 fn layer(n: &str) -> f64 {
@@ -380,12 +380,17 @@ fn build(k: &mut K, m: &str, r: &mut Rng) {
                 let c = cols[(r.next() * 4.0) as usize % 4]; k.b([x - 0.035, h, zc - 0.035, x + 0.035, h + 0.05, zc + 0.035], c); k.b([x - 0.012, h + 0.05, zc - 0.012, x + 0.012, h + 0.06, zc + 0.012], [0.95, 0.85, 0.3]); }
             for i in 0..6 { let x = 0.1 + i as f64 * 0.16; k.b([x - 0.04, 0.02, 0.66, x + 0.04, 0.22, 0.7], [0.24, 0.48, 0.18]); }
         }
-        "awning_red" | "awning_blue" => { // l'auvent de toile rayée, tendu du mur vers l'avant, festonné, sur deux tringles de fer
-            let c = if m == "awning_red" { [0.72, 0.14, 0.12] } else { [0.15, 0.3, 0.62] }; let white = [0.93, 0.9, 0.82];
+        "awning_red" | "awning_blue" | "awning_violet" | "awning_green" | "awning_teal" => { // l'auvent de toile rayée, tendu du mur vers l'avant, festonné, sur deux tringles de fer
+            let c = match m { "awning_red" => [0.72, 0.14, 0.12], "awning_violet" => [0.42, 0.18, 0.6], "awning_green" => [0.2, 0.48, 0.22], "awning_teal" => [0.12, 0.46, 0.46], _ => [0.15, 0.3, 0.62] }; let white = [0.93, 0.9, 0.82];
             let (dy, dz) = (-0.42f64, -0.85f64); let l = (dy * dy + dz * dz).sqrt();
             for i in 0..8 { let x0 = i as f64 * 0.125; k.r([x0 + 0.0625, 1.0 + dy * 0.5, 1.0 + dz * 0.5], [[0.0625, 0.0, 0.0], [0.0, dy * 0.5, dz * 0.5], [0.0, -dz / l * 0.012, dy / l * 0.012]], if i % 2 == 0 { c } else { white }); }
             for i in 0..8 { let x = i as f64 * 0.125 + 0.0625; k.b([x - 0.06, 0.48, 0.12, x + 0.06, 0.58, 0.16], if i % 2 == 0 { c } else { white }); k.b([x - 0.035, 0.44, 0.12, x + 0.035, 0.48, 0.16], if i % 2 == 0 { c } else { white }); }
             for x in [0.06, 0.94] { k.r([x, 0.6, 0.55], [[0.012, 0.0, 0.0], [0.0, 0.2, 0.42], [0.0, 0.011, -0.005]], IRON); }
+        }
+        "shutter_blue" | "shutter_green" | "shutter_red" => { // le volet peint, ouvert à plat contre le mur, à côté de la fenêtre : un cadre, trois lames, deux pentures de fer
+            let c = match m { "shutter_blue" => [0.16, 0.32, 0.66], "shutter_green" => [0.2, 0.45, 0.26], _ => [0.62, 0.16, 0.12] }; let d = tone(c, 0.72);
+            k.b([0.1, 0.04, 0.9, 0.9, 0.96, 0.97], c); k.b([0.1, 0.04, 0.87, 0.9, 0.12, 0.9], d); k.b([0.1, 0.88, 0.87, 0.9, 0.96, 0.9], d); k.b([0.1, 0.46, 0.87, 0.9, 0.54, 0.9], d);
+            for x in [0.1, 0.82] { k.b([x, 0.04, 0.87, x + 0.08, 0.96, 0.9], d); } for y in [0.2, 0.78] { k.b([0.6, y, 0.86, 0.96, y + 0.04, 0.9], IRON); }
         }
         "wall_lantern" => { // la lanterne murale : une potence de fer à volute, une cage à quatre vitres, une flamme, un chapeau
             k.b([0.46, 0.74, 0.62, 0.54, 0.78, 1.0], IRON); k.b([0.47, 0.5, 0.94, 0.53, 0.8, 1.0], IRON); k.b([0.47, 0.6, 0.8, 0.53, 0.63, 0.92], IRON);
@@ -768,8 +773,8 @@ fn build(k: &mut K, m: &str, r: &mut Rng) {
             for row in 0..3 { for i in 0..(4 - row) { let (y, x) = (0.13 + row as f64 * 0.24, 0.13 + i as f64 * 0.25 + row as f64 * 0.125);
                 k.t([x - 0.12, y - 0.12, 0.02, x + 0.12, y + 0.12, 0.98], "bark_oak", [1.0; 3]); k.t([x - 0.1, y - 0.1, 0.0, x + 0.1, y + 0.1, 0.02], "end_oak", [1.0; 3]); k.t([x - 0.1, y - 0.1, 0.98, x + 0.1, y + 0.1, 1.0], "end_oak", [1.0; 3]); } }
         }
-        "carpet_red" | "carpet_blue" | "carpet_green" => {
-            let c = match m { "carpet_red" => [1.0, 0.95, 0.95], "carpet_blue" => [0.5, 0.75, 1.6], _ => [0.75, 1.3, 0.7] }; k.t([0.0, 0.0, 0.0, 1.0, 0.05, 1.0], "rug", c);
+        "carpet_red" | "carpet_blue" | "carpet_green" | "carpet_violet" => {
+            let c = match m { "carpet_red" => [1.0, 0.95, 0.95], "carpet_blue" => [0.5, 0.75, 1.6], "carpet_violet" => [1.05, 0.6, 1.5], _ => [0.75, 1.3, 0.7] }; k.t([0.0, 0.0, 0.0, 1.0, 0.05, 1.0], "rug", c);
         }
         "iron_bars" => {
             for i in 0..5 { let x = 0.1 + i as f64 * 0.2; k.b([x - 0.03, 0.0, 0.47, x + 0.03, 1.0, 0.53], IRON); } for y in [0.08, 0.9] { k.b([0.0, y, 0.46, 1.0, y + 0.05, 0.54], IRON); }

@@ -186,7 +186,7 @@ fn layout() -> &'static Layout {
     static L: OnceLock<Layout> = OnceLock::new();
     L.get_or_init(|| {
         let mut b = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default(), prof: Profondeurs::default() }; let mut gates = Vec::new();
-        city(&mut b); { let p = profondeurs::build(&mut b); b.prof = p; } if catalogue_on() { catalogue(&mut b); } for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
+        city(&mut b); { let p = profondeurs::build(&mut b); b.prof = p; } if catalogue_on() { catalogue(&mut b); } galerie(&mut b); for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
         let mut grid: std::collections::HashMap<(i32, i32), Vec<u32>> = Default::default();
         for (i, p) in b.p.iter().enumerate() { for gx in (p.a[0] + C[0]).div_euclid(CX as i32)..=(p.b[0] + C[0]).div_euclid(CX as i32) { for gz in (p.a[2] + C[1]).div_euclid(CX as i32)..=(p.b[2] + C[1]).div_euclid(CX as i32) { grid.entry((gx, gz)).or_default().push(i as u32); } } }
         Layout { pieces: b.p, grid, gates, placed: b.placed, ruins: b.ruins, forge: b.forge, cit: b.cit, inf: b.inf, prof: b.prof }
@@ -512,6 +512,17 @@ fn place_of(m: &Model, cu: i32, cw: i32, rot: u8) -> ([i32; 4], [i32; 2]) {
 }
 /// Le catalogue des patrons, pour les captures seulement (si la variable d'environnement ALW_CATALOGUE est posée ; jamais
 /// en jeu) : chaque modèle seul sur un socle de marbre, en rangées de douze, loin au sud de la capitale.
+/// La galerie des patrons de la capitale (aeth_capitale.rs) : chaque patron bâti, dans chacune de ses variantes, sur un
+/// socle de marbre, en rang, loin au sud de la cité (hors d'atteinte : c'est un outil de comparaison avec les planches).
+pub const GALERIE: [(&str, crate::aeth_patrons::capitale::Var); 9] = { use crate::aeth_patrons::capitale::Var::*; [("B12", A), ("B12", B), ("B12", C), ("B14", A), ("B14", B), ("B14", C), ("B22", A), ("B22", B), ("B22", C)] };
+/// Le coin nord-ouest (au sol : le dessus du socle est en L0) de l'emplacement `k` de la galerie, en coordonnées locales.
+pub fn galerie_spot(k: usize) -> [i32; 3] { [-200 + k as i32 * 45, L0, 1700] }
+fn galerie(b: &mut B) {
+    for (k, (id, v)) in GALERIE.iter().enumerate() { let c = galerie_spot(k); let (l, d, _) = crate::aeth_patrons::capitale::patron(id).unwrap().dims;
+        b.put([c[0] - 8, L0 - 3, c[2] - 8], [c[0] + l + 7, L0, c[2] + d + 9], "aether_marble"); b.put([c[0] - 8, L0, c[2] + d + 9], [c[0] + l + 7, L0, c[2] + d + 9], "aether_carved");
+        b.put([c[0] - 2, L0, c[2] - 2], [c[0] + l + 1, L0, c[2] + d + 2], "setts");
+        let mut f = crate::aeth_patrons::F { b, o: [c[0], L0 + 1, c[2]], rot: 0, seed: k as i32, st: 0, flip: None }; f.patron(id, *v); }
+}
 pub fn catalogue_on() -> bool { std::env::var("ALW_CATALOGUE").is_ok() }
 /// Le centre du socle du modèle `i` (coordonnées locales, au niveau du sol).
 pub fn catalogue_spot(i: usize) -> [i32; 3] { [(i % 12) as i32 * 120 - 660, L0, 1000 + (i / 12) as i32 * 120] }

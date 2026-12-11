@@ -399,6 +399,21 @@ jobs:
           shot aeth_quartier -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_quartier
           shot aeth_siege -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_siege
           shot aeth_duel -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_duel
+          shot aeth_gal_0_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_0_face
+          shot aeth_gal_1_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_1_face
+          shot aeth_gal_2_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_2_face
+          shot aeth_gal_3_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_3_face
+          shot aeth_gal_4_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_4_face
+          shot aeth_gal_5_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_5_face
+          shot aeth_gal_6_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_6_face
+          shot aeth_gal_7_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_7_face
+          shot aeth_gal_8_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_8_face
+          shot aeth_gal_0_dos -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_0_dos
+          shot aeth_gal_0_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_0_int
+          shot aeth_gal_3_dos -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_3_dos
+          shot aeth_gal_3_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_3_int
+          shot aeth_gal_6_dos -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_6_dos
+          shot aeth_gal_6_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_6_int
           shot aeth_gouvernement -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gouvernement
           shot aeth_age_ordre -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_ordre
           shot aeth_age_libres -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_libres
