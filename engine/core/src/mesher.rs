@@ -79,6 +79,15 @@ impl Mesher {
         }
         (ymax, top)
     }
+    /// Dans les intérieurs listés par `aetheria::interieurs` (le palais de l'Éternité), le jour est relevé à un niveau
+    /// minimal dans toutes les cases non opaques : une clarté diffuse, sans source.
+    fn interieurs(&mut self, cx: i32, cz: i32) {
+        let (x0, z0) = (cx * CX as i32 - PAD, cz * CX as i32 - PAD);
+        for &(a, b, l) in crate::aetheria::interieurs() {
+            let (xa, xb) = ((a[0] - x0).max(0), (b[0] - x0).min(W - 1)); let (za, zb) = ((a[2] - z0).max(0), (b[2] - z0).min(W - 1)); if xa > xb || za > zb { continue; }
+            for y in a[1].max(0)..=b[1].min(CHI - 1) { for z in za..=zb { for x in xa..=xb { let k = (x + z * W + y * WW) as usize; if !is_opaque(self.vol[k]) && self.sky[k] < l { self.sky[k] = l; } } } }
+        }
+    }
     fn compute_light(&mut self, top: &[i32], ymax: i32) {
         self.sky.fill(0); self.blk.fill(0);
         let mut ylow = CHI;
@@ -198,7 +207,7 @@ impl Mesher {
     /// lod 0 : proche, tout le décor ; 1 : moyen, décor simplifié ; 2 : loin, blocs seuls.
     pub fn mesh_chunk(&mut self, get: &mut dyn FnMut(i32, i32) -> std::sync::Arc<Vec<Id>>, cx: i32, cz: i32, lod: u8) -> Mesh {
         let (ymax, top) = self.fill_volume(get, cx, cz);
-        self.compute_light(&top, ymax);
+        self.compute_light(&top, ymax); self.interieurs(cx, cz);
         let mut ymin = 1;
         'scan: while ymin < ymax { for z in -1..=CX as i32 { for x in -1..=CX as i32 { if !is_opaque(self.vol[at(x, ymin, z) as usize]) { break 'scan; } } } ymin += 1; }
         ymin = 1.max(ymin - 1);

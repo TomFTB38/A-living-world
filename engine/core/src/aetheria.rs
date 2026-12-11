@@ -203,6 +203,14 @@ pub fn placed(name: &str) -> Option<([i32; 4], i32, i32)> {
 /// Le même, mais l'exemplaire le plus proche du point local `at` (le laboratoire des Terres corrompues, pas celui de la ville).
 /// L'origine du modèle du palais de l'Éternité (local) : le point (u, v, w) = (0, 0, 0) du repère de `aeth_palais.rs`.
 pub fn palais_origine() -> [i32; 3] { let m = crate::aeth_patrons::MODELS.iter().find(|m| m.name == "palais de l'Éternité").unwrap(); let (_, o) = place_of(m, PALACE[0], PALACE[1], 0); [o[0], L5 + 1, o[1]] }
+/// Les intérieurs dont on relève la clarté (coins en coordonnées du monde, niveau de jour minimal) : le palais de
+/// l'Éternité, du premier sous-sol aux toits (pas le sanctuaire du Prisme, qui reste dans la pénombre). Le jour n'entre
+/// dans le jeu que par le haut ; sous un plafond, une grande salle restait sombre. Le maillage (`mesher`) y donne au jour
+/// au moins ce niveau, comme une lumière diffuse : la clarté suit l'heure (la nuit, il y fait sombre), sans lanterne.
+pub fn interieurs() -> &'static [([i32; 3], [i32; 3], u8)] {
+    static I: std::sync::OnceLock<Vec<([i32; 3], [i32; 3], u8)>> = std::sync::OnceLock::new();
+    I.get_or_init(|| { let (a, b) = (world(palais(-44, -5, 1)), world(palais(44, 45, 66))); vec![([a[0].min(b[0]), a[1], a[2].min(b[2])], [a[0].max(b[0]), b[1], a[2].max(b[2])], 12)] })
+}
 /// Un point du repère du palais (u, v, w) en coordonnées locales de la capitale.
 pub fn palais(u: i32, v: i32, w: i32) -> [i32; 3] { let o = palais_origine(); [o[0] + u, o[1] + v, o[2] + w] }
 pub fn placed_near(name: &str, at: [i32; 2]) -> Option<([i32; 4], i32, i32)> { near_in(&layout().placed, name, at) }
