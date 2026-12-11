@@ -189,9 +189,12 @@ impl F<'_> {
         for w in [55, 61] { self.statuette(-6, v, w); self.statuette(6, v, w); }
         for (u, w) in [(-11, 64), (11, 64)] { self.t(u, v, w, "weapon_rack", if u < 0 { 3 } else { 1 }); }
         // le grand lustre de cristal : une couronne d'or et de cristaux au bout d'une chaîne, au centre du hall
-        let (cw, vr) = (57, 9); self.bx(0, vr + 1, cw, 0, 18, cw, "chain");
-        self.ring_of(0, cw, vr, 3.0, false, "brass"); for k in -2i32..=2 { self.n(k, vr, cw, "brass"); self.n(0, vr, cw + k, "brass"); } // une couronne fine, quatre rayons
-        for (du, dw) in [(3, 0), (-3, 0), (0, 3), (0, -3), (2, 2), (-2, 2), (2, -2), (-2, -2)] { self.n(du, vr - 1, cw + dw, "lantern"); self.n(du, vr + 1, cw + dw, "crystal_blue_point_up_1"); } self.n(0, vr - 1, cw, "chandelier");
+        // le grand lustre : une cascade de couronnes de bougies, chacune pendue au plafond par sa propre chaîne (trois
+        // étages : la plus basse au centre, quatre autour, quatre aux angles plus haut), des gouttes de cristal dessous
+        let cw = 57; let lustre = |f: &mut Self, u: i32, w: i32, y: i32| { f.bx(u, y + 1, w, u, 18, w, "chain"); f.n(u, y, w, "chandelier"); f.n(u, y - 1, w, "crystal_blue_point_down_1"); };
+        lustre(self, 0, cw, 9); self.n(0, 7, cw, "crystal_blue_point_down_2");
+        for (du, dw) in [(3, 0), (-3, 0), (0, 3), (0, -3)] { lustre(self, du, cw + dw, 11); }
+        for (du, dw) in [(2, 2), (-2, 2), (2, -2), (-2, -2)] { lustre(self, du, cw + dw, 13); }
         self.porte_w(-13, 57, 59, v, 3); self.porte_w(13, 57, 59, v, 3); // vers le banquet, vers la réception
         self.porte_u(46, -2, 2, v, 5); // vers la galerie
         // ---- la galerie de l'Éternité : statues des anciens souverains, fresques (tableaux), vitrines (cristaux sous verre),
