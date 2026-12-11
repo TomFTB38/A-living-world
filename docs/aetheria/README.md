@@ -12,7 +12,7 @@ Cahier des charges : « Master prompt — reconstruction intégrale de la capita
 | La galerie (chaque patron bâti, dans ses variantes) | `aetheria::GALERIE`, loin au sud de la cité |
 | Vérification d'un patron (dimensions, flottants, accès à pied) et vues | `engine/tools/patron.py` (données : `cargo run --example patron_donnees -- <k>`) |
 | Tests | `engine/core/tests/capitale.rs` |
-| Point de restauration avant la reconstruction | étiquette git `avant-capitale-v2` |
+| Point de restauration avant la reconstruction | branche `restauration-avant-capitale-v2` (commit 55bdb23) |
 
 ## Décisions prises sans validation explicite (à confirmer)
 

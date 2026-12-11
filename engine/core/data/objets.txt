@@ -799,3 +799,37 @@ aether_alloy_chevron | Alliage aethérien à chevrons | batir | 1.6 | 64 | Un m�
 aether_alloy_lattice | Alliage aethérien à losanges | batir | 1.6 | 64 | Un métal bleu-gris dont ses joints de lumière se croisent en losanges. |
 aether_alloy_circuit | Alliage aethérien à circuits | batir | 1.6 | 64 | Un métal bleu-gris dont ses joints de lumière courent en circuits, de nœud en nœud. |
 banner_violet | Bannière violette | decor | 1.0 | 16 | Une bannière violette brodée d'or, aux couleurs d'Aethéria. |
+roof_tiles_blue | Tuiles bleues | batir | 1.0 | 64 | Des tuiles de terre cuite vernissées bleues, comme sur les toits des planches d'Aethéria. |
+roof_tiles_blue_stairs | Escalier de tuiles bleues | batir | 0.9 | 64 | Se pose dans le sens du regard ; contre un plafond, il se renverse. Pour les toits aussi. |
+roof_tiles_blue_slab | Dalle de tuiles bleues | batir | 0.5 | 64 | Un demi-bloc ; deux dalles l'une sur l'autre font un bloc plein. |
+roof_tiles_blue_vslab | Dalle verticale de tuiles bleues | batir | 0.5 | 64 | Un demi-bloc debout, contre le côté opposé à soi. |
+roof_tiles_blue_slope | Pente de tuiles bleues | batir | 0.9 | 64 | Une pente de toit à 45°, posée vers où l'on regarde ; sous un plafond, elle se renverse. On y marche. |
+roof_tiles_blue_corner | Arêtier de tuiles bleues | batir | 0.9 | 64 | L'angle sortant d'une croupe ou d'une pyramide. R : un quart de tour. |
+roof_tiles_blue_valley | Noue de tuiles bleues | batir | 0.9 | 64 | L'angle rentrant, là où deux pans de toit se rencontrent. R : un quart de tour. |
+roof_tiles_blue_ridge | Faîtage de tuiles bleues | batir | 0.6 | 64 | Le sommet en Λ d'un toit à deux pans, dans le sens du regard. |
+roof_tiles_blue_peak | Épi de tuiles bleues | batir | 0.4 | 64 | La pointe qui coiffe un toit en pyramide ou une tour. |
+roof_tiles_violet | Tuiles violettes | batir | 1.0 | 64 | Des tuiles de terre cuite vernissées violettes, comme sur les toits des planches d'Aethéria. |
+roof_tiles_violet_stairs | Escalier de tuiles violettes | batir | 0.9 | 64 | Se pose dans le sens du regard ; contre un plafond, il se renverse. Pour les toits aussi. |
+roof_tiles_violet_slab | Dalle de tuiles violettes | batir | 0.5 | 64 | Un demi-bloc ; deux dalles l'une sur l'autre font un bloc plein. |
+roof_tiles_violet_vslab | Dalle verticale de tuiles violettes | batir | 0.5 | 64 | Un demi-bloc debout, contre le côté opposé à soi. |
+roof_tiles_violet_slope | Pente de tuiles violettes | batir | 0.9 | 64 | Une pente de toit à 45°, posée vers où l'on regarde ; sous un plafond, elle se renverse. On y marche. |
+roof_tiles_violet_corner | Arêtier de tuiles violettes | batir | 0.9 | 64 | L'angle sortant d'une croupe ou d'une pyramide. R : un quart de tour. |
+roof_tiles_violet_valley | Noue de tuiles violettes | batir | 0.9 | 64 | L'angle rentrant, là où deux pans de toit se rencontrent. R : un quart de tour. |
+roof_tiles_violet_ridge | Faîtage de tuiles violettes | batir | 0.6 | 64 | Le sommet en Λ d'un toit à deux pans, dans le sens du regard. |
+roof_tiles_violet_peak | Épi de tuiles violettes | batir | 0.4 | 64 | La pointe qui coiffe un toit en pyramide ou une tour. |
+roof_tiles_teal | Tuiles vert d'eau | batir | 1.0 | 64 | Des tuiles de terre cuite vernissées vert d'eau, comme sur les toits des planches d'Aethéria. |
+roof_tiles_teal_stairs | Escalier de tuiles vert d'eau | batir | 0.9 | 64 | Se pose dans le sens du regard ; contre un plafond, il se renverse. Pour les toits aussi. |
+roof_tiles_teal_slab | Dalle de tuiles vert d'eau | batir | 0.5 | 64 | Un demi-bloc ; deux dalles l'une sur l'autre font un bloc plein. |
+roof_tiles_teal_vslab | Dalle verticale de tuiles vert d'eau | batir | 0.5 | 64 | Un demi-bloc debout, contre le côté opposé à soi. |
+roof_tiles_teal_slope | Pente de tuiles vert d'eau | batir | 0.9 | 64 | Une pente de toit à 45°, posée vers où l'on regarde ; sous un plafond, elle se renverse. On y marche. |
+roof_tiles_teal_corner | Arêtier de tuiles vert d'eau | batir | 0.9 | 64 | L'angle sortant d'une croupe ou d'une pyramide. R : un quart de tour. |
+roof_tiles_teal_valley | Noue de tuiles vert d'eau | batir | 0.9 | 64 | L'angle rentrant, là où deux pans de toit se rencontrent. R : un quart de tour. |
+roof_tiles_teal_ridge | Faîtage de tuiles vert d'eau | batir | 0.6 | 64 | Le sommet en Λ d'un toit à deux pans, dans le sens du regard. |
+roof_tiles_teal_peak | Épi de tuiles vert d'eau | batir | 0.4 | 64 | La pointe qui coiffe un toit en pyramide ou une tour. |
+shutter_blue | Volet peint bleu | batir | 1.0 | 16 | Un volet de bois peint, ouvert à plat contre le mur à côté d'une fenêtre. |
+shutter_green | Volet peint vert | batir | 1.0 | 16 | Un volet de bois peint, ouvert à plat contre le mur à côté d'une fenêtre. |
+shutter_red | Volet peint rouge | batir | 1.0 | 16 | Un volet de bois peint, ouvert à plat contre le mur à côté d'une fenêtre. |
+awning_violet | Auvent violet | batir | 1.5 | 16 | Une toile rayée violet et blanc tendue au-dessus d'une vitrine. |
+awning_green | Auvent vert | batir | 1.5 | 16 | Une toile rayée vert et blanc tendue au-dessus d'une vitrine. |
+awning_teal | Auvent vert d'eau | batir | 1.5 | 16 | Une toile rayée vert d'eau et blanc tendue au-dessus d'une vitrine. |
+carpet_violet | Tapis violet | decor | 1.0 | 16 | Un tapis violet bordé d'or, comme dans les boutiques d'Aethéria. |
