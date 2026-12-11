@@ -2079,7 +2079,7 @@ fn gal_vue(g: &str) -> (usize, &str) { let mut it = g[4..].splitn(2, '_'); (it.n
 fn gal_cam(k: usize, vue: &str) -> ([f64; 3], [f64; 3]) {
     let (id, _) = alw_core::aetheria::GALERIE[k]; let (l, d, h) = alw_core::aeth_patrons::capitale::patron(id).unwrap().dims; let sp = alw_core::aetheria::galerie_spot(k);
     let o = alw_core::aetheria::world([sp[0], sp[1] + 1, sp[2]]); let o = [o[0] as f64, o[1] as f64, o[2] as f64]; let at = |u: f64, v: f64, w: f64| [o[0] + u, o[1] + v, o[2] + w];
-    let (cu, cv, cw) = (l as f64 / 2.0, h as f64 * 0.42, d as f64 / 2.0); let dd = (l.max(d).max(h) as f64) * 1.25 + 6.0;
+    let (cu, cv, cw) = (l as f64 / 2.0, h as f64 * 0.42, d as f64 / 2.0); let dd = (l.max(d).max(h) as f64) * 0.8 + 4.0;
     match vue {
         "dos" => (at(cu + dd * 0.7, cv + dd * 0.5, cw - dd * 0.95), at(cu, cv, cw)),
         "int" => match id { "B12" => (at(5.5, 1.1, 6.5), at(1.5, 1.6, 1.5)), "B14" => (at(7.5, 1.1, 8.4), at(1.5, 1.6, 1.5)), _ => (at(4.5, 1.1, 6.5), at(4.5, 1.8, 1.5)) },

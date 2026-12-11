@@ -515,7 +515,7 @@ turner('banner_violet', 0.2, 'wood', {});
 for (let k = 1; k <= 7; k++) cube(`lava_${k}`, 'lava', 100.0, 'liquid', { solid: false, light: 15, drop: null, opaque: false });
 // La capitale d'Aethéria d'après les planches du catalogue (B01 à B50) : des tuiles bleues, violettes et vert d'eau (en
 // formes et en pentes de toit), des volets peints, des auvents de toile violette, verte et vert d'eau, un tapis violet.
-for (const [n, t] of [['roof_tiles_blue', [0.42, 0.55, 1.25]], ['roof_tiles_violet', [0.85, 0.5, 1.2]], ['roof_tiles_teal', [0.45, 0.95, 0.95]]]) { cube(n, 'roof_tiles', 0.9, 'rock', { tint: t }); forms(n, 0.9, 'rock'); slopes(n, 0.9, 'rock'); }
+for (const [n, t] of [['roof_tiles_blue', [0.55, 0.68, 1.35]], ['roof_tiles_violet', [0.9, 0.6, 1.3]], ['roof_tiles_teal', [0.5, 1.05, 1.0]]]) { cube(n, 'slate', 0.9, 'rock', { tint: t }); forms(n, 0.9, 'rock'); slopes(n, 0.9, 'rock'); }
 for (const n of ['shutter_blue', 'shutter_green', 'shutter_red', 'awning_violet', 'awning_green', 'awning_teal']) turner(n, 0.5, 'wood', {});
 deco('carpet_violet', 0.2, 'wood', {});
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({

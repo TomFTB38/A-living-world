@@ -132,7 +132,7 @@ impl F<'_> {
         if let Some(b) = p.banniere { self.r(2, 3, d - 1, b, 0); }
         self.r(4, 2, d - 1, "wall_lantern", 0); for v in 1..=3 { self.r(6, v, d - 1, "vine", 0); }
         // le toit-terrasse : la pergola (quatre poteaux, des poutres) au-dessus d'un banc, les plantes en pots
-        for (u, w) in [(4, 1), (5, 1), (4, 3), (5, 3)] { self.n(u, 5, w, "oak_post"); } self.bx(4, 6, 1, 5, 6, 3, "oak_beam_z"); self.r(5, 5, 2, "bench", 3);
+        for (u, w) in [(4, 1), (5, 1), (4, 3), (5, 3)] { self.n(u, 5, w, "oak_post"); } for w in [1, 3] { self.bx(4, 6, w, 5, 6, w, "oak_beam_x"); } for u in [4, 5] { self.r(u, 6, 2, "planks_slab_top", 0); } self.r(5, 5, 2, "bench", 3);
         for u in [4, 5] { self.r(u, 5, 6, "potted_fern", 0); } self.r(1, 5, 6, "flower_pot", 0);
         if var == Var::C { for u in [1, 5] { self.r(u, 6, fw, "crystal_blue_point_up_1", 0); } self.r(2, 5, 6, "flower_pot", 0); }
         // l'escalier intérieur, le long du mur ouest, qui monte vers le nord jusqu'au toit (la trémie dans le toit)
@@ -186,7 +186,7 @@ impl F<'_> {
         if let Some(b) = p.banniere { for v in 6..=7 { self.r(11, v, d - 1, b, 0); } }
         for v in 1..=4 { self.r(12, v, d - 1, "vine", 0); } if var != Var::B { for (u, v) in [(11, 4), (12, 5), (12, 4)] { self.r(u, v, d - 1, "wisteria_leaves", 0); } }
         // le toit-terrasse : la pergola basse (au nord-est) au-dessus de son banc, des pots de fleurs le long du parapet
-        for (u, w) in [(8, 1), (11, 1), (8, 3), (11, 3)] { self.n(u, 11, w, "oak_post"); } self.bx(8, 12, 1, 11, 12, 3, "oak_beam_x");
+        for (u, w) in [(8, 1), (11, 1), (8, 3), (11, 3)] { self.n(u, 11, w, "oak_post"); } for w in [1, 3] { self.bx(8, 12, w, 11, 12, w, "oak_beam_x"); } for u in [9, 10] { self.r(u, 12, 2, "planks_slab_top", 0); }
         for u in [9, 10] { self.r(u, 11, 1, "bench", 0); } for u in [2, 3, 4] { self.r(u, 11, 8, "flower_pot", 0); } if var == Var::C { for u in [2, 4] { self.r(u, 11, 1, "potted_fern", 0); } }
         // le rez-de-chaussée meublé : la cuisine (four, plans de travail, étagères, chaudron), la salle à manger (table et
         // quatre chaises), le séjour (fauteuils, tapis, cheminée, bibliothèque), la réserve (tonneaux, caisses, sac)
