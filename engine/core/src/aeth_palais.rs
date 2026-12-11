@@ -69,7 +69,7 @@ pub const SALLES: &[Salle] = &[
 pub fn dans_salle(u: i32, v: i32, w: i32) -> bool { SALLES.iter().any(|s| { let (u0, w0, u1, w1, v0, v1) = s.b; (u0..=u1).contains(&u) && (w0..=w1).contains(&w) && (v0..=v1).contains(&v) }) }
 /// Les vues du palais pour les captures : le nom de la scène, la caméra, le point regardé (repère du modèle).
 pub const VUES: &[(&str, [i32; 3], [i32; 3])] = &[
-    ("palais_facade", [34, 26, 118], [0, 18, 50]), ("palais_hall", [6, 10, 64], [-2, 9, 48]), ("palais_conseil", [-9, 22, 44], [0, 15, 33]),
+    ("palais_facade", [34, 26, 118], [0, 18, 50]), ("palais_hall", [5, 5, 65], [0, 11, 55]), ("palais_conseil", [-9, 22, 44], [0, 15, 33]),
     ("palais_archives", [-16, 19, 60], [-40, 20, 50]), ("palais_trone", [0, 10, 21], [0, 9, 3]), ("palais_chambre", [41, 28, 63], [33, 25, 52]), ("palais_jardin", [-33, 9, 42], [-22, 4, 29]),
     ("palais_sanctuaire", [-9, -11, 4], [0, -16, 15]),
 ];
@@ -189,12 +189,12 @@ impl F<'_> {
         for w in [55, 61] { self.statuette(-6, v, w); self.statuette(6, v, w); }
         for (u, w) in [(-11, 64), (11, 64)] { self.t(u, v, w, "weapon_rack", if u < 0 { 3 } else { 1 }); }
         // le grand lustre de cristal : une couronne d'or et de cristaux au bout d'une chaîne, au centre du hall
-        // le grand lustre rond : un anneau d'or de onze blocs de diamètre, pendu au plafond par huit chaînes, une bougie sur
+        // le grand lustre rond : un anneau d'or mince (des demi-blocs) de onze blocs de diamètre, pendu au plafond par huit chaînes, une bougie sur
         // chaque case de l'anneau, des gouttes de cristal dessous ; au centre, une chaîne qui porte un cœur de cristal
         let (cw, y) = (57, 11); let r = 5.0f64; let n = (r * 16.0) as i32; let pt = |k: i32| { let a = k as f64 / n as f64 * std::f64::consts::TAU; ((a.cos() * r).round() as i32, (a.sin() * r).round() as i32) };
         let mut cases: Vec<(i32, i32)> = Vec::new(); let mut prev = pt(0); cases.push(prev);
         for k in 1..=n { let p = pt(k); if p.0 != prev.0 && p.1 != prev.1 { cases.push((p.0, prev.1)); } cases.push(p); prev = p; } cases.sort(); cases.dedup();
-        for &(du, dw) in &cases { self.n(du, y, cw + dw, "aether_gold"); self.n(du, y + 1, cw + dw, "candle"); if (du + dw).rem_euclid(2) == 0 { self.n(du, y - 1, cw + dw, "crystal_blue_point_down_1"); } }
+        for &(du, dw) in &cases { self.n(du, y, cw + dw, "aether_gold_slab_top"); self.n(du, y + 1, cw + dw, "candle"); if (du + dw).rem_euclid(2) == 0 { self.n(du, y - 1, cw + dw, "crystal_blue_point_down_1"); } }
         for (du, dw) in [(5, 0), (-5, 0), (0, 5), (0, -5), (4, 3), (-4, 3), (4, -3), (-4, -3)] { self.n(du, y + 1, cw + dw, "chain"); self.bx(du, y + 2, cw + dw, du, 18, cw + dw, "chain"); }
         self.bx(0, y - 1, cw, 0, 18, cw, "chain"); self.n(0, y - 2, cw, "crystal_blue"); self.n(0, y - 3, cw, "crystal_blue_point_down_2");
         self.porte_w(-13, 57, 59, v, 3); self.porte_w(13, 57, 59, v, 3); // vers le banquet, vers la réception
