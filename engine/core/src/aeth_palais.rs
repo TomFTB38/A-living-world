@@ -194,7 +194,7 @@ impl F<'_> {
         for (u, w) in [(-11, 64), (11, 64)] { self.t(u, v, w, "weapon_rack", if u < 0 { 3 } else { 1 }); self.brut(u, v + 2, w, "lantern"); }
         // le grand lustre de cristal : une couronne d'or et de cristaux au bout d'une chaîne, au centre du hall
         let (cw, vr) = (57, 9); self.bx(0, vr + 1, cw, 0, 18, cw, "chain");
-        for du in -3i32..=3 { for dw in -3i32..=3 { let d = ((du * du + dw * dw) as f64).sqrt(); if (2.2..=3.5).contains(&d) || du == 0 || dw == 0 { self.n(du, vr, cw + dw, "aether_gold"); } } }
+        self.ring_of(0, cw, vr, 3.0, false, "brass"); for k in -2i32..=2 { self.n(k, vr, cw, "brass"); self.n(0, vr, cw + k, "brass"); } // une couronne fine, quatre rayons
         for (du, dw) in [(3, 0), (-3, 0), (0, 3), (0, -3), (2, 2), (-2, 2), (2, -2), (-2, -2)] { self.n(du, vr - 1, cw + dw, "lantern"); self.n(du, vr + 1, cw + dw, "crystal_blue_point_up_1"); } self.n(0, vr - 1, cw, "chandelier");
         self.porte_w(-13, 57, 59, v, 3); self.porte_w(13, 57, 59, v, 3); // vers le banquet, vers la réception
         self.porte_u(46, -2, 2, v, 5); // vers la galerie
@@ -407,7 +407,7 @@ impl F<'_> {
             // ou 4 (mod 6), ni là où la pièce s'ouvre sur une autre)
             for u in u0..=u1 { if u.rem_euclid(5) == 4 { if !dans_salle(u, y, w0 - 1) { self.n(u, y, w0, "wall_lantern"); } if !dans_salle(u, y, w1 + 1) { self.n(u, y, w1, "wall_lantern"); } } }
             for w in w0..=w1 { if w.rem_euclid(6) == 0 { if !dans_salle(u0 - 1, y, w) { self.n(u0, y, w, "wall_lantern"); } if !dans_salle(u1 + 1, y, w) { self.n(u1, y, w, "wall_lantern"); } } }
-            if v1 - v0 <= 12 && u1 - u0 >= 6 && !s.nom.starts_with("Galeries") && w1 - w0 >= 6 { let h = (v0 + 3).min(v1); let mut u = u0 + 2; while u <= u1 - 2 { let mut w = w0 + 2; while w <= w1 - 2 { self.lustre_a(u, h, w, v1 + 1); w += 4; } u += 4; } } }
+            if v1 - v0 <= 12 && u1 - u0 >= 6 && !s.nom.starts_with("Galeries") && w1 - w0 >= 6 { let h = (v0 + 4).min(v1); let (nu, nw) = ((u1 - u0) / 7 + 1, (w1 - w0) / 7 + 1); for i in 0..nu { for j in 0..nw { let u = u0 + (u1 - u0) * (2 * i + 1) / (2 * nu); let w = w0 + (w1 - w0) * (2 * j + 1) / (2 * nw); self.lustre_a(u, h, w, v1 + 1); } } } }
         // le grand hall : des lanternes aux murs, des lustres sous les balcons
         let v = SOL_RDC + 1; for u in [-8, -4, 4, 8] { self.n(u, v + 3, 65, "wall_lantern"); self.n(u, v + 3, 47, "wall_lantern"); } // (les murs de l'est et de l'ouest portent les escaliers)
         for (u, w) in [(-10, 48), (10, 48), (-5, 48), (5, 48)] { self.lustre_a(u, v + 5, w, SOL_N1); }
@@ -424,7 +424,7 @@ impl F<'_> {
         for (du, dw) in [(-4, -4), (4, -4), (-4, 4), (4, 4)] { self.lustre_a(du, v + 6, 34 + dw, 28); }
         for k in 0..5 { let a = (k as f64 + 0.5) / 5.0 * std::f64::consts::TAU + std::f64::consts::FRAC_PI_2; self.n((a.cos() * 6.5).round() as i32, v, 34 + (a.sin() * 6.5).round() as i32, "brazier_stand"); } // entre les sièges des dirigeants
         // les archives : des lanternes dans les rayonnages, en bas et au niveau de la passerelle ; plus de lustres, plus bas
-        for u in (-41..=-17).step_by(3) { for y in [v + 2, v + 6, SOL_N2 + 3] { if u != -25 && u != -19 && u != -33 { self.n(u, y, 48, "wall_lantern"); } if u != -30 && u != -22 { self.n(u, y, 64, "wall_lantern"); } } } // (pas sur les échelles) for w in (51..=61).step_by(5) { for y in [v + 3, SOL_N2 + 3] { self.n(-43, y, w, "wall_lantern"); } self.n(-15, v + 3, w + 1, "wall_lantern"); }
+        for u in (-41..=-17).step_by(3) { for y in [v + 2, v + 6, SOL_N2 + 3] { if u != -25 && u != -19 && u != -33 { self.n(u, y, 48, "wall_lantern"); } if u != -30 && u != -22 { self.n(u, y, 64, "wall_lantern"); } } } /* (pas sur les échelles) */ for w in (51..=61).step_by(5) { for y in [v + 3, SOL_N2 + 3] { self.n(-43, y, w, "wall_lantern"); } self.n(-15, v + 3, w + 1, "wall_lantern"); }
         for (u, w) in [(-34, 53), (-34, 59), (-19, 56)] { self.lustre_a(u, v + 5, w, 29); } for (u, w) in [(-34, 52), (-26, 52), (-34, 60), (-26, 60)] { self.n(u, v, w, "candelabra"); }
         // le jour, dans les grandes salles du milieu : de hautes fenêtres de part et d'autre de la grande porte (le hall) ; de
         // grandes baies du Conseil sur les galeries des jardins, et deux fentes dans le toit le long de l'observatoire ; un
