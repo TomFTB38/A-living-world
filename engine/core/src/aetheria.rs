@@ -200,7 +200,6 @@ pub fn placed(name: &str) -> Option<([i32; 4], i32, i32)> {
     layout().placed.iter().filter(|p| p.0 == name).map(|&(_, o, y, rot)| { let (_, d, h) = m.size; let half = (d - 1) / 2; let (bu, bw) = match rot % 4 { 0 => (0, half), 1 => (half, 0), 2 => (0, -half), _ => (-half, 0) };
         (place_of(m, o[0] + bu, o[1] + bw, rot).0, y, h) }).min_by_key(|(r, _, _)| (r[0] + r[2]).pow(2) + (r[1] + r[3]).pow(2))
 }
-/// Le même, mais l'exemplaire le plus proche du point local `at` (le laboratoire des Terres corrompues, pas celui de la ville).
 /// L'origine du modèle du palais de l'Éternité (local) : le point (u, v, w) = (0, 0, 0) du repère de `aeth_palais.rs`.
 pub fn palais_origine() -> [i32; 3] { let m = crate::aeth_patrons::MODELS.iter().find(|m| m.name == "palais de l'Éternité").unwrap(); let (_, o) = place_of(m, PALACE[0], PALACE[1], 0); [o[0], L5 + 1, o[1]] }
 /// Les intérieurs dont on relève la clarté (coins en coordonnées du monde, niveau de jour minimal) : le palais de
@@ -213,6 +212,7 @@ pub fn interieurs() -> &'static [([i32; 3], [i32; 3], u8)] {
 }
 /// Un point du repère du palais (u, v, w) en coordonnées locales de la capitale.
 pub fn palais(u: i32, v: i32, w: i32) -> [i32; 3] { let o = palais_origine(); [o[0] + u, o[1] + v, o[2] + w] }
+/// Le même, mais l'exemplaire le plus proche du point local `at` (le laboratoire des Terres corrompues, pas celui de la ville).
 pub fn placed_near(name: &str, at: [i32; 2]) -> Option<([i32; 4], i32, i32)> { near_in(&layout().placed, name, at) }
 fn near_in(list: &[(&'static str, [i32; 2], i32, u8)], name: &str, at: [i32; 2]) -> Option<([i32; 4], i32, i32)> {
     let m = crate::aeth_patrons::MODELS.iter().find(|m| m.name == name)?;
@@ -441,7 +441,7 @@ pub fn ilyan_spot() -> [i32; 3] {
         let (u, w) = (cx + side[0] * 42 + back[0] * -32, cz + side[1] * 42 + back[1] * -32); [u, land_top(0, u as f64, w as f64).map_or(L0, |y| y as i32) + 1, w] })
 }
 /// Les lieux d'Aethéria que reconnaissent les objectifs de quête (« zone aetheria.<nom> »), en coordonnées du monde.
-pub const ZONES: [&str; 48] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives", "prison_inf", "fosse", "sanctuaire", "anomalie", "infini_parvis", "infini_equilibres", "infini_pivot", "infini_suspendu", "infini_galerie", "infini_coeur", "infini_toit", "originel", "originel_puits", "prof_12", "prof_28", "prof_44", "prof_64", "noyau", "parvis"];
+pub const ZONES: [&str; 52] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives", "prison_inf", "fosse", "sanctuaire", "anomalie", "infini_parvis", "infini_equilibres", "infini_pivot", "infini_suspendu", "infini_galerie", "infini_coeur", "infini_toit", "originel", "originel_puits", "prof_12", "prof_28", "prof_44", "prof_64", "noyau", "parvis", "palais_conseil", "residence", "prisme", "prisme_socle"];
 /// Le point (du monde) est-il dans cette zone ?
 pub fn zone_contains(name: &str, p: [f64; 3]) -> bool { zone(name).is_some_and(|(a, b)| (0..3).all(|i| p[i] >= a[i] as f64 - 0.5 && p[i] <= b[i] as f64 + 1.5)) }
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
@@ -477,6 +477,12 @@ pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
         "anomalie" => { let r = infini().rocher; w(r.0, r.1) }
         n @ ("prof_12" | "prof_28" | "prof_44" | "prof_64") => { let k = ["prof_12", "prof_28", "prof_44", "prof_64"].iter().position(|x| *x == n)?; let b = profondeurs().niveaux[k]; w(b.0, b.1) }
         "noyau" => { let b = profondeurs().salle_noyau; w(b.0, b.1) }
+        // le palais de l'Éternité : la salle du Conseil, le sanctuaire du Prisme, le socle du Prisme (repère du palais)
+        "palais_conseil" => { let (a, b) = (palais(-12, 14, 23), palais(12, 27, 45)); w(a, b) }
+        "prisme" => { let (a, b) = (palais(-12, -21, 2), palais(12, -6, 26)); w(a, b) }
+        "prisme_socle" => { let (a, b) = (palais(-3, -21, 11), palais(3, -15, 17)); w(a, b) }
+        // la résidence du héros : la maison au toit-jardin la plus proche du palais, à l'ouest (dedans)
+        "residence" => { let (r, y, h) = placed_near("maison au toit-jardin", PALACE)?; w([r[0] + 1, y + 1, r[1] + 1], [r[2] - 1, y + h - 2, r[3] - 1]) }
         "parvis" => w([PALACE[0] - 16, L5 - 2, PALACE[1] + 30], [PALACE[0] + 16, L5 + 12, PALACE[1] + 46]), // le parvis du palais, où se réunissent les dirigeants
         "infini_toit" => { let a = infini().arene; w(a.0, a.1) }
         "originel" => { let a = infini().orig[1]; w(a.0, a.1) }

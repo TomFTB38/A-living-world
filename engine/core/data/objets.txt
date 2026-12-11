@@ -218,6 +218,8 @@ harpon_englouti | Harpon englouti | outils | 1.7 | 1 | Le trident du colosse qui
 idole_engloutie | Idole engloutie | matieres | 0.6 | 1 | Une petite idole de jade aux yeux d'or, gardée au fond du Sanctuaire englouti. Les marchands en offrent une fortune ; les anciens disaient qu'elle porte chance aux explorateurs. |
 eclat_neant | Éclat du Néant | matieres | 0.4 | 1 | Ce que laisse l'Écho du Néant quand il se dissipe : une pierre noire, froide, où dort une lueur violette. Eldran voudra la voir. |
 prisme_memoire | Prisme de mémoire | matieres | 0.3 | 1 | Un artefact aethérien : un prisme de cristal bleu serti d'or, qui chante doucement. En main, clic droit : il éveille un souvenir. |
+cle_residence | Clé de la résidence | matieres | 0.1 | 1 | Une clé d'or et de cristal, offerte par le gouvernement d'Aethéria : celle d'une maison au toit-jardin, à l'ouest du palais de l'Éternité. |
+medaille_eternite | Médaille de l'Éternité | matieres | 0.2 | 1 | Une médaille d'or frappée du palais de l'Éternité, au revers gravé d'un seul mot : « Héros ». La cité n'en a jamais frappé qu'une. |
 scarabee_ether | Scarabée d'Éther | matieres | 0.2 | 1 | Un scarabée d'or aux ailes de cristal bleu, trouvé dans la chambre secrète des prêtres des sables. Il tiédit dans la main quand on approche d'un lieu aethérien. |
 coeur_neant | Cœur du Néant | matieres | 0.2 | 1 | Un éclat de nuit, tiède, qui bat doucement. Ce qui reste du Néant que vous avez pris en vous : il vous rend le souffle long et le froid indifférent. |
 journal_aren | Journal d'Aren | matieres | 0.3 | 1 | Un carnet de cuir gonflé d'eau, l'écriture serrée d'Aren, le frère de Lyra. Les dernières pages parlent d'hommes au signe de Vaelkar. |

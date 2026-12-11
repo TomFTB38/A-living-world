@@ -1064,7 +1064,7 @@ fn le_dernier_adversaire_seraphis() {
     s.talk_camp("seraphis"); let l = lire(&mut s); assert!(l.iter().any(|x| x.contains("Qu'allez-vous faire")), "{l:?}"); let ch = s.camp_view().unwrap().choices.clone(); assert_eq!(ch.len(), 2, "{ch:?}");
     repondre(&mut s, "Il n'y aura pas"); lire(&mut s); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); }
     run(&mut s, 0.5); assert!(s.flag("aeth_sort_tue") && s.flag("aeth_vainqueur_libres")); assert!((0..7).all(|k| s.tenu_par(k) == 3), "les Libres Penseurs tiennent toute la cité"); assert!(s.npc("seraphis").is_none());
-    run(&mut s, 3.5); let ban = w(ae::palais(-17, 18, 8)); assert_eq!(name(&s, ban), "banner_green", "les bannières du palais aux couleurs des Libres Penseurs"); skip(&mut s); run(&mut s, 0.5); assert_eq!(s.quest_state("a2_30"), St::Terminee); assert!(s.quest_state("a2_31") != St::Indisponible);
+    run(&mut s, 3.5); let ban = w(ae::palais(-17, 18, 8)); assert_eq!(name(&s, ban), "banner_green@1", "les bannières du palais aux couleurs des Libres Penseurs, toujours à plat contre leur mur"); skip(&mut s); run(&mut s, 0.5); assert_eq!(s.quest_state("a2_30"), St::Terminee); assert!(s.quest_state("a2_31") != St::Indisponible);
     let _ = gu::FACTIONS;
 }
 
@@ -1083,4 +1083,36 @@ fn les_autres_adversaires() {
         s.talk_camp(chef); lire(&mut s); repondre(&mut s, "Vous finirez"); lire(&mut s); for _ in 0..10 { if s.camp_view().is_none() { break } s.camp_next(); lire(&mut s); } run(&mut s, 0.5);
         assert!(s.flag("aeth_sort_prison") && s.flag(&format!("aeth_vainqueur_{f}")), "{chef}");
     }
+}
+
+#[test]
+fn le_heros_d_aethéria() {
+    use alw_core::{heros as he, recit::St};
+    // les Libres Penseurs ont gagné ; Seraphis, vaincu, est en prison
+    let mut s = engage("a2_31", "libres"); let w = |q: [i32; 3]| ae::world(q);
+    for f in ["aeth_dernier_vaincu", "aeth_vaincu_seraphis", "aeth_sort_prison", "aeth_sort_decide", "aeth_victoire", "aeth_vainqueur_libres"] { s.camp.flags.insert(f.into()); }
+    run(&mut s, 0.3); assert_eq!(s.gouvernement()[0], "orvann"); assert!(!s.gouvernement().contains(&"seraphis"), "Seraphis est en prison : il ne siège pas");
+    let o = s.npc("orvann").expect("Orvann sur le palier"); let p = w(ae::palais(he::PALIER[0][0], he::PALIER[0][1], he::PALIER[0][2])); assert!((o[0] - p[0] as f64 - 0.5).abs() < 0.1 && (o[2] - p[2] as f64 - 0.5).abs() < 0.1);
+    // la cérémonie, sur le parvis
+    aller(&mut s, "parvis"); assert!(s.camp_view().is_some() || s.flag("aeth_ceremonie_vue"), "la cérémonie commence"); skip(&mut s); run(&mut s, 0.5);
+    assert!(s.flag("aeth_ceremonie_vue") && s.camp.done.contains("a2_31.ceremonie"), "{:?}", s.notes);
+    let o = s.npc("orvann").unwrap(); let c = w(ae::palais(he::CONSEIL[0][0], he::CONSEIL[0][1], he::CONSEIL[0][2])); assert!((o[2] - c[2] as f64 - 0.5).abs() < 0.1, "le gouvernement passe dans la salle du Conseil");
+    assert!(ae::zone_contains("palais_conseil", o), "{o:?}");
+    // le gouvernement : ce qui change, le sort du vaincu, les récompenses
+    let l = parler(&mut s, "orvann", &["Qu'est-ce qui change"]); assert!(l.iter().any(|x| x.contains("ni couronne")), "{l:?}"); assert!(l.iter().any(|x| x.contains("Seraphis est aux cellules")), "{l:?}");
+    assert!(s.camp.codex.contains(&"a8_libres".to_string()));
+    let l = parler(&mut s, "orvann", &["Et pour moi"]); assert!(l.iter().any(|x| x.contains("toit-jardin")), "{l:?}"); assert_eq!(s.count("cle_residence"), 1); assert_eq!(s.count("medaille_eternite"), 1); assert!(s.count("engrenage_aether") >= 2);
+    // la résidence (un lit à l'étage) : la quête se clôt
+    let (a, b) = ae::zone("residence").unwrap(); let lit = (a[0]..=b[0]).flat_map(|x| (a[1]..=b[1]).flat_map(move |y| (a[2]..=b[2]).map(move |z| [x, y, z])));
+    aller(&mut s, "residence"); assert!(lit.into_iter().any(|q| name(&s, q).starts_with("bed")), "la résidence a un lit"); skip(&mut s); run(&mut s, 0.5);
+    assert_eq!(s.quest_state("a2_31"), St::Terminee, "{:?}", s.notes); assert!(s.quest_state("a2_32").active());
+    // au-delà des frontières : l'autorisation ouvre le passage derrière le trône
+    aller(&mut s, "palais_conseil"); let l = parler(&mut s, "orvann", &["J'y descendrai"]); assert!(l.iter().any(|x| x.contains("chambre du Prisme")), "{l:?}"); assert!(s.flag("aeth_prisme_ouvert"));
+    let g = alw_core::siege::genoux(); ici(&mut s, w(g)); run(&mut s, 0.3); assert!(s.flag("aeth_passage_ouvert"), "{:?}", s.notes);
+    let (t, r, p) = (w(ae::palais(0, 6, 3)), w(ae::palais(0, 6, 2)), w(ae::palais(0, 5, 3)));
+    assert_eq!(name(&s, t), "air"); assert_eq!(name(&s, r), "throne@2"); assert!(name(&s, p).starts_with("trapdoor_open"), "{}", name(&s, p)); assert_eq!(name(&s, [p[0], p[1] - 1, p[2]]), "ladder");
+    // la chambre, le Prisme
+    aller(&mut s, "prisme"); run(&mut s, 0.3); assert!(s.camp.done.contains("a2_32.descendre"));
+    aller(&mut s, "prisme_socle"); skip(&mut s); run(&mut s, 0.5); skip(&mut s); run(&mut s, 0.3);
+    assert_eq!(s.quest_state("a2_32"), St::Terminee, "{:?}", s.notes); assert!(s.camp.codex.contains(&"prisme_mondes".to_string()));
 }

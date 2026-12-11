@@ -236,8 +236,8 @@ impl Session {
         if self.flag("aeth_palais_couleurs") { return; } let me = self.player.p; if d2(me, centre(trone())) > 90.0 { return; }
         self.aeth.siege.t += 1.0 / 60.0; if self.aeth.siege.t < 3.0 { return; } self.aeth.siege.t = 0.0;
         let (a, b) = (world(pal(-50, -3, -5)), world(pal(50, 64, 80))); let tout = [a, b, [a[0], 60, b[2]], [b[0], 60, a[2]]].iter().all(|q| self.world.get(q[0], q[1], q[2]).is_some());
-        let veut = id(FACTIONS[moi].3); let mut v = Vec::new();
-        for x in a[0]..=b[0] { for z in a[2]..=b[2] { if self.world.get(x, 64, z).is_none() { continue; } for y in a[1]..=b[1] { if let Some(bk) = self.world.get(x, y, z) { let n = BLOCKS[bk as usize].name; if n.starts_with("banner_") && n != "banner_red" && bk != veut { v.push((x, y, z, veut)); } } } } }
+        let veut = id(FACTIONS[moi].3); /* une bannière garde son sens : « banner_blue@1 » devient « banner_green@1 » */ let mut v = Vec::new();
+        for x in a[0]..=b[0] { for z in a[2]..=b[2] { if self.world.get(x, 64, z).is_none() { continue; } for y in a[1]..=b[1] { if let Some(bk) = self.world.get(x, y, z) { let n = BLOCKS[bk as usize].name; if n.starts_with("banner_") && !n.starts_with("banner_red") { let (base, sens) = n.split_once('@').map_or((n, None), |(b, f)| (b, Some(f))); if base != FACTIONS[moi].3 { v.push((x, y, z, sens.and_then(|f| by_name(&format!("{}@{f}", FACTIONS[moi].3))).unwrap_or(veut))); } } } } } }
         if !v.is_empty() { self.world.edit_many(&v); self.dirty = true; } if tout { self.camp.flags.insert("aeth_palais_couleurs".into()); }
     }
     /// Ce que montre le duel : le trait des tourelles, les orbes du Néant, le bouclier de Kaelos.

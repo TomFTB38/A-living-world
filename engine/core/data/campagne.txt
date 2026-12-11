@@ -2015,14 +2015,37 @@ termine xp 2500 ; quete a2_31 acceptee ; note Acte VII terminé. La guerre des c
 quete a2_31
 titre Le héros de l'Éternité
 chapitre Chapitre II · Acte VIII : Le héros d'Aethéria
-resume La cité célèbre la fin de la guerre. Le nouveau gouvernement veut vous voir.
-a_venir
+resume La cité célèbre la fin de la guerre. Le nouveau gouvernement veut vous voir. On ne vous offrira pas de couronne : seulement la reconnaissance d'une civilisation.
+objectif parvis | zone aetheria.parvis | Se rendre sur le parvis du palais, où toute la cité célèbre la victoire ! scene a8_ceremonie
+objectif ceremonie | scene a8_ceremonie | Assister à la cérémonie de victoire
+objectif gouvernement | dialogue | Rencontrer le nouveau gouvernement, dans la salle du Conseil du palais (au premier étage, au-dessus de la galerie)
+objectif changements | dialogue | Découvrir ce qui change dans la cité
+objectif recompenses | dialogue | Recevoir les récompenses de votre faction
+objectif residence | zone aetheria.residence | Prendre possession de votre résidence : la maison au toit-jardin, à l'ouest du palais, près de l'hôtel du Conseil
+termine xp 3000 ; quete a2_32 acceptee ; note Vous êtes un héros d'Aethéria, pas son maître : vous restez libre, et le portail de la place d'arrivée vous rend au monde quand vous le voulez. Le gouvernement a encore une chose à vous montrer, sous le palais.
+
+# Quête 32 (heros.rs) : « aeth_prisme_ouvert » (posé par le récit) fait reculer le trône et ouvrir l'estrade ; l'échelle descend
+# au sanctuaire du Prisme des Mondes (zones aetheria.prisme, aetheria.prisme_socle).
+quete a2_32
+titre Au-delà des frontières
+chapitre Chapitre II · Acte VIII : Le héros d'Aethéria
+resume Le nouveau gouvernement vous autorise à explorer une chambre secrète, sous le palais de l'Éternité.
+objectif autorisation | dialogue | Recevoir l'autorisation du gouvernement, dans la salle du Conseil du palais
+objectif descendre | zone aetheria.prisme | Descendre par le passage derrière le trône, jusqu'à la chambre secrète
+objectif toucher | zone aetheria.prisme_socle | Toucher le Prisme des Mondes, au centre de la chambre ! scene a8_prisme
+objectif revelation | scene a8_prisme | Le Prisme des Mondes
+termine xp 3000 ; codex prisme_mondes ; note Chapitre II terminé : « Aethéria ». La suite de l'histoire n'est pas encore écrite.
 
 perso seraphis
 nom Seraphis
 role Premier du Conseil de l'Éternité
+entree seraphis.prisme_fait ? quete a2_32 active, drapeau aeth_faction_conseil, drapeau aeth_prisme_ouvert
+entree seraphis.prisme ? quete a2_32 active, drapeau aeth_faction_conseil
+entree seraphis.heros ? quete a2_31 active, drapeau aeth_faction_conseil, drapeau aeth_ceremonie_vue
+entree seraphis.ceremonie ? quete a2_31 active, drapeau aeth_faction_conseil
 entree seraphis.vaincu ? quete a2_30 active, drapeau aeth_vaincu_seraphis, pas aeth_sort_decide
 entree seraphis.libre ? drapeau aeth_sort_epargne, drapeau aeth_vaincu_seraphis
+entree seraphis.paix ? drapeau aeth_victoire
 entree seraphis.choisi ? drapeau aeth_faction_conseil
 entree seraphis.rival ? drapeau aeth_faction_choisie
 entree seraphis.mission_rendre ? quete a2_26 active, drapeau aeth_mission_seraphis_faite, pas aeth_mission_seraphis_rendue
@@ -2035,8 +2058,13 @@ entree seraphis.ailleurs
 perso elara
 nom Elara
 role Doyenne des Héritiers du Savoir
+entree elara.prisme_fait ? quete a2_32 active, drapeau aeth_faction_savoir, drapeau aeth_prisme_ouvert
+entree elara.prisme ? quete a2_32 active, drapeau aeth_faction_savoir
+entree elara.heros ? quete a2_31 active, drapeau aeth_faction_savoir, drapeau aeth_ceremonie_vue
+entree elara.ceremonie ? quete a2_31 active, drapeau aeth_faction_savoir
 entree elara.vaincu ? quete a2_30 active, drapeau aeth_vaincu_elara, pas aeth_sort_decide
 entree elara.libre ? drapeau aeth_sort_epargne, drapeau aeth_vaincu_elara
+entree elara.paix ? drapeau aeth_victoire
 entree elara.choisi ? drapeau aeth_faction_savoir
 entree elara.rival ? drapeau aeth_faction_choisie
 entree elara.mission_rendre ? quete a2_26 active, drapeau aeth_mission_elara_faite, pas aeth_mission_elara_rendue
@@ -2048,8 +2076,13 @@ entree elara.ailleurs
 perso kaelos
 nom Kaelos
 role Commandant des Gardiens de l'Ordre
+entree kaelos.prisme_fait ? quete a2_32 active, drapeau aeth_faction_ordre, drapeau aeth_prisme_ouvert
+entree kaelos.prisme ? quete a2_32 active, drapeau aeth_faction_ordre
+entree kaelos.heros ? quete a2_31 active, drapeau aeth_faction_ordre, drapeau aeth_ceremonie_vue
+entree kaelos.ceremonie ? quete a2_31 active, drapeau aeth_faction_ordre
 entree kaelos.vaincu ? quete a2_30 active, drapeau aeth_vaincu_kaelos, pas aeth_sort_decide
 entree kaelos.libre ? drapeau aeth_sort_epargne, drapeau aeth_vaincu_kaelos
+entree kaelos.paix ? drapeau aeth_victoire
 entree kaelos.choisi ? drapeau aeth_faction_ordre
 entree kaelos.rival ? drapeau aeth_faction_choisie
 entree kaelos.mission_rendre ? quete a2_26 active, drapeau aeth_mission_kaelos_faite, pas aeth_mission_kaelos_rendue
@@ -2061,6 +2094,11 @@ entree kaelos.ailleurs
 perso orvann
 nom Orvann
 role Porte-parole des Libres Penseurs
+entree orvann.prisme_fait ? quete a2_32 active, drapeau aeth_faction_libres, drapeau aeth_prisme_ouvert
+entree orvann.prisme ? quete a2_32 active, drapeau aeth_faction_libres
+entree orvann.heros ? quete a2_31 active, drapeau aeth_faction_libres, drapeau aeth_ceremonie_vue
+entree orvann.ceremonie ? quete a2_31 active, drapeau aeth_faction_libres
+entree orvann.paix ? drapeau aeth_victoire
 entree orvann.choisi ? drapeau aeth_faction_libres
 entree orvann.rival ? drapeau aeth_faction_choisie
 entree orvann.mission_rendre ? quete a2_26 active, drapeau aeth_mission_orvann, pas aeth_mission_orvann_rendue, objet bread 6
@@ -2072,8 +2110,13 @@ entree orvann.ailleurs
 perso lysandra
 nom Lysandra
 role Première des Transcendants
+entree lysandra.prisme_fait ? quete a2_32 active, drapeau aeth_faction_transc, drapeau aeth_prisme_ouvert
+entree lysandra.prisme ? quete a2_32 active, drapeau aeth_faction_transc
+entree lysandra.heros ? quete a2_31 active, drapeau aeth_faction_transc, drapeau aeth_ceremonie_vue
+entree lysandra.ceremonie ? quete a2_31 active, drapeau aeth_faction_transc
 entree lysandra.vaincu ? quete a2_30 active, drapeau aeth_vaincu_lysandra, pas aeth_sort_decide
 entree lysandra.libre ? drapeau aeth_sort_epargne, drapeau aeth_vaincu_lysandra
+entree lysandra.paix ? drapeau aeth_victoire
 entree lysandra.choisi ? drapeau aeth_faction_transc
 entree lysandra.rival ? drapeau aeth_faction_choisie
 entree lysandra.mission_rendre ? quete a2_26 active, drapeau aeth_mission_lysandra_faite, pas aeth_mission_lysandra_rendue
@@ -2708,3 +2751,260 @@ texte Des gemmes serties dans les murs de la Prison des Sans-Noms, qui balaient 
 codex sans_noms
 titre La Prison des Sans-Noms
 texte Sous la prison du poste des Gardiens de l'Ordre, des cachots creusés dans la roche de l'île. Officiellement, elle n'existe pas : les disparus sont envoyés aux mines de l'Est, effondrées depuis dix ans. On dit qu'on y retire aux prisonniers jusqu'à leur nom.
+
+# ===================================================================================== CHAPITRE II — AETHÉRIA, ACTE VIII
+# « Le héros d'Aethéria » (heros.rs) : la cérémonie sur le parvis, le nouveau gouvernement dans la salle du Conseil du palais,
+# la résidence, puis la chambre du Prisme sous le palais. Textes à trous : {vaincu} (le sort du dernier adversaire), {de_faction}.
+
+noeud seraphis.ceremonie
+dit Seraphis | sourire | Pas ici, pas maintenant : toute la cité vous attend sur le parvis du palais. Venez, on ne commencera pas sans vous.
+
+noeud seraphis.heros
+dit Seraphis | sourire | Le nouveau gouvernement, au complet, ou presque. Asseyez-vous si vous voulez : ces gradins ne servent plus à crier.
+dit Seraphis | neutre | Une chose doit être claire : on ne vous offre ni couronne, ni trône, ni province. Aethéria ne veut plus de maîtres. Vous serez quelque chose de plus rare : son héros.
+effet objectif a2_31.gouvernement
+choix Qu'est-ce qui change, dans la cité ? -> seraphis.changements ? pas_objectif a2_31.changements
+choix Et pour moi ? -> seraphis.recompense ? objectif a2_31.changements, pas_objectif a2_31.recompenses
+choix Où est ma résidence, déjà ? -> seraphis.residence ? objectif a2_31.recompenses
+choix À bientôt. -> fin
+
+noeud seraphis.changements
+dit Seraphis | neutre | Le Conseil reste, mais élargi : un siège par quartier, élu par ses habitants, et les séances ouvertes au public, ici même.
+dit Seraphis | neutre | Les routes de commerce vers les Terres rouvrent dès ce mois-ci, et AION répond désormais aux lois, plus aux familles du palais.
+dit Seraphis | grave | Quant au vaincu : {vaincu}
+effet objectif a2_31.changements ; codex a8_conseil
+
+noeud seraphis.recompense
+dit Seraphis | sourire | La cité vous fait citoyen d'honneur, avec une maison au toit-jardin, à l'ouest du palais, près de l'hôtel du Conseil. Voici sa clé, la médaille de l'Éternité, et ce que le Conseil sait donner le mieux : de l'or, et un bouclier de nos ateliers.
+effet objectif a2_31.recompenses ; donne cle_residence 1 ; donne medaille_eternite 1 ; donne worn_coin 300 ; donne ether_shield 1 ; xp 500 ; codex residence
+apres seraphis.residence
+
+noeud seraphis.residence
+dit Seraphis | neutre | La maison au toit-jardin, à l'ouest du palais, juste à côté de l'hôtel du Conseil. Elle est à vous : ses chambres sont à l'étage, dormez-y, et c'est là que vous vous réveillerez si la cité vous malmène.
+
+noeud seraphis.prisme
+dit Seraphis | grave | Il y a sous ce palais une chambre que même le Conseil n'ouvrait pas. Les archives l'appellent la chambre du Prisme. Nous avons voté : c'est à vous de la voir le premier.
+choix J'y descendrai. -> seraphis.prisme_go ! objectif a2_32.autorisation ; drapeau aeth_prisme_ouvert
+choix Pas encore. -> fin
+
+noeud seraphis.prisme_go
+dit Seraphis | neutre | Derrière le trône. L'estrade s'ouvrira d'elle-même ; on dit que l'échelle descend vingt-cinq blocs dans le noir. Nous vous attendrons ici.
+
+noeud seraphis.prisme_fait
+dit Seraphis | neutre | Le passage est ouvert, derrière le trône, dans la salle du trône. Nous vous attendrons ici.
+
+noeud seraphis.paix
+dit Seraphis | neutre | La guerre est finie. Il reste une cité à reconstruire, et du travail pour tout le monde.
+
+codex a8_conseil
+titre Le gouvernement du Conseil
+texte Le Conseil de l'Éternité gouverne de nouveau, mais il a changé : un siège par quartier, élu par ses habitants ; des séances publiques dans la salle du Conseil du palais ; les routes de commerce rouvertes vers les Terres ; AION placée sous l'autorité des lois. Les privilèges des vieilles familles sont rognés, pas abolis.
+
+noeud elara.ceremonie
+dit Elara | sourire | Pas ici, pas maintenant : toute la cité vous attend sur le parvis du palais. Venez, on ne commencera pas sans vous.
+
+noeud elara.heros
+dit Elara | sourire | Le nouveau gouvernement vous salue. Pour une fois, il y a plus de livres que d'épées sur la table.
+dit Elara | neutre | Une chose doit être claire : on ne vous offre ni couronne, ni trône, ni province. Aethéria ne veut plus de maîtres. Vous serez quelque chose de plus rare : son héros.
+effet objectif a2_31.gouvernement
+choix Qu'est-ce qui change, dans la cité ? -> elara.changements ? pas_objectif a2_31.changements
+choix Et pour moi ? -> elara.recompense ? objectif a2_31.changements, pas_objectif a2_31.recompenses
+choix Où est ma résidence, déjà ? -> elara.residence ? objectif a2_31.recompenses
+choix À bientôt. -> fin
+
+noeud elara.changements
+dit Elara | neutre | Les archives scellées du palais sont ouvertes, à tous : chaque citoyen pourra lire ce que le Conseil a caché pendant trois siècles.
+dit Elara | neutre | Le Puits sera étudié en plein jour, par une académie et non par des espions. Et les journaux d'AION seront publics.
+dit Elara | grave | Quant au vaincu : {vaincu}
+effet objectif a2_31.changements ; codex a8_savoir
+
+noeud elara.recompense
+dit Elara | sourire | La cité vous fait citoyen d'honneur, avec une maison au toit-jardin, à l'ouest du palais, près de l'hôtel du Conseil. Voici sa clé, la médaille de l'Éternité, et de quoi forger à votre tour : un patron d'arme et deux noyaux d'Éther.
+effet objectif a2_31.recompenses ; donne cle_residence 1 ; donne medaille_eternite 1 ; donne patron_ether 1 ; donne noyau_ether 2 ; donne worn_coin 150 ; xp 500 ; codex residence
+apres elara.residence
+
+noeud elara.residence
+dit Elara | neutre | La maison au toit-jardin, à l'ouest du palais, juste à côté de l'hôtel du Conseil. Elle est à vous : ses chambres sont à l'étage, dormez-y, et c'est là que vous vous réveillerez si la cité vous malmène.
+
+noeud elara.prisme
+dit Elara | grave | Les archives que nous avons ouvertes parlent d'une chambre sous le palais, la chambre du Prisme. Aucun Héritier n'y est jamais entré. Nous voulons que vous soyez le premier.
+choix J'y descendrai. -> elara.prisme_go ! objectif a2_32.autorisation ; drapeau aeth_prisme_ouvert
+choix Pas encore. -> fin
+
+noeud elara.prisme_go
+dit Elara | neutre | Derrière le trône. L'estrade s'ouvrira d'elle-même ; on dit que l'échelle descend vingt-cinq blocs dans le noir. Nous vous attendrons ici.
+
+noeud elara.prisme_fait
+dit Elara | neutre | Le passage est ouvert, derrière le trône, dans la salle du trône. Nous vous attendrons ici.
+
+noeud elara.paix
+dit Elara | neutre | La guerre est finie. Il reste une cité à reconstruire, et du travail pour tout le monde.
+
+codex a8_savoir
+titre Le gouvernement des Héritiers du Savoir
+texte Les Héritiers du Savoir gouvernent Aethéria. Les archives scellées sont ouvertes à tous ; une académie étudie le Puits d'Éther en plein jour ; les journaux d'AION sont publics. On reproche déjà au nouveau gouvernement sa lenteur : il veut tout comprendre avant d'agir.
+
+noeud kaelos.ceremonie
+dit Kaelos | sourire | Pas ici, pas maintenant : toute la cité vous attend sur le parvis du palais. Venez, on ne commencera pas sans vous.
+
+noeud kaelos.heros
+dit Kaelos | sourire | Repos. La guerre est finie, et c'est en partie votre œuvre. Le nouveau gouvernement vous écoute.
+dit Kaelos | neutre | Une chose doit être claire : on ne vous offre ni couronne, ni trône, ni province. Aethéria ne veut plus de maîtres. Vous serez quelque chose de plus rare : son héros.
+effet objectif a2_31.gouvernement
+choix Qu'est-ce qui change, dans la cité ? -> kaelos.changements ? pas_objectif a2_31.changements
+choix Et pour moi ? -> kaelos.recompense ? objectif a2_31.changements, pas_objectif a2_31.recompenses
+choix Où est ma résidence, déjà ? -> kaelos.residence ? objectif a2_31.recompenses
+choix À bientôt. -> fin
+
+noeud kaelos.changements
+dit Kaelos | neutre | La loi martiale sera levée, quartier par quartier, à mesure que les armes rentrent. Les Gardiens tiennent les ponts, et rien d'autre.
+dit Kaelos | neutre | Un tribunal siégera au palais : plus personne ne disparaîtra sans jugement. AION surveille, mais elle rend des comptes.
+dit Kaelos | grave | Quant au vaincu : {vaincu}
+effet objectif a2_31.changements ; codex a8_ordre
+
+noeud kaelos.recompense
+dit Kaelos | sourire | La cité vous fait citoyen d'honneur, avec une maison au toit-jardin, à l'ouest du palais, près de l'hôtel du Conseil. Voici sa clé, la médaille de l'Éternité, et une lame de la Forge : vous en ferez meilleur usage que nos râteliers.
+effet objectif a2_31.recompenses ; donne cle_residence 1 ; donne medaille_eternite 1 ; donne ether_sword 1 ; donne worn_coin 150 ; xp 500 ; codex residence
+apres kaelos.residence
+
+noeud kaelos.residence
+dit Kaelos | neutre | La maison au toit-jardin, à l'ouest du palais, juste à côté de l'hôtel du Conseil. Elle est à vous : ses chambres sont à l'étage, dormez-y, et c'est là que vous vous réveillerez si la cité vous malmène.
+
+noeud kaelos.prisme
+dit Kaelos | grave | Sous le palais, il y a une chambre gardée depuis mille ans. Mes hommes l'appellent la chambre du Prisme, et aucun n'a jamais eu l'ordre d'y descendre. Je vous le donne.
+choix J'y descendrai. -> kaelos.prisme_go ! objectif a2_32.autorisation ; drapeau aeth_prisme_ouvert
+choix Pas encore. -> fin
+
+noeud kaelos.prisme_go
+dit Kaelos | neutre | Derrière le trône. L'estrade s'ouvrira d'elle-même ; on dit que l'échelle descend vingt-cinq blocs dans le noir. Nous vous attendrons ici.
+
+noeud kaelos.prisme_fait
+dit Kaelos | neutre | Le passage est ouvert, derrière le trône, dans la salle du trône. Nous vous attendrons ici.
+
+noeud kaelos.paix
+dit Kaelos | neutre | La guerre est finie. Il reste une cité à reconstruire, et du travail pour tout le monde.
+
+codex a8_ordre
+titre Le gouvernement des Gardiens de l'Ordre
+texte Les Gardiens de l'Ordre gouvernent Aethéria. La loi martiale est levée quartier par quartier ; les Gardiens tiennent les ponts ; un tribunal siège au palais, et plus personne ne disparaît sans jugement. AION surveille toujours, mais elle rend des comptes. Les rues sont sûres ; certains les trouvent trop calmes.
+
+noeud orvann.ceremonie
+dit Orvann | sourire | Pas ici, pas maintenant : toute la cité vous attend sur le parvis du palais. Venez, on ne commencera pas sans vous.
+
+noeud orvann.heros
+dit Orvann | sourire | Le nouveau gouvernement ? Une table, des chaises, et des gens qui n'ont pas l'habitude de commander. Bienvenue.
+dit Orvann | neutre | Une chose doit être claire : on ne vous offre ni couronne, ni trône, ni province. Aethéria ne veut plus de maîtres. Vous serez quelque chose de plus rare : son héros.
+effet objectif a2_31.gouvernement
+choix Qu'est-ce qui change, dans la cité ? -> orvann.changements ? pas_objectif a2_31.changements
+choix Et pour moi ? -> orvann.recompense ? objectif a2_31.changements, pas_objectif a2_31.recompenses
+choix Où est ma résidence, déjà ? -> orvann.residence ? objectif a2_31.recompenses
+choix À bientôt. -> fin
+
+noeud orvann.changements
+dit Orvann | neutre | Le Conseil est dissous : chaque quartier tient son assemblée, et les assemblées envoient leurs voix ici. Personne ne parle seul au nom de la cité.
+dit Orvann | neutre | Les cages de cristal des laboratoires sont brisées, et AION n'écoute plus les rues : on lui a coupé les oreilles.
+dit Orvann | grave | Quant au vaincu : {vaincu}
+effet objectif a2_31.changements ; codex a8_libres
+
+noeud orvann.recompense
+dit Orvann | sourire | La cité vous fait citoyen d'honneur : une maison au toit-jardin à l'ouest du palais, pas de titre, pas de garde. Voici la clé, la médaille de l'Éternité, et ce que les quartiers ont réuni pour vous.
+effet objectif a2_31.recompenses ; donne cle_residence 1 ; donne medaille_eternite 1 ; donne worn_coin 200 ; donne engrenage_aether 2 ; donne bread 12 ; xp 500 ; codex residence
+apres orvann.residence
+
+noeud orvann.residence
+dit Orvann | neutre | La maison au toit-jardin, à l'ouest du palais, juste à côté de l'hôtel du Conseil. Elle est à vous : ses chambres sont à l'étage, dormez-y, et c'est là que vous vous réveillerez si la cité vous malmène.
+
+noeud orvann.prisme
+dit Orvann | grave | Les assemblées ont voté, pour une fois à l'unanimité : il y a sous ce palais une chambre que les puissants gardaient pour eux, la chambre du Prisme. Elle n'est plus à personne. Allez-y en premier.
+choix J'y descendrai. -> orvann.prisme_go ! objectif a2_32.autorisation ; drapeau aeth_prisme_ouvert
+choix Pas encore. -> fin
+
+noeud orvann.prisme_go
+dit Orvann | neutre | Derrière le trône. L'estrade s'ouvrira d'elle-même ; on dit que l'échelle descend vingt-cinq blocs dans le noir. Nous vous attendrons ici.
+
+noeud orvann.prisme_fait
+dit Orvann | neutre | Le passage est ouvert, derrière le trône, dans la salle du trône. Nous vous attendrons ici.
+
+noeud orvann.paix
+dit Orvann | neutre | La guerre est finie. Il reste une cité à reconstruire, et du travail pour tout le monde.
+
+codex a8_libres
+titre Le gouvernement des Libres Penseurs
+texte Les Libres Penseurs gouvernent Aethéria, ou plutôt n'y gouvernent pas seuls : le Conseil est dissous, chaque quartier tient son assemblée et envoie ses voix au palais. Les cages de cristal des laboratoires sont brisées ; AION n'écoute plus les rues. Les débats sont longs, bruyants, et personne ne sait encore qui ramasse les ordures.
+
+noeud lysandra.ceremonie
+dit Lysandra | sourire | Pas ici, pas maintenant : toute la cité vous attend sur le parvis du palais. Venez, on ne commencera pas sans vous.
+
+noeud lysandra.heros
+dit Lysandra | sourire | Le nouveau gouvernement vous ouvre ses portes. Sentez-vous l'Éther ? Il circule mieux depuis qu'on ne le garde plus sous clé.
+dit Lysandra | neutre | Une chose doit être claire : on ne vous offre ni couronne, ni trône, ni province. Aethéria ne veut plus de maîtres. Vous serez quelque chose de plus rare : son héros.
+effet objectif a2_31.gouvernement
+choix Qu'est-ce qui change, dans la cité ? -> lysandra.changements ? pas_objectif a2_31.changements
+choix Et pour moi ? -> lysandra.recompense ? objectif a2_31.changements, pas_objectif a2_31.recompenses
+choix Où est ma résidence, déjà ? -> lysandra.residence ? objectif a2_31.recompenses
+choix À bientôt. -> fin
+
+noeud lysandra.changements
+dit Lysandra | neutre | Le Puits n'est plus un secret d'État : chaque quartier reçoit sa part d'Éther, et ceux qui veulent apprendre à le façonner le peuvent.
+dit Lysandra | neutre | Les expériences interdites sont permises, sous nos yeux. AION n'est plus une gardienne : c'est une élève.
+dit Lysandra | grave | Quant au vaincu : {vaincu}
+effet objectif a2_31.changements ; codex a8_transc
+
+noeud lysandra.recompense
+dit Lysandra | sourire | La cité vous fait citoyen d'honneur, avec une maison au toit-jardin, à l'ouest du palais, près de l'hôtel du Conseil. Voici sa clé, la médaille de l'Éternité, et trois noyaux d'Éther : la matière dont nous sommes faits.
+effet objectif a2_31.recompenses ; donne cle_residence 1 ; donne medaille_eternite 1 ; donne noyau_ether 3 ; donne worn_coin 150 ; xp 500 ; codex residence
+apres lysandra.residence
+
+noeud lysandra.residence
+dit Lysandra | neutre | La maison au toit-jardin, à l'ouest du palais, juste à côté de l'hôtel du Conseil. Elle est à vous : ses chambres sont à l'étage, dormez-y, et c'est là que vous vous réveillerez si la cité vous malmène.
+
+noeud lysandra.prisme
+dit Lysandra | grave | Il y a sous le palais une chambre où l'Éther chante plus fort qu'au Puits. La chambre du Prisme. Nous l'avons sentie toute notre vie sans jamais l'ouvrir. Allez-y, vous : elle vous attend, je crois.
+choix J'y descendrai. -> lysandra.prisme_go ! objectif a2_32.autorisation ; drapeau aeth_prisme_ouvert
+choix Pas encore. -> fin
+
+noeud lysandra.prisme_go
+dit Lysandra | neutre | Derrière le trône. L'estrade s'ouvrira d'elle-même ; on dit que l'échelle descend vingt-cinq blocs dans le noir. Nous vous attendrons ici.
+
+noeud lysandra.prisme_fait
+dit Lysandra | neutre | Le passage est ouvert, derrière le trône, dans la salle du trône. Nous vous attendrons ici.
+
+noeud lysandra.paix
+dit Lysandra | neutre | La guerre est finie. Il reste une cité à reconstruire, et du travail pour tout le monde.
+
+codex a8_transc
+titre Le gouvernement des Transcendants
+texte Les Transcendants gouvernent Aethéria. Le Puits d'Éther n'est plus un secret d'État : chaque quartier reçoit sa part, et l'on enseigne à le façonner. Les expériences jadis interdites sont permises, sous la surveillance du gouvernement ; AION apprend au lieu de garder. On dit la cité plus vivante ; on la dit aussi plus fragile.
+
+codex residence
+titre Votre résidence
+texte Une maison au toit-jardin, à l'ouest du palais de l'Éternité, près de l'hôtel du Conseil, offerte par la cité à son héros. Elle est meublée ; un lit de l'étage vous ramène chez vous si vous tombez dans Aethéria. Vous n'y êtes pas tenu : le portail de la place d'arrivée vous rend au monde quand vous le voulez.
+
+codex prisme_mondes
+titre Le Prisme des Mondes
+texte Un cristal bleu taillé en étoile, qui flotte au-dessus d'un socle d'obsidienne et de bronze, à vingt-cinq blocs sous le palais de l'Éternité, au centre de six piliers de basalte. Quand on le touche, une projection apparaît : une silhouette inconnue, et derrière elle d'autres mondes, par centaines. Une voix a dit : « Vous avez enfin retrouvé la clé. Nous attendions votre retour. » Personne, à Aethéria, ne sait qui.
+
+scene a8_ceremonie
+titre La cérémonie de victoire
+musique legende
+bloque
+fin drapeau aeth_ceremonie_vue
+plan 6 orbite aetheria.parvis 26 12 0.05 ouverture
+dit Le monde | neutre | Toute la cité est montée au palais. Sur le grand escalier, les bannières {de_faction} claquent au vent ; sur les toits, on a accroché des guirlandes de cristal.
+plan 6 vol joueur 18 30
+dit Le monde | sourire | Quand vous paraissez au pied des marches, la place se tait, puis éclate. On crie votre nom, on le crie mal, on le crie quand même.
+dit Naelia | sourire | Regardez-les. Il y a un an, ils ne savaient même pas que le monde d'en bas existait encore.
+plan 5 orbite joueur 6 2.5 0.1
+dit Le monde | neutre | Le gouvernement vous attend dans la salle du Conseil du palais, au premier étage.
+
+scene a8_prisme
+titre Le Prisme des Mondes
+musique suspense
+bloque
+plan 4 orbite aetheria.prisme_socle 5 2 0.12 ouverture
+dit Le monde | grave | Vos doigts effleurent le Prisme. Il s'allume, d'un bleu si vif que la chambre disparaît autour de vous.
+plan 6 orbite aetheria.prisme_socle 8 4 0.06 eclair fantomes
+dit Le monde | inquiet | Au-dessus du socle, une silhouette se forme, ni aethérienne ni humaine. Derrière elle tournent des mondes, par centaines, que vous n'avez jamais vus.
+dit Une voix inconnue | grave | Vous avez enfin retrouvé la clé. Nous attendions votre retour.
+plan 3 noir fermeture
+dit Le monde | grave | La projection s'éteint. Le Prisme se tait. Dans la chambre, il ne reste que vous, six piliers, et une question.
