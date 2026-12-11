@@ -3008,3 +3008,24 @@ dit Le monde | inquiet | Au-dessus du socle, une silhouette se forme, ni aethér
 dit Une voix inconnue | grave | Vous avez enfin retrouvé la clé. Nous attendions votre retour.
 plan 3 noir fermeture
 dit Le monde | grave | La projection s'éteint. Le Prisme se tait. Dans la chambre, il ne reste que vous, six piliers, et une question.
+
+# Les cinq âges (Partie XI ; heros.rs) : le codex du nouvel âge, ouvert à la victoire.
+codex age_conseil
+titre L'Âge d'Or
+texte Le Conseil de l'Éternité a gagné la guerre, et Aethéria devient une capitale commerciale : les caravanes repartent vers les Terres, la grande foire rouvre, les marchands paient leur droit de place au Conseil. La garde porte le blanc et l'or. Sur le parvis du palais, un monument : la statue du commerce sur un piédestal d'or. On dit les vieilles familles plus riches que jamais, et les quartiers bas toujours aussi pauvres.
+
+codex age_savoir
+titre L'Âge du Savoir
+texte Les Héritiers du Savoir ont gagné la guerre, et Aethéria devient un centre de recherche : les archives sont ouvertes, une académie étudie le Puits en plein jour, les journaux d'AION sont publics. La garde porte le bleu roi et l'argent. Sur le parvis du palais, un monument : un globe de cristal sur une colonne, entre quatre rayonnages. Certaines expériences de l'académie font déjà parler d'elles.
+
+codex age_ordre
+titre L'Âge de Fer
+texte Les Gardiens de l'Ordre ont gagné la guerre, et Aethéria devient une puissance militaire : des Gardiens à chaque pont, un tribunal au palais, le couvre-feu levé quartier par quartier. La garde porte le rouge et l'acier. Sur le parvis du palais, un monument : la statue du Gardien entre quatre râteliers d'armes. Les rues sont sûres ; on y est aussi plus surveillé.
+
+codex age_libres
+titre L'Âge des Libertés
+texte Les Libres Penseurs ont gagné la guerre, et Aethéria appartient à ses citoyens, à ses artisans, à ses ouvriers : chaque quartier tient son assemblée, les ateliers du Conseil sont rendus aux artisans, les cages de cristal sont brisées. La garde est une milice de quartier, en vert et bronze. Sur le parvis du palais, un monument : un arbre planté dans la pierre, entouré de bancs. Les débats sont longs, et personne ne sait toujours qui décide.
+
+codex age_transc
+titre L'Âge de l'Ascension
+texte Les Transcendants ont gagné la guerre, et Aethéria apprend de nouvelles façons de maîtriser l'Éther : chaque quartier reçoit sa part du Puits, on enseigne à le façonner, les expériences sont permises sous l'œil du gouvernement. La garde porte le violet et l'or. Sur le parvis du palais, un monument : une colonne d'obsidienne couronnée de cristal violet. On parle, à voix basse, de nouveaux risques de corruption.

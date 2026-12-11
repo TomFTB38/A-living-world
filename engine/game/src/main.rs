@@ -1274,6 +1274,10 @@ fn capture(a: &[String]) {
             "duel" => { // le dernier adversaire : Seraphis devant le trône, entre ses deux piliers d'or
                 for q in 1..=29 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } for f in ["aeth_faction_libres", "aeth_faction_choisie"] { s.camp.flags.insert(f.into()); }
                 s.creative = true; s.player.fly = true; s.player.p = w(alw_core::aetheria::palais(7, 6, 19)); }
+            "age_ordre" | "age_libres" => { // les cinq âges : la cité après la victoire (le monument du parvis, la garde aux couleurs du vainqueur)
+                let f = &k[4..]; for q in 1..=30 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); }
+                for x in [format!("aeth_faction_{f}"), "aeth_faction_choisie".into(), "aeth_victoire".into(), format!("aeth_vainqueur_{f}"), "aeth_ceremonie_vue".into()] { s.camp.flags.insert(x); }
+                s.creative = true; s.player.fly = true; s.player.p = w([9, alw_core::aetheria::L5 + 5, 55]); }
             "gouvernement" | "passage" => { // l'acte VIII : le nouveau gouvernement (les Libres Penseurs) dans la salle du Conseil ; le passage ouvert derrière le trône
                 for q in 1..=30 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); }
                 for f in ["aeth_faction_libres", "aeth_faction_choisie", "aeth_dernier_vaincu", "aeth_vaincu_seraphis", "aeth_sort_prison", "aeth_sort_decide", "aeth_victoire", "aeth_vainqueur_libres", "aeth_ceremonie_vue"] { s.camp.flags.insert(f.into()); }
@@ -1363,6 +1367,7 @@ fn capture(a: &[String]) {
             "siege" => { let m = alw_core::siege::marches(); look_at(&mut s, w([m[0], m[1] + 4, m[2] - 5])); }
             "duel" => { look_at(&mut s, w(alw_core::aetheria::palais(0, 5, 8))); }
             "gouvernement" => { look_at(&mut s, w(alw_core::aetheria::palais(0, 15, 41))); }
+            "age_ordre" | "age_libres" => { look_at(&mut s, w([0, alw_core::aetheria::L5 + 3, 44])); }
             "passage" => { look_at(&mut s, w(alw_core::aetheria::palais(0, 5, 3))); }
             "reunion" => { look_at(&mut s, w([alw_core::aetheria::PALACE[0], alw_core::aetheria::L5 + 2, alw_core::aetheria::PALACE[1] + 36])); }
             "quartier" => { let e = alw_core::guerre::etendards()[1].unwrap(); look_at(&mut s, w([e.pied[0], e.pied[1] + 2, e.pied[2]])); }

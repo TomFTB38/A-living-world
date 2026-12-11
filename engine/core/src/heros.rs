@@ -32,7 +32,35 @@ fn npc_a(s: &mut Session, who: &str, q: [i32; 3]) {
     s.camp.npcs.insert(who.into(), crate::campagne::Npc { at, fixed: true, village: None }); s.dirty = true;
 }
 
+/// Les cinq âges (Partie XI du cahier) : le nom de l'âge, selon la faction victorieuse (l'ordre de `FACTIONS`).
+pub const AGES: [&str; 5] = ["l'Âge d'Or", "l'Âge du Savoir", "l'Âge de Fer", "l'Âge des Libertés", "l'Âge de l'Ascension"];
+/// Le monument de l'âge, sur le parvis du palais (centre en coordonnées locales ; les pieds sur le parvis).
+pub const MONUMENT: [i32; 3] = [0, crate::aetheria::L5 + 1, 46];
+/// Le monument de chaque âge : un socle de 7 × 7 (pierre sculptée, puis marbre), et dessus ce que la faction a voulu
+/// montrer. Des blocs ordinaires, tous portés (pas de lumière ajoutée).
+pub fn monument(f: usize) -> Vec<([i32; 3], &'static str)> {
+    let mut o = Vec::new();
+    for dx in -3i32..=3 { for dz in -3i32..=3 { o.push(([dx, 0, dz], "aether_carved")); if dx.abs() <= 2 && dz.abs() <= 2 { o.push(([dx, 1, dz], "aether_marble")); } } }
+    let coins = [[-2, 2, -2], [2, 2, -2], [-2, 2, 2], [2, 2, 2]]; let bords = [[0, 2, -2], [0, 2, 2], [-2, 2, 0], [2, 2, 0]];
+    match f {
+        0 => { // l'Âge d'Or : la statue du commerce sur un piédestal d'or, de l'or aux coins, des fleurs
+            o.extend([([0, 2, 0], "aether_gold"), ([0, 3, 0], "statue_base"), ([0, 4, 0], "statue_top")]); for c in coins { o.push((c, "aether_gold_slab")); } for b in bords { o.push((b, "flower_box")); } }
+        1 => { // l'Âge du Savoir : une colonne qui porte un globe de cristal, quatre rayonnages et leurs livres
+            o.extend([([0, 2, 0], "column_base"), ([0, 3, 0], "column_shaft"), ([0, 4, 0], "column_capital"), ([0, 5, 0], "crystal_blue")]); for b in bords { o.push((b, "bookshelf")); o.push(([b[0], 3, b[2]], "books_pile")); } }
+        2 => { // l'Âge de Fer : la statue du Gardien, des râteliers d'armes, des enclumes aux coins
+            o.extend([([0, 2, 0], "aether_carved"), ([0, 3, 0], "statue_base"), ([0, 4, 0], "statue_top")]); for b in bords { o.push((b, "weapon_rack")); } for c in coins { o.push((c, "anvil")); } }
+        3 => { // l'Âge des Libertés : un arbre planté au milieu de la pierre, des bancs, des fleurs
+            o.push(([0, 1, 0], "grass")); for y in 2..=4 { o.push(([0, y, 0], "oak_log")); } for dx in -1i32..=1 { for dz in -1i32..=1 { o.push(([dx, 5, dz], "oak_leaves_deep")); if dx == 0 || dz == 0 { o.push(([dx, 6, dz], "oak_leaves_deep")); } } }
+            for b in bords { o.push((b, "bench")); } for c in coins { o.push((c, "flower_pot")); } }
+        _ => { // l'Âge de l'Ascension : une colonne d'obsidienne et sa couronne de cristal violet, des pointes de cristal
+            for y in 2..=4 { o.push(([0, y, 0], "obsidian")); } o.extend([([0, 5, 0], "crystal_violet"), ([0, 6, 0], "crystal_violet_point_up_2")]); for c in coins { o.push((c, "crystal_blue_point_up_1")); } for b in bords { o.push((b, "basalt")); } }
+    }
+    o
+}
+
 impl Session {
+    /// L'âge de la cité : la faction victorieuse, une fois la guerre gagnée.
+    pub fn age(&self) -> Option<usize> { if !self.flag("aeth_victoire") { return None; } (0..5).find(|k| self.flag(&format!("aeth_vainqueur_{}", FACTIONS[*k].0))) }
     /// Les dirigeants qui siègent au nouveau gouvernement (le premier : celui de la faction du joueur) : tous, sauf le
     /// vaincu s'il est mort, exilé ou emprisonné.
     pub fn gouvernement(&self) -> Vec<&'static str> {
@@ -55,6 +83,17 @@ impl Session {
     /// Chaque image, dans Aethéria : où se tiennent les dirigeants pendant l'acte, et l'ouverture du passage du trône.
     pub fn heros_tick(&mut self, _dt: f64) {
         use crate::recit::St;
+        // le nouvel âge : les gardes en portent les couleurs, l'annonce une fois, le monument sur le parvis (enregistré avec
+        // le monde, comme toute modification)
+        let age = self.age(); crate::aeth_pnj::UNIFORME.store(age.map_or(255, |a| a as u8), std::sync::atomic::Ordering::Relaxed);
+        if let Some(a) = age {
+            if !self.flag("aeth_age_annonce") { self.camp.flags.insert("aeth_age_annonce".into()); let c = format!("age_{}", FACTIONS[a].0); if !self.camp.codex.contains(&c) { self.camp.codex.push(c); }
+                self.notes.push(format!("Aethéria entre dans {}. (Codex : le nouvel âge)", AGES[a])); self.dirty = true; }
+            if !self.flag("aeth_monument") && self.in_aetheria() {
+                let m = monument(a); let c = world(MONUMENT); let pts: Vec<[i32; 3]> = m.iter().map(|(d, _)| [c[0] + d[0], c[1] + d[1], c[2] + d[2]]).collect();
+                if pts.iter().all(|q| self.world.get(q[0], q[1], q[2]).is_some()) { for (q, (_, n)) in pts.iter().zip(&m) { self.world.edit(q[0], q[1], q[2], by_name(n).unwrap_or(0)); } self.camp.flags.insert("aeth_monument".into()); self.dirty = true; }
+            }
+        }
         let (q31, q32) = (self.quest_state("a2_31"), self.quest_state("a2_32")); let actif = |q: St| matches!(q, St::Acceptee | St::EnCours);
         if actif(q31) || actif(q32) {
             let g = self.gouvernement(); let cer = !self.flag("aeth_ceremonie_vue");

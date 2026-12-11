@@ -1152,7 +1152,7 @@ impl Session {
             if let Some(t) = crate::survival::ray_box(o, d, b, 0.45, h) { let q = [o[0] + d[0] * t - head[0], o[1] + d[1] * t - head[1], o[2] + d[2] * t - head[2]]; // à portée de voix : à quatre blocs et demi de la tête (la caméra peut être en retrait)
                 if t < block_t + 0.3 && (q[0] * q[0] + q[1] * q[1] + q[2] * q[2]).sqrt() <= 4.5 && best.is_none_or(|x| t < x.0) { best = Some((t, k)); } } }
         let Some((_, k)) = best else { return false }; let n = (self.hours * 3.0) as u32;
-        let f = &mut self.aeth.folk[k]; let said = format!("{} : « {} »", crate::aeth_pnj::NAMES[f.kind as usize % 12], crate::aeth_pnj::line(f, n));
+        let age = self.age(); let f = &mut self.aeth.folk[k]; let qui = match (f.kind, age) { (6 | 7, Some(a)) => crate::aeth_pnj::UNIFORMES[a], _ => crate::aeth_pnj::NAMES[f.kind as usize % 12] }; let said = format!("{qui} : « {} »", crate::aeth_pnj::line_age(f, n, age));
         if f.pose == 0 { f.yaw = (head[0] - f.p[0]).atan2(head[2] - f.p[2]); f.pause = f.pause.max(6.0); f.moving = false; } // il s'arrête pour vous parler
         self.notes.push(said); if self.quest_state("a2_01").active() { let _ = self.camp_do("objectif a2_01.habitants"); } true
     }

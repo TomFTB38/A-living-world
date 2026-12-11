@@ -400,6 +400,8 @@ jobs:
           shot aeth_siege -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_siege
           shot aeth_duel -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_duel
           shot aeth_gouvernement -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gouvernement
+          shot aeth_age_ordre -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_ordre
+          shot aeth_age_libres -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_libres
           shot aeth_passage -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_passage
           shot aeth_maison -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_maison
           shot aeth_palais_facade -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_facade

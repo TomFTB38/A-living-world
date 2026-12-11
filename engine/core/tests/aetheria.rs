@@ -1116,3 +1116,23 @@ fn le_heros_d_aethéria() {
     aller(&mut s, "prisme_socle"); skip(&mut s); run(&mut s, 0.5); skip(&mut s); run(&mut s, 0.3);
     assert_eq!(s.quest_state("a2_32"), St::Terminee, "{:?}", s.notes); assert!(s.camp.codex.contains(&"prisme_mondes".to_string()));
 }
+
+#[test]
+fn les_cinq_ages() {
+    use alw_core::{aeth_pnj as pn, heros as he};
+    // chaque monument : des blocs qui existent, sans lumière, tous portés (reliés au socle posé sur le parvis)
+    for f in 0..5 { let m = he::monument(f); let at: std::collections::HashSet<[i32; 3]> = m.iter().map(|x| x.0).collect();
+        for (_, n) in &m { let b = alw_core::blocks::by_name(n).unwrap_or_else(|| panic!("{n}")); assert_eq!(BLOCKS[b as usize].light, 0, "{n} : pas de lumière ajoutée"); }
+        let mut vu: std::collections::HashSet<[i32; 3]> = at.iter().filter(|p| p[1] == 0).copied().collect(); let mut pile: Vec<[i32; 3]> = vu.iter().copied().collect();
+        while let Some(p) = pile.pop() { for d in [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]] { let q = [p[0] + d[0], p[1] + d[1], p[2] + d[2]]; if at.contains(&q) && vu.insert(q) { pile.push(q); } } }
+        assert_eq!(vu.len(), at.len(), "le monument {f} : tout est porté"); }
+    // les Gardiens de l'Ordre gagnent : l'Âge de Fer, la garde en rouge, le monument, les lois dans la bouche des gardes
+    let mut s = engage("a2_31", "ordre"); for f in ["aeth_victoire", "aeth_vainqueur_ordre"] { s.camp.flags.insert(f.into()); }
+    aller(&mut s, "parvis"); skip(&mut s); run(&mut s, 0.5);
+    assert_eq!(s.age(), Some(2)); /* (l'uniforme dessiné suit s.age() : une variable globale, que les autres tests touchent en parallèle) */ assert!(s.camp.codex.contains(&"age_ordre".to_string()) && s.notes.iter().any(|n| n.contains("l'Âge de Fer")), "{:?}", s.notes);
+    assert!(s.flag("aeth_monument")); let c = ae::world(he::MONUMENT); assert_eq!(name(&s, [c[0], c[1] + 4, c[2]]), "statue_top"); assert_eq!(name(&s, [c[0], c[1], c[2] + 3]), "aether_carved");
+    let garde = s.aeth.folk.iter().find(|w| w.kind == 6).expect("un garde").clone(); assert!(pn::LOIS[2].contains(&pn::line_age(&garde, 0, s.age())));
+    let passant = s.aeth.folk.iter().find(|w| w.kind == 0).unwrap().clone(); assert!((0..8).any(|n| pn::AGES[2].contains(&pn::line_age(&passant, n, s.age()))));
+    // avant la victoire, rien de tout cela
+    let mut t = engage("a2_29", "ordre"); run(&mut t, 0.3); assert_eq!(t.age(), None); assert!(!t.flag("aeth_monument"));
+}

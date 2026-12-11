@@ -82,7 +82,27 @@ fn hood(g: &mut G, c: C, trim: C) {
     g.b(2, 9, 24, 24, 6, 7, trim); g.b(2, 2, 25, 31, 7, 7, trim); g.b(9, 9, 25, 31, 7, 7, trim); g.b(2, 9, 31, 31, 7, 7, trim);
 }
 
+/// Les uniformes de la garde de la cité, une fois la guerre gagnée (modèles 15 à 19, dans l'ordre des factions de
+/// `guerre::FACTIONS`) : le garde, aux couleurs du vainqueur.
+pub const UNIFORMES: [&str; 5] = ["Garde du Conseil", "Garde des Héritiers", "Gardien de l'Ordre", "Milicien des Libres Penseurs", "Garde transcendant"];
+/// L'uniforme que portent les gardes (6 et 7) de la cité : celui de la faction victorieuse (255 : aucun, la guerre n'est
+/// pas gagnée). Posé par la session à chaque image ; lu en dessinant les gardes.
+pub static UNIFORME: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(255);
+pub fn uniforme() -> Option<usize> { let u = UNIFORME.load(std::sync::atomic::Ordering::Relaxed); (u < 5).then_some(u as usize) }
+/// Le garde recoloré aux couleurs d'une faction : l'étoffe (le bleu), son ombre, le métal (l'or), la gemme.
+fn uniforme_de(f: usize) -> G {
+    let mut g = model(6); let pal: [(C, C, C, C, C); 5] = [
+        ([0.95, 0.92, 0.84], [0.8, 0.7, 0.42], GOLD, GOLD2, CYAN),            // le Conseil : blanc et or
+        ([0.16, 0.34, 0.74], [0.09, 0.18, 0.44], STEEL, [0.42, 0.44, 0.5], CYAN), // les Héritiers : bleu roi et argent
+        ([0.6, 0.1, 0.1], [0.34, 0.06, 0.06], STEEL, [0.42, 0.44, 0.5], [1.5, 0.5, 0.3]), // l'Ordre : rouge et acier
+        ([0.22, 0.5, 0.26], [0.12, 0.28, 0.14], BRONZE, LEATHER, [0.5, 1.4, 0.6]),   // les Libres Penseurs : vert et bronze
+        ([0.42, 0.2, 0.62], [0.22, 0.1, 0.34], GOLD, GOLD2, VIOLET)];           // les Transcendants : violet et or
+    let (a, b, m, m2, gem) = pal[f];
+    for v in g.v.iter_mut().flatten() { v.c = if v.c == BLUE { a } else if v.c == BLUE2 { b } else if v.c == GOLD { m } else if v.c == GOLD2 { m2 } else if v.c == CYAN { gem } else { v.c }; }
+    g
+}
 fn model(k: usize) -> G {
+    if (15..20).contains(&k) { return uniforme_de(k - 15); }
     let mut g = G::new();
     match k {
         0 => { // Citoyen : tunique ivoire, écharpe bleue en diagonale, ceinture d'or, jupe bleue devant, sandales ; cheveux bouclés bruns
@@ -282,7 +302,7 @@ fn mesh(k: usize) -> [VBuf; 8] {
     out
 }
 const PART: [&str; 8] = ["Corps", "Tete", "BrasD", "BrasG", "JambeD", "JambeG", "Aura", "Jupe"];
-fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..15 * 8).map(|i| format!("aeth{}{}", PART[i % 8], i / 8)).collect())[k * 8 + p] }
+fn part_name(k: usize, p: usize) -> &'static str { static N: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new(); &N.get_or_init(|| (0..20 * 8).map(|i| format!("aeth{}{}", PART[i % 8], i / 8)).collect())[k * 8 + p] }
 /// La nappe de pique-nique : un carré de 2,4 blocs à carreaux rouges et blancs, posé à plat, avec son panier d'osier
 /// (anse comprise), une miche et une cruche.
 fn nappe() -> VBuf {
@@ -296,7 +316,7 @@ fn nappe() -> VBuf {
     o
 }
 /// Les pièces de tous les archétypes, et la nappe, pour le tampon des modèles.
-pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..15 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o.push(("aethNappe", nappe())); for (n, c, g) in MARQUES { o.push((n, marque(c, g))); } o }
+pub fn parts() -> Vec<(&'static str, VBuf)> { let mut o = Vec::new(); for k in 0..20 { for (p, v) in mesh(k).into_iter().enumerate() { o.push((part_name(k, p), v)); } } o.push(("aethNappe", nappe())); for (n, c, g) in MARQUES { o.push((n, marque(c, g))); } o }
 /// Les marques de vigilance au-dessus des gardes : un point d'interrogation jaune (soupçon), orange (enquête), un point
 /// d'exclamation rouge (alerte, combat, recherche) ; lumineuses, pour se lire de loin.
 pub const MARQUES: [(&str, C, &str); 3] = [("aethSoupcon", [1.6, 1.4, 0.3], ".##.|#..#|..#.|....|..#."), ("aethEnquete", [1.7, 0.8, 0.2], ".##.|#..#|..#.|....|..#."), ("aethAlerte", [1.8, 0.25, 0.2], ".##.|.##.|.##.|....|.##.")];
@@ -339,7 +359,8 @@ pub fn draws(folk: &[Walker], md: &crate::actors::Models, eye: [f64; 3], far: f6
         // sur le dos, relevé de l'épaisseur du dos
         let sc = scale_of(k); let base = match w.pose { 1 | 2 => trs(w.p[0], w.p[1] + 1.5 * V - 13.0 * V + bob * 0.3, w.p[2], w.yaw, 0.0, sc), 3 => trs(w.p[0], w.p[1] + 4.0 * V, w.p[2], w.yaw, -std::f64::consts::FRAC_PI_2, sc), _ => trs(w.p[0], w.p[1] + bob, w.p[2], w.yaw, 0.0, sc) };
         let seated = matches!(w.pose, 1 | 2); let lying = w.pose == 3; let look = if lying { look * 0.3 } else { look };
-        let mut put = |p: usize, m| out.push(Draw { m, r: md.part(part_name(k, p)), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 });
+        let mk = match (k, uniforme()) { (6 | 7, Some(u)) => 15 + u, _ => k }; // (les gardes, aux couleurs du vainqueur)
+        let mut put = |p: usize, m| out.push(Draw { m, r: md.part(part_name(mk, p)), view: false, local: false, hero: false, dynamic: false, hurt: 0.0 });
         let at = |p: usize| [(PIVOT[p][0] - 6.0) * V, PIVOT[p][1] * V, (PIVOT[p][2] - 4.0) * V];
         put(0, base); let h = at(1); put(1, mul(&base, &trs(h[0], h[1], h[2], look, 0.0, 1.0)));
         let q = std::f64::consts::FRAC_PI_2;
@@ -419,7 +440,7 @@ pub fn population() -> Vec<Walker> {
     let mut k2 = 0; let mut tries = 0; while k2 < 600 && tries < 600_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 227, 1) * 680.0) as i32 - 340, (hash_float(tries, 0, 227, 2) * 680.0) as i32 - 340);
         if ae::walk_level(u, w) < 0 { continue; } k2 += 1; let seed = 90_000 + k2 as u32; let p = [u as f64 + 0.5, w as f64 + 0.5];
         add(&mut o, pick((u as f64).hypot(w as f64), hash_float(seed as i32, 0, 83, 1)), p, p, seed); if let Some(w) = o.last_mut() { w.pose = 4; w.speed = 0.0; } }
-    for (i, x) in [-7.0, 7.0, -5.0, 5.0].iter().enumerate() { add(&mut o, if i < 2 { 7 } else { 6 }, [*x, 84.0], [*x, 84.0], 900 + i as u32); } // les gardes au pied de l'escalier du palais
+    for (i, x) in [-20.0, 20.0, -17.0, 17.0].iter().enumerate() { add(&mut o, if i < 2 { 7 } else { 6 }, [*x, 38.5], [*x, 38.5], 900 + i as u32); } // les gardes au pied du grand escalier du palais, devant les jardins
     add(&mut o, 10, [0.0, 60.0], [0.0, 60.0], 999); // le souverain, sur la terrasse
     // les géants forgerons de la Forge des Titans, chacun à son enclume
     // (le premier, le maître des forges, est un personnage du récit : voir la campagne)
@@ -532,4 +553,27 @@ pub const LINES: [&[&str]; 12] = [
 /// Ce que grondent les géants forgerons, sans lâcher leur marteau.
 const GEANTS: [&str; 5] = ["Hm. Petit. Recule. Les étincelles brûlent même les dieux.", "Ce fer-là, je le bats depuis avant ta cité. Il n'est pas encore prêt.",
     "Le feu de la montagne ne s'éteint jamais. Nous non plus.", "Les automates gardent. Nous, nous forgeons. Chacun son serment.", "Tu cherches une arme ? Toutes celles d'ici ont déjà un maître."];
-pub fn line(w: &Walker, n: u32) -> &'static str { if w.kind as usize == GEANT { return GEANTS[((w.seed as usize) + n as usize) % GEANTS.len()]; } let l = LINES[w.kind as usize % 12]; l[((w.seed as usize).wrapping_mul(7) + n as usize) % l.len()] }
+/// Ce qu'on dit dans les rues, une fois la guerre gagnée : un âge par faction victorieuse (l'ordre de `guerre::FACTIONS`).
+/// La moitié des passants parlent du nouvel âge ; les gardes, de ses lois.
+pub const AGES: [&[&str]; 5] = [
+    &["L'Âge d'Or, qu'ils disent. Pour les marchands, sûrement : les caravanes repartent vers les Terres chaque semaine.", "Les vieilles familles ont gardé leurs palais. On a juste ajouté des chaises au Conseil.", "Un siège par quartier ! Le nôtre a élu le boulanger. Il parle mieux qu'il ne cuit.", "Les prix montent en ville haute et baissent chez nous. Allez comprendre.", "On a rouvert la grande foire. Je n'avais pas vu autant de monde depuis mon enfance."],
+    &["Les archives sont ouvertes : j'ai lu ce que le Conseil disait de mon grand-père. Je l'aurais préféré fermé.", "L'Âge du Savoir… Il y a une file devant l'académie dès l'aube.", "On étudie le Puits en plein jour, avec des instruments partout. Les enfants adorent.", "Les journaux d'AION sont publics. Elle notait tout, absolument tout.", "Mon fils veut devenir savant. Il y a un an, il voulait devenir garde."],
+    &["L'Âge de Fer. Les rues sont sûres, ça, personne ne le niera.", "Couvre-feu levé dans notre quartier hier. Le prochain, c'est la ville basse.", "Le tribunal a jugé trois contrebandiers ce matin. Jugés, au moins : avant, ils disparaissaient.", "Il y a des Gardiens à chaque pont. On ne passe plus sans dire où l'on va.", "Ma sœur s'est engagée. Tout le monde s'engage, en ce moment."],
+    &["L'Âge des Libertés ! Notre assemblée a duré six heures hier soir. On n'a rien décidé, mais quelle soirée.", "Plus de Conseil. Le quartier décide pour lui-même : les ordures, les fontaines, tout.", "Les cages de cristal des laboratoires ont été brisées sur la place. J'y étais.", "Les artisans ont repris les ateliers du Conseil. Mon voisin forge enfin pour lui.", "Qui commande, maintenant ? Tout le monde. Donc un peu personne."],
+    &["L'Âge de l'Ascension. Ma voisine fait flotter ses pots de fleurs. Elle n'arrive pas encore à les faire redescendre.", "On reçoit notre part d'Éther chaque matin. Je ne sais pas encore quoi en faire.", "Les cours de façonnage sont pleins. On y apprend à sentir le Puits, paraît-il.", "Le ciel a une drôle de couleur, la nuit, depuis la victoire. Ça doit être normal.", "Les expériences sont permises, maintenant. Ça fait du bruit, la nuit, dans le quartier des savants."],
+];
+pub const LOIS: [&[&str]; 5] = [
+    &["Circulez, citoyen. La foire est par là, les marchands paient le droit de place au Conseil.", "Garde du Conseil. Les querelles de commerce se règlent devant le juge du quartier, pas dans la rue.", "Le Conseil siège en public, au palais : vous pouvez y assister, si vous savez vous taire."],
+    &["Garde des Héritiers. Les archives sont ouvertes à tous, mais on n'en sort aucun livre.", "Les instruments de l'académie ne se touchent pas. Les regarder, oui.", "Rien n'est secret, à présent. Même nos rondes sont affichées sur la place."],
+    &["Gardien de l'Ordre. Papiers, s'il vous plaît. Merci : bonne route.", "Couvre-feu à la tombée de la nuit dans les quartiers qui ne l'ont pas encore levé. Rentrez avant.", "Plus personne ne disparaît sans jugement. C'est la loi, et c'est moi qui la tiens."],
+    &["Milicien de quartier. Ce soir, je garde la rue ; demain, c'est le tour du tisserand.", "L'assemblée a voté : pas d'armes sur la place du marché. Même pour vous.", "On ne vous demande pas vos papiers. On n'en a plus."],
+    &["Garde transcendant. L'Éther circule librement, mais on ne le façonne pas sur la voie publique.", "Si vous sentez le sol vibrer, ne vous inquiétez pas : c'est un cours, au temple.", "Les expériences sont permises sous nos yeux. Sous nos yeux seulement."],
+];
+pub fn line(w: &Walker, n: u32) -> &'static str { line_age(w, n, None) }
+/// Une phrase d'un habitant, selon l'âge de la cité (`age` : la faction victorieuse).
+pub fn line_age(w: &Walker, n: u32, age: Option<usize>) -> &'static str {
+    if w.kind as usize == GEANT { return GEANTS[((w.seed as usize) + n as usize) % GEANTS.len()]; }
+    let pick = |l: &[&'static str]| l[((w.seed as usize).wrapping_mul(7) + n as usize) % l.len()];
+    if let Some(a) = age.filter(|a| *a < 5) { if matches!(w.kind, 6 | 7) { return pick(LOIS[a]); } if (w.seed.wrapping_mul(31) + n) % 2 == 0 && w.kind < 12 { return pick(AGES[a]); } }
+    pick(LINES[w.kind as usize % 12])
+}
