@@ -189,12 +189,14 @@ impl F<'_> {
         for w in [55, 61] { self.statuette(-6, v, w); self.statuette(6, v, w); }
         for (u, w) in [(-11, 64), (11, 64)] { self.t(u, v, w, "weapon_rack", if u < 0 { 3 } else { 1 }); }
         // le grand lustre de cristal : une couronne d'or et de cristaux au bout d'une chaîne, au centre du hall
-        // le grand lustre : une cascade de couronnes de bougies, chacune pendue au plafond par sa propre chaîne (trois
-        // étages : la plus basse au centre, quatre autour, quatre aux angles plus haut), des gouttes de cristal dessous
-        let cw = 57; let lustre = |f: &mut Self, u: i32, w: i32, y: i32| { f.bx(u, y + 1, w, u, 18, w, "chain"); f.n(u, y, w, "chandelier"); f.n(u, y - 1, w, "crystal_blue_point_down_1"); };
-        lustre(self, 0, cw, 9); self.n(0, 7, cw, "crystal_blue_point_down_2");
-        for (du, dw) in [(3, 0), (-3, 0), (0, 3), (0, -3)] { lustre(self, du, cw + dw, 11); }
-        for (du, dw) in [(2, 2), (-2, 2), (2, -2), (-2, -2)] { lustre(self, du, cw + dw, 13); }
+        // le grand lustre rond : un anneau d'or de onze blocs de diamètre, pendu au plafond par huit chaînes, une bougie sur
+        // chaque case de l'anneau, des gouttes de cristal dessous ; au centre, une chaîne qui porte un cœur de cristal
+        let (cw, y) = (57, 11); let r = 5.0f64; let n = (r * 16.0) as i32; let pt = |k: i32| { let a = k as f64 / n as f64 * std::f64::consts::TAU; ((a.cos() * r).round() as i32, (a.sin() * r).round() as i32) };
+        let mut cases: Vec<(i32, i32)> = Vec::new(); let mut prev = pt(0); cases.push(prev);
+        for k in 1..=n { let p = pt(k); if p.0 != prev.0 && p.1 != prev.1 { cases.push((p.0, prev.1)); } cases.push(p); prev = p; } cases.sort(); cases.dedup();
+        for &(du, dw) in &cases { self.n(du, y, cw + dw, "aether_gold"); self.n(du, y + 1, cw + dw, "candle"); if (du + dw).rem_euclid(2) == 0 { self.n(du, y - 1, cw + dw, "crystal_blue_point_down_1"); } }
+        for (du, dw) in [(5, 0), (-5, 0), (0, 5), (0, -5), (4, 3), (-4, 3), (4, -3), (-4, -3)] { self.n(du, y + 1, cw + dw, "chain"); self.bx(du, y + 2, cw + dw, du, 18, cw + dw, "chain"); }
+        self.bx(0, y - 1, cw, 0, 18, cw, "chain"); self.n(0, y - 2, cw, "crystal_blue"); self.n(0, y - 3, cw, "crystal_blue_point_down_2");
         self.porte_w(-13, 57, 59, v, 3); self.porte_w(13, 57, 59, v, 3); // vers le banquet, vers la réception
         self.porte_u(46, -2, 2, v, 5); // vers la galerie
         // ---- la galerie de l'Éternité : statues des anciens souverains, fresques (tableaux), vitrines (cristaux sous verre),
