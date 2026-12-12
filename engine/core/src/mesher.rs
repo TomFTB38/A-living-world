@@ -346,6 +346,9 @@ impl Mesher {
                 let wood = [0.46, 0.3, 0.16];
                 part(o, 0.0, 1.0, 0.0, 0.07, 0.0, wood); part(o, 0.0, 1.0, 0.93, 1.0, 0.0, wood); part(o, 0.0, 0.07, 0.07, 0.93, 0.0, wood); part(o, 0.93, 1.0, 0.07, 0.93, 0.0, wood);
                 part(o, 0.485, 0.515, 0.07, 0.93, 0.03, wood); part(o, 0.07, 0.93, 0.485, 0.515, 0.03, wood);
+                // La fenêtre éclairée : une vitre chaude, lumineuse sans éblouir, au milieu de l'épaisseur du cadre.
+                if BLOCKS[b as usize].name.starts_with("window_lit") { let (m0, m1) = if along_x { (g[2], g[5]) } else { (g[0], g[3]) }; let (a, c) = ((m0 + m1) * 0.5 - 0.02, (m0 + m1) * 0.5 + 0.02); let k = [1.25, 0.86, 0.42];
+                    if along_x { bx(o, x + 0.07, y + 0.07, z + a, x + 0.93, y + 0.93, z + c, k[0], k[1], k[2], 0.0, s, 255.0, EMIT, false, 0.0, 255.0); } else { bx(o, x + a, y + 0.07, z + 0.07, x + c, y + 0.93, z + 0.93, k[0], k[1], k[2], 0.0, s, 255.0, EMIT, false, 0.0, 255.0); } }
                 return;
             }
             "barrel" => {

@@ -23,7 +23,9 @@ export const MATERIALS = ['grass_top', 'grass_side', 'dirt', 'path', 'stone', 'm
   'coral', 'planks_wreck',
   // Refonte des villages : pierre calcaire appareillée, moellons gris, bout de poutre, bardage de grange, tuiles moussues, chemin de terre.
   'lime_masonry', 'rubble', 'beam_end', 'boards', 'tiles_moss', 'path_top', 'flowstone',
-  'basalt', 'obsidian', 'lava', 'magma', 'crystal_violet', 'crystal_blue', 'crystal_pink', 'crystal_white', 'abyss_rock', 'glow_moss', 'mycelium', 'mushroom_stem', 'cap_red', 'cap_violet', 'cap_blue', 'gills', 'ice_blue', 'rail_bed', 'leaf_cherry', 'leaf_maple_red', 'leaf_maple_orange', 'leaf_birch_gold', 'turf', 'aether_pane', 'aether_gold', 'aether_alloy', 'aether_rune', 'aether_alloy_diag', 'aether_alloy_chevron', 'aether_alloy_lattice', 'aether_alloy_circuit'];
+  'basalt', 'obsidian', 'lava', 'magma', 'crystal_violet', 'crystal_blue', 'crystal_pink', 'crystal_white', 'abyss_rock', 'glow_moss', 'mycelium', 'mushroom_stem', 'cap_red', 'cap_violet', 'cap_blue', 'gills', 'ice_blue', 'rail_bed', 'leaf_cherry', 'leaf_maple_red', 'leaf_maple_orange', 'leaf_birch_gold', 'turf', 'aether_pane', 'aether_gold', 'aether_alloy', 'aether_rune', 'aether_alloy_diag', 'aether_alloy_chevron', 'aether_alloy_lattice', 'aether_alloy_circuit',
+  // La palette officielle de la capitale : marbre veiné, marbre poli, frise de grecques, bronze antique.
+  'marble_veined', 'marble_polished', 'marble_frieze', 'bronze'];
 export const matLayer = (name) => MATERIALS.indexOf(name) * VARIANTS;
 
 const defs = [
@@ -529,6 +531,12 @@ const fines = (n, h, cat) => {
   add(`${n}_column`, `${n}_column`, h * 0.4);
 };
 for (const [n, h, c] of [['limestone_masonry', 1.6, 'rock'], ['limestone', 1.4, 'rock'], ['sandstone', 1.3, 'rock'], ['marble', 1.8, 'rock'], ['ashlar', 1.6, 'rock'], ['polished_stone', 1.6, 'rock'], ['plaster', 0.7, 'rock'], ['stone_bricks', 1.5, 'rock'], ['aether_marble', 1.8, 'rock'], ['planks', 0.8, 'wood'], ['planks_dark', 0.8, 'wood']]) fines(n, h, c);
+// La palette officielle de la capitale (prompt maître, § 27) : marbre ivoire, veiné, poli, sculpté (frise), bronze antique ;
+// leurs formes et leurs pièces fines, et celles de l'or (corniches et filets dorés).
+cube('marble_ivory', 'marble', 1.8, 'rock', { tint: [1.0, 0.93, 0.8] }); cube('marble_veined', 'marble_veined', 1.8, 'rock'); cube('marble_polished', 'marble_polished', 1.8, 'rock'); cube('marble_frieze', 'marble_frieze', 1.8, 'rock'); cube('bronze', 'bronze', 2.5, 'rock');
+for (const n of ['marble_ivory', 'marble_veined', 'marble_polished', 'bronze']) { forms(n, 1.8, 'rock'); fines(n, 1.8, 'rock'); } fines('aether_gold', 2.5, 'rock');
+// La fenêtre éclairée : le cadre de la fenêtre et une vitre chaude, légèrement lumineuse, qui éclaire un peu la pièce et la façade.
+defs.push(['window_lit', 'deco', null, 0.5, { model: 'window', solid: true, cat: 'wood', drop: 'window_lit', light: 6 }], ['window_lit_x', 'deco', null, 0.5, { model: 'window', solid: true, cat: 'wood', drop: 'window_lit', light: 6 }]);
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

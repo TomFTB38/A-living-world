@@ -523,7 +523,9 @@ fn galerie(b: &mut B) {
     for (k, (id, v)) in GALERIE.iter().enumerate() { let c = galerie_spot(k); let (l, d, _) = crate::aeth_patrons::capitale::patron(id).unwrap().dims;
         b.put([c[0] - 8, L0 - 3, c[2] - 8], [c[0] + l + 7, L0, c[2] + d + 9], "aether_marble"); b.put([c[0] - 8, L0, c[2] + d + 9], [c[0] + l + 7, L0, c[2] + d + 9], "aether_carved");
         b.put([c[0] - 2, L0, c[2] - 2], [c[0] + l + 1, L0, c[2] + d + 2], "setts");
-        let mut f = crate::aeth_patrons::F { b, o: [c[0], L0 + 1, c[2]], rot: 0, seed: k as i32, st: 0, flip: None }; f.patron(id, *v); }
+        let depuis = b.p.len(); let mut f = crate::aeth_patrons::F { b, o: [c[0], L0 + 1, c[2]], rot: 0, seed: k as i32, st: 0, flip: None }; f.patron(id, *v);
+        // la palette officielle (marbre, or, Éther) sur tout ce que le patron vient de poser
+        for q in &mut b.p[depuis..] { q.id = crate::aeth_patrons::capitale::officiel(q.id, *v, crate::noise::hash_int(q.a[0], q.a[1], q.a[2], 7) as u32); } }
 }
 pub fn catalogue_on() -> bool { std::env::var("ALW_CATALOGUE").is_ok() }
 /// Le centre du socle du modèle `i` (coordonnées locales, au niveau du sol).

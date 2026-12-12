@@ -510,6 +510,34 @@ fn marble(t: &Tile, x: f64, y: f64) -> S {
     let v2 = 1.0 - smooth(0.0, 0.05, (((x * 0.7 - y) * 0.13 + 5.0 * t.fbm(x + 9.0, y, 4, 3)).sin()).abs());
     S { c: mul(pal(&MARBLE, 0.55 + 0.4 * t.fbm(x, y, 8, 2)), 1.0 - 0.35 * v - 0.15 * v2), h: 0.6, r: 0.25 }
 }
+fn mix3(a: C, b: C, k: f64) -> C { [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)] }
+/// Marbre veiné (palette officielle) : un fond blanc crémeux traversé de grandes veines grises et de fines veines d'or.
+fn marble_veined(t: &Tile, x: f64, y: f64) -> S {
+    let w = t.fbm(x, y, 4, 4); let gris = 1.0 - smooth(0.0, 0.07, (((x * 0.8 + y * 0.45) * 0.07 + 7.0 * w).sin()).abs());
+    let fine = 1.0 - smooth(0.0, 0.04, (((x * 0.4 - y) * 0.12 + 6.0 * t.fbm(x + 13.0, y, 4, 3)).sin()).abs());
+    let or = 1.0 - smooth(0.0, 0.03, (((x - y * 0.3) * 0.05 + 9.0 * t.fbm(x, y + 29.0, 4, 3)).sin()).abs());
+    let c = mul(pal(&MARBLE, 0.65 + 0.33 * t.fbm(x, y, 8, 2)), 1.02); let c = mix3(c, [0.42, 0.42, 0.46], gris * 0.7); let c = mix3(c, [0.55, 0.55, 0.58], fine * 0.35);
+    S { c: mix3(c, [0.86, 0.64, 0.28], or * 0.85), h: 0.6 - 0.12 * gris, r: 0.2 }
+}
+/// Marbre poli : deux grandes dalles par bloc, joint fin, nuages doux, presque miroir.
+fn marble_polished(t: &Tile, x: f64, y: f64) -> S {
+    let fy = y % 32.0; let joint = 1.0 - smooth(0.3, 1.0, fy.min(32.0 - fy).min(x.min(63.99 - x))); let n = t.fbm(x, y, 4, 3); let nuage = smooth(0.45, 0.8, t.fbm(x * 0.5 + 3.0, y * 0.5, 4, 3));
+    let c = mul(pal(&MARBLE, 0.78 + 0.2 * n), 1.03 - 0.06 * nuage); S { c: mul(c, 1.0 - 0.25 * joint), h: 0.65 - 0.4 * joint, r: 0.08 }
+}
+/// Marbre sculpté : une frise de grecques (méandre) entre deux filets, pour les corniches et les bandeaux.
+fn marble_frieze(t: &Tile, x: f64, y: f64) -> S {
+    const CLE: [&str; 16] = ["################", "#..............#", "#.############.#", "#.#..........#.#", "#.#.########.#.#", "#.#.#......#.#.#", "#.#.#.####.#.#.#", "#.#.#.#..#.#.#.#",
+        "#.#.#.#..#...#.#", "#.#.#.####.###.#", "#.#.#......#...#", "#.#.########.#.#", "#.#..........#.#", "#.############.#", "#..............#", "################"];
+    let base = marble_polished(t, x, y); let filet = (y < 6.0 || y > 58.0) as i32 as f64 + ((y - 8.0).abs() < 1.0 || (y - 56.0).abs() < 1.0) as i32 as f64 * 0.6;
+    let creux = if (12.0..52.0).contains(&y) { let (i, j) = (((x / 2.5) as usize) % 16, (((y - 12.0) / 2.5) as usize).min(15)); (CLE[j].as_bytes()[i] == b'.') as i32 as f64 } else { 0.0 };
+    S { c: mul(base.c, 1.0 - 0.35 * creux - 0.12 * filet), h: 0.75 - 0.5 * creux + 0.2 * filet, r: 0.2 }
+}
+/// Bronze antique : métal brossé chaud, taché de vert-de-gris dans les creux.
+fn bronze(t: &Tile, x: f64, y: f64) -> S {
+    let e = x.min(63.99 - x).min(y).min(63.99 - y); let bord = 1.0 - smooth(0.0, 2.5, e); let brosse = t.val(x * 0.15, y * 3.0, 32); let n = t.fbm(x, y, 8, 3);
+    let patine = smooth(0.62, 0.8, t.fbm(x + 5.0, y + 11.0, 4, 3)); let c = mul([0.7, 0.47, 0.24], 0.82 + 0.18 * brosse + 0.12 * (n - 0.5) + 0.15 * bord);
+    S { c: mix3(c, [0.32, 0.58, 0.48], patine * 0.7), h: 0.6 + 0.2 * bord - 0.2 * patine, r: 0.3 + 0.4 * patine }
+}
 /// Pierre de taille : deux assises de grands blocs, joints fins, layage du ciseau.
 fn ashlar(t: &Tile, x: f64, y: f64) -> S {
     let (h, w) = (32.0, 48.0); let row = (y / h).floor(); let xo = x + if row as i64 % 2 == 0 { 0.0 } else { 24.0 }; let col = (xo / w).floor(); let (fx, fy) = (xo - col * w, y - row * h);
@@ -748,6 +776,7 @@ fn gen(name: &str, t: &Tile, x: f64, y: f64) -> S {
         "checker" => checker(t, x, y), "terracotta" => terracotta(t, x, y), "parquet" => parquet(t, x, y), "shingles" => shingles(t, x, y), "wool" => wool(t, x, y),
         "rug" => rug(t, x, y), "frame_square" => frame(t, x, y, 0), "frame_cross" => frame(t, x, y, 1), "frame_diag" => frame(t, x, y, 2),
         "wattle" => wattle(t, x, y), "books" => books(t, x, y), "hay" => hay(t, x, y), "crate" => crate_tex(t, x, y), "chiseled" => chiseled(t, x, y),
+        "marble_veined" => marble_veined(t, x, y), "marble_polished" => marble_polished(t, x, y), "marble_frieze" => marble_frieze(t, x, y), "bronze" => bronze(t, x, y),
         "stained_glass" => stained(t, x, y), "aether_pane" => aether_pane(t, x, y), "aether_gold" => aether_gold(t, x, y), "aether_alloy" => aether_alloy(t, x, y), "aether_alloy_diag" => alloy_seams(t, x, y, 0), "aether_alloy_chevron" => alloy_seams(t, x, y, 1), "aether_alloy_lattice" => alloy_seams(t, x, y, 2), "aether_alloy_circuit" => alloy_seams(t, x, y, 3), "aether_rune" => aether_rune(t, x, y), "iron_plate" => iron_plate(t, x, y), "verdigris" => verdigris(t, x, y),
         "snow" => snow(t, x, y), "snow_side" => snow_side(t, x, y), "ice" => ice(t, x, y),
         "bark_spruce" => bark(t, x, y, &SPRUCE, 0.7), "end_spruce" => wood_end(t, x, y, &SPRUCE_W, 0.8, &|a: &Tile, b: f64, c: f64| bark(a, b, c, &SPRUCE, 0.7)),

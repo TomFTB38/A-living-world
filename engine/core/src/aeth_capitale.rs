@@ -86,10 +86,30 @@ pub fn patron(id: &str) -> Option<&'static Patron> { REGISTRE.iter().find(|p| p.
 struct Pal { mur: &'static str, taille: &'static str, /** la matière des pièces fines : cordons, appuis, chaînes d'angle */ fin: &'static str, corniche_esc: &'static str, volet: &'static str, auvent: &'static str, banniere: Option<&'static str>, fleurs: &'static str, sol: &'static str }
 fn pal(v: Var) -> Pal {
     match v {
-        Var::A => Pal { mur: "limestone_masonry", taille: "limestone", fin: "limestone", corniche_esc: "limestone_stairs", volet: "shutter_blue", auvent: "awning_blue", banniere: Some("banner_blue"), fleurs: "flower_box", sol: "planks" },
-        Var::B => Pal { mur: "sandstone", taille: "limestone_masonry", fin: "limestone_masonry", corniche_esc: "sandstone_stairs", volet: "shutter_green", auvent: "awning_red", banniere: None, fleurs: "flower_box", sol: "terracotta_floor" },
-        Var::C => Pal { mur: "marble", taille: "aether_carved", fin: "aether_marble", corniche_esc: "marble_stairs", volet: "shutter_blue", auvent: "awning_blue", banniere: Some("banner_blue"), fleurs: "flower_box", sol: "planks_dark" },
+        Var::A => Pal { mur: "limestone_masonry", taille: "limestone", fin: "aether_gold", corniche_esc: "limestone_stairs", volet: "shutter_blue", auvent: "awning_blue", banniere: Some("banner_blue"), fleurs: "flower_box", sol: "planks" },
+        Var::B => Pal { mur: "sandstone", taille: "limestone_masonry", fin: "bronze", corniche_esc: "sandstone_stairs", volet: "shutter_green", auvent: "awning_red", banniere: None, fleurs: "flower_box", sol: "terracotta_floor" },
+        Var::C => Pal { mur: "marble", taille: "aether_carved", fin: "aether_gold", corniche_esc: "marble_stairs", volet: "shutter_blue", auvent: "awning_blue", banniere: Some("banner_blue"), fleurs: "flower_box", sol: "planks_dark" },
     }
+}
+
+/// La palette officielle de la capitale (prompt maître, § 27 ; « marbre, or, Éther ») appliquée à un patron bâti : chaque
+/// matière de la maquette d'atelier est remplacée par la sienne, forme pour forme (une marche de pierre devient une marche
+/// de marbre veiné, une pente de tuiles rouges une pente de tuiles bleues) ; six fenêtres sur dix s'éclairent d'une lueur
+/// chaude. Classique (A) : marbre blanc, marbre poli, or, tuiles bleues. Populaire (B) : pierre beige et calcaire, bronze,
+/// terre cuite. Raffinée (C) : marbre ivoire et veiné, frises de grecques, or, tuiles violettes.
+pub fn officiel(id: Id, v: Var, h: u32) -> Id {
+    let n = crate::blocks::BLOCKS[id as usize].name;
+    if n == "window" || n == "window_x" { return if h % 10 < 6 { by_name(if n == "window" { "window_lit" } else { "window_lit_x" }).unwrap() } else { id }; }
+    let table: &[(&str, &str)] = match v {
+        Var::A => &[("limestone_masonry", "marble"), ("limestone", "marble_polished"), ("ashlar", "marble_polished"), ("polished_stone", "marble_polished"), ("stone_bricks", "marble_veined"), ("plaster", "marble_ivory"), ("sandstone", "marble_ivory"), ("rubble_wall", "marble_veined"), ("fieldstone", "marble_veined"), ("clay_bricks", "marble_polished"), ("aether_carved", "marble_frieze"), ("mossy_roof_tiles", "roof_tiles_blue"), ("roof_tiles", "roof_tiles_blue")],
+        Var::B => &[("stone_bricks", "limestone_masonry"), ("ashlar", "limestone_masonry"), ("polished_stone", "limestone"), ("plaster", "limestone"), ("rubble_wall", "limestone_masonry"), ("fieldstone", "limestone_masonry"), ("clay_bricks", "sandstone"), ("mossy_roof_tiles", "roof_tiles")],
+        Var::C => &[("limestone_masonry", "marble_ivory"), ("marble", "marble_ivory"), ("limestone", "marble_veined"), ("ashlar", "marble_veined"), ("polished_stone", "marble_polished"), ("stone_bricks", "marble_veined"), ("plaster", "marble_ivory"), ("sandstone", "marble_ivory"), ("rubble_wall", "marble_veined"), ("fieldstone", "marble_veined"), ("clay_bricks", "marble_veined"), ("aether_carved", "marble_frieze"), ("mossy_roof_tiles", "roof_tiles_violet"), ("roof_tiles", "roof_tiles_violet")],
+    };
+    // la matière la plus longue qui commence le nom (« limestone_masonry » avant « limestone »), puis la même forme dans la nouvelle
+    let mut best: Option<(&str, &str)> = None;
+    for &(a, b) in table { if (n == a || n.starts_with(&format!("{a}_"))) && best.is_none_or(|(x, _)| a.len() > x.len()) { best = Some((a, b)); } }
+    if let Some((a, b)) = best { let suffixe = &n[a.len()..]; if crate::shapes::info(id).is_some() || suffixe.is_empty() { if let Some(k) = by_name(&format!("{b}{suffixe}")) { return k; } } }
+    id
 }
 
 impl F<'_> {
@@ -99,6 +119,18 @@ impl F<'_> {
     fn porte(&mut self, u: i32, v: i32, w: i32, f: u8) { let d = by_name("door").unwrap(); for (k, up) in [(0, false), (1, true)] { let id = variant(d, (f + self.rot) % 4, false, false, up); let p = self.at(u, v + k, w); self.b.put_id(p, p, id); } }
     /// Une fenêtre (une colonne de `h` blocs) dans un mur dont la face regarde le côté `f`.
     fn fenetre(&mut self, u: i32, v: i32, w: i32, h: i32, f: u8) { for k in 0..h { self.r(u, v + k, w, "window", f); } }
+    /// Une fenêtre éclairée (vitre chaude, légèrement lumineuse), comme sur les planches.
+    fn vitre(&mut self, u: i32, v: i32, w: i32, h: i32, f: u8) { for k in 0..h { self.r(u, v + k, w, "window_lit", f); } }
+    /// Une pergola de bois à la manière des planches : des poteaux (couches v0..=v1) aux angles de u0..=u1 × w0..=w1, deux
+    /// longues poutres selon w qui débordent d'un bloc aux deux bouts, des traverses selon u tous les deux rangs, qui
+    /// débordent aussi ; une liane au premier poteau.
+    fn pergola(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v0: i32, v1: i32) {
+        for (u, w) in [(u0, w0), (u1, w0), (u0, w1), (u1, w1)] { self.bx(u, v0, w, u, v1, w, "oak_post"); }
+        let v = v1 + 1; for u in [u0, u1] { self.bx(u, v, w0 - 1, u, v, w1 + 1, "oak_beam_z"); } for w in (w0..=w1).step_by(2) { for u in [u0 - 1, u1 + 1] { self.r(u, v, w, "oak_beam_x", 0); } for u in u0 + 1..u1 { self.r(u, v, w, "oak_beam_x", 0); } }
+        for k in v0..=v1 { self.r(u0, k, w0 + 1, "vine", 2); }
+    }
+    /// Une liane qui grimpe sur le rang du perron de la couche v0 à v1, et une touffe de glycine en haut (sauf variante B).
+    fn lianes(&mut self, u: i32, v0: i32, v1: i32, w: i32, glycine: bool) { for v in v0..=v1 { self.r(u, v, w, "vine", 0); } if glycine { self.r(u, v1 + 1, w, "wisteria_leaves", 0); } }
     /// Un escalier droit de `n` marches qui monte de `v` vers (du, dw), large de `l` (sur le côté +u ou +w).
     fn marches(&mut self, u: i32, w: i32, v: i32, du: i32, dw: i32, n: i32, l: i32, mat: &str) {
         let f: u8 = match (du, dw) { (0, 1) => 0, (0, -1) => 2, (1, 0) => 1, _ => 3 };
@@ -126,14 +158,17 @@ impl F<'_> {
         self.porte(3, 1, fw, 0); self.r(3, 3, fw, "stone_arch", 0); self.r(3, 0, d - 1, p.corniche_esc, 2);
         for u in [1, 5] { self.r(u, 1, d - 1, p.fleurs, 0); }
         // les fenêtres : deux sur la façade (volets à gauche, auvent à droite), une à l'arrière, une sur chaque côté
-        self.fenetre(1, 2, fw, 1, 0); self.fenetre(5, 2, fw, 1, 0); self.r(0, 2, d - 1, p.volet, 0); self.r(2, 2, d - 1, p.volet, 0); self.r(5, 3, d - 1, p.auvent, 0);
-        self.fenetre(3, 2, 0, 1, 2); self.fenetre(0, 2, 4, 1, 3); self.fenetre(l - 1, 2, 4, 1, 1);
+        self.vitre(1, 2, fw, 1, 0); self.vitre(5, 2, fw, 1, 0); self.r(0, 2, d - 1, p.volet, 0); self.r(2, 2, d - 1, p.volet, 0); self.r(5, 3, d - 1, p.auvent, 0);
+        self.vitre(3, 2, 0, 1, 2); self.vitre(0, 2, 4, 1, 3); self.vitre(l - 1, 2, 4, 1, 1);
+        // la corniche dorée qui court sous le parapet (moulure haute de la couche 4, sur le rang du perron)
+        self.corniche(0, l - 1, 4, d - 1, p.fin);
         // la bannière au-dessus des volets, la lanterne d'Éther à droite de la porte, les lianes sur l'angle est du perron
         if let Some(b) = p.banniere { self.r(2, 3, d - 1, b, 0); }
-        self.r(4, 2, d - 1, "wall_lantern", 0); for v in 1..=3 { self.r(6, v, d - 1, "vine", 0); }
-        // le toit-terrasse : la pergola (quatre poteaux, des poutres) au-dessus d'un banc, les plantes en pots
-        for (u, w) in [(3, 1), (5, 1), (3, 3), (5, 3)] { self.n(u, 5, w, "oak_post"); } for u in [3, 5] { self.bx(u, 6, 1, u, 6, 3, "oak_beam_z"); } self.r(4, 6, 2, "planks_slab_top", 0); self.r(4, 5, 1, "bench", 0); self.r(5, 5, 2, "vine", 1);
-        for u in [4, 5] { self.r(u, 5, 6, "potted_fern", 0); } self.r(1, 5, 6, "flower_pot", 0);
+        self.r(4, 2, d - 1, "wall_lantern", 0); self.lianes(6, 1, 3, d - 1, var != Var::B); self.lianes(0, 3, 3, d - 1, var != Var::B);
+        // le toit-terrasse : la pergola aux poutres débordantes (sur le côté est) au-dessus d'un banc, les plantes en pots,
+        // un massif de feuillage dans l'angle nord-ouest
+        self.pergola(3, 1, 5, 4, 5, 5); self.r(4, 5, 2, "bench", 0); self.r(4, 5, 3, "table", 0);
+        for u in [4, 5] { self.r(u, 5, 6, "potted_fern", 0); } self.r(1, 5, 6, "flower_pot", 0); self.r(5, 5, 6, "oak_leaves", 0); self.r(2, 5, 6, "flower_pot", 0);
         if var == Var::C { for u in [1, 5] { self.r(u, 6, fw, "crystal_blue_point_up_1", 0); } self.r(2, 5, 6, "flower_pot", 0); }
         // l'escalier intérieur, le long du mur ouest, qui monte vers le nord jusqu'au toit (la trémie dans le toit)
         self.marches(1, 5, 1, 0, -1, 4, 1, "planks_stairs"); self.air(1, 4, 3, 1, 4, 5);
@@ -179,17 +214,21 @@ impl F<'_> {
         for u in [5, 7] { self.n(u, 0, d - 1, p.taille); self.bx(u, 1, d - 1, u, 2, d - 1, "stone_pillar"); self.n(u, 3, d - 1, p.taille); } self.r(6, 3, d - 1, "stone_arch", 0); self.bx(5, 4, d - 1, 7, 4, d - 1, p.taille);
         self.r(4, 2, d - 1, "wall_lantern", 0); for u in [2, 3, 9, 10] { self.r(u, 1, d - 1, p.fleurs, 0); }
         // les fenêtres : deux par étage sur la façade (volets), trois au fond, deux sur chaque côté
-        for v in [2, 7] { for u in [2, 10] { self.fenetre(u, v, fw, 2, 0); for s in [-1, 1] { for k in 0..2 { self.r(u + s, v + k, d - 1, p.volet, 0); } } } for u in [2, 6, 10] { self.fenetre(u, v, 0, 2, 2); } for w in [2, 7] { self.fenetre(0, v, w, 2, 3); self.fenetre(l - 1, v, w, 2, 1); } }
+        self.cordon(0, l - 1, 5, d - 1, p.fin); self.corniche(0, l - 1, 10, d - 1, p.fin);
+        for v in [2, 7] { for u in [2, 10] { self.vitre(u, v, fw, 2, 0); for s in [-1, 1] { for k in 0..2 { self.r(u + s, v + k, d - 1, p.volet, 0); } } self.r(u, v - 1, d - 1, p.fleurs, 0); } for u in [2, 6, 10] { self.vitre(u, v, 0, 2, 2); } for w in [2, 7] { self.vitre(0, v, w, 2, 3); self.vitre(l - 1, v, w, 2, 1); } }
         // la loggia de l'étage, au milieu de la façade : le mur recule d'un rang (w = 8), la porte du balcon, le balcon
         // (w = 9 et 10) sur consoles, sa balustrade, sa pergola
         self.air(5, 6, fw, 7, 9, fw); self.bx(5, 6, 8, 7, 9, 8, p.mur); self.porte(6, 6, 8, 0); self.bx(4, 5, d - 1, 8, 5, d - 1, p.taille); for u in [4, 8] { self.r(u, 4, d - 1, "corbel", 0); }
         for u in 5..=7 { self.r(u, 6, d - 1, "balustrade_stone", 0); } for u in [4, 8] { self.bx(u, 6, d - 1, u, 8, d - 1, "oak_post"); } self.bx(4, 9, d - 1, 8, 9, d - 1, "oak_beam_x"); self.r(5, 7, 8, "flower_pot", 0);
         // la bannière (classique, raffinée) ; les lianes et la glycine sur l'angle est du perron
         if let Some(b) = p.banniere { for v in 6..=7 { self.r(11, v, d - 1, b, 0); } }
-        for v in 1..=4 { self.r(12, v, d - 1, "vine", 0); } if var != Var::B { for (u, v) in [(11, 4), (12, 5), (12, 4)] { self.r(u, v, d - 1, "wisteria_leaves", 0); } }
+        // les lianes : l'angle ouest couvert jusqu'au parapet (glycine en haut), l'angle est jusqu'à l'étage
+        self.lianes(0, 1, 9, d - 1, var != Var::B); self.lianes(12, 1, 6, d - 1, var != Var::B); if var != Var::B { for v in 9..=11 { self.r(1, v, d - 1, "wisteria_leaves", 0); } }
         // le toit-terrasse : la pergola basse (au nord-est) au-dessus de son banc, des pots de fleurs le long du parapet
-        for (u, w) in [(8, 1), (11, 1), (8, 3), (11, 3)] { self.n(u, 11, w, "oak_post"); } for w in [1, 3] { self.bx(8, 12, w, 11, 12, w, "oak_beam_x"); } for u in [8, 11] { self.r(u, 12, 2, "planks_slab_top", 0); }
-        for u in [9, 10] { self.r(u, 11, 1, "bench", 0); } for u in [2, 3, 4] { self.r(u, 11, 8, "flower_pot", 0); } if var == Var::C { for u in [2, 4] { self.r(u, 11, 1, "potted_fern", 0); } }
+        // la pergola du toit, à l'avant ouest comme sur la planche (poteaux en 11, poutres débordantes en 12), sa table et son
+        // banc ; les bacs de fleurs et de feuillage le long du parapet du fond
+        self.pergola(2, 5, 4, 8, 11, 11); self.r(3, 11, 6, "table", 0); self.r(3, 11, 7, "bench", 0);
+        for u in [8, 9, 10] { self.r(u, 11, 1, "flower_pot", 0); } self.bx(11, 11, 1, 11, 11, 3, "oak_leaves"); if var == Var::C { for u in [8, 10] { self.r(u, 11, 7, "crystal_blue_point_up_1", 0); } }
         // le rez-de-chaussée meublé : la cuisine (four, plans de travail, étagères, chaudron), la salle à manger (table et
         // quatre chaises), le séjour (fauteuils, tapis, cheminée, bibliothèque), la réserve (tonneaux, caisses, sac)
         self.r(1, 1, 1, "furnace", 0); self.r(2, 1, 1, "table", 0); self.r(3, 1, 1, "table", 0); self.r(2, 3, 1, "wall_shelf", 0); self.r(3, 3, 1, "wall_shelf", 0); self.r(2, 2, 1, "bread_basket", 0); self.r(1, 1, 3, "cauldron", 0);
@@ -1031,14 +1070,21 @@ impl F<'_> {
         // le toit à deux pans (faîtage est-ouest) : les rangs de tuiles des couches 4 à 6, le faîte ; les pignons enduits
         for u in 0..l { for (v, wn, ws) in [(4, 0, fw), (5, 1, 6), (6, 2, 5)] { self.r(u, v, wn, &pente, 0); self.r(u, v, ws, &pente, 2); } self.n(u, 6, 3, toit); self.r(u, 6, 4, &faite, 0); }
         for u in [0, l - 1] { self.bx(u, 4, 1, u, 4, fw - 1, "plaster"); self.bx(u, 5, 2, u, 5, 5, "plaster"); self.n(u, 4, 4, "planks_dark"); self.n(u, 5, 4, "planks_dark"); }
+        // les rives maçonnées des pignons, comme sur la planche : la pierre claire suit les pentes en gradins
+        for u in [0, l - 1] { for (v, w) in [(4, 0), (5, 1), (6, 2), (6, 3), (6, 4), (6, 5), (5, 6), (4, fw)] { self.n(u, v, w, "limestone"); } self.n(u, 7, 3, "limestone_slab"); self.n(u, 7, 4, "limestone_slab"); }
+        // les piliers de pierre claire aux angles et au milieu des faces (à la place des poteaux de bois de la façade)
+        for (u, w) in [(0, 0), (l - 1, 0), (0, fw), (l - 1, fw), (0, 4), (l - 1, 4)] { self.bx(u, 1, w, u, 3, w, "limestone"); }
+        // la lucarne de l'enseigne au milieu du pan avant : un coffre de pierre, sa plaque d'or, son petit toit
+        self.bx(4, 5, 6, 4, 6, 6, "limestone_masonry"); self.n(4, 5, 7, "limestone_masonry"); self.r(4, 5, 8, "aether_gold_cladding", 2); self.r(4, 6, 7, &pente, 2); self.r(4, 7, 6, &faite, 1);
         // la souche de cheminée, au nord-est
         self.bx(7, 4, 1, 7, 6, 1, "stone_bricks"); self.n(7, 7, 1, "chimney_pot");
         // la porte et la marche, l'auvent rayé au-dessus des vitrines, les vitrines, l'enseigne, les lanternes
         self.porte(4, 1, fw, 0); self.r(4, 0, d - 1, "stone_bricks_stairs", 2);
-        for u in [1, 2, 3, 5, 6, 7] { self.fenetre(u, 2, fw, 1, 0); } for u in 1..l - 1 { self.r(u, 3, d - 1, auvent, 0); }
+        for u in [1, 2, 3, 5, 6, 7] { self.vitre(u, 2, fw, 1, 0); } for u in 1..l - 1 { self.r(u, 3, d - 1, auvent, 0); }
         self.r(8, 2, d - 1, "hanging_sign", 0); for u in [3, 5] { self.r(u, 2, d - 1, "wall_lantern", 0); }
         for u in [1, 2, 6, 7] { self.r(u, 1, d - 1, "flower_box", 0); } self.r(0, 1, d - 1, "barrel", 0);
-        self.fenetre(2, 2, 0, 1, 2); self.fenetre(6, 2, 0, 1, 2); self.fenetre(0, 2, 2, 1, 3); self.fenetre(0, 2, 6, 1, 3); self.fenetre(l - 1, 2, 2, 1, 1); self.fenetre(l - 1, 2, 6, 1, 1);
+        self.vitre(2, 2, 0, 1, 2); self.vitre(6, 2, 0, 1, 2); self.vitre(0, 2, 2, 1, 3); self.vitre(0, 2, 6, 1, 3); self.vitre(l - 1, 2, 2, 1, 1); self.vitre(l - 1, 2, 6, 1, 1);
+        if var != Var::B { self.lianes(0, 1, 2, d - 1, false); }
         // la bannière de la boutique, sur le poteau d'angle ouest de la façade
         self.r(0, 2, d - 1, match var { Var::A => "banner_violet", Var::B => "banner_green", Var::C => "banner_blue" }, 0);
         // l'intérieur : le tapis violet, le comptoir en équerre au fond (et son tabouret, son coffre), les étagères murales

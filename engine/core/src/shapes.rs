@@ -43,6 +43,7 @@ fn parse(name: &str) -> Option<Info> {
     if let Some(r) = name.strip_prefix("trapdoor") { if r.is_empty() || r.strip_prefix('_').and_then(digit).is_some() { return Some(Info { kind: Kind::Trapdoor, facing: r.strip_prefix('_').and_then(digit).unwrap_or(0), top: false, open: false, upper: false, base: base("trapdoor") }); } }
     if let Some(r) = name.strip_prefix("ladder") { let f = r.strip_prefix('_').and_then(digit).unwrap_or(0); return Some(Info { kind: Kind::Ladder, facing: f, top: false, open: false, upper: false, base: base("ladder") }); }
     if name == "window" || name == "window_x" { return Some(Info { kind: Kind::Window, facing: if name == "window" { 0 } else { 1 }, top: false, open: false, upper: false, base: base("window") }); }
+    if name == "window_lit" || name == "window_lit_x" { return Some(Info { kind: Kind::Window, facing: if name == "window_lit" { 0 } else { 1 }, top: false, open: false, upper: false, base: base("window_lit") }); }
     if let Some(i) = name.find("_point_") { let (d, k) = name[i + 7..].split_once('_')?; return Some(Info { kind: Kind::Drip, facing: digit(k)?.min(2), top: d == "down", open: false, upper: false, base: base(name) }); }
     if let Some(r) = name.strip_prefix("dripstone_") { let (d, k) = r.split_once('_')?; return Some(Info { kind: Kind::Drip, facing: digit(k)?.min(2), top: d == "down", open: false, upper: false, base: base(name) }); }
     // Poutres fines : « chêne_post[_x|_z] », « chêne_post_diag[_k] », « chêne_post_angle[_top][_k] ».
@@ -159,7 +160,7 @@ pub fn variant(base: Id, facing: u8, top: bool, open: bool, upper: bool) -> Id {
         Some(Kind::Door) => if (f, open, upper) == (0, false, false) { "door".into() } else { format!("door_{f}{}{}", open as u8, upper as u8) },
         Some(Kind::Trapdoor) => format!("trapdoor{}{}", if open { "_open" } else { "" }, sfx(f)),
         Some(Kind::Ladder) => format!("ladder{}", sfx(f)),
-        Some(Kind::Window) => if f % 2 == 0 { "window".into() } else { "window_x".into() },
+        Some(Kind::Window) => { let n = if n.starts_with("window_lit") { "window_lit" } else { "window" }; if f % 2 == 0 { n.into() } else { format!("{n}_x") } }
         Some(Kind::Drip) => match n.find("_point") { Some(i) => format!("{}_point_{}_{}", &n[..i], if top { "down" } else { "up" }, f.min(2)), None => format!("dripstone_{}_{}", if top { "down" } else { "up" }, f.min(2)) },
         Some(Kind::Post) => format!("{n}{}", ["", "_x", "_z"][f.min(2) as usize]),
         Some(Kind::Brace) => if top { format!("{n}_flat{}", if f % 2 == 0 { "" } else { "_1" }) } else { format!("{n}{}", sfx(f)) },

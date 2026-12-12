@@ -921,3 +921,61 @@ planks_dark_pilaster | Pilastre de bois sombre | batir | 0.3 | 64 | Un demi de l
 planks_dark_quoin | Chaîne d'angle de bois sombre | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
 planks_dark_nub | Dé de bois sombre | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
 planks_dark_column | Colonnette de bois sombre | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+marble_ivory | Marbre ivoire | batir | 1 | 64 | Un marbre blanc chaud, à peine doré : les façades raffinées de la capitale. |
+marble_veined | Marbre veiné | batir | 1 | 64 | Un marbre blanc traversé de veines grises et de fils d'or. |
+marble_polished | Marbre poli | batir | 1 | 64 | De grandes dalles de marbre poli, presque miroir. |
+marble_frieze | Frise de marbre | batir | 1 | 64 | Un bandeau de marbre sculpté de grecques, pour les corniches. |
+bronze | Bronze antique | batir | 1 | 64 | Un métal brossé chaud, taché de vert-de-gris. |
+window_lit | Fenêtre éclairée | batir | 0.5 | 64 | Une fenêtre dont la vitre luit d'une lumière chaude : elle éclaire un peu la pièce et la façade. |
+marble_ivory_stairs | Escalier de marbre ivoire | batir | 0.8 | 64 | Une marche pleine, à poser dans les quatre sens, en bas ou en haut. |
+marble_ivory_slab | Dalle de marbre ivoire | batir | 0.5 | 64 | Un demi-bloc couché. |
+marble_ivory_vslab | Dalle verticale de marbre ivoire | batir | 0.5 | 64 | Un demi-bloc debout. |
+marble_veined_stairs | Escalier de marbre veiné | batir | 0.8 | 64 | Une marche pleine, à poser dans les quatre sens, en bas ou en haut. |
+marble_veined_slab | Dalle de marbre veiné | batir | 0.5 | 64 | Un demi-bloc couché. |
+marble_veined_vslab | Dalle verticale de marbre veiné | batir | 0.5 | 64 | Un demi-bloc debout. |
+marble_polished_stairs | Escalier de marbre poli | batir | 0.8 | 64 | Une marche pleine, à poser dans les quatre sens, en bas ou en haut. |
+marble_polished_slab | Dalle de marbre poli | batir | 0.5 | 64 | Un demi-bloc couché. |
+marble_polished_vslab | Dalle verticale de marbre poli | batir | 0.5 | 64 | Un demi-bloc debout. |
+bronze_stairs | Escalier de bronze | batir | 0.8 | 64 | Une marche pleine, à poser dans les quatre sens, en bas ou en haut. |
+bronze_slab | Dalle de bronze | batir | 0.5 | 64 | Un demi-bloc couché. |
+bronze_vslab | Dalle verticale de bronze | batir | 0.5 | 64 | Un demi-bloc debout. |
+marble_ivory_sill | Couche de marbre ivoire | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+marble_ivory_cladding | Plaque de marbre ivoire | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+marble_ivory_moulding | Moulure de marbre ivoire | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+marble_ivory_fillet | Baguette de marbre ivoire | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+marble_ivory_pilaster | Pilastre de marbre ivoire | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+marble_ivory_quoin | Chaîne d'angle de marbre ivoire | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+marble_ivory_nub | Dé de marbre ivoire | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+marble_ivory_column | Colonnette de marbre ivoire | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+marble_veined_sill | Couche de marbre veiné | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+marble_veined_cladding | Plaque de marbre veiné | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+marble_veined_moulding | Moulure de marbre veiné | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+marble_veined_fillet | Baguette de marbre veiné | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+marble_veined_pilaster | Pilastre de marbre veiné | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+marble_veined_quoin | Chaîne d'angle de marbre veiné | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+marble_veined_nub | Dé de marbre veiné | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+marble_veined_column | Colonnette de marbre veiné | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+marble_polished_sill | Couche de marbre poli | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+marble_polished_cladding | Plaque de marbre poli | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+marble_polished_moulding | Moulure de marbre poli | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+marble_polished_fillet | Baguette de marbre poli | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+marble_polished_pilaster | Pilastre de marbre poli | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+marble_polished_quoin | Chaîne d'angle de marbre poli | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+marble_polished_nub | Dé de marbre poli | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+marble_polished_column | Colonnette de marbre poli | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+bronze_sill | Couche de bronze | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+bronze_cladding | Plaque de bronze | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+bronze_moulding | Moulure de bronze | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+bronze_fillet | Baguette de bronze | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+bronze_pilaster | Pilastre de bronze | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+bronze_quoin | Chaîne d'angle de bronze | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+bronze_nub | Dé de bronze | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+bronze_column | Colonnette de bronze | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+aether_gold_sill | Couche d'or aethérien | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+aether_gold_cladding | Plaque d'or aethérien | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+aether_gold_moulding | Moulure d'or aethérien | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+aether_gold_fillet | Baguette d'or aethérien | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+aether_gold_pilaster | Pilastre d'or aethérien | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+aether_gold_quoin | Chaîne d'angle d'or aethérien | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+aether_gold_nub | Dé d'or aethérien | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+aether_gold_column | Colonnette d'or aethérien | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
