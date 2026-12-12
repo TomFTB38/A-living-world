@@ -979,3 +979,15 @@ aether_gold_pilaster | Pilastre d'or aethérien | batir | 0.3 | 64 | Un demi de 
 aether_gold_quoin | Chaîne d'angle d'or aethérien | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
 aether_gold_nub | Dé d'or aethérien | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
 aether_gold_column | Colonnette d'or aethérien | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+gold_patina | Or patiné | batir | 2 | 64 | Un or sourd et chaud, terni dans les creux : corniches et filets de la capitale. |
+gold_patina_stairs | Escalier d'or patiné | batir | 1.5 | 64 | Une marche pleine. |
+gold_patina_slab | Dalle d'or patiné | batir | 1 | 64 | Un demi-bloc couché. |
+gold_patina_vslab | Dalle verticale d'or patiné | batir | 1 | 64 | Un demi-bloc debout. |
+gold_patina_sill | Couche d'or patiné | batir | 0.5 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+gold_patina_cladding | Plaque d'or patiné | batir | 0.5 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+gold_patina_moulding | Moulure d'or patiné | batir | 0.5 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+gold_patina_fillet | Baguette d'or patiné | batir | 0.5 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+gold_patina_pilaster | Pilastre d'or patiné | batir | 0.5 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+gold_patina_quoin | Chaîne d'angle d'or patiné | batir | 0.5 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+gold_patina_nub | Dé d'or patiné | batir | 0.5 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+gold_patina_column | Colonnette d'or patiné | batir | 0.5 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |

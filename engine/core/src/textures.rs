@@ -532,6 +532,11 @@ fn marble_frieze(t: &Tile, x: f64, y: f64) -> S {
     let creux = if (12.0..52.0).contains(&y) { let (i, j) = (((x / 2.5) as usize) % 16, (((y - 12.0) / 2.5) as usize).min(15)); (CLE[j].as_bytes()[i] == b'.') as i32 as f64 } else { 0.0 };
     S { c: mul(base.c, 1.0 - 0.35 * creux - 0.12 * filet), h: 0.75 - 0.5 * creux + 0.2 * filet, r: 0.2 }
 }
+/// Or patiné (palette officielle) : un or sourd et chaud, mat, terni dans les creux, à peine brillant sur les arêtes.
+fn gold_patina(t: &Tile, x: f64, y: f64) -> S {
+    let e = x.min(63.99 - x).min(y).min(63.99 - y); let bord = 1.0 - smooth(0.0, 3.0, e); let n = t.fbm(x * 0.3, y * 1.5, 8, 2); let terni = smooth(0.5, 0.78, t.fbm(x + 3.0, y + 17.0, 4, 3));
+    let c = mul([0.7, 0.54, 0.27], 0.8 + 0.16 * n + 0.14 * bord); S { c: mix3(c, [0.4, 0.34, 0.2], terni * 0.55), h: 0.65 + 0.2 * bord - 0.15 * terni, r: 0.45 + 0.2 * terni }
+}
 /// Bronze antique : métal brossé chaud, taché de vert-de-gris dans les creux.
 fn bronze(t: &Tile, x: f64, y: f64) -> S {
     let e = x.min(63.99 - x).min(y).min(63.99 - y); let bord = 1.0 - smooth(0.0, 2.5, e); let brosse = t.val(x * 0.15, y * 3.0, 32); let n = t.fbm(x, y, 8, 3);
@@ -776,7 +781,7 @@ fn gen(name: &str, t: &Tile, x: f64, y: f64) -> S {
         "checker" => checker(t, x, y), "terracotta" => terracotta(t, x, y), "parquet" => parquet(t, x, y), "shingles" => shingles(t, x, y), "wool" => wool(t, x, y),
         "rug" => rug(t, x, y), "frame_square" => frame(t, x, y, 0), "frame_cross" => frame(t, x, y, 1), "frame_diag" => frame(t, x, y, 2),
         "wattle" => wattle(t, x, y), "books" => books(t, x, y), "hay" => hay(t, x, y), "crate" => crate_tex(t, x, y), "chiseled" => chiseled(t, x, y),
-        "marble_veined" => marble_veined(t, x, y), "marble_polished" => marble_polished(t, x, y), "marble_frieze" => marble_frieze(t, x, y), "bronze" => bronze(t, x, y),
+        "marble_veined" => marble_veined(t, x, y), "marble_polished" => marble_polished(t, x, y), "marble_frieze" => marble_frieze(t, x, y), "bronze" => bronze(t, x, y), "gold_patina" => gold_patina(t, x, y),
         "stained_glass" => stained(t, x, y), "aether_pane" => aether_pane(t, x, y), "aether_gold" => aether_gold(t, x, y), "aether_alloy" => aether_alloy(t, x, y), "aether_alloy_diag" => alloy_seams(t, x, y, 0), "aether_alloy_chevron" => alloy_seams(t, x, y, 1), "aether_alloy_lattice" => alloy_seams(t, x, y, 2), "aether_alloy_circuit" => alloy_seams(t, x, y, 3), "aether_rune" => aether_rune(t, x, y), "iron_plate" => iron_plate(t, x, y), "verdigris" => verdigris(t, x, y),
         "snow" => snow(t, x, y), "snow_side" => snow_side(t, x, y), "ice" => ice(t, x, y),
         "bark_spruce" => bark(t, x, y, &SPRUCE, 0.7), "end_spruce" => wood_end(t, x, y, &SPRUCE_W, 0.8, &|a: &Tile, b: f64, c: f64| bark(a, b, c, &SPRUCE, 0.7)),

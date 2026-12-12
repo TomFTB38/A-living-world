@@ -409,11 +409,12 @@ jobs:
           shot aeth_gal_31_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_31_face
           shot aeth_gal_32_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_32_face
           shot aeth_gal_21_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_21_face
-          shot aeth_gal_45_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_45_face
-          shot aeth_gal_65_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_65_face
+          shot aeth_gal_39_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_39_face
+          shot aeth_gal_63_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_63_face
           shot aeth_gal_0_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_0_int
           shot aeth_gal_6_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_6_int
           shot aeth_gal_30_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_30_int
+          shot aeth_gal_6_dos -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_6_dos
           shot aeth_gouvernement -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gouvernement
           shot aeth_age_ordre -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_ordre
           shot aeth_age_libres -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_libres

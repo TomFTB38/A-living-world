@@ -101,9 +101,9 @@ pub fn officiel(id: Id, v: Var, h: u32) -> Id {
     let n = crate::blocks::BLOCKS[id as usize].name;
     if n == "window" || n == "window_x" { return if h % 10 < 6 { by_name(if n == "window" { "window_lit" } else { "window_lit_x" }).unwrap() } else { id }; }
     let table: &[(&str, &str)] = match v {
-        Var::A => &[("limestone_masonry", "marble"), ("limestone", "marble_polished"), ("ashlar", "marble_polished"), ("polished_stone", "marble_polished"), ("stone_bricks", "marble_veined"), ("plaster", "marble_ivory"), ("sandstone", "marble_ivory"), ("rubble_wall", "marble_veined"), ("fieldstone", "marble_veined"), ("clay_bricks", "marble_polished"), ("aether_carved", "marble_frieze"), ("mossy_roof_tiles", "roof_tiles_blue"), ("roof_tiles", "roof_tiles_blue")],
-        Var::B => &[("stone_bricks", "limestone_masonry"), ("ashlar", "limestone_masonry"), ("polished_stone", "limestone"), ("plaster", "limestone"), ("rubble_wall", "limestone_masonry"), ("fieldstone", "limestone_masonry"), ("clay_bricks", "sandstone"), ("mossy_roof_tiles", "roof_tiles")],
-        Var::C => &[("limestone_masonry", "marble_ivory"), ("marble", "marble_ivory"), ("limestone", "marble_veined"), ("ashlar", "marble_veined"), ("polished_stone", "marble_polished"), ("stone_bricks", "marble_veined"), ("plaster", "marble_ivory"), ("sandstone", "marble_ivory"), ("rubble_wall", "marble_veined"), ("fieldstone", "marble_veined"), ("clay_bricks", "marble_veined"), ("aether_carved", "marble_frieze"), ("mossy_roof_tiles", "roof_tiles_violet"), ("roof_tiles", "roof_tiles_violet")],
+        Var::A => &[("aether_gold", "gold_patina"), ("limestone_masonry", "marble"), ("limestone", "marble_polished"), ("ashlar", "marble_polished"), ("polished_stone", "marble_polished"), ("stone_bricks", "marble_veined"), ("plaster", "marble_ivory"), ("sandstone", "marble_ivory"), ("rubble_wall", "marble_veined"), ("fieldstone", "marble_veined"), ("clay_bricks", "marble_polished"), ("aether_carved", "marble_frieze"), ("mossy_roof_tiles", "roof_tiles_blue"), ("roof_tiles", "roof_tiles_blue")],
+        Var::B => &[("aether_gold", "gold_patina"), ("stone_bricks", "limestone_masonry"), ("ashlar", "limestone_masonry"), ("polished_stone", "limestone"), ("plaster", "limestone"), ("rubble_wall", "limestone_masonry"), ("fieldstone", "limestone_masonry"), ("clay_bricks", "sandstone"), ("mossy_roof_tiles", "roof_tiles")],
+        Var::C => &[("aether_gold", "gold_patina"), ("limestone_masonry", "marble_ivory"), ("marble", "marble_ivory"), ("limestone", "marble_veined"), ("ashlar", "marble_veined"), ("polished_stone", "marble_polished"), ("stone_bricks", "marble_veined"), ("plaster", "marble_ivory"), ("sandstone", "marble_ivory"), ("rubble_wall", "marble_veined"), ("fieldstone", "marble_veined"), ("clay_bricks", "marble_veined"), ("aether_carved", "marble_frieze"), ("mossy_roof_tiles", "roof_tiles_violet"), ("roof_tiles", "roof_tiles_violet")],
     };
     // la matière la plus longue qui commence le nom (« limestone_masonry » avant « limestone »), puis la même forme dans la nouvelle
     let mut best: Option<(&str, &str)> = None;
@@ -125,8 +125,10 @@ impl F<'_> {
     /// longues poutres selon w qui débordent d'un bloc aux deux bouts, des traverses selon u tous les deux rangs, qui
     /// débordent aussi ; une liane au premier poteau.
     fn pergola(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v0: i32, v1: i32) {
+        // des poteaux, deux longues poutres (moulures de bois sombre, un demi sur un demi) qui débordent d'un bloc, et des
+        // lattes fines (baguettes) en travers, une par rang : une treille ajourée, pas un couvercle
         for (u, w) in [(u0, w0), (u1, w0), (u0, w1), (u1, w1)] { self.bx(u, v0, w, u, v1, w, "oak_post"); }
-        let v = v1 + 1; for u in [u0, u1] { self.bx(u, v, w0 - 1, u, v, w1 + 1, "oak_beam_z"); } for w in (w0..=w1).step_by(2) { for u in [u0 - 1, u1 + 1] { self.r(u, v, w, "oak_beam_x", 0); } for u in u0 + 1..u1 { self.r(u, v, w, "oak_beam_x", 0); } }
+        let v = v1 + 1; for u in [u0, u1] { for w in w0 - 1..=w1 + 1 { self.r(u, v, w, "planks_dark_moulding", 1); } } for w in w0..=w1 { for u in u0 - 1..=u1 + 1 { if u != u0 && u != u1 { self.r(u, v, w, "planks_dark_fillet", 0); } } }
         for k in v0..=v1 { self.r(u0, k, w0 + 1, "vine", 2); }
     }
     /// Une liane qui grimpe sur le rang du perron de la couche v0 à v1, et une touffe de glycine en haut (sauf variante B).
@@ -149,7 +151,9 @@ impl F<'_> {
         // le soubassement (couche 0) : un dallage de pierre sous toute l'emprise ; le plancher de bois, la pierre en cuisine
         self.bx(0, 0, 0, l - 1, 0, d - 1, "ashlar"); self.bx(1, 0, 1, l - 2, 0, fw - 1, p.sol); self.bx(4, 0, 1, 5, 0, 3, "terracotta_floor");
         // les murs (couches 1 à 3), la pierre de taille aux angles
-        for v in 1..=3 { for u in 0..l { self.n(u, v, 0, p.mur); self.n(u, v, fw, p.mur); } for w in 0..=fw { self.n(0, v, w, p.mur); self.n(l - 1, v, w, p.mur); } for (u, w) in [(0, 0), (l - 1, 0), (0, fw), (l - 1, fw)] { self.n(u, v, w, p.taille); } }
+        self.murs(0, 0, l - 1, fw, 1, 3, &p);
+        // les piliers d'angle de la façade, avancés d'un demi-bloc sur le perron jusqu'au parapet
+        self.avancees(0, l - 1, 1, 5, d - 1, p.taille, &[]);
         // la corniche et le toit (couche 4) ; le parapet (couche 5), relevé aux angles et au milieu de la façade (couche 6)
         self.bx(0, 4, 0, l - 1, 4, fw, p.taille); self.bx(1, 4, 1, l - 2, 4, fw - 1, "polished_stone");
         for u in 0..l { self.n(u, 5, 0, p.mur); self.n(u, 5, fw, p.mur); } for w in 0..=fw { self.n(0, 5, w, p.mur); self.n(l - 1, 5, w, p.mur); }
@@ -158,13 +162,13 @@ impl F<'_> {
         self.porte(3, 1, fw, 0); self.r(3, 3, fw, "stone_arch", 0); self.r(3, 0, d - 1, p.corniche_esc, 2);
         for u in [1, 5] { self.r(u, 1, d - 1, p.fleurs, 0); }
         // les fenêtres : deux sur la façade (volets à gauche, auvent à droite), une à l'arrière, une sur chaque côté
-        self.vitre(1, 2, fw, 1, 0); self.vitre(5, 2, fw, 1, 0); self.r(0, 2, d - 1, p.volet, 0); self.r(2, 2, d - 1, p.volet, 0); self.r(5, 3, d - 1, p.auvent, 0);
+        self.vitre(1, 2, fw, 1, 0); self.vitre(5, 2, fw, 1, 0); self.r(2, 2, d - 1, p.volet, 0); self.r(5, 3, d - 1, p.auvent, 0);
         self.vitre(3, 2, 0, 1, 2); self.vitre(0, 2, 4, 1, 3); self.vitre(l - 1, 2, 4, 1, 1);
         // la corniche dorée qui court sous le parapet (moulure haute de la couche 4, sur le rang du perron)
-        self.corniche(0, l - 1, 4, d - 1, p.fin);
+        self.corniche(1, l - 2, 4, d - 1, p.fin);
         // la bannière au-dessus des volets, la lanterne d'Éther à droite de la porte, les lianes sur l'angle est du perron
         if let Some(b) = p.banniere { self.r(2, 3, d - 1, b, 0); }
-        self.r(4, 2, d - 1, "wall_lantern", 0); self.lianes(6, 1, 3, d - 1, var != Var::B); self.lianes(0, 3, 3, d - 1, var != Var::B);
+        self.r(4, 2, d - 1, "wall_lantern", 0); if var != Var::B { for (u, v) in [(1, 4), (5, 4)] { self.r(u, v, d - 1, "wisteria_leaves", 0); } self.r(1, 3, d - 1, "vine", 0); }
         // le toit-terrasse : la pergola aux poutres débordantes (sur le côté est) au-dessus d'un banc, les plantes en pots,
         // un massif de feuillage dans l'angle nord-ouest
         self.pergola(3, 1, 5, 4, 5, 5); self.r(4, 5, 2, "bench", 0); self.r(4, 5, 3, "table", 0);
@@ -190,7 +194,7 @@ impl F<'_> {
         self.bx(0, 0, 0, l - 1, 0, d - 1, "ashlar"); self.bx(1, 0, 1, l - 2, 0, fw - 1, p.sol); self.bx(1, 0, 1, 3, 0, 3, "terracotta_floor");
         // les murs extérieurs des deux étages (couches 1 à 9), le plancher de l'étage (5), le toit (10), le parapet (11),
         // relevé aux angles (12)
-        for v in 1..=9 { for u in 0..l { self.n(u, v, 0, p.mur); self.n(u, v, fw, p.mur); } for w in 0..=fw { self.n(0, v, w, p.mur); self.n(l - 1, v, w, p.mur); } for (u, w) in [(0, 0), (l - 1, 0), (0, fw), (l - 1, fw)] { self.n(u, v, w, p.taille); } }
+        self.murs(0, 0, l - 1, fw, 1, 9, &p);
         self.bx(0, 5, 0, l - 1, 5, fw, p.taille); self.bx(1, 5, 1, l - 2, 5, fw - 1, p.sol); self.bx(10, 5, 1, 11, 5, 4, "polished_stone");
         self.bx(0, 10, 0, l - 1, 10, fw, p.taille); self.bx(1, 10, 1, l - 2, 10, fw - 1, "polished_stone");
         for u in 0..l { self.n(u, 11, 0, p.mur); self.n(u, 11, fw, p.mur); } for w in 0..=fw { self.n(0, 11, w, p.mur); self.n(l - 1, 11, w, p.mur); }
@@ -211,19 +215,22 @@ impl F<'_> {
         // la porte d'entrée (sous un arc), le perron (trois marches), la lanterne et les jardinières
         self.porte(6, 1, fw, 0); self.r(6, 3, fw, "stone_arch", 0); self.r(6, 0, d - 1, p.corniche_esc, 2);
         // le portique de l'entrée : deux pilastres sur leurs socles, l'arc, le linteau qui porte le balcon
-        for u in [5, 7] { self.n(u, 0, d - 1, p.taille); self.bx(u, 1, d - 1, u, 2, d - 1, "stone_pillar"); self.n(u, 3, d - 1, p.taille); } self.r(6, 3, d - 1, "stone_arch", 0); self.bx(5, 4, d - 1, 7, 4, d - 1, p.taille);
+        // l'avant-corps de l'entrée, comme sur la planche : deux piles pleines de pierre de taille, l'arc, le linteau
+        for u in [5, 7] { self.bx(u, 0, d - 1, u, 4, d - 1, p.taille); } self.r(6, 3, d - 1, "stone_arch", 0); self.bx(5, 4, d - 1, 7, 4, d - 1, p.taille);
         self.r(4, 2, d - 1, "wall_lantern", 0); for u in [2, 3, 9, 10] { self.r(u, 1, d - 1, p.fleurs, 0); }
         // les fenêtres : deux par étage sur la façade (volets), trois au fond, deux sur chaque côté
-        self.cordon(0, l - 1, 5, d - 1, p.fin); self.corniche(0, l - 1, 10, d - 1, p.fin);
+        // les piliers de la façade, avancés d'un demi-bloc (angles et tous les quatre blocs, sauf devant l'avant-corps) ; le
+        // cordon doré du plancher, la corniche dorée sous le parapet
+        self.avancees(0, l - 1, 1, 11, d - 1, p.taille, &[4, 8]); self.cordon(1, l - 2, 5, d - 1, p.fin); self.corniche(1, l - 2, 10, d - 1, p.fin);
         for v in [2, 7] { for u in [2, 10] { self.vitre(u, v, fw, 2, 0); for s in [-1, 1] { for k in 0..2 { self.r(u + s, v + k, d - 1, p.volet, 0); } } self.r(u, v - 1, d - 1, p.fleurs, 0); } for u in [2, 6, 10] { self.vitre(u, v, 0, 2, 2); } for w in [2, 7] { self.vitre(0, v, w, 2, 3); self.vitre(l - 1, v, w, 2, 1); } }
         // la loggia de l'étage, au milieu de la façade : le mur recule d'un rang (w = 8), la porte du balcon, le balcon
         // (w = 9 et 10) sur consoles, sa balustrade, sa pergola
         self.air(5, 6, fw, 7, 9, fw); self.bx(5, 6, 8, 7, 9, 8, p.mur); self.porte(6, 6, 8, 0); self.bx(4, 5, d - 1, 8, 5, d - 1, p.taille); for u in [4, 8] { self.r(u, 4, d - 1, "corbel", 0); }
-        for u in 5..=7 { self.r(u, 6, d - 1, "balustrade_stone", 0); } for u in [4, 8] { self.bx(u, 6, d - 1, u, 8, d - 1, "oak_post"); } self.bx(4, 9, d - 1, 8, 9, d - 1, "oak_beam_x"); self.r(5, 7, 8, "flower_pot", 0);
+        for u in 5..=7 { self.r(u, 6, d - 1, "balustrade_stone", 0); } for u in [4, 8] { self.bx(u, 6, d - 1, u, 8, d - 1, "oak_post"); } for u in 4..=8 { self.r(u, 9, d - 1, "roof_tiles_slope", 2); } self.r(5, 7, 8, "flower_pot", 0); self.r(6, 6, d - 1, p.fleurs, 0);
         // la bannière (classique, raffinée) ; les lianes et la glycine sur l'angle est du perron
         if let Some(b) = p.banniere { for v in 6..=7 { self.r(11, v, d - 1, b, 0); } }
         // les lianes : l'angle ouest couvert jusqu'au parapet (glycine en haut), l'angle est jusqu'à l'étage
-        self.lianes(0, 1, 9, d - 1, var != Var::B); self.lianes(12, 1, 6, d - 1, var != Var::B); if var != Var::B { for v in 9..=11 { self.r(1, v, d - 1, "wisteria_leaves", 0); } }
+        if var != Var::B { for v in 4..=6 { self.r(1, v, d - 1, "vine", 0); self.r(11, v, d - 1, "vine", 0); } for v in 9..=10 { self.r(1, v, d - 1, "wisteria_leaves", 0); self.r(11, v, d - 1, "wisteria_leaves", 0); } }
         // le toit-terrasse : la pergola basse (au nord-est) au-dessus de son banc, des pots de fleurs le long du parapet
         // la pergola du toit, à l'avant ouest comme sur la planche (poteaux en 11, poutres débordantes en 12), sa table et son
         // banc ; les bacs de fleurs et de feuillage le long du parapet du fond
@@ -246,8 +253,25 @@ impl F<'_> {
 
     /// Les murs pleins d'un volume (u0..=u1, w0..=w1) sur les couches v0..=v1, la pierre de taille aux quatre angles.
     fn murs(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v0: i32, v1: i32, p: &Pal) { self.murs_m(u0, w0, u1, w1, v0, v1, p.mur, p.taille); }
+    /// Les murs d'un volume, en relief comme sur les planches : entre les piliers pleins (les angles, et un pilier tous les
+    /// quatre blocs le long de chaque face, dans la matière des angles), les murs du fond et des côtés ne sont qu'une
+    /// demi-dalle posée côté intérieur : piliers, planchers et parapets y avancent d'un demi-bloc, sans rien prendre aux
+    /// pièces. La façade (w1) reste pleine, car volets, jardinières et auvents s'y accrochent ; ses avancées sont posées
+    /// sur le rang du perron (`avancees`). Une matière sans demi-dalle reste pleine.
     fn murs_m(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v0: i32, v1: i32, mur: &str, angle: &str) {
-        for v in v0..=v1 { for u in u0..=u1 { self.n(u, v, w0, mur); self.n(u, v, w1, mur); } for w in w0..=w1 { self.n(u0, v, w, mur); self.n(u1, v, w, mur); } for (u, w) in [(u0, w0), (u1, w0), (u0, w1), (u1, w1)] { self.n(u, v, w, angle); } }
+        let creux = by_name(&format!("{mur}_vslab")).map(|_| format!("{mur}_vslab"));
+        let pilier = |a: i32, a0: i32, a1: i32| a == a0 || a == a1 || ((a - a0) % 4 == 0 && a1 - a >= 3);
+        for v in v0..=v1 {
+            for u in u0..=u1 { if pilier(u, u0, u1) { self.n(u, v, w0, angle); self.n(u, v, w1, angle); } else { if let Some(c) = &creux { self.r(u, v, w0, c, 0); } else { self.n(u, v, w0, mur); } self.n(u, v, w1, mur); } }
+            for w in w0 + 1..w1 { for (u, f) in [(u0, 1u8), (u1, 3)] { if pilier(w, w0, w1) { self.n(u, v, w, angle); } else if let Some(c) = &creux { self.r(u, v, w, c, f); } else { self.n(u, v, w, mur); } } }
+        }
+    }
+    /// Les avancées de la façade, sur le rang du perron w : une demi-dalle debout contre le mur aux angles u0 et u1 et tous
+    /// les quatre blocs (comme les piliers des autres faces), de la couche v0 à v1 ; ce qui sera posé ensuite (volets,
+    /// jardinières, marches) prend la place.
+    fn avancees(&mut self, u0: i32, u1: i32, v0: i32, v1: i32, w: i32, m: &str, sauf: &[i32]) {
+        let n = format!("{m}_vslab"); if by_name(&n).is_none() { return; }
+        for u in u0..=u1 { if !sauf.contains(&u) && (u == u0 || u == u1 || ((u - u0) % 4 == 0 && u1 - u >= 3)) { for v in v0..=v1 { self.r(u, v, w, &n, 2); } } }
     }
     // -------- le relief des façades sud, posé sur le rang du perron (w = façade + 1), avec les pièces fines
     /// Un cordon : une moulure basse (un demi sur un demi, contre le mur) de u0 à u1, à la couche v.
@@ -1064,8 +1088,7 @@ impl F<'_> {
         // le soubassement (couche 0) en pierre sombre ; le plancher de bois
         self.bx(0, 0, 0, l - 1, 0, d - 1, "stone_bricks_dark"); self.bx(1, 0, 1, l - 2, 0, fw - 1, "planks");
         // les murs (couches 1 à 3) : pierre claire, poteaux de bois aux angles et au milieu des côtés, sablière (couche 3)
-        for v in 1..=3 { for u in 0..l { self.n(u, v, 0, "limestone_masonry"); self.n(u, v, fw, "limestone_masonry"); } for w in 0..=fw { self.n(0, v, w, "limestone_masonry"); self.n(l - 1, v, w, "limestone_masonry"); } }
-        for (u, w) in [(0, 0), (l - 1, 0), (0, fw), (l - 1, fw), (0, 4), (l - 1, 4), (4, 0)] { self.bx(u, 1, w, u, 3, w, "planks_dark"); }
+        self.murs_m(0, 0, l - 1, fw, 1, 3, "planks", "limestone"); self.avancees(0, l - 1, 1, 3, d - 1, "limestone", &[4]);
         for u in 0..l { self.n(u, 3, 0, "planks_dark"); self.n(u, 3, fw, "planks_dark"); } for w in 0..=fw { self.n(0, 3, w, "planks_dark"); self.n(l - 1, 3, w, "planks_dark"); }
         // le toit à deux pans (faîtage est-ouest) : les rangs de tuiles des couches 4 à 6, le faîte ; les pignons enduits
         for u in 0..l { for (v, wn, ws) in [(4, 0, fw), (5, 1, 6), (6, 2, 5)] { self.r(u, v, wn, &pente, 0); self.r(u, v, ws, &pente, 2); } self.n(u, 6, 3, toit); self.r(u, 6, 4, &faite, 0); }
@@ -1073,9 +1096,8 @@ impl F<'_> {
         // les rives maçonnées des pignons, comme sur la planche : la pierre claire suit les pentes en gradins
         for u in [0, l - 1] { for (v, w) in [(4, 0), (5, 1), (6, 2), (6, 3), (6, 4), (6, 5), (5, 6), (4, fw)] { self.n(u, v, w, "limestone"); } self.n(u, 7, 3, "limestone_slab"); self.n(u, 7, 4, "limestone_slab"); }
         // les piliers de pierre claire aux angles et au milieu des faces (à la place des poteaux de bois de la façade)
-        for (u, w) in [(0, 0), (l - 1, 0), (0, fw), (l - 1, fw), (0, 4), (l - 1, 4)] { self.bx(u, 1, w, u, 3, w, "limestone"); }
-        // la lucarne de l'enseigne au milieu du pan avant : un coffre de pierre, sa plaque d'or, son petit toit
-        self.bx(4, 5, 6, 4, 6, 6, "limestone_masonry"); self.n(4, 5, 7, "limestone_masonry"); self.r(4, 5, 8, "aether_gold_cladding", 2); self.r(4, 6, 7, &pente, 2); self.r(4, 7, 6, &faite, 1);
+        // la lucarne de l'enseigne au milieu du pan avant : un petit pignon (u 3 à 5) qui perce le toit, sa plaque d'or
+        self.pignon_toit(3, 5, 5, d - 1, 4, toit, Some(("limestone", &[fw])), 6, Some((4, fw, 6))); self.r(4, 4, d - 1, "aether_gold_cladding", 2);
         // la souche de cheminée, au nord-est
         self.bx(7, 4, 1, 7, 6, 1, "stone_bricks"); self.n(7, 7, 1, "chimney_pot");
         // la porte et la marche, l'auvent rayé au-dessus des vitrines, les vitrines, l'enseigne, les lanternes

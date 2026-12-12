@@ -2,9 +2,9 @@
 use crate::blocks::{Block, Shape};
 
 pub const VARIANTS: u32 = 4;
-pub const MATERIALS: [&str; 130] = ["grass_top", "grass_side", "dirt", "path", "stone", "mossy_stone", "limestone", "granite", "gravel", "sand", "bark_oak", "bark_birch", "bark_beech", "leaf_oak", "leaf_birch", "leaf_beech", "planks", "forest_soil", "water_foam", "end_oak", "end_birch", "end_beech", "snow", "snow_side", "ice", "bark_spruce", "end_spruce", "leaf_spruce", "leaf_snow", "grass_dry_top", "grass_dry_side", "dry_earth", "bark_dead", "end_dead", "lichen", "bark_acacia", "end_acacia", "leaf_acacia", "bone", "wood_inner", "sandstone", "sandstone_top", "red_sandstone", "cactus_side", "cactus_top", "bark_palm", "end_palm", "leaf_palm", "ore_copper", "ore_tin", "ore_iron", "ore_coal", "clay", "stone_bricks", "bricks", "thatch", "planks_birch", "planks_spruce", "cobble", "farmland_top", "plaster", "dark_timber", "roof_tiles", "slate", "marble", "ashlar", "fieldstone", "setts", "polished_stone", "checker", "terracotta", "parquet", "shingles", "wool", "rug", "frame_square", "frame_cross", "frame_diag", "wattle", "books", "hay", "crate", "chiseled", "stained_glass", "iron_plate", "verdigris", "coral", "planks_wreck", "lime_masonry", "rubble", "beam_end", "boards", "tiles_moss", "path_top", "flowstone", "basalt", "obsidian", "lava", "magma", "crystal_violet", "crystal_blue", "crystal_pink", "crystal_white", "abyss_rock", "glow_moss", "mycelium", "mushroom_stem", "cap_red", "cap_violet", "cap_blue", "gills", "ice_blue", "rail_bed", "leaf_cherry", "leaf_maple_red", "leaf_maple_orange", "leaf_birch_gold", "turf", "aether_pane", "aether_gold", "aether_alloy", "aether_rune", "aether_alloy_diag", "aether_alloy_chevron", "aether_alloy_lattice", "aether_alloy_circuit", "marble_veined", "marble_polished", "marble_frieze", "bronze"];
+pub const MATERIALS: [&str; 131] = ["grass_top", "grass_side", "dirt", "path", "stone", "mossy_stone", "limestone", "granite", "gravel", "sand", "bark_oak", "bark_birch", "bark_beech", "leaf_oak", "leaf_birch", "leaf_beech", "planks", "forest_soil", "water_foam", "end_oak", "end_birch", "end_beech", "snow", "snow_side", "ice", "bark_spruce", "end_spruce", "leaf_spruce", "leaf_snow", "grass_dry_top", "grass_dry_side", "dry_earth", "bark_dead", "end_dead", "lichen", "bark_acacia", "end_acacia", "leaf_acacia", "bone", "wood_inner", "sandstone", "sandstone_top", "red_sandstone", "cactus_side", "cactus_top", "bark_palm", "end_palm", "leaf_palm", "ore_copper", "ore_tin", "ore_iron", "ore_coal", "clay", "stone_bricks", "bricks", "thatch", "planks_birch", "planks_spruce", "cobble", "farmland_top", "plaster", "dark_timber", "roof_tiles", "slate", "marble", "ashlar", "fieldstone", "setts", "polished_stone", "checker", "terracotta", "parquet", "shingles", "wool", "rug", "frame_square", "frame_cross", "frame_diag", "wattle", "books", "hay", "crate", "chiseled", "stained_glass", "iron_plate", "verdigris", "coral", "planks_wreck", "lime_masonry", "rubble", "beam_end", "boards", "tiles_moss", "path_top", "flowstone", "basalt", "obsidian", "lava", "magma", "crystal_violet", "crystal_blue", "crystal_pink", "crystal_white", "abyss_rock", "glow_moss", "mycelium", "mushroom_stem", "cap_red", "cap_violet", "cap_blue", "gills", "ice_blue", "rail_bed", "leaf_cherry", "leaf_maple_red", "leaf_maple_orange", "leaf_birch_gold", "turf", "aether_pane", "aether_gold", "aether_alloy", "aether_rune", "aether_alloy_diag", "aether_alloy_chevron", "aether_alloy_lattice", "aether_alloy_circuit", "marble_veined", "marble_polished", "marble_frieze", "bronze", "gold_patina"];
 
-pub const BLOCKS: [Block; 2500] = [
+pub const BLOCKS: [Block; 2554] = [
     Block { id: 0, name: "air", shape: Shape::Air, hardness: 0.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "decor", drop: Some("air") },
     Block { id: 1, name: "grass", shape: Shape::Cube, hardness: 0.5, faces: [0,4,8], dir_faces: [4,0,8,4], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
     Block { id: 2, name: "dirt", shape: Shape::Cube, hardness: 0.45, faces: [8,8,8], dir_faces: [8,8,8,8], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
@@ -2505,6 +2505,60 @@ pub const BLOCKS: [Block; 2500] = [
     Block { id: 2497, name: "aether_gold_column", shape: Shape::Deco, hardness: 1.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("aether_gold_column") },
     Block { id: 2498, name: "window_lit", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 6, tint: [1.0,1.0,1.0], model: Some("window"), cat: "wood", drop: Some("window_lit") },
     Block { id: 2499, name: "window_lit_x", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 6, tint: [1.0,1.0,1.0], model: Some("window"), cat: "wood", drop: Some("window_lit") },
+    Block { id: 2500, name: "gold_patina", shape: Shape::Cube, hardness: 2.5, faces: [520,520,520], dir_faces: [520,520,520,520], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "rock", drop: Some("gold_patina") },
+    Block { id: 2501, name: "gold_patina_stairs", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("gold_patina_stairs") },
+    Block { id: 2502, name: "gold_patina_stairs_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("gold_patina_stairs") },
+    Block { id: 2503, name: "gold_patina_stairs_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("gold_patina_stairs") },
+    Block { id: 2504, name: "gold_patina_stairs_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("gold_patina_stairs") },
+    Block { id: 2505, name: "gold_patina_stairs_top", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("gold_patina_stairs") },
+    Block { id: 2506, name: "gold_patina_stairs_top_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("gold_patina_stairs") },
+    Block { id: 2507, name: "gold_patina_stairs_top_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("gold_patina_stairs") },
+    Block { id: 2508, name: "gold_patina_stairs_top_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("gold_patina_stairs") },
+    Block { id: 2509, name: "gold_patina_slab", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_slab") },
+    Block { id: 2510, name: "gold_patina_slab_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_slab") },
+    Block { id: 2511, name: "gold_patina_vslab", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_vslab") },
+    Block { id: 2512, name: "gold_patina_vslab_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_vslab") },
+    Block { id: 2513, name: "gold_patina_vslab_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_vslab") },
+    Block { id: 2514, name: "gold_patina_vslab_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_vslab") },
+    Block { id: 2515, name: "gold_patina_sill", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_sill") },
+    Block { id: 2516, name: "gold_patina_sill_top", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_sill") },
+    Block { id: 2517, name: "gold_patina_cladding", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_cladding") },
+    Block { id: 2518, name: "gold_patina_pilaster", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_pilaster") },
+    Block { id: 2519, name: "gold_patina_quoin", shape: Shape::Deco, hardness: 1.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_quoin") },
+    Block { id: 2520, name: "gold_patina_cladding_1", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_cladding") },
+    Block { id: 2521, name: "gold_patina_pilaster_1", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_pilaster") },
+    Block { id: 2522, name: "gold_patina_quoin_1", shape: Shape::Deco, hardness: 1.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_quoin") },
+    Block { id: 2523, name: "gold_patina_cladding_2", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_cladding") },
+    Block { id: 2524, name: "gold_patina_pilaster_2", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_pilaster") },
+    Block { id: 2525, name: "gold_patina_quoin_2", shape: Shape::Deco, hardness: 1.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_quoin") },
+    Block { id: 2526, name: "gold_patina_cladding_3", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_cladding") },
+    Block { id: 2527, name: "gold_patina_pilaster_3", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_pilaster") },
+    Block { id: 2528, name: "gold_patina_quoin_3", shape: Shape::Deco, hardness: 1.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_quoin") },
+    Block { id: 2529, name: "gold_patina_moulding", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_moulding") },
+    Block { id: 2530, name: "gold_patina_fillet", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_fillet") },
+    Block { id: 2531, name: "gold_patina_nub", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_nub") },
+    Block { id: 2532, name: "gold_patina_moulding_1", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_moulding") },
+    Block { id: 2533, name: "gold_patina_fillet_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_fillet") },
+    Block { id: 2534, name: "gold_patina_nub_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_nub") },
+    Block { id: 2535, name: "gold_patina_moulding_2", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_moulding") },
+    Block { id: 2536, name: "gold_patina_fillet_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_fillet") },
+    Block { id: 2537, name: "gold_patina_nub_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_nub") },
+    Block { id: 2538, name: "gold_patina_moulding_3", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_moulding") },
+    Block { id: 2539, name: "gold_patina_fillet_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_fillet") },
+    Block { id: 2540, name: "gold_patina_nub_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_nub") },
+    Block { id: 2541, name: "gold_patina_moulding_top", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_moulding") },
+    Block { id: 2542, name: "gold_patina_fillet_top", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_fillet") },
+    Block { id: 2543, name: "gold_patina_nub_top", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_nub") },
+    Block { id: 2544, name: "gold_patina_moulding_top_1", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_moulding") },
+    Block { id: 2545, name: "gold_patina_fillet_top_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_fillet") },
+    Block { id: 2546, name: "gold_patina_nub_top_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_nub") },
+    Block { id: 2547, name: "gold_patina_moulding_top_2", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_moulding") },
+    Block { id: 2548, name: "gold_patina_fillet_top_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_fillet") },
+    Block { id: 2549, name: "gold_patina_nub_top_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_nub") },
+    Block { id: 2550, name: "gold_patina_moulding_top_3", shape: Shape::Deco, hardness: 0.75, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_moulding") },
+    Block { id: 2551, name: "gold_patina_fillet_top_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_fillet") },
+    Block { id: 2552, name: "gold_patina_nub_top_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_nub") },
+    Block { id: 2553, name: "gold_patina_column", shape: Shape::Deco, hardness: 1.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_column") },
 ];
 
 #[allow(non_snake_case)]
@@ -4736,4 +4790,58 @@ pub mod B {
     pub const AETHER_GOLD_COLUMN: crate::blocks::Id = 2497;
     pub const WINDOW_LIT: crate::blocks::Id = 2498;
     pub const WINDOW_LIT_X: crate::blocks::Id = 2499;
+    pub const GOLD_PATINA: crate::blocks::Id = 2500;
+    pub const GOLD_PATINA_STAIRS: crate::blocks::Id = 2501;
+    pub const GOLD_PATINA_STAIRS_1: crate::blocks::Id = 2502;
+    pub const GOLD_PATINA_STAIRS_2: crate::blocks::Id = 2503;
+    pub const GOLD_PATINA_STAIRS_3: crate::blocks::Id = 2504;
+    pub const GOLD_PATINA_STAIRS_TOP: crate::blocks::Id = 2505;
+    pub const GOLD_PATINA_STAIRS_TOP_1: crate::blocks::Id = 2506;
+    pub const GOLD_PATINA_STAIRS_TOP_2: crate::blocks::Id = 2507;
+    pub const GOLD_PATINA_STAIRS_TOP_3: crate::blocks::Id = 2508;
+    pub const GOLD_PATINA_SLAB: crate::blocks::Id = 2509;
+    pub const GOLD_PATINA_SLAB_TOP: crate::blocks::Id = 2510;
+    pub const GOLD_PATINA_VSLAB: crate::blocks::Id = 2511;
+    pub const GOLD_PATINA_VSLAB_1: crate::blocks::Id = 2512;
+    pub const GOLD_PATINA_VSLAB_2: crate::blocks::Id = 2513;
+    pub const GOLD_PATINA_VSLAB_3: crate::blocks::Id = 2514;
+    pub const GOLD_PATINA_SILL: crate::blocks::Id = 2515;
+    pub const GOLD_PATINA_SILL_TOP: crate::blocks::Id = 2516;
+    pub const GOLD_PATINA_CLADDING: crate::blocks::Id = 2517;
+    pub const GOLD_PATINA_PILASTER: crate::blocks::Id = 2518;
+    pub const GOLD_PATINA_QUOIN: crate::blocks::Id = 2519;
+    pub const GOLD_PATINA_CLADDING_1: crate::blocks::Id = 2520;
+    pub const GOLD_PATINA_PILASTER_1: crate::blocks::Id = 2521;
+    pub const GOLD_PATINA_QUOIN_1: crate::blocks::Id = 2522;
+    pub const GOLD_PATINA_CLADDING_2: crate::blocks::Id = 2523;
+    pub const GOLD_PATINA_PILASTER_2: crate::blocks::Id = 2524;
+    pub const GOLD_PATINA_QUOIN_2: crate::blocks::Id = 2525;
+    pub const GOLD_PATINA_CLADDING_3: crate::blocks::Id = 2526;
+    pub const GOLD_PATINA_PILASTER_3: crate::blocks::Id = 2527;
+    pub const GOLD_PATINA_QUOIN_3: crate::blocks::Id = 2528;
+    pub const GOLD_PATINA_MOULDING: crate::blocks::Id = 2529;
+    pub const GOLD_PATINA_FILLET: crate::blocks::Id = 2530;
+    pub const GOLD_PATINA_NUB: crate::blocks::Id = 2531;
+    pub const GOLD_PATINA_MOULDING_1: crate::blocks::Id = 2532;
+    pub const GOLD_PATINA_FILLET_1: crate::blocks::Id = 2533;
+    pub const GOLD_PATINA_NUB_1: crate::blocks::Id = 2534;
+    pub const GOLD_PATINA_MOULDING_2: crate::blocks::Id = 2535;
+    pub const GOLD_PATINA_FILLET_2: crate::blocks::Id = 2536;
+    pub const GOLD_PATINA_NUB_2: crate::blocks::Id = 2537;
+    pub const GOLD_PATINA_MOULDING_3: crate::blocks::Id = 2538;
+    pub const GOLD_PATINA_FILLET_3: crate::blocks::Id = 2539;
+    pub const GOLD_PATINA_NUB_3: crate::blocks::Id = 2540;
+    pub const GOLD_PATINA_MOULDING_TOP: crate::blocks::Id = 2541;
+    pub const GOLD_PATINA_FILLET_TOP: crate::blocks::Id = 2542;
+    pub const GOLD_PATINA_NUB_TOP: crate::blocks::Id = 2543;
+    pub const GOLD_PATINA_MOULDING_TOP_1: crate::blocks::Id = 2544;
+    pub const GOLD_PATINA_FILLET_TOP_1: crate::blocks::Id = 2545;
+    pub const GOLD_PATINA_NUB_TOP_1: crate::blocks::Id = 2546;
+    pub const GOLD_PATINA_MOULDING_TOP_2: crate::blocks::Id = 2547;
+    pub const GOLD_PATINA_FILLET_TOP_2: crate::blocks::Id = 2548;
+    pub const GOLD_PATINA_NUB_TOP_2: crate::blocks::Id = 2549;
+    pub const GOLD_PATINA_MOULDING_TOP_3: crate::blocks::Id = 2550;
+    pub const GOLD_PATINA_FILLET_TOP_3: crate::blocks::Id = 2551;
+    pub const GOLD_PATINA_NUB_TOP_3: crate::blocks::Id = 2552;
+    pub const GOLD_PATINA_COLUMN: crate::blocks::Id = 2553;
 }

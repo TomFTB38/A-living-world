@@ -25,7 +25,7 @@ export const MATERIALS = ['grass_top', 'grass_side', 'dirt', 'path', 'stone', 'm
   'lime_masonry', 'rubble', 'beam_end', 'boards', 'tiles_moss', 'path_top', 'flowstone',
   'basalt', 'obsidian', 'lava', 'magma', 'crystal_violet', 'crystal_blue', 'crystal_pink', 'crystal_white', 'abyss_rock', 'glow_moss', 'mycelium', 'mushroom_stem', 'cap_red', 'cap_violet', 'cap_blue', 'gills', 'ice_blue', 'rail_bed', 'leaf_cherry', 'leaf_maple_red', 'leaf_maple_orange', 'leaf_birch_gold', 'turf', 'aether_pane', 'aether_gold', 'aether_alloy', 'aether_rune', 'aether_alloy_diag', 'aether_alloy_chevron', 'aether_alloy_lattice', 'aether_alloy_circuit',
   // La palette officielle de la capitale : marbre veiné, marbre poli, frise de grecques, bronze antique.
-  'marble_veined', 'marble_polished', 'marble_frieze', 'bronze'];
+  'marble_veined', 'marble_polished', 'marble_frieze', 'bronze', 'gold_patina'];
 export const matLayer = (name) => MATERIALS.indexOf(name) * VARIANTS;
 
 const defs = [
@@ -537,6 +537,8 @@ cube('marble_ivory', 'marble', 1.8, 'rock', { tint: [1.0, 0.93, 0.8] }); cube('m
 for (const n of ['marble_ivory', 'marble_veined', 'marble_polished', 'bronze']) { forms(n, 1.8, 'rock'); fines(n, 1.8, 'rock'); } fines('aether_gold', 2.5, 'rock');
 // La fenêtre éclairée : le cadre de la fenêtre et une vitre chaude, légèrement lumineuse, qui éclaire un peu la pièce et la façade.
 defs.push(['window_lit', 'deco', null, 0.5, { model: 'window', solid: true, cat: 'wood', drop: 'window_lit', light: 6 }], ['window_lit_x', 'deco', null, 0.5, { model: 'window', solid: true, cat: 'wood', drop: 'window_lit', light: 6 }]);
+// L'or patiné de la capitale : plus sourd que l'or aethérien, pour les corniches, filets et chaînes d'angle.
+cube('gold_patina', 'gold_patina', 2.5, 'rock'); forms('gold_patina', 2.5, 'rock'); fines('gold_patina', 2.5, 'rock');
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,
