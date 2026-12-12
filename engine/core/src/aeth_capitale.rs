@@ -57,11 +57,11 @@ pub const REGISTRE: [Patron; 50] = [
     p("B26", "Auberge", "commercial", (21, 17, 17), &["a1a69c8e"], EnCours, "RDC 1 à 6, plancher 7, étage 8 à 12, toit 13 à 17, trois pignons sur rue (coupes de la planche)."),
     p("B27", "Halle marchande", "commercial", (29, 23, 15), &["ee7f5a38"], EnCours, "Voûte en berceau aplatie (12 à 15) avec verrière nervurée ; tours d'angle de 3 × 3. Le dessus des toiles d'étal et des entraits compte comme « case non atteinte » pour l'outil de contrôle : ce ne sont pas des sols."),
     p("B28", "Entrepôt commercial", "commercial", (19, 15, 12), &["4cbf9fa6"], EnCours, "Le pignon (faîte selon w) donne sur la rue, comme sur la planche : le magasin occupe u 3 à 15, la cour et la grue à l'ouest, le quai couvert à l'est."),
-    p("B29", "Forge", "artisanal", (15, 13, 11), &["bed2cd26"], AFaire, ""),
-    p("B30", "Atelier artisanal", "artisanal", (11, 13, 9), &["6237b15f"], AFaire, ""),
-    p("B31", "Atelier de précision", "artisanal", (13, 11, 10), &["a7014e93", "d90e5825"], AFaire, "a7014e93 annonce 13 × 11 × 11 : on suit le catalogue (10)."),
-    p("B32", "Manufacture", "artisanal", (23, 19, 15), &["925501b8", "d90e5825"], AFaire, "925501b8 annonce 25 × 17 × 16 : on suit le catalogue."),
-    p("B33", "Atelier d'automates", "artisanal", (19, 17, 14), &["443fef0b", "d90e5825"], AFaire, "443fef0b annonce 17 × 15 × 14 : on suit le catalogue."),
+    p("B29", "Forge", "artisanal", (15, 13, 11), &["bed2cd26"], EnCours, "Boutique close à l'ouest (u 0 à 7), halle ouverte à l'est sous la charpente ; le toit (5 à 11) déborde sur le perron. Variantes : commune (A), d'armes (B), de campagne (C)."),
+    p("B30", "Atelier artisanal", "artisanal", (11, 13, 9), &["6237b15f"], EnCours, "Un niveau ; le pignon donne sur la rue (faîte selon w) comme sur la coupe longitudinale de la planche. Variantes de la planche : tailleur, menuisier, alchimiste."),
+    p("B31", "Atelier de précision", "artisanal", (13, 11, 10), &["a7014e93", "d90e5825"], EnCours, "a7014e93 annonce 13 × 11 × 11 : on suit le catalogue (10). On suit le catalogue (H = 10) : RDC 1 à 4, étage sous combles (plancher 5, murs bas 6), toit 7 à 10 et deux pignons sur rue. Variantes : horlogerie, optique, alchimique."),
+    p("B32", "Manufacture", "artisanal", (23, 19, 15), &["925501b8", "d90e5825"], EnCours, "925501b8 annonce 25 × 17 × 16 : on suit le catalogue. On suit le catalogue (23 × 19 × 15). Le bâtiment occupe u 2 à 22 ; la roue à aubes et son canal tiennent les rangs u 0 et 1. Le dessus des rayons de la roue compte comme « case non atteinte » pour l'outil de contrôle."),
+    p("B33", "Atelier d'automates", "artisanal", (19, 17, 14), &["443fef0b", "d90e5825"], EnCours, "443fef0b annonce 17 × 15 × 14 : on suit le catalogue. On suit le catalogue (19 × 17 × 14). La grue de la planche, qui sortirait de l'emprise, devient un palan fixé à la façade."),
     p("B34", "Laboratoire d'Éther", "scientifique", (21, 17, 18), &["8fade464", "02d8ec35"], AFaire, ""),
     p("B35", "Académie scientifique", "scientifique", (35, 27, 24), &["f0bf690a"], AFaire, ""),
     p("B36", "Observatoire des Mondes oubliés", "scientifique", (49, 39, 35), &["b939b51b"], AFaire, "Les six portails gardent les noms du cahier (Astérion, Aetherion, Léviathan, Gaïaron, Nyx, Basilic) et l'aspect de la planche."),
@@ -107,7 +107,7 @@ impl F<'_> {
 
     /// Pose un patron du catalogue (son coin nord-ouest à l'origine de `F`).
     pub fn patron(&mut self, id: &str, v: Var) {
-        match id { "B12" => self.b12(v), "B13" => self.b13(v), "B14" => self.b14(v), "B15" => self.b15(v), "B16" => self.b16(v), "B17" => self.b17(v), "B18" => self.b18(v), "B19" => self.b19(v), "B20" => self.b20(v), "B21" => self.b21(v), "B22" => self.b22(v), "B23" => self.b23(v), "B24" => self.b24(v), "B25" => self.b25(v), "B26" => self.b26(v), "B27" => self.b27(v), "B28" => self.b28(v), _ => panic!("le patron {id} n'est pas encore bâti") }
+        match id { "B12" => self.b12(v), "B13" => self.b13(v), "B14" => self.b14(v), "B15" => self.b15(v), "B16" => self.b16(v), "B17" => self.b17(v), "B18" => self.b18(v), "B19" => self.b19(v), "B20" => self.b20(v), "B21" => self.b21(v), "B22" => self.b22(v), "B23" => self.b23(v), "B24" => self.b24(v), "B25" => self.b25(v), "B26" => self.b26(v), "B27" => self.b27(v), "B28" => self.b28(v), "B29" => self.b29(v), "B30" => self.b30(v), "B31" => self.b31(v), "B32" => self.b32(v), "B33" => self.b33(v), _ => panic!("le patron {id} n'est pas encore bâti") }
     }
 
     /// B12 — Petite maison (7 × 9 × 6). Une pièce principale (séjour et chambre) et un coin cuisine ; un toit-terrasse à
@@ -611,10 +611,18 @@ impl F<'_> {
     }
     /// Un toit à deux pans dont le faîte court selon w (pans à l'ouest et à l'est), sur u0..=u1 × w0..=w1, à partir de la
     /// couche v ; les pignons sont aux rangs w donnés.
-    fn toit_w(&mut self, u0: i32, u1: i32, w0: i32, w1: i32, v: i32, t: &str, pignon: Option<(&str, &[i32])>, hmax: i32) {
+    fn toit_w(&mut self, u0: i32, u1: i32, w0: i32, w1: i32, v: i32, t: &str, pignon: Option<(&str, &[i32])>, hmax: i32) { self.pignon_toit(u0, u1, w0, w1, v, t, pignon, hmax, None); }
+    /// Un pignon sur rue (faîte selon w) qui perce le pan sud d'un toit principal à faîte selon u (`princ` : sa couche de
+    /// départ, son rang d'égout sud, sa couche la plus haute). Sur chaque colonne ne reste que la surface la plus haute : là
+    /// où le pan principal passe au-dessus, le pignon s'arrête (la pente principale reste dessous, cachée, là où le pignon
+    /// est plus haut). Plus de gradins à la jonction des deux toits.
+    fn pignon_toit(&mut self, u0: i32, u1: i32, w0: i32, w1: i32, v: i32, t: &str, pignon: Option<(&str, &[i32])>, hmax: i32, princ: Option<(i32, i32, i32)>) {
         let (pente, faite) = (format!("{t}_slope"), format!("{t}_ridge"));
+        let hm = |w: i32| princ.and_then(|(v0, wb, hx)| if w <= wb { Some((v0 + wb - w).min(hx)) } else { None });
         for k in 0.. { let (a, b, y) = (u0 + k, u1 - k, v + k); if a > b { break; }
-            for w in w0..=w1 { if a < b { self.r(a, y, w, &pente, 1); self.r(b, y, w, &pente, 3); } else { self.r(a, y, w, &faite, 1); } if y == hmax { for u in a + 1..b { self.n(u, y, w, t); } } }
+            for w in w0..=w1 { let m = hm(w); if m.is_some_and(|m| m > y) { continue; }
+                let pose = |me: &mut Self, u: i32, n: &str, f: u8| me.r(u, y, w, n, f);
+                if a < b { pose(self, a, &pente, 1); pose(self, b, &pente, 3); } else { pose(self, a, &faite, 1); } if y == hmax { for u in a + 1..b { pose(self, u, t, 0); } } }
             if let Some((g, rangs)) = pignon { if y < hmax { for &w in rangs { for u in a + 1..b { self.n(u, y, w, g); } } } }
             if y == hmax || a + 1 >= b { break; } }
     }
@@ -637,7 +645,7 @@ impl F<'_> {
         self.murs_m(0, 0, l - 1, fw, 1, 6, p.mur, "planks_dark"); self.bx(0, 6, 0, l - 1, 6, 0, "planks_dark"); self.bx(0, 6, fw, l - 1, 6, fw, "planks_dark");
         self.toit_u(0, l - 1, 0, fw, 7, toit, Some(p.mur), 10);
         // le pignon de façade (faîte selon w, sur u 4 à 8) et son mur, la baie ronde
-        self.toit_w(4, 8, 6, pr, 7, toit, Some((p.mur, &[fw])), 10); self.r(6, 7, fw, "window", 0);
+        self.pignon_toit(4, 8, 6, pr, 7, toit, Some((p.mur, &[fw])), 10, Some((7, fw, 10))); self.r(6, 7, fw, "window", 0);
         // la façade : la porte, la grande baie au-dessus (trois vitres, l'arc), la marche ; les vitrines, leurs auvents et
         // jardinières ; les bannières, les lanternes ; le relief : chaînes d'angle, corniche sous l'avant-toit
         self.chaines(0, l - 1, 1, 6, pr, p.fin); self.corniche(0, l - 1, 6, pr, p.fin);
@@ -670,8 +678,8 @@ impl F<'_> {
         for u in [1, l - 2] { self.marches(u, 9, 1, 0, -1, 5, 1, "planks_stairs"); self.air(u, 5, 6, u, 5, 8); for w in 6..=8 { self.r(if u == 1 { 2 } else { l - 3 }, 6, w, "balustrade_wood", 1); } }
         // le toit, le pignon central (5 de large) et les deux pignons de côté (3 de large), leurs baies
         self.toit_u(0, l - 1, 0, fw, 9, toit, Some(p.mur), 12);
-        self.toit_w(6, 10, 7, pr, 9, toit, Some((p.mur, &[fw])), 12); self.r(8, 9, fw, "window_arched", 0); self.r(8, 10, fw, "window", 0);
-        for u0 in [1, 13] { self.toit_w(u0, u0 + 2, 8, pr, 9, toit, Some((p.mur, &[fw])), 12); self.r(u0 + 1, 9, fw, "window", 0); }
+        self.pignon_toit(6, 10, 7, pr, 9, toit, Some((p.mur, &[fw])), 12, Some((9, fw, 12))); self.r(8, 9, fw, "window_arched", 0); self.r(8, 10, fw, "window", 0);
+        for u0 in [1, 13] { self.pignon_toit(u0, u0 + 2, 8, pr, 9, toit, Some((p.mur, &[fw])), 12, Some((9, fw, 12))); self.r(u0 + 1, 9, fw, "window", 0); }
         // la façade : la porte sous l'arc entre deux fenêtres, les vitrines, trois auvents, les jardinières, les lanternes ; à
         // la mezzanine les fenêtres fleuries et la bannière ; le relief : cordon, corniche, chaînes d'angle, appuis
         self.cordon(0, l - 1, 5, pr, p.fin); self.corniche(0, l - 1, 8, pr, p.fin); self.chaines(0, l - 1, 1, 8, pr, p.fin);
@@ -702,7 +710,7 @@ impl F<'_> {
         self.murs_m(0, 0, l - 1, fw, 1, 4, bas, p.taille); self.dalle(0, 0, l - 1, fw, 5, &p, "planks"); self.bx(0, 5, 0, l - 1, 5, 0, "planks_dark"); self.bx(0, 5, fw, l - 1, 5, fw, "planks_dark");
         self.murs_m(0, 0, l - 1, fw, 6, 7, haut, "planks_dark"); for u in [4, 8, 12] { for w in [0, fw] { self.bx(u, 6, w, u, 7, w, "planks_dark"); } }
         self.toit_u(0, l - 1, 0, fw, 8, toit, Some(haut), 12);
-        for u0 in [1, 11] { self.toit_w(u0, u0 + 4, 9, pr, 8, toit, Some((haut, &[fw])), 12); self.fenetre(u0 + 2, 8, fw, 2, 0); }
+        for u0 in [1, 11] { self.pignon_toit(u0, u0 + 4, 9, pr, 8, toit, Some((haut, &[fw])), 12, Some((8, fw, 12))); self.fenetre(u0 + 2, 8, fw, 2, 0); }
         // la façade : la porte, la marche, les deux fenêtres sous leurs auvents rayés, l'enseigne, les lanternes, les bancs,
         // les tonneaux ; à l'étage la fenêtre fleurie du milieu ; le relief : la poutre moulurée du plancher, les chaînes
         self.cordon(0, l - 1, 5, pr, "planks_dark"); self.chaines(0, l - 1, 1, 4, pr, p.fin);
@@ -737,7 +745,7 @@ impl F<'_> {
         self.murs_m(0, 0, l - 1, fw, 1, 6, bas, p.taille); self.dalle(0, 0, l - 1, fw, 7, &p, "planks"); self.bx(0, 7, 0, l - 1, 7, 0, "planks_dark"); self.bx(0, 7, fw, l - 1, 7, fw, "planks_dark");
         self.murs_m(0, 0, l - 1, fw, 8, 12, "plaster", "planks_dark"); for u in (4..l - 1).step_by(4) { for w in [0, fw] { self.bx(u, 8, w, u, 12, w, "planks_dark"); } } for w in [5, 10] { self.bx(0, 8, w, 0, 12, w, "planks_dark"); self.bx(l - 1, 8, w, l - 1, 12, w, "planks_dark"); }
         self.toit_u(0, l - 1, 0, fw, 13, toit, Some("plaster"), 17);
-        for u0 in [2, 8, 14] { self.toit_w(u0, u0 + 4, 11, pr, 13, toit, Some(("plaster", &[fw])), 17); self.fenetre(u0 + 2, 13, fw, 2, 0); }
+        for u0 in [2, 8, 14] { self.pignon_toit(u0, u0 + 4, 11, pr, 13, toit, Some(("plaster", &[fw])), 17, Some((13, fw, 17))); self.fenetre(u0 + 2, 13, fw, 2, 0); }
         for (u, w) in [(5, 2), (15, 2)] { self.bx(u, 15, w, u, 16, w, "clay_bricks"); self.n(u, 17, w, "chimney_pot"); }
         // la façade : la porte sous son arc et la marche, les baies cintrées du rez-de-chaussée, l'auvent et la terrasse ; à
         // l'étage les fenêtres fleuries ; l'enseigne ; le relief : poutre du plancher, chaînes d'angle, corniche, appuis
@@ -848,6 +856,163 @@ impl F<'_> {
         for (u, w, h) in [(5, 2, 2), (6, 2, 2), (5, 3, 1), (12, 2, 2), (13, 2, 1), (12, 3, 2), (5, 9, 1), (6, 10, 2), (12, 9, 1), (13, 10, 2), (13, 11, 1)] { for v in 1..=h { self.n(u, v, w, if (u + w) % 3 == 0 { "barrel" } else { "crate" }); } }
         for (u, w) in [(8, 4), (10, 4), (7, 7)] { self.r(u, 1, w, "sack", 0); } for w in 6..=8 { self.r(u1 - 1, 2, w, "wall_shelf", 1); } self.r(u1 - 1, 1, 6, "chest", 1);
         for (u, w) in [(6, 2), (7, 2), (11, 3), (12, 2)] { self.n(u, 7, w, if u % 2 == 0 { "hay_bale" } else { "sack" }); } self.r(9, 4, 12, "wall_lantern", 2);
+    }
+
+    /// B29 — Forge (15 × 13 × 11). À l'ouest la boutique close (murs de pierre, couches 1 à 4) et sa porte ; à l'est la
+    /// halle ouverte sur la rue et sur le flanc, sous la charpente : le foyer de pierre et sa grande souche, l'enclume, la
+    /// meule, le bac de trempe, le râtelier d'outils ; le toit à deux pans (5 à 11) déborde sur le perron. Variantes : forge
+    /// commune (A, tuiles rouges), forge d'armes (B, ardoise), forge de campagne (C, tuiles moussues). Planche bed2cd26.
+    fn b29(&mut self, var: Var) {
+        let p = pal(var); let (l, d) = (15, 13); let fw = d - 2; let pr = d - 1; let e = 7; // la boutique : u 0 à 7
+        let (toit, banniere) = match var { Var::A => ("roof_tiles", "banner_red"), Var::B => ("roof_tiles_blue", "banner_blue"), Var::C => ("mossy_roof_tiles", "banner_green") };
+        self.bx(0, 0, 0, l - 1, 0, d - 1, "stone_bricks"); self.bx(1, 0, 1, e - 1, 0, fw - 1, "planks"); self.bx(e + 1, 0, 1, l - 2, 0, fw - 1, "setts");
+        // la boutique : murs de pierre, angles de bois ; la halle : le mur du fond, les poteaux, les poutres
+        self.murs_m(0, 0, e, fw, 1, 4, "stone_bricks", "planks_dark"); self.bx(e + 1, 1, 0, l - 1, 4, 0, "stone_bricks");
+        for (u, w) in [(11, fw), (l - 1, fw), (l - 1, 4), (l - 1, 8), (l - 1, 0)] { self.bx(u, 0, w, u, 0, w, "stone_bricks"); self.bx(u, 1, w, u, 4, w, "oak_post"); }
+        self.bx(0, 5, 0, l - 1, 5, 0, "planks_dark"); self.bx(0, 5, fw, l - 1, 5, fw, "planks_dark"); self.bx(l - 1, 5, 0, l - 1, 5, fw, "planks_dark"); self.bx(0, 5, 0, 0, 5, fw, "planks_dark");
+        self.toit_u(0, l - 1, 0, pr, 5, toit, Some("plaster"), 11); self.sous_toit(e, 1, e, fw - 1, 5, (0, pr, 5, 11), "plaster"); for w in [4, 8] { self.bx(0, 6, w, 0, 8, w, "planks_dark"); self.bx(l - 1, 6, w, l - 1, 8, w, "planks_dark"); } self.r(0, 7, 6, "window", 1); self.r(l - 1, 7, 6, "window", 1);
+        // le foyer : la hotte de pierre au fond de la halle, le feu, la grande souche qui perce le toit
+        self.bx(10, 1, 1, 12, 3, 2, "stone_bricks"); self.air(11, 1, 2, 11, 2, 2); self.r(11, 1, 2, "furnace_lit", 0); self.r(11, 1, 1, "magma", 0); self.bx(10, 4, 1, 12, 10, 2, "stone_bricks"); self.n(11, 11, 1, "chimney_pot");
+        // la halle : l'enclume, la meule, le bac de trempe, l'établi, le râtelier d'outils et celui des armes, le charbon
+        self.r(10, 1, 6, "anvil", 0); self.r(13, 1, 8, "grindstone", 1); self.r(13, 1, 2, "cauldron", 0); self.r(8, 1, 3, "workbench", 0); self.r(9, 2, 1, "tool_rack", 0); self.r(8, 2, 1, "weapon_rack", 0); self.r(13, 1, 5, "barrel", 0); self.r(8, 1, 7, "crate", 0); self.r(9, 1, 9, "log_pile", 0);
+        // la boutique : la porte sous son arc et sa marche, la fenêtre à volets et sa jardinière, l'enseigne, la bannière, la
+        // lanterne, les tonneaux fleuris ; dedans le comptoir, les armes exposées, le coffre
+        self.porte(6, 1, fw, 0); self.r(6, 3, fw, "stone_arch", 0); self.r(6, 0, pr, "stone_bricks_stairs", 2); self.chaines(0, e, 1, 4, pr, p.fin);
+        self.fenetre_volets(3, 2, fw, 2, &p); self.r(3, 1, pr, p.fleurs, 0); self.r(1, 4, pr, "hanging_sign", 0); for v in 2..=4 { self.r(e, v, pr, banniere, 0); } self.r(5, 3, pr, "wall_lantern", 0);
+        for u in [1, 5] { self.r(u, 1, pr, "barrel", 0); self.r(u, 2, pr, "potted_fern", 0); }
+        for u in 2..=4 { self.r(u, 1, 6, "table", 0); } self.r(3, 1, 5, "stool", 0); for w in 2..=8 { self.r(1, 2, w, "weapon_rack", 3); } self.r(6, 1, 1, "chest", 0); self.r(2, 2, 6, "candle", 0); for w in [3, 7] { self.fenetre(0, 2, w, 2, 3); } self.fenetre(3, 2, 0, 2, 2);
+        self.r(4, 3, 1, "wall_lantern", 0); self.r(9, 3, 1, "wall_lantern", 0);
+    }
+
+    /// B30 — Atelier artisanal (11 × 13 × 9). Un seul niveau (murs 1 à 4) sous un toit à deux pans dont le pignon donne sur
+    /// la rue (faîte selon w, 5 à 9) ; l'atelier : établis, étagères, enclume au milieu, tapis ; dehors l'établi de vente
+    /// sous l'auvent rayé, l'enseigne. Variantes de la planche : tailleur (A, tissus), menuisier (B, bois), alchimiste (C,
+    /// potions). Planche 6237b15f.
+    fn b30(&mut self, var: Var) {
+        let p = pal(var); let (l, d) = (11, 13); let fw = d - 2; let pr = d - 1;
+        let (auvent, banniere) = match var { Var::A => ("awning_blue", "banner_violet"), Var::B => ("awning_red", "banner_red"), Var::C => ("awning_red", "banner_violet") };
+        self.bx(0, 0, 0, l - 1, 0, d - 1, "stone_bricks"); self.bx(1, 0, 1, l - 2, 0, fw - 1, "polished_stone");
+        self.murs_m(0, 0, l - 1, fw, 1, 1, "stone_bricks", "stone_bricks"); self.murs_m(0, 0, l - 1, fw, 2, 4, p.mur, "planks_dark"); self.bx(0, 4, 0, l - 1, 4, 0, "planks_dark"); self.bx(0, 4, fw, l - 1, 4, fw, "planks_dark");
+        for w in [4, 8] { for u in [0, l - 1] { self.bx(u, 2, w, u, 4, w, "planks_dark"); } }
+        self.toit_w(0, l - 1, 0, pr, 5, "roof_tiles", Some(("plaster", &[0, fw])), 9); for w in [0, fw] { self.bx(5, 5, w, 5, 6, w, "planks_dark"); self.r(5, 7, w, "window", 0); }
+        self.bx(8, 7, 8, 8, 8, 8, "stone_bricks"); self.n(8, 9, 8, "chimney_pot");
+        // la façade : la porte, sa marche, la fenêtre de gauche et sa lanterne, l'enseigne, la vitrine sous l'auvent rayé, l'établi
+        // de vente devant, les tonneaux fleuris ; les chaînes d'angle
+        self.chaines(0, l - 1, 1, 4, pr, p.fin); self.porte(5, 1, fw, 0); self.r(5, 0, pr, "stone_bricks_stairs", 2);
+        self.fenetre(2, 2, fw, 2, 0); self.r(3, 3, pr, "wall_lantern", 0); self.r(1, 4, pr, "hanging_sign", 0); for u in 7..=9 { self.fenetre(u, 2, fw, 2, 0); self.r(u, 4, pr, auvent, 0); } self.r(8, 1, pr, "table", 0); self.r(8, 2, pr, if var == Var::C { "bottles" } else { "crate" }, 0); self.r(2, 1, pr, "barrel", 0); self.r(2, 2, pr, "potted_fern", 0);
+        // dedans : les établis le long des murs, les étagères, l'enclume, le tapis, la bannière de la maison ; ce qui se fait
+        // dans chaque variante
+        for u in 2..=8 { self.r(u, 2, 1, "wall_shelf", 0); } for u in [2, 3, 7, 8] { self.r(u, 1, 1, "workbench", 0); } self.r(5, 1, 1, "chest", 0); for w in 3..=9 { if w != 6 { self.r(1, 1, w, "table", 0); } } self.r(9, 1, 3, "barrel", 0); self.r(9, 1, 4, "barrel", 0);
+        self.r(5, 1, 5, "anvil", 0); for w in 6..=8 { self.r(5, 1, w, "carpet_red", 0); } for v in 2..=3 { self.r(9, v, 6, banniere, 1); }
+        match var { Var::A => { self.r(9, 1, 8, "loom", 1); self.r(9, 1, 9, "spinning_wheel", 1); for w in [3, 5] { self.r(1, 2, w, "wool_blue", 0); } self.r(1, 2, 8, "wool_purple", 0); }
+            Var::B => { self.r(9, 1, 8, "sawhorse", 1); self.r(9, 1, 9, "log_pile", 0); for w in [3, 5, 8] { self.r(1, 2, w, "planks_slab", 0); } }
+            Var::C => { self.r(9, 1, 8, "cauldron", 0); self.r(9, 1, 9, "potted_fern", 0); for w in [3, 5, 8] { self.r(1, 2, w, "bottles", 0); } self.r(5, 2, 5, "crystal_violet_point_up_1", 0); } }
+        for u in [3, 7] { self.fenetre(u, 2, 0, 2, 2); } for w in [3, 9] { self.fenetre(0, 2, w, 2, 3); self.fenetre(l - 1, 2, w, 2, 1); } self.r(3, 3, 10, "wall_lantern", 2);
+    }
+
+    /// B31 — Atelier de précision (13 × 11 × 10). Rez-de-chaussée de pierre (couches 1 à 4) : l'atelier d'assemblage, ses
+    /// établis et sa grande roue dentée ; l'étage sous les combles (5 ; murs bas en 6) : l'étude et le calibrage ; le toit
+    /// (7 à 10) et ses deux pignons sur rue ; l'auvent du petit établi de devant. Variantes de la planche : horlogerie (A),
+    /// optique (B), alchimique (C). Planches a7014e93, d90e5825.
+    fn b31(&mut self, var: Var) {
+        let p = pal(var); let (l, d) = (13, 11); let fw = d - 2; let pr = d - 1; let toit = "roof_tiles";
+        self.bx(0, 0, 0, l - 1, 0, d - 1, "stone_bricks"); self.bx(1, 0, 1, l - 2, 0, fw - 1, "planks");
+        self.murs_m(0, 0, l - 1, fw, 1, 4, "stone_bricks", p.taille); self.dalle(0, 0, l - 1, fw, 5, &p, "planks"); self.bx(0, 5, 0, l - 1, 5, 0, "planks_dark"); self.bx(0, 5, fw, l - 1, 5, fw, "planks_dark");
+        self.murs_m(0, 0, l - 1, fw, 6, 6, "planks_dark", "planks_dark");
+        self.toit_u(0, l - 1, 0, pr, 7, toit, Some("planks_dark"), 10);
+        for u0 in [1, 7] { self.pignon_toit(u0, u0 + 4, 6, pr, 7, toit, Some(("plaster", &[fw])), 10, Some((7, pr, 10))); self.fenetre(u0 + 2, 7, fw, 2, 0); self.r(u0 + 2, 6, pr, p.fleurs, 0); }
+        self.bx(9, 8, 2, 9, 9, 2, "stone_bricks"); self.n(9, 10, 2, "chimney_pot");
+        // l'escalier contre le mur est (vers le nord), sa trémie, son garde-corps
+        self.marches(11, 8, 1, 0, -1, 5, 1, "planks_stairs"); self.air(11, 5, 5, 11, 5, 7); for w in 5..=7 { self.r(10, 6, w, "balustrade_wood", 1); }
+        // la façade : la porte sous l'arc de pierre et sa marche, la bannière à la roue dentée, les fenêtres, les lanternes, la
+        // jardinière fleurie ; l'auvent rouge du petit établi ; le relief : chaînes, appuis
+        self.chaines(0, l - 1, 1, 4, pr, p.fin); self.porte(6, 1, fw, 0); self.r(6, 3, fw, "stone_arch", 0); for u in [5, 7] { self.r(u, 1, pr, p.taille, 0); self.r(u, 2, pr, &format!("{}_column", p.fin), 0); } self.r(6, 0, pr, "stone_bricks_stairs", 2);
+        for v in 2..=4 { self.r(4, v, pr, "banner_violet", 0); } for u in [9, 10] { self.fenetre(u, 2, fw, 2, 0); self.appui(u, 2, pr, p.fin); } self.r(9, 1, pr, p.fleurs, 0); self.r(11, 3, pr, "wall_lantern", 0); self.r(8, 3, pr, "wall_lantern", 0);
+        self.fenetre(2, 2, fw, 2, 0); for u in 1..=3 { self.r(u, 4, pr, "awning_red", 0); } self.r(2, 1, pr, "table", 0); self.r(2, 2, pr, "candle", 0); self.r(1, 1, pr, "crate", 0);
+        for u in [3, 9] { self.fenetre(u, 2, 0, 2, 2); } for w in [3, 6] { self.fenetre(0, 2, w, 2, 3); self.fenetre(l - 1, 2, w, 2, 1); self.r(0, 7, w + 1, "window", 1); self.r(l - 1, 7, w + 1, "window", 1); }
+        // le rez-de-chaussée : les établis, la grande roue dentée (cadran), la table d'assemblage, les étagères ; l'étage : la
+        // table d'étude sur le tapis violet, les bibliothèques, l'instrument de la variante
+        for u in 2..=8 { self.r(u, 2, 1, "wall_shelf", 0); } for u in [2, 3, 4] { self.r(u, 1, 1, "workbench", 0); } self.r(6, 1, 4, "table", 0); self.r(7, 1, 4, "table", 0); self.r(6, 1, 3, "stool", 0); self.r(6, 2, 4, "candle", 0);
+        self.r(1, 3, 6, "clock_face", 3); self.r(1, 1, 6, "chest", 3); self.r(9, 1, 1, "barrel", 0); self.r(4, 3, 8, "wall_lantern", 2);
+        for (u, w) in [(4, 3), (5, 3), (4, 4), (5, 4), (6, 3), (6, 4)] { self.r(u, 6, w, "carpet_violet", 0); } self.r(5, 6, 6, "table", 0); self.r(6, 6, 6, "table", 0); self.r(5, 7, 6, "books_pile", 0); self.r(5, 6, 7, "chair", 0);
+        for u in 1..=4 { self.n(u, 6, 1, "bookshelf"); } self.r(8, 6, 2, "chest", 0);
+        match var { Var::A => { self.r(1, 6, 4, "clock_face", 3); self.r(9, 6, 1, "clock_face", 0); }
+            Var::B => { self.bx(8, 6, 6, 8, 6, 6, "oak_post"); self.r(8, 7, 6, "oak_log_x", 0); self.r(9, 7, 6, "oak_log_x", 0); }
+            Var::C => { self.r(8, 6, 6, "cauldron", 0); self.r(9, 6, 2, "crystal_violet_point_up_1", 0); self.r(6, 7, 6, "bottles", 0); } }
+    }
+
+    /// B32 — Manufacture (23 × 19 × 15). Le grand atelier de production : rez-de-chaussée de pierre (couches 1 à 5), les
+    /// machines (métiers, cuves, forges légères) ; l'étage à pans de bois (7 à 10) : finition et contrôle ; le toit (11 à 15)
+    /// et ses trois pignons sur rue ; à l'ouest la roue à aubes dans son canal. Variantes de la planche : textile (A),
+    /// armement (B), alchimique (C). Planches 925501b8, d90e5825.
+    fn b32(&mut self, var: Var) {
+        let p = pal(var); let (l, d) = (23, 19); let fw = d - 2; let pr = d - 1; let u0 = 2; let toit = "roof_tiles";
+        let (banniere, auvent) = match var { Var::A => ("banner_violet", "awning_violet"), Var::B => ("banner_red", "awning_red"), Var::C => ("banner_green", "awning_green") };
+        self.bx(0, 0, 0, l - 1, 0, d - 1, "stone_bricks"); self.bx(u0 + 1, 0, 1, l - 2, 0, fw - 1, "planks");
+        self.murs_m(u0, 0, l - 1, fw, 1, 5, "stone_bricks", p.taille); self.dalle(u0, 0, l - 1, fw, 6, &p, "planks"); self.bx(u0, 6, 0, l - 1, 6, 0, "planks_dark"); self.bx(u0, 6, fw, l - 1, 6, fw, "planks_dark");
+        self.murs_m(u0, 0, l - 1, fw, 7, 10, "plaster", "planks_dark"); for u in (u0..l).step_by(4) { for w in [0, fw] { self.bx(u, 7, w, u, 10, w, "planks_dark"); } } for w in [4, 8, 12] { for u in [u0, l - 1] { self.bx(u, 7, w, u, 10, w, "planks_dark"); } }
+        self.toit_u(u0, l - 1, 0, pr, 11, toit, Some("plaster"), 15);
+        for a in [4, 10, 16] { self.pignon_toit(a, a + 4, 12, pr, 11, toit, Some(("plaster", &[fw])), 15, Some((11, pr, 15))); self.fenetre(a + 2, 11, fw, 2, 0); }
+        for u in [6, 12, 18] { self.bx(u, 13, 2, u, 14, 2, "stone_bricks"); self.n(u, 15, 2, "chimney_pot"); }
+        // la roue à aubes : le canal (u 0 et 1), la roue dans le plan w-v (rayon 4), son axe dans le mur
+        self.bx(0, 0, 1, 1, 0, fw, "water"); let (cw, cv) = (9, 4);
+        for w in cw - 4..=cw + 4 { for v in 0..=cv + 4 { let (dw, dv) = ((w - cw) as f64, (v - cv) as f64); let r = (dw * dw + dv * dv).sqrt(); if (3.0..=4.4).contains(&r) || ((dw == 0.0 || dv == 0.0) && r < 3.0) { self.n(0, v.max(1), w, if (w + v) % 2 == 0 { "planks_dark" } else { "planks" }); } } }
+        self.n(1, cv, cw, "oak_log_x"); for w in [1, fw] { self.bx(0, 1, w, 1, 1, w, "stone_bricks"); }
+        // la façade : le grand portail en arc (u 10 à 12) et ses battants ouverts, les marches, deux bannières à la roue
+        // dentée, la lanterne, l'auvent rayé de l'est et ses caisses ; les fenêtres des deux niveaux ; le relief
+        self.cordon(u0, l - 1, 6, pr, "planks_dark"); self.chaines(u0, l - 1, 1, 5, pr, p.fin);
+        self.air(10, 1, fw, 12, 4, fw); self.porte_ouverte(10, 1, fw, 0); self.porte_ouverte(12, 1, fw, 0); for u in 10..=12 { self.r(u, 5, fw, "stone_arch", 0); self.r(u, 0, pr, "stone_bricks_stairs", 2); }
+        for u in [7, 15] { for v in 3..=5 { self.r(u, v, pr, banniere, 0); } } self.r(9, 3, pr, "wall_lantern", 0); self.r(13, 3, pr, "wall_lantern", 0);
+        for u in 17..=20 { self.r(u, 4, pr, auvent, 0); self.fenetre(u, 2, fw, 2, 0); } for (u, h) in [(17, 2), (18, 1), (20, 1)] { for v in 1..=h { self.n(u, v, pr, "crate"); } }
+        for u in [4, 5] { self.fenetre(u, 2, fw, 2, 0); self.r(u, 1, pr, p.fleurs, 0); } for u in [4, 8, 12, 16, 20] { self.fenetre(u, 8, fw, 2, 0); self.appui(u, 8, pr, p.fin); }
+        for u in [5, 11, 17] { self.fenetre(u, 2, 0, 2, 2); self.fenetre(u, 8, 0, 2, 2); } for w in [3, 7, 11, 15] { self.fenetre(l - 1, 2, w, 2, 1); self.fenetre(l - 1, 8, w, 2, 1); }
+        // l'escalier contre le mur est (vers le nord), sa trémie
+        self.marches(l - 2, 14, 1, 0, -1, 6, 1, "planks_stairs"); self.air(l - 2, 6, 10, l - 2, 6, 13); for w in 10..=13 { self.r(l - 3, 7, w, "balustrade_wood", 1); }
+        // le rez-de-chaussée : cinq machines le long du mur nord (selon la variante), deux rangées d'établis, la réserve ;
+        // l'étage : les tables de finition, les tapis, les étagères, les bannières
+        let machine = match var { Var::A => "loom", Var::B => "furnace_lit", Var::C => "cauldron" };
+        for u in [4, 7, 10, 13, 16] { self.r(u, 1, 1, machine, 0); self.r(u + 1, 1, 1, if var == Var::A { "spinning_wheel" } else { "barrel" }, 0); self.r(u, 3, 1, "wall_lantern", 0); }
+        for w in [6, 10] { for u in 5..=15 { if u % 3 != 1 { self.r(u, 1, w, if var == Var::B && u % 3 == 0 { "anvil" } else { "workbench" }, 0); } } } for w in 3..=13 { if w % 2 == 1 { self.r(u0 + 1, 1, w, "crate", 0); } else { self.r(u0 + 1, 1, w, "barrel", 0); } }
+        for w in [4, 9, 14] { for u in 6..=14 { if u % 2 == 0 { self.r(u, 7, w, "table", 0); } } } for w in 4..=14 { self.r(17, 7, w, if var == Var::A { "carpet_violet" } else { self.tapis(var) }, 0); } for u in 4..=16 { if u % 2 == 0 { self.n(u, 7, 1, "bookshelf"); } }
+        for v in 8..=9 { self.r(10, v, 1, banniere, 0); }
+    }
+
+    /// B33 — Atelier d'automates (19 × 17 × 14). Le hall d'assemblage derrière le grand arc de la façade, où se dresse un
+    /// automate ; la porte de la maison à l'ouest, sous la vigne ; le palan de l'est et sa caisse ; l'étage (7 à 9) : le
+    /// bureau de l'ingénieur, les tables de plans, les archives ; le toit (10 à 14), le grand pignon central et sa roue
+    /// dentée d'or, le petit pignon de l'ouest. Variantes de la planche : de guilde (A), arcanique (B, cristaux), nain (C,
+    /// pierre massive). Planches 443fef0b, d90e5825.
+    fn b33(&mut self, var: Var) {
+        let p = pal(var); let (l, d) = (19, 17); let fw = d - 2; let pr = d - 1;
+        let (toit, mur, banniere, corps) = match var { Var::A => ("roof_tiles", p.mur, "banner_violet", "copper_roof"), Var::B => ("roof_tiles_violet", "stone_bricks", "banner_blue", "aether_glass"), Var::C => ("roof_tiles", "stone_bricks", "banner_red", "copper_roof") };
+        self.bx(0, 0, 0, l - 1, 0, d - 1, "stone_bricks"); self.bx(1, 0, 1, l - 2, 0, fw - 1, "planks");
+        self.murs_m(0, 0, l - 1, fw, 1, 5, mur, p.taille); self.dalle(0, 0, l - 1, fw, 6, &p, "planks"); self.bx(0, 6, 0, l - 1, 6, 0, "planks_dark"); self.bx(0, 6, fw, l - 1, 6, fw, "planks_dark");
+        self.murs_m(0, 0, l - 1, fw, 7, 9, if var == Var::C { "stone_bricks" } else { "plaster" }, "planks_dark");
+        self.toit_u(0, l - 1, 0, pr, 10, toit, Some("plaster"), 14);
+        self.pignon_toit(5, 13, 8, pr, 10, toit, Some(("plaster", &[fw])), 14, Some((10, pr, 14))); self.pignon_toit(0, 4, 11, pr, 10, toit, Some(("plaster", &[fw])), 14, Some((10, pr, 14)));
+        self.fenetre(2, 10, fw, 1, 0); for (u, w) in [(3, 3), (15, 3)] { self.bx(u, 12, w, u, 13, w, "stone_bricks"); self.n(u, 14, w, "chimney_pot"); }
+        // la roue dentée d'or du grand pignon (sur le rang du perron) : la couronne, les dents, le moyeu
+        for (du, dv) in [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1), (0, -2)] { self.n(9 + du, 12 + dv, pr, "aether_gold"); }
+        // le grand arc du hall (u 7 à 11, couches 1 à 6), ses battants ouverts, les bannières, les lanternes ; l'automate dedans
+        self.air(7, 1, fw, 11, 5, fw); for u in 7..=11 { self.r(u, 6, fw, "stone_arch", 0); self.r(u, 0, pr, "stone_bricks_stairs", 2); } self.porte_ouverte(8, 1, fw, 0); self.porte_ouverte(10, 1, fw, 0);
+        for u in [6, 12] { for v in 3..=5 { self.r(u, v, pr, banniere, 0); } } self.r(13, 3, pr, "wall_lantern", 0); self.r(5, 3, pr, "wall_lantern", 0);
+        for (u, v) in [(8, 1), (10, 1), (8, 2), (10, 2), (8, 3), (9, 3), (10, 3), (8, 4), (9, 4), (10, 4), (7, 3), (11, 3), (7, 4), (11, 4), (9, 5)] { self.n(u, v, 11, corps); }
+        if var == Var::B { for u in [7, 11] { self.r(u, 1, 11, "crystal_blue_point_up_1", 0); } }
+        // la porte de la maison (ouest) sous son arc, la vigne, les caisses ; l'escalier contre le mur ouest (vers le nord)
+        self.porte(3, 1, fw, 0); self.r(3, 3, fw, "stone_arch", 0); self.r(3, 0, pr, "stone_bricks_stairs", 2); self.fenetre(1, 2, fw, 2, 0); if var != Var::C { for v in 4..=8 { self.r(1, v, pr, "vine", 0); self.r(2, v, pr, "vine", 0); } }
+        for (u, h) in [(4, 2), (5, 1), (14, 1), (15, 2), (16, 1)] { for v in 1..=h { self.n(u, v, pr, "crate"); } } self.chaines(0, l - 1, 1, 5, pr, p.fin); self.cordon(0, l - 1, 6, pr, "planks_dark");
+        self.marches(1, 13, 1, 0, -1, 6, 1, "planks_stairs"); self.air(1, 6, 9, 1, 6, 12); for w in 9..=12 { self.r(2, 7, w, "balustrade_wood", 1); }
+        // le palan de l'est : la potence qui sort de la façade, la chaîne, la caisse
+        self.n(15, 9, pr, "oak_beam_z"); self.bx(15, 7, pr, 15, 8, pr, "chain"); self.n(15, 6, pr, "crate");
+        // les autres faces : fenêtres aux deux niveaux
+        for u in [4, 9, 14] { self.fenetre(u, 2, 0, 2, 2); self.fenetre(u, 7, 0, 2, 2); } for w in [4, 9] { self.fenetre(0, 2, w, 2, 3); self.fenetre(0, 7, w, 2, 3); self.fenetre(l - 1, 7, w, 2, 1); }
+        for u in [5, 13] { self.fenetre(u, 7, fw, 2, 0); self.appui(u, 7, pr, p.fin); }
+        // le hall : établis et outillage lourd, pièces détachées, forge légère ; l'étage : le bureau, les tables de plans, la
+        // bibliothèque, le tapis violet à la roue dentée
+        for u in [5, 6, 12, 13] { self.r(u, 1, 2, "workbench", 0); } for u in 5..=13 { self.r(u, 2, 1, "tool_rack", 0); } self.r(15, 1, 2, "furnace_lit", 0); self.r(16, 1, 2, "anvil", 0); for (u, w) in [(16, 6), (16, 7), (15, 9)] { self.n(u, 1, w, "crate"); } self.r(14, 1, 12, "barrel", 0);
+        self.r(4, 1, 13, "chest", 0); for w in 3..=6 { self.r(3, 1, w, "table", 0); }
+        for (u, w) in [(8, 5), (9, 5), (10, 5), (8, 6), (9, 6), (10, 6)] { self.r(u, 7, w, "carpet_violet", 0); } self.r(9, 8, 5, "aether_gold_slab", 0); self.r(9, 7, 5, "table", 0);
+        for u in [5, 6, 12, 13] { self.r(u, 7, 3, "table", 0); self.r(u, 8, 3, "books_pile", 0); } for u in 4..=14 { if u % 2 == 0 { self.n(u, 7, 1, "bookshelf"); self.n(u, 8, 1, "bookshelf"); } } self.r(15, 7, 10, "writing_desk", 1); self.r(14, 7, 10, "chair", 3);
     }
 
     /// B22 — Petite boutique (9 × 9 × 7). Un soubassement de pierre sombre, des murs de pierre claire à pans de bois, un
