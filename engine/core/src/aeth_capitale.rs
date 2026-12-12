@@ -41,10 +41,10 @@ pub const REGISTRE: [Patron; 50] = [
     p("B10", "Villa à cour intérieure", "aristocratique", (29, 25, 18), &["6050db86", "c7dd83f9"], AFaire, "c7dd83f9 : planche sans légende, 29 × 25 × 18."),
     p("B11", "Villa suspendue", "aristocratique", (27, 21, 24), &["0fdbcc03", "71e29938"], AFaire, ""),
     p("B12", "Petite maison", "résidentiel", (7, 9, 6), &["277a13bd"], EnCours, "Pilote. H = 6 : couches 0 (soubassement) à 6 (parapet), comme la coupe A-A de la planche. Le rang w = 8 est le perron (marche, jardinières)."),
-    p("B13", "Maison de citoyen", "résidentiel", (9, 11, 9), &["579ce98c"], AFaire, ""),
+    p("B13", "Maison de citoyen", "résidentiel", (9, 11, 9), &["579ce98c"], EnCours, "RDC couches 1 à 3, plancher 4, étage 5 à 7 en retrait de deux rangs à l'ouest (la terrasse et sa pergola), toit-terrasse 8, parapet 9 ; l'escalier extérieur monte de la terrasse au toit. La pergola du toit de la planche ne tient pas sous H = 9 : elle passe sur la terrasse ouest."),
     p("B14", "Maison familiale", "résidentiel", (13, 11, 12), &["0d34cb64"], EnCours, "Pilote. Étage 1 : couches 1 à 4 ; plancher 5 ; étage 2 : 6 à 9 ; toit-terrasse 10 ; parapet 11 ; angles et pergola basse 12 (la planche place le toit à 11-12 : on garde la hauteur totale). Le rang w = 10 est le perron."),
-    p("B15", "Maison mitoyenne", "résidentiel", (7, 13, 12), &["18426af1", "987b0b90", "7ca956b0", "c4666177"], AFaire, "Hauteurs d'étages différentes selon les planches : on suivra le catalogue."),
-    p("B16", "Maison avec terrasse", "résidentiel", (11, 11, 12), &["95c1409d", "026e1dd0", "c4666177"], AFaire, ""),
+    p("B15", "Maison mitoyenne", "résidentiel", (7, 13, 12), &["18426af1", "987b0b90", "7ca956b0", "c4666177"], EnCours, "Hauteurs d'étages différentes selon les planches : on suit le catalogue. Niveaux 1-3, 5-7, 9-11 ; au 2e étage, la terrasse est sur rue (w 8 à 10) sous la pergola (poutres en 12) et la chambre au fond : le toit-terrasse de la planche (h = 12) ne laisse pas de place à un parapet."),
+    p("B16", "Maison avec terrasse", "résidentiel", (11, 11, 12), &["95c1409d", "026e1dd0", "c4666177"], EnCours, "RDC couches 1 à 4, plancher 5, étage 6 à 9, toit-terrasse 10, parapet 11, pergola 12 (coupe A-A). Le logis occupe u 0 à 9 ; le rang u = 10 porte l'escalier extérieur, plein, du perron au toit."),
     p("B17", "Maison commerçante", "résidentiel", (11, 13, 13), &["9c8fcb0c", "39b7bcff", "c4666177"], AFaire, "3 niveaux ou 2 + mezzanine selon la planche."),
     p("B18", "Maison à cour intérieure", "résidentiel", (15, 15, 12), &["3a3aa378", "a3cf2096"], AFaire, ""),
     p("B19", "Immeuble collectif", "résidentiel", (17, 15, 23), &["a4a81ba0"], AFaire, ""),
@@ -107,7 +107,7 @@ impl F<'_> {
 
     /// Pose un patron du catalogue (son coin nord-ouest à l'origine de `F`).
     pub fn patron(&mut self, id: &str, v: Var) {
-        match id { "B12" => self.b12(v), "B14" => self.b14(v), "B22" => self.b22(v), _ => panic!("le patron {id} n'est pas encore bâti") }
+        match id { "B12" => self.b12(v), "B13" => self.b13(v), "B14" => self.b14(v), "B15" => self.b15(v), "B16" => self.b16(v), "B22" => self.b22(v), _ => panic!("le patron {id} n'est pas encore bâti") }
     }
 
     /// B12 — Petite maison (7 × 9 × 6). Une pièce principale (séjour et chambre) et un coin cuisine ; un toit-terrasse à
@@ -132,7 +132,7 @@ impl F<'_> {
         if let Some(b) = p.banniere { self.r(2, 3, d - 1, b, 0); }
         self.r(4, 2, d - 1, "wall_lantern", 0); for v in 1..=3 { self.r(6, v, d - 1, "vine", 0); }
         // le toit-terrasse : la pergola (quatre poteaux, des poutres) au-dessus d'un banc, les plantes en pots
-        for (u, w) in [(4, 1), (5, 1), (4, 3), (5, 3)] { self.n(u, 5, w, "oak_post"); } for w in [1, 3] { self.bx(4, 6, w, 5, 6, w, "oak_beam_x"); } for u in [4, 5] { self.r(u, 6, 2, "planks_slab_top", 0); } self.r(5, 5, 2, "bench", 3);
+        for (u, w) in [(3, 1), (5, 1), (3, 3), (5, 3)] { self.n(u, 5, w, "oak_post"); } for u in [3, 5] { self.bx(u, 6, 1, u, 6, 3, "oak_beam_z"); } self.r(4, 6, 2, "planks_slab_top", 0); self.r(4, 5, 1, "bench", 0); self.r(5, 5, 2, "vine", 1);
         for u in [4, 5] { self.r(u, 5, 6, "potted_fern", 0); } self.r(1, 5, 6, "flower_pot", 0);
         if var == Var::C { for u in [1, 5] { self.r(u, 6, fw, "crystal_blue_point_up_1", 0); } self.r(2, 5, 6, "flower_pot", 0); }
         // l'escalier intérieur, le long du mur ouest, qui monte vers le nord jusqu'au toit (la trémie dans le toit)
@@ -174,7 +174,9 @@ impl F<'_> {
         for v in 6..=10 { self.r(6, v, 4, "ladder", 2); }
         self.n(6, 6, 5, "bookshelf"); self.n(6, 7, 5, "bookshelf");
         // la porte d'entrée (sous un arc), le perron (trois marches), la lanterne et les jardinières
-        self.porte(6, 1, fw, 0); self.r(6, 3, fw, "stone_arch", 0); for u in 5..=7 { self.r(u, 0, d - 1, p.corniche_esc, 2); }
+        self.porte(6, 1, fw, 0); self.r(6, 3, fw, "stone_arch", 0); self.r(6, 0, d - 1, p.corniche_esc, 2);
+        // le portique de l'entrée : deux pilastres sur leurs socles, l'arc, le linteau qui porte le balcon
+        for u in [5, 7] { self.n(u, 0, d - 1, p.taille); self.bx(u, 1, d - 1, u, 2, d - 1, "stone_pillar"); self.n(u, 3, d - 1, p.taille); } self.r(6, 3, d - 1, "stone_arch", 0); self.bx(5, 4, d - 1, 7, 4, d - 1, p.taille);
         self.r(4, 2, d - 1, "wall_lantern", 0); for u in [2, 3, 9, 10] { self.r(u, 1, d - 1, p.fleurs, 0); }
         // les fenêtres : deux par étage sur la façade (volets), trois au fond, deux sur chaque côté
         for v in [2, 7] { for u in [2, 10] { self.fenetre(u, v, fw, 2, 0); for s in [-1, 1] { for k in 0..2 { self.r(u + s, v + k, d - 1, p.volet, 0); } } } for u in [2, 6, 10] { self.fenetre(u, v, 0, 2, 2); } for w in [2, 7] { self.fenetre(0, v, w, 2, 3); self.fenetre(l - 1, v, w, 2, 1); } }
@@ -186,7 +188,7 @@ impl F<'_> {
         if let Some(b) = p.banniere { for v in 6..=7 { self.r(11, v, d - 1, b, 0); } }
         for v in 1..=4 { self.r(12, v, d - 1, "vine", 0); } if var != Var::B { for (u, v) in [(11, 4), (12, 5), (12, 4)] { self.r(u, v, d - 1, "wisteria_leaves", 0); } }
         // le toit-terrasse : la pergola basse (au nord-est) au-dessus de son banc, des pots de fleurs le long du parapet
-        for (u, w) in [(8, 1), (11, 1), (8, 3), (11, 3)] { self.n(u, 11, w, "oak_post"); } for w in [1, 3] { self.bx(8, 12, w, 11, 12, w, "oak_beam_x"); } for u in [9, 10] { self.r(u, 12, 2, "planks_slab_top", 0); }
+        for (u, w) in [(8, 1), (11, 1), (8, 3), (11, 3)] { self.n(u, 11, w, "oak_post"); } for w in [1, 3] { self.bx(8, 12, w, 11, 12, w, "oak_beam_x"); } for u in [8, 11] { self.r(u, 12, 2, "planks_slab_top", 0); }
         for u in [9, 10] { self.r(u, 11, 1, "bench", 0); } for u in [2, 3, 4] { self.r(u, 11, 8, "flower_pot", 0); } if var == Var::C { for u in [2, 4] { self.r(u, 11, 1, "potted_fern", 0); } }
         // le rez-de-chaussée meublé : la cuisine (four, plans de travail, étagères, chaudron), la salle à manger (table et
         // quatre chaises), le séjour (fauteuils, tapis, cheminée, bibliothèque), la réserve (tonneaux, caisses, sac)
@@ -203,6 +205,146 @@ impl F<'_> {
         self.r(7, 8, 4, "wall_lantern", 2); self.r(3, 8, 6, "wall_lantern", 0); self.r(10, 8, 6, "wall_lantern", 0);
     }
 
+    /// Les murs pleins d'un volume (u0..=u1, w0..=w1) sur les couches v0..=v1, la pierre de taille aux quatre angles.
+    fn murs(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v0: i32, v1: i32, p: &Pal) {
+        for v in v0..=v1 { for u in u0..=u1 { self.n(u, v, w0, p.mur); self.n(u, v, w1, p.mur); } for w in w0..=w1 { self.n(u0, v, w, p.mur); self.n(u1, v, w, p.mur); } for (u, w) in [(u0, w0), (u1, w0), (u0, w1), (u1, w1)] { self.n(u, v, w, p.taille); } }
+    }
+    /// Une dalle (plancher ou toit) : la bordure en pierre de taille, le dedans dans la matière donnée.
+    fn dalle(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32, p: &Pal, dedans: &str) { self.bx(u0, v, w0, u1, v, w1, p.taille); self.bx(u0 + 1, v, w0 + 1, u1 - 1, v, w1 - 1, dedans); }
+    /// Le parapet d'un toit-terrasse (une couche) sur le pourtour du volume.
+    fn parapet(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32, p: &Pal) { for u in u0..=u1 { self.n(u, v, w0, p.mur); self.n(u, v, w1, p.mur); } for w in w0..=w1 { self.n(u0, v, w, p.mur); self.n(u1, v, w, p.mur); } }
+    /// Une fenêtre de façade sud (`h` blocs) et ses deux volets, posés sur le rang du perron (w + 1).
+    fn fenetre_volets(&mut self, u: i32, v: i32, w: i32, h: i32, p: &Pal) { self.fenetre(u, v, w, h, 0); for s in [-1, 1] { for k in 0..h { self.r(u + s, v + k, w + 1, p.volet, 0); } } }
+    fn tapis(&self, var: Var) -> &'static str { if var == Var::B { "carpet_red" } else { "carpet_blue" } }
+
+    /// B13 — Maison de citoyen (9 × 11 × 9). Rez-de-chaussée (couches 1 à 3) : séjour et salle à manger, cuisine, salle
+    /// d'eau, l'escalier le long du mur est ; étage (5 à 7) en retrait d'est en ouest : la chambre, le rangement ; à
+    /// l'ouest, sur le toit du rez-de-chaussée, la terrasse à balustrade sous sa pergola, et l'escalier extérieur qui monte
+    /// au toit-terrasse (couche 8, parapet 9). Planche 579ce98c.
+    fn b13(&mut self, var: Var) {
+        let p = pal(var); let (l, d) = (9, 11); let fw = d - 2; // façade w = 9, perron w = 10
+        self.bx(0, 0, 0, l - 1, 0, d - 1, "ashlar"); self.bx(1, 0, 1, l - 2, 0, fw - 1, p.sol); self.bx(1, 0, 1, 3, 0, 3, "terracotta_floor"); self.bx(6, 0, 1, 7, 0, 2, "polished_stone");
+        // le rez-de-chaussée, le plancher de l'étage (et le sol de la terrasse ouest), l'étage en retrait (u 2 à 8)
+        self.murs(0, 0, l - 1, fw, 1, 3, &p); self.dalle(0, 0, l - 1, fw, 4, &p, p.sol); self.bx(1, 4, 1, 1, 4, fw - 1, "polished_stone");
+        self.murs(2, 0, l - 1, fw, 5, 7, &p); self.dalle(2, 0, l - 1, fw, 8, &p, "polished_stone"); self.parapet(2, 0, l - 1, fw, 9, &p);
+        // les cloisons du rez-de-chaussée : la cuisine (nord-ouest), la salle d'eau (nord-est)
+        self.bx(1, 1, 4, 3, 3, 4, p.mur); self.air(2, 1, 4, 2, 2, 4); self.bx(5, 1, 1, 5, 3, 3, p.mur); self.bx(6, 1, 3, 7, 3, 3, p.mur); self.air(6, 1, 3, 6, 2, 3);
+        // l'escalier intérieur, contre le mur est, qui monte vers le nord ; sa trémie, son garde-corps
+        self.marches(7, 8, 1, 0, -1, 4, 1, "planks_stairs"); self.air(7, 4, 6, 7, 4, 8); for w in 6..=8 { self.r(6, 5, w, "balustrade_wood", 1); }
+        // l'étage : la cloison du rangement (au nord), la porte de la terrasse dans le mur ouest
+        self.bx(3, 5, 3, 7, 7, 3, p.mur); self.air(4, 5, 3, 4, 6, 3); self.porte(2, 5, 7, 3);
+        // la façade : la porte sous l'arc entre deux pilastres, les marches, la fenêtre à volets, la fenêtre sous l'auvent,
+        // la lanterne, les jardinières ; à l'étage deux fenêtres à volets
+        self.porte(4, 1, fw, 0); self.r(4, 3, fw, "stone_arch", 0); for u in [3, 5] { self.n(u, 0, d - 1, p.taille); self.bx(u, 1, d - 1, u, 2, d - 1, "stone_pillar"); self.n(u, 3, d - 1, p.taille); } self.r(4, 3, d - 1, "stone_arch", 0); self.r(4, 0, d - 1, p.corniche_esc, 2);
+        self.fenetre(1, 2, fw, 1, 0); self.r(2, 2, d - 1, p.volet, 0); self.r(0, 2, d - 1, p.volet, 0); self.fenetre(6, 2, fw, 1, 0); self.fenetre(7, 2, fw, 1, 0); for u in [6, 7] { self.r(u, 3, d - 1, p.auvent, 0); self.r(u, 1, d - 1, p.fleurs, 0); }
+        self.r(2, 1, d - 1, p.fleurs, 0); self.r(1, 1, d - 1, p.fleurs, 0); self.r(2, 3, d - 1, "wall_lantern", 0);
+        self.fenetre_volets(4, 5, fw, 2, &p); self.fenetre_volets(7, 5, fw, 2, &p); self.r(7, 4, d - 1, p.fleurs, 0); self.r(4, 4, d - 1, p.fleurs, 0); for u in [3, 5] { self.r(u, 4, d - 1, "flower_pot", 0); }
+        if let Some(b) = p.banniere { for v in 5..=6 { self.r(2, v, d - 1, b, 0); } }
+        // les autres faces : fenêtres au fond, sur les côtés
+        for u in [2, 6] { self.fenetre(u, 2, 0, 1, 2); } for u in [4, 6] { self.fenetre(u, 6, 0, 1, 2); } self.fenetre(0, 2, 6, 1, 3); self.fenetre(l - 1, 2, 6, 1, 1); self.fenetre(l - 1, 6, 6, 1, 1); self.fenetre(2, 6, 5, 1, 3);
+        // la terrasse ouest : la balustrade, la pergola (poteaux sur le bord, poutres, traverses), le banc, les pots ; les lianes
+        for w in 0..=fw { self.r(0, 5, w, "balustrade_stone", 3); } for u in [1] { self.r(u, 5, fw, "balustrade_stone", 0); self.r(u, 5, 0, "balustrade_stone", 2); }
+        for w in [5, fw] { self.bx(0, 5, w, 0, 7, w, "oak_post"); } self.bx(0, 8, 5, 0, 8, fw, "oak_beam_z"); for w in [5, 7, fw] { self.r(1, 8, w, "planks_slab_top", 0); } self.r(1, 5, 8, "bench", 1);
+        for v in 6..=7 { self.r(0, v, 6, "vine", 3); } if var != Var::B { for (v, w) in [(7, 6), (7, 8)] { self.r(0, v, w, "wisteria_leaves", 0); } }
+        for v in 1..=3 { self.r(l - 1, v, d - 1, "vine", 0); }
+        // l'escalier extérieur, de la terrasse au toit-terrasse (vers le nord, le long du mur de l'étage), la brèche du parapet
+        self.marches(1, 4, 5, 0, -1, 4, 1, p.corniche_esc); self.air(2, 9, 1, 2, 9, 1);
+        // le toit-terrasse : les angles relevés, les pots, la table et ses chaises, le cristal d'Éther (raffinée)
+        for (u, w) in [(2, 0), (l - 1, 0), (2, fw), (l - 1, fw)] { self.n(u, 9, w, p.taille); }
+        self.r(5, 9, 5, "table", 0); self.r(4, 9, 5, "chair", 3); self.r(6, 9, 5, "chair", 1); for u in [3, 7] { self.r(u, 9, 8, "flower_pot", 0); } self.r(7, 9, 1, "potted_fern", 0);
+        if var == Var::C { self.r(5, 9, 8, "crystal_blue_point_up_1", 0); }
+        // le rez-de-chaussée : la cuisine (four, plans de travail, étagère), la table et ses chaises, le séjour (fauteuil,
+        // tapis, bibliothèque), la salle d'eau (chaudron, seau) ; l'étage : la chambre (lit, armoire, coffre, commode), le rangement
+        self.r(1, 1, 1, "furnace", 0); self.r(2, 1, 1, "table", 0); self.r(3, 1, 1, "table", 0); self.r(2, 3, 1, "wall_shelf", 0); self.r(3, 2, 1, "bread_basket", 0); self.r(1, 1, 3, "barrel", 0);
+        self.r(3, 1, 6, "table", 0); self.r(3, 1, 5, "chair", 2); self.r(3, 1, 7, "chair", 0); self.r(2, 1, 6, "chair", 3); self.r(3, 2, 6, "candle", 0);
+        self.r(5, 1, 8, "armchair", 2); for (u, w) in [(4, 6), (5, 6), (4, 7), (5, 7)] { self.r(u, 1, w, self.tapis(var), 0); } self.n(1, 1, 8, "bookshelf"); self.n(1, 2, 8, "bookshelf");
+        self.r(7, 1, 1, "cauldron", 0); self.r(6, 1, 1, "bucket", 0);
+        self.n(4, 5, 7, "bed"); self.n(4, 5, 8, "bed_foot"); self.r(3, 5, 8, "chest", 2); self.r(3, 5, 4, "wardrobe", 3); self.r(5, 5, 8, "dresser", 0); for (u, w) in [(4, 5), (5, 5), (4, 6), (5, 6)] { self.r(u, 5, w, self.tapis(var), 0); }
+        for (u, w) in [(3, 1), (3, 2), (7, 1)] { self.r(u, 5, w, if w == 1 { "barrel" } else { "crate" }, 0); } self.n(7, 5, 2, "bookshelf"); self.r(6, 5, 1, "chest", 2);
+        self.r(4, 3, 8, "wall_lantern", 2); self.r(5, 7, 4, "wall_lantern", 0);
+    }
+
+    /// B15 — Maison mitoyenne (7 × 13 × 12). Trois niveaux sur une parcelle étroite, les murs latéraux aveugles (mitoyens) :
+    /// rez-de-chaussée (couches 1 à 3) entrée, séjour, cuisine ; 1er étage (5 à 7) chambre et salle d'eau ; 2e étage (9 à
+    /// 11) la chambre au fond et, sur rue, la terrasse sous sa pergola (poutres en 12). Deux volées d'escalier contre le mur
+    /// est. Planches 18426af1, 987b0b90, 7ca956b0, c4666177.
+    fn b15(&mut self, var: Var) {
+        let p = pal(var); let (l, d) = (7, 13); let fw = d - 2; // façade w = 11, perron w = 12
+        self.bx(0, 0, 0, l - 1, 0, d - 1, "ashlar"); self.bx(1, 0, 1, l - 2, 0, fw - 1, p.sol); self.bx(1, 0, 1, 4, 0, 3, "terracotta_floor");
+        // les deux premiers niveaux, leurs planchers ; le 2e étage : la chambre du fond (w 0 à 7) et la terrasse sur rue
+        self.murs(0, 0, l - 1, fw, 1, 7, &p); self.dalle(0, 0, l - 1, fw, 4, &p, p.sol); self.dalle(0, 0, l - 1, fw, 8, &p, p.sol); self.bx(1, 8, 8, l - 2, 8, fw - 1, "polished_stone");
+        self.murs(0, 0, l - 1, 7, 9, 11, &p); self.dalle(0, 0, l - 1, 7, 12, &p, "polished_stone");
+        // les murs mitoyens montent d'une couche le long de la terrasse ; la balustrade sur rue
+        for w in 8..=fw { self.n(0, 9, w, p.mur); self.n(l - 1, 9, w, p.mur); } for u in 1..l - 1 { self.r(u, 9, fw, "balustrade_stone", 0); }
+        // la première volée : contre le mur est, vers le nord, du rez-de-chaussée au 1er étage ; la seconde, vers le sud
+        self.marches(5, 8, 1, 0, -1, 4, 1, "planks_stairs"); self.air(5, 4, 6, 5, 4, 8); for w in 6..=8 { self.r(4, 5, w, "balustrade_wood", 3); }
+        self.marches(5, 2, 5, 0, 1, 4, 1, "planks_stairs"); self.air(5, 8, 2, 5, 8, 4); for w in 2..=4 { self.r(4, 9, w, "balustrade_wood", 3); }
+        // la salle d'eau du 1er étage (nord-ouest) ; la porte de la chambre du 2e étage sur la terrasse
+        self.bx(1, 5, 4, 2, 7, 4, p.mur); self.bx(3, 5, 1, 3, 7, 3, p.mur); self.air(3, 5, 3, 3, 6, 3); self.porte(2, 9, 7, 0);
+        // la façade : la porte sous l'arc, l'auvent, la lanterne, la fenêtre et sa jardinière ; au 1er étage la fenêtre à
+        // volets et sa jardinière, le petit auvent de bois à droite ; au 2e étage, la porte-fenêtre de la terrasse
+        self.porte(3, 1, fw, 0); self.r(3, 3, fw, "stone_arch", 0); self.r(3, 0, d - 1, p.corniche_esc, 2); for u in [2, 3, 4] { self.r(u, 4, d - 1, p.auvent, 0); }
+        self.r(2, 2, d - 1, "wall_lantern", 0); self.fenetre(5, 2, fw, 1, 0); self.r(5, 1, d - 1, p.fleurs, 0); self.r(1, 1, d - 1, p.fleurs, 0);
+        self.fenetre_volets(3, 5, fw, 2, &p); self.fenetre(5, 6, fw, 1, 0); self.r(5, 7, d - 1, "awning_red", 0); self.r(5, 5, d - 1, p.fleurs, 0);
+        self.fenetre(4, 10, 7, 1, 0); if let Some(b) = p.banniere { for v in 5..=6 { self.r(1, v, d - 1, b, 0); } }
+        // le fond : une fenêtre à chaque niveau ; les lianes sur l'angle ouest de la façade
+        for v in [2, 6, 10] { self.fenetre(3, v, 0, 1, 2); } for v in 1..=7 { self.r(0, v, d - 1, "vine", 0); }
+        // la terrasse : la pergola (poteaux aux angles sur rue, poutres en 12, traverses), le banc, la table, les pots
+        for u in [1, 5] { self.bx(u, 9, fw, u, 11, fw, "oak_post"); self.bx(u, 12, 8, u, 12, fw, "oak_beam_z"); } for w in [9, fw] { self.bx(2, 12, w, 4, 12, w, "oak_beam_x"); } self.r(2, 9, fw, "balustrade_stone", 0);
+        self.r(1, 9, 9, "bench", 1); self.r(4, 9, 9, "table", 0); self.r(5, 9, 9, "chair", 1); for u in [2, 4] { self.r(u, 9, 10, "flower_pot", 0); } self.r(5, 9, 8, "potted_fern", 0);
+        if var == Var::C { self.r(3, 9, 8, "crystal_blue_point_up_1", 0); }
+        // le rez-de-chaussée : la cuisine au fond (four, plans de travail, étagère, tonneau), la table et ses chaises, le
+        // fauteuil, le tapis, la bibliothèque ; le 1er étage : la chambre, la salle d'eau ; le 2e étage : la chambre du fond
+        self.r(1, 1, 1, "furnace", 0); self.r(2, 1, 1, "table", 0); self.r(3, 1, 1, "table", 0); self.r(2, 3, 1, "wall_shelf", 0); self.r(4, 1, 1, "barrel", 0);
+        self.r(2, 1, 5, "table", 0); self.r(2, 1, 4, "chair", 2); self.r(2, 1, 6, "chair", 0); self.r(1, 1, 5, "chair", 3); self.r(2, 2, 5, "candle", 0);
+        self.r(1, 1, 9, "armchair", 3); for w in 8..=9 { self.r(2, 1, w, self.tapis(var), 0); } self.n(1, 1, 7, "bookshelf"); self.n(1, 2, 7, "bookshelf");
+        self.n(2, 5, 8, "bed"); self.n(2, 5, 9, "bed_foot"); self.r(1, 5, 10, "chest", 3); self.r(1, 5, 6, "wardrobe", 3); self.r(1, 5, 1, "cauldron", 0); self.r(2, 5, 1, "bucket", 0);
+        self.n(2, 9, 1, "bed"); self.n(2, 9, 2, "bed_foot"); self.r(1, 9, 4, "dresser", 3); self.r(3, 9, 1, "chest", 2); self.n(1, 9, 6, "bookshelf"); self.r(3, 9, 5, self.tapis(var), 0);
+        self.r(3, 3, 10, "wall_lantern", 2); self.r(2, 7, 10, "wall_lantern", 2); self.r(3, 11, 6, "wall_lantern", 2);
+    }
+
+    /// B16 — Maison avec terrasse (11 × 11 × 12). Le corps de logis (u 0 à 9) : rez-de-chaussée haut (couches 1 à 4)
+    /// séjour, salle à manger et cuisine ; étage (6 à 9) deux chambres et la salle d'eau, le balcon de bois sur la façade ;
+    /// le toit-terrasse (10, parapet 11) avec sa pergola 3 × 3 ; l'escalier extérieur de pierre, plein, qui longe le mur
+    /// est du perron jusqu'au toit. Planches 95c1409d, 026e1dd0, c4666177.
+    fn b16(&mut self, var: Var) {
+        let p = pal(var); let (l, d) = (11, 11); let fw = d - 2; let e = l - 2; // façade w = 9, perron w = 10 ; le mur est du logis u = 9
+        self.bx(0, 0, 0, l - 1, 0, d - 1, "ashlar"); self.bx(1, 0, 1, e - 1, 0, fw - 1, p.sol); self.bx(1, 0, 1, 3, 0, 4, "terracotta_floor");
+        self.murs(0, 0, e, fw, 1, 9, &p); self.dalle(0, 0, e, fw, 5, &p, p.sol); self.dalle(0, 0, e, fw, 10, &p, "polished_stone"); self.parapet(0, 0, e, fw, 11, &p);
+        for (u, w) in [(0, 0), (e, fw), (0, fw)] { self.n(u, 12, w, p.taille); }
+        // l'escalier extérieur : onze marches le long du mur est, du perron (w = 10) au toit (w = 0), maçonnées par-dessous
+        for k in 0..=10 { let w = 10 - k; if k > 0 { self.bx(l - 1, 0, w, l - 1, k - 1, w, p.mur); } self.r(l - 1, k, w, p.corniche_esc, 2); } self.air(e, 11, 0, e, 11, 0);
+                // le rez-de-chaussée : la cuisine (nord-ouest), l'escalier intérieur contre le mur est (vers le nord), sa trémie
+        self.bx(1, 1, 5, 3, 4, 5, p.mur); self.air(2, 1, 5, 2, 2, 5);
+        self.marches(8, 8, 1, 0, -1, 5, 1, "planks_stairs"); self.air(8, 5, 5, 8, 5, 8); for w in 5..=8 { self.r(7, 6, w, "balustrade_wood", 3); }
+        // l'étage : le couloir (w = 4) depuis le palier de l'escalier ; au nord la chambre 1 et la salle d'eau, au sud la chambre 2
+        self.bx(1, 6, 3, 6, 9, 3, p.mur); self.air(2, 6, 3, 2, 7, 3); self.air(5, 6, 3, 5, 7, 3); self.bx(4, 6, 1, 4, 9, 2, p.mur); self.bx(1, 6, 5, 6, 9, 5, p.mur); self.air(3, 6, 5, 3, 7, 5);
+        // la façade : la porte sous l'arc, les marches, la fenêtre à volets, la vitrine sous l'auvent, la lanterne, les jardinières
+        self.porte(4, 1, fw, 0); self.r(4, 3, fw, "stone_arch", 0); self.n(4, 4, fw, p.taille); self.r(4, 0, d - 1, p.corniche_esc, 2);
+        self.fenetre_volets(2, 2, fw, 2, &p); for u in [6, 7] { self.fenetre(u, 2, fw, 2, 0); self.r(u, 4, d - 1, p.auvent, 0); self.r(u, 1, d - 1, p.fleurs, 0); } self.r(5, 3, d - 1, "wall_lantern", 0); self.r(1, 1, d - 1, p.fleurs, 0); self.r(3, 1, d - 1, p.fleurs, 0);
+        // le balcon de l'étage (ouest de la façade) : la dalle sur consoles, la balustrade de bois, la porte-fenêtre ; une
+        // fenêtre à volets à l'est
+        self.bx(1, 5, d - 1, 4, 5, d - 1, p.taille); for u in [1, 4] { self.r(u, 4, d - 1, "corbel", 0); } for u in 1..=4 { self.r(u, 6, d - 1, "balustrade_wood", 0); } self.porte(2, 6, fw, 0); self.fenetre(3, 7, fw, 1, 0); self.r(4, 7, d - 1 - 1 + 1, p.fleurs, 0);
+        self.fenetre_volets(7, 7, fw, 2, &p);
+        if let Some(b) = p.banniere { for v in 6..=7 { self.r(5, v, d - 1, b, 0); } }
+        // les autres faces
+        for u in [2, 6] { for v in [2, 7] { self.fenetre(u, v, 0, 2, 2); } } for w in [2, 7] { self.fenetre(0, 2, w, 2, 3); self.fenetre(0, 7, w, 2, 3); } self.fenetre(e, 7, 2, 2, 1); self.fenetre(e, 7, 7, 2, 1);
+        for v in 1..=8 { self.r(0, v, d - 1, "vine", 0); } if var != Var::B { for (v, u) in [(9, 0), (8, 0), (9, 1)] { self.r(u, v, d - 1, "wisteria_leaves", 0); } }
+        // le toit-terrasse : la pergola (quatre poteaux, deux poutres, une traverse), la table et les chaises dessous, le
+        // banc, les jardinières, le cristal d'Éther (raffinée)
+        for (u, w) in [(1, 5), (3, 5), (1, 7), (3, 7)] { self.n(u, 11, w, "oak_post"); } for u in [1, 3] { self.bx(u, 12, 5, u, 12, 7, "oak_beam_z"); } self.r(2, 12, 6, "planks_slab_top", 0);
+        self.r(2, 11, 6, "table", 0); self.r(2, 11, 5, "chair", 2); self.r(2, 11, 7, "chair", 0); self.r(6, 11, 1, "bench", 0); for u in [5, 6, 7] { self.r(u, 11, 8, "flower_pot", 0); } self.r(1, 11, 1, "potted_fern", 0);
+        if var == Var::C { self.r(7, 11, 5, "crystal_blue_point_up_1", 0); }
+        // le rez-de-chaussée meublé ; l'étage meublé
+        self.r(1, 1, 1, "furnace", 0); self.r(2, 1, 1, "table", 0); self.r(3, 1, 1, "table", 0); self.r(2, 3, 1, "wall_shelf", 0); self.r(1, 1, 3, "barrel", 0); self.r(3, 2, 1, "bread_basket", 0);
+        self.r(5, 1, 3, "table", 0); self.r(6, 1, 3, "table", 0); self.r(5, 1, 2, "chair", 2); self.r(6, 1, 4, "chair", 0); self.r(4, 1, 3, "chair", 3); self.r(7, 1, 3, "chair", 1);
+        self.r(1, 1, 7, "fireplace", 3); self.r(3, 1, 6, "armchair", 1); self.r(3, 1, 8, "armchair", 1); for w in 6..=8 { self.r(2, 1, w, self.tapis(var), 0); } self.n(7, 1, 1, "bookshelf"); self.n(7, 2, 1, "bookshelf");
+        self.n(1, 6, 1, "bed"); self.n(1, 6, 2, "bed_foot"); self.r(3, 6, 1, "wardrobe", 0); self.r(3, 6, 2, "chest", 1);
+        self.r(6, 6, 1, "cauldron", 0); self.r(5, 6, 1, "bucket", 0); self.r(8, 6, 1, "chest", 0);
+        self.n(1, 6, 6, "bed"); self.n(1, 6, 7, "bed_foot"); self.r(4, 6, 8, "dresser", 2); self.r(1, 6, 8, "chest", 3); for (u, w) in [(3, 6), (4, 6), (3, 7), (4, 7)] { self.r(u, 6, w, self.tapis(var), 0); }
+        self.r(5, 3, 8, "wall_lantern", 2); self.r(2, 8, 8, "wall_lantern", 2); self.r(6, 8, 2, "wall_lantern", 2); self.r(6, 8, 4, "wall_lantern", 2);
+    }
+
     /// B22 — Petite boutique (9 × 9 × 7). Un soubassement de pierre sombre, des murs de pierre claire à pans de bois, un
     /// toit de tuiles bleues à deux pans, un auvent rayé, l'enseigne ; dedans le comptoir, les étals, les marchandises.
     /// Variantes : A marchand général, B herboriste, C librairie. Planches 84740556 et d6667c90.
@@ -217,8 +359,8 @@ impl F<'_> {
         for (u, w) in [(0, 0), (l - 1, 0), (0, fw), (l - 1, fw), (0, 4), (l - 1, 4), (4, 0)] { self.bx(u, 1, w, u, 3, w, "planks_dark"); }
         for u in 0..l { self.n(u, 3, 0, "planks_dark"); self.n(u, 3, fw, "planks_dark"); } for w in 0..=fw { self.n(0, 3, w, "planks_dark"); self.n(l - 1, 3, w, "planks_dark"); }
         // le toit à deux pans (faîtage est-ouest) : les rangs de tuiles des couches 4 à 6, le faîte ; les pignons enduits
-        for u in 0..l { for (v, wn, ws) in [(4, 0, d - 1), (5, 1, fw), (6, 2, 6)] { self.r(u, v, wn, &pente, 0); self.r(u, v, ws, &pente, 2); } self.n(u, 6, 3, toit); self.n(u, 6, 5, toit); self.r(u, 6, 4, &faite, 0); self.n(u, 4, fw, "planks_dark"); }
-        for u in [0, l - 1] { self.bx(u, 4, 1, u, 4, fw - 1, "plaster"); self.bx(u, 5, 2, u, 5, 6, "plaster"); self.n(u, 4, 4, "planks_dark"); self.n(u, 5, 4, "planks_dark"); }
+        for u in 0..l { for (v, wn, ws) in [(4, 0, fw), (5, 1, 6), (6, 2, 5)] { self.r(u, v, wn, &pente, 0); self.r(u, v, ws, &pente, 2); } self.n(u, 6, 3, toit); self.r(u, 6, 4, &faite, 0); }
+        for u in [0, l - 1] { self.bx(u, 4, 1, u, 4, fw - 1, "plaster"); self.bx(u, 5, 2, u, 5, 5, "plaster"); self.n(u, 4, 4, "planks_dark"); self.n(u, 5, 4, "planks_dark"); }
         // la souche de cheminée, au nord-est
         self.bx(7, 4, 1, 7, 6, 1, "stone_bricks"); self.n(7, 7, 1, "chimney_pot");
         // la porte et la marche, l'auvent rayé au-dessus des vitrines, les vitrines, l'enseigne, les lanternes

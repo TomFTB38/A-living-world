@@ -22,7 +22,8 @@ fn les_patrons_batis_respectent_le_catalogue() {
         let mut tenu: HashSet<(i32, i32, i32)> = pts.iter().filter(|p| p.1 == 0).copied().collect(); let mut q: VecDeque<_> = tenu.iter().copied().collect();
         while let Some((u, v, w)) = q.pop_front() { for (du, dv, dw) in [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)] { let n = (u + du, v + dv, w + dw); if pts.contains(&n) && tenu.insert(n) { q.push_back(n); } } }
         let fl: Vec<_> = pts.difference(&tenu).take(5).map(|p| (BLOCKS[get(p.0, p.1, p.2) as usize].name, *p)).collect(); assert!(fl.is_empty(), "{id}{} : flotte {fl:?}", var.nom());
-        // la porte d'entrée, au milieu de la façade, au-dessus du soubassement
-        let fw = d - 2; assert!(BLOCKS[get(l / 2, 1, fw) as usize].name.starts_with("door"), "{id} : la porte d'entrée");
+        // la porte d'entrée, au milieu de la façade (à un bloc près : B16 la centre sur le logis, sans l'escalier extérieur),
+        // au-dessus du soubassement
+        let fw = d - 2; assert!((l / 2 - 1..=l / 2).any(|u| BLOCKS[get(u, 1, fw) as usize].name.starts_with("door")), "{id} : la porte d'entrée");
     }
 }

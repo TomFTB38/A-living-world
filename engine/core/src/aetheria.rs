@@ -513,10 +513,11 @@ fn place_of(m: &Model, cu: i32, cw: i32, rot: u8) -> ([i32; 4], [i32; 2]) {
 /// Le catalogue des patrons, pour les captures seulement (si la variable d'environnement ALW_CATALOGUE est posée ; jamais
 /// en jeu) : chaque modèle seul sur un socle de marbre, en rangées de douze, loin au sud de la capitale.
 /// La galerie des patrons de la capitale (aeth_capitale.rs) : chaque patron bâti, dans chacune de ses variantes, sur un
-/// socle de marbre, en rang, loin au sud de la cité (hors d'atteinte : c'est un outil de comparaison avec les planches).
-pub const GALERIE: [(&str, crate::aeth_patrons::capitale::Var); 9] = { use crate::aeth_patrons::capitale::Var::*; [("B12", A), ("B12", B), ("B12", C), ("B14", A), ("B14", B), ("B14", C), ("B22", A), ("B22", B), ("B22", C)] };
+/// socle de marbre, en grille, loin au sud de la cité (hors d'atteinte : c'est un outil de comparaison avec les planches).
+pub const GALERIE: [(&str, crate::aeth_patrons::capitale::Var); 18] = { use crate::aeth_patrons::capitale::Var::*; [("B12", A), ("B12", B), ("B12", C), ("B13", A), ("B13", B), ("B13", C), ("B14", A), ("B14", B), ("B14", C), ("B15", A), ("B15", B), ("B15", C), ("B16", A), ("B16", B), ("B16", C), ("B22", A), ("B22", B), ("B22", C)] };
 /// Le coin nord-ouest (au sol : le dessus du socle est en L0) de l'emplacement `k` de la galerie, en coordonnées locales.
-pub fn galerie_spot(k: usize) -> [i32; 3] { [-200 + k as i32 * 45, L0, 1700] }
+/// Les variantes d'un même patron côte à côte (A, B, C d'ouest en est), un patron par rangée (du nord au sud).
+pub fn galerie_spot(k: usize) -> [i32; 3] { [-200 + (k % 3) as i32 * 45, L0, 1700 + (k / 3) as i32 * 45] }
 fn galerie(b: &mut B) {
     for (k, (id, v)) in GALERIE.iter().enumerate() { let c = galerie_spot(k); let (l, d, _) = crate::aeth_patrons::capitale::patron(id).unwrap().dims;
         b.put([c[0] - 8, L0 - 3, c[2] - 8], [c[0] + l + 7, L0, c[2] + d + 9], "aether_marble"); b.put([c[0] - 8, L0, c[2] + d + 9], [c[0] + l + 7, L0, c[2] + d + 9], "aether_carved");
