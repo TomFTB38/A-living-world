@@ -71,7 +71,10 @@ def verifie(p):
     manque = [x for x in dedans if x not in vu]
     niveaux = sorted({x[1] for x in vu if 0 <= x[0] < L and 0 <= x[2] < P})
     print(f"  accès à pied : {len(dedans) - len(manque)} / {len(dedans)} cases intérieures atteintes ; niveaux où l'on marche : {niveaux}")
-    if manque: print("  cases intérieures non atteintes : " + ", ".join(str(x) for x in manque[:10])); ok = False
+    if manque:
+        par = {}
+        for x in manque: par[x[1]] = par.get(x[1], 0) + 1
+        print("  cases intérieures non atteintes : " + ", ".join(str(x) for x in manque[:10]) + " ; par couche : " + ", ".join(f"v{k} : {n}" for k, n in sorted(par.items()))); ok = False
     toit = [x for x in vu if 0 <= x[0] < L and 0 <= x[2] < P and x[1] >= H - 1 and plancher(*x)]
     print(f"  toit ou terrasse atteint à pied : {'oui (v = ' + str(max(x[1] for x in toit)) + ')' if toit else 'non'}")
     return ok

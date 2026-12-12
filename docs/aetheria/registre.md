@@ -27,12 +27,12 @@ Les planches sont dans `references/` (le nom du fichier est celui de la planche 
 | B20 | Maison de falaise | résidentiel | 11 × 9 × 14 | [fc86e31a](references/fc86e31a.jpg) | En cours | La roche monte à 14 dans l'angle nord-ouest ; la maison est au niveau du perron (la planche la surélève sur un grand escalier, qui sortirait de l'emprise). |
 | B21 | Maison d'artisan | résidentiel | 13 × 11 × 12 | [a86213cb](references/a86213cb.jpg) | En cours | Variantes de la planche : A traditionnelle, B urbaine (enduit clair), C rurale (pierre brute, tuiles moussues). |
 | B22 | Petite boutique | commercial | 9 × 9 × 7 | [84740556](references/84740556.jpg) [d6667c90](references/d6667c90.jpg) | En cours | Pilote. La planche « B22 — Moulin à grain » (27fcd006) contredit le catalogue : mise de côté, proposée comme variante de B47. Le rang w = 8 est le perron sous l'auvent ; la souche de cheminée dépasse d'une couche (v = 7). |
-| B23 | Boutique spécialisée | commercial | 13 × 11 × 10 | [84740556](references/84740556.jpg) [d6667c90](references/d6667c90.jpg) | À faire |  |
-| B24 | Grande boutique | commercial | 17 × 13 × 12 | [84740556](references/84740556.jpg) [d6667c90](references/d6667c90.jpg) | À faire |  |
-| B25 | Taverne | commercial | 17 × 15 × 12 | [2d113487](references/2d113487.jpg) | À faire |  |
-| B26 | Auberge | commercial | 21 × 17 × 17 | [a1a69c8e](references/a1a69c8e.jpg) | À faire |  |
-| B27 | Halle marchande | commercial | 29 × 23 × 15 | [ee7f5a38](references/ee7f5a38.jpg) | À faire |  |
-| B28 | Entrepôt commercial | commercial | 19 × 15 × 12 | [4cbf9fa6](references/4cbf9fa6.jpg) | À faire |  |
+| B23 | Boutique spécialisée | commercial | 13 × 11 × 10 | [84740556](references/84740556.jpg) [d6667c90](references/d6667c90.jpg) | En cours | Un niveau sous haut plafond (murs 1 à 6, toit 7 à 10), pignon central sur rue. Variantes de la planche : artisanat (A), alchimie (B), bijouterie (C). |
+| B24 | Grande boutique | commercial | 17 × 13 × 12 | [84740556](references/84740556.jpg) [d6667c90](references/d6667c90.jpg) | En cours | Mezzanine en U (plancher 5) autour d'un atrium, toit 9 à 12 et trois pignons sur rue. Variantes : grand bazar (A), maison des métiers (B), galerie marchande (C). |
+| B25 | Taverne | commercial | 17 × 15 × 12 | [2d113487](references/2d113487.jpg) | En cours | RDC 1 à 4, étage 6-7 sous les pentes (toit 8 à 12) : le RDC de la planche (niveaux 1 à 6) est ramené à 4 pour loger l'étage sous H = 12. Les cloisons de l'étage montent jusqu'au toit. |
+| B26 | Auberge | commercial | 21 × 17 × 17 | [a1a69c8e](references/a1a69c8e.jpg) | En cours | RDC 1 à 6, plancher 7, étage 8 à 12, toit 13 à 17, trois pignons sur rue (coupes de la planche). |
+| B27 | Halle marchande | commercial | 29 × 23 × 15 | [ee7f5a38](references/ee7f5a38.jpg) | En cours | Voûte en berceau aplatie (12 à 15) avec verrière nervurée ; tours d'angle de 3 × 3. Le dessus des toiles d'étal et des entraits compte comme « case non atteinte » pour l'outil de contrôle : ce ne sont pas des sols. |
+| B28 | Entrepôt commercial | commercial | 19 × 15 × 12 | [4cbf9fa6](references/4cbf9fa6.jpg) | En cours | Le pignon (faîte selon w) donne sur la rue, comme sur la planche : le magasin occupe u 3 à 15, la cour et la grue à l'ouest, le quai couvert à l'est. |
 | B29 | Forge | artisanal | 15 × 13 × 11 | [bed2cd26](references/bed2cd26.jpg) | À faire |  |
 | B30 | Atelier artisanal | artisanal | 11 × 13 × 9 | [6237b15f](references/6237b15f.jpg) | À faire |  |
 | B31 | Atelier de précision | artisanal | 13 × 11 × 10 | [a7014e93](references/a7014e93.jpg) [d90e5825](references/d90e5825.jpg) | À faire | a7014e93 annonce 13 × 11 × 11 : on suit le catalogue (10). |

@@ -514,11 +514,11 @@ fn place_of(m: &Model, cu: i32, cw: i32, rot: u8) -> ([i32; 4], [i32; 2]) {
 /// en jeu) : chaque modèle seul sur un socle de marbre, en rangées de douze, loin au sud de la capitale.
 /// La galerie des patrons de la capitale (aeth_capitale.rs) : chaque patron bâti, dans chacune de ses variantes, sur un
 /// socle de marbre, en grille, loin au sud de la cité (hors d'atteinte : c'est un outil de comparaison avec les planches).
-pub const GALERIE: [(&str, crate::aeth_patrons::capitale::Var); 33] = { use crate::aeth_patrons::capitale::Var::*; [("B12", A), ("B12", B), ("B12", C), ("B13", A), ("B13", B), ("B13", C), ("B14", A), ("B14", B), ("B14", C), ("B15", A), ("B15", B), ("B15", C), ("B16", A), ("B16", B), ("B16", C), ("B17", A), ("B17", B), ("B17", C), ("B18", A), ("B18", B), ("B18", C), ("B19", A), ("B19", B), ("B19", C), ("B20", A), ("B20", B), ("B20", C), ("B21", A), ("B21", B), ("B21", C), ("B22", A), ("B22", B), ("B22", C)] };
+pub const GALERIE: [(&str, crate::aeth_patrons::capitale::Var); 51] = { use crate::aeth_patrons::capitale::Var::*; [("B12", A), ("B12", B), ("B12", C), ("B13", A), ("B13", B), ("B13", C), ("B14", A), ("B14", B), ("B14", C), ("B15", A), ("B15", B), ("B15", C), ("B16", A), ("B16", B), ("B16", C), ("B17", A), ("B17", B), ("B17", C), ("B18", A), ("B18", B), ("B18", C), ("B19", A), ("B19", B), ("B19", C), ("B20", A), ("B20", B), ("B20", C), ("B21", A), ("B21", B), ("B21", C), ("B22", A), ("B22", B), ("B22", C), ("B23", A), ("B23", B), ("B23", C), ("B24", A), ("B24", B), ("B24", C), ("B25", A), ("B25", B), ("B25", C), ("B26", A), ("B26", B), ("B26", C), ("B27", A), ("B27", B), ("B27", C), ("B28", A), ("B28", B), ("B28", C)] };
 /// Le coin nord-ouest (au sol : le dessus du socle est en L0) de l'emplacement `k` de la galerie, en coordonnées locales.
-/// Les variantes d'un même patron côte à côte (A, B, C d'ouest en est), deux patrons par rangée (du nord au sud) : au-delà
+/// Les variantes d'un même patron côte à côte (A, B, C d'ouest en est), trois patrons par rangée (du nord au sud) : au-delà
 /// de sept rangées, on retombe sur les terres de l'île.
-pub fn galerie_spot(k: usize) -> [i32; 3] { [-200 + (k % 6) as i32 * 45, L0, 1700 + (k / 6) as i32 * 45] }
+pub fn galerie_spot(k: usize) -> [i32; 3] { [-200 + (k % 9) as i32 * 48, L0, 1700 + (k / 9) as i32 * 48] }
 fn galerie(b: &mut B) {
     for (k, (id, v)) in GALERIE.iter().enumerate() { let c = galerie_spot(k); let (l, d, _) = crate::aeth_patrons::capitale::patron(id).unwrap().dims;
         b.put([c[0] - 8, L0 - 3, c[2] - 8], [c[0] + l + 7, L0, c[2] + d + 9], "aether_marble"); b.put([c[0] - 8, L0, c[2] + d + 9], [c[0] + l + 7, L0, c[2] + d + 9], "aether_carved");
