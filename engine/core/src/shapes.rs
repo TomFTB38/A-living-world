@@ -5,7 +5,13 @@
 use crate::blocks::{Id, by_name, BLOCKS};
 use std::sync::OnceLock;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)] pub enum Kind { /** poutre droite (sens : 0 debout, 1 selon x, 2 selon z) */ Post, /** poutre en diagonale, qui monte vers son sens */ Brace, /** poutre en angle : un coude, bras vers le bas si `top` */ Elbow, Slab, Stairs, Door, Trapdoor, Ladder, Window, Pillar, Wall, VSlab, Shutter, Turn, /** pente à 45° */ Slope, /** arêtier */ Corner, /** noue */ Valley, /** faîtage */ Ridge, /** épi */ Peak, /** pointe de stalactite (haut : pend du plafond) ou de stalagmite ; sens : 0 la base, 2 la pointe */ Drip }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)] pub enum Kind { /** poutre droite (sens : 0 debout, 1 selon x, 2 selon z) */ Post, /** poutre en diagonale, qui monte vers son sens */ Brace, /** poutre en angle : un coude, bras vers le bas si `top` */ Elbow, Slab, Stairs, Door, Trapdoor, Ladder, Window, Pillar, Wall, VSlab, Shutter, Turn, /** pente à 45° */ Slope, /** arêtier */ Corner, /** noue */ Valley, /** faîtage */ Ridge, /** épi */ Peak, /** pointe de stalactite (haut : pend du plafond) ou de stalagmite ; sens : 0 la base, 2 la pointe */ Drip,
+    // Les pièces fines du bâtisseur, pour le relief des façades (en quarts et en demis de bloc) :
+    /** couche d'un quart de bloc (basse ou haute) */ Sill, /** plaque debout d'un quart contre le fond */ Cladding, /** barre d'un demi sur un demi le long du fond (basse ou haute) */ Moulding,
+    /** baguette d'un quart sur un quart le long du fond (basse ou haute) */ Fillet, /** pilastre : un demi de large, un quart de saillie, contre le fond */ Pilaster,
+    /** chaîne d'angle : colonne d'un demi sur un demi dans le coin +x +z */ Quoin, /** dé : un demi-bloc cubique dans le coin +x +z (bas ou haut) */ Nub, /** colonnette d'un demi de section, au centre */ Column }
+/// Les pièces fines : leur suffixe et leur famille (le nom est « matière_suffixe[_top][_sens] »).
+pub const FINES: [(&str, Kind); 8] = [("_sill", Kind::Sill), ("_cladding", Kind::Cladding), ("_moulding", Kind::Moulding), ("_fillet", Kind::Fillet), ("_pilaster", Kind::Pilaster), ("_quoin", Kind::Quoin), ("_nub", Kind::Nub), ("_column", Kind::Column)];
 /// Ce qu'un bloc de forme est : sa famille, son sens (0 : +z, 1 : +x, 2 : -z, 3 : -x), moitié haute, ouvert, haut de porte,
 /// et la variante de base (l'objet posé), dont on dérive toutes les autres.
 #[derive(Clone, Copy, Debug, PartialEq)] pub struct Info { pub kind: Kind, pub facing: u8, pub top: bool, pub open: bool, pub upper: bool, pub base: Id }
@@ -20,6 +26,8 @@ fn parse(name: &str) -> Option<Info> {
     if let Some(m) = name.strip_suffix("_slab_top") { return Some(Info { kind: Kind::Slab, facing: 0, top: true, open: false, upper: false, base: base(&format!("{m}_slab")) }); }
     if name.ends_with("_slab") { return Some(Info { kind: Kind::Slab, facing: 0, top: false, open: false, upper: false, base: base(name) }); }
     if let Some(i) = name.find("_stairs") { let rest = &name[i + 7..]; let top = rest.starts_with("_top"); let rest = rest.strip_prefix("_top").unwrap_or(rest); let f = rest.strip_prefix('_').and_then(digit).unwrap_or(0); return Some(Info { kind: Kind::Stairs, facing: f, top, open: false, upper: false, base: base(&name[..i + 7]) }); }
+    for (sfx, kind) in FINES { if let Some(i) = name.find(sfx) { if by_name(&name[..i]).is_none() { continue; } let rest = &name[i + sfx.len()..]; let top = rest.starts_with("_top"); let rest = rest.strip_prefix("_top").unwrap_or(rest);
+        let f = rest.strip_prefix('_').and_then(digit).unwrap_or(0); return Some(Info { kind, facing: f, top, open: false, upper: false, base: base(&name[..i + sfx.len()]) }); } }
     // Couverture : « tuiles_slope[_top][_1…3] », « _corner_k », « _valley_k », « _ridge[_1] », « _peak ».
     for (sfx, kind) in [("_slope", Kind::Slope), ("_corner", Kind::Corner), ("_valley", Kind::Valley), ("_ridge", Kind::Ridge), ("_peak", Kind::Peak)] {
         if let Some(i) = name.find(sfx) { let rest = &name[i + sfx.len()..]; let top = rest.starts_with("_top"); let rest = rest.strip_prefix("_top").unwrap_or(rest);
@@ -105,6 +113,14 @@ pub fn geometry(i: Info) -> Vec<Bx> {
         // Faîtage (un Λ de demi-hauteur le long de x) et épi (une pyramide) : quatre marches qui suivent leurs pans.
         Kind::Ridge => flip(i.top, r(&(0..4).map(|k| { let q = k as f64 * 0.125; [0.0, q, q, 1.0, q + 0.125, 1.0 - q] }).collect::<Vec<_>>())),
         Kind::Peak => flip(i.top, (0..4).map(|k| { let q = k as f64 * 0.125; [q, q, q, 1.0 - q, q + 0.125, 1.0 - q] }).collect()),
+        Kind::Sill => vec![if i.top { [0.0, 0.75, 0.0, 1.0, 1.0, 1.0] } else { [0.0, 0.0, 0.0, 1.0, 0.25, 1.0] }],
+        Kind::Cladding => r(&[[0.0, 0.0, 0.75, 1.0, 1.0, 1.0]]),
+        Kind::Moulding => flip(i.top, r(&[[0.0, 0.0, 0.5, 1.0, 0.5, 1.0]])),
+        Kind::Fillet => flip(i.top, r(&[[0.0, 0.0, 0.75, 1.0, 0.25, 1.0]])),
+        Kind::Pilaster => r(&[[0.25, 0.0, 0.75, 0.75, 1.0, 1.0]]),
+        Kind::Quoin => r(&[[0.5, 0.0, 0.5, 1.0, 1.0, 1.0]]),
+        Kind::Nub => flip(i.top, r(&[[0.5, 0.0, 0.5, 1.0, 0.5, 1.0]])),
+        Kind::Column => vec![[0.25, 0.0, 0.25, 0.75, 1.0, 0.75]],
     }
 }
 /// Le volume d'un meuble orientable, pour le sens 0 (dos vers +z).
@@ -154,6 +170,9 @@ pub fn variant(base: Id, facing: u8, top: bool, open: bool, upper: bool) -> Id {
         Some(Kind::Ridge) => format!("{n}{}{}", if top { "_top" } else { "" }, if f % 2 == 0 { "" } else { "_1" }),
         Some(Kind::Peak) => format!("{n}{}", if top { "_top" } else { "" }),
         Some(Kind::Turn) => if f == 0 { n.to_string() } else { format!("{n}@{f}") },
+        Some(Kind::Sill) => if top { format!("{n}_top") } else { n.to_string() },
+        Some(Kind::Cladding) | Some(Kind::Pilaster) | Some(Kind::Quoin) => format!("{n}{}", sfx(f)),
+        Some(Kind::Moulding) | Some(Kind::Fillet) | Some(Kind::Nub) => format!("{n}{}{}", if top { "_top" } else { "" }, sfx(f)),
         _ => n.to_string(),
     };
     by_name(&name).unwrap_or(base)
@@ -164,7 +183,7 @@ pub fn facing_of(dx: f64, dz: f64) -> u8 { if dx.abs() > dz.abs() { if dx > 0.0 
 pub fn material(id: Id) -> Id {
     let n = BLOCKS[id as usize].name;
     if let Some(i) = info(id).filter(|i| matches!(i.kind, Kind::Post | Kind::Brace | Kind::Elbow)) { let _ = i; return by_name(&format!("{}_log", &n[..n.find("_post").unwrap_or(0)])).unwrap_or(0); }
-    for sfx in ["_stairs", "_vslab", "_slab", "_slope", "_corner", "_valley", "_ridge", "_peak"] { if let Some(i) = n.find(sfx) { if let Some(b) = by_name(&n[..i]) { if BLOCKS[b as usize].faces[0] != 0 || b == crate::blocks::B::PLANKS { return b; } } } }
+    for sfx in ["_stairs", "_vslab", "_slab", "_slope", "_corner", "_valley", "_ridge", "_peak", "_sill", "_cladding", "_moulding", "_fillet", "_pilaster", "_quoin", "_nub", "_column"] { if let Some(i) = n.find(sfx) { if let Some(b) = by_name(&n[..i]) { if BLOCKS[b as usize].faces[0] != 0 || b == crate::blocks::B::PLANKS { return b; } } } }
     let m = if let Some(i) = n.find("_point_") { &n[..i] } else if n.starts_with("dripstone") { "flowstone" } else if n.starts_with("stone_bricks") || n == "stone_pillar" || n.starts_with("stone_wall") { "stone_bricks" } else if n.starts_with("cobblestone") { "cobblestone" } else if n.starts_with("thatch") { "thatch" } else { "planks" };
     by_name(m).unwrap_or(0)
 }

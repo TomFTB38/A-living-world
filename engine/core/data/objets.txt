@@ -833,3 +833,91 @@ awning_violet | Auvent violet | batir | 1.5 | 16 | Une toile rayée violet et bl
 awning_green | Auvent vert | batir | 1.5 | 16 | Une toile rayée vert et blanc tendue au-dessus d'une vitrine. |
 awning_teal | Auvent vert d'eau | batir | 1.5 | 16 | Une toile rayée vert d'eau et blanc tendue au-dessus d'une vitrine. |
 carpet_violet | Tapis violet | decor | 1.0 | 16 | Un tapis violet bordé d'or, comme dans les boutiques d'Aethéria. |
+limestone_masonry_sill | Couche de pierre calcaire appareillée | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+limestone_masonry_cladding | Plaque de pierre calcaire appareillée | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+limestone_masonry_moulding | Moulure de pierre calcaire appareillée | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+limestone_masonry_fillet | Baguette de pierre calcaire appareillée | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+limestone_masonry_pilaster | Pilastre de pierre calcaire appareillée | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+limestone_masonry_quoin | Chaîne d'angle de pierre calcaire appareillée | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+limestone_masonry_nub | Dé de pierre calcaire appareillée | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+limestone_masonry_column | Colonnette de pierre calcaire appareillée | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+limestone_sill | Couche de calcaire | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+limestone_cladding | Plaque de calcaire | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+limestone_moulding | Moulure de calcaire | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+limestone_fillet | Baguette de calcaire | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+limestone_pilaster | Pilastre de calcaire | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+limestone_quoin | Chaîne d'angle de calcaire | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+limestone_nub | Dé de calcaire | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+limestone_column | Colonnette de calcaire | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+sandstone_sill | Couche de grès | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+sandstone_cladding | Plaque de grès | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+sandstone_moulding | Moulure de grès | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+sandstone_fillet | Baguette de grès | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+sandstone_pilaster | Pilastre de grès | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+sandstone_quoin | Chaîne d'angle de grès | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+sandstone_nub | Dé de grès | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+sandstone_column | Colonnette de grès | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+marble_sill | Couche de marbre | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+marble_cladding | Plaque de marbre | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+marble_moulding | Moulure de marbre | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+marble_fillet | Baguette de marbre | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+marble_pilaster | Pilastre de marbre | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+marble_quoin | Chaîne d'angle de marbre | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+marble_nub | Dé de marbre | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+marble_column | Colonnette de marbre | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+ashlar_sill | Couche de pierre de taille | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+ashlar_cladding | Plaque de pierre de taille | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+ashlar_moulding | Moulure de pierre de taille | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+ashlar_fillet | Baguette de pierre de taille | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+ashlar_pilaster | Pilastre de pierre de taille | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+ashlar_quoin | Chaîne d'angle de pierre de taille | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+ashlar_nub | Dé de pierre de taille | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+ashlar_column | Colonnette de pierre de taille | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+polished_stone_sill | Couche de pierre polie | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+polished_stone_cladding | Plaque de pierre polie | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+polished_stone_moulding | Moulure de pierre polie | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+polished_stone_fillet | Baguette de pierre polie | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+polished_stone_pilaster | Pilastre de pierre polie | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+polished_stone_quoin | Chaîne d'angle de pierre polie | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+polished_stone_nub | Dé de pierre polie | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+polished_stone_column | Colonnette de pierre polie | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+plaster_sill | Couche de torchis blanchi | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+plaster_cladding | Plaque de torchis blanchi | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+plaster_moulding | Moulure de torchis blanchi | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+plaster_fillet | Baguette de torchis blanchi | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+plaster_pilaster | Pilastre de torchis blanchi | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+plaster_quoin | Chaîne d'angle de torchis blanchi | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+plaster_nub | Dé de torchis blanchi | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+plaster_column | Colonnette de torchis blanchi | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+stone_bricks_sill | Couche de pierre taillée | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+stone_bricks_cladding | Plaque de pierre taillée | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+stone_bricks_moulding | Moulure de pierre taillée | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+stone_bricks_fillet | Baguette de pierre taillée | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+stone_bricks_pilaster | Pilastre de pierre taillée | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+stone_bricks_quoin | Chaîne d'angle de pierre taillée | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+stone_bricks_nub | Dé de pierre taillée | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+stone_bricks_column | Colonnette de pierre taillée | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+aether_marble_sill | Couche de marbre aethérien | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+aether_marble_cladding | Plaque de marbre aethérien | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+aether_marble_moulding | Moulure de marbre aethérien | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+aether_marble_fillet | Baguette de marbre aethérien | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+aether_marble_pilaster | Pilastre de marbre aethérien | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+aether_marble_quoin | Chaîne d'angle de marbre aethérien | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+aether_marble_nub | Dé de marbre aethérien | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+aether_marble_column | Colonnette de marbre aethérien | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+planks_sill | Couche de bois | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+planks_cladding | Plaque de bois | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+planks_moulding | Moulure de bois | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+planks_fillet | Baguette de bois | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+planks_pilaster | Pilastre de bois | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+planks_quoin | Chaîne d'angle de bois | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+planks_nub | Dé de bois | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+planks_column | Colonnette de bois | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+planks_dark_sill | Couche de bois sombre | batir | 0.3 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+planks_dark_cladding | Plaque de bois sombre | batir | 0.3 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+planks_dark_moulding | Moulure de bois sombre | batir | 0.3 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+planks_dark_fillet | Baguette de bois sombre | batir | 0.3 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+planks_dark_pilaster | Pilastre de bois sombre | batir | 0.3 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+planks_dark_quoin | Chaîne d'angle de bois sombre | batir | 0.3 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+planks_dark_nub | Dé de bois sombre | batir | 0.3 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+planks_dark_column | Colonnette de bois sombre | batir | 0.3 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |

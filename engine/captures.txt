@@ -1,3 +1,3 @@
 # Captures prises par la compilation Windows : contrôle (spawn, jeu) + ce qui vient de changer, et rien d'autre (chaque
 # capture de la ville d'Aethéria coûte cinq à sept minutes sur la carte logicielle de la machine de compilation).
-spawn jeu aeth_gal_0_face aeth_gal_3_face aeth_gal_4_face aeth_gal_5_face aeth_gal_6_face aeth_gal_9_face aeth_gal_10_face aeth_gal_11_face aeth_gal_12_face aeth_gal_13_face aeth_gal_14_face aeth_gal_15_face aeth_gal_3_int aeth_gal_9_int aeth_gal_12_int aeth_gal_12_dos aeth_gal_15_dos
+spawn jeu aeth_gal_15_face aeth_gal_16_face aeth_gal_17_face aeth_gal_18_face aeth_gal_19_face aeth_gal_20_face aeth_gal_21_face aeth_gal_22_face aeth_gal_23_face aeth_gal_24_face aeth_gal_25_face aeth_gal_26_face aeth_gal_27_face aeth_gal_28_face aeth_gal_29_face aeth_gal_15_int aeth_gal_18_int aeth_gal_21_int aeth_gal_24_int aeth_gal_27_int aeth_gal_21_dos

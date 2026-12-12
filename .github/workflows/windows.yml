@@ -399,23 +399,27 @@ jobs:
           shot aeth_quartier -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_quartier
           shot aeth_siege -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_siege
           shot aeth_duel -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_duel
-          shot aeth_gal_0_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_0_face
-          shot aeth_gal_3_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_3_face
-          shot aeth_gal_4_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_4_face
-          shot aeth_gal_5_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_5_face
-          shot aeth_gal_6_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_6_face
-          shot aeth_gal_9_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_9_face
-          shot aeth_gal_10_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_10_face
-          shot aeth_gal_11_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_11_face
-          shot aeth_gal_12_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_12_face
-          shot aeth_gal_13_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_13_face
-          shot aeth_gal_14_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_14_face
           shot aeth_gal_15_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_15_face
-          shot aeth_gal_3_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_3_int
-          shot aeth_gal_9_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_9_int
-          shot aeth_gal_12_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_12_int
-          shot aeth_gal_12_dos -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_12_dos
-          shot aeth_gal_15_dos -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_15_dos
+          shot aeth_gal_16_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_16_face
+          shot aeth_gal_17_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_17_face
+          shot aeth_gal_18_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_18_face
+          shot aeth_gal_19_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_19_face
+          shot aeth_gal_20_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_20_face
+          shot aeth_gal_21_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_21_face
+          shot aeth_gal_22_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_22_face
+          shot aeth_gal_23_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_23_face
+          shot aeth_gal_24_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_24_face
+          shot aeth_gal_25_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_25_face
+          shot aeth_gal_26_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_26_face
+          shot aeth_gal_27_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_27_face
+          shot aeth_gal_28_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_28_face
+          shot aeth_gal_29_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_29_face
+          shot aeth_gal_15_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_15_int
+          shot aeth_gal_18_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_18_int
+          shot aeth_gal_21_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_21_int
+          shot aeth_gal_24_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_24_int
+          shot aeth_gal_27_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_27_int
+          shot aeth_gal_21_dos -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_21_dos
           shot aeth_gouvernement -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gouvernement
           shot aeth_age_ordre -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_ordre
           shot aeth_age_libres -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_libres

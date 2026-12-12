@@ -128,3 +128,17 @@ fn meubles_orientables() {
     // Les formes des nouvelles matières se texturent dans leur matière.
     assert_eq!(alw_core::shapes::material(by_name("marble_stairs_top_2").unwrap()), by_name("marble").unwrap());
 }
+
+#[test]
+fn pieces_fines_du_batisseur() {
+    // chaque pièce fine a sa géométrie, se retrouve depuis sa base dans tous les sens, et se taille dans sa matière
+    let g = |n: &str| shapes::geometry(shapes::info(by_name(n).unwrap_or_else(|| panic!("{n} manque"))).unwrap());
+    assert_eq!(g("marble_sill"), vec![[0.0, 0.0, 0.0, 1.0, 0.25, 1.0]]); assert_eq!(g("marble_sill_top"), vec![[0.0, 0.75, 0.0, 1.0, 1.0, 1.0]]);
+    assert_eq!(g("marble_moulding"), vec![[0.0, 0.0, 0.5, 1.0, 0.5, 1.0]]); assert_eq!(g("marble_moulding_top"), vec![[0.0, 0.5, 0.5, 1.0, 1.0, 1.0]]);
+    assert_eq!(g("marble_moulding_1"), vec![[0.5, 0.0, 0.0, 1.0, 0.5, 1.0]], "un quart de tour : contre +x");
+    assert_eq!(g("planks_fillet_top_2"), vec![[0.0, 0.75, 0.0, 1.0, 1.0, 0.25]]); assert_eq!(g("sandstone_cladding_3"), vec![[0.0, 0.0, 0.0, 0.25, 1.0, 1.0]]);
+    assert_eq!(g("ashlar_nub_top"), vec![[0.5, 0.5, 0.5, 1.0, 1.0, 1.0]]); assert_eq!(g("limestone_column"), vec![[0.25, 0.0, 0.25, 0.75, 1.0, 0.75]]);
+    let base = by_name("plaster_moulding").unwrap(); assert_eq!(shapes::variant(base, 3, true, false, false), by_name("plaster_moulding_top_3").unwrap());
+    assert_eq!(BLOCKS[shapes::material(by_name("planks_dark_pilaster_2").unwrap()) as usize].name, "planks_dark");
+    assert!(item("limestone_masonry_quoin").is_some() && item("aether_marble_nub").is_some());
+}

@@ -867,7 +867,8 @@ fn cut_compute(src: &str) -> Vec<Cut> {
         if !out.iter().any(|c| c.out == r.out) { out.push(Cut { out: r.out, n: r.n, need: used[0].n }); } }
     for b in BLOCKS.iter() { let Some(i) = shapes::info(b.id) else { continue }; if i.base != b.id || shapes::material(b.id) != block || b.id == block { continue; }
         let Some(it) = item(b.name) else { continue }; if out.iter().any(|c| c.out == it.id) { continue; }
-        let n = match i.kind { Kind::Slab | Kind::VSlab => 2, Kind::Post => 3, Kind::Stairs | Kind::Pillar | Kind::Wall | Kind::Slope | Kind::Corner | Kind::Valley | Kind::Ridge | Kind::Peak | Kind::Brace | Kind::Elbow => 1, _ => continue }; // les formes taillées ; portes, échelles et fenêtres restent des recettes
+        let n = match i.kind { Kind::Slab | Kind::VSlab => 2, Kind::Post => 3, Kind::Stairs | Kind::Pillar | Kind::Wall | Kind::Slope | Kind::Corner | Kind::Valley | Kind::Ridge | Kind::Peak | Kind::Brace | Kind::Elbow => 1,
+            Kind::Sill | Kind::Cladding | Kind::Moulding | Kind::Pilaster | Kind::Quoin => 4, Kind::Fillet | Kind::Nub => 8, Kind::Column => 2, _ => continue }; // les formes taillées ; portes, échelles et fenêtres restent des recettes
         out.push(Cut { out: it.id, n, need: 1 }); }
     out
 }

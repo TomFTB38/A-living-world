@@ -518,6 +518,17 @@ for (let k = 1; k <= 7; k++) cube(`lava_${k}`, 'lava', 100.0, 'liquid', { solid:
 for (const [n, t] of [['roof_tiles_blue', [0.55, 0.68, 1.35]], ['roof_tiles_violet', [0.9, 0.6, 1.3]], ['roof_tiles_teal', [0.5, 1.05, 1.0]]]) { cube(n, 'slate', 0.9, 'rock', { tint: t }); forms(n, 0.9, 'rock'); slopes(n, 0.9, 'rock'); }
 for (const n of ['shutter_blue', 'shutter_green', 'shutter_red', 'awning_violet', 'awning_green', 'awning_teal']) turner(n, 0.5, 'wood', {});
 deco('carpet_violet', 0.2, 'wood', {});
+// Les pièces fines du bâtisseur, pour le relief des façades : la couche d'un quart (sill), la plaque debout d'un quart
+// (cladding), la barre d'un demi sur un demi (moulding, la « demi-demi-dalle »), la baguette d'un quart sur un quart (fillet),
+// le pilastre, la chaîne d'angle (quoin), le dé d'un demi-bloc (nub) et la colonnette. La géométrie est dans shapes.rs.
+const fines = (n, h, cat) => {
+  const add = (k, d, hh) => defs.push([k, 'deco', null, hh, { model: 'slab', solid: true, cat, drop: d }]);
+  for (const t of ['', '_top']) add(`${n}_sill${t}`, `${n}_sill`, h * 0.3);
+  for (const f of ['', '_1', '_2', '_3']) { add(`${n}_cladding${f}`, `${n}_cladding`, h * 0.3); add(`${n}_pilaster${f}`, `${n}_pilaster`, h * 0.3); add(`${n}_quoin${f}`, `${n}_quoin`, h * 0.4); }
+  for (const t of ['', '_top']) for (const f of ['', '_1', '_2', '_3']) { add(`${n}_moulding${t}${f}`, `${n}_moulding`, h * 0.3); add(`${n}_fillet${t}${f}`, `${n}_fillet`, h * 0.2); add(`${n}_nub${t}${f}`, `${n}_nub`, h * 0.2); }
+  add(`${n}_column`, `${n}_column`, h * 0.4);
+};
+for (const [n, h, c] of [['limestone_masonry', 1.6, 'rock'], ['limestone', 1.4, 'rock'], ['sandstone', 1.3, 'rock'], ['marble', 1.8, 'rock'], ['ashlar', 1.6, 'rock'], ['polished_stone', 1.6, 'rock'], ['plaster', 0.7, 'rock'], ['stone_bricks', 1.5, 'rock'], ['aether_marble', 1.8, 'rock'], ['planks', 0.8, 'wood'], ['planks_dark', 0.8, 'wood']]) fines(n, h, c);
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

@@ -135,7 +135,7 @@ impl Session {
         if si.kind == Kind::Slab { if let Some(ti) = info(t.id) { if ti.kind == Kind::Slab && ti.base == si.base && ((!ti.top && t.py > t.y) || (ti.top && t.py < t.y)) { return full_of_slab(si.base).map(|b| vec![([t.x, t.y, t.z], b)]); } } }
         let [x, y, z] = Self::place_spot(t); let cur = self.world.get(x, y, z)?; if is_solid(cur) { return None; }
         let hit_y = self.eye[1] + self.look[1] * self.ray_t - t.y as f64;
-        let top = matches!(si.kind, Kind::Slab | Kind::Stairs | Kind::Slope | Kind::Corner | Kind::Valley | Kind::Ridge | Kind::Peak) && (t.py < t.y || (t.py == t.y && hit_y > 0.5)); // sous un plafond ou sur le haut d'un mur : dalle haute, escalier et toit renversés
+        let top = matches!(si.kind, Kind::Slab | Kind::Stairs | Kind::Slope | Kind::Corner | Kind::Valley | Kind::Ridge | Kind::Peak | Kind::Sill | Kind::Moulding | Kind::Fillet | Kind::Nub) && (t.py < t.y || (t.py == t.y && hit_y > 0.5)); // sous un plafond ou sur le haut d'un mur : dalle haute, escalier et toit renversés
         // Poutres : la droite suit le regard comme un rondin (debout, en long, en travers : le mode de R) ; la diagonale monte
         // devant soi ; l'angle a son bras devant soi, et pend d'un plafond ou du haut d'un montant (vise la moitié haute).
         let top = top || (si.kind == Kind::Elbow && (t.py < t.y || (t.py == t.y && hit_y > 0.5)));
