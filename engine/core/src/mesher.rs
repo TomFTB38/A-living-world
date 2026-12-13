@@ -338,6 +338,22 @@ impl Mesher {
                 for h in [0.12, 0.37, 0.62, 0.87] { wood(o, 0.22, 0.78, h, h + 0.07, 1.0); }
                 return;
             }
+            "verriere" => {
+                // Du verre clair : rien que le fin cadre d'or des carreaux, sur chaque face qui donne dehors (deux carreaux de
+                // verrière voisins forment un seul vitrage, sans montant entre eux).
+                let or = [0.9, 0.7, 0.32]; let t = 0.04; let me = BLOCKS[b as usize].model;
+                for (dx, dy, dz) in [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] {
+                    if BLOCKS[voxel(dx, dy, dz) as usize].model == me { continue; }
+                    let span = |d: i32| if d < 0 { (0.0, t) } else if d > 0 { (1.0 - t, 1.0) } else { (0.0, 1.0) };
+                    let ((ax, bx_), (ay, by), (az, bz)) = (span(dx), span(dy), span(dz));
+                    // les quatre bords de la face
+                    let bars: Vec<[f64; 6]> = if dx != 0 { vec![[ax, 0.0, 0.0, bx_, t, 1.0], [ax, 1.0 - t, 0.0, bx_, 1.0, 1.0], [ax, 0.0, 0.0, bx_, 1.0, t], [ax, 0.0, 1.0 - t, bx_, 1.0, 1.0]] }
+                        else if dy != 0 { vec![[0.0, ay, 0.0, t, by, 1.0], [1.0 - t, ay, 0.0, 1.0, by, 1.0], [0.0, ay, 0.0, 1.0, by, t], [0.0, ay, 1.0 - t, 1.0, by, 1.0]] }
+                        else { vec![[0.0, 0.0, az, t, 1.0, bz], [1.0 - t, 0.0, az, 1.0, 1.0, bz], [0.0, 0.0, az, 1.0, t, bz], [0.0, 1.0 - t, az, 1.0, 1.0, bz]] };
+                    for q in bars { bx3(o, x + q[0], y + q[1], z + q[2], x + q[3], y + q[4], z + q[5], or[0], or[1], or[2], 0.0, s, l); }
+                }
+                return;
+            }
             "window" => {
                 // Cadre de bois, croisillon, et quatre carreaux de verre bleuté légèrement en retrait.
                 let Some(i) = crate::shapes::info(b) else { return }; let g = crate::shapes::geometry(i)[0]; let along_x = g[3] - g[0] > g[5] - g[2];

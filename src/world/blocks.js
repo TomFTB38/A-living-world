@@ -545,6 +545,9 @@ for (const n of ['marble', 'marble_ivory', 'limestone']) slopes(n, 1.6, 'rock');
 cube('dome_glass', 'dome_glass', 0.5, 'rock');
 // Les côtes d'or des coupoles et les toits de pierre en gradins (mausolée) : des pentes d'or patiné et de pierre taillée.
 slopes('gold_patina', 2.5, 'rock'); slopes('stone_bricks', 1.5, 'rock');
+// La verrière : du vrai verre, transparent ; on n'en voit que le fin cadre d'or des carreaux, sur les faces qui donnent
+// dehors (les carreaux voisins se fondent en un seul vitrage).
+defs.push(['verriere', 'deco', null, 0.5, { model: 'verriere', solid: true, cat: 'rock' }]);
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

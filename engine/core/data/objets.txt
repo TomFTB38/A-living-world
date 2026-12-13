@@ -1017,3 +1017,4 @@ stone_bricks_corner | Arêtier de pierre taillée | batir | 1.2 | 64 | Des toits
 stone_bricks_valley | Noue de pierre taillée | batir | 1.2 | 64 | Des toits de pierre en gradins. |
 stone_bricks_ridge | Faîtage de pierre taillée | batir | 1.2 | 64 | Des toits de pierre en gradins. |
 stone_bricks_peak | Épi de pierre taillée | batir | 1.2 | 64 | Des toits de pierre en gradins. |
+verriere | Verrière | batir | 0.5 | 64 | Du verre clair serti d'or : on voit le ciel au travers. |
