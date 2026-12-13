@@ -647,7 +647,7 @@ impl F<'_> {
         // le cœur, les conduites, les terminaux
         self.n(7, 1, 5, or); for y in 2..=5 { self.n(7, y, 5, "dome_glass"); } self.n(7, 6, 5, or); for (du, dw) in [(-1, 0), (1, 0), (0, -1), (0, 1)] { self.r(7 + du, 1, 5 + dw, &format!("{or}_nub"), 0); self.r(7 + du, 6, 5 + dw, &format!("{or}_nub"), 0); }
         for u in 2..=12 { if u != 7 { self.r(u, 1, 5, "carpet_blue", 0); } } for w in 2..=9 { if w != 5 { self.r(7, 1, w, "carpet_blue", 0); } }
-        for (u, w) in [(3, 3), (11, 3), (3, 8), (11, 8)] { self.r(u, 1, w, "table", 0); self.r(u, 2, w, "candle", 0); }
+        for (u, w) in [(3, 3), (11, 3), (3, 8), (11, 8)] { self.r(u, 1, w, "table", 0); }
         // derrière : les réservoirs de verre et leurs conduites d'or
         for u in [3, 7, 11] { for y in 1..=3 { self.n(u, y, 0, "dome_glass"); } self.r(u, 4, 0, &format!("{or}_nub"), 0); } for u in 4..=10 { if u != 7 { self.r(u, 2, 0, &format!("{or}_moulding"), 0); } }
     }
