@@ -269,15 +269,28 @@ impl Mesher {
                 self.deco_model(&mut deco, b, x, y, z, cx * CX as i32 + x, cz * CX as i32 + z, self.sky[k as usize] as f64 * 17.0, l, lod);
                 // La verrière : ses carreaux passent avec l'eau, translucides (un voile bleuté, les reflets du ciel et du
                 // soleil) ; vert à 0 dans la teinte : le nuanceur de l'eau les traite en verre. Les deux sens, vus du dedans.
-                if BLOCKS[b as usize].model == Some("verriere") {
+                let mdl = BLOCKS[b as usize].model;
+                if mdl == Some("verriere") {
                     let ss = self.sky[k as usize] as f64 * 17.0;
                     for (n, nx, ny, nz) in [(k + 1, 1.0, 0.0, 0.0), (k - 1, -1.0, 0.0, 0.0), (k + WW, 0.0, 1.0, 0.0), (k - WW, 0.0, -1.0, 0.0), (k + W, 0.0, 0.0, 1.0), (k - W, 0.0, 0.0, -1.0)] {
-                        let v = self.vk(n); if is_opaque(v) || BLOCKS[v as usize].model == Some("verriere") { continue; }
+                        let v = self.vk(n); let vm = BLOCKS[v as usize].model; if is_opaque(v) || vm == Some("verriere") || (ny > 0.0 && vm == Some("verriere_pente")) { continue; }
                         let q: [[f64; 3]; 4] = if nx != 0.0 { let xx = if nx > 0.0 { fx + 1.0 } else { fx }; [[xx, fy, fz], [xx, fy, fz + 1.0], [xx, fy + 1.0, fz + 1.0], [xx, fy + 1.0, fz]] }
                             else if ny != 0.0 { let yy = if ny > 0.0 { fy + 1.0 } else { fy }; [[fx, yy, fz], [fx + 1.0, yy, fz], [fx + 1.0, yy, fz + 1.0], [fx, yy, fz + 1.0]] }
                             else { let zz = if nz > 0.0 { fz + 1.0 } else { fz }; [[fx, fy, zz], [fx + 1.0, fy, zz], [fx + 1.0, fy + 1.0, zz], [fx, fy + 1.0, zz]] };
                         for o in [[0, 1, 2, 3], [3, 2, 1, 0]] { for i in o { water.v(q[i][0], q[i][1], q[i][2], 0.0, nx, ny, nz, 0.0, 255.0, ss, l, 0, 0.0, 0.0, 1.0); } }
                     }
+                } else if mdl == Some("verriere_pente") {
+                    // le carreau en pente : le plan incliné (des deux côtés), et les deux demi-faces des bouts quand elles donnent dehors
+                    let ss = self.sky[k as usize] as f64 * 17.0; let f = BLOCKS[b as usize].name.chars().last().and_then(|c| c.to_digit(10)).unwrap_or(0);
+                    let (x0, x1, y0, y1, z0, z1) = (fx, fx + 1.0, fy, fy + 1.0, fz, fz + 1.0); let r2 = std::f64::consts::FRAC_1_SQRT_2;
+                    let (q, nrm): ([[f64; 3]; 4], [f64; 3]) = match f { 0 => ([[x0, y0, z0], [x1, y0, z0], [x1, y1, z1], [x0, y1, z1]], [0.0, r2, -r2]), 2 => ([[x0, y0, z1], [x1, y0, z1], [x1, y1, z0], [x0, y1, z0]], [0.0, r2, r2]),
+                        1 => ([[x0, y0, z0], [x0, y0, z1], [x1, y1, z1], [x1, y1, z0]], [-r2, r2, 0.0]), _ => ([[x1, y0, z0], [x1, y0, z1], [x0, y1, z1], [x0, y1, z0]], [r2, r2, 0.0]) };
+                    for o in [[0, 1, 2, 3], [3, 2, 1, 0]] { for i in o { water.v(q[i][0], q[i][1], q[i][2], 0.0, nrm[0], nrm[1], nrm[2], 0.0, 255.0, ss, l, 0, 0.0, 0.0, 1.0); } }
+                    let bouts: [(i32, [[f64; 3]; 4], [f64; 3]); 2] = if f % 2 == 0 { let (lo, hi) = if f == 0 { (z0, z1) } else { (z1, z0) };
+                        [(k - 1, [[x0, y0, lo], [x0, y0, hi], [x0, y1, hi], [x0, y1, hi]], [-1.0, 0.0, 0.0]), (k + 1, [[x1, y0, lo], [x1, y0, hi], [x1, y1, hi], [x1, y1, hi]], [1.0, 0.0, 0.0])] }
+                        else { let (lo, hi) = if f == 1 { (x0, x1) } else { (x1, x0) };
+                        [(k - W, [[lo, y0, z0], [hi, y0, z0], [hi, y1, z0], [hi, y1, z0]], [0.0, 0.0, -1.0]), (k + W, [[lo, y0, z1], [hi, y0, z1], [hi, y1, z1], [hi, y1, z1]], [0.0, 0.0, 1.0])] };
+                    for (n, t, nn) in bouts { let v = self.vk(n); if is_opaque(v) || BLOCKS[v as usize].model == mdl { continue; } for o in [[0, 1, 2, 3], [3, 2, 1, 0]] { for i in o { water.v(t[i][0], t[i][1], t[i][2], 0.0, nn[0], nn[1], nn[2], 0.0, 255.0, ss, l, 0, 0.0, 0.0, 1.0); } } }
                 }
             }
         } } }
@@ -350,13 +363,14 @@ impl Mesher {
                 for h in [0.12, 0.37, 0.62, 0.87] { wood(o, 0.22, 0.78, h, h + 0.07, 1.0); }
                 return;
             }
+            "verriere_pente" => { return; } // le verre seul : ses carreaux passent avec l'eau
             "verriere" => {
                 // Du verre (les carreaux eux-mêmes passent avec l'eau, translucides) serti d'or : un montant toutes les trois
                 // cases seulement (de grandes vitres) et tout autour du vitrage, sur chaque face qui donne dehors.
                 let or = [0.92, 0.72, 0.3]; let t = 0.07; let me = BLOCKS[b as usize].model; let g = [wx, yi, wz];
                 let same = |dx: i32, dy: i32, dz: i32| BLOCKS[voxel(dx, dy, dz) as usize].model == me;
                 for (dx, dy, dz) in [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] {
-                    if same(dx, dy, dz) || is_opaque(voxel(dx, dy, dz)) { continue; }
+                    if same(dx, dy, dz) || is_opaque(voxel(dx, dy, dz)) || (dy > 0 && BLOCKS[voxel(dx, dy, dz) as usize].model == Some("verriere_pente")) { continue; }
                     let n = [dx, dy, dz]; let ax = if dx != 0 { 0 } else if dy != 0 { 1 } else { 2 }; let (p0, p1) = if n[ax] < 0 { (0.0, t) } else { (1.0 - t, 1.0) };
                     // les deux autres axes : un montant le long de chaque bord de la face, s'il tombe sur la grille ou au bord du vitrage
                     for (e, f) in [((ax + 1) % 3, (ax + 2) % 3), ((ax + 2) % 3, (ax + 1) % 3)] { for side in [0, 1] {

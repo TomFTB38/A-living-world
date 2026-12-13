@@ -1384,13 +1384,17 @@ impl F<'_> {
         for w in w0..=w1 { for u in [u0, u1] { self.n(u, v, w, m); if (w - w0) % 2 == 0 || w == w1 { self.n(u, v + 1, w, m); } } }
     }
     /// Une verrière en berceau (le faîte selon u) sur u0..=u1 × w0..=w1, posée en v, haute de `haut` : une coque d'un bloc
-    /// de verrière (du verre transparent : on n'en voit que le fin cadre d'or des carreaux) ; les pignons des bouts, vitrés.
+    /// de verrière (du verre translucide serti d'or) ; les pignons des bouts, vitrés ; des carreaux en pente adoucissent
+    /// chaque marche d'un bloc.
     fn berceau(&mut self, u0: i32, u1: i32, w0: i32, w1: i32, v: i32, haut: i32, fin: &str) {
         let (r, wc) = ((w1 - w0) as f64 / 2.0 + 0.5, (w0 + w1) as f64 / 2.0);
         let top = |w: i32| v + (haut as f64 * (1.0 - ((w as f64 - wc) / r).powi(2)).max(0.0).sqrt()).round() as i32;
         for w in w0..=w1 { let t = top(w); let bas = if w == w0 || w == w1 { v } else { (top(w - 1).min(top(w + 1)) + 1).clamp(v, t) };
             for u in u0..=u1 { for y in bas..=t { self.n(u, y, w, "verriere"); } let _ = fin; }
             for u in [u0, u1] { for y in v..bas { self.n(u, y, w, "verriere"); } } }
+        // les carreaux en pente sur chaque marche d'un bloc : la voûte paraît courbe
+        for w in w0 + 1..w1 { let tt = top(w); let wn = if (w as f64) < wc { w + 1 } else { w - 1 }; if (w as f64 - wc).abs() < 0.6 || top(wn) != tt + 1 { continue; }
+            for u in u0..=u1 { self.r(u, tt + 1, w, &format!("verriere_pente_{}", if wn > w { 0 } else { 2 }), 0); } }
     }
     /// Un massif de culture : un cadre de planches, la terre au-dedans, la plante sur chaque case.
     fn massif(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32, plante: &str) {
