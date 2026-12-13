@@ -24,7 +24,7 @@ fn les_patrons_batis_respectent_le_catalogue() {
         let fl: Vec<_> = pts.difference(&tenu).take(5).map(|p| (BLOCKS[get(p.0, p.1, p.2) as usize].name, *p)).collect(); assert!(fl.is_empty(), "{id}{} : flotte {fl:?}", var.nom());
         // la porte d'entrée, au milieu de la façade (à un bloc près : B16 la centre sur le logis, sans l'escalier extérieur),
         // au-dessus du soubassement
-        // (les demeures sur soubassement l'ont plus haut et en retrait du perron : couches 1 à 4, rangs d - 7 à d - 2 : B09 l'abrite derrière son portique)
-        let fw = d - 2; assert!((l / 2 - 1..=l / 2 + 1).any(|u| (1..=4).any(|v| (fw - 5..=fw).any(|w| BLOCKS[get(u, v, w) as usize].name.starts_with("door")))), "{id} : la porte d'entrée");
+        // (les demeures sur soubassement l'ont plus haut et en retrait du perron : couches 1 à 4, rangs d - 7 à d - 2 : B09 l'abrite derrière son portique ; B11 la pose sur sa grande terrasse, couche 6)
+        let fw = d - 2; assert!((l / 2 - 1..=l / 2 + 1).any(|u| (1..=6).any(|v| (fw - 5..=fw).any(|w| BLOCKS[get(u, v, w) as usize].name.starts_with("door")))), "{id} : la porte d'entrée");
     }
 }
