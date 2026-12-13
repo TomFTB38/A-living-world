@@ -543,6 +543,8 @@ cube('gold_patina', 'gold_patina', 2.5, 'rock'); forms('gold_patina', 2.5, 'rock
 for (const n of ['marble', 'marble_ivory', 'limestone']) slopes(n, 1.6, 'rock');
 // Le verre des coupoles savantes (académie, observatoire) : un bleu clair et lumineux de ciel, en carreaux sertis.
 cube('dome_glass', 'dome_glass', 0.5, 'rock');
+// Les côtes d'or des coupoles et les toits de pierre en gradins (mausolée) : des pentes d'or patiné et de pierre taillée.
+slopes('gold_patina', 2.5, 'rock'); slopes('stone_bricks', 1.5, 'rock');
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

@@ -1007,3 +1007,13 @@ limestone_valley | Noue de calcaire | batir | 0.9 | 64 | L'angle rentrant, là o
 limestone_ridge | Faîtage de calcaire | batir | 0.6 | 64 | Le sommet en Λ d'un toit à deux pans, dans le sens du regard. |
 limestone_peak | Épi de calcaire | batir | 0.4 | 64 | La pointe qui coiffe un toit en pyramide ou une tour. |
 dome_glass | Verre de coupole | batir | 0.5 | 64 | Des carreaux bleu ciel sertis : les coupoles de l'académie et de l'observatoire. |
+gold_patina_slope | Pente d'or patiné | batir | 1.5 | 64 | Les côtes dorées des coupoles. |
+gold_patina_corner | Arêtier d'or patiné | batir | 1.5 | 64 | Les côtes dorées des coupoles. |
+gold_patina_valley | Noue d'or patiné | batir | 1.5 | 64 | Les côtes dorées des coupoles. |
+gold_patina_ridge | Faîtage d'or patiné | batir | 1.5 | 64 | Les côtes dorées des coupoles. |
+gold_patina_peak | Épi d'or patiné | batir | 1.5 | 64 | Les côtes dorées des coupoles. |
+stone_bricks_slope | Pente de pierre taillée | batir | 1.2 | 64 | Des toits de pierre en gradins. |
+stone_bricks_corner | Arêtier de pierre taillée | batir | 1.2 | 64 | Des toits de pierre en gradins. |
+stone_bricks_valley | Noue de pierre taillée | batir | 1.2 | 64 | Des toits de pierre en gradins. |
+stone_bricks_ridge | Faîtage de pierre taillée | batir | 1.2 | 64 | Des toits de pierre en gradins. |
+stone_bricks_peak | Épi de pierre taillée | batir | 1.2 | 64 | Des toits de pierre en gradins. |
