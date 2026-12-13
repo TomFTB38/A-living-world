@@ -649,12 +649,12 @@ impl F<'_> {
     fn b48(&mut self, var: Var) {
         let p = pal(var); let (m, t, or) = (p.mur, p.taille, p.fin); let plan: Plan = &[(1, 1, 23, 15), (9, 15, 15, 18)];
         self.bx(0, 0, 0, 24, 1, 18, "ashlar"); self.perron(6, 18, 20, 2, "limestone"); self.plancher(plan, 1, p.sol, t); self.corps(plan, 2, 10, m, t);
-        for u in 1..=23 { for w in [1, 15] { if !(w == 15 && (9..=15).contains(&u)) && (u - 1) % 4 != 0 { for y in 9..=10 { self.n(u, y, w, "dome_glass"); } } } } for w in 1..=15 { if (w - 1) % 4 != 0 { for u in [1, 23] { for y in 9..=10 { self.n(u, y, w, "dome_glass"); } } } }
-        for u in (3..=21).step_by(3) { for w in [1, 15] { if w == 15 && (8..=16).contains(&u) { continue; } for y in 3..=5 { self.n(u, y, w, "dome_glass"); } self.r(u, 6, w, "stone_arch", if w == 1 { 2 } else { 0 }); } }
-        for w in (3..=13).step_by(3) { for u in [1, 23] { for y in 3..=5 { self.n(u, y, w, "dome_glass"); } } }
+        for u in 1..=23 { for w in [1, 15] { if !(w == 15 && (9..=15).contains(&u)) && (u - 1) % 4 != 0 { for y in 9..=10 { self.n(u, y, w, "verriere"); } } } } for w in 1..=15 { if (w - 1) % 4 != 0 { for u in [1, 23] { for y in 9..=10 { self.n(u, y, w, "verriere"); } } } }
+        for u in (3..=21).step_by(3) { for w in [1, 15] { if w == 15 && (8..=16).contains(&u) { continue; } for y in 3..=5 { self.n(u, y, w, "verriere"); } self.r(u, 6, w, "stone_arch", if w == 1 { 2 } else { 0 }); } }
+        for w in (3..=13).step_by(3) { for u in [1, 23] { for y in 3..=5 { self.n(u, y, w, "verriere"); } } }
         self.berceau(1, 23, 1, 15, 11, 5, or); self.n(12, 17, 8, "crystal_blue");
         // l'avant-corps : la porte, la baie vitrée, la bannière, le couronnement ; les réverbères, la glycine
-        self.porte(12, 2, 18, 0); for v in 4..=8 { self.n(12, v, 18, "dome_glass"); } self.r(12, 9, 18, "stone_arch", 0); for u in [10, 14] { for v in 4..=8 { self.r(u, v, 19, "banner_green", 0); } }
+        self.porte(12, 2, 18, 0); for v in 4..=8 { self.n(12, v, 18, "verriere"); } self.r(12, 9, 18, "stone_arch", 0); for u in [10, 14] { for v in 4..=8 { self.r(u, v, 19, "banner_green", 0); } }
         for u in 9..=15 { self.n(u, 11, 18, t); } for u in [9, 15] { self.r(u, 12, 18, &format!("{or}_nub"), 0); } self.r(12, 12, 18, &format!("{or}_column"), 0);
         for u in [7, 17] { for v in 0..=1 { self.r(u, v, 20, &format!("{or}_column"), 0); } self.r(u, 2, 20, "lantern", 0); } for u in [8, 16] { self.lianes(u, 2, 9, 16, true); }
         // dedans : le bassin, les allées, les massifs, la mezzanine et son escalier, la glycine qui pend de la galerie
@@ -676,11 +676,11 @@ impl F<'_> {
         self.porte(7, 1, 10, 0); self.r(7, 3, 10, "window_lit", 0); for u in 6..=8 { self.r(u, 4, 10, "stone_arch", 0); } for u in [4, 10] { for v in 2..=5 { self.r(u, v, 11, "banner_violet", 0); } } for u in [2, 12] { self.r(u, 1, 11, "flower_box", 0); }
         for (u, w, f) in [(1, 4, 3), (1, 7, 3), (13, 4, 1), (13, 7, 1)] { for y in 3..=4 { self.r(u, y, w, "window_lit", f); } }
         // le cœur, les conduites, les terminaux
-        self.n(7, 1, 5, or); for y in 2..=5 { self.n(7, y, 5, "dome_glass"); } self.n(7, 6, 5, or); for (du, dw) in [(-1, 0), (1, 0), (0, -1), (0, 1)] { self.r(7 + du, 1, 5 + dw, &format!("{or}_nub"), 0); self.r(7 + du, 6, 5 + dw, &format!("{or}_nub"), 0); }
+        self.n(7, 1, 5, or); for y in 2..=5 { self.n(7, y, 5, "verriere"); } self.n(7, 6, 5, or); for (du, dw) in [(-1, 0), (1, 0), (0, -1), (0, 1)] { self.r(7 + du, 1, 5 + dw, &format!("{or}_nub"), 0); self.r(7 + du, 6, 5 + dw, &format!("{or}_nub"), 0); }
         for u in 2..=12 { if u != 7 { self.r(u, 1, 5, "carpet_blue", 0); } } for w in 2..=9 { if w != 5 { self.r(7, 1, w, "carpet_blue", 0); } }
         for (u, w) in [(3, 3), (11, 3), (3, 8), (11, 8)] { self.r(u, 1, w, "table", 0); }
         // derrière : les réservoirs de verre et leurs conduites d'or
-        for u in [3, 7, 11] { for y in 1..=3 { self.n(u, y, 0, "dome_glass"); } self.r(u, 4, 0, &format!("{or}_nub"), 0); } for u in 4..=10 { if u != 7 { self.r(u, 2, 0, &format!("{or}_moulding"), 0); } }
+        for u in [3, 7, 11] { for y in 1..=3 { self.n(u, y, 0, "verriere"); } self.r(u, 4, 0, &format!("{or}_nub"), 0); } for u in 4..=10 { if u != 7 { self.r(u, 2, 0, &format!("{or}_moulding"), 0); } }
     }
 
 

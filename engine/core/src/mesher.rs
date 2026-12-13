@@ -351,18 +351,21 @@ impl Mesher {
                 return;
             }
             "verriere" => {
-                // Du verre clair : rien que le fin cadre d'or des carreaux, sur chaque face qui donne dehors (deux carreaux de
-                // verrière voisins forment un seul vitrage, sans montant entre eux).
-                let or = [0.9, 0.7, 0.32]; let t = 0.04; let me = BLOCKS[b as usize].model;
+                // Du verre (les carreaux eux-mêmes passent avec l'eau, translucides) serti d'or : un montant toutes les trois
+                // cases seulement (de grandes vitres) et tout autour du vitrage, sur chaque face qui donne dehors.
+                let or = [0.92, 0.72, 0.3]; let t = 0.07; let me = BLOCKS[b as usize].model; let g = [wx, yi, wz];
+                let same = |dx: i32, dy: i32, dz: i32| BLOCKS[voxel(dx, dy, dz) as usize].model == me;
                 for (dx, dy, dz) in [(-1, 0, 0), (1, 0, 0), (0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)] {
-                    if BLOCKS[voxel(dx, dy, dz) as usize].model == me { continue; }
-                    let span = |d: i32| if d < 0 { (0.0, t) } else if d > 0 { (1.0 - t, 1.0) } else { (0.0, 1.0) };
-                    let ((ax, bx_), (ay, by), (az, bz)) = (span(dx), span(dy), span(dz));
-                    // les quatre bords de la face
-                    let bars: Vec<[f64; 6]> = if dx != 0 { vec![[ax, 0.0, 0.0, bx_, t, 1.0], [ax, 1.0 - t, 0.0, bx_, 1.0, 1.0], [ax, 0.0, 0.0, bx_, 1.0, t], [ax, 0.0, 1.0 - t, bx_, 1.0, 1.0]] }
-                        else if dy != 0 { vec![[0.0, ay, 0.0, t, by, 1.0], [1.0 - t, ay, 0.0, 1.0, by, 1.0], [0.0, ay, 0.0, 1.0, by, t], [0.0, ay, 1.0 - t, 1.0, by, 1.0]] }
-                        else { vec![[0.0, 0.0, az, t, 1.0, bz], [1.0 - t, 0.0, az, 1.0, 1.0, bz], [0.0, 0.0, az, 1.0, t, bz], [0.0, 1.0 - t, az, 1.0, 1.0, bz]] };
-                    for q in bars { bx3(o, x + q[0], y + q[1], z + q[2], x + q[3], y + q[4], z + q[5], or[0], or[1], or[2], 0.0, s, l); }
+                    if same(dx, dy, dz) || is_opaque(voxel(dx, dy, dz)) { continue; }
+                    let n = [dx, dy, dz]; let ax = if dx != 0 { 0 } else if dy != 0 { 1 } else { 2 }; let (p0, p1) = if n[ax] < 0 { (0.0, t) } else { (1.0 - t, 1.0) };
+                    // les deux autres axes : un montant le long de chaque bord de la face, s'il tombe sur la grille ou au bord du vitrage
+                    for (e, f) in [((ax + 1) % 3, (ax + 2) % 3), ((ax + 2) % 3, (ax + 1) % 3)] { for side in [0, 1] {
+                        let mut d = [0, 0, 0]; d[e] = if side == 0 { -1 } else { 1 }; let bord = !same(d[0], d[1], d[2]);
+                        if !bord && (g[e] + side).rem_euclid(3) != 0 { continue; }
+                        let mut lo = [0.0f64; 3]; let mut hi = [1.0f64; 3]; lo[ax] = p0; hi[ax] = p1;
+                        if side == 0 { lo[e] = 0.0; hi[e] = t; } else { lo[e] = 1.0 - t; hi[e] = 1.0; } let _ = f;
+                        bx3(o, x + lo[0], y + lo[1], z + lo[2], x + hi[0], y + hi[1], z + hi[2], or[0], or[1], or[2], 0.0, s, l);
+                    } }
                 }
                 return;
             }
