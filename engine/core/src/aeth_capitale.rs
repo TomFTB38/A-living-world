@@ -393,7 +393,7 @@ impl F<'_> {
         self.plancher(plan, 1, p.sol, p.taille); self.corps(plan, 2, 12, p.mur, p.taille); self.plancher(plan, 8, p.sol, p.taille);
         // la cour : le jardin, les allées, la fontaine ; les arcades du rez-de-chaussée sur la cour (une pile, un arc)
         self.bx(cour.0, 1, cour.1, cour.2, 1, cour.3, "grass"); self.bx(14, 1, cour.1, 14, 1, cour.3, "setts"); self.bx(cour.0, 1, 10, cour.2, 1, 11, "setts");
-        for u in 12..=16 { for w in [9, 12] { self.n(u, 2, w, "limestone_slab"); } } for w in 10..=11 { self.n(12, 2, w, "limestone_slab"); self.n(16, 2, w, "limestone_slab"); } self.bx(13, 1, 10, 15, 1, 11, "water"); self.colonnette(14, 10, 2, 4, p.fin, p.taille); self.n(14, 5, 10, "water");
+        for u in 12..=16 { for w in [9, 12] { self.n(u, 2, w, "limestone_slab"); } } for w in 10..=11 { self.n(12, 2, w, "limestone_slab"); self.n(16, 2, w, "limestone_slab"); } self.bx(13, 1, 10, 15, 1, 11, "water"); self.colonnette(14, 10, 2, 4, p.fin, p.taille); self.r(14, 5, 10, &format!("{}_nub", p.fin), 0);
         for (u, w) in [(10, 8), (18, 8), (10, 13), (18, 13)] { self.cypres(u, 2, w, 3); } self.r(12, 2, 8, "bench", 0); self.r(16, 2, 13, "bench", 2);
         // les toits : une croupe par aile (elles se raccordent), les frontons de l'entrée et des pavillons ; les souches
         self.croupe(0, 28, 0, 7, 13, toit, 18); self.croupe(0, 28, 14, 23, 13, toit, 18); self.croupe(0, 9, 6, 15, 13, toit, 17); self.croupe(19, 28, 6, 15, 13, toit, 17);
@@ -426,10 +426,11 @@ impl F<'_> {
         // l'ancrage : la roche (pierre et moellons), plus étroite en bas sur les flancs et le devant (le fond tient à la falaise)
         for u in 0..l { for w in 0..d { let e = u.min(l - 1 - u).min(d - 1 - w); let bas = if e == 0 { 2 } else if e == 1 { 1 } else { 0 };
             for v in bas..=4 { let roc = if crate::noise::hash_float(u, v, w, 91) < 0.35 { "fieldstone" } else { "stone" }; self.n(u, v, w, roc); } } }
-        // les arcades de la roche (deux avec leur cascade), l'escalier taillé au milieu
+        // les arcades de la roche (deux avec leur cascade, l'eau tenue dans une fente derrière un verre d'Éther : l'eau coule
+        // dans le jeu, une cascade libre noierait le parvis), l'escalier taillé au milieu
         for (u0, eau) in [(3, true), (7, false), (17, false), (21, true)] { self.air(u0, 0, 18, u0 + 2, 3, 20); self.bx(u0, 0, 17, u0 + 2, 3, 17, p.taille);
             for u in u0..=u0 + 2 { self.r(u, 3, 20, "stone_arch", 0); } self.n(u0 - 1, 3, 20, p.taille); self.n(u0 + 3, 3, 20, p.taille);
-            if eau { for v in 0..=4 { self.n(u0 + 1, v, 18, "water"); } } }
+            if eau { self.bx(u0, 0, 18, u0, 3, 18, p.taille); self.bx(u0 + 2, 0, 18, u0 + 2, 3, 18, p.taille); for v in 0..=4 { self.n(u0 + 1, v, 18, "water"); } for v in 0..=3 { self.n(u0 + 1, v, 19, "aether_glass"); } } }
         for k in 0..5 { self.air(12, k, 20 - k, 14, 8, 20 - k); self.bx(12, 0, 20 - k, 14, k - 1, 20 - k, "limestone"); for u in 12..=14 { self.r(u, k, 20 - k, "limestone_stairs", 2); } }
         for k in 0..5 { self.n(11, k + 1, 20 - k, p.taille); self.n(15, k + 1, 20 - k, p.taille); }
         // la grande terrasse (dalle 5) et les plans des quatre niveaux, chacun en retrait
@@ -1035,7 +1036,7 @@ impl F<'_> {
                 else if a >= c { self.r(x, y, z, &format!("{t}_slope"), if du > 0 { 3 } else { 1 }); } else { self.r(x, y, z, &format!("{t}_slope"), if dw > 0 { 2 } else { 0 }); } } } }
         self.r(cu, v + r + 1, cw, &format!("{fin}_nub"), 0);
     }
-    /// Une fontaine de parvis : la vasque (dalles) autour de l'eau, une colonnette au milieu.
+    /// Une fontaine de parvis : la vasque (dalles, pleines : elles retiennent l'eau, qui coule dans le jeu) autour de l'eau.
     fn vasque(&mut self, u: i32, v: i32, w: i32) { for du in -1..=1 { for dw in -1..=1 { if (du, dw) != (0, 0) { self.r(u + du, v, w + dw, "limestone_slab", 0); } } } self.n(u, v, w, "water"); }
     /// Un fronton sur rue (faîte selon w, sur u0..=u1 × w0..=w1, de la couche v) : ses pans, sa rive blanche sur le rang
     /// w1, le tympan (`tympan`, au rang `rang`) et son oculus ; il s'efface là où un toit plus haut passe déjà.
