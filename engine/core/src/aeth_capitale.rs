@@ -72,8 +72,8 @@ pub const REGISTRE: [Patron; 50] = [
     p("B41", "Grand temple de l'Éther", "sacré", (39, 31, 34), &["ffd902d2"], EnCours, ""),
     p("B42", "Petit sanctuaire", "sacré", (13, 13, 12), &["3afb9f4b"], EnCours, ""),
     p("B43", "Mausolée ancestral", "sacré", (21, 17, 17), &["95680d8b"], EnCours, ""),
-    p("B44", "Grande bibliothèque", "culturel", (29, 23, 25), &["bd22f58f", "4d522985", "3c1da049", "0f0034ef"], AFaire, "« Bibliothèque sacrée » 31 × 23 × 22 (3c1da049) : on suit le catalogue."),
-    p("B45", "Théâtre d'Aethéria", "culturel", (35, 29, 22), &["e2bb81c7", "d411fb6e"], AFaire, "« Oratoire des Jardins » (f302c6bd) : hors catalogue, mis de côté."),
+    p("B44", "Grande bibliothèque", "culturel", (29, 23, 25), &["bd22f58f", "4d522985", "3c1da049", "0f0034ef"], EnCours, "« Bibliothèque sacrée » 31 × 23 × 22 (3c1da049) : on suit le catalogue."),
+    p("B45", "Théâtre d'Aethéria", "culturel", (35, 29, 22), &["e2bb81c7", "d411fb6e"], EnCours, "« Oratoire des Jardins » (f302c6bd) : hors catalogue, mis de côté."),
     p("B46", "Serre d'Éther", "agricole", (17, 13, 11), &["046836e0", "858ff5bc", "c364be9b"], AFaire, "« Cloître de méditation » (31476cc1) : hors catalogue, mis de côté."),
     p("B47", "Ferme urbaine", "agricole", (19, 17, 10), &["0b026793"], AFaire, ""),
     p("B48", "Jardin botanique couvert", "agricole", (25, 21, 17), &["ca9c4f00"], AFaire, ""),
@@ -161,7 +161,7 @@ impl F<'_> {
     /// Pose un patron du catalogue (son coin nord-ouest à l'origine de `F`).
     pub fn patron(&mut self, id: &str, v: Var) {
         RIVE.with(|r| r.set(if v == Var::B { "limestone" } else { "marble" })); TOITS.with(|t| t.borrow_mut().clear());
-        match id { "B02" => self.b02(v), "B03" => self.b03(v), "B04" => self.b04(v), "B05" => self.b05(v), "B06" => self.b06(v), "B07" => self.b07(v), "B08" => self.b08(v), "B09" => self.b09(v), "B10" => self.b10(v), "B11" => self.b11(v), "B12" => self.b12(v), "B13" => self.b13(v), "B14" => self.b14(v), "B15" => self.b15(v), "B16" => self.b16(v), "B17" => self.b17(v), "B18" => self.b18(v), "B19" => self.b19(v), "B20" => self.b20(v), "B21" => self.b21(v), "B22" => self.b22(v), "B23" => self.b23(v), "B24" => self.b24(v), "B25" => self.b25(v), "B26" => self.b26(v), "B27" => self.b27(v), "B28" => self.b28(v), "B29" => self.b29(v), "B30" => self.b30(v), "B31" => self.b31(v), "B32" => self.b32(v), "B33" => self.b33(v), "B34" => self.b34(v), "B35" => self.b35(v), "B36" => self.b36(v), "B37" => self.b37(v), "B38" => self.b38(v), "B39" => self.b39(v), "B40" => self.b40(v), "B41" => self.b41(v), "B42" => self.b42(v), "B43" => self.b43(v), _ => panic!("le patron {id} n'est pas encore bâti") }
+        match id { "B02" => self.b02(v), "B03" => self.b03(v), "B04" => self.b04(v), "B05" => self.b05(v), "B06" => self.b06(v), "B07" => self.b07(v), "B08" => self.b08(v), "B09" => self.b09(v), "B10" => self.b10(v), "B11" => self.b11(v), "B12" => self.b12(v), "B13" => self.b13(v), "B14" => self.b14(v), "B15" => self.b15(v), "B16" => self.b16(v), "B17" => self.b17(v), "B18" => self.b18(v), "B19" => self.b19(v), "B20" => self.b20(v), "B21" => self.b21(v), "B22" => self.b22(v), "B23" => self.b23(v), "B24" => self.b24(v), "B25" => self.b25(v), "B26" => self.b26(v), "B27" => self.b27(v), "B28" => self.b28(v), "B29" => self.b29(v), "B30" => self.b30(v), "B31" => self.b31(v), "B32" => self.b32(v), "B33" => self.b33(v), "B34" => self.b34(v), "B35" => self.b35(v), "B36" => self.b36(v), "B37" => self.b37(v), "B38" => self.b38(v), "B39" => self.b39(v), "B40" => self.b40(v), "B41" => self.b41(v), "B42" => self.b42(v), "B43" => self.b43(v), "B44" => self.b44(v), "B45" => self.b45(v), _ => panic!("le patron {id} n'est pas encore bâti") }
     }
 
     /// B02 — Pavillon royal (23 × 19 × 15). Pavillon de réception de la cour : soubassement (0 à 1), rez-de-chaussée (2 à 6 :
@@ -509,6 +509,72 @@ impl F<'_> {
         self.air(2, 0, 2, 18, 2, 10); self.air(9, 3, 6, 11, 3, 9); self.bx(9, 0, 8, 11, 1, 9, "ashlar");
         for u in 9..=11 { self.r(u, 2, 9, "limestone_stairs", 0); self.r(u, 1, 8, "limestone_stairs", 0); self.r(u, 0, 7, "limestone_stairs", 0); }
         for (u, w) in [(3, 3), (3, 7), (17, 3), (17, 7), (6, 3), (14, 3)] { self.bx(u, 0, w, u, 0, w + 1, "polished_stone"); for ww in w..=w + 1 { self.r(u, 1, ww, &format!("{or}_sill"), 0); } }
+    }
+
+    /// Remplit le dessous d'un toit à deux pans (faîte selon u) de pierre : sans comble creux, pas de poche qu'on ne puisse
+    /// atteindre ; les pentes déjà posées restent (on ne remplit que l'air).
+    fn comble_u(&mut self, u0: i32, u1: i32, w0: i32, w1: i32, v: i32, hmax: i32, m: &str) {
+        for k in 0.. { let (a, b, y) = (w0 + k + 1, w1 - k - 1, v + k); if a > b || y > hmax { break; } self.bx(u0 + 1, y, a, u1 - 1, y, b, m); }
+    }
+    /// Le même sous un pignon à faîte selon w (de w0 à w1).
+    fn comble_w(&mut self, u0: i32, u1: i32, w0: i32, w1: i32, v: i32, hmax: i32, m: &str) {
+        for k in 0.. { let (a, b, y) = (u0 + k + 1, u1 - k - 1, v + k); if a > b || y > hmax { break; } self.bx(a, y, w0, b, y, w1 - 1, m); }
+    }
+
+    /// B44 — Grande bibliothèque (29 × 23 × 25) : trois niveaux de rayonnages (accueil et collections, salles de lecture,
+    /// lecture haute), le grand toit d'ardoise à deux pans et ses lucarnes à pignon, l'avant-corps à pignon et son grand
+    /// vitrail en arc, les croix d'or aux faîtes, les bannières bleues au livre, la glycine et les bancs du parvis.
+    fn b44(&mut self, var: Var) {
+        let p = pal(var); let (m, t, or, toit) = (p.mur, p.taille, p.fin, "roof_tiles"); let plan: Plan = &[(2, 1, 26, 16), (9, 16, 19, 20)]; let sols = [1, 6, 11, 16];
+        self.bx(0, 0, 0, 28, 1, 20, "ashlar"); self.perron(11, 17, 22, 2, "limestone");
+        for &f in &sols[..3] { self.plancher(plan, f, p.sol, t); } self.corps(plan, 2, 15, m, t); self.plancher(plan, 16, t, t);
+        // le toit d'ardoise, ses lucarnes, le pignon de l'avant-corps (plein dessous), les croix d'or
+        self.toit_u(1, 27, 0, 17, 16, toit, Some(m), 24); self.comble_u(1, 27, 0, 17, 16, 24, t);
+        for u0 in [3, 21] { self.pignon_toit(u0, u0 + 4, 13, 18, 16, toit, Some((m, &[18])), 24, Some((16, 17, 24))); self.comble_w(u0, u0 + 4, 13, 18, 16, 24, t); self.r(u0 + 2, 17, 18, "window_lit", 0); }
+        self.pignon_toit(8, 20, 10, 21, 16, toit, Some((m, &[21])), 24, Some((16, 17, 24))); self.comble_w(8, 20, 10, 21, 16, 24, t);
+        self.r(14, 23, 21, &format!("{or}_column"), 0); for (u, v, w) in [(14, 24, 21), (5, 19, 18), (23, 19, 18)] { self.r(u, v, w, &format!("{or}_column"), 0); self.r(u, v + 1, w, &format!("{or}_nub"), 0); }
+        // la façade : la porte, le grand vitrail en arc au-dessus, le livre d'or, les bannières, la glycine
+        self.porte(14, 2, 20, 0); for v in 7..=14 { for u in 12..=16 { self.n(u, v, 20, if (u + v) % 5 == 0 { "stained_glass_amber" } else { "dome_glass" }); } } for u in 12..=16 { self.r(u, 15, 20, "stone_arch", 0); }
+        self.r(14, 18, 21, &format!("{or}_nub"), 0); for (u, v) in [(13, 17), (15, 17)] { self.r(u, v, 21, &format!("{or}_cladding"), 0); }
+        for u in [10, 18] { for v in 4..=8 { self.r(u, v, 21, "banner_blue", 0); } } for u in [9, 19] { self.lianes(u, 2, 12, 21, true); }
+        for u in [3, 25] { self.r(u, 0, 21, "bench", 0); } for u in [1, 27] { self.cypres(u, 2, 20, 3); } for u in [5, 7, 21, 23] { self.r(u, 2, 17, p.fleurs, 0); }
+        // les baies cintrées de chaque niveau
+        for (i, &f) in sols[..3].iter().enumerate() { self.baies(plan, f + 2, 2, 2, &[(14, 20)], i != 1); }
+        // dedans : les escaliers ; les rayonnages en épis, les tables de lecture, les lustres
+        for (i, (u0, du)) in [(3, 1), (25, -1)].into_iter().enumerate() { let (a, b) = (sols[i], sols[i + 1]); let k = b - a - 1;
+            self.air(u0.min(u0 + du * (k - 1)), b, 2, u0.max(u0 + du * (k - 1)), b, 2); self.marches(u0, 2, a + 1, du, 0, k, 1, "planks_stairs"); for j in 1..k { self.bx(u0 + du * j, a + 1, 2, u0 + du * j, a + j, 2, "planks"); } }
+        for &f in &sols[..3] { let v = f + 1; for w in [5, 8, 11] { for u in (4..=8).chain(20..=24) { self.n(u, v, w, "bookshelf"); self.n(u, v + 1, w, "bookshelf"); } }
+            for u in 12..=16 { self.r(u, v, 8, "table", 0); self.r(u, v, 11, "table", 0); } for u in [12, 14, 16] { self.r(u, v, 7, "chair", 0); self.r(u, v, 12, "chair", 2); } self.r(14, f + 4, 9, "chandelier", 0); }
+        for w in 3..=19 { self.r(14, 2, w, "carpet_blue", 0); }
+    }
+
+    /// B45 — Théâtre d'Aethéria (35 × 29 × 22) : la grande salle (la scène surélevée au fond derrière son cadre de scène
+    /// aux rideaux rouges, les rangées de sièges), le foyer sur deux niveaux dans l'avant-corps, les deux tourelles de
+    /// façade ; le grand toit à deux pans, le pignon de l'avant-corps aux masques d'or, le portail cintré, le perron au tapis
+    /// rouge, les bannières pourpres, les réverbères et les cerisiers.
+    fn b45(&mut self, var: Var) {
+        let p = pal(var); let (m, t, or, toit) = (p.mur, p.taille, p.fin, "roof_tiles"); let plan: Plan = &[(2, 1, 32, 22), (10, 22, 24, 26)];
+        self.bx(0, 0, 0, 34, 1, 26, "ashlar"); self.perron(14, 20, 28, 2, "limestone"); self.perron(3, 6, 28, 2, "limestone"); self.perron(28, 31, 28, 2, "limestone"); for w in 27..=28 { self.r(17, if w == 27 { 1 } else { 0 }, w, "carpet_red", 0); }
+        self.plancher(plan, 1, p.sol, t); self.corps(plan, 2, 13, m, t); self.plancher(plan, 14, t, t); self.plancher(&[(10, 23, 24, 26)], 7, p.sol, t);
+        // les toits : la grande salle, le pignon de l'avant-corps (pleins dessous), les tourelles ; les masques d'or
+        self.toit_u(1, 33, 0, 23, 14, toit, Some(m), 21); self.comble_u(1, 33, 0, 23, 14, 21, t);
+        self.pignon_toit(9, 25, 16, 27, 14, toit, Some((m, &[27])), 21, Some((14, 23, 21))); self.comble_w(9, 25, 16, 27, 14, 21, t);
+        for u in [8, 26] { self.tourelle(u, 24, 2, 13, m, toit, or); }
+        for (u, v) in [(16, 16), (18, 16)] { self.n(u, v, 27, or); self.r(u, v + 1, 27, &format!("{or}_nub"), 0); } self.r(17, 22, 27, &format!("{or}_nub"), 0);
+        // la façade : le portail cintré, la porte, les vitraux, les bannières, les réverbères, les cerisiers
+        self.porte(17, 2, 26, 0); for v in 4..=5 { self.r(17, v, 26, "window_lit", 0); } for u in 15..=19 { self.r(u, 6, 26, "stone_arch", 0); } for u in [15, 16, 18, 19] { for v in 2..=5 { self.n(u, v, 26, "dome_glass"); } }
+        for u in [12, 22] { for v in 4..=11 { self.r(u, v, 27, "banner_violet", 0); } } for u in [13, 21] { for v in 0..=1 { self.r(u, v, 28, &format!("{or}_column"), 0); } self.r(u, 2, 28, "lantern", 0); }
+        for u in [2, 32] { self.cypres(u, 2, 25, 3); } self.cordon(10, 24, 7, 27, or); self.cordon(2, 32, 13, 23, or);
+        self.baies(plan, 4, 3, 3, &[(17, 26)], true); self.baies(plan, 9, 2, 3, &[(17, 26)], false);
+        // la salle : la scène, le cadre de scène et ses rideaux, les sièges ; l'entrée depuis le foyer
+        self.bx(3, 2, 2, 31, 3, 7, "planks_dark"); self.bx(3, 4, 8, 31, 13, 8, m); self.air(9, 4, 8, 25, 11, 8);
+        for u in [9, 10, 24, 25] { for v in 5..=11 { self.r(u, v, 8, "banner_red", 0); } } for u in 11..=23 { self.r(u, 11, 8, "banner_red", 0); } for u in 16..=18 { self.r(u, 2, 8, "planks_stairs", 2); }
+        for w in (12..=20).step_by(2) { for u in (5..=14).chain(20..=29) { self.r(u, 2, w, "chair", 2); } }
+        for w in 10..=21 { self.r(17, 2, w, "carpet_red", 0); }
+        for (u, w) in [(10, 15), (24, 15)] { self.r(u, 13, w, "chandelier", 0); }
+        // le foyer : l'escalier vers l'étage, les banquettes, le lustre
+        self.air(11, 7, 23, 15, 7, 23); self.marches(11, 23, 2, 1, 0, 5, 1, "planks_stairs"); for j in 1..5 { self.bx(11 + j, 2, 23, 11 + j, 1 + j, 23, "planks"); }
+        for u in [20, 22] { self.r(u, 2, 25, "bench", 0); } self.r(17, 6, 24, "chandelier", 0); for u in [12, 22] { self.r(u, 8, 25, "armchair", 0); }
     }
 
     /// B08 — Maison de notable (19 × 15 × 16). Sur une terrasse de pierre (couches 0 et 1) bordée de balustres, un corps de
