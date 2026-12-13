@@ -1006,3 +1006,4 @@ limestone_corner | Arêtier de calcaire | batir | 0.9 | 64 | L'angle sortant d'u
 limestone_valley | Noue de calcaire | batir | 0.9 | 64 | L'angle rentrant, là où deux pans se rencontrent. R : un quart de tour. |
 limestone_ridge | Faîtage de calcaire | batir | 0.6 | 64 | Le sommet en Λ d'un toit à deux pans, dans le sens du regard. |
 limestone_peak | Épi de calcaire | batir | 0.4 | 64 | La pointe qui coiffe un toit en pyramide ou une tour. |
+dome_glass | Verre de coupole | batir | 0.5 | 64 | Des carreaux bleu ciel sertis : les coupoles de l'académie et de l'observatoire. |

@@ -25,7 +25,7 @@ export const MATERIALS = ['grass_top', 'grass_side', 'dirt', 'path', 'stone', 'm
   'lime_masonry', 'rubble', 'beam_end', 'boards', 'tiles_moss', 'path_top', 'flowstone',
   'basalt', 'obsidian', 'lava', 'magma', 'crystal_violet', 'crystal_blue', 'crystal_pink', 'crystal_white', 'abyss_rock', 'glow_moss', 'mycelium', 'mushroom_stem', 'cap_red', 'cap_violet', 'cap_blue', 'gills', 'ice_blue', 'rail_bed', 'leaf_cherry', 'leaf_maple_red', 'leaf_maple_orange', 'leaf_birch_gold', 'turf', 'aether_pane', 'aether_gold', 'aether_alloy', 'aether_rune', 'aether_alloy_diag', 'aether_alloy_chevron', 'aether_alloy_lattice', 'aether_alloy_circuit',
   // La palette officielle de la capitale : marbre veiné, marbre poli, frise de grecques, bronze antique.
-  'marble_veined', 'marble_polished', 'marble_frieze', 'bronze', 'gold_patina'];
+  'marble_veined', 'marble_polished', 'marble_frieze', 'bronze', 'gold_patina', 'dome_glass'];
 export const matLayer = (name) => MATERIALS.indexOf(name) * VARIANTS;
 
 const defs = [
@@ -541,6 +541,8 @@ defs.push(['window_lit', 'deco', null, 0.5, { model: 'window', solid: true, cat:
 cube('gold_patina', 'gold_patina', 2.5, 'rock'); forms('gold_patina', 2.5, 'rock'); fines('gold_patina', 2.5, 'rock');
 // Les rives blanches des toits (bordures des pignons) : des pentes de marbre, de marbre ivoire et de calcaire.
 for (const n of ['marble', 'marble_ivory', 'limestone']) slopes(n, 1.6, 'rock');
+// Le verre des coupoles savantes (académie, observatoire) : un bleu clair et lumineux de ciel, en carreaux sertis.
+cube('dome_glass', 'dome_glass', 0.5, 'rock');
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

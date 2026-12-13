@@ -1113,8 +1113,8 @@ impl F<'_> {
     fn coupole_verre(&mut self, cu: i32, cw: i32, v: i32, r: i32, fin: &str) {
         let rad = |k: i32| if k > r { -1.0 } else { (((r as f64 + 0.5).powi(2)) - (k * k) as f64).max(0.0).sqrt() };
         for k in 0..=r { let (rr, up) = (rad(k), rad(k + 1)); for du in -r..=r { for dw in -r..=r { let dd = ((du * du + dw * dw) as f64).sqrt(); if dd > rr { continue; }
-            let (x, y, z) = (cu + du, v + k, cw + dw); if dd <= up - 1.0 { self.n(x, y, z, "stained_glass_blue"); continue; }
-            let cote = du == 0 || dw == 0 || du.abs() == dw.abs(); self.n(x, y, z, if cote { fin } else { "stained_glass_blue" }); } } }
+            let (x, y, z) = (cu + du, v + k, cw + dw); if dd <= up - 1.0 { self.n(x, y, z, "dome_glass"); continue; }
+            let cote = du == 0 || dw == 0 || du.abs() == dw.abs(); self.n(x, y, z, if cote { fin } else { "dome_glass" }); } } }
         self.r(cu, v + r + 1, cw, &format!("{fin}_nub"), 0);
     }
     /// Une tourelle d'angle : un fût plein de 3 × 3 (h couches, une baie éclairée sur chaque face en haut), son toit en
