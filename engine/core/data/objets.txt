@@ -991,3 +991,18 @@ gold_patina_pilaster | Pilastre d'or patiné | batir | 0.5 | 64 | Un demi de lar
 gold_patina_quoin | Chaîne d'angle d'or patiné | batir | 0.5 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
 gold_patina_nub | Dé d'or patiné | batir | 0.5 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
 gold_patina_column | Colonnette d'or patiné | batir | 0.5 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+marble_slope | Pente de marbre | batir | 0.9 | 64 | Une pente à 45°, pour les rives blanches des toits ; sous un plafond, elle se renverse. On y marche. |
+marble_corner | Arêtier de marbre | batir | 0.9 | 64 | L'angle sortant d'une croupe ou d'une pyramide. R : un quart de tour. |
+marble_valley | Noue de marbre | batir | 0.9 | 64 | L'angle rentrant, là où deux pans se rencontrent. R : un quart de tour. |
+marble_ridge | Faîtage de marbre | batir | 0.6 | 64 | Le sommet en Λ d'un toit à deux pans, dans le sens du regard. |
+marble_peak | Épi de marbre | batir | 0.4 | 64 | La pointe qui coiffe un toit en pyramide ou une tour. |
+marble_ivory_slope | Pente de marbre ivoire | batir | 0.9 | 64 | Une pente à 45°, pour les rives blanches des toits ; sous un plafond, elle se renverse. On y marche. |
+marble_ivory_corner | Arêtier de marbre ivoire | batir | 0.9 | 64 | L'angle sortant d'une croupe ou d'une pyramide. R : un quart de tour. |
+marble_ivory_valley | Noue de marbre ivoire | batir | 0.9 | 64 | L'angle rentrant, là où deux pans se rencontrent. R : un quart de tour. |
+marble_ivory_ridge | Faîtage de marbre ivoire | batir | 0.6 | 64 | Le sommet en Λ d'un toit à deux pans, dans le sens du regard. |
+marble_ivory_peak | Épi de marbre ivoire | batir | 0.4 | 64 | La pointe qui coiffe un toit en pyramide ou une tour. |
+limestone_slope | Pente de calcaire | batir | 0.9 | 64 | Une pente à 45°, pour les rives blanches des toits ; sous un plafond, elle se renverse. On y marche. |
+limestone_corner | Arêtier de calcaire | batir | 0.9 | 64 | L'angle sortant d'une croupe ou d'une pyramide. R : un quart de tour. |
+limestone_valley | Noue de calcaire | batir | 0.9 | 64 | L'angle rentrant, là où deux pans se rencontrent. R : un quart de tour. |
+limestone_ridge | Faîtage de calcaire | batir | 0.6 | 64 | Le sommet en Λ d'un toit à deux pans, dans le sens du regard. |
+limestone_peak | Épi de calcaire | batir | 0.4 | 64 | La pointe qui coiffe un toit en pyramide ou une tour. |

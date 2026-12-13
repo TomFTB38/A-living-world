@@ -112,6 +112,12 @@ pub fn officiel(id: Id, v: Var, h: u32) -> Id {
     id
 }
 
+thread_local! {
+    /// La matière des rives (les bordures des toits à pignon) du patron en cours : des pentes blanches, jamais des blocs.
+    static RIVE: std::cell::Cell<&'static str> = const { std::cell::Cell::new("marble") };
+}
+fn rive() -> &'static str { RIVE.with(|r| r.get()) }
+
 impl F<'_> {
     /// Un bloc tel quel, tourné (sans le style du quartier : la bannière bleue reste bleue).
     fn r(&mut self, u: i32, v: i32, w: i32, n: &str, f: u8) { let b = by_name(n).unwrap_or_else(|| panic!("bloc inconnu : {n}")); let id: Id = variant(b, (f + self.rot) % 4, false, false, false); let p = self.at(u, v, w); self.b.put_id(p, p, id); }
@@ -141,6 +147,7 @@ impl F<'_> {
 
     /// Pose un patron du catalogue (son coin nord-ouest à l'origine de `F`).
     pub fn patron(&mut self, id: &str, v: Var) {
+        RIVE.with(|r| r.set(if v == Var::B { "limestone" } else { "marble" }));
         match id { "B12" => self.b12(v), "B13" => self.b13(v), "B14" => self.b14(v), "B15" => self.b15(v), "B16" => self.b16(v), "B17" => self.b17(v), "B18" => self.b18(v), "B19" => self.b19(v), "B20" => self.b20(v), "B21" => self.b21(v), "B22" => self.b22(v), "B23" => self.b23(v), "B24" => self.b24(v), "B25" => self.b25(v), "B26" => self.b26(v), "B27" => self.b27(v), "B28" => self.b28(v), "B29" => self.b29(v), "B30" => self.b30(v), "B31" => self.b31(v), "B32" => self.b32(v), "B33" => self.b33(v), _ => panic!("le patron {id} n'est pas encore bâti") }
     }
 
@@ -666,9 +673,11 @@ impl F<'_> {
     /// v : à chaque couche, une pente de chaque côté ; le faîtage quand les pans se rejoignent sur une case ; à la couche
     /// `hmax`, ce qui reste entre les pans est plein. Les pignons (u0 et u1) sont remplis de `pignon` sous les pentes.
     fn toit_u(&mut self, u0: i32, u1: i32, w0: i32, w1: i32, v: i32, t: &str, pignon: Option<&str>, hmax: i32) {
-        let (pente, faite) = (format!("{t}_slope"), format!("{t}_ridge"));
+        // les deux colonnes des bouts (u0, u1) sont les rives : les mêmes pentes, en blanc
+        let (pente, faite) = (format!("{t}_slope"), format!("{t}_ridge")); let rv = rive(); let (rpente, rfaite, rdessus) = (format!("{rv}_slope"), format!("{rv}_ridge"), format!("{rv}_slab"));
         for k in 0.. { let (a, b, y) = (w0 + k, w1 - k, v + k); if a > b { break; }
-            for u in u0..=u1 { if a < b { self.r(u, y, a, &pente, 0); self.r(u, y, b, &pente, 2); } else { self.r(u, y, a, &faite, 0); } if y == hmax { for w in a + 1..b { self.n(u, y, w, t); } } }
+            for u in u0..=u1 { let bout = u == u0 || u == u1; let (pe, fa) = if bout { (&rpente, &rfaite) } else { (&pente, &faite) };
+                if a < b { self.r(u, y, a, pe, 0); self.r(u, y, b, pe, 2); } else { self.r(u, y, a, fa, 0); } if y == hmax { for w in a + 1..b { if bout { self.n(u, y, w, &rdessus); } else { self.n(u, y, w, t); } } } }
             if let Some(g) = pignon { if y < hmax { for u in [u0, u1] { for w in a + 1..b { self.n(u, y, w, g); } } } }
             if y == hmax || a + 1 >= b { break; } }
     }
@@ -680,12 +689,15 @@ impl F<'_> {
     /// où le pan principal passe au-dessus, le pignon s'arrête (la pente principale reste dessous, cachée, là où le pignon
     /// est plus haut). Plus de gradins à la jonction des deux toits.
     fn pignon_toit(&mut self, u0: i32, u1: i32, w0: i32, w1: i32, v: i32, t: &str, pignon: Option<(&str, &[i32])>, hmax: i32, princ: Option<(i32, i32, i32)>) {
-        let (pente, faite) = (format!("{t}_slope"), format!("{t}_ridge"));
+        // les rangs des bouts sont les rives (blanches) : w1 seul pour un pignon sur rue (son autre bout entre dans le toit
+        // principal), w0 et w1 pour un toit à faîte selon w
+        let (pente, faite) = (format!("{t}_slope"), format!("{t}_ridge")); let rv = rive(); let (rpente, rfaite, rdessus) = (format!("{rv}_slope"), format!("{rv}_ridge"), format!("{rv}_slab"));
         let hm = |w: i32| princ.and_then(|(v0, wb, hx)| if w <= wb { Some((v0 + wb - w).min(hx)) } else { None });
         for k in 0.. { let (a, b, y) = (u0 + k, u1 - k, v + k); if a > b { break; }
             for w in w0..=w1 { let m = hm(w); if m.is_some_and(|m| m > y) { continue; }
+                let bout = w == w1 || (princ.is_none() && w == w0); let (pe, fa) = if bout { (&rpente, &rfaite) } else { (&pente, &faite) };
                 let pose = |me: &mut Self, u: i32, n: &str, f: u8| me.r(u, y, w, n, f);
-                if a < b { pose(self, a, &pente, 1); pose(self, b, &pente, 3); } else { pose(self, a, &faite, 1); } if y == hmax { for u in a + 1..b { pose(self, u, t, 0); } } }
+                if a < b { pose(self, a, pe, 1); pose(self, b, pe, 3); } else { pose(self, a, fa, 1); } if y == hmax { for u in a + 1..b { if bout { self.n(u, y, w, &rdessus); } else { pose(self, u, t, 0); } } } }
             if let Some((g, rangs)) = pignon { if y < hmax { for &w in rangs { for u in a + 1..b { self.n(u, y, w, g); } } } }
             if y == hmax || a + 1 >= b { break; } }
     }
@@ -1094,7 +1106,7 @@ impl F<'_> {
         for u in 0..l { for (v, wn, ws) in [(4, 0, fw), (5, 1, 6), (6, 2, 5)] { self.r(u, v, wn, &pente, 0); self.r(u, v, ws, &pente, 2); } self.n(u, 6, 3, toit); self.r(u, 6, 4, &faite, 0); }
         for u in [0, l - 1] { self.bx(u, 4, 1, u, 4, fw - 1, "plaster"); self.bx(u, 5, 2, u, 5, 5, "plaster"); self.n(u, 4, 4, "planks_dark"); self.n(u, 5, 4, "planks_dark"); }
         // les rives maçonnées des pignons, comme sur la planche : la pierre claire suit les pentes en gradins
-        for u in [0, l - 1] { for (v, w) in [(4, 0), (5, 1), (6, 2), (6, 3), (6, 4), (6, 5), (5, 6), (4, fw)] { self.n(u, v, w, "limestone"); } self.n(u, 7, 3, "limestone_slab"); self.n(u, 7, 4, "limestone_slab"); }
+        { let rv = rive(); let (rp, rf) = (format!("{rv}_slope"), format!("{rv}_ridge")); for u in [0, l - 1] { for (v, wn, ws) in [(4, 0, fw), (5, 1, 6), (6, 2, 5)] { self.r(u, v, wn, &rp, 0); self.r(u, v, ws, &rp, 2); } self.n(u, 6, 3, &format!("{rv}_slab")); self.r(u, 6, 4, &rf, 0); } }
         // les piliers de pierre claire aux angles et au milieu des faces (à la place des poteaux de bois de la façade)
         // la lucarne de l'enseigne au milieu du pan avant : un petit pignon (u 3 à 5) qui perce le toit, sa plaque d'or
         self.pignon_toit(3, 5, 5, d - 1, 4, toit, Some(("limestone", &[fw])), 6, Some((4, fw, 6))); self.r(4, 4, d - 1, "aether_gold_cladding", 2);

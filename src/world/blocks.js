@@ -539,6 +539,8 @@ for (const n of ['marble_ivory', 'marble_veined', 'marble_polished', 'bronze']) 
 defs.push(['window_lit', 'deco', null, 0.5, { model: 'window', solid: true, cat: 'wood', drop: 'window_lit', light: 6 }], ['window_lit_x', 'deco', null, 0.5, { model: 'window', solid: true, cat: 'wood', drop: 'window_lit', light: 6 }]);
 // L'or patiné de la capitale : plus sourd que l'or aethérien, pour les corniches, filets et chaînes d'angle.
 cube('gold_patina', 'gold_patina', 2.5, 'rock'); forms('gold_patina', 2.5, 'rock'); fines('gold_patina', 2.5, 'rock');
+// Les rives blanches des toits (bordures des pignons) : des pentes de marbre, de marbre ivoire et de calcaire.
+for (const n of ['marble', 'marble_ivory', 'limestone']) slopes(n, 1.6, 'rock');
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

@@ -4,7 +4,7 @@ use crate::blocks::{Block, Shape};
 pub const VARIANTS: u32 = 4;
 pub const MATERIALS: [&str; 131] = ["grass_top", "grass_side", "dirt", "path", "stone", "mossy_stone", "limestone", "granite", "gravel", "sand", "bark_oak", "bark_birch", "bark_beech", "leaf_oak", "leaf_birch", "leaf_beech", "planks", "forest_soil", "water_foam", "end_oak", "end_birch", "end_beech", "snow", "snow_side", "ice", "bark_spruce", "end_spruce", "leaf_spruce", "leaf_snow", "grass_dry_top", "grass_dry_side", "dry_earth", "bark_dead", "end_dead", "lichen", "bark_acacia", "end_acacia", "leaf_acacia", "bone", "wood_inner", "sandstone", "sandstone_top", "red_sandstone", "cactus_side", "cactus_top", "bark_palm", "end_palm", "leaf_palm", "ore_copper", "ore_tin", "ore_iron", "ore_coal", "clay", "stone_bricks", "bricks", "thatch", "planks_birch", "planks_spruce", "cobble", "farmland_top", "plaster", "dark_timber", "roof_tiles", "slate", "marble", "ashlar", "fieldstone", "setts", "polished_stone", "checker", "terracotta", "parquet", "shingles", "wool", "rug", "frame_square", "frame_cross", "frame_diag", "wattle", "books", "hay", "crate", "chiseled", "stained_glass", "iron_plate", "verdigris", "coral", "planks_wreck", "lime_masonry", "rubble", "beam_end", "boards", "tiles_moss", "path_top", "flowstone", "basalt", "obsidian", "lava", "magma", "crystal_violet", "crystal_blue", "crystal_pink", "crystal_white", "abyss_rock", "glow_moss", "mycelium", "mushroom_stem", "cap_red", "cap_violet", "cap_blue", "gills", "ice_blue", "rail_bed", "leaf_cherry", "leaf_maple_red", "leaf_maple_orange", "leaf_birch_gold", "turf", "aether_pane", "aether_gold", "aether_alloy", "aether_rune", "aether_alloy_diag", "aether_alloy_chevron", "aether_alloy_lattice", "aether_alloy_circuit", "marble_veined", "marble_polished", "marble_frieze", "bronze", "gold_patina"];
 
-pub const BLOCKS: [Block; 2554] = [
+pub const BLOCKS: [Block; 2644] = [
     Block { id: 0, name: "air", shape: Shape::Air, hardness: 0.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "decor", drop: Some("air") },
     Block { id: 1, name: "grass", shape: Shape::Cube, hardness: 0.5, faces: [0,4,8], dir_faces: [4,0,8,4], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
     Block { id: 2, name: "dirt", shape: Shape::Cube, hardness: 0.45, faces: [8,8,8], dir_faces: [8,8,8,8], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
@@ -2559,6 +2559,96 @@ pub const BLOCKS: [Block; 2554] = [
     Block { id: 2551, name: "gold_patina_fillet_top_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_fillet") },
     Block { id: 2552, name: "gold_patina_nub_top_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_nub") },
     Block { id: 2553, name: "gold_patina_column", shape: Shape::Deco, hardness: 1.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("gold_patina_column") },
+    Block { id: 2554, name: "marble_slope", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_slope") },
+    Block { id: 2555, name: "marble_slope_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_slope") },
+    Block { id: 2556, name: "marble_slope_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_slope") },
+    Block { id: 2557, name: "marble_slope_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_slope") },
+    Block { id: 2558, name: "marble_slope_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_slope") },
+    Block { id: 2559, name: "marble_slope_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_slope") },
+    Block { id: 2560, name: "marble_slope_top_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_slope") },
+    Block { id: 2561, name: "marble_slope_top_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_slope") },
+    Block { id: 2562, name: "marble_corner", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_corner") },
+    Block { id: 2563, name: "marble_corner_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_corner") },
+    Block { id: 2564, name: "marble_corner_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_corner") },
+    Block { id: 2565, name: "marble_corner_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_corner") },
+    Block { id: 2566, name: "marble_corner_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_corner") },
+    Block { id: 2567, name: "marble_corner_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_corner") },
+    Block { id: 2568, name: "marble_corner_top_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_corner") },
+    Block { id: 2569, name: "marble_corner_top_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_corner") },
+    Block { id: 2570, name: "marble_valley", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_valley") },
+    Block { id: 2571, name: "marble_valley_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_valley") },
+    Block { id: 2572, name: "marble_valley_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_valley") },
+    Block { id: 2573, name: "marble_valley_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_valley") },
+    Block { id: 2574, name: "marble_valley_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_valley") },
+    Block { id: 2575, name: "marble_valley_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_valley") },
+    Block { id: 2576, name: "marble_valley_top_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_valley") },
+    Block { id: 2577, name: "marble_valley_top_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_valley") },
+    Block { id: 2578, name: "marble_ridge", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ridge") },
+    Block { id: 2579, name: "marble_ridge_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ridge") },
+    Block { id: 2580, name: "marble_ridge_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ridge") },
+    Block { id: 2581, name: "marble_ridge_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ridge") },
+    Block { id: 2582, name: "marble_peak", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_peak") },
+    Block { id: 2583, name: "marble_peak_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_peak") },
+    Block { id: 2584, name: "marble_ivory_slope", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_slope") },
+    Block { id: 2585, name: "marble_ivory_slope_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_slope") },
+    Block { id: 2586, name: "marble_ivory_slope_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_slope") },
+    Block { id: 2587, name: "marble_ivory_slope_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_slope") },
+    Block { id: 2588, name: "marble_ivory_slope_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_slope") },
+    Block { id: 2589, name: "marble_ivory_slope_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_slope") },
+    Block { id: 2590, name: "marble_ivory_slope_top_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_slope") },
+    Block { id: 2591, name: "marble_ivory_slope_top_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_slope") },
+    Block { id: 2592, name: "marble_ivory_corner", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_corner") },
+    Block { id: 2593, name: "marble_ivory_corner_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_corner") },
+    Block { id: 2594, name: "marble_ivory_corner_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_corner") },
+    Block { id: 2595, name: "marble_ivory_corner_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_corner") },
+    Block { id: 2596, name: "marble_ivory_corner_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_corner") },
+    Block { id: 2597, name: "marble_ivory_corner_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_corner") },
+    Block { id: 2598, name: "marble_ivory_corner_top_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_corner") },
+    Block { id: 2599, name: "marble_ivory_corner_top_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_corner") },
+    Block { id: 2600, name: "marble_ivory_valley", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_valley") },
+    Block { id: 2601, name: "marble_ivory_valley_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_valley") },
+    Block { id: 2602, name: "marble_ivory_valley_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_valley") },
+    Block { id: 2603, name: "marble_ivory_valley_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_valley") },
+    Block { id: 2604, name: "marble_ivory_valley_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_valley") },
+    Block { id: 2605, name: "marble_ivory_valley_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_valley") },
+    Block { id: 2606, name: "marble_ivory_valley_top_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_valley") },
+    Block { id: 2607, name: "marble_ivory_valley_top_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_valley") },
+    Block { id: 2608, name: "marble_ivory_ridge", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_ridge") },
+    Block { id: 2609, name: "marble_ivory_ridge_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_ridge") },
+    Block { id: 2610, name: "marble_ivory_ridge_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_ridge") },
+    Block { id: 2611, name: "marble_ivory_ridge_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_ridge") },
+    Block { id: 2612, name: "marble_ivory_peak", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_peak") },
+    Block { id: 2613, name: "marble_ivory_peak_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("marble_ivory_peak") },
+    Block { id: 2614, name: "limestone_slope", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_slope") },
+    Block { id: 2615, name: "limestone_slope_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_slope") },
+    Block { id: 2616, name: "limestone_slope_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_slope") },
+    Block { id: 2617, name: "limestone_slope_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_slope") },
+    Block { id: 2618, name: "limestone_slope_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_slope") },
+    Block { id: 2619, name: "limestone_slope_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_slope") },
+    Block { id: 2620, name: "limestone_slope_top_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_slope") },
+    Block { id: 2621, name: "limestone_slope_top_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_slope") },
+    Block { id: 2622, name: "limestone_corner", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_corner") },
+    Block { id: 2623, name: "limestone_corner_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_corner") },
+    Block { id: 2624, name: "limestone_corner_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_corner") },
+    Block { id: 2625, name: "limestone_corner_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_corner") },
+    Block { id: 2626, name: "limestone_corner_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_corner") },
+    Block { id: 2627, name: "limestone_corner_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_corner") },
+    Block { id: 2628, name: "limestone_corner_top_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_corner") },
+    Block { id: 2629, name: "limestone_corner_top_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_corner") },
+    Block { id: 2630, name: "limestone_valley", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_valley") },
+    Block { id: 2631, name: "limestone_valley_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_valley") },
+    Block { id: 2632, name: "limestone_valley_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_valley") },
+    Block { id: 2633, name: "limestone_valley_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_valley") },
+    Block { id: 2634, name: "limestone_valley_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_valley") },
+    Block { id: 2635, name: "limestone_valley_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_valley") },
+    Block { id: 2636, name: "limestone_valley_top_2", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_valley") },
+    Block { id: 2637, name: "limestone_valley_top_3", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_valley") },
+    Block { id: 2638, name: "limestone_ridge", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_ridge") },
+    Block { id: 2639, name: "limestone_ridge_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_ridge") },
+    Block { id: 2640, name: "limestone_ridge_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_ridge") },
+    Block { id: 2641, name: "limestone_ridge_top_1", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_ridge") },
+    Block { id: 2642, name: "limestone_peak", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_peak") },
+    Block { id: 2643, name: "limestone_peak_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_peak") },
 ];
 
 #[allow(non_snake_case)]
@@ -4844,4 +4934,94 @@ pub mod B {
     pub const GOLD_PATINA_FILLET_TOP_3: crate::blocks::Id = 2551;
     pub const GOLD_PATINA_NUB_TOP_3: crate::blocks::Id = 2552;
     pub const GOLD_PATINA_COLUMN: crate::blocks::Id = 2553;
+    pub const MARBLE_SLOPE: crate::blocks::Id = 2554;
+    pub const MARBLE_SLOPE_1: crate::blocks::Id = 2555;
+    pub const MARBLE_SLOPE_2: crate::blocks::Id = 2556;
+    pub const MARBLE_SLOPE_3: crate::blocks::Id = 2557;
+    pub const MARBLE_SLOPE_TOP: crate::blocks::Id = 2558;
+    pub const MARBLE_SLOPE_TOP_1: crate::blocks::Id = 2559;
+    pub const MARBLE_SLOPE_TOP_2: crate::blocks::Id = 2560;
+    pub const MARBLE_SLOPE_TOP_3: crate::blocks::Id = 2561;
+    pub const MARBLE_CORNER: crate::blocks::Id = 2562;
+    pub const MARBLE_CORNER_1: crate::blocks::Id = 2563;
+    pub const MARBLE_CORNER_2: crate::blocks::Id = 2564;
+    pub const MARBLE_CORNER_3: crate::blocks::Id = 2565;
+    pub const MARBLE_CORNER_TOP: crate::blocks::Id = 2566;
+    pub const MARBLE_CORNER_TOP_1: crate::blocks::Id = 2567;
+    pub const MARBLE_CORNER_TOP_2: crate::blocks::Id = 2568;
+    pub const MARBLE_CORNER_TOP_3: crate::blocks::Id = 2569;
+    pub const MARBLE_VALLEY: crate::blocks::Id = 2570;
+    pub const MARBLE_VALLEY_1: crate::blocks::Id = 2571;
+    pub const MARBLE_VALLEY_2: crate::blocks::Id = 2572;
+    pub const MARBLE_VALLEY_3: crate::blocks::Id = 2573;
+    pub const MARBLE_VALLEY_TOP: crate::blocks::Id = 2574;
+    pub const MARBLE_VALLEY_TOP_1: crate::blocks::Id = 2575;
+    pub const MARBLE_VALLEY_TOP_2: crate::blocks::Id = 2576;
+    pub const MARBLE_VALLEY_TOP_3: crate::blocks::Id = 2577;
+    pub const MARBLE_RIDGE: crate::blocks::Id = 2578;
+    pub const MARBLE_RIDGE_1: crate::blocks::Id = 2579;
+    pub const MARBLE_RIDGE_TOP: crate::blocks::Id = 2580;
+    pub const MARBLE_RIDGE_TOP_1: crate::blocks::Id = 2581;
+    pub const MARBLE_PEAK: crate::blocks::Id = 2582;
+    pub const MARBLE_PEAK_TOP: crate::blocks::Id = 2583;
+    pub const MARBLE_IVORY_SLOPE: crate::blocks::Id = 2584;
+    pub const MARBLE_IVORY_SLOPE_1: crate::blocks::Id = 2585;
+    pub const MARBLE_IVORY_SLOPE_2: crate::blocks::Id = 2586;
+    pub const MARBLE_IVORY_SLOPE_3: crate::blocks::Id = 2587;
+    pub const MARBLE_IVORY_SLOPE_TOP: crate::blocks::Id = 2588;
+    pub const MARBLE_IVORY_SLOPE_TOP_1: crate::blocks::Id = 2589;
+    pub const MARBLE_IVORY_SLOPE_TOP_2: crate::blocks::Id = 2590;
+    pub const MARBLE_IVORY_SLOPE_TOP_3: crate::blocks::Id = 2591;
+    pub const MARBLE_IVORY_CORNER: crate::blocks::Id = 2592;
+    pub const MARBLE_IVORY_CORNER_1: crate::blocks::Id = 2593;
+    pub const MARBLE_IVORY_CORNER_2: crate::blocks::Id = 2594;
+    pub const MARBLE_IVORY_CORNER_3: crate::blocks::Id = 2595;
+    pub const MARBLE_IVORY_CORNER_TOP: crate::blocks::Id = 2596;
+    pub const MARBLE_IVORY_CORNER_TOP_1: crate::blocks::Id = 2597;
+    pub const MARBLE_IVORY_CORNER_TOP_2: crate::blocks::Id = 2598;
+    pub const MARBLE_IVORY_CORNER_TOP_3: crate::blocks::Id = 2599;
+    pub const MARBLE_IVORY_VALLEY: crate::blocks::Id = 2600;
+    pub const MARBLE_IVORY_VALLEY_1: crate::blocks::Id = 2601;
+    pub const MARBLE_IVORY_VALLEY_2: crate::blocks::Id = 2602;
+    pub const MARBLE_IVORY_VALLEY_3: crate::blocks::Id = 2603;
+    pub const MARBLE_IVORY_VALLEY_TOP: crate::blocks::Id = 2604;
+    pub const MARBLE_IVORY_VALLEY_TOP_1: crate::blocks::Id = 2605;
+    pub const MARBLE_IVORY_VALLEY_TOP_2: crate::blocks::Id = 2606;
+    pub const MARBLE_IVORY_VALLEY_TOP_3: crate::blocks::Id = 2607;
+    pub const MARBLE_IVORY_RIDGE: crate::blocks::Id = 2608;
+    pub const MARBLE_IVORY_RIDGE_1: crate::blocks::Id = 2609;
+    pub const MARBLE_IVORY_RIDGE_TOP: crate::blocks::Id = 2610;
+    pub const MARBLE_IVORY_RIDGE_TOP_1: crate::blocks::Id = 2611;
+    pub const MARBLE_IVORY_PEAK: crate::blocks::Id = 2612;
+    pub const MARBLE_IVORY_PEAK_TOP: crate::blocks::Id = 2613;
+    pub const LIMESTONE_SLOPE: crate::blocks::Id = 2614;
+    pub const LIMESTONE_SLOPE_1: crate::blocks::Id = 2615;
+    pub const LIMESTONE_SLOPE_2: crate::blocks::Id = 2616;
+    pub const LIMESTONE_SLOPE_3: crate::blocks::Id = 2617;
+    pub const LIMESTONE_SLOPE_TOP: crate::blocks::Id = 2618;
+    pub const LIMESTONE_SLOPE_TOP_1: crate::blocks::Id = 2619;
+    pub const LIMESTONE_SLOPE_TOP_2: crate::blocks::Id = 2620;
+    pub const LIMESTONE_SLOPE_TOP_3: crate::blocks::Id = 2621;
+    pub const LIMESTONE_CORNER: crate::blocks::Id = 2622;
+    pub const LIMESTONE_CORNER_1: crate::blocks::Id = 2623;
+    pub const LIMESTONE_CORNER_2: crate::blocks::Id = 2624;
+    pub const LIMESTONE_CORNER_3: crate::blocks::Id = 2625;
+    pub const LIMESTONE_CORNER_TOP: crate::blocks::Id = 2626;
+    pub const LIMESTONE_CORNER_TOP_1: crate::blocks::Id = 2627;
+    pub const LIMESTONE_CORNER_TOP_2: crate::blocks::Id = 2628;
+    pub const LIMESTONE_CORNER_TOP_3: crate::blocks::Id = 2629;
+    pub const LIMESTONE_VALLEY: crate::blocks::Id = 2630;
+    pub const LIMESTONE_VALLEY_1: crate::blocks::Id = 2631;
+    pub const LIMESTONE_VALLEY_2: crate::blocks::Id = 2632;
+    pub const LIMESTONE_VALLEY_3: crate::blocks::Id = 2633;
+    pub const LIMESTONE_VALLEY_TOP: crate::blocks::Id = 2634;
+    pub const LIMESTONE_VALLEY_TOP_1: crate::blocks::Id = 2635;
+    pub const LIMESTONE_VALLEY_TOP_2: crate::blocks::Id = 2636;
+    pub const LIMESTONE_VALLEY_TOP_3: crate::blocks::Id = 2637;
+    pub const LIMESTONE_RIDGE: crate::blocks::Id = 2638;
+    pub const LIMESTONE_RIDGE_1: crate::blocks::Id = 2639;
+    pub const LIMESTONE_RIDGE_TOP: crate::blocks::Id = 2640;
+    pub const LIMESTONE_RIDGE_TOP_1: crate::blocks::Id = 2641;
+    pub const LIMESTONE_PEAK: crate::blocks::Id = 2642;
+    pub const LIMESTONE_PEAK_TOP: crate::blocks::Id = 2643;
 }
