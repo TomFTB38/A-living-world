@@ -267,6 +267,18 @@ impl Mesher {
             } else if is_deco(b) && (lod < 2 || emit(b) != 0 || b == B::FENCE || crate::shapes::is_roof(b)) { // les toits restent visibles de loin
                 let l = self.blk[k as usize].max(emit(b)) as f64 * 17.0;
                 self.deco_model(&mut deco, b, x, y, z, cx * CX as i32 + x, cz * CX as i32 + z, self.sky[k as usize] as f64 * 17.0, l, lod);
+                // La verrière : ses carreaux passent avec l'eau, translucides (un voile bleuté, les reflets du ciel et du
+                // soleil) ; vert à 0 dans la teinte : le nuanceur de l'eau les traite en verre. Les deux sens, vus du dedans.
+                if BLOCKS[b as usize].model == Some("verriere") {
+                    let ss = self.sky[k as usize] as f64 * 17.0;
+                    for (n, nx, ny, nz) in [(k + 1, 1.0, 0.0, 0.0), (k - 1, -1.0, 0.0, 0.0), (k + WW, 0.0, 1.0, 0.0), (k - WW, 0.0, -1.0, 0.0), (k + W, 0.0, 0.0, 1.0), (k - W, 0.0, 0.0, -1.0)] {
+                        let v = self.vk(n); if is_opaque(v) || BLOCKS[v as usize].model == Some("verriere") { continue; }
+                        let q: [[f64; 3]; 4] = if nx != 0.0 { let xx = if nx > 0.0 { fx + 1.0 } else { fx }; [[xx, fy, fz], [xx, fy, fz + 1.0], [xx, fy + 1.0, fz + 1.0], [xx, fy + 1.0, fz]] }
+                            else if ny != 0.0 { let yy = if ny > 0.0 { fy + 1.0 } else { fy }; [[fx, yy, fz], [fx + 1.0, yy, fz], [fx + 1.0, yy, fz + 1.0], [fx, yy, fz + 1.0]] }
+                            else { let zz = if nz > 0.0 { fz + 1.0 } else { fz }; [[fx, fy, zz], [fx + 1.0, fy, zz], [fx + 1.0, fy + 1.0, zz], [fx, fy + 1.0, zz]] };
+                        for o in [[0, 1, 2, 3], [3, 2, 1, 0]] { for i in o { water.v(q[i][0], q[i][1], q[i][2], 0.0, nx, ny, nz, 0.0, 255.0, ss, l, 0, 0.0, 0.0, 1.0); } }
+                    }
+                }
             }
         } } }
         Mesh { n_o: opaque.n, n_d: deco.n, n_w: water.n, opaque: opaque.data, deco: deco.data, water: water.data, ymin, ymax: ymax + 2 }

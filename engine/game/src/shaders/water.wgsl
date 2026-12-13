@@ -1,14 +1,28 @@
 @group(1) @binding(0) var t_scene: texture_2d<f32>;
 @group(1) @binding(1) var t_d: texture_depth_2d;
 struct VIn { @location(0) pos: vec4i, @location(1) nrm: vec4f, @location(2) lit: vec4f, @location(3) tint: vec4f, @location(4) org: vec4f };
-struct VOut { @builtin(position) clip: vec4f, @location(0) w: vec3f, @location(1) n: vec3f, @location(2) lit: vec3f, @location(3) foam: f32 };
+struct VOut { @builtin(position) clip: vec4f, @location(0) w: vec3f, @location(1) n: vec3f, @location(2) lit: vec3f, @location(3) foam: f32, @location(4) glass: f32 };
 @vertex fn vs_water(v: VIn) -> VOut {
-  var o: VOut; o.w = vec3f(v.pos.xyz) * v.org.w + v.org.xyz; o.n = v.nrm.xyz; o.lit = v.lit.xyz; o.foam = v.tint.r * 2.0;
+  var o: VOut; o.w = vec3f(v.pos.xyz) * v.org.w + v.org.xyz; o.n = v.nrm.xyz; o.lit = v.lit.xyz; o.foam = v.tint.r * 2.0; o.glass = select(0.0, 1.0, v.tint.g < 0.25);
   o.clip = u.vp * vec4f(o.w, 1.0); let w = o.clip.w; o.clip = vec4f(o.clip.xy + u.jit.xy * w, o.clip.z, w); return o;
 }
 fn wave(p: vec2f, t: f32) -> f32 { return noise(vec3f(p * 0.09 + t * vec2f(0.022, 0.015), t * 0.016)) + 0.5 * noise(vec3f(p * 0.27 - t * vec2f(0.03, 0.05), 0.4 + t * 0.02)); }
 fn pos(p: vec2f, d: f32) -> vec3f { return world_from(p, max(d, 1e-6)); }
+// Le verre des verrières : un voile bleuté un peu opaque sur ce qu'il y a derrière, le reflet du ciel (plus fort en
+// incidence rasante), l'éclat du soleil, et de longs reflets obliques qui glissent sur les carreaux.
+fn fs_glass(i: VOut) -> vec4f {
+  let suv = i.clip.xy / u.jit.zw; let v = normalize(i.w - u.cam.xyz); let dist = length(i.w - u.cam.xyz); var n = normalize(i.n); if (dot(n, v) > 0.0) { n = -n; }
+  let scene = textureSampleLevel(t_scene, s_clamp, suv, 0.0).rgb; let tintc = vec3f(0.74, 0.88, 1.0);
+  let sh = shadow_at(i.w, n, dist, i.clip.xy, 4); let amb = u.sun_col.rgb * 0.3 * sh + mix(u.hor.rgb, u.top.rgb, 0.5) * 0.6 * max(i.lit.y, 0.25);
+  var c = mix(scene * tintc, tintc * amb, 0.3);
+  var r = reflect(v, n); r.y = abs(r.y);
+  let fr = 0.12 + 0.6 * pow(1.0 - sat(dot(-v, n)), 3.0); c = mix(c, sky_color(r) * mix(0.4, 1.0, i.lit.y), fr);
+  let hv = normalize(u.sun.xyz - v); c += u.sun_col.rgb * pow(sat(dot(n, hv)), 260.0) * sh * 1.4;
+  let band = fract((i.w.x + i.w.z) * 0.23 + i.w.y * 0.31); c += vec3f(0.9, 0.95, 1.0) * (smoothstep(0.80, 0.86, band) - smoothstep(0.90, 0.96, band)) * 0.18 * (0.4 + 0.6 * i.lit.y);
+  return vec4f(c, 1.0);
+}
 @fragment fn fs_water(i: VOut) -> @location(0) vec4f {
+  if (i.glass > 0.5) { return fs_glass(i); }
   let time = u.cam.w; let suv = i.clip.xy / u.jit.zw; let n0 = normalize(i.n); let v = normalize(i.w - u.cam.xyz); let dist = length(i.w - u.cam.xyz); let fall = 1.0 - abs(n0.y);
   let e = 0.12; var n: vec3f;
   if (fall > 0.5) { let q = vec2f(i.w.x + i.w.z, i.w.y * 0.35 + time * 2.6); let t2 = time * 2.0; let a = wave(q, t2); let b = wave(q + vec2f(e, 0.0), t2); let c2 = wave(q + vec2f(0.0, e), t2); n = normalize(n0 + vec3f(a - b, c2 - a, a - b) * 1.2); }
