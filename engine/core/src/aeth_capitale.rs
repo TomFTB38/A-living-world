@@ -459,15 +459,47 @@ impl F<'_> {
         for (v, w) in [(6, 10), (11, 10), (16, 9), (21, 10)] { self.r(12, v, w, "chandelier", 0); }
     }
 
-    /// B41 — Grand temple de l'Éther (39 × 31 × 34) : la nef dans l'atrium, haute de deux niveaux sous la grande coupole
-    /// de tuiles à côtes d'or (le grand autel au fond, les bancs, le tapis bleu), les salles cérémonielles et les tribunes
-    /// autour ; quatre pavillons à tourelles, portique à six colonnes, le grand vitrail au-dessus de la porte, les saints
-    /// de pierre et le cristal d'Éther au sommet. Variantes : (A) marbre, (B) pierre, (C) lierre.
-    fn b41(&mut self, var: Var) { let (s, cw, at) = self.edifice(var, "B41", 3, 2, 6, 5, true, false, true); let p = pal(var); let (cu, fw, rb, v) = (19, 25, s[2], s[0] + 1);
-        self.coupole(cu, cw, rb + 4, 5, "roof_tiles", p.fin, Some("gold_patina")); self.n(cu, rb + 10, cw, "crystal_blue");
-        for vv in v + 3..s[1] - 1 { for u in cu - 1..=cu + 1 { self.n(u, vv, fw, "dome_glass"); } } for u in cu - 1..=cu + 1 { self.r(u, s[1] - 1, fw, "stone_arch", 0); }
-        self.n(cu, v, at.1, "altar"); for u in [cu - 2, cu + 2] { self.r(u, v, at.1, &format!("{}_column", p.fin), 0); } for w in at.1 + 1..=at.3 { self.r(cu, v, w, "carpet_blue", 0); }
-        for w in (at.1 + 3..=at.3).step_by(2) { for u in (cu - 5..=cu - 2).chain(cu + 2..=cu + 5) { self.r(u, v, w, "bench", 2); } } }
+    /// B41 — Grand temple de l'Éther (39 × 31 × 34), d'après sa planche : un haut soubassement (la crypte dedans, sous la
+    /// nef) et le grand perron de huit marches entre les braseros ; le corps aux bouts arrondis, plus bas, aux toits plats
+    /// bordés de balustrades et de pinacles d'or ; au milieu, le grand corps de la nef qui monte plus haut, sa façade au
+    /// grand vitrail en arc (l'étoile d'or au milieu) au-dessus de la porte, les deux saints de pierre ; la coupole de
+    /// tuiles à côtes d'or sur son tambour, le cristal d'Éther au sommet. Dedans : la nef haute de deux niveaux (le grand
+    /// autel au fond, les bancs, le tapis bleu), les tribunes et les salles des ailes, la crypte et ses sarcophages.
+    fn b41(&mut self, var: Var) {
+        let p = pal(var); let (m, t, or) = (p.mur, p.taille, p.fin); let cu: i32 = 19;
+        let plan: Plan = &[(5, 2, 33, 21), (3, 4, 35, 19), (2, 7, 36, 16), (13, 2, 25, 22)]; let nef: Plan = &[(13, 2, 25, 22)];
+        self.bx(0, 0, 0, 38, 7, 22, "ashlar"); self.perron(12, 26, 30, 8, "limestone"); for u in [11, 27] { self.r(u, 0, 30, "brazier", 0); self.r(u, 0, 26, "brazier", 0); }
+        for u in [1, 37] { self.cypres(u, 8, 22, 4); }
+        // le corps, l'étage des ailes (la nef reste haute), les toits plats et leurs balustrades ; le grand corps de la nef
+        self.plancher(plan, 7, p.sol, t); self.corps(plan, 8, 21, m, t); self.plancher(plan, 15, p.sol, t); self.air(14, 15, 3, 24, 15, 21); self.plancher(plan, 22, t, t);
+        for (u, w, _, _) in bord(plan) { if !(13..=25).contains(&u) { self.r(u, 23, w, "balustrade_stone", 0); } }
+        self.corps(nef, 22, 27, m, t); self.air(14, 22, 3, 24, 22, 21); self.plancher(nef, 28, t, t); for u in [14, 24] { for w in 3..=21 { self.r(u, 16, w, "balustrade_stone", 0); } }
+        for (u, w) in [(2, 7), (2, 16), (36, 7), (36, 16), (5, 2), (33, 2), (5, 21), (33, 21)] { self.bx(u, 23, w, u, 25, w, t); self.r(u, 26, w, &format!("{or}_nub"), 0); }
+        for (u, w) in [(13, 2), (25, 2), (13, 22), (25, 22)] { self.bx(u, 28, w, u, 30, w, t); self.r(u, 31, w, &format!("{or}_column"), 0); self.r(u, 32, w, &format!("{or}_nub"), 0); }
+        // la coupole sur son tambour, le cristal
+        for du in -5..=5 { for dw in -5..=5 { let dd = ((du * du + dw * dw) as f64).sqrt(); if dd <= 4.5 { self.n(cu + du, 29, 12 + dw, if dd > 3.5 && (du == 0 || dw == 0) { "window_lit" } else { t }); } } }
+        self.coupole(cu, 12, 30, 3, "roof_tiles", or, Some("gold_patina")); self.n(cu, 34, 12, "crystal_blue");
+        // la façade de la nef : la porte, le grand vitrail en arc et son étoile d'or, les saints, les cordons
+        self.porte(cu, 8, 22, 0); for v in 10..=11 { self.n(cu, v, 22, t); }
+        for v in 12..=24 { let half = if v <= 22 { 3 } else if v == 23 { 2 } else { 1 }; for u in cu - half..=cu + half { let (du, dv): (i32, i32) = (u - cu, v - 17); let etoile = (du.abs() <= 3 && dv.abs() <= 3) && (du == 0 || dv == 0 || du.abs() == dv.abs()); self.n(u, v, 22, if etoile { or } else { "dome_glass" }); } }
+        for u in cu - 1..=cu + 1 { self.r(u, 25, 22, "stone_arch", 0); } self.cordon(13, 25, 28, 23, or); self.cordon(2, 36, 22, 22, or);
+        for u in [15, 23] { self.bx(u, 8, 23, u, 9, 23, t); self.n(u, 10, 23, "statue_base"); self.n(u, 11, 23, "statue_top"); }
+        // les ailes : baies vitrées cintrées, bannières bleues
+        for u in [7, 10, 28, 31] { for (a, b) in [(9, 12), (17, 20)] { for v in a..=b { self.n(u, v, 21, "dome_glass"); } self.r(u, b + 1, 21, "stone_arch", 0); } }
+        for u in [6, 11, 27, 32] { for v in 10..=14 { self.r(u, v, 22, "banner_blue", 0); } }
+        for (u, w, f) in [(2, 10, 3), (2, 13, 3), (36, 10, 1), (36, 13, 1)] { for v in 9..=12 { self.r(u, v, w, "dome_glass", f); } }
+        if var == Var::C { for u in [3, 35] { self.lianes(u, 8, 18, 20, true); } }
+        // dedans : la nef (le grand autel, les bancs, le tapis), les escaliers des ailes, les tribunes, les lustres
+        self.n(cu, 8, 4, "altar"); for u in [cu - 2, cu + 2] { self.r(u, 8, 4, &format!("{or}_column"), 0); self.r(u, 9, 4, &format!("{or}_column"), 0); } for w in 5..=21 { self.r(cu, 8, w, "carpet_blue", 0); }
+        for w in (7..=15).step_by(2) { for u in (15..=17).chain(21..=23) { self.r(u, 8, w, "bench", 2); } }
+        for (u0, du) in [(4, 1), (34, -1)] { self.air(u0.min(u0 + du * 6), 15, 10, u0.max(u0 + du * 6), 15, 10); self.marches(u0, 10, 8, du, 0, 7, 1, "planks_stairs"); for j in 1..7 { self.bx(u0 + du * j, 8, 10, u0 + du * j, 7 + j, 10, "planks"); } }
+        for u in [4, 5, 6, 32, 33, 34] { for v in 16..=17 { self.n(u, v, 5, "bookshelf"); } } for u in [7, 31] { self.r(u, 16, 13, "table", 0); }
+        for (u, v, w) in [(cu, 27, 8), (cu, 27, 16), (7, 14, 12), (31, 14, 12)] { self.r(u, v, w, "chandelier", 0); }
+        // la crypte sous la nef : l'escalier qui y descend, les sarcophages, la bannière
+        self.air(14, 1, 4, 24, 6, 18); self.air(14, 1, 19, 20, 6, 19); self.air(15, 7, 19, 20, 7, 19);
+        for k in 0..6 { let u = 20 - k; let v = 6 - k; if v > 1 { self.bx(u, 1, 19, u, v - 1, 19, "ashlar"); } self.r(u, v, 19, "limestone_stairs", 1); }
+        for (u, w) in [(16, 6), (19, 6), (22, 6), (16, 11), (22, 11)] { self.bx(u, 1, w, u, 1, w + 1, "polished_stone"); for ww in w..=w + 1 { self.r(u, 2, ww, &format!("{or}_sill"), 0); } } for v in 3..=5 { self.r(cu, v, 4, "banner_violet", 0); }
+    }
 
     /// B42 — Petit sanctuaire (13 × 13 × 12) : la salle de culte (l'autel, les bancs, le tapis bleu sous le vitrail),
     /// la tombe dans la crypte du soubassement (on y descend par quelques marches), la coupole de tuiles à côtes d'or posée
@@ -548,33 +580,32 @@ impl F<'_> {
         for w in 3..=19 { self.r(14, 2, w, "carpet_blue", 0); }
     }
 
-    /// B45 — Théâtre d'Aethéria (35 × 29 × 22) : la grande salle (la scène surélevée au fond derrière son cadre de scène
-    /// aux rideaux rouges, les rangées de sièges), le foyer sur deux niveaux dans l'avant-corps, les deux tourelles de
-    /// façade ; le grand toit à deux pans, le pignon de l'avant-corps aux masques d'or, le portail cintré, le perron au tapis
-    /// rouge, les bannières pourpres, les réverbères et les cerisiers.
+    /// B45 — Théâtre d'Aethéria (35 × 29 × 22), d'après sa planche : la grande salle sous la voûte en berceau de tuiles
+    /// pourpres à côtes d'or (la scène surélevée au fond derrière son cadre aux rideaux rouges, les rangées de sièges, les
+    /// balcons sur les deux côtés et leurs escaliers), la loge d'entrée ouverte sous sa petite voûte (colonnes d'or, rideaux,
+    /// les masques d'or au tympan), quatre tourelles d'angle, le perron au tapis rouge, les réverbères, les cerisiers.
     fn b45(&mut self, var: Var) {
-        let p = pal(var); let (m, t, or, toit) = (p.mur, p.taille, p.fin, "roof_tiles"); let plan: Plan = &[(2, 1, 32, 22), (10, 22, 24, 26)];
-        self.bx(0, 0, 0, 34, 1, 26, "ashlar"); self.perron(14, 20, 28, 2, "limestone"); self.perron(3, 6, 28, 2, "limestone"); self.perron(28, 31, 28, 2, "limestone"); for w in 27..=28 { self.r(17, if w == 27 { 1 } else { 0 }, w, "carpet_red", 0); }
-        self.plancher(plan, 1, p.sol, t); self.corps(plan, 2, 13, m, t); self.plancher(plan, 14, t, t); self.plancher(&[(10, 23, 24, 26)], 7, p.sol, t);
-        // les toits : la grande salle, le pignon de l'avant-corps (pleins dessous), les tourelles ; les masques d'or
-        self.toit_u(1, 33, 0, 23, 14, toit, Some(m), 21); self.comble_u(1, 33, 0, 23, 14, 21, t);
-        self.pignon_toit(9, 25, 16, 27, 14, toit, Some((m, &[27])), 21, Some((14, 23, 21))); self.comble_w(9, 25, 16, 27, 14, 21, t);
-        for u in [8, 26] { self.tourelle(u, 24, 2, 13, m, toit, or); }
-        for (u, v) in [(16, 16), (18, 16)] { self.n(u, v, 27, or); self.r(u, v + 1, 27, &format!("{or}_nub"), 0); } self.r(17, 22, 27, &format!("{or}_nub"), 0);
-        // la façade : le portail cintré, la porte, les vitraux, les bannières, les réverbères, les cerisiers
-        self.porte(17, 2, 26, 0); for v in 4..=5 { self.r(17, v, 26, "window_lit", 0); } for u in 15..=19 { self.r(u, 6, 26, "stone_arch", 0); } for u in [15, 16, 18, 19] { for v in 2..=5 { self.n(u, v, 26, "dome_glass"); } }
-        for u in [12, 22] { for v in 4..=11 { self.r(u, v, 27, "banner_violet", 0); } } for u in [13, 21] { for v in 0..=1 { self.r(u, v, 28, &format!("{or}_column"), 0); } self.r(u, 2, 28, "lantern", 0); }
-        for u in [2, 32] { self.cypres(u, 2, 25, 3); } self.cordon(10, 24, 7, 27, or); self.cordon(2, 32, 13, 23, or);
-        self.baies(plan, 4, 3, 3, &[(17, 26)], true); self.baies(plan, 9, 2, 3, &[(17, 26)], false);
-        // la salle : la scène, le cadre de scène et ses rideaux, les sièges ; l'entrée depuis le foyer
-        self.bx(3, 2, 2, 31, 3, 7, "planks_dark"); self.bx(3, 4, 8, 31, 13, 8, m); self.air(9, 4, 8, 25, 11, 8);
-        for u in [9, 10, 24, 25] { for v in 5..=11 { self.r(u, v, 8, "banner_red", 0); } } for u in 11..=23 { self.r(u, 11, 8, "banner_red", 0); } for u in 16..=18 { self.r(u, 2, 8, "planks_stairs", 2); }
-        for w in (12..=20).step_by(2) { for u in (5..=14).chain(20..=29) { self.r(u, 2, w, "chair", 2); } }
-        for w in 10..=21 { self.r(17, 2, w, "carpet_red", 0); }
-        for (u, w) in [(10, 15), (24, 15)] { self.r(u, 13, w, "chandelier", 0); }
-        // le foyer : l'escalier vers l'étage, les banquettes, le lustre
-        self.air(11, 7, 23, 15, 7, 23); self.marches(11, 23, 2, 1, 0, 5, 1, "planks_stairs"); for j in 1..5 { self.bx(11 + j, 2, 23, 11 + j, 1 + j, 23, "planks"); }
-        for u in [20, 22] { self.r(u, 2, 25, "bench", 0); } self.r(17, 6, 24, "chandelier", 0); for u in [12, 22] { self.r(u, 8, 25, "armchair", 0); }
+        let p = pal(var); let (m, t, or) = (p.mur, p.taille, p.fin); let toit = "roof_tiles_violet"; let hall: Plan = &[(2, 1, 32, 23)]; let cu = 17;
+        self.bx(0, 0, 0, 34, 1, 26, "ashlar"); self.perron(14, 20, 28, 2, "limestone"); for w in 27..=28 { self.r(cu, if w == 27 { 1 } else { 0 }, w, "carpet_red", 0); }
+        self.plancher(hall, 1, p.sol, t); self.plancher(&[(10, 23, 24, 26)], 1, p.sol, t); self.corps(hall, 2, 11, m, t);
+        // la grande voûte, ses pignons pleins ; la loge d'entrée sous sa petite voûte, son arc d'or, ses colonnes, ses masques
+        self.voute_w(2, 32, 1, 23, 12, 9, toit, or, 4, &[1, 8, 23], m);
+        self.voute_w(10, 24, 23, 27, 10, 5, toit, or, 2, &[26], m); for u in [11, 13, 15, 19, 21, 23] { self.colonnette(u, 26, 2, 9, or, t); } for u in 10..=24 { self.n(u, 10, 26, t); }
+        for (u, v) in [(16, 12), (18, 12)] { self.n(u, v, 27, or); self.r(u, v + 1, 27, &format!("{or}_nub"), 0); } self.r(cu, 15, 27, &format!("{or}_column"), 0);
+        for u in [12, 22] { for v in 4..=9 { self.r(u, v, 26, "banner_red", 0); } } for u in [8, 26] { for v in 4..=10 { self.r(u, v, 24, "banner_violet", 0); } }
+        self.porte(cu, 2, 23, 0); for u in [16, 18] { for v in 2..=4 { self.n(u, v, 23, "dome_glass"); } } for u in 16..=18 { self.r(u, 5, 23, "stone_arch", 0); }
+        for (u, w) in [(2, 23), (32, 23), (2, 1), (32, 1)] { self.tourelle(u, w, 2, 13, m, toit, or); }
+        self.baies(hall, 4, 3, 3, &[(cu, 23)], true); self.r(cu, 22, 12, &format!("{or}_nub"), 0);
+        // le parvis : réverbères, cerisiers, bancs
+        for u in [12, 22] { for v in 0..=1 { self.r(u, v, 28, &format!("{or}_column"), 0); } self.r(u, 2, 28, "lantern", 0); }
+        for u in [5, 29] { self.bx(u, 2, 25, u, 3, 25, "oak_log"); self.bx(u - 1, 4, 24, u + 1, 5, 26, "cherry_leaves"); } for u in [8, 26] { self.r(u, 2, 26, "bench", 0); }
+        // la salle : la scène, le cadre de scène et ses rideaux, les sièges, les balcons et leurs escaliers, les lustres
+        self.bx(3, 2, 2, 31, 3, 7, "planks_dark"); self.bx(3, 4, 8, 31, 11, 8, m); self.air(9, 4, 8, 25, 10, 8); for u in 16..=18 { self.r(u, 2, 8, "planks_stairs", 2); }
+        for u in [9, 10, 24, 25] { for v in 5..=10 { self.r(u, v, 8, "banner_red", 0); } } for u in 11..=23 { self.r(u, 10, 8, "banner_red", 0); } for (u, v) in [(16, 11), (18, 11)] { self.n(u, v, 8, or); }
+        for w in (11..=21).step_by(2) { for u in (7..=15).chain(19..=27) { self.r(u, 2, w, "chair", 2); } } for w in 9..=22 { self.r(cu, 2, w, "carpet_red", 0); }
+        for (u0, u1, ui, s) in [(3, 5, 6, 1), (29, 31, 28, -1)] { self.bx(u0, 5, 9, u1, 5, 22, p.sol); for w in 9..=21 { self.r(ui, 6, w, "balustrade_stone", 0); }
+            let us = if s == 1 { 5 } else { 29 }; self.air(us, 5, 22, us, 5, 22); for k in 0..3 { self.r(us + s * (2 - k) * 1, 2 + k, 22, "planks_stairs", if s == 1 { 3 } else { 1 }); } let _ = (u0, u1); }
+        for (u, w) in [(cu, 12), (cu, 19)] { self.r(u, 20, w, "chandelier", 0); }
     }
 
     /// B46 — Serre d'Éther (17 × 13 × 11) : la verrière en berceau à côtes d'or sur ses piliers de pierre et ses murs de
@@ -583,7 +614,7 @@ impl F<'_> {
     /// d'Éther dans son armille d'or au faîte.
     fn b46(&mut self, var: Var) {
         let p = pal(var); let (t, or) = (p.taille, p.fin); self.bx(0, 0, 0, 16, 0, 11, "ashlar"); self.perron(6, 10, 12, 1, "limestone");
-        for u in 1..=15 { for w in 1..=11 { if u == 1 || u == 15 || w == 1 || w == 11 { self.n(u, 1, w, t); for y in 2..=5 { let pil = [1, 4, 12, 15].contains(&u) && (w == 1 || w == 11) || [1, 6, 11].contains(&w) && (u == 1 || u == 15); self.n(u, y, w, if pil { t } else { "dome_glass" }); } } } }
+        for u in 1..=15 { for w in 1..=11 { if u == 1 || u == 15 || w == 1 || w == 11 { self.n(u, 1, w, t); for y in 2..=5 { let pil = [1, 4, 12, 15].contains(&u) && (w == 1 || w == 11) || [1, 6, 11].contains(&w) && (u == 1 || u == 15); self.n(u, y, w, if pil { t } else { "verriere" }); } } } }
         self.berceau(1, 15, 1, 11, 6, 4, or); self.n(8, 11, 6, "crystal_blue"); for u in [7, 9] { self.r(u, 11, 6, &format!("{or}_nub"), 0); }
         self.porte(8, 1, 11, 0); self.r(8, 3, 11, "window_lit", 0); for u in [6, 10] { self.bx(u, 1, 12, u, 5, 12, t); } for u in 7..=9 { self.r(u, 5, 12, "stone_arch", 0); self.n(u, 6, 12, t); } self.n(8, 7, 12, t); for v in 3..=4 { self.r(8, v, 12, "banner_green", 0); }
         for u in [1, 15] { self.lianes(u, 1, 4, 12, true); } for u in [2, 14] { self.r(u, 0, 12, "flower_box", 0); }
@@ -597,7 +628,7 @@ impl F<'_> {
     /// (clôture, foin, abreuvoir, son auvent d'ardoise), le cristal d'Éther au faîte.
     fn b47(&mut self, var: Var) {
         let p = pal(var); let (t, or) = (p.taille, p.fin); self.bx(0, 0, 0, 18, 0, 15, "ashlar"); self.perron(7, 11, 16, 1, "limestone");
-        for u in 3..=15 { for w in 1..=13 { if u == 3 || u == 15 || w == 1 || w == 13 { self.n(u, 1, w, t); for y in 2..=4 { let pil = (u - 3) % 4 == 0 && (w == 1 || w == 13) || (w - 1) % 4 == 0 && (u == 3 || u == 15); self.n(u, y, w, if pil { t } else { "dome_glass" }); } } } }
+        for u in 3..=15 { for w in 1..=13 { if u == 3 || u == 15 || w == 1 || w == 13 { self.n(u, 1, w, t); for y in 2..=4 { let pil = (u - 3) % 4 == 0 && (w == 1 || w == 13) || (w - 1) % 4 == 0 && (u == 3 || u == 15); self.n(u, y, w, if pil { t } else { "verriere" }); } } } }
         self.berceau(3, 15, 1, 13, 5, 4, or); self.n(9, 10, 7, "crystal_blue");
         self.porte(9, 1, 13, 0); self.r(9, 3, 13, "window_lit", 0); for u in [7, 11] { self.bx(u, 1, 14, u, 6, 14, t); } for u in 8..=10 { self.r(u, 5, 14, "stone_arch", 0); self.n(u, 6, 14, t); } self.n(9, 7, 14, t); for v in 3..=4 { self.r(9, v, 14, "banner_green", 0); }
         // l'appentis de stockage (ouest) et l'enclos (est), sous leurs auvents d'ardoise
@@ -1391,6 +1422,19 @@ impl F<'_> {
     /// Un massif de culture : un cadre de planches, la terre au-dedans, la plante sur chaque case.
     fn massif(&mut self, u0: i32, w0: i32, u1: i32, w1: i32, v: i32, plante: &str) {
         for u in u0..=u1 { for w in w0..=w1 { let bord = u == u0 || u == u1 || w == w0 || w == w1; self.n(u, v, w, if bord { "planks" } else { "farmland" }); if !bord { self.r(u, v + 1, w, plante, 0); } } }
+    }
+    /// Une voûte en berceau de tuiles (le faîte selon w, l'arc en travers selon u) sur u0..=u1 × w0..=w1, posée en v, haute
+    /// de `haut` : une coque d'un bloc dont chaque gradin est adouci d'une pente, une côte d'or toutes les `pas` rangées et
+    /// aux deux bouts (le bord de l'arc). Le dessous reste creux : la salle monte jusque sous la voûte ; les rangées `pignons`
+    /// sont murées de `mur` sous l'arc (les pignons pleins des bouts).
+    fn voute_w(&mut self, u0: i32, u1: i32, w0: i32, w1: i32, v: i32, haut: i32, t: &str, cote: &str, pas: i32, pignons: &[i32], mur: &str) {
+        let (r, uc) = ((u1 - u0) as f64 / 2.0 + 0.5, (u0 + u1) as f64 / 2.0);
+        let top = |u: i32| if u < u0 || u > u1 { v - 1 } else { v + (haut as f64 * (1.0 - ((u as f64 - uc) / r).powi(2)).max(0.0).sqrt()).round() as i32 };
+        for u in u0..=u1 { let tt = top(u); let bas = if u == u0 || u == u1 { v } else { (top(u - 1).min(top(u + 1)) + 1).clamp(v, tt) }; let vers = if (u as f64) < uc { 1 } else { 3 };
+            let monte = top(if vers == 1 { u + 1 } else { u - 1 }) > tt;
+            for w in w0..=w1 { let rive = w == w0 || w == w1 || (w - w0) % pas == 0; let m = if rive { cote } else { t };
+                for y in bas..=tt { if y == tt && monte && !rive { self.r(u, y, w, &format!("{t}_slope"), vers); } else { self.n(u, y, w, m); } } }
+            if u > u0 && u < u1 { for &w in pignons { for y in v..bas { self.n(u, y, w, mur); } } } }
     }
     /// Une coupole de verre bleu à côtes d'or (rayon r, posée en v) : pleine (creuse, elle ferait sous le verre une poche
     /// qu'on ne peut atteindre) ; les côtes suivent les huit directions sur la coque, le fleuron d'or au sommet.
