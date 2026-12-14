@@ -161,7 +161,30 @@ impl F<'_> {
     /// Pose un patron du catalogue (son coin nord-ouest à l'origine de `F`).
     pub fn patron(&mut self, id: &str, v: Var) {
         RIVE.with(|r| r.set(if v == Var::B { "limestone" } else { "marble" })); TOITS.with(|t| t.borrow_mut().clear());
+        let depuis = self.b.p.len();
         match id { "B02" => self.b02(v), "B03" => self.b03(v), "B04" => self.b04(v), "B05" => self.b05(v), "B06" => self.b06(v), "B07" => self.b07(v), "B08" => self.b08(v), "B09" => self.b09(v), "B10" => self.b10(v), "B11" => self.b11(v), "B12" => self.b12(v), "B13" => self.b13(v), "B14" => self.b14(v), "B15" => self.b15(v), "B16" => self.b16(v), "B17" => self.b17(v), "B18" => self.b18(v), "B19" => self.b19(v), "B20" => self.b20(v), "B21" => self.b21(v), "B22" => self.b22(v), "B23" => self.b23(v), "B24" => self.b24(v), "B25" => self.b25(v), "B26" => self.b26(v), "B27" => self.b27(v), "B28" => self.b28(v), "B29" => self.b29(v), "B30" => self.b30(v), "B31" => self.b31(v), "B32" => self.b32(v), "B33" => self.b33(v), "B34" => self.b34(v), "B35" => self.b35(v), "B36" => self.b36(v), "B37" => self.b37(v), "B38" => self.b38(v), "B39" => self.b39(v), "B40" => self.b40(v), "B41" => self.b41(v), "B42" => self.b42(v), "B43" => self.b43(v), "B44" => self.b44(v), "B45" => self.b45(v), "B46" => self.b46(v), "B47" => self.b47(v), "B48" => self.b48(v), "B50" => self.b50(v), _ => panic!("le patron {id} n'est pas encore bâti") }
+        if ("B12"..="B33").contains(&id) { self.parer(id, depuis); }
+    }
+
+    /// Le nom du bloc posé en (u, v, w) du patron, pour l'instant.
+    fn nom(&self, u: i32, v: i32, w: i32, depuis: usize) -> &'static str { crate::blocks::BLOCKS[self.b.quoi(self.at(u, v, w), depuis) as usize].name }
+    /// Les petits détails de façade des planches, posés après coup sur les maisons, boutiques et ateliers (B12 à B33) là
+    /// où la façade de la porte est encore nue : une jardinière sous chaque fenêtre des étages, un auvent au-dessus des
+    /// fenêtres du rez-de-chaussée (bleu pour les maisons, rouge pour les commerces et les ateliers), deux lanternes de part et d'autre de la porte, l'enseigne
+    /// pendue des commerces et des ateliers. Rien ne descend à hauteur de tête sur le rang où l'on marche.
+    fn parer(&mut self, id: &str, depuis: usize) {
+        let (l, d, h) = patron(id).unwrap().dims; let mut porte = None;
+        for w in (d - 8).max(0)..d { for v in 1..=7 { for u in l / 2 - 2..=l / 2 + 2 { if self.nom(u, v, w, depuis).starts_with("door") { porte = Some((u, v, w)); } } } }
+        let Some((du, dv, fw)) = porte else { return; }; let e = fw + 1; if e >= d { return; }
+        let commerce = id == "B17" || id >= "B21"; let auvent = if commerce { "awning_red" } else { "awning_blue" };
+        let plein = |n: &str| { let b = &crate::blocks::BLOCKS[by_name(n).unwrap_or(0) as usize]; b.solid && b.opaque };
+        let mut poses: Vec<(i32, i32, &str)> = vec![];
+        for u in 0..l { for v in dv..=h { if !self.nom(u, v, fw, depuis).starts_with("window") || self.nom(u, v, e, depuis) != "air" { continue; }
+            if !self.nom(u, v + 1, fw, depuis).starts_with("window") && v + 1 >= dv + 2 && v + 1 <= dv + 3 && self.nom(u, v + 1, e, depuis) == "air" && plein(self.nom(u, v + 1, fw, depuis)) { poses.push((u, v + 1, auvent)); }
+            if !self.nom(u, v - 1, fw, depuis).starts_with("window") && v - 1 >= dv + 2 && self.nom(u, v - 1, e, depuis) == "air" && plein(self.nom(u, v - 1, fw, depuis)) { poses.push((u, v - 1, "flower_box")); } } }
+        for u in [du - 2, du + 2] { let v = dv + 2; if u >= 0 && u < l && self.nom(u, v, e, depuis) == "air" && plein(self.nom(u, v, fw, depuis)) { poses.push((u, v, "wall_lantern")); } }
+        if commerce { for u in [du + 3, du - 3] { let v = dv + 3; if u >= 0 && u < l && self.nom(u, v, e, depuis) == "air" && self.nom(u, v - 1, e, depuis) == "air" && plein(self.nom(u, v, fw, depuis)) { poses.push((u, v, "hanging_sign")); break; } } }
+        for (u, v, n) in poses { self.r(u, v, e, n, 0); }
     }
 
     /// B02 — Pavillon royal (23 × 19 × 15). Pavillon de réception de la cour : soubassement (0 à 1), rez-de-chaussée (2 à 6 :

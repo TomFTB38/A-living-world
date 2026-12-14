@@ -180,6 +180,9 @@ impl B {
     pub(crate) fn put(&mut self, a: [i32; 3], b: [i32; 3], n: &str) { let id = id(n); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
     pub(crate) fn air(&mut self, a: [i32; 3], b: [i32; 3]) { self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]), a[2].max(b[2])], id: 0 }); }
     pub(crate) fn n(&mut self, x: i32, y: i32, z: i32, n: &str) { self.put([x, y, z], [x, y, z], n); }
+    /// Ce qui est posé en c pour l'instant, parmi les pièces posées depuis `depuis` (la dernière qui le couvre ; 0, l'air,
+    /// sinon).
+    pub(crate) fn quoi(&self, c: [i32; 3], depuis: usize) -> Id { for q in self.p[depuis.min(self.p.len())..].iter().rev() { if (0..3).all(|i| q.a[i] <= c[i] && c[i] <= q.b[i]) { return q.id; } } 0 }
 }
 
 fn layout() -> &'static Layout {
