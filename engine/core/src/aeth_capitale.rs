@@ -1478,7 +1478,7 @@ impl F<'_> {
         let rad = |k: i32| if k > r { -1.0 } else { (((r as f64 + 0.5).powi(2)) - (k * k) as f64).max(0.0).sqrt() };
         for k in 0..=r { let (rr, up) = (rad(k), rad(k + 1)); for du in -r..=r { for dw in -r..=r { let dd = ((du * du + dw * dw) as f64).sqrt(); if dd > rr { continue; }
             let (x, y, z) = (cu + du, v + k, cw + dw); if dd <= up - 1.0 { self.n(x, y, z, "verriere"); continue; }
-            let cote = du == 0 || dw == 0 || (r > 3 && du.abs() == dw.abs()); // une petite coupole : quatre côtes, sinon l'or mangerait le verre self.n(x, y, z, if cote { fin } else { "verriere" }); } } }
+            let cote = du == 0 || dw == 0 || (r > 3 && du.abs() == dw.abs()); /* une petite coupole : quatre côtes, sinon l'or mangerait le verre */ self.n(x, y, z, if cote { fin } else { "verriere" }); } } }
         self.r(cu, v + r + 1, cw, &format!("{fin}_nub"), 0);
     }
     /// Une tourelle d'angle : un fût plein de 3 × 3 (h couches, une baie éclairée sur chaque face en haut), son toit en
