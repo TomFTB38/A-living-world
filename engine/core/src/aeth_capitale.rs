@@ -428,23 +428,26 @@ impl F<'_> {
 
     /// B40 — Bastion militaire (25 × 25 × 30) : un donjon carré flanqué de quatre tours d'angle crénelées, l'avant-corps de
     /// la porte (arc, perron au tapis rouge, statues, piliers à cristaux d'Éther), quatre niveaux (accueil et garnison,
-    /// armurerie, cellules, salle stratégique), le toit-terrasse crénelé, le comble de tuiles rouges et le dôme d'Éther
-    /// au faîte. Variantes : (A) marbre, (B) pierre, (C) sans statues.
+    /// armurerie, cellules, salle stratégique), le toit-terrasse crénelé, le comble de tuiles rouges et l'armille d'or au
+    /// cristal d'Éther au faîte ; les tours à pans coupés et leur couronne crénelée, le socle sombre. Variantes : (A) marbre, (B) pierre, (C) sans statues.
     fn b40(&mut self, var: Var) {
         let p = pal(var); let (m, t, toit, or) = ("stone_bricks", p.taille, "roof_tiles", p.fin); let plan: Plan = &[(2, 2, 22, 20)]; let sols = [1, 7, 12, 17, 22];
-        self.bx(0, 0, 0, 24, 1, 22, "ashlar"); self.perron(10, 14, 24, 2, "limestone"); for w in 23..=24 { self.r(12, if w == 23 { 1 } else { 0 }, w, "carpet_red", 0); }
+        self.bx(0, 0, 0, 24, 1, 22, "ashlar"); self.perron(10, 14, 24, 2, "limestone"); self.perron(5, 7, 24, 2, "limestone"); self.perron(17, 19, 24, 2, "limestone"); for w in 23..=24 { self.r(12, if w == 23 { 1 } else { 0 }, w, "carpet_red", 0); }
         // le donjon : planchers, murs, le rempart ; les quatre tours d'angle, plus hautes, crénelées
-        for &f in &sols[..4] { self.plancher(plan, f, p.sol, t); } self.corps(plan, 2, 21, m, t); self.plancher(plan, 22, t, t); self.rempart(2, 2, 22, 20, 23, t);
-        for (u0, w0) in [(0, 0), (20, 0), (0, 18), (20, 18)] { self.bx(u0, 2, w0, u0 + 4, 25, w0 + 4, m); self.bx(u0, 2, w0, u0 + 4, 3, w0 + 4, "basalt"); self.rempart(u0, w0, u0 + 4, w0 + 4, 26, t);
+        for &f in &sols[..4] { self.plancher(plan, f, p.sol, t); } self.corps(plan, 2, 21, m, t); self.plancher(plan, 22, t, t); self.rempart(2, 2, 22, 20, 23, t); for (u, w, _, _) in bord(plan) { for v in 2..=3 { self.n(u, v, w, "basalt"); } }
+        for (u0, w0) in [(0, 0), (20, 0), (0, 18), (20, 18)] { self.bx(u0, 2, w0, u0 + 4, 24, w0 + 4, m); self.bx(u0, 2, w0, u0 + 4, 3, w0 + 4, "basalt"); for (cu_, cw_) in [(u0, w0), (u0 + 4, w0), (u0, w0 + 4), (u0 + 4, w0 + 4)] { self.air(cu_, 4, cw_, cu_, 24, cw_); self.bx(cu_, 2, cw_, cu_, 3, cw_, "basalt"); }
+            for du in 0..=4 { for dw in 0..=4 { let coin = (du == 0 || du == 4) && (dw == 0 || dw == 4); if coin { continue; } let bordc = du <= 0 || du >= 4 || dw <= 0 || dw >= 4; if bordc { self.n(u0 + du, 25, w0 + dw, t); if (du + dw) % 2 == 0 { self.n(u0 + du, 26, w0 + dw, t); } } else { self.n(u0 + du, 25, w0 + dw, t); } } }
+            self.r(u0 + 2, 26, w0 + 2, &format!("{or}_nub"), 0);
             for v in [8, 13, 18, 23] { for (du, dw, f) in [(2, 4, 0), (2, 0, 2), (0, 2, 3), (4, 2, 1)] { self.r(u0 + du, v, w0 + dw, "window_lit", f); } } }
         // l'avant-corps de la porte : l'arc, la porte, les bannières, le rempart ; les cordons
         self.bx(8, 2, 21, 16, 12, 22, m); self.rempart(8, 21, 16, 22, 13, t); self.air(11, 2, 22, 13, 5, 22); self.air(11, 2, 21, 13, 4, 21); for u in 11..=13 { self.r(u, 6, 22, "stone_arch", 0); }
         self.porte(12, 2, 20, 0); for u in [11, 13] { self.r(u, 2, 20, "window_lit", 0); } for v in 7..=10 { self.r(12, v, 22, "window_lit", 0); } self.r(12, 11, 23, &format!("{or}_nub"), 0);
-        for u in [9, 15] { for v in 5..=10 { self.r(u, v, 23, "banner_red", 0); } } for u in [2, 22] { for v in 4..=10 { self.r(u, v, 23, "banner_red", 0); } }
+        for u in [9, 15] { for v in 5..=10 { self.r(u, v, 23, "banner_red", 0); } } for u in [5, 6, 18, 19] { for v in 8..=15 { self.r(u, v, 21, "banner_red", 0); } } for u in [2, 22] { for v in 4..=10 { self.r(u, v, 23, "banner_red", 0); } }
         self.cordon(8, 16, 7, 23, or);
         // la toiture : le comble de tuiles rouges sur la terrasse, le tambour et le dôme d'Éther, l'armille d'or
-        self.croupe(6, 18, 6, 16, 23, toit, 25); for du in -3..=3 { for dw in -3..=3 { let dd = ((du * du + dw * dw) as f64).sqrt(); if dd > 3.5 { continue; } self.n(12 + du, 26, 11 + dw, if dd > 2.5 { m } else { t }); } }
-        self.coupole_verre(12, 11, 27, 2, or);
+        self.croupe(6, 18, 6, 16, 23, toit, 99); self.bx(12, 25, 11, 12, 27, 11, or); self.n(12, 28, 11, "crystal_blue");
+        for a in 0..16 { let th = a as f64 * std::f64::consts::PI / 8.0; let (c, sn) = ((2.0 * th.cos()).round() as i32, (2.0 * th.sin()).round() as i32); if sn >= -1 { self.n(12 + c, 28 + sn, 11, or); self.n(12, 28 + sn, 11 + c, or); } self.n(12 + c, 28, 11 + sn, or); }
+        self.n(12, 28, 11, "crystal_blue"); self.r(12, 30, 11, &format!("{or}_nub"), 0);
         // le parvis : piliers à cristaux, statues, braseros, cyprès ; le lierre (C)
         for u in [5, 19] { self.bx(u, 0, 23, u, 2, 23, t); self.n(u, 3, 23, "crystal_blue"); self.r(u, 4, 23, &format!("{or}_nub"), 0); }
         if var != Var::C { for u in [8, 16] { self.n(u, 0, 23, "statue_base"); self.n(u, 1, 23, "statue_top"); } }
@@ -1417,7 +1420,7 @@ impl F<'_> {
                 for y in bas..=tt { if y == tt && monte && !rive { self.r(u, y, w, &format!("{t}_slope"), vers); } else { self.n(u, y, w, m); } } }
             if u > u0 && u < u1 { for &w in pignons { for y in v..bas { self.n(u, y, w, mur); } } } }
     }
-    /// Une coupole de verre bleu à côtes d'or (rayon r, posée en v) : pleine (creuse, elle ferait sous le verre une poche
+    /// Une coupole de verre (la verrière translucide) à côtes d'or (rayon r, posée en v) : pleine (creuse, elle ferait une poche
     /// qu'on ne peut atteindre) ; les côtes suivent les huit directions sur la coque, le fleuron d'or au sommet.
     fn coupole_verre(&mut self, cu: i32, cw: i32, v: i32, r: i32, fin: &str) {
         let rad = |k: i32| if k > r { -1.0 } else { (((r as f64 + 0.5).powi(2)) - (k * k) as f64).max(0.0).sqrt() };
