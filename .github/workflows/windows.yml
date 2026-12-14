@@ -400,10 +400,6 @@ jobs:
           shot aeth_siege -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_siege
           shot aeth_duel -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_duel
           shot aeth_gal_96_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_96_face
-          shot aeth_gal_105_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_105_face
-          shot aeth_gal_108_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_108_face
-          shot aeth_gal_126_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_126_face
-          shot aeth_gal_126_int -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_126_int
           shot aeth_gouvernement -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gouvernement
           shot aeth_age_ordre -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_ordre
           shot aeth_age_libres -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_libres

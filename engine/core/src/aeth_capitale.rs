@@ -403,10 +403,10 @@ impl F<'_> {
         self.n(cu, v, cw, "altar"); self.n(cu, v + 1, cw, "crystal_blue"); for (du, dw) in [(-2, -2), (2, -2), (-2, 2), (2, 2)] { self.r(cu + du, v, cw + dw, "table", 0); }
         for u in [2, 3, 17, 18] { self.r(u, v, 5, "table", 0); self.r(u, v, 9, if var == Var::C { "cauldron" } else { "table" }, 0); if var == Var::B { self.n(u, v, 11, "grass"); self.n(u, v + 1, 11, "fern"); } }
         let e = s[1] + 1; for u in cu - 3..=cu + 3 { self.r(u, e, 7, "table", 0); } for u in [cu - 3, cu, cu + 3] { self.r(u, e, 6, "chair", 0); } for u in [2, 18] { self.n(u, e, 6, "bookshelf"); self.n(u, e + 1, 6, "bookshelf"); }
-        // le globe de verre dans son armille d'or (planche) : l'anneau de base et deux arcs qui passent au-dessus
+        // le globe de verre et l'anneau d'or de son armille (planche) ; les arcs par-dessus, essayés, masquaient le verre
         let (rb, fw) = (s[2], patron("B34").unwrap().dims.1 - 4); let or = pal(var).fin;
         for du in -5i32..=5 { for dw in -5i32..=5 { let dd = ((du * du + dw * dw) as f64).sqrt(); if dd > 3.5 && dd <= 4.5 { self.n(cu + du, rb + 3, cw + dw, or); } } }
-        for a in 0..=16 { let th = a as f64 * std::f64::consts::PI / 16.0; let (c, sn) = ((4.0 * th.cos()).round() as i32, (4.0 * th.sin()).round() as i32); if rb + 3 + sn <= 18 { self.n(cu + c, rb + 3 + sn, cw, or); self.n(cu, rb + 3 + sn, cw + c, or); } } let _ = fw;
+        let _ = fw;
     }
 
 
