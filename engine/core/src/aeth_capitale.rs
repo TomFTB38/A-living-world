@@ -261,7 +261,7 @@ impl F<'_> {
     /// Un édifice public à l'antique, commun au Conseil, au tribunal et aux sièges de faction, bâti comme sur les planches :
     /// quatre ailes autour d'un atrium couvert (la salle d'honneur, éclairée par le tambour de la coupole), chaque aile sous
     /// son propre toit à deux pentes (on voit des faîtes, plus une grande terrasse plate), deux ou quatre pavillons d'angle
-    /// plus hauts sous des toits en pointe à fleuron d'or ; soubassement de `pl` couches et grand perron, portique de `cols`
+    /// plus hauts sous de petites coupoles à côtes d'or (ou des tourelles) ; soubassement de `pl` couches et grand perron, portique de `cols`
     /// colonnes sur deux niveaux et son fronton plein, coupole de rayon `r` sur un tambour vitré au-dessus de l'atrium.
     /// Rend les planchers (couche de chaque sol, la dernière est le plafond), le milieu de l'atrium et son étendue.
     fn edifice(&mut self, var: Var, id: &str, pl: i32, n: i32, cols: i32, r: i32, pav4: bool, verre: bool, tour: bool) -> (Vec<i32>, i32, (i32, i32, i32, i32)) {
@@ -287,11 +287,11 @@ impl F<'_> {
         // les toits : une croupe à deux pentes par aile (faîtes), les pavillons plus hauts en pointe, le tambour et la coupole
         for &(u0, w0, u1, w1) in &pavs { self.bx(u0 - 1, rb, w0 - 1, u1 + 1, rb + 1, w1 + 1, p.taille); self.bx(u0, rb, w0, u1, rb + 1, w1, p.mur); self.cordon(u0, u1, rb, if w1 == fw { fw + 1 } else { w0 - 1 }, or);
             if tour { self.croupe(u0 - 1, u1 + 1, w0 - 1, w1 + 1, rb + 2, toit, rb + 3); self.tourelle((u0 + u1) / 2, (w0 + w1) / 2, rb + 4, 2, p.mur, toit, or); }
-            else { self.croupe(u0 - 1, u1 + 1, w0 - 1, w1 + 1, rb + 2, toit, 99); self.r((u0 + u1) / 2, rb + 7, (w0 + w1) / 2, &format!("{or}_column"), 0); } }
+            else { self.croupe(u0 - 1, u1 + 1, w0 - 1, w1 + 1, rb + 2, toit, rb + 2); self.coupole((u0 + u1) / 2, (w0 + w1) / 2, rb + 3, 2, toit, or, Some("gold_patina")); } }
         self.croupe(1, l - 2, 0, 8, rb, toit, 99); self.croupe(1, l - 2, fw - 7, fw + 1, rb, toit, 99); self.croupe(1, 9, 0, fw + 1, rb, toit, 99); self.croupe(l - 10, l - 2, 0, fw + 1, rb, toit, 99);
         let rt = r as f64 + 1.5; for du in -r - 1..=r + 1 { for dw in -r - 1..=r + 1 { let dd = ((du * du + dw * dw) as f64).sqrt(); if dd > rt { continue; }
             for v in rb + 1..=rb + 3 { let bord = dd > rt - 1.0; let m = if bord && (du == 0 || dw == 0 || du.abs() == dw.abs()) && v >= rb + 2 { "window_lit" } else if bord { p.mur } else { p.taille }; self.r(cu + du, v, cwa + dw, m, if dw > 0 { 0 } else if dw < 0 { 2 } else if du > 0 { 3 } else { 1 }); } } }
-        if verre { self.coupole_verre(cu, cwa, rb + 4, r, or); } else { self.coupole(cu, cwa, rb + 4, r, toit, or, None); }
+        if verre { self.coupole_verre(cu, cwa, rb + 4, r, or); } else { self.coupole(cu, cwa, rb + 4, r, toit, or, Some("gold_patina")); }
         for u in [12, l - 13] { self.bx(u, rb + 1, 3, u, rb + 3, 3, "clay_bricks"); self.n(u, rb + 4, 3, "chimney_pot"); }
         // les baies de chaque niveau (dehors et sur l'atrium) ; les cordons entre les niveaux ; le lierre (C)
         for i in 0..n as usize { let (a, b) = (sols[i], sols[i + 1]); let h = (b - a - 2).clamp(1, 3); self.baies(plan, a + 2, h, 2, &[(cu, fw)], i == 0); if i > 0 { self.cordon(2, l - 3, a, fw + 1, or); } }
@@ -351,7 +351,7 @@ impl F<'_> {
         self.croupe(cu - 6, cu + 6, 0, fw + 1, rb, toit, rb + 2); let rt = r as f64 + 1.5;
         for du in -r - 1..=r + 1 { for dw in -r - 1..=r + 1 { let dd = ((du * du + dw * dw) as f64).sqrt(); if dd > rt { continue; } let bord = dd > rt - 1.0;
             for v in rb + 1..=rb + 2 { let m = if bord && v == rb + 2 && (du == 0 || dw == 0) { "window_lit" } else if bord { p.mur } else { p.taille }; self.r(cu + du, v, cw + dw, m, if dw > 0 { 0 } else if dw < 0 { 2 } else if du > 0 { 3 } else { 1 }); } } }
-        if verre { self.coupole_verre(cu, cw, rb + 3, r, or); } else { self.coupole(cu, cw, rb + 3, r, toit, or, None); } for (u, w) in [(cu - 5, fw), (cu + 5, fw), (cu - 5, 1), (cu + 5, 1)] { self.r(u, rb + 1, w, &format!("{or}_column"), 0); self.r(u, rb + 2, w, &format!("{or}_nub"), 0); }
+        if verre { self.coupole_verre(cu, cw, rb + 3, r, or); } else { self.coupole(cu, cw, rb + 3, r, toit, or, Some("gold_patina")); } for (u, w) in [(cu - 5, fw), (cu + 5, fw), (cu - 5, 1), (cu + 5, 1)] { self.r(u, rb + 1, w, &format!("{or}_column"), 0); self.r(u, rb + 2, w, &format!("{or}_nub"), 0); }
         // les baies (cintrées en bas), le cordon, le lierre (C)
         self.baies(plan, pl + 1, (h0 - 1).clamp(1, 3), 2, &[(cu, fw)], true); self.baies(plan, fe + 2, (rb - fe - 2).clamp(1, 2), 2, &[(cu, fw)], false); self.cordon(1, l - 2, fe, fw, or);
         if var == Var::C { for u in [3, l - 4] { self.lianes(u, pl, fe, fw, true); } }
@@ -688,6 +688,15 @@ impl F<'_> {
         for (u, w) in [(3, 3), (11, 3), (3, 8), (11, 8)] { self.r(u, 1, w, "table", 0); }
         // derrière : les réservoirs de verre et leurs conduites d'or
         for u in [3, 7, 11] { for y in 1..=3 { self.n(u, y, 0, "verriere"); } self.r(u, 4, 0, &format!("{or}_nub"), 0); } for u in 4..=10 { if u != 7 { self.r(u, 2, 0, &format!("{or}_moulding"), 0); } }
+        // d'après la planche : la corniche de pierre au pied de la verrière, les chapiteaux d'or des angles, les lanternes et
+        // les jardinières fleuries de la porte, le lierre des angles ; dedans, la galerie de l'étage (balustrade, rayonnages,
+        // table de contrôle) et son escalier
+        for u in 0..=14 { for w in 0..=11 { if u == 0 || u == 14 || w == 0 || w == 11 { self.n(u, 8, w, t); } } }
+        for (u, w) in [(1, 1), (13, 1), (1, 10), (13, 10)] { self.n(u, 7, w, or); } for u in [5, 9] { self.r(u, 1, 11, "lantern", 0); } for u in [3, 11] { self.r(u, 1, 11, "flower_box", 0); }
+        for u in [1, 13] { self.lianes(u, 1, 6, 11, true); }
+        for u in 2..=12 { for w in 2..=6 { if u <= 3 || u >= 11 || w <= 3 { self.n(u, 4, w, p.sol); let bord = (u == 3 && w > 3) || (u == 11 && w > 3) || (w == 3 && u > 3 && u < 11) || (w == 6 && (u <= 3 || u >= 11)); if bord && !(u == 12 && w == 6) { self.r(u, 5, w, "balustrade_stone", 0); } } } }
+        for (k, w) in [9, 8, 7].into_iter().enumerate() { self.r(12, 1 + k as i32, w, "planks_stairs", 2); if k > 0 { self.bx(12, 1, w, 12, k as i32, w, "planks"); } }
+        for u in [2, 3] { self.n(u, 5, 2, "bookshelf"); self.n(u, 6, 2, "bookshelf"); } self.r(11, 5, 2, "table", 0);
     }
 
 
