@@ -378,6 +378,10 @@ impl F<'_> {
         self.porte(cu, pl, fw, 0); for v in pl + 2..fe { self.r(cu, v, fw, "window_lit", 0); } for u in [cu - 2, cu + 2] { for v in pl + 1..fe - 1 { self.r(u, v, fw + 1, p.banniere.unwrap_or("banner_red"), 0); } }
         // les toits : les ailes, le corps central, le tambour vitré, la coupole ; les pinacles d'or
         for (u0, u1) in [(0, cu - 5), (cu + 5, l - 1)] { self.croupe(u0, u1, 2, fw, rb, toit, rb + 3); }
+        // le petit fronton de chaque aile, sa croix d'or au faîte ; les jardinières fleuries devant les ailes
+        for (u0, u1) in [(0, cu - 5), (cu + 5, l - 1)] { let k = (u1 - u0) / 2; self.fronton(u0, u1, fw - 3, fw, rb, toit, p.mur, fw - 1); for j in 0..k { self.bx(u0 + 1 + j, rb + j, fw - 3, u1 - 1 - j, rb + j, fw - 2, p.taille); }
+            let cx = (u0 + u1) / 2; self.r(cx, rb + k + 1, fw - 1, &format!("{or}_column"), 0); self.r(cx, rb + k + 2, fw - 1, &format!("{or}_nub"), 0); self.r(cx, rb + 2, fw, &format!("{or}_nub"), 0); }
+        for u in [2, l - 3] { self.r(u, pl, fw, "flower_box", 0); }
         self.croupe(cu - 6, cu + 6, 0, fw + 1, rb, toit, rb + 2); let rt = r as f64 + 1.5;
         for du in -r - 1..=r + 1 { for dw in -r - 1..=r + 1 { let dd = ((du * du + dw * dw) as f64).sqrt(); if dd > rt { continue; } let bord = dd > rt - 1.0;
             for v in rb + 1..=rb + 2 { let m = if bord && v == rb + 2 && (du == 0 || dw == 0) { "window_lit" } else if bord { p.mur } else { p.taille }; self.r(cu + du, v, cw + dw, m, if dw > 0 { 0 } else if dw < 0 { 2 } else if du > 0 { 3 } else { 1 }); } } }
@@ -395,10 +399,17 @@ impl F<'_> {
     /// B34 — Laboratoire d'Éther (21 × 17 × 18) : la salle d'expérience au cœur d'Éther (rez-de-chaussée), le laboratoire
     /// d'alchimie et la salle de contrôle (étage) ; ailes des paillasses. Variantes : énergétique (A), biologique (B : les
     /// serres en bacs), alchimique (C : chaudrons, lierre).
-    fn b34(&mut self, var: Var) { let (s, cw, _) = self.savant(var, "B34", 2, 3, false); let (v, cu) = (s[0] + 1, 10);
+    fn b34(&mut self, var: Var) { let (s, cw, _) = self.savant(var, "B34", 2, 3, true); let (v, cu) = (s[0] + 1, 10);
         self.n(cu, v, cw, "altar"); self.n(cu, v + 1, cw, "crystal_blue"); for (du, dw) in [(-2, -2), (2, -2), (-2, 2), (2, 2)] { self.r(cu + du, v, cw + dw, "table", 0); }
         for u in [2, 3, 17, 18] { self.r(u, v, 5, "table", 0); self.r(u, v, 9, if var == Var::C { "cauldron" } else { "table" }, 0); if var == Var::B { self.n(u, v, 11, "grass"); self.n(u, v + 1, 11, "fern"); } }
-        let e = s[1] + 1; for u in cu - 3..=cu + 3 { self.r(u, e, 7, "table", 0); } for u in [cu - 3, cu, cu + 3] { self.r(u, e, 6, "chair", 0); } for u in [2, 18] { self.n(u, e, 6, "bookshelf"); self.n(u, e + 1, 6, "bookshelf"); } }
+        let e = s[1] + 1; for u in cu - 3..=cu + 3 { self.r(u, e, 7, "table", 0); } for u in [cu - 3, cu, cu + 3] { self.r(u, e, 6, "chair", 0); } for u in [2, 18] { self.n(u, e, 6, "bookshelf"); self.n(u, e + 1, 6, "bookshelf"); }
+        // le globe de verre dans son armille d'or (planche) : l'anneau de base et deux arcs qui passent au-dessus
+        let (rb, fw) = (s[2], patron("B34").unwrap().dims.1 - 4); let or = pal(var).fin;
+        for du in -5i32..=5 { for dw in -5i32..=5 { let dd = ((du * du + dw * dw) as f64).sqrt(); if dd > 3.5 && dd <= 4.5 { self.n(cu + du, rb + 3, cw + dw, or); } } }
+        for a in 0..=16 { let th = a as f64 * std::f64::consts::PI / 16.0; let (c, sn) = ((4.0 * th.cos()).round() as i32, (4.0 * th.sin()).round() as i32); if rb + 3 + sn <= 18 { self.n(cu + c, rb + 3 + sn, cw, or); self.n(cu, rb + 3 + sn, cw + c, or); } } let _ = fw;
+    }
+
+
     /// B37 — Centre médical (23 × 19 × 16) : accueil et soins au rez-de-chaussée (le comptoir en croix au milieu, les lits
     /// dans les ailes), hospitalisation et laboratoire à l'étage ; coupole rouge, emblème d'or au fronton.
     fn b37(&mut self, var: Var) { let (s, cw, _) = self.savant(var, "B37", 2, 3, false); let (v, cu) = (s[0] + 1, 11);
@@ -599,21 +610,23 @@ impl F<'_> {
         for &f in &sols[..3] { self.plancher(plan, f, p.sol, t); } self.corps(plan, 2, 15, m, t); self.plancher(plan, 16, t, t);
         // le toit d'ardoise, ses lucarnes, le pignon de l'avant-corps (plein dessous), les croix d'or
         self.toit_u(1, 27, 0, 17, 16, toit, Some(m), 24); self.comble_u(1, 27, 0, 17, 16, 24, t);
-        for u0 in [3, 21] { self.pignon_toit(u0, u0 + 4, 13, 18, 16, toit, Some((m, &[18])), 24, Some((16, 17, 24))); self.comble_w(u0, u0 + 4, 13, 18, 16, 24, t); self.r(u0 + 2, 17, 18, "window_lit", 0); }
+        for u0 in [2, 20] { self.pignon_toit(u0, u0 + 6, 12, 17, 16, toit, Some((m, &[17])), 24, Some((16, 17, 24))); self.comble_w(u0, u0 + 6, 12, 17, 16, 24, t); for v in 16..=17 { self.r(u0 + 3, v, 17, "window_lit", 0); } self.r(u0 + 3, 18, 17, "stone_arch", 0); }
+        for u in [2, 8, 20, 26] { self.bx(u, 2, 17, u, 13, 17, t); self.r(u, 14, 17, &format!("{}_slope", "limestone"), 2); }
         self.pignon_toit(8, 20, 10, 21, 16, toit, Some((m, &[21])), 24, Some((16, 17, 24))); self.comble_w(8, 20, 10, 21, 16, 24, t);
-        self.r(14, 23, 21, &format!("{or}_column"), 0); for (u, v, w) in [(14, 24, 21), (5, 19, 18), (23, 19, 18)] { self.r(u, v, w, &format!("{or}_column"), 0); self.r(u, v + 1, w, &format!("{or}_nub"), 0); }
+        self.r(14, 23, 21, &format!("{or}_column"), 0); for (u, v, w) in [(14, 24, 21), (5, 20, 17), (23, 20, 17)] { self.r(u, v, w, &format!("{or}_column"), 0); self.r(u, v + 1, w, &format!("{or}_nub"), 0); }
         // la façade : la porte, le grand vitrail en arc au-dessus, le livre d'or, les bannières, la glycine
         self.porte(14, 2, 20, 0); for v in 7..=14 { for u in 12..=16 { self.n(u, v, 20, if (u + v) % 5 == 0 { "stained_glass_amber" } else { "verriere" }); } } for u in 12..=16 { self.r(u, 15, 20, "stone_arch", 0); }
         self.r(14, 18, 21, &format!("{or}_nub"), 0); for (u, v) in [(13, 17), (15, 17)] { self.r(u, v, 21, &format!("{or}_cladding"), 0); }
         for u in [10, 18] { for v in 4..=8 { self.r(u, v, 21, "banner_blue", 0); } } for u in [9, 19] { self.lianes(u, 2, 12, 21, true); }
-        for u in [3, 25] { self.r(u, 0, 21, "bench", 0); } for u in [1, 27] { self.cypres(u, 2, 20, 3); } for u in [5, 7, 21, 23] { self.r(u, 2, 17, p.fleurs, 0); }
+        for u in [3, 25] { self.r(u, 0, 21, "bench", 0); } self.bx(4, 2, 19, 4, 3, 19, "oak_log"); self.bx(3, 4, 18, 5, 5, 20, "cherry_leaves"); for u in [10, 18] { for v in 2..=3 { self.r(u, v, 20, &format!("{or}_column"), 0); } self.r(u, 4, 20, "lantern", 0); } for u in [1, 27] { self.cypres(u, 2, 20, 3); } for u in [5, 7, 21, 23] { self.r(u, 2, 17, p.fleurs, 0); }
         // les baies cintrées de chaque niveau
         for (i, &f) in sols[..3].iter().enumerate() { self.baies(plan, f + 2, 2, 2, &[(14, 20)], i != 1); }
         // dedans : les escaliers ; les rayonnages en épis, les tables de lecture, les lustres
         for (i, (u0, du)) in [(3, 1), (25, -1)].into_iter().enumerate() { let (a, b) = (sols[i], sols[i + 1]); let k = b - a - 1;
             self.air(u0.min(u0 + du * (k - 1)), b, 2, u0.max(u0 + du * (k - 1)), b, 2); self.marches(u0, 2, a + 1, du, 0, k, 1, "planks_stairs"); for j in 1..k { self.bx(u0 + du * j, a + 1, 2, u0 + du * j, a + j, 2, "planks"); } }
+        self.air(10, 6, 4, 18, 6, 12); for u in 9..=19 { for w in 3..=13 { if u == 9 || u == 19 || w == 3 || w == 13 { self.r(u, 7, w, "balustrade_stone", 0); } } }
         for &f in &sols[..3] { let v = f + 1; for w in [5, 8, 11] { for u in (4..=8).chain(20..=24) { self.n(u, v, w, "bookshelf"); self.n(u, v + 1, w, "bookshelf"); } }
-            for u in 12..=16 { self.r(u, v, 8, "table", 0); self.r(u, v, 11, "table", 0); } for u in [12, 14, 16] { self.r(u, v, 7, "chair", 0); self.r(u, v, 12, "chair", 2); } self.r(14, f + 4, 9, "chandelier", 0); }
+            if f != 6 { for u in 12..=16 { self.r(u, v, 8, "table", 0); self.r(u, v, 11, "table", 0); } for u in [12, 14, 16] { self.r(u, v, 7, "chair", 0); self.r(u, v, 12, "chair", 2); } } if f != 1 { self.r(14, f + 4, 9, "chandelier", 0); } }
         for w in 3..=19 { self.r(14, 2, w, "carpet_blue", 0); }
     }
 
