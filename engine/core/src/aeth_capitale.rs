@@ -310,22 +310,52 @@ impl F<'_> {
 
     /// B04 — Hôtel du Conseil (39 × 29 × 26) : l'accueil et les registres (rez-de-chaussée), les bureaux des conseillers et les
     /// archives (étages) autour de la salle du Conseil sous la grande coupole (l'atrium : la table ronde des conseillers) ;
-    /// quatre pavillons d'angle, portique à six colonnes. Variantes : (A) marbre, (B) pierre, (C) lierre, sans fontaines.
+    /// quatre tours rondes aux angles (tambours et coupoles à côtes d'or), portique à six colonnes. Variantes : (A) marbre, (B) pierre, (C) lierre, sans fontaines.
     fn b04(&mut self, var: Var) { let (s, cw, _) = self.edifice(var, "B04", 3, 3, 6, 4, true, false, false); let (v, cu) = (s[0] + 1, 19);
         for (du, dw) in [(-2, -1), (-2, 0), (-2, 1), (2, -1), (2, 0), (2, 1), (-1, -2), (0, -2), (1, -2), (-1, 2), (0, 2), (1, 2)] { self.r(cu + du, v, cw + dw, "table", 0); }
-        for (du, dw, f) in [(-3, 0, 1), (3, 0, 3), (0, -3, 0), (0, 3, 2), (-3, -2, 1), (3, 2, 3)] { self.r(cu + du, v, cw + dw, "armchair", f); } self.r(cu, v, cw, "carpet_violet", 0); }
+        for (du, dw, f) in [(-3, 0, 1), (3, 0, 3), (0, -3, 0), (0, 3, 2), (-3, -2, 1), (3, 2, 3)] { self.r(cu + du, v, cw + dw, "armchair", f); } self.r(cu, v, cw, "carpet_violet", 0);
+        // d'après la planche : les quatre pavillons d'angle deviennent des tours rondes ; leurs coins coupés sur toute la hauteur,
+        // et au-dessus des toits un tambour rond aux baies éclairées, cerclé d'or, sous sa coupole à côtes d'or
+        let (l, d, _) = patron("B04").unwrap().dims; let (fw, rb) = (d - 6, s[3]); let p = pal(var); let (m, t, or) = (p.mur, p.taille, p.fin);
+        for (u0, w0, u1, w1) in [(1, fw - 6, 7, fw), (l - 8, fw - 6, l - 2, fw), (1, 1, 7, 7), (l - 8, 1, l - 2, 7)] { let (cx, cz) = ((u0 + u1) / 2, (w0 + w1) / 2);
+            for (cu_, cw_, iu, iw) in [(u0, w0, u0 + 1, w0 + 1), (u1, w0, u1 - 1, w0 + 1), (u0, w1, u0 + 1, w1 - 1), (u1, w1, u1 - 1, w1 - 1)] { if cu_ == 1 || cu_ == l - 2 { if !(w0 == 1 && cw_ == w1) && !(w1 == fw && cw_ == w0) { self.air(cu_, 3, cw_, cu_, rb + 1, cw_); self.bx(iu, 3, iw, iu, rb + 1, iw, m); } } }
+            self.air(cx - 3, rb + 2, cz - 3, cx + 3, rb + 9, cz + 3);
+            for du in -3..=3 { for dw in -3..=3 { let dd = ((du * du + dw * dw) as f64).sqrt(); if dd > 3.3 { continue; } for vv in rb + 2..=rb + 4 { let bord = dd > 2.3; let m2 = if bord && vv == rb + 3 && (du == 0 || dw == 0) { "window_lit" } else if bord { m } else { t }; self.r(cx + du, vv, cz + dw, m2, if dw > 0 { 0 } else if dw < 0 { 2 } else if du > 0 { 3 } else { 1 }); } if dd > 2.3 { self.n(cx + du, rb + 4, cz + dw, or); } } }
+            self.coupole(cx, cz, rb + 5, 3, "roof_tiles", or, Some("gold_patina")); }
+    }
+
+
     /// B06 — Tribunal d'Aethéria (31 × 25 × 24) : la salle d'audience dans l'atrium sous la coupole (l'estrade des juges au
     /// fond, les bancs du public), l'accueil et le greffe en façade, la bibliothèque juridique et le bureau du juge aux étages ;
-    /// deux pavillons, portique à six colonnes.
+    /// deux pavillons, la colonnade continue de la façade sous son entablement bordé d'or et l'attique qui monte au toit.
     fn b06(&mut self, var: Var) { let (s, _, at) = self.edifice(var, "B06", 3, 3, 6, 3, false, false, false); let (v, cu) = (s[0] + 1, 15);
         self.bx(cu - 3, v, at.1, cu + 3, v, at.1, "polished_stone"); self.r(cu, v + 1, at.1, "writing_desk", 2); for u in [cu - 2, cu, cu + 2] { self.r(u, v + 1, at.1, "armchair", 2); }
-        for w in [at.3 - 2, at.3] { for u in (cu - 4..=cu - 2).chain(cu + 2..=cu + 4) { self.r(u, v, w, "bench", 2); } } }
+        for w in [at.3 - 2, at.3] { for u in (cu - 4..=cu - 2).chain(cu + 2..=cu + 4) { self.r(u, v, w, "bench", 2); } }
+        // d'après la planche : une façade de temple, la colonnade continue sur toute la largeur, sous un entablement continu
+        // bordé d'or (le fronton reste au milieu)
+        let (l, d, _) = patron("B06").unwrap().dims; let (fw, fe) = (d - 6, s[2]); let p = pal(var); let (t, or) = (p.taille, p.fin);
+        for u in (3..=l - 4).step_by(2) { if (9..=21).contains(&u) { continue; } self.colonnette(u, fw + 2, 3, fe - 1, or, t); } self.bx(2, fe, fw + 1, l - 3, fe, fw + 3, t); self.cordon(2, l - 3, fe, fw + 4, or); self.bx(2, fe + 1, fw + 1, l - 3, s[3] - 1, fw + 1, pal(var).mur);
+    }
+
+
     /// B07 — Siège de faction (35 × 29 × 30) : hall et recrutement, salle des membres, salle stratégique (la table des cartes
-    /// dans l'atrium, sous la grande coupole), bureau du chef et ses appartements (quatre niveaux) ; quatre pavillons,
+    /// dans l'atrium, sous la haute tour carrée), bureau du chef et ses appartements (quatre niveaux) ; quatre pavillons,
     /// colonnade de huit colonnes ; les bannières de la faction tout autour de l'atrium.
     fn b07(&mut self, var: Var) { let (s, cw, at) = self.edifice(var, "B07", 3, 4, 8, 4, true, false, false); let (v, cu) = (s[0] + 1, 17); let b = pal(var).banniere.unwrap_or("banner_violet");
         for u in cu - 2..=cu + 2 { for w in cw - 1..=cw + 1 { self.r(u, v, w, "table", 0); } } for u in [cu - 3, cu + 3] { self.r(u, v, cw, "chair", if u < cu { 1 } else { 3 }); }
-        for u in (at.0 + 1..at.2).step_by(3) { for k in 0..3 { self.r(u, v + 2 + k, at.1, b, 0); } } }
+        for u in (at.0 + 1..at.2).step_by(3) { for k in 0..3 { self.r(u, v + 2 + k, at.1, b, 0); } }
+        // d'après la planche : la coupole cède la place à une haute tour carrée au-dessus de l'atrium (pilastres d'angle, baies
+        // éclairées, beffroi en arcs, cordon d'or, flèche de tuiles à l'épi d'or) ; les toits des ailes
+        // que le tambour avait mangés sont refaits
+        let (l, d, hh) = patron("B07").unwrap().dims; let (fw, rb) = (d - 6, s[4]); let p = pal(var); let (m, t, or, toit) = (p.mur, p.taille, p.fin, "roof_tiles");
+        for du in -6..=6 { for dw in -6..=6 { if ((du * du + dw * dw) as f64) <= 5.6f64 * 5.6 { self.air(cu + du, rb + 1, cw + dw, cu + du, hh, cw + dw); } } }
+        self.croupe(1, l - 2, 0, 8, rb, toit, 99); self.croupe(1, l - 2, fw - 7, fw + 1, rb, toit, 99); self.croupe(1, 9, 0, fw + 1, rb, toit, 99); self.croupe(l - 10, l - 2, 0, fw + 1, rb, toit, 99); self.croupe(at.0 - 1, at.2 + 1, at.1 - 1, at.3 + 1, rb, toit, rb + 1);
+        self.bx(cu - 3, rb + 1, cw - 3, cu + 3, hh - 4, cw + 3, m); for (du, dw) in [(-3, -3), (3, -3), (-3, 3), (3, 3)] { self.bx(cu + du, rb + 1, cw + dw, cu + du, hh - 4, cw + dw, t); }
+        for (du, dw, f) in [(0, 3, 0), (0, -3, 2), (3, 0, 3), (-3, 0, 1)] { for k in [-1, 1] { let (u, w) = if du == 0 { (cu + k, cw + dw) } else { (cu + du, cw + k) }; self.r(u, rb + 2, w, "window_lit", f); self.r(u, hh - 6, w, "window_lit", f); self.r(u, hh - 5, w, "stone_arch", f); } }
+        for du in -3i32..=3 { for dw in -3i32..=3 { if du.abs() == 3 || dw.abs() == 3 { self.n(cu + du, hh - 4, cw + dw, or); } } }
+        self.croupe(cu - 3, cu + 3, cw - 3, cw + 3, hh - 3, toit, 99); self.r(cu, hh, cw, "gold_patina_peak", 0);
+    }
+
 
     /// Un petit édifice savant (laboratoire, centre médical) bâti comme sur les planches : un corps central sous une croupe
     /// portant la coupole sur son tambour vitré, deux ailes plus basses en retrait sous leurs propres croupes, le portique
