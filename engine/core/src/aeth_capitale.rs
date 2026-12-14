@@ -97,6 +97,12 @@ fn pal(v: Var) -> Pal {
 /// de marbre veiné, une pente de tuiles rouges une pente de tuiles bleues) ; six fenêtres sur dix s'éclairent d'une lueur
 /// chaude. Classique (A) : marbre blanc, marbre poli, or, tuiles bleues. Populaire (B) : pierre beige et calcaire, bronze,
 /// terre cuite. Raffinée (C) : marbre ivoire et veiné, frises de grecques, or, tuiles violettes.
+/// Des fenêtres de la palette officielle, rien que l'éclairage (six sur dix s'allument) : pour les patrons qui gardent
+/// les matériaux de leurs planches.
+pub fn fenetres(id: Id, h: u32) -> Id {
+    let n = crate::blocks::BLOCKS[id as usize].name;
+    if (n == "window" || n == "window_x") && h % 10 < 6 { by_name(if n == "window" { "window_lit" } else { "window_lit_x" }).unwrap() } else { id }
+}
 pub fn officiel(id: Id, v: Var, h: u32) -> Id {
     let n = crate::blocks::BLOCKS[id as usize].name;
     if n == "window" || n == "window_x" { return if h % 10 < 6 { by_name(if n == "window" { "window_lit" } else { "window_lit_x" }).unwrap() } else { id }; }
@@ -184,6 +190,16 @@ impl F<'_> {
             if !self.nom(u, v - 1, fw, depuis).starts_with("window") && v - 1 >= dv + 2 && self.nom(u, v - 1, e, depuis) == "air" && plein(self.nom(u, v - 1, fw, depuis)) { poses.push((u, v - 1, "flower_box")); } } }
         for u in [du - 2, du + 2] { let v = dv + 2; if u >= 0 && u < l && self.nom(u, v, e, depuis) == "air" && plein(self.nom(u, v, fw, depuis)) { poses.push((u, v, "wall_lantern")); } }
         if commerce { for u in [du + 3, du - 3] { let v = dv + 3; if u >= 0 && u < l && self.nom(u, v, e, depuis) == "air" && self.nom(u, v - 1, e, depuis) == "air" && plein(self.nom(u, v, fw, depuis)) { poses.push((u, v, "hanging_sign")); break; } } }
+        // les colombages des commerces et des ateliers (planches) : sur l'enduit des étages, vu du dehors sur les quatre faces,
+        // un poteau de bois sombre toutes les trois cases et une sablière à chaque étage
+        if id >= "B21" { let enduit = |n: &str| n.starts_with("plaster") || n == "limestone" || n == "limestone_masonry" || n == "sandstone" || n == "clay_bricks";
+            let mut bois: Vec<(i32, i32, i32)> = vec![];
+            for v in dv + 4..=h { let poutre = (v - dv - 4) % 4 == 0;
+                for u in 0..l { for sens in [1, -1] { let mut w = if sens == 1 { 0 } else { d - 1 }; while w >= 0 && w < d && self.nom(u, v, w, depuis) == "air" { w += sens; }
+                    if w >= 0 && w < d && enduit(self.nom(u, v, w, depuis)) && (u % 3 == 0 || poutre) { bois.push((u, v, w)); } } }
+                for w in 0..d { for sens in [1, -1] { let mut u = if sens == 1 { 0 } else { l - 1 }; while u >= 0 && u < l && self.nom(u, v, w, depuis) == "air" { u += sens; }
+                    if u >= 0 && u < l && enduit(self.nom(u, v, w, depuis)) && (w % 3 == 0 || poutre) { bois.push((u, v, w)); } } } }
+            for (u, v, w) in bois { self.n(u, v, w, "planks_dark"); } }
         for (u, v, n) in poses { self.r(u, v, e, n, 0); }
     }
 
