@@ -1161,7 +1161,7 @@ fn aeth_tips(cx0: f64, cz0: f64) -> (Vec<u8>, usize) {
     let mut tip = vec![f64::NAN; m * m]; // le fond de chaque colonne, NAN là où il n'y a rien à dessiner (pas de terre, ou les chunks y suffisent)
     for j in 0..m { for i in 0..m { let (x, z) = (bx0 + (i as f64 - 1.0) * S as f64 + 2.0, bz0 + (j as f64 - 1.0) * S as f64 + 2.0);
         if let Some(b) = crate::aetheria::under_tip(x, z) { if b < 1.0 { tip[i + j * m] = b.floor(); } } } }
-    let id = |s: &str| by_name(s).unwrap_or(B::STONE); let mats = [id("stone"), id("granite"), id("mossy_stone"), id("stone"), id("basalt")];
+    let id = |s: &str| by_name(s).unwrap_or(B::STONE); let mats = [id("stone"), id("granite"), id("slate"), id("stone"), id("basalt")];
     let x_of = |i: i32| bx0 + i as f64 * S as f64 - cx0; let z_of = |j: i32| bz0 + j as f64 * S as f64 - cz0; const TOP: f64 = 10.0; // jusque dans la roche des chunks : pas de jour entre les deux
     for j in 0..n { for i in 0..n { let k = (i + 1) as usize + (j + 1) as usize * m; let b = tip[k]; if b.is_nan() { continue; }
         // sous les profondeurs du Puits, la colonne s'arrête au fond du monde (les salles y descendent jusqu'à y = 0)

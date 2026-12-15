@@ -65,8 +65,8 @@ pub fn roche_dessous(x: i32, y: i32, z: i32, d: i32) -> Id {
     let (fx, fy, fz) = (x as f64, y as f64, z as f64);
     let sol = 2 + ((noise().n2(fx / 13.0, fz / 13.0) * 0.5 + 0.5) * 4.0) as i32;
     if d <= sol || d < 16 && noise().n2(fx / 9.0 + fy / 7.0, fz / 9.0 - fy / 11.0) > 0.38 { return m[0]; }
-    if d > 4 && noise().n2(fx / 90.0 + 31.0, fz / 90.0) > 0.05 && noise().n3(fx / 18.0, fy / 11.0, fz / 18.0).abs() < 0.02 { return m[1]; } // (par endroits seulement)
-    if noise().n2(fx / 7.0 + fy / 9.0, fz / 7.0) > 0.42 { return m[2]; }
+    if d > 4 && noise().n2(fx / 90.0 + 31.0, fz / 90.0) > -0.15 && noise().n3(fx / 18.0, fy / 11.0, fz / 18.0).abs() < 0.04 { return m[1]; } // (des veines de deux ou trois blocs d'épaisseur, sur une bonne moitié du dessous)
+    if noise().n2(fx / 7.0 + fy / 9.0, fz / 7.0) > 0.6 { return m[2]; } // (un peu de mousse, rare)
     let s = fy + 6.0 * noise().n2(fx / 50.0, fz / 50.0) + 2.0 * noise().n2(fx / 9.0, fz / 9.0); let bande = (s / 7.0).floor() as i32;
     m[3 + (hash_float(bande, 0, 77, 1) * 6.0) as usize % 6]
 }

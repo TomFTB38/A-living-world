@@ -1336,6 +1336,7 @@ fn capture(a: &[String]) {
             "dessous" => { s.player.fly = true; s.player.p = w([260, 12, 640]); } // loin de l'île, en dessous de son bord : la pointe renversée et la mer de nuages
             "chute" => { s.player.fly = true; s.player.p = w([48, alw_core::aetheria::L0 - 4, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 + 50]); } // hors de l'île, au sud : les canaux qui tombent dans le vide
             "dessous_ile" => { s.player.fly = true; s.player.p = w([150, 10, 690]); }
+            "dessous_veines" => { s.player.fly = true; s.player.p = w([240, 5, 494]); } // tout contre le dessous, sous le bord sud : la roche, la terre, les veines d'Éther
             "dessous_pres" => { s.player.fly = true; s.player.p = w([260, 4, 600]); } // sous le bord sud-est, tout près : les pointes, la roche, les veines // l'île légèrement par en dessous, depuis le sud : la falaise, sa pointe renversée, la ville au-dessus
             "escalier" => { s.player.fly = true; let e = alw_core::aetheria::escaliers(); let (h, d) = e[e.len() / 3]; s.player.p = w([h[0] + 15 * d[0] + 2 * d[1], h[1] - alw_core::aetheria::STEP + 3, h[2] + 15 * d[1] + 2 * d[0]]); } // au pied d'un escalier de terrasse
             "galerie" => { s.player.fly = true; s.player.p = w([-88, alw_core::aetheria::GAL_Y + 2, -110]); } // dans l'anneau des galeries, vers une salle de distribution
@@ -1406,6 +1407,7 @@ fn capture(a: &[String]) {
             "piquenique" => look_at(&mut s, w([20, alw_core::aetheria::L0 + 1, alw_core::aetheria::PLAZA[1] + 4])),
             "dessous" => look_at(&mut s, w([0, -170, 0])),
             "dessous_ile" => look_at(&mut s, w([0, 38, 380])),
+            "dessous_veines" => look_at(&mut s, w([236, 15, 462])),
             "dessous_pres" => look_at(&mut s, w([190, -20, 420])),
             "escalier" => { let e = alw_core::aetheria::escaliers(); let (h, _) = e[e.len() / 3]; look_at(&mut s, w([h[0], h[1] + 1, h[2]])); }
             "galerie" => look_at(&mut s, w([-110, alw_core::aetheria::GAL_Y + 2, -110])),
