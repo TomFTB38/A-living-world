@@ -1338,7 +1338,7 @@ fn capture(a: &[String]) {
             "dessous_ile" => { s.player.fly = true; s.player.p = w([150, 10, 690]); } // l'île légèrement par en dessous, depuis le sud : la falaise, sa pointe renversée, la ville au-dessus
             "escalier" => { s.player.fly = true; let e = alw_core::aetheria::escaliers(); let (h, d) = e[e.len() / 3]; s.player.p = w([h[0] + 15 * d[0] + 2 * d[1], h[1] - alw_core::aetheria::STEP + 3, h[2] + 15 * d[1] + 2 * d[0]]); } // au pied d'un escalier de terrasse
             "galerie" => { s.player.fly = true; s.player.p = w([-88, alw_core::aetheria::GAL_Y + 2, -110]); } // dans l'anneau des galeries, vers une salle de distribution
-            "logement" => { s.player.fly = true; let l = &alw_core::aetheria::a_vendre()[0]; let i = &alw_core::aetheria::cadastre()[l.inst]; let (du, dw) = match i.rot { 0 => (0, 1), 1 => (1, 0), 2 => (0, -1), _ => (-1, 0) };
+            "logement" => { s.player.fly = true; let l = &alw_core::aetheria::a_vendre()[0]; let i = &alw_core::aetheria::cadastre()[l.inst]; let (du, dw): (i32, i32) = match i.rot { 0 => (0, 1), 1 => (1, 0), 2 => (0, -1), _ => (-1, 0) };
                 s.player.p = w([i.acces[0] + 2 * du + 3 * dw.abs(), i.y + 4, i.acces[1] + 2 * dw + 3 * du.abs()]); } // une habitation à vendre, son panneau
             "colline" => { s.player.fly = true; s.player.p = w([330, alw_core::aetheria::L0 + 40, 560]); } // au sud-est, au-dessus du vide : la falaise, le quartier résidentiel
             // la galerie des patrons de la capitale (aetheria::GALERIE) : « gal_<k>_face » (trois quarts avant, depuis le
