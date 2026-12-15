@@ -1067,12 +1067,13 @@ impl Session {
         if self.flag("aeth_lame") && self.aeth.blade == 0 { self.aeth.blade = 1; self.aeth.ether = crate::infiltration::ETHER_MAX; self.notes.push("Lame d'Éther : le brassard se referme sur votre avant-bras droit. Touche F : une élimination silencieuse, par derrière, sur qui ne vous a pas repéré.".into()); }
         // la lame stabilisée (niveau II), récompense de l'acte IV
         if self.flag("aeth_lame2") && self.aeth.blade < 2 && self.aeth.blade > 0 { self.aeth.blade = 2; self.notes.push("Lame d'Éther stabilisée (niveau II) : elle perce désormais l'armure d'Éther des gardes d'élite.".into()); self.dirty = true; }
-        if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world);
+        if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world, self.hour);
             // la nuit sans Éther : les rues de la capitale se sont vidées (chacun s'est barricadé chez soi)
             // les heures : la nuit, la plupart des gens rentrent chez eux (les gardes, eux, veillent) ; les boutiques, les ateliers,
             // les bureaux n'ont personne à leur poste avant huit heures ni après vingt heures ; on sort peu à peu au matin
-            { let h = self.hour.rem_euclid(24.0); let nuit = if h >= 21.0 { ((h - 21.0) / 2.0).min(1.0) } else if h < 5.0 { 1.0 } else if h < 7.0 { 1.0 - (h - 5.0) / 2.0 } else { 0.0 } * 0.85; let ouvert = (8.0..20.0).contains(&h);
-                for f in self.aeth.folk.iter_mut() { if matches!(f.kind, 6 | 7 | 10) { continue; } let poste = f.seed >= 140_000 && f.seed % 4 == 0;
+            // (ceux qui ont une maison y rentrent à pied : voir `aeth_pnj::tick` ; les autres s'effacent peu à peu)
+            { let h = self.hour.rem_euclid(24.0); let nuit = crate::aeth_pnj::part_nuit(h); let ouvert = (8.0..20.0).contains(&h);
+                for f in self.aeth.folk.iter_mut() { if matches!(f.kind, 6 | 7 | 10) || f.maison.is_some() { continue; } let poste = f.seed >= 140_000 && f.seed % 4 == 0;
                     if poste && !ouvert || !poste && crate::noise::hash_float(f.seed as i32, 0, 97, 1) < nuit { f.p[1] = -1000.0; } } }
             if self.crise_active() { let c = world([0, 0, 0]); for f in self.aeth.folk.iter_mut() { let (du, dw) = (f.p[0] - c[0] as f64, f.p[2] - c[2] as f64); if du.hypot(dw) < capital_r(dw.atan2(du)) + 10.0 { f.p[1] = -1000.0; } } } self.infiltration_tick(dt); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
         self.terres_tick(dt);

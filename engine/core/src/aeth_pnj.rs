@@ -337,7 +337,11 @@ pub struct Walker { pub kind: u8, pub a: [f64; 2], pub b: [f64; 2], pub t: f64, 
     pub roam: Option<[i32; 4]>,
     /// la pose : 0 debout (ou en marche), 1 assis sur un bloc (un muret, une marche, un rebord), 2 assis par terre,
     /// 3 allongé sur le dos ; 4 cherche un bloc où s'asseoir (au premier pas), 9 une nappe de pique-nique (pas un habitant)
-    pub pose: u8 }
+    pub pose: u8,
+    /// sa maison : la case de la rue devant sa porte (locale) ; le soir il y rentre à pied, le matin il en ressort
+    pub maison: Option<[i32; 2]>,
+    /// chez lui (rentré pour la nuit), et depuis combien de pas il cherche sa porte
+    pub dedans: bool, pub cherche: u16 }
 
 /// Pose de chaque habitant à l'instant : la marche balance bras et jambes en opposition ; à l'arrêt, il respire et
 /// regarde autour de lui. Seuls ceux à moins de `far` blocs de l'œil sont dessinés.
@@ -379,7 +383,7 @@ pub fn draws(folk: &[Walker], md: &crate::actors::Models, eye: [f64; 3], far: f6
 /// Un personnage posé là (pour les personnages du récit, comme Naelia) : immobile, tourné de `yaw`, qui respire et
 /// accompagne parfois ses mots d'un geste.
 pub fn posed(kind: usize, p: [f64; 3], yaw: f64, t: f64) -> [Walker; 1] {
-    [Walker { kind: kind as u8, a: [p[0], p[2]], b: [p[0], p[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: t, p, yaw, moving: false, seed: 60_000, roam: None, pose: 0 }]
+    [Walker { kind: kind as u8, a: [p[0], p[2]], b: [p[0], p[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: t, p, yaw, moving: false, seed: 60_000, roam: None, pose: 0 , maison: None, dedans: false, cherche: 0 }]
 }
 /// La population de la capitale : des passants sur les quatre grandes avenues (la chaussée, entre les canaux), en
 /// tronçons qui évitent le palais et la place du Puits ; plus on monte vers le palais, plus ils sont riches ; des gardes
@@ -389,7 +393,7 @@ pub fn population() -> Vec<Walker> {
     use crate::aetheria as ae; use crate::noise::hash_float;
     let c = ae::DIMS[0].center; let mut o = Vec::new(); let mut n = 0u32;
     let add = |o: &mut Vec<Walker>, kind: u8, a: [f64; 2], b: [f64; 2], seed: u32| { let h = |i: i32| hash_float(seed as i32, i, 77, 1);
-        let p = [c[0] as f64 + a[0], 0.0, c[1] as f64 + a[1]]; o.push(Walker { kind, a: [c[0] as f64 + a[0], c[1] as f64 + a[1]], b: [c[0] as f64 + b[0], c[1] as f64 + b[1]], t: h(1), dir: if h(2) < 0.5 { 1.0 } else { -1.0 }, speed: 1.1 + 0.5 * h(3), pause: 0.0, phase: h(4) * 6.0, p, yaw: 0.0, moving: false, seed, roam: None, pose: 0 }); };
+        let p = [c[0] as f64 + a[0], 0.0, c[1] as f64 + a[1]]; o.push(Walker { kind, a: [c[0] as f64 + a[0], c[1] as f64 + a[1]], b: [c[0] as f64 + b[0], c[1] as f64 + b[1]], t: h(1), dir: if h(2) < 0.5 { 1.0 } else { -1.0 }, speed: 1.1 + 0.5 * h(3), pause: 0.0, phase: h(4) * 6.0, p, yaw: 0.0, moving: false, seed, roam: None, pose: 0, maison: None, dedans: false, cherche: 0 }); };
     // qui passe, selon le quartier (dans l'ordre de `aetheria::QUARTIERS`)
     const GENS: [&[u8]; 12] = [&[4, 4, 7, 6, 4, 5, 4, 3], &[4, 3, 6, 0, 4, 1, 7, 3], &[4, 4, 0, 6, 4, 1, 5], &[0, 0, 2, 1, 0, 0, 6, 8, 0, 2, 11, 0], &[1, 1, 0, 2, 1, 0, 4, 6, 1, 9],
         &[2, 2, 0, 2, 1, 6, 2, 8], &[3, 3, 0, 3, 4, 6, 3, 9], &[6, 7, 6, 6, 0, 7, 2], &[5, 5, 0, 4, 5, 9, 6], &[0, 3, 4, 1, 0, 5, 9, 0], &[0, 2, 0, 0, 1, 2, 11, 6], &[3, 2, 6, 0, 3, 9, 1]];
@@ -413,7 +417,7 @@ pub fn population() -> Vec<Walker> {
     while k < want && tries < 6_000_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 211, 1) * 1240.0) as i32 - 620, (hash_float(tries, 0, 211, 2) * 1040.0) as i32 - 520);
         if ae::walk_level(u, w) < 0 { continue; } k += 1; let seed = 20_000 + k as u32; let h = hash_float(seed as i32, 0, 77, 9);
         let (nc, hd) = roam_step([u, w], [0, 0], seed, 0, &|_| true); let cell = |q: [i32; 2]| [c[0] as f64 + q[0] as f64 + 0.5, c[1] as f64 + q[1] as f64 + 0.5];
-        o.push(Walker { kind: pick_q(u as f64, w as f64, h), a: cell([u, w]), b: cell(nc), t: hash_float(seed as i32, 1, 77, 9), dir: 1.0, speed: 1.0 + 0.6 * hash_float(seed as i32, 2, 77, 9), pause: 0.0, phase: h * 6.0, p: [cell([u, w])[0], 0.0, cell([u, w])[1]], yaw: 0.0, moving: true, seed, roam: Some([nc[0], nc[1], hd[0], hd[1]]), pose: 0 }); }
+        o.push(Walker { kind: pick_q(u as f64, w as f64, h), a: cell([u, w]), b: cell(nc), t: hash_float(seed as i32, 1, 77, 9), dir: 1.0, speed: 1.0 + 0.6 * hash_float(seed as i32, 2, 77, 9), pause: 0.0, phase: h * 6.0, p: [cell([u, w])[0], 0.0, cell([u, w])[1]], yaw: 0.0, moving: true, seed, roam: Some([nc[0], nc[1], hd[0], hd[1]]), pose: 0 , maison: None, dedans: false, cherche: 0 }); }
     // Les attroupements : des groupes de trois à cinq qui bavardent, tournés les uns vers les autres — autour du Puits
     // d'Éther (sur le pourtour de la place, hors des deux fontaines des dieux) et sur les placettes de la ville (là où les
     // rues s'élargissent : au moins 60 cases libres de plain-pied autour). Ceux qui tomberaient dans un obstacle sont
@@ -457,11 +461,11 @@ pub fn population() -> Vec<Walker> {
         if let Some(k) = metier { add(&mut o, k, dedans, dedans, seed); if let Some(w) = o.last_mut() { w.speed = 0.0; w.yaw = (du as f64).atan2(dw as f64); } }
         if metier.is_none() || hash_float(seed as i32, 1, 89, 1) < 0.2 { if hash_float(seed as i32, 2, 89, 1) > 0.34 { continue; } let (u, w) = (i.acces[0], i.acces[1]); if ae::walk_level(u, w) < 0 { continue; }
             let (nc, hd) = roam_step([u, w], [du, dw], seed, 0, &|_| true); let cell = |q: [i32; 2]| [c[0] as f64 + q[0] as f64 + 0.5, c[1] as f64 + q[1] as f64 + 0.5];
-            o.push(Walker { kind: pick_q(u as f64, w as f64, hash_float(seed as i32, 3, 89, 1)), a: cell([u, w]), b: cell(nc), t: 0.0, dir: 1.0, speed: 1.0 + 0.5 * hash_float(seed as i32, 4, 89, 1), pause: 2.0 + 6.0 * hash_float(seed as i32, 5, 89, 1), phase: hash_float(seed as i32, 6, 89, 1) * 6.0, p: [cell([u, w])[0], 0.0, cell([u, w])[1]], yaw: 0.0, moving: false, seed: seed + 1, roam: Some([nc[0], nc[1], hd[0], hd[1]]), pose: 0 }); } }
+            o.push(Walker { kind: pick_q(u as f64, w as f64, hash_float(seed as i32, 3, 89, 1)), a: cell([u, w]), b: cell(nc), t: 0.0, dir: 1.0, speed: 1.0 + 0.5 * hash_float(seed as i32, 4, 89, 1), pause: 2.0 + 6.0 * hash_float(seed as i32, 5, 89, 1), phase: hash_float(seed as i32, 6, 89, 1) * 6.0, p: [cell([u, w])[0], 0.0, cell([u, w])[1]], yaw: 0.0, moving: false, seed: seed + 1, roam: Some([nc[0], nc[1], hd[0], hd[1]]), pose: 0 , maison: None, dedans: false, cherche: 0 }); } }
     // les géants forgerons de la Forge des Titans, chacun à son enclume
     // (le premier, le maître des forges, est un personnage du récit : voir la campagne)
     for (i, (p, yaw)) in ae::forge().geants.iter().enumerate().skip(1) { let w = ae::world([0, 0, 0]); let q = [p[0] + w[0] as f64, p[1], p[2] + w[2] as f64];
-        o.push(Walker { kind: GEANT as u8, a: [q[0], q[2]], b: [q[0], q[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: i as f64 * 1.3, p: q, yaw: *yaw, moving: false, seed: 70_000 + i as u32, roam: None, pose: 5 }); }
+        o.push(Walker { kind: GEANT as u8, a: [q[0], q[2]], b: [q[0], q[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: i as f64 * 1.3, p: q, yaw: *yaw, moving: false, seed: 70_000 + i as u32, roam: None, pose: 5 , maison: None, dedans: false, cherche: 0 }); }
     // la Citadelle rebelle : les soldats des Gardiens de l'Ordre (des gardes : ils voient, entendent, soupçonnent) en
     // ronde sur la route et dans la cour du poste, des sentinelles à ses portes ; les rebelles de la forteresse ; les
     // réfugiés autour des feux de leurs camps, assis ou debout
@@ -475,6 +479,14 @@ pub fn population() -> Vec<Walker> {
     for (i, (p, yaw)) in pr.postes.iter().enumerate() { add(&mut o, 6, *p, *p, 123_500 + i as u32); if let Some(w) = o.last_mut() { w.speed = 0.0; w.yaw = *yaw; } }
     for (i, (p, yaw, kind)) in pr.detenus.iter().enumerate() { add(&mut o, *kind, *p, *p, 124_000 + i as u32); if let Some(w) = o.last_mut() { w.speed = 0.0; w.yaw = *yaw; w.pose = 2; } }
     for (i, (p, yaw, assis, kind)) in ci.gens.iter().enumerate() { let seed = 122_000 + i as u32; let q = *p; add(&mut o, *kind, q, q, seed); if let Some(w) = o.last_mut() { w.speed = 0.0; w.yaw = *yaw; if *assis { w.pose = 2; } } }
+    // chacun de ceux qui flânent a sa maison : la plus proche des maisons du plan (les habitations, les villas, les fermes),
+    // ou celle d'où il est sorti ; le soir il y rentre à pied
+    let maisons: Vec<[i32; 2]> = ae::cadastre().iter().filter(|i| matches!(i.pat, "B08" | "B09" | "B10" | "B11" | "B12" | "B13" | "B14" | "B15" | "B16" | "B17" | "B18" | "B19" | "B20" | "B46" | "B47" | "B48" | "maison au toit-jardin")).map(|i| i.acces).filter(|a| ae::walk_level(a[0], a[1]) >= 0).collect();
+    let mut cases: std::collections::HashMap<(i32, i32), Vec<[i32; 2]>> = Default::default(); for m in &maisons { cases.entry((m[0].div_euclid(64), m[1].div_euclid(64))).or_default().push(*m); }
+    for w in o.iter_mut() { let Some(r) = w.roam else { continue }; if matches!(w.kind, 6 | 7 | 10) { continue; }
+        if w.seed >= 140_000 && w.seed % 4 == 1 { w.maison = Some([r[0] - r[2], r[1] - r[3]]); continue; } // sorti de chez lui : sa porte est là où il est né
+        let (cu, cw) = (r[0].div_euclid(64), r[1].div_euclid(64));
+        w.maison = (-2..=2).flat_map(|a| (-2..=2).map(move |b| (cu + a, cw + b))).filter_map(|k| cases.get(&k)).flatten().min_by_key(|m| (m[0] - r[0]).pow(2) + (m[1] - r[1]).pow(2) + (hash_float(m[0], m[1], w.seed as i32, 3) * 400.0) as i32).copied(); }
     o
 }
 
@@ -501,18 +513,35 @@ pub fn stand(world: &impl crate::player::Voxels, x: f64, z: f64) -> Option<f64> 
 /// Les douze archétypes côte à côte, immobiles, tournés vers -x (pour la capture de contrôle) : sur une ligne nord-sud
 /// centrée en (x, z), un pas et demi l'un de l'autre.
 pub fn lineup(x: f64, z: f64) -> Vec<Walker> {
-    (0..12).map(|k| { let p = [x, 0.0, z + (k as f64 - 5.5) * 1.45]; Walker { kind: k as u8, a: [p[0], p[2]], b: [p[0], p[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: k as f64, p, yaw: -std::f64::consts::FRAC_PI_2, moving: false, seed: k as u32, roam: None, pose: 0 } }).collect()
+    (0..12).map(|k| { let p = [x, 0.0, z + (k as f64 - 5.5) * 1.45]; Walker { kind: k as u8, a: [p[0], p[2]], b: [p[0], p[2]], t: 0.0, dir: 1.0, speed: 0.0, pause: 0.0, phase: k as f64, p, yaw: -std::f64::consts::FRAC_PI_2, moving: false, seed: k as u32, roam: None, pose: 0 , maison: None, dedans: false, cherche: 0 } }).collect()
 }
+/// La part des habitants qui sont chez eux à l'heure `h` (0 à 24) : on rentre de 21 h à 23 h, on ressort de 5 h à 7 h ;
+/// au plus fort de la nuit, plus de huit sur dix dorment.
+pub fn part_nuit(h: f64) -> f64 { let h = h.rem_euclid(24.0); 0.85 * if h >= 21.0 { ((h - 21.0) / 2.0).min(1.0) } else if h < 5.0 { 1.0 } else if h < 7.0 { 1.0 - (h - 5.0) / 2.0 } else { 0.0 } }
 /// Un pas de temps : chacun avance sur son tronçon, s'arrête au bout, se retourne ; il suit le sol (les marches comprises).
-pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels) {
-    let c = crate::aetheria::DIMS[0].center;
+pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels, heure: f64) {
+    let c = crate::aetheria::DIMS[0].center; let nuit = part_nuit(heure);
     for w in folk.iter_mut() {
+        // les heures : qui a une maison y rentre à pied le soir (de case en case vers sa porte), y reste la nuit, en ressort le
+        // matin par sa porte
+        if let Some(m) = w.maison { let rentre = crate::noise::hash_float(w.seed as i32, 0, 97, 1) < nuit;
+            if w.dedans { if rentre { w.p[1] = -1000.0; w.moving = false; continue; }
+                let p = [c[0] as f64 + m[0] as f64 + 0.5, c[1] as f64 + m[1] as f64 + 0.5]; w.dedans = false; w.cherche = 0; w.a = p; w.b = p; w.t = 1.0; w.p = [p[0], 0.0, p[1]]; w.roam = Some([m[0], m[1], 0, 0]); w.pause = 0.0; }
+            else if rentre { if let Some(r) = w.roam { if (r[0] - m[0]).abs() + (r[1] - m[1]).abs() <= 1 || w.cherche > 600 || nuit >= 0.85 { /* au cœur de la nuit, qui n'a pas été vu rentrer est déjà chez lui */ w.dedans = true; w.p[1] = -1000.0; continue; } } } }
         if let Some(r) = w.roam { // le flâneur : au bout de sa case, il choisit la suivante (et s'arrête parfois un moment)
             if w.pause > 0.0 { w.pause -= dt; w.moving = false; }
             else { let len = (w.b[0] - w.a[0]).hypot(w.b[1] - w.a[1]).max(0.3); w.t += w.speed * dt / len; w.moving = true;
                 if w.t >= 1.0 { w.t = 0.0; w.dir = 1.0; let n = (w.phase * 3.0) as i32; let free = |q: [i32; 2]| { let (x, z) = (c[0] + q[0], c[1] + q[1]); let y0 = crate::aetheria::walk_level(q[0], q[1]) as f64 + 1.0; // rien de plein à hauteur du corps, le pavé à sa hauteur (à un bloc près)
                         match stand(world, x as f64 + 0.5, z as f64 + 0.5) { None => true, Some(y) => (y - y0).abs() <= 1.1 && (0..2).all(|d| world.get(x, y.floor() as i32 + d, z).is_none_or(|b| b == 0 || !crate::blocks::is_solid(b) || crate::blocks::BLOCKS[b as usize].shape != crate::blocks::Shape::Cube)) } };
                     let (mut nc, mut hd) = roam_step([r[0], r[1]], [r[2], r[3]], w.seed, n, &free);
+                    // qui rentre chez lui prend, parmi les cases libres autour, celle qui le rapproche le plus de sa porte
+                    if let Some(m) = w.maison.filter(|_| crate::noise::hash_float(w.seed as i32, 0, 97, 1) < nuit) { w.cherche = w.cherche.saturating_add(1); w.pause = 0.0; let l = crate::aetheria::walk_level(r[0], r[1]);
+                        let d0 = (r[0] - m[0]).abs().max((r[1] - m[1]).abs()); let mut best: Option<(i32, [i32; 2])> = None;
+                        for d in [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] { let q = [r[0] + d[0], r[1] + d[1]]; if crate::aetheria::walk_level(q[0], q[1]) != l || !free(q) { continue; }
+                            if d[0] != 0 && d[1] != 0 && (crate::aetheria::walk_level(r[0] + d[0], r[1]) != l || crate::aetheria::walk_level(r[0], r[1] + d[1]) != l) { continue; }
+                            let e = (q[0] - m[0]).pow(2) + (q[1] - m[1]).pow(2); if best.is_none_or(|b| e < b.0) { best = Some((e, d)); } }
+                        // (sinon, coincé derrière un mur, il continue de flâner un peu avant de réessayer)
+                        if let Some((e, d)) = best { if e < d0 * d0 * 2 + 2 || w.cherche % 40 > 12 { nc = [r[0] + d[0], r[1] + d[1]]; hd = d; } } }
                     if !free([r[0], r[1]]) || hd == [0, 0] || !free(nc) { // né dans un réverbère ou coincé : il passe dans une case libre voisine
                         if let Some(q) = (1..4).flat_map(|k| [[k, 0], [-k, 0], [0, k], [0, -k]]).map(|d| [r[0] + d[0], r[1] + d[1]]).find(|q| crate::aetheria::walk_level(q[0], q[1]) >= 0 && free(*q))
                             .or_else(|| (0..80).map(|j| [r[0] + (crate::noise::hash_float(w.seed as i32, n, j, 19) * 80.0) as i32 - 40, r[1] + (crate::noise::hash_float(w.seed as i32, n, j, 23) * 80.0) as i32 - 40]).find(|q| crate::aetheria::walk_level(q[0], q[1]) >= 0 && free(*q))) { // (enfermé dans un recoin : il réapparaît dans une rue proche)

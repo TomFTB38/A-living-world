@@ -1176,5 +1176,16 @@ fn les_habitants_vivent_au_rythme_des_heures() {
     s.hour = 12.0; run(&mut s, 0.2); let (postes, gens, gardes) = compte(&s); println!("midi : {postes} à leur poste, {gens} passants, {gardes} gardes");
     assert!(postes > 300, "à midi, les boutiques et les ateliers ont leur monde"); assert!(gens > 5000);
     s.hour = 2.0; run(&mut s, 0.2); let (p2, g2, gd2) = compte(&s); println!("2 h : {p2} à leur poste, {g2} passants, {gd2} gardes");
-    assert_eq!(p2, 0, "la nuit, personne à son poste (hors les gardes des casernes)"); assert!(g2 * 4 < gens, "la nuit, la plupart sont rentrés"); assert_eq!(gd2, gardes, "les gardes veillent");
+    assert_eq!(p2, 0, "la nuit, personne à son poste (hors les gardes des casernes)");
+    // le soir, ceux qui ont une maison y rentrent à pied : à 21 h 30, une partie marche vers sa porte, et elle s'en
+    // rapproche ; d'autres sont déjà chez eux ; le matin, ils ressortent par leur porte
+    let porte = |w: &alw_core::aeth_pnj::Walker| { let m = w.maison.unwrap(); let p = ae::world([m[0], 0, m[2 - 1]]); ((w.p[0] - p[0] as f64 - 0.5).hypot(w.p[2] - p[2] as f64 - 0.5), w.dedans) };
+    s.hour = 12.0; for _ in 0..60 { s.hour = 12.0; run(&mut s, 0.5); } /* (une demi-minute : ils s'éloignent de chez eux) */ let avec: Vec<usize> = (0..s.aeth.folk.len()).filter(|&i| s.aeth.folk[i].maison.is_some()).collect(); assert!(avec.len() > 3000, "{} habitants ont une maison", avec.len());
+    s.hour = 22.5; run(&mut s, 0.2); let avant: Vec<(f64, bool)> = avec.iter().map(|&i| porte(&s.aeth.folk[i])).collect();
+    for _ in 0..60 { s.hour = 22.5; run(&mut s, 0.5); } let apres: Vec<(f64, bool)> = avec.iter().map(|&i| porte(&s.aeth.folk[i])).collect();
+    let rentrent = (0..avec.len()).filter(|&k| !avant[k].1 && alw_core::noise::hash_float(s.aeth.folk[avec[k]].seed as i32, 0, 97, 1) < alw_core::aeth_pnj::part_nuit(22.5)).collect::<Vec<_>>();
+    let rapproches = rentrent.iter().filter(|&&k| apres[k].1 || apres[k].0 < avant[k].0 - 3.0).count(); let arrives = rentrent.iter().filter(|&&k| apres[k].1).count();
+    println!("le soir : {} rentrent, {rapproches} se sont rapprochés de leur porte ou sont rentrés, {arrives} sont chez eux", rentrent.len());
+    assert!(rapproches * 10 > rentrent.len() * 7, "la plupart vont vers leur porte"); assert!(arrives > 0);
+    s.hour = 9.0; run(&mut s, 0.3); let k = rentrent.iter().find(|&&k| apres[k].1).unwrap(); let w = &s.aeth.folk[avec[*k]]; assert!(!w.dedans && w.p[1] > -500.0 && porte(w).0 < 3.0, "le matin, il ressort par sa porte"); assert!(g2 * 4 < gens, "la nuit, la plupart sont rentrés"); assert_eq!(gd2, gardes, "les gardes veillent");
 }

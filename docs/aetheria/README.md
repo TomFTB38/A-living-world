@@ -83,6 +83,8 @@ auvents violet, vert et vert d'eau, tapis violet.
 - **Murs nus** : sur les flancs et l'arrière, là où il n'y a pas de fenêtre, un soubassement d'une autre pierre au pied
   et, une case sur quatre, une chaîne verticale (marbre veiné sur le marbre, bois sombre sur les commerces et ateliers) ;
   du lierre quand le mur est en retrait dans l'emprise.
-- **Les heures des habitants** : la nuit (de 21 h à 7 h, peu à peu), la plupart rentrent chez eux ; les gardes veillent ;
+- **Les heures des habitants** : chaque flâneur a sa maison (la plus proche du plan, ou celle d'où il est sorti) ; le soir
+  (de 21 h à 23 h, peu à peu) il y rentre à pied, de case en case vers sa porte, et le matin (de 5 h à 7 h) il en ressort par
+  sa porte ; au cœur de la nuit, qui n'a pas été vu rentrer est déjà chez lui. Les autres passants s'effacent ; les gardes veillent ;
   personne à son poste dans les boutiques, ateliers et bureaux avant 8 h ni après 20 h (test :
   `les_habitants_vivent_au_rythme_des_heures`).
