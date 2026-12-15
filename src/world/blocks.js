@@ -545,7 +545,6 @@ cube('gold_patina', 'gold_patina', 2.5, 'rock'); forms('gold_patina', 2.5, 'rock
 for (const n of ['marble', 'marble_ivory', 'limestone']) slopes(n, 1.6, 'rock');
 // Le verre des coupoles savantes (académie, observatoire) : un bleu clair et lumineux de ciel, en carreaux sertis.
 cube('dome_glass', 'dome_glass', 0.5, 'rock');
-cube('aether_vein', 'aether_vein', 2.0, 'rock', { light: 4 });
 // Les côtes d'or des coupoles et les toits de pierre en gradins (mausolée) : des pentes d'or patiné et de pierre taillée.
 slopes('gold_patina', 2.5, 'rock'); slopes('stone_bricks', 1.5, 'rock');
 // La verrière : du vrai verre, transparent ; on n'en voit que le fin cadre d'or des carreaux, sur les faces qui donnent
@@ -553,6 +552,8 @@ slopes('gold_patina', 2.5, 'rock'); slopes('stone_bricks', 1.5, 'rock');
 defs.push(['verriere', 'deco', null, 0.5, { model: 'verriere', solid: true, cat: 'rock' }]);
 // Les carreaux en pente qui adoucissent les marches d'une voûte de verre (le chiffre : le sens où elle monte, comme les pentes).
 for (const f of [0, 1, 2, 3]) defs.push([`verriere_pente_${f}`, 'deco', null, 0.5, { model: 'verriere_pente', solid: true, cat: 'rock', drop: 'verriere' }]);
+// La roche du dessous des îles d'Aethéria, veinée d'Éther qui luit.
+cube('aether_vein', 'aether_vein', 2.0, 'rock', { light: 4 });
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

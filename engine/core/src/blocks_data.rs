@@ -2650,72 +2650,72 @@ pub const BLOCKS: [Block; 2711] = [
     Block { id: 2642, name: "limestone_peak", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_peak") },
     Block { id: 2643, name: "limestone_peak_top", shape: Shape::Deco, hardness: 1.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("limestone_peak") },
     Block { id: 2644, name: "dome_glass", shape: Shape::Cube, hardness: 0.5, faces: [524,524,524], dir_faces: [524,524,524,524], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "rock", drop: Some("dome_glass") },
-    Block { id: 2645, name: "aether_vein", shape: Shape::Cube, hardness: 2.0, faces: [528,528,528], dir_faces: [528,528,528,528], grain: [0,0,0,0], solid: true, opaque: true, light: 4, tint: [1.0,1.0,1.0], model: None, cat: "rock", drop: Some("aether_vein") },
-    Block { id: 2646, name: "gold_patina_slope", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
-    Block { id: 2647, name: "gold_patina_slope_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
-    Block { id: 2648, name: "gold_patina_slope_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
-    Block { id: 2649, name: "gold_patina_slope_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
-    Block { id: 2650, name: "gold_patina_slope_top", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
-    Block { id: 2651, name: "gold_patina_slope_top_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
-    Block { id: 2652, name: "gold_patina_slope_top_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
-    Block { id: 2653, name: "gold_patina_slope_top_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
-    Block { id: 2654, name: "gold_patina_corner", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
-    Block { id: 2655, name: "gold_patina_corner_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
-    Block { id: 2656, name: "gold_patina_corner_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
-    Block { id: 2657, name: "gold_patina_corner_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
-    Block { id: 2658, name: "gold_patina_corner_top", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
-    Block { id: 2659, name: "gold_patina_corner_top_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
-    Block { id: 2660, name: "gold_patina_corner_top_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
-    Block { id: 2661, name: "gold_patina_corner_top_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
-    Block { id: 2662, name: "gold_patina_valley", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
-    Block { id: 2663, name: "gold_patina_valley_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
-    Block { id: 2664, name: "gold_patina_valley_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
-    Block { id: 2665, name: "gold_patina_valley_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
-    Block { id: 2666, name: "gold_patina_valley_top", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
-    Block { id: 2667, name: "gold_patina_valley_top_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
-    Block { id: 2668, name: "gold_patina_valley_top_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
-    Block { id: 2669, name: "gold_patina_valley_top_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
-    Block { id: 2670, name: "gold_patina_ridge", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_ridge") },
-    Block { id: 2671, name: "gold_patina_ridge_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_ridge") },
-    Block { id: 2672, name: "gold_patina_ridge_top", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_ridge") },
-    Block { id: 2673, name: "gold_patina_ridge_top_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_ridge") },
-    Block { id: 2674, name: "gold_patina_peak", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_peak") },
-    Block { id: 2675, name: "gold_patina_peak_top", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_peak") },
-    Block { id: 2676, name: "stone_bricks_slope", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
-    Block { id: 2677, name: "stone_bricks_slope_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
-    Block { id: 2678, name: "stone_bricks_slope_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
-    Block { id: 2679, name: "stone_bricks_slope_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
-    Block { id: 2680, name: "stone_bricks_slope_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
-    Block { id: 2681, name: "stone_bricks_slope_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
-    Block { id: 2682, name: "stone_bricks_slope_top_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
-    Block { id: 2683, name: "stone_bricks_slope_top_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
-    Block { id: 2684, name: "stone_bricks_corner", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
-    Block { id: 2685, name: "stone_bricks_corner_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
-    Block { id: 2686, name: "stone_bricks_corner_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
-    Block { id: 2687, name: "stone_bricks_corner_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
-    Block { id: 2688, name: "stone_bricks_corner_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
-    Block { id: 2689, name: "stone_bricks_corner_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
-    Block { id: 2690, name: "stone_bricks_corner_top_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
-    Block { id: 2691, name: "stone_bricks_corner_top_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
-    Block { id: 2692, name: "stone_bricks_valley", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
-    Block { id: 2693, name: "stone_bricks_valley_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
-    Block { id: 2694, name: "stone_bricks_valley_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
-    Block { id: 2695, name: "stone_bricks_valley_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
-    Block { id: 2696, name: "stone_bricks_valley_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
-    Block { id: 2697, name: "stone_bricks_valley_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
-    Block { id: 2698, name: "stone_bricks_valley_top_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
-    Block { id: 2699, name: "stone_bricks_valley_top_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
-    Block { id: 2700, name: "stone_bricks_ridge", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_ridge") },
-    Block { id: 2701, name: "stone_bricks_ridge_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_ridge") },
-    Block { id: 2702, name: "stone_bricks_ridge_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_ridge") },
-    Block { id: 2703, name: "stone_bricks_ridge_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_ridge") },
-    Block { id: 2704, name: "stone_bricks_peak", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_peak") },
-    Block { id: 2705, name: "stone_bricks_peak_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_peak") },
-    Block { id: 2706, name: "verriere", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere"), cat: "rock", drop: Some("verriere") },
-    Block { id: 2707, name: "verriere_pente_0", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere_pente"), cat: "rock", drop: Some("verriere") },
-    Block { id: 2708, name: "verriere_pente_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere_pente"), cat: "rock", drop: Some("verriere") },
-    Block { id: 2709, name: "verriere_pente_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere_pente"), cat: "rock", drop: Some("verriere") },
-    Block { id: 2710, name: "verriere_pente_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere_pente"), cat: "rock", drop: Some("verriere") },
+    Block { id: 2645, name: "gold_patina_slope", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
+    Block { id: 2646, name: "gold_patina_slope_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
+    Block { id: 2647, name: "gold_patina_slope_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
+    Block { id: 2648, name: "gold_patina_slope_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
+    Block { id: 2649, name: "gold_patina_slope_top", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
+    Block { id: 2650, name: "gold_patina_slope_top_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
+    Block { id: 2651, name: "gold_patina_slope_top_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
+    Block { id: 2652, name: "gold_patina_slope_top_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_slope") },
+    Block { id: 2653, name: "gold_patina_corner", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
+    Block { id: 2654, name: "gold_patina_corner_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
+    Block { id: 2655, name: "gold_patina_corner_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
+    Block { id: 2656, name: "gold_patina_corner_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
+    Block { id: 2657, name: "gold_patina_corner_top", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
+    Block { id: 2658, name: "gold_patina_corner_top_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
+    Block { id: 2659, name: "gold_patina_corner_top_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
+    Block { id: 2660, name: "gold_patina_corner_top_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_corner") },
+    Block { id: 2661, name: "gold_patina_valley", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
+    Block { id: 2662, name: "gold_patina_valley_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
+    Block { id: 2663, name: "gold_patina_valley_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
+    Block { id: 2664, name: "gold_patina_valley_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
+    Block { id: 2665, name: "gold_patina_valley_top", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
+    Block { id: 2666, name: "gold_patina_valley_top_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
+    Block { id: 2667, name: "gold_patina_valley_top_2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
+    Block { id: 2668, name: "gold_patina_valley_top_3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_valley") },
+    Block { id: 2669, name: "gold_patina_ridge", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_ridge") },
+    Block { id: 2670, name: "gold_patina_ridge_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_ridge") },
+    Block { id: 2671, name: "gold_patina_ridge_top", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_ridge") },
+    Block { id: 2672, name: "gold_patina_ridge_top_1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_ridge") },
+    Block { id: 2673, name: "gold_patina_peak", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_peak") },
+    Block { id: 2674, name: "gold_patina_peak_top", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("gold_patina_peak") },
+    Block { id: 2675, name: "stone_bricks_slope", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
+    Block { id: 2676, name: "stone_bricks_slope_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
+    Block { id: 2677, name: "stone_bricks_slope_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
+    Block { id: 2678, name: "stone_bricks_slope_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
+    Block { id: 2679, name: "stone_bricks_slope_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
+    Block { id: 2680, name: "stone_bricks_slope_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
+    Block { id: 2681, name: "stone_bricks_slope_top_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
+    Block { id: 2682, name: "stone_bricks_slope_top_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_slope") },
+    Block { id: 2683, name: "stone_bricks_corner", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
+    Block { id: 2684, name: "stone_bricks_corner_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
+    Block { id: 2685, name: "stone_bricks_corner_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
+    Block { id: 2686, name: "stone_bricks_corner_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
+    Block { id: 2687, name: "stone_bricks_corner_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
+    Block { id: 2688, name: "stone_bricks_corner_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
+    Block { id: 2689, name: "stone_bricks_corner_top_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
+    Block { id: 2690, name: "stone_bricks_corner_top_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_corner") },
+    Block { id: 2691, name: "stone_bricks_valley", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
+    Block { id: 2692, name: "stone_bricks_valley_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
+    Block { id: 2693, name: "stone_bricks_valley_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
+    Block { id: 2694, name: "stone_bricks_valley_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
+    Block { id: 2695, name: "stone_bricks_valley_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
+    Block { id: 2696, name: "stone_bricks_valley_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
+    Block { id: 2697, name: "stone_bricks_valley_top_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
+    Block { id: 2698, name: "stone_bricks_valley_top_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_valley") },
+    Block { id: 2699, name: "stone_bricks_ridge", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_ridge") },
+    Block { id: 2700, name: "stone_bricks_ridge_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_ridge") },
+    Block { id: 2701, name: "stone_bricks_ridge_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_ridge") },
+    Block { id: 2702, name: "stone_bricks_ridge_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_ridge") },
+    Block { id: 2703, name: "stone_bricks_peak", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_peak") },
+    Block { id: 2704, name: "stone_bricks_peak_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("stone_bricks_peak") },
+    Block { id: 2705, name: "verriere", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere"), cat: "rock", drop: Some("verriere") },
+    Block { id: 2706, name: "verriere_pente_0", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere_pente"), cat: "rock", drop: Some("verriere") },
+    Block { id: 2707, name: "verriere_pente_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere_pente"), cat: "rock", drop: Some("verriere") },
+    Block { id: 2708, name: "verriere_pente_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere_pente"), cat: "rock", drop: Some("verriere") },
+    Block { id: 2709, name: "verriere_pente_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere_pente"), cat: "rock", drop: Some("verriere") },
+    Block { id: 2710, name: "aether_vein", shape: Shape::Cube, hardness: 2.0, faces: [528,528,528], dir_faces: [528,528,528,528], grain: [0,0,0,0], solid: true, opaque: true, light: 4, tint: [1.0,1.0,1.0], model: None, cat: "rock", drop: Some("aether_vein") },
 ];
 
 #[allow(non_snake_case)]
@@ -5092,70 +5092,70 @@ pub mod B {
     pub const LIMESTONE_PEAK: crate::blocks::Id = 2642;
     pub const LIMESTONE_PEAK_TOP: crate::blocks::Id = 2643;
     pub const DOME_GLASS: crate::blocks::Id = 2644;
-    pub const AETHER_VEIN: crate::blocks::Id = 2645;
-    pub const GOLD_PATINA_SLOPE: crate::blocks::Id = 2646;
-    pub const GOLD_PATINA_SLOPE_1: crate::blocks::Id = 2647;
-    pub const GOLD_PATINA_SLOPE_2: crate::blocks::Id = 2648;
-    pub const GOLD_PATINA_SLOPE_3: crate::blocks::Id = 2649;
-    pub const GOLD_PATINA_SLOPE_TOP: crate::blocks::Id = 2650;
-    pub const GOLD_PATINA_SLOPE_TOP_1: crate::blocks::Id = 2651;
-    pub const GOLD_PATINA_SLOPE_TOP_2: crate::blocks::Id = 2652;
-    pub const GOLD_PATINA_SLOPE_TOP_3: crate::blocks::Id = 2653;
-    pub const GOLD_PATINA_CORNER: crate::blocks::Id = 2654;
-    pub const GOLD_PATINA_CORNER_1: crate::blocks::Id = 2655;
-    pub const GOLD_PATINA_CORNER_2: crate::blocks::Id = 2656;
-    pub const GOLD_PATINA_CORNER_3: crate::blocks::Id = 2657;
-    pub const GOLD_PATINA_CORNER_TOP: crate::blocks::Id = 2658;
-    pub const GOLD_PATINA_CORNER_TOP_1: crate::blocks::Id = 2659;
-    pub const GOLD_PATINA_CORNER_TOP_2: crate::blocks::Id = 2660;
-    pub const GOLD_PATINA_CORNER_TOP_3: crate::blocks::Id = 2661;
-    pub const GOLD_PATINA_VALLEY: crate::blocks::Id = 2662;
-    pub const GOLD_PATINA_VALLEY_1: crate::blocks::Id = 2663;
-    pub const GOLD_PATINA_VALLEY_2: crate::blocks::Id = 2664;
-    pub const GOLD_PATINA_VALLEY_3: crate::blocks::Id = 2665;
-    pub const GOLD_PATINA_VALLEY_TOP: crate::blocks::Id = 2666;
-    pub const GOLD_PATINA_VALLEY_TOP_1: crate::blocks::Id = 2667;
-    pub const GOLD_PATINA_VALLEY_TOP_2: crate::blocks::Id = 2668;
-    pub const GOLD_PATINA_VALLEY_TOP_3: crate::blocks::Id = 2669;
-    pub const GOLD_PATINA_RIDGE: crate::blocks::Id = 2670;
-    pub const GOLD_PATINA_RIDGE_1: crate::blocks::Id = 2671;
-    pub const GOLD_PATINA_RIDGE_TOP: crate::blocks::Id = 2672;
-    pub const GOLD_PATINA_RIDGE_TOP_1: crate::blocks::Id = 2673;
-    pub const GOLD_PATINA_PEAK: crate::blocks::Id = 2674;
-    pub const GOLD_PATINA_PEAK_TOP: crate::blocks::Id = 2675;
-    pub const STONE_BRICKS_SLOPE: crate::blocks::Id = 2676;
-    pub const STONE_BRICKS_SLOPE_1: crate::blocks::Id = 2677;
-    pub const STONE_BRICKS_SLOPE_2: crate::blocks::Id = 2678;
-    pub const STONE_BRICKS_SLOPE_3: crate::blocks::Id = 2679;
-    pub const STONE_BRICKS_SLOPE_TOP: crate::blocks::Id = 2680;
-    pub const STONE_BRICKS_SLOPE_TOP_1: crate::blocks::Id = 2681;
-    pub const STONE_BRICKS_SLOPE_TOP_2: crate::blocks::Id = 2682;
-    pub const STONE_BRICKS_SLOPE_TOP_3: crate::blocks::Id = 2683;
-    pub const STONE_BRICKS_CORNER: crate::blocks::Id = 2684;
-    pub const STONE_BRICKS_CORNER_1: crate::blocks::Id = 2685;
-    pub const STONE_BRICKS_CORNER_2: crate::blocks::Id = 2686;
-    pub const STONE_BRICKS_CORNER_3: crate::blocks::Id = 2687;
-    pub const STONE_BRICKS_CORNER_TOP: crate::blocks::Id = 2688;
-    pub const STONE_BRICKS_CORNER_TOP_1: crate::blocks::Id = 2689;
-    pub const STONE_BRICKS_CORNER_TOP_2: crate::blocks::Id = 2690;
-    pub const STONE_BRICKS_CORNER_TOP_3: crate::blocks::Id = 2691;
-    pub const STONE_BRICKS_VALLEY: crate::blocks::Id = 2692;
-    pub const STONE_BRICKS_VALLEY_1: crate::blocks::Id = 2693;
-    pub const STONE_BRICKS_VALLEY_2: crate::blocks::Id = 2694;
-    pub const STONE_BRICKS_VALLEY_3: crate::blocks::Id = 2695;
-    pub const STONE_BRICKS_VALLEY_TOP: crate::blocks::Id = 2696;
-    pub const STONE_BRICKS_VALLEY_TOP_1: crate::blocks::Id = 2697;
-    pub const STONE_BRICKS_VALLEY_TOP_2: crate::blocks::Id = 2698;
-    pub const STONE_BRICKS_VALLEY_TOP_3: crate::blocks::Id = 2699;
-    pub const STONE_BRICKS_RIDGE: crate::blocks::Id = 2700;
-    pub const STONE_BRICKS_RIDGE_1: crate::blocks::Id = 2701;
-    pub const STONE_BRICKS_RIDGE_TOP: crate::blocks::Id = 2702;
-    pub const STONE_BRICKS_RIDGE_TOP_1: crate::blocks::Id = 2703;
-    pub const STONE_BRICKS_PEAK: crate::blocks::Id = 2704;
-    pub const STONE_BRICKS_PEAK_TOP: crate::blocks::Id = 2705;
-    pub const VERRIERE: crate::blocks::Id = 2706;
-    pub const VERRIERE_PENTE_0: crate::blocks::Id = 2707;
-    pub const VERRIERE_PENTE_1: crate::blocks::Id = 2708;
-    pub const VERRIERE_PENTE_2: crate::blocks::Id = 2709;
-    pub const VERRIERE_PENTE_3: crate::blocks::Id = 2710;
+    pub const GOLD_PATINA_SLOPE: crate::blocks::Id = 2645;
+    pub const GOLD_PATINA_SLOPE_1: crate::blocks::Id = 2646;
+    pub const GOLD_PATINA_SLOPE_2: crate::blocks::Id = 2647;
+    pub const GOLD_PATINA_SLOPE_3: crate::blocks::Id = 2648;
+    pub const GOLD_PATINA_SLOPE_TOP: crate::blocks::Id = 2649;
+    pub const GOLD_PATINA_SLOPE_TOP_1: crate::blocks::Id = 2650;
+    pub const GOLD_PATINA_SLOPE_TOP_2: crate::blocks::Id = 2651;
+    pub const GOLD_PATINA_SLOPE_TOP_3: crate::blocks::Id = 2652;
+    pub const GOLD_PATINA_CORNER: crate::blocks::Id = 2653;
+    pub const GOLD_PATINA_CORNER_1: crate::blocks::Id = 2654;
+    pub const GOLD_PATINA_CORNER_2: crate::blocks::Id = 2655;
+    pub const GOLD_PATINA_CORNER_3: crate::blocks::Id = 2656;
+    pub const GOLD_PATINA_CORNER_TOP: crate::blocks::Id = 2657;
+    pub const GOLD_PATINA_CORNER_TOP_1: crate::blocks::Id = 2658;
+    pub const GOLD_PATINA_CORNER_TOP_2: crate::blocks::Id = 2659;
+    pub const GOLD_PATINA_CORNER_TOP_3: crate::blocks::Id = 2660;
+    pub const GOLD_PATINA_VALLEY: crate::blocks::Id = 2661;
+    pub const GOLD_PATINA_VALLEY_1: crate::blocks::Id = 2662;
+    pub const GOLD_PATINA_VALLEY_2: crate::blocks::Id = 2663;
+    pub const GOLD_PATINA_VALLEY_3: crate::blocks::Id = 2664;
+    pub const GOLD_PATINA_VALLEY_TOP: crate::blocks::Id = 2665;
+    pub const GOLD_PATINA_VALLEY_TOP_1: crate::blocks::Id = 2666;
+    pub const GOLD_PATINA_VALLEY_TOP_2: crate::blocks::Id = 2667;
+    pub const GOLD_PATINA_VALLEY_TOP_3: crate::blocks::Id = 2668;
+    pub const GOLD_PATINA_RIDGE: crate::blocks::Id = 2669;
+    pub const GOLD_PATINA_RIDGE_1: crate::blocks::Id = 2670;
+    pub const GOLD_PATINA_RIDGE_TOP: crate::blocks::Id = 2671;
+    pub const GOLD_PATINA_RIDGE_TOP_1: crate::blocks::Id = 2672;
+    pub const GOLD_PATINA_PEAK: crate::blocks::Id = 2673;
+    pub const GOLD_PATINA_PEAK_TOP: crate::blocks::Id = 2674;
+    pub const STONE_BRICKS_SLOPE: crate::blocks::Id = 2675;
+    pub const STONE_BRICKS_SLOPE_1: crate::blocks::Id = 2676;
+    pub const STONE_BRICKS_SLOPE_2: crate::blocks::Id = 2677;
+    pub const STONE_BRICKS_SLOPE_3: crate::blocks::Id = 2678;
+    pub const STONE_BRICKS_SLOPE_TOP: crate::blocks::Id = 2679;
+    pub const STONE_BRICKS_SLOPE_TOP_1: crate::blocks::Id = 2680;
+    pub const STONE_BRICKS_SLOPE_TOP_2: crate::blocks::Id = 2681;
+    pub const STONE_BRICKS_SLOPE_TOP_3: crate::blocks::Id = 2682;
+    pub const STONE_BRICKS_CORNER: crate::blocks::Id = 2683;
+    pub const STONE_BRICKS_CORNER_1: crate::blocks::Id = 2684;
+    pub const STONE_BRICKS_CORNER_2: crate::blocks::Id = 2685;
+    pub const STONE_BRICKS_CORNER_3: crate::blocks::Id = 2686;
+    pub const STONE_BRICKS_CORNER_TOP: crate::blocks::Id = 2687;
+    pub const STONE_BRICKS_CORNER_TOP_1: crate::blocks::Id = 2688;
+    pub const STONE_BRICKS_CORNER_TOP_2: crate::blocks::Id = 2689;
+    pub const STONE_BRICKS_CORNER_TOP_3: crate::blocks::Id = 2690;
+    pub const STONE_BRICKS_VALLEY: crate::blocks::Id = 2691;
+    pub const STONE_BRICKS_VALLEY_1: crate::blocks::Id = 2692;
+    pub const STONE_BRICKS_VALLEY_2: crate::blocks::Id = 2693;
+    pub const STONE_BRICKS_VALLEY_3: crate::blocks::Id = 2694;
+    pub const STONE_BRICKS_VALLEY_TOP: crate::blocks::Id = 2695;
+    pub const STONE_BRICKS_VALLEY_TOP_1: crate::blocks::Id = 2696;
+    pub const STONE_BRICKS_VALLEY_TOP_2: crate::blocks::Id = 2697;
+    pub const STONE_BRICKS_VALLEY_TOP_3: crate::blocks::Id = 2698;
+    pub const STONE_BRICKS_RIDGE: crate::blocks::Id = 2699;
+    pub const STONE_BRICKS_RIDGE_1: crate::blocks::Id = 2700;
+    pub const STONE_BRICKS_RIDGE_TOP: crate::blocks::Id = 2701;
+    pub const STONE_BRICKS_RIDGE_TOP_1: crate::blocks::Id = 2702;
+    pub const STONE_BRICKS_PEAK: crate::blocks::Id = 2703;
+    pub const STONE_BRICKS_PEAK_TOP: crate::blocks::Id = 2704;
+    pub const VERRIERE: crate::blocks::Id = 2705;
+    pub const VERRIERE_PENTE_0: crate::blocks::Id = 2706;
+    pub const VERRIERE_PENTE_1: crate::blocks::Id = 2707;
+    pub const VERRIERE_PENTE_2: crate::blocks::Id = 2708;
+    pub const VERRIERE_PENTE_3: crate::blocks::Id = 2709;
+    pub const AETHER_VEIN: crate::blocks::Id = 2710;
 }
