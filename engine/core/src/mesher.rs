@@ -1164,15 +1164,18 @@ fn aeth_tips(cx0: f64, cz0: f64) -> (Vec<u8>, usize) {
     let id = |s: &str| by_name(s).unwrap_or(B::STONE); let mats = [id("stone"), id("granite"), id("mossy_stone"), id("stone"), id("basalt")];
     let x_of = |i: i32| bx0 + i as f64 * S as f64 - cx0; let z_of = |j: i32| bz0 + j as f64 * S as f64 - cz0; const TOP: f64 = 10.0; // jusque dans la roche des chunks : pas de jour entre les deux
     for j in 0..n { for i in 0..n { let k = (i + 1) as usize + (j + 1) as usize * m; let b = tip[k]; if b.is_nan() { continue; }
-        let h = crate::noise::hash_float(i, j, 41, 3); let mat = mats[(h * mats.len() as f64) as usize % mats.len()]; let l = BLOCKS[mat as usize].dir_faces[0] as f64;
         // sous les profondeurs du Puits, la colonne s'arrête au fond du monde (les salles y descendent jusqu'à y = 0)
         let (cu, cw) = (bx0 + i as f64 * S as f64 + 2.0 - c[0] as f64, bz0 + j as f64 * S as f64 + 2.0 - c[1] as f64);
+        // sous la capitale, la même roche que dans les chunks (des strates, des veines d'Éther) ; ailleurs, des pierres tirées
+        let capitale = crate::aetheria::capital_top(cu, cw).is_some(); let (wx, wz) = (bx0 as i32 + i * S + 2, bz0 as i32 + j * S + 2);
+        let roche = |y: f64, k: i32| if capitale { crate::aetheria::roche_dessous(wx, y as i32, wz, 40) } else { mats[(crate::noise::hash_float(i * 7 + k, j, (y as i32).div_euclid(24), 5) * mats.len() as f64) as usize % mats.len()] };
+        let h = crate::noise::hash_float(i, j, 41, 3); let mat = if capitale { roche(b, 0) } else { mats[(h * mats.len() as f64) as usize % mats.len()] }; let l = BLOCKS[mat as usize].dir_faces[0] as f64;
         let top = if crate::aetheria::sous_les_profondeurs(cu, cw) { 0.0 } else { TOP }; if b >= top { continue; }
         let bx = [x_of(i), b, z_of(j), x_of(i + 1), top, z_of(j + 1)];
         far_face(&mut o, 1, bx, l, TEX, block_tint(mat), 180.0); // le dessous
         for (f, di, dj) in [(2usize, 0i32, 1i32), (3, 0, -1), (4, 1, 0), (5, -1, 0)] { // les tranches, vers chaque voisine moins profonde
             let nb = tip[(i + 1 + di) as usize + (j + 1 + dj) as usize * m]; let lo = if nb.is_nan() { top } else { nb.min(top) }; if lo <= b { continue; }
-            let mut y = b; while y < lo { let y1 = (y + 24.0).min(lo); let hb = crate::noise::hash_float(i * 7 + f as i32, j, (y as i32).div_euclid(24), 5); let mt = mats[(hb * mats.len() as f64) as usize % mats.len()];
+            let step = if capitale { 7.0 } else { 24.0 }; let mut y = b; while y < lo { let y1 = (y + step).min(lo); let mt = roche((y + y1) / 2.0, f as i32);
                 far_face(&mut o, f, [bx[0], y, bx[2], bx[3], y1, bx[5]], BLOCKS[mt as usize].dir_faces[0] as f64, TEX, block_tint(mt), 205.0); y = y1; } }
     } }
     let n = o.n; (o.data, n)

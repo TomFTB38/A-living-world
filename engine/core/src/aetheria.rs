@@ -32,19 +32,50 @@ pub const DIMS: [Dim; 2] = [
     Dim { id: "au_dela", name: "Au-delà (chapitre III, à venir)", center: [-24576, 24576], half: 2048, ready: false },
 ];
 /// La profondeur du dessous d'une terre d'Aethéria sous son dessus, à `edge_r` blocs de son bord : une pointe renversée,
-/// qui plonge de plus en plus vers le cœur et s'y effile en aiguille (la capitale descend à plus de 600 blocs sous son
-/// palais), hérissée d'aiguilles plus petites ; `radius` est le rayon de la terre.
+/// qui plonge de plus en plus vers le cœur et s'y effile en aiguille, hérissée d'aiguilles plus petites ; `radius` est le
+/// rayon de la terre. (La capitale a son propre dessous : `dessous_capitale`.)
 pub fn under_depth(u: f64, w: f64, edge_r: f64, radius: f64) -> f64 {
     let spikes = (noise().n2(u / 11.0, w / 11.0) * 0.5 + 0.5).powi(2) * 30.0 * (edge_r / 12.0).min(1.0);
     let needle = 0.8 * radius * (edge_r / radius).min(1.0).powi(4); // l'aiguille du cœur : la pointe s'effile au milieu
     8.0 + edge_r * 0.9 + edge_r * edge_r * 0.0009 + needle + spikes + 6.0 * (noise().n2(u / 5.0, w / 5.0) * 0.5 + 0.5)
 }
+/// Les grandes pointes sous la capitale : (centre local, rayon, longueur). Une maîtresse sous le cœur, un peu décalée, et
+/// huit autres tout autour, chacune effilée en aiguille.
+const POINTES: [([f64; 2], f64, f64); 9] = [([-60.0, 40.0], 240.0, 330.0), ([235.0, -170.0], 150.0, 215.0), ([-255.0, -150.0], 160.0, 245.0), ([300.0, 185.0], 140.0, 190.0),
+    ([-285.0, 215.0], 150.0, 205.0), ([30.0, -300.0], 130.0, 175.0), ([85.0, 330.0], 120.0, 150.0), ([-425.0, -15.0], 110.0, 140.0), ([440.0, -25.0], 110.0, 155.0)];
+/// Le dessous de la capitale, sous son dessus, à `e` blocs du bord : une coque peu profonde au bord (un rebord découpé,
+/// pas une lèvre droite), qui s'enfonce vers le milieu ; les neuf grandes pointes ; une forêt de pointes moyennes (une par
+/// case de 36 blocs, de longueur tirée, absentes près du bord) ; de petites aiguilles et une rugosité partout.
+fn dessous_capitale(u: f64, w: f64, e: f64) -> f64 {
+    let coque = 5.0 + 4.0 * (noise().n2(u / 23.0, w / 23.0) * 0.5 + 0.5) + e.min(140.0) * 0.32 + (e - 140.0).max(0.0) * 0.12;
+    let grande = POINTES.iter().map(|(c, r, l)| { let d = (u - c[0]).hypot(w - c[1]) + 14.0 * noise().n2(u / 30.0 + c[0], w / 30.0); if d < *r { l * (1.0 - d / r).powf(2.1) } else { 0.0 } }).fold(0.0, f64::max);
+    let (ci, cj) = ((u / 36.0).floor() as i32, (w / 36.0).floor() as i32); let mut moyenne: f64 = 0.0;
+    for j in cj - 1..=cj + 1 { for i in ci - 1..=ci + 1 { let h = |k: i32| hash_float(i, j, 300 + k, 9); if h(5) > 0.72 { continue; }
+        let (pu, pw) = ((i as f64 + 0.15 + 0.7 * h(1)) * 36.0, (j as f64 + 0.15 + 0.7 * h(2)) * 36.0); let r = 9.0 + 11.0 * h(3); let d = (u - pu).hypot(w - pw);
+        if d < r { moyenne = moyenne.max((18.0 + 62.0 * h(4)) * (1.0 - d / r).powf(1.8)); } } }
+    let petite = (noise().n2(u / 7.0, w / 7.0) * 0.5 + 0.5).powi(3) * 16.0 + 3.0 * (noise().n2(u / 3.0, w / 3.0) * 0.5 + 0.5);
+    coque + grande + moyenne * (e / 30.0).clamp(0.0, 1.0) + petite * (e / 8.0).clamp(0.0, 1.0)
+}
+/// La roche du dessous d'une île d'Aethéria au point (x, y, z) du monde, à `d` blocs sous son dessus : de la terre sous la
+/// surface (une couche de deux à cinq blocs, des poches plus bas), puis de la roche en strates ondulées (pierre, ardoise,
+/// granit, roche des abysses), des plaques de mousse, et des veines d'Éther qui luisent.
+pub fn roche_dessous(x: i32, y: i32, z: i32, d: i32) -> Id {
+    static M: OnceLock<[Id; 9]> = OnceLock::new();
+    let m = M.get_or_init(|| ["dirt", "aether_vein", "mossy_stone", "stone", "slate", "granite", "abyss_rock", "stone", "slate"].map(id));
+    let (fx, fy, fz) = (x as f64, y as f64, z as f64);
+    let sol = 2 + ((noise().n2(fx / 13.0, fz / 13.0) * 0.5 + 0.5) * 4.0) as i32;
+    if d <= sol || d < 16 && noise().n2(fx / 9.0 + fy / 7.0, fz / 9.0 - fy / 11.0) > 0.38 { return m[0]; }
+    if d > 4 && noise().n2(fx / 90.0 + 31.0, fz / 90.0) > 0.05 && noise().n3(fx / 18.0, fy / 11.0, fz / 18.0).abs() < 0.02 { return m[1]; } // (par endroits seulement)
+    if noise().n2(fx / 7.0 + fy / 9.0, fz / 7.0) > 0.42 { return m[2]; }
+    let s = fy + 6.0 * noise().n2(fx / 50.0, fz / 50.0) + 2.0 * noise().n2(fx / 9.0, fz / 9.0); let bande = (s / 7.0).floor() as i32;
+    m[3 + (hash_float(bande, 0, 77, 1) * 6.0) as usize % 6]
+}
 /// Le fond de la pointe sous ce point du monde (y, sans limite basse), s'il est sous une terre d'Aethéria. Le monde s'arrête
 /// à y = 0 : ce qui est plus bas, le moteur le dessine en relief lointain (`mesher::far_mesh`).
 pub fn under_tip(x: f64, z: f64) -> Option<f64> {
     let (u, w) = (x - C[0] as f64, z - C[1] as f64);
-    let (t, e, r) = if let Some((t, _)) = capital_top(u, w) { let r = capital_r(w.atan2(u)); (t, (r - u.hypot(w)).max(0.0), r) }
-        else if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = land_r(k, dw.atan2(du)); (t, (r - du.hypot(dw)).max(0.0), r) }
+    if let Some((t, _)) = capital_top(u, w) { let e = (capital_r(w.atan2(u)) - u.hypot(w)).max(0.0); return Some(t.floor() - dessous_capitale(u, w, e)); }
+    let (t, e, r) = if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = land_r(k, dw.atan2(du)); (t, (r - du.hypot(dw)).max(0.0), r) }
         else { let (t, e) = islet_top(u, w)?; (t, e, 30.0) };
     Some(t.floor() - under_depth(u, w, e, r))
 }
@@ -790,7 +821,11 @@ fn chunk_brut(cx: i32, cz: i32) -> Option<Vec<Id>> {
         // le dessous : une falaise qui plonge en pointes (des aiguilles de roche), moussue
         let bottom = under_tip(x as f64 + 0.5, z as f64 + 0.5).unwrap_or(yt as f64 - 8.0).max(if sous_les_profondeurs(u, w) { 0.0 } else { 2.0 }) as i32; let band = if cover == ae_marble { 10 } else { 3 }; // plus bas que le fond du monde, la pointe continue en relief lointain (`under_tip`)
         let moss = |y: i32| noise().n2(u / 7.0 + y as f64 / 9.0, w / 7.0) > 0.15;
-        for y in bottom..=yt { set(&mut v, y, if y == yt { under } else if yt - y <= band { cover } else if moss(y) { mossy } else if (y + x + z).rem_euclid(7) == 0 { granite } else { stone }); }
+        // la capitale et les îlots : la roche du dessous (terre, strates, mousse, veines d'Éther) ; le pavé de la ville ne
+        // descend sous la surface que loin du bord (au bord, c'est la falaise qui se voit)
+        if cover == ae_marble || cover == stone && under == grass { let band = if cover == ae_marble && edge_r >= 8.0 { band } else { 0 };
+            for y in bottom..=yt { set(&mut v, y, if y == yt { under } else if yt - y <= band { cover } else { roche_dessous(x, y, z, yt - y) }); } }
+        else { for y in bottom..=yt { set(&mut v, y, if y == yt { under } else if yt - y <= band { cover } else if moss(y) { mossy } else if (y + x + z).rem_euclid(7) == 0 { granite } else { stone }); } }
         if half { set(&mut v, yt + 1, if cover == ae_marble { ae_slab } else { slab }); }
         // les canaux des grandes avenues : deux blocs d'eau dans un lit de marbre, qui descendent les terrasses en petites
         // chutes (l'eau suit la rampe de l'avenue) et, au bord de l'île, tombent dans le vide le long de la falaise ; une

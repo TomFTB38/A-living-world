@@ -72,3 +72,8 @@ auvents violet, vert et vert d'eau, tapis violet.
   un habitant qui en sort et flâne. Pas encore d'horaires (réveil, travail, sommeil) ni de navigation dans les étages.
 - **Flancs** : les murs latéraux et arrière des patrons reçoivent des fenêtres aux hauteurs de celles de la façade, là
   où une pièce est derrière.
+- **Le dessous de l'île** (`dessous_capitale`, `roche_dessous`) : une coque au rebord découpé, neuf grandes pointes (la
+  plus longue à 330 blocs sous la surface) et une forêt de pointes moyennes et petites ; de la terre sous la surface, puis
+  de la roche en strates ondulées (pierre, ardoise, granit, roche des abysses), de la mousse par plaques, et par endroits
+  des veines d'Éther qui luisent (nouveau bloc : `aether_vein`, la roche veinée d'Éther). Profil : `cargo run --release
+  --example vue_dessous`.
