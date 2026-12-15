@@ -1156,6 +1156,9 @@ fn la_capitale_se_parcourt_dessus_et_dessous() {
     let porte = ae::world([e.acces[0], e.y + 1, e.acces[1]]); let m = ae::world([(e.acces[0] - 110) / 2, e.y + 1, (e.acces[1] - 110) / 2]); ici(&mut s, m); s.player.p = [porte[0] as f64 + 0.5, porte[1] as f64, porte[2] as f64 + 0.5];
     let anneau = (ae::world([-97, ae::GAL_Y + 1, -111]), ae::world([-95, ae::GAL_Y + 1, -109])); // (l'anneau, passé la salle de distribution du coin)
     assert!(on_entre_a_pied(&s, porte, anneau), "de la porte de l'édicule à l'anneau des galeries, à pied");
+    // les galeries restent dans la roche : sous chaque édicule et au bout de chaque branche, le dessous de l'île est plus bas
+    for i in ae::cadastre().iter().filter(|i| i.pat == "accès aux galeries") { let c = ae::world([(i.r[0] + i.r[2]) / 2, 0, (i.r[1] + i.r[3]) / 2]);
+        let b = ae::under_tip(c[0] as f64 + 0.5, c[2] as f64 + 0.5).unwrap(); assert!(b < (ae::GAL_Y - 1) as f64, "sous l'édicule {:?}, le dessous est à {b}", i.r); }
     // une habitation à vendre : trop chère sans argent, achetée avec ; on aménage chez soi, pas chez les autres
     let l = ae::a_vendre()[0].clone(); let i = ae::cadastre()[l.inst].clone(); let pn = ae::world(l.panneau); ici(&mut s, pn); assert_eq!(name(&s, pn), "signpost");
     let dedans = ae::world([(i.r[0] + i.r[2]) / 2, i.y + 2, (i.r[1] + i.r[3]) / 2]); assert!(s.aeth_chez_autrui(dedans), "pas encore à nous");

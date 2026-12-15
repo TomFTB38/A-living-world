@@ -74,7 +74,9 @@ pub fn roche_dessous(x: i32, y: i32, z: i32, d: i32) -> Id {
 /// à y = 0 : ce qui est plus bas, le moteur le dessine en relief lointain (`mesher::far_mesh`).
 pub fn under_tip(x: f64, z: f64) -> Option<f64> {
     let (u, w) = (x - C[0] as f64, z - C[1] as f64);
-    if let Some((t, _)) = capital_top(u, w) { let e = (capital_r(w.atan2(u)) - u.hypot(w)).max(0.0); return Some(t.floor() - dessous_capitale(u, w, e)); }
+    if let Some((t, _)) = capital_top(u, w) { let e = (capital_r(w.atan2(u)) - u.hypot(w)).max(0.0);
+        // (au moins jusqu'à y = 8 sous la ville, passé le bord : les galeries souterraines restent dans la roche)
+        return Some(t.floor() - dessous_capitale(u, w, e).max((t.floor() - 8.0) * (e / 30.0).clamp(0.0, 1.0))); }
     let (t, e, r) = if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = land_r(k, dw.atan2(du)); (t, (r - du.hypot(dw)).max(0.0), r) }
         else { let (t, e) = islet_top(u, w)?; (t, e, 30.0) };
     Some(t.floor() - under_depth(u, w, e, r))

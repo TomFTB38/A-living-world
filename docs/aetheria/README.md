@@ -77,3 +77,6 @@ auvents violet, vert et vert d'eau, tapis violet.
   de la roche en strates ondulées (pierre, ardoise, granit, roche des abysses), de la mousse par plaques, et par endroits
   des veines d'Éther qui luisent (nouveau bloc : `aether_vein`, la roche veinée d'Éther). Profil : `cargo run --release
   --example vue_dessous`.
+- **Amas de roche** : de loin en loin au bord de l'île (une cinquantaine), deux ou trois boules de roche à cheval sur le
+  bord de la falaise, jamais devant un pont, la place d'arrivée ni une cascade. Le dessous reste au moins jusqu'à y = 8
+  passé le bord, pour que les galeries restent dans la roche (vérifié par le test des galeries).

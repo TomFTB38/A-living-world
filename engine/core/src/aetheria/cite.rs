@@ -289,6 +289,27 @@ pub(super) fn city(b: &mut B) {
         if (0..4).any(|kk| { let p = bridge_pt(kk, bridge_start(kk), 0); ((p[0] - x) as f64).hypot((p[1] - z) as f64) < 40.0 }) || ((x - ARRIVEE[0]) as f64).hypot((z - ARRIVEE[1]) as f64) < 80.0 { continue; }
         let top = capital_top(a.cos() * (r - 8.0), a.sin() * (r - 8.0)).map_or(L0, |t| t.0 as i32);
         for dx in -2..=2 { b.put([x + dx, 4, z], [x + dx, top - 3, z], "light_beam"); } }
+    // de petits amas de roche au bord de l'île, de loin en loin : deux ou trois boules de pierre, d'ardoise, de granit, de
+    // mousse, à cheval sur le bord de la falaise (posées sur elle, un peu en surplomb), jamais devant un pont, la place
+    // d'arrivée ni une cascade
+    let pierres = ["stone", "stone", "slate", "granite", "mossy_stone", "stone", "aether_vein"];
+    let n = (capital_r(0.0) * std::f64::consts::TAU / 38.0) as i32;
+    for k in 0..n { if hash_float(k, 0, 401, 1) < 0.45 { continue; }
+        let a = (k as f64 + 0.3 + 0.4 * hash_float(k, 1, 401, 1)) / n as f64 * std::f64::consts::TAU; let r = capital_r(a);
+        let (x, z) = ((a.cos() * r) as i32, (a.sin() * r) as i32);
+        if (0..4).any(|kk| { let p = bridge_pt(kk, bridge_start(kk), 0); ((p[0] - x) as f64).hypot((p[1] - z) as f64) < 30.0 }) || ((x - ARRIVEE[0]) as f64).hypot((z - ARRIVEE[1]) as f64) < 90.0 { continue; }
+        if (0..16).any(|c| { let b2 = c as f64 * 0.39 + 0.2; ((b2 - a + std::f64::consts::PI).rem_euclid(std::f64::consts::TAU) - std::f64::consts::PI).abs() * r < 12.0 }) { continue; }
+        let Some((t, _)) = capital_top(a.cos() * (r - 7.0), a.sin() * (r - 7.0)) else { continue }; let t = t as i32;
+        // la grosse boule, en bord de falaise, puis une ou deux plus petites de part et d'autre, plus haut ou en dessous
+        let (tu, tw) = (-a.sin(), a.cos()); let h = |i: i32| hash_float(k, i, 403, 1);
+        let mut boules = vec![(r - 1.0, 0.0, t as f64 - 1.0, 2.6 + 1.6 * h(2))];
+        for j in 0..1 + (h(3) * 2.0) as i32 { let s = if j == 0 { 1.0 } else { -1.0 }; boules.push((r - 2.5 + 2.0 * h(4 + j), s * (2.5 + 2.0 * h(6 + j)), t as f64 - 2.0 + 3.5 * h(8 + j), 1.6 + 1.2 * h(10 + j))); }
+        for (rr, lat, cy, ray) in boules { let (cu, cw) = (a.cos() * rr + tu * lat, a.sin() * rr + tw * lat); let ri = ray.ceil() as i32 + 1;
+            for dw in -ri..=ri { for du in -ri..=ri { let (u, w) = (cu.round() as i32 + du, cw.round() as i32 + dw); let d2 = (u as f64 + 0.5 - cu).powi(2) + (w as f64 + 0.5 - cw).powi(2);
+                if d2 > ray * ray { continue; } let hh = (ray * ray - d2).sqrt() * (0.8 + 0.3 * hash_float(u, w, 405, 1)); let (y0, y1) = ((cy - hh * 0.9).round() as i32, (cy + hh * 0.7).round() as i32); if y1 < y0 { continue; }
+                // (rien ne pend dans le vide : chaque colonne descend jusqu'au dessus de l'île, ou jusque dans sa falaise)
+                let y0 = if capital_top(u as f64 + 0.5, w as f64 + 0.5).is_some() { y0.min(t) } else { y0 };
+                b.put([u, y0, w], [u, y1, w], pierres[(hash_float(u, w, 407, 1) * pierres.len() as f64) as usize % pierres.len()]); } } } }
     // les îlots : des rochers flottants autour de la cité, couverts d'herbe, certains avec un arbre
     for (i, l) in islets().iter().enumerate() { let h = hash_float(i as i32, 0, 41, 1); if l.r > 9.0 { if h < 0.5 { cypress(b, l.c[0], l.y + 1, l.c[1], h); } else { blossom(b, l.c[0], l.y + 1, l.c[1], h); } } }
 }
