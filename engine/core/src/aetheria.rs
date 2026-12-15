@@ -528,9 +528,9 @@ fn galerie(b: &mut B) {
         b.put([c[0] - 2, L0, c[2] - 2], [c[0] + l + 1, L0, c[2] + d + 2], "setts");
         let depuis = b.p.len(); let mut f = crate::aeth_patrons::F { b, o: [c[0], L0 + 1, c[2]], rot: 0, seed: k as i32, st: 0, flip: None }; f.patron(id, *v);
         // la palette officielle (marbre, or, Éther) sur tout ce que le patron vient de poser ; les commerces et les ateliers
-        // (B21 à B33) gardent les matériaux de leurs planches (bois, pierre, tuiles rouges) : seules leurs fenêtres s'éclairent
+        // (B21 à B33) gardent les matériaux de leurs planches (bois, pierre, tuiles rouges) : leurs fenêtres s'éclairent, leur or devient du bois
         let metier = ("B21"..="B33").contains(id);
-        for q in &mut b.p[depuis..] { let h = crate::noise::hash_int(q.a[0], q.a[1], q.a[2], 7) as u32; q.id = if metier { crate::aeth_patrons::capitale::fenetres(q.id, h) } else { crate::aeth_patrons::capitale::officiel(q.id, *v, h) }; } }
+        for q in &mut b.p[depuis..] { let h = crate::noise::hash_int(q.a[0], q.a[1], q.a[2], 7) as u32; q.id = if metier { crate::aeth_patrons::capitale::metier(q.id, h) } else { crate::aeth_patrons::capitale::officiel(q.id, *v, h) }; } }
 }
 pub fn catalogue_on() -> bool { std::env::var("ALW_CATALOGUE").is_ok() }
 /// Le centre du socle du modèle `i` (coordonnées locales, au niveau du sol).

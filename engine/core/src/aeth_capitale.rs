@@ -92,17 +92,20 @@ fn pal(v: Var) -> Pal {
     }
 }
 
+/// Les commerces et les ateliers gardent les matériaux de leurs planches : six fenêtres sur dix s'allument, et l'or ou le
+/// bronze des pièces fines (chaînes d'angle, cordons, colonnettes) devient du bois sombre, forme pour forme, comme les
+/// colombages.
+pub fn metier(id: Id, h: u32) -> Id {
+    let n = crate::blocks::BLOCKS[id as usize].name;
+    if (n == "window" || n == "window_x") && h % 10 < 6 { return by_name(if n == "window" { "window_lit" } else { "window_lit_x" }).unwrap(); }
+    for metal in ["aether_gold", "bronze"] { if let Some(reste) = n.strip_prefix(metal) { if let Some(b) = by_name(&format!("planks_dark{reste}")) { return b; } } }
+    id
+}
 /// La palette officielle de la capitale (prompt maître, § 27 ; « marbre, or, Éther ») appliquée à un patron bâti : chaque
 /// matière de la maquette d'atelier est remplacée par la sienne, forme pour forme (une marche de pierre devient une marche
 /// de marbre veiné, une pente de tuiles rouges une pente de tuiles bleues) ; six fenêtres sur dix s'éclairent d'une lueur
 /// chaude. Classique (A) : marbre blanc, marbre poli, or, tuiles bleues. Populaire (B) : pierre beige et calcaire, bronze,
 /// terre cuite. Raffinée (C) : marbre ivoire et veiné, frises de grecques, or, tuiles violettes.
-/// Des fenêtres de la palette officielle, rien que l'éclairage (six sur dix s'allument) : pour les patrons qui gardent
-/// les matériaux de leurs planches.
-pub fn fenetres(id: Id, h: u32) -> Id {
-    let n = crate::blocks::BLOCKS[id as usize].name;
-    if (n == "window" || n == "window_x") && h % 10 < 6 { by_name(if n == "window" { "window_lit" } else { "window_lit_x" }).unwrap() } else { id }
-}
 pub fn officiel(id: Id, v: Var, h: u32) -> Id {
     let n = crate::blocks::BLOCKS[id as usize].name;
     if n == "window" || n == "window_x" { return if h % 10 < 6 { by_name(if n == "window" { "window_lit" } else { "window_lit_x" }).unwrap() } else { id }; }
