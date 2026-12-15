@@ -1143,3 +1143,25 @@ fn les_cinq_ages() {
     // avant la victoire, rien de tout cela
     let mut t = engage("a2_29", "ordre"); run(&mut t, 0.3); assert_eq!(t.age(), None); assert!(!t.flag("aeth_monument"));
 }
+
+#[test]
+fn la_capitale_se_parcourt_dessus_et_dessous() {
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); run(&mut s, 0.5);
+    // un escalier de terrasse : du haut d'une rue, à pied, jusqu'à la rue d'en bas (huit blocs plus bas)
+    let (h, d) = ae::escaliers()[ae::escaliers().len() / 2]; let haut = ae::world(h); ici(&mut s, haut);
+    let bas = ae::world([h[0] + 10 * d[0], h[1] - ae::STEP, h[2] + 10 * d[1]]); println!("escalier : de {haut:?} à {bas:?} ({} escaliers)", ae::escaliers().len());
+    assert!(on_entre_a_pied(&s, haut, (bas, bas)), "l'escalier descend d'une terrasse à l'autre");
+    // les galeries : par l'édicule le plus proche d'un coin de l'anneau, l'escalier en colimaçon, jusqu'à l'anneau
+    let e = ae::cadastre().iter().filter(|i| i.pat == "accès aux galeries").min_by_key(|i| (i.acces[0] + 110).pow(2) + (i.acces[1] + 110).pow(2)).unwrap().clone();
+    let porte = ae::world([e.acces[0], e.y + 1, e.acces[1]]); let m = ae::world([(e.acces[0] - 110) / 2, e.y + 1, (e.acces[1] - 110) / 2]); ici(&mut s, m); s.player.p = [porte[0] as f64 + 0.5, porte[1] as f64, porte[2] as f64 + 0.5];
+    let anneau = (ae::world([-97, ae::GAL_Y + 1, -111]), ae::world([-95, ae::GAL_Y + 1, -109])); // (l'anneau, passé la salle de distribution du coin)
+    assert!(on_entre_a_pied(&s, porte, anneau), "de la porte de l'édicule à l'anneau des galeries, à pied");
+    // une habitation à vendre : trop chère sans argent, achetée avec ; on aménage chez soi, pas chez les autres
+    let l = ae::a_vendre()[0].clone(); let i = ae::cadastre()[l.inst].clone(); let pn = ae::world(l.panneau); ici(&mut s, pn); assert_eq!(name(&s, pn), "signpost");
+    let dedans = ae::world([(i.r[0] + i.r[2]) / 2, i.y + 2, (i.r[1] + i.r[3]) / 2]); assert!(s.aeth_chez_autrui(dedans), "pas encore à nous");
+    let piece = s.count("worn_coin"); if piece > 0 { s.camp_do(&format!("prend worn_coin {piece}")).unwrap(); }
+    assert!(s.aeth_panneau(pn)); assert!(s.aeth_chez_autrui(dedans), "sans argent, pas d'achat"); assert!(s.notes.iter().any(|n| n.contains("à vendre")), "{:?}", s.notes);
+    s.camp_do("donne worn_coin 2000").unwrap(); assert!(s.aeth_panneau(pn)); assert!(!s.aeth_chez_autrui(dedans), "achetée : on peut l'aménager");
+    assert!(s.count("worn_coin") < 2000, "on a payé"); let autre = ae::cadastre().iter().find(|j| j.num != i.num && j.pat == "B14").unwrap(); assert!(s.aeth_chez_autrui(ae::world([(autre.r[0] + autre.r[2]) / 2, autre.y + 2, (autre.r[1] + autre.r[3]) / 2])), "la maison d'à côté n'est pas à nous");
+    assert_eq!(ae::a_vendre().len(), 18, "dix-huit habitations à vendre");
+}

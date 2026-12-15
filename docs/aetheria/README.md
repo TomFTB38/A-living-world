@@ -57,5 +57,18 @@ auvents violet, vert et vert d'eau, tapis violet.
   rebâtir les territoires) : pont I à l'ouest (comme le plan), pont II au nord-est (le plan : à l'est), pont III à l'est
   (comme le plan), pont IV au sud-ouest (le plan : au nord-ouest). Les territoires sont décalés en bloc (le Sanctuaire
   interdit est bâti dans son ancien repère, décalé).
-- **Pas encore fait** : des escaliers là où une rue bute sur un mur de terrasse (on passe par les avenues), le réseau
-  souterrain (§ 37), les logements achetables, l'occupation des bâtiments par les PNJ.
+- **Escaliers** : là où une rue ou une ruelle bute sur un mur de terrasse et reprend huit blocs plus bas, un escalier de
+  marbre de toute sa largeur (523 départs de marche, soit une centaine d'escaliers ; `aetheria::escaliers`).
+- **Souterrain** (§ 37, `cite::souterrain`) : un anneau de galeries autour du Puits (hors des Profondeurs), une branche
+  sous chaque avenue et sous l'axe monumental, une salle de distribution à chaque départ, une réserve à chaque coude, une
+  crypte sous le quartier sacré, une salle technique sous chaque station d'Éther (B50) reliée au réseau ; treize
+  édicules d'accès (un escalier en colimaçon chacun). Pas de passage secret pour l'instant.
+- **Habitations achetables** (§ 44) : dix-huit (trois par catégorie : petite maison B12, maison de citoyen B13, familiale
+  B14, avec terrasse B16, résidence panoramique B20, villa aristocratique B09), un poteau « À vendre » devant chacune ;
+  clic droit : le prix, puis l'achat. Dans la capitale, on ne casse ni ne pose rien dans un bâtiment qui n'est pas à soi
+  (hors mode créatif) ; une habitation achetée s'aménage librement.
+- **Habitants** : la foule des voies suit les avenues du plan ; chaque quartier a ses gens ; dans chaque commerce,
+  atelier, caserne, temple, laboratoire, institution, quelqu'un à son poste derrière la porte ; une maison sur trois a
+  un habitant qui en sort et flâne. Pas encore d'horaires (réveil, travail, sommeil) ni de navigation dans les étages.
+- **Flancs** : les murs latéraux et arrière des patrons reçoivent des fenêtres aux hauteurs de celles de la façade, là
+  où une pièce est derrière.

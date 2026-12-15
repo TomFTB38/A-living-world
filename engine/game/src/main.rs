@@ -1335,6 +1335,11 @@ fn capture(a: &[String]) {
             "piquenique" => { s.player.fly = true; s.player.p = w([28, alw_core::aetheria::L0 + 4, alw_core::aetheria::PLAZA[1] + 12]); } // un pique-nique dans les jardins de la couronne du Puits
             "dessous" => { s.player.fly = true; s.player.p = w([260, 12, 640]); } // loin de l'île, en dessous de son bord : la pointe renversée et la mer de nuages
             "chute" => { s.player.fly = true; s.player.p = w([48, alw_core::aetheria::L0 - 4, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 + 50]); } // hors de l'île, au sud : les canaux qui tombent dans le vide
+            "dessous_ile" => { s.player.fly = true; s.player.p = w([150, 10, 690]); } // l'île légèrement par en dessous, depuis le sud : la falaise, sa pointe renversée, la ville au-dessus
+            "escalier" => { s.player.fly = true; let e = alw_core::aetheria::escaliers(); let (h, d) = e[e.len() / 3]; s.player.p = w([h[0] + 15 * d[0] + 2 * d[1], h[1] - alw_core::aetheria::STEP + 3, h[2] + 15 * d[1] + 2 * d[0]]); } // au pied d'un escalier de terrasse
+            "galerie" => { s.player.fly = true; s.player.p = w([-88, alw_core::aetheria::GAL_Y + 2, -110]); } // dans l'anneau des galeries, vers une salle de distribution
+            "logement" => { s.player.fly = true; let l = &alw_core::aetheria::a_vendre()[0]; let i = &alw_core::aetheria::cadastre()[l.inst]; let (du, dw) = match i.rot { 0 => (0, 1), 1 => (1, 0), 2 => (0, -1), _ => (-1, 0) };
+                s.player.p = w([i.acces[0] + 2 * du + 3 * dw.abs(), i.y + 4, i.acces[1] + 2 * dw + 3 * du.abs()]); } // une habitation à vendre, son panneau
             "colline" => { s.player.fly = true; s.player.p = w([330, alw_core::aetheria::L0 + 40, 560]); } // au sud-est, au-dessus du vide : la falaise, le quartier résidentiel
             // la galerie des patrons de la capitale (aetheria::GALERIE) : « gal_<k>_face » (trois quarts avant, depuis le
             // sud-ouest, comme la vue isométrique des planches), « gal_<k>_dos » (trois quarts arrière), « gal_<k>_int »
@@ -1399,6 +1404,10 @@ fn capture(a: &[String]) {
             "conseil" => look_at(&mut s, w([alw_core::aetheria::HALL_CONSEIL[0], alw_core::aetheria::L5 + 8, alw_core::aetheria::HALL_CONSEIL[1]])),
             "piquenique" => look_at(&mut s, w([20, alw_core::aetheria::L0 + 1, alw_core::aetheria::PLAZA[1] + 4])),
             "dessous" => look_at(&mut s, w([0, -170, 0])),
+            "dessous_ile" => look_at(&mut s, w([0, 38, 380])),
+            "escalier" => { let e = alw_core::aetheria::escaliers(); let (h, _) = e[e.len() / 3]; look_at(&mut s, w([h[0], h[1] + 1, h[2]])); }
+            "galerie" => look_at(&mut s, w([-110, alw_core::aetheria::GAL_Y + 2, -110])),
+            "logement" => { let l = &alw_core::aetheria::a_vendre()[0]; let i = &alw_core::aetheria::cadastre()[l.inst]; look_at(&mut s, w([(i.r[0] + i.r[2]) / 2, i.y + 4, (i.r[1] + i.r[3]) / 2])); }
             "chute" => look_at(&mut s, w([8, alw_core::aetheria::L0 - 14, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 - 6])),
             _ => look_at(&mut s, palace) }
         let fondu = s.aeth.here; if s.in_aetheria() { s.aeth.here = 1.0; s.tick(0.0, none, Actions::default()); } // la lumière d'Aethéria telle qu'on la voit passé les deux premières secondes (elle s'installe en fondu)

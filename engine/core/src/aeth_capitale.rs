@@ -12,6 +12,20 @@
 use super::*;
 use crate::blocks::by_name;
 
+/// Les blocs d'un patron en cours de construction, relevés une fois (dans une boîte autour de ce qui est posé) : pour lire
+/// vite ce qui est déjà là (`F::nom`). Refait dès qu'une pièce s'ajoute.
+struct Grille { cle: (usize, usize), a: [i32; 3], n: [i32; 3], v: Vec<Id> }
+impl Grille {
+    fn de(p: &[crate::aetheria::Piece], cle: (usize, usize)) -> Grille {
+        if p.is_empty() { return Grille { cle, a: [0; 3], n: [0; 3], v: Vec::new() }; }
+        let (mut a, mut b) = ([i32::MAX; 3], [i32::MIN; 3]); for q in p { for i in 0..3 { a[i] = a[i].min(q.a[i]); b[i] = b[i].max(q.b[i]); } }
+        let n = [b[0] - a[0] + 1, b[1] - a[1] + 1, b[2] - a[2] + 1]; let mut v = vec![0 as Id; (n[0] * n[1] * n[2]) as usize];
+        for q in p { for y in q.a[1]..=q.b[1] { for z in q.a[2]..=q.b[2] { for x in q.a[0]..=q.b[0] { v[((x - a[0]) + n[0] * ((z - a[2]) + n[2] * (y - a[1]))) as usize] = q.id; } } } }
+        Grille { cle, a, n, v }
+    }
+    fn get(&self, p: [i32; 3]) -> Id { let r = [p[0] - self.a[0], p[1] - self.a[1], p[2] - self.a[2]]; if (0..3).any(|i| r[i] < 0 || r[i] >= self.n[i]) { return 0; } self.v[(r[0] + self.n[0] * (r[2] + self.n[2] * r[1])) as usize] }
+}
+thread_local! { static GRILLE: std::cell::RefCell<Grille> = std::cell::RefCell::new(Grille { cle: (usize::MAX, 0), a: [0; 3], n: [0; 3], v: Vec::new() }); }
 /// Le niveau de richesse d'une variante visuelle (Partie VI du cahier : classique, populaire, raffinée).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Var { A, B, C }
@@ -173,10 +187,43 @@ impl F<'_> {
         let depuis = self.b.p.len();
         match id { "B02" => self.b02(v), "B03" => self.b03(v), "B04" => self.b04(v), "B05" => self.b05(v), "B06" => self.b06(v), "B07" => self.b07(v), "B08" => self.b08(v), "B09" => self.b09(v), "B10" => self.b10(v), "B11" => self.b11(v), "B12" => self.b12(v), "B13" => self.b13(v), "B14" => self.b14(v), "B15" => self.b15(v), "B16" => self.b16(v), "B17" => self.b17(v), "B18" => self.b18(v), "B19" => self.b19(v), "B20" => self.b20(v), "B21" => self.b21(v), "B22" => self.b22(v), "B23" => self.b23(v), "B24" => self.b24(v), "B25" => self.b25(v), "B26" => self.b26(v), "B27" => self.b27(v), "B28" => self.b28(v), "B29" => self.b29(v), "B30" => self.b30(v), "B31" => self.b31(v), "B32" => self.b32(v), "B33" => self.b33(v), "B34" => self.b34(v), "B35" => self.b35(v), "B36" => self.b36(v), "B37" => self.b37(v), "B38" => self.b38(v), "B39" => self.b39(v), "B40" => self.b40(v), "B41" => self.b41(v), "B42" => self.b42(v), "B43" => self.b43(v), "B44" => self.b44(v), "B45" => self.b45(v), "B46" => self.b46(v), "B47" => self.b47(v), "B48" => self.b48(v), "B50" => self.b50(v), _ => panic!("le patron {id} n'est pas encore bâti") }
         if ("B12"..="B33").contains(&id) { self.parer(id, depuis); }
+        self.flancs(id, depuis);
     }
 
     /// Le nom du bloc posé en (u, v, w) du patron, pour l'instant.
-    fn nom(&self, u: i32, v: i32, w: i32, depuis: usize) -> &'static str { crate::blocks::BLOCKS[self.b.quoi(self.at(u, v, w), depuis) as usize].name }
+    fn nom(&self, u: i32, v: i32, w: i32, depuis: usize) -> &'static str {
+        let p = self.at(u, v, w); let n = self.b.p.len();
+        GRILLE.with(|g| { let mut g = g.borrow_mut();
+            if g.cle != (depuis, n) { *g = Grille::de(&self.b.p[depuis.min(n)..], (depuis, n)); }
+            crate::blocks::BLOCKS[g.get(p) as usize].name })
+    }
+    /// Les flancs et l'arrière des patrons : là où un mur extérieur reste nu, des fenêtres aux hauteurs de celles de la
+    /// façade, une toutes les trois cases, seulement là où une pièce est derrière (pas d'un escalier ni d'un mur plein), loin
+    /// des angles.
+    fn flancs(&mut self, id: &str, depuis: usize) {
+        let (l, d, h) = patron(id).unwrap().dims;
+        let fenetre = |n: &str| n.starts_with("window") || n.starts_with("stained_glass") || n.starts_with("verriere");
+        // les rangs des fenêtres de la façade (les huit premiers rangs depuis l'avant)
+        let mut rangs: Vec<i32> = Vec::new(); let mut modele = "window";
+        for v in 1..h { 'r: for w in (d - 8).max(0)..d { for u in 0..l { let n = self.nom(u, v, w, depuis); if fenetre(n) { rangs.push(v); if !n.contains('@') && n.starts_with("window") { modele = n; } break 'r; } } } }
+        if rangs.is_empty() { return; }
+        let mur = |n: &str| { let b = &crate::blocks::BLOCKS[by_name(n).unwrap_or(0) as usize]; b.solid && b.opaque && matches!(b.shape, crate::blocks::Shape::Cube) && !n.contains("roof") && !n.contains("tile") && !n.contains("log") };
+        let mut poses: Vec<(i32, i32, i32, &str)> = Vec::new();
+        // trois faces : l'ouest (u croissant vers l'intérieur), l'est, le nord (l'arrière)
+        for face in 0..3 { let (n_t, n_d) = if face < 2 { (d, l) } else { (l, d) };
+            for v in rangs.iter().copied() { for t in 2..n_t - 2 { if (t - 1) % 3 != 0 { continue; }
+                let cell = |k: i32| -> (i32, i32) { match face { 0 => (k, t), 1 => (l - 1 - k, t), _ => (t, k) } };
+                let Some(k) = (0..n_d / 2).find(|&k| { let (u, w) = cell(k); self.nom(u, v, w, depuis) != "air" }) else { continue };
+                let (u, w) = cell(k); let (iu, iw) = cell(k + 1); let n = self.nom(u, v, w, depuis);
+                if !mur(n) || self.nom(iu, v, iw, depuis) != "air" { continue; }
+                // le mur continue autour (dessus, dessous, de part et d'autre), et rien ne dépasse devant
+                let voisin = |dv: i32, dt: i32| { let (a, c) = match face { 0 => (k, t + dt), 1 => (l - 1 - k, t + dt), _ => (t + dt, k) }; mur(self.nom(a, v + dv, c, depuis)) };
+                if !(voisin(1, 0) && voisin(-1, 0) && voisin(0, 1) && voisin(0, -1)) { continue; }
+                let (ou, ow) = if k == 0 { (u - [1, -1, 0][face], w - [0, 0, 1][face]) } else { cell(k - 1) }; if k > 0 && self.nom(ou, v, ow, depuis) != "air" { continue; }
+                poses.push((u, v, w, modele));
+            } } }
+        for (u, v, w, n) in poses { self.n(u, v, w, n); }
+    }
     /// Les petits détails de façade des planches, posés après coup sur les maisons, boutiques et ateliers (B12 à B33) là
     /// où la façade de la porte est encore nue : une jardinière sous chaque fenêtre des étages, un auvent au-dessus des
     /// fenêtres du rez-de-chaussée (bleu pour les maisons, rouge pour les commerces et les ateliers), deux lanternes de part et d'autre de la porte, l'enseigne

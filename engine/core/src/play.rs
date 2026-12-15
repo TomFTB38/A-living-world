@@ -257,7 +257,7 @@ impl Session {
         let Some(t) = self.target.filter(|_| go) else { self.mine_key = None; self.mine_t = 0.0; return };
         let key = (t.x, t.y, t.z);
         // la pierre ancienne d'un donjon scellé : rien n'y mord tant que son mécanisme n'est pas résolu
-        if self.sealed([t.x, t.y, t.z], t.id) { if self.mine_key != Some(key) { self.mine_key = Some(key); self.notes.push("Pierre ancienne, scellée : la pioche n'y mord pas".into()); } self.mine_t = 0.0; return; }
+        if self.sealed([t.x, t.y, t.z], t.id) { if self.mine_key != Some(key) { self.mine_key = Some(key); self.notes.push(if self.aeth_chez_autrui([t.x, t.y, t.z]) { "Ce bâtiment n'est pas à vous : achetez une habitation pour l'aménager" } else { "Pierre ancienne, scellée : la pioche n'y mord pas" }.into()); } self.mine_t = 0.0; return; }
         if self.mine_key != Some(key) { self.mine_key = Some(key); self.mine_t = 0.0; self.felling = if tool.is_some_and(|t| t.kind == "hache") { find_tree(&self.world, t.x, t.y, t.z) } else { None };
             // Un arbre immense exige du métal : la hache de pierre ou de silex le travaille bloc à bloc.
             if let (Some(tr), Some(tl)) = (&self.felling, tool) { if tr.logs.len() > 60 && tl.mat.tier < 2 { self.felling = None; self.notes.push("Trop gros pour une hache de pierre : il faut du métal, ou le couper bloc à bloc".into()); } } }
@@ -409,6 +409,8 @@ impl Session {
                 // la grille d'une porte fortifiée : la herse se baisse ou se lève
                 if name.starts_with("iron_bars") && !self.player.crouch && self.use_t <= 0.0 && self.portcullis_at(p) { self.use_t = 0.5; return true; }
                 // Le mobilier : s'asseoir, ranger, poser un objet sur une étagère ou une table (accroupi, on pose un bloc contre lui).
+                // le panneau d'une habitation à vendre, dans la capitale d'Aethéria : son prix, l'achat
+                if name.starts_with("signpost") && !self.player.crouch && self.use_t <= 0.0 && self.aeth_panneau(p) { self.use_t = 0.3; return true; }
                 if !self.player.crouch && crate::mobilier::furniture_like(t.id) { if self.use_t > 0.0 { return true; } if self.furniture_at(p, t.id) { self.use_t = 0.25; self.anim.trigger(); return true; } }
                 if is_chest(t.id) && !self.player.crouch { self.open_chest(p); return true; }
                 // Un atelier : son interface, ses recettes, son geste.

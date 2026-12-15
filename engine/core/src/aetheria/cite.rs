@@ -60,11 +60,11 @@ const ALIAS: [(&str, &str, usize); 7] = [("maison résidentielle", "B14", 3), ("
     ("caserne des Gardiens", "B38", 7), ("temple de l'Éther", "B41", 8), ("laboratoire", "B34", 6)];
 
 #[derive(Clone, Copy)]
-enum Quoi { P(&'static str, Var), M(&'static str) }
+enum Quoi { P(&'static str, Var), M(&'static str), /** un accès aux galeries : un édicule sur un escalier en colimaçon */ A }
 impl Quoi {
     /// La largeur de façade et la profondeur.
-    fn dims(&self) -> (i32, i32) { match self { Quoi::P(id, _) => { let (l, d, _) = crate::aeth_patrons::capitale::patron(id).unwrap().dims; (l, d) } Quoi::M(n) => { let (wd, d, _) = model(n).size; (wd + 2, d + 2) } } }
-    fn haut(&self) -> i32 { match self { Quoi::P(id, _) => crate::aeth_patrons::capitale::patron(id).unwrap().dims.2, Quoi::M(n) => model(n).size.2 } }
+    fn dims(&self) -> (i32, i32) { match self { Quoi::A => (9, 9), Quoi::P(id, _) => { let (l, d, _) = crate::aeth_patrons::capitale::patron(id).unwrap().dims; (l, d) } Quoi::M(n) => { let (wd, d, _) = model(n).size; (wd + 2, d + 2) } } }
+    fn haut(&self) -> i32 { match self { Quoi::A => 7, Quoi::P(id, _) => crate::aeth_patrons::capitale::patron(id).unwrap().dims.2, Quoi::M(n) => model(n).size.2 } }
 }
 
 /// Bâtit le patron `id` (variante `v`), son coin d'origine en `o` (local ; le sol est à o.y - 1), tourné de `rot`, puis lui
@@ -88,6 +88,8 @@ impl Plan {
 
 /// Les cartes que la partie garde de la capitale : où l'on marche (le niveau, sinon -1) et où il y a un jardin.
 pub(super) static WALK: OnceLock<Vec<i8>> = OnceLock::new();
+/// Le haut de chaque escalier de terrasse (la case où l'on se tient, locale) et le sens où il descend.
+pub(super) static ESCALIERS: OnceLock<Vec<([i32; 3], [i32; 2])>> = OnceLock::new();
 static JARDIN: OnceLock<Vec<bool>> = OnceLock::new();
 /// Un jardin (de l'herbe, pas du pavé) en (u, w) locaux ?
 pub(super) fn jardin(u: i32, w: i32) -> bool { dedans(u, w) && JARDIN.get().is_some_and(|v| v[at(u, w)]) }
@@ -170,6 +172,7 @@ pub(super) fn city(b: &mut B) {
         for c in r[1]..=r[3] { for a in r[0]..=r[2] { let v = pl.lvl(a, c) as i32; if v < y { b.put([a, v + 1, c], [a, y, c], if (a + c) % 5 == 0 { "aether_carved" } else { "aether_marble" }); } } }
         let o = match rot { 0 => [r[0], y + 1, r[1]], 1 => [r[0], y + 1, r[3]], 2 => [r[2], y + 1, r[3]], _ => [r[2], y + 1, r[1]] };
         let (pat, var) = match quoi { Quoi::P(id, v) => { bati_patron(b, id, v, o, rot, *seed); (id, match v { Var::A => 'A', Var::B => 'B', Var::C => 'C' }) }
+            Quoi::A => { edicule(Some(&mut *b), r, y, rot); ("accès aux galeries", '-') }
             Quoi::M(n) => { let mm = model(n); let (cu, cw) = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2); let (_, oo) = place_of(mm, cu, cw, rot); put_model_st(b, mm, oo, y, rot, *seed, STYLE[qk]); (n, '-') } };
         HOUSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         b.cad.push(Inst { num: *num, pat, var, alias: None, quartier: qk as u8 + 1, r, y, h: quoi.haut(), rot, acces: [fu, fw] }); *num += 1; *seed += 1;
@@ -187,6 +190,11 @@ pub(super) fn city(b: &mut B) {
                 let i = b.cad.pop().unwrap(); b.p.truncate(n0.0); b.placed.truncate(n0.1); num -= 1; HOUSES.fetch_sub(1, std::sync::atomic::Ordering::Relaxed);
                 for w in i.r[1]..=i.r[3] { for u in i.r[0]..=i.r[2] { pl.busy[at(u, w)] = false; } } continue; }
             break; } }
+    // les accès aux galeries souterraines : un édicule aux quatre coins de l'anneau souterrain et au bout de chaque branche
+    let cibles = cibles_galeries();
+    for c in &cibles { let mut f: Vec<(i32, i32, u8)> = fronts.iter().flatten().copied().filter(|f| pl.libre(f.0, f.1) && (f.0 - c[0]).abs() < 60 && (f.1 - c[1]).abs() < 60).collect();
+        f.sort_by_key(|f| (f.0 - c[0]).pow(2) + (f.1 - c[1]).pow(2));
+        for f in f { let qk = pl.q[at(f.0, f.1)] as usize; if pose(b, &mut pl, Quoi::A, qk, f, &mut num, &mut seed) { break; } } }
     // quartier par quartier (le quartier énergétique d'abord : ses stations bordent l'anneau du gouffre)
     for qk in [11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] {
         let vars = VARS[qk]; let var = |h: f64| vars[((h * vars.len() as f64) as usize).min(vars.len() - 1)];
@@ -219,8 +227,23 @@ pub(super) fn city(b: &mut B) {
     // les noms que cherchent les quêtes
     for (nom, pat, qk) in ALIAS { let c0 = QUARTIERS[qk].2;
         if let Some(i) = (0..b.cad.len()).filter(|&i| b.cad[i].pat == pat && b.cad[i].quartier as usize == qk + 1 && b.cad[i].alias.is_none()).min_by_key(|&i| { let r = b.cad[i].r; ((r[0] + r[2]) / 2 - c0[0]).pow(2) + ((r[1] + r[3]) / 2 - c0[1]).pow(2) }) { b.cad[i].alias = Some(nom); } }
+    souterrain(b); logements(b, &mut pl);
     if std::env::var("AETH_COMPTE").is_ok() { let mut c: std::collections::BTreeMap<&str, i32> = Default::default(); for i in &b.cad { *c.entry(i.pat).or_default() += 1; } for (k, n) in c { eprintln!("{n:4} {k}"); } eprintln!("{} bâtiments", b.cad.len()); }
 
+    // ---- les escaliers : là où une rue ou une ruelle bute sur un mur de terrasse et reprend huit blocs plus bas, un escalier
+    // de marbre de toute sa largeur descend contre le mur (huit marches, posées sur la rue d'en bas) ; la balustrade du haut
+    // s'ouvre
+    let mut escaliers = 0; let mut departs: Vec<([i32; 3], [i32; 2])> = Vec::new();
+    for w in -RW + 12..RW - 12 { for u in -RU + 12..RU - 12 { let i = at(u, w); if pl.way[i] == 0 || pl.lv[i] < 0 || pl.busy[i] { continue; } let y = pl.lv[i] as i32;
+        for (du, dw) in [(1i32, 0i32), (-1, 0), (0, 1), (0, -1)] {
+            if !(1..=10).all(|k| { let q = at(u + du * k, w + dw * k); pl.way[q] != 0 && pl.lv[q] as i32 == y - STEP && !pl.busy[q] }) { continue; }
+            let f: u8 = match (-du, -dw) { (0, 1) => 0, (1, 0) => 1, (0, -1) => 2, _ => 3 }; let marche = crate::shapes::variant(id("aether_marble_stairs"), f, false, false, false);
+            for k in 1..=8 { let (a, c) = (u + du * k, w + dw * k); let top = y - k + 1;
+                if top - 1 > y - STEP { b.put([a, y - STEP + 1, c], [a, top - 1, c], "aether_marble"); }
+                b.put_id([a, top, c], [a, top, c], marche); b.air([a, top + 1, c], [a, top + 3, c]); pl.busy[at(a, c)] = true; }
+            b.air([u, y + 1, w], [u, y + 3, w]); escaliers += 1; departs.push(([u, y + 1, w], [du, dw])); } } }
+    let _ = ESCALIERS.set(departs);
+    if std::env::var("AETH_COMPTE").is_ok() { eprintln!("{escaliers} marches de départ d'escalier"); }
     // ---- les ruelles : là où deux bâtiments ne laissent entre eux qu'un passage de deux à cinq blocs, on le pave
     let (lv, way) = (&pl.lv, &pl.way); let lvl = |u: i32, w: i32| if dedans(u, w) { lv[at(u, w)] } else { -1 };
     let mut alley = vec![false; NU * NW];
@@ -268,4 +291,130 @@ pub(super) fn city(b: &mut B) {
         for dx in -2..=2 { b.put([x + dx, 4, z], [x + dx, top - 3, z], "light_beam"); } }
     // les îlots : des rochers flottants autour de la cité, couverts d'herbe, certains avec un arbre
     for (i, l) in islets().iter().enumerate() { let h = hash_float(i as i32, 0, 41, 1); if l.r > 9.0 { if h < 0.5 { cypress(b, l.c[0], l.y + 1, l.c[1], h); } else { blossom(b, l.c[0], l.y + 1, l.c[1], h); } } }
+}
+
+// ------------------------------------------------------------------------------------------------ le réseau souterrain
+/// Le sol des galeries (on y marche un bloc plus haut ; le plafond est à `GAL_Y + 5`, sous la terrasse la plus basse).
+pub const GAL_Y: i32 = 14;
+/// Le demi-côté de l'anneau souterrain (un carré autour du Puits, hors des Profondeurs).
+const ANNEAU: i32 = 110;
+/// Les bouts des branches : sous les avenues qui rayonnent du Puits, à quarante-cinq blocs du bord ; et sous l'axe
+/// monumental, au nord jusqu'aux institutions (pas sous le palais), au sud jusqu'à la place d'arrivée.
+fn bouts() -> Vec<[i32; 2]> {
+    let mut v: Vec<[i32; 2]> = VOIES.iter().filter(|x| x.2 == 1).map(|(_, b, _)| { let a = b[1].atan2(b[0]); let r = capital_r(a) - 45.0; [(a.cos() * r) as i32, (a.sin() * r) as i32] }).collect();
+    v.push([0, PALACE[1] + 72]); v.push([0, ARRIVEE[1] - 50]); v
+}
+/// Où poser les édicules d'accès : les quatre coins de l'anneau, le bout de chaque branche.
+/// (À l'écart des galeries elles-mêmes, pour qu'aucune ne passe sous un escalier : un couloir les relie.)
+fn cibles_galeries() -> Vec<[i32; 2]> { let e = ANNEAU + 18; let mut v = vec![[-e, -e], [e, -e], [-e, e], [e, e]];
+    v.extend(bouts().into_iter().map(|t| { let l = ((t[0] * t[0] + t[1] * t[1]) as f64).sqrt(); let k = (l - 16.0) / l; [(t[0] as f64 * k) as i32 + if t[0].abs() > t[1].abs() { 0 } else { 14 }, (t[1] as f64 * k) as i32 + if t[0].abs() > t[1].abs() { 14 } else { 0 }] })); v }
+/// Le départ d'une branche sur l'anneau, et le coude de son tracé (d'abord le long de u, puis de w).
+fn trace(t: [i32; 2]) -> ([i32; 2], [i32; 2]) { let s = [t[0].clamp(-ANNEAU, ANNEAU), t[1].clamp(-ANNEAU, ANNEAU)];
+    let s = if s[0].abs() < ANNEAU && s[1].abs() < ANNEAU { if t[0].abs() > t[1].abs() { [ANNEAU * t[0].signum(), s[1]] } else { [s[0], ANNEAU * t[1].signum()] } } else { s };
+    if s[0].abs() == ANNEAU { (s, [t[0], s[1]]) } else { (s, [s[0], t[1]]) } }
+
+/// Un édicule d'accès (emprise `r`, sol `y`, porte vers `rot`) : un pavillon de marbre fermé sur trois côtés, et dedans un
+/// escalier en colimaçon autour d'un noyau de marbre, de seize marches par tour, jusqu'au sol des galeries. Rend la case
+/// du bas de l'escalier et la direction par où l'on en sort. Avec `b` à `None`, ne bâtit rien (le calcul seul).
+fn edicule(mut b: Option<&mut B>, r: [i32; 4], y: i32, rot: u8) -> ([i32; 2], (i32, i32)) {
+    let (cu, cw) = ((r[0] + r[2]) / 2, (r[1] + r[3]) / 2); let (du, dw) = sens(rot);
+    // l'anneau de 5 × 5 autour du noyau, dans l'ordre, à partir de la case devant la porte
+    let mut ring: Vec<(i32, i32)> = Vec::new(); for k in -2..2 { ring.push((k, -2)); } for k in -2..2 { ring.push((2, k)); } for k in -2..2 { ring.push((-k, 2)); } for k in -2..2 { ring.push((-2, -k)); }
+    let s0 = ring.iter().position(|&c| c == (2 * du, 2 * dw)).unwrap_or(0); ring.rotate_left(s0);
+    let mut marches: Vec<((i32, i32), i32, u8)> = Vec::new(); let mut k = 1usize;
+    loop { let top = y - k as i32; if top < GAL_Y { break; } let c = ring[k % 16]; let p = ring[(k - 1) % 16];
+        let f: u8 = match (p.0 - c.0, p.1 - c.1) { (0, 1) => 0, (1, 0) => 1, (0, -1) => 2, _ => 3 }; marches.push((c, top, f)); if top == GAL_Y { break; } k += 1; }
+    let (fin, _, _) = *marches.last().unwrap_or(&((2 * du, 2 * dw), y, 0)); let sortie = if fin.0.abs() == 2 { (fin.0.signum(), 0) } else { (0, fin.1.signum()) };
+    if let Some(b) = b.as_deref_mut() {
+        // le pavillon : murs, porte de trois de large, corniche, toit, un cristal au sommet
+        b.put([cu - 3, y + 1, cw - 3], [cu + 3, y + 4, cw + 3], "aether_marble"); b.air([cu - 2, y + 1, cw - 2], [cu + 2, y + 4, cw + 2]);
+        for j in -1..=1 { let (a, c) = (cu + 3 * du + j * dw.abs(), cw + 3 * dw + j * du.abs()); b.air([a, y + 1, c], [a, y + 3, c]); }
+        b.put([cu - 4, y + 5, cw - 4], [cu + 4, y + 5, cw + 4], "aether_carved"); b.put([cu - 3, y + 6, cw - 3], [cu + 3, y + 6, cw + 3], "aether_marble_slab");
+        b.n(cu, y + 6, cw, "aether_gold"); b.n(cu, y + 7, cw, "crystal_blue_point_up_2");
+        // le puits de l'escalier : chaque case de l'anneau est creusée depuis sa plus basse marche
+        for &c in &ring { let bas = marches.iter().filter(|m| m.0 == c).map(|m| m.1).min().unwrap_or(y); b.air([cu + c.0, bas + 1, cw + c.1], [cu + c.0, y + 4, cw + c.1]); }
+        b.put([cu - 1, GAL_Y + 6, cw - 1], [cu + 1, y + 3, cw + 1], "aether_marble"); b.n(cu, y + 4, cw, "aether_rune");
+        b.n(cu + ring[0].0, y, cw + ring[0].1, "aether_marble"); // le palier, devant la porte
+        // sous la plus basse marche de chaque case, un pilier jusqu'au sol (là où une salle ou une galerie a creusé dessous)
+        for &c in &ring { if let Some(bas) = marches.iter().filter(|m| m.0 == c).map(|m| m.1).min() { if bas - 1 > GAL_Y { b.put([cu + c.0, GAL_Y + 1, cw + c.1], [cu + c.0, bas - 1, cw + c.1], "aether_marble"); } } }
+        let marche = id("aether_marble_stairs"); for (c, top, f) in &marches { b.put_id([cu + c.0, *top, cw + c.1], [cu + c.0, *top, cw + c.1], crate::shapes::variant(marche, *f, false, false, false)); }
+    }
+    ([cu + fin.0, cw + fin.1], sortie)
+}
+
+/// Le réseau souterrain (cahier, § 37) : un anneau de galeries autour du Puits (hors des Profondeurs, qui ont leurs propres
+/// accès), des branches sous les avenues jusqu'au bord de l'île, chacune avec une salle de distribution à son départ et une
+/// réserve à son coude ; une crypte sous le quartier sacré ; une salle technique sous chaque station de distribution
+/// d'Éther (B50), reliée au réseau ; les édicules d'accès reliés au plus près. Les galeries ont trois blocs de large et
+/// quatre de haut, des murs de briques de pierre, un conduit d'Éther (une ligne de runes qui luit) au milieu du sol.
+fn souterrain(b: &mut B) {
+    let prof = |a: [i32; 2], c: [i32; 2]| { let (u0, u1, w0, w1) = (a[0].min(c[0]) - 3, a[0].max(c[0]) + 3, a[1].min(c[1]) - 3, a[1].max(c[1]) + 3); u1 >= PLAZA[0] - 100 && u0 <= PLAZA[0] + 42 && w1 >= PLAZA[1] - 72 && w0 <= PLAZA[1] + 42 };
+    let mut segs: Vec<([i32; 2], [i32; 2])> = vec![([-ANNEAU, -ANNEAU], [ANNEAU, -ANNEAU]), ([ANNEAU, -ANNEAU], [ANNEAU, ANNEAU]), ([ANNEAU, ANNEAU], [-ANNEAU, ANNEAU]), ([-ANNEAU, ANNEAU], [-ANNEAU, -ANNEAU])];
+    // (genre : 0 distribution, 1 réserve, 2 crypte, 3 salle technique)
+    let mut salles: Vec<([i32; 2], i32, i32, u8)> = Vec::new();
+    for t in bouts() { let (s0, coude) = trace(t); segs.push((s0, coude)); segs.push((coude, t)); salles.push((s0, 5, 5, 0)); if coude != t && coude != s0 { salles.push((coude, 4, 3, 1)); }
+        if t[0] < -300 && t[1] < -250 { salles.push((t, 6, 4, 2)); } }
+    // le point du réseau le plus proche de p, et le tracé qui y mène (d'abord le long de u, puis de w ; sinon l'inverse)
+    // (sans traverser `evite` : l'escalier d'où l'on part)
+    let relie = |segs: &mut Vec<([i32; 2], [i32; 2])>, p: [i32; 2], evite: [i32; 4]| -> bool {
+        let coupe = |a: [i32; 2], c: [i32; 2]| { let (u0, u1, w0, w1) = (a[0].min(c[0]) - 2, a[0].max(c[0]) + 2, a[1].min(c[1]) - 2, a[1].max(c[1]) + 2); u1 >= evite[0] && u0 <= evite[2] && w1 >= evite[1] && w0 <= evite[3] };
+        let mut q: Vec<[i32; 2]> = segs.iter().map(|(a, c)| [p[0].clamp(a[0].min(c[0]), a[0].max(c[0])), p[1].clamp(a[1].min(c[1]), a[1].max(c[1]))]).collect(); q.sort_by_key(|q| (q[0] - p[0]).abs() + (q[1] - p[1]).abs());
+        for q in q.into_iter().take(12) { for m in [[q[0], p[1]], [p[0], q[1]]] { if !prof(p, m) && !prof(m, q) && !coupe(m, q) && !coupe([p[0] + (m[0] - p[0]).signum() * 3, p[1] + (m[1] - p[1]).signum() * 3], m) { segs.push((p, m)); segs.push((m, q)); return true; } } } false };
+    // les édicules
+    let acces: Vec<([i32; 2], (i32, i32), [i32; 4])> = b.cad.iter().filter(|i| i.pat == "accès aux galeries").map(|i| { let (f, d) = edicule(None, i.r, i.y, i.rot); (f, d, i.r) }).collect();
+    let mut liens: Vec<([i32; 2], [i32; 2])> = Vec::new();
+    for (fin, (du, dw), r) in acces { let dep = [fin[0] + 3 * du, fin[1] + 3 * dw]; if relie(&mut segs, dep, [r[0] + 1, r[1] + 1, r[2] - 1, r[3] - 1]) { liens.push(([fin[0] + du, fin[1] + dw], [fin[0] + 2 * du, fin[1] + 2 * dw])); } }
+    // les stations de distribution d'Éther
+    let stations: Vec<[i32; 2]> = b.cad.iter().filter(|i| i.pat == "B50").map(|i| [(i.r[0] + i.r[2]) / 2, (i.r[1] + i.r[3]) / 2]).collect();
+    for c in stations { if prof(c, c) { continue; } if relie(&mut segs, c, [i32::MAX, i32::MAX, i32::MIN, i32::MIN]) { salles.push((c, 3, 3, 3)); } }
+    // on bâtit par couches : tous les murs, puis tous les vides, puis les sols, le conduit, le mobilier (les galeries se
+    // croisent sans se murer)
+    let boite = |a: [i32; 2], c: [i32; 2], m: i32| ([a[0].min(c[0]) - m, a[1].min(c[1]) - m], [a[0].max(c[0]) + m, a[1].max(c[1]) + m]);
+    for (a, c) in &segs { let (p, q) = boite(*a, *c, 2); b.put([p[0], GAL_Y, p[1]], [q[0], GAL_Y + 5, q[1]], "stone_bricks"); }
+    for (c, hu, hw, _) in &salles { b.put([c[0] - hu - 1, GAL_Y, c[1] - hw - 1], [c[0] + hu + 1, GAL_Y + 6, c[1] + hw + 1], "stone_bricks_dark"); }
+    for (a, c) in &segs { let (p, q) = boite(*a, *c, 1); b.air([p[0], GAL_Y + 1, p[1]], [q[0], GAL_Y + 4, q[1]]); b.put([p[0], GAL_Y, p[1]], [q[0], GAL_Y, q[1]], "polished_stone"); }
+    for (c, hu, hw, _) in &salles { b.air([c[0] - hu, GAL_Y + 1, c[1] - hw], [c[0] + hu, GAL_Y + 5, c[1] + hw]); b.put([c[0] - hu, GAL_Y, c[1] - hw], [c[0] + hu, GAL_Y, c[1] + hw], "polished_stone"); }
+    for (a, c) in &liens { b.air([a[0].min(c[0]), GAL_Y + 1, a[1].min(c[1])], [a[0].max(c[0]), GAL_Y + 3, a[1].max(c[1])]); b.put([a[0].min(c[0]), GAL_Y, a[1].min(c[1])], [a[0].max(c[0]), GAL_Y, a[1].max(c[1])], "polished_stone"); }
+    // le conduit d'Éther au milieu du sol, et un panneau de circuits sur les murs tous les douze pas
+    for (a, c) in &segs { b.put([a[0].min(c[0]), GAL_Y, a[1].min(c[1])], [a[0].max(c[0]), GAL_Y, a[1].max(c[1])], "aether_rune");
+        let n = (c[0] - a[0]).abs().max((c[1] - a[1]).abs()); let (su, sw) = ((c[0] - a[0]).signum(), (c[1] - a[1]).signum());
+        for k in (6..n).step_by(12) { if k < 9 || k > n - 9 { continue; } let (u, w) = (a[0] + su * k, a[1] + sw * k); if segs.iter().any(|(p, q)| (p != a || q != c) && u >= p[0].min(q[0]) - 4 && u <= p[0].max(q[0]) + 4 && w >= p[1].min(q[1]) - 4 && w <= p[1].max(q[1]) + 4) { continue; } for s in [-2, 2] { let (x, z) = (u + s * sw.abs(), w + s * su.abs()); b.put([x, GAL_Y + 2, z], [x, GAL_Y + 3, z], "aether_alloy_circuit"); } } }
+    // les édicules, refaits par-dessus (une galerie qui passe sous un escalier ne le mure pas)
+    let ed: Vec<([i32; 4], i32, u8)> = b.cad.iter().filter(|i| i.pat == "accès aux galeries").map(|i| (i.r, i.y, i.rot)).collect(); for (r, y, rot) in ed { edicule(Some(&mut *b), r, y, rot); }
+    // le mobilier des salles
+    for (c, hu, hw, g) in &salles { let (u, w) = (c[0], c[1]);
+        match g {
+            0 => { // la distribution : un pylône d'alliage, son cristal, quatre leviers ; des panneaux de circuits aux murs
+                b.put([u - 1, GAL_Y + 1, w - 1], [u + 1, GAL_Y + 1, w + 1], "aether_carved"); b.put([u, GAL_Y + 2, w], [u, GAL_Y + 3, w], "aether_alloy_circuit"); b.n(u, GAL_Y + 4, w, "crystal_blue");
+                for (a, c2) in [(-hu - 1, -3), (*hu + 1, 3), (-3, -hw - 1), (3, *hw + 1)] { b.put([u + a, GAL_Y + 2, w + c2], [u + a, GAL_Y + 4, w + c2], "aether_alloy_lattice"); } // (dans les murs, à côté des entrées)
+                for (a, c2) in [(-2, -2), (2, -2), (-2, 2), (2, 2)] { b.n(u + a, GAL_Y + 1, w + c2, "lever"); } }
+            1 => { // une réserve : des caisses et des tonneaux le long des murs
+                for k in -hu..=*hu { if k % 2 == 0 { b.n(u + k, GAL_Y + 1, w - hw, "crate"); b.n(u + k, GAL_Y + 1, w + hw, "barrel"); } } b.n(u - hu, GAL_Y + 1, w, "barrel"); b.n(u + hu, GAL_Y + 1, w, "crate"); }
+            2 => { // la crypte : des tombeaux en rang, des urnes, les murs d'ossuaire
+                b.put([u - hu, GAL_Y + 1, w - hw], [u + hu, GAL_Y + 4, w - hw], "ossuary_wall"); b.put([u - hu, GAL_Y + 1, w + hw], [u + hu, GAL_Y + 4, w + hw], "ossuary_wall");
+                for k in [-4, -1, 2, 5] { if k > *hu { continue; } b.n(u + k, GAL_Y + 1, w - 1, "tomb_head"); b.n(u + k, GAL_Y + 1, w, "tomb_foot"); b.n(u + k, GAL_Y + 1, w + 2, "funeral_urn"); } }
+            _ => { // la salle technique d'une station : son conduit monte vers la station
+                b.put([u, GAL_Y + 1, w], [u, GAL_Y + 5, w], "aether_alloy_circuit"); b.n(u - 2, GAL_Y + 1, w, "lever"); b.n(u + 2, GAL_Y + 1, w - 2, "crystal_blue"); }
+        } }
+}
+
+// ------------------------------------------------------------------------------------------------ les habitations achetables
+/// Les habitations que le joueur peut acheter (cahier, § 44) : la catégorie, le patron, le prix (en pièces).
+pub const LOGEMENTS: [(&str, &str, u32); 6] = [("Petite maison", "B12", 120), ("Maison de citoyen", "B13", 200), ("Maison familiale", "B14", 320), ("Maison avec terrasse", "B16", 420), ("Résidence panoramique", "B20", 650), ("Villa aristocratique", "B09", 1200)];
+/// Une habitation à vendre : l'instance du plan cadastral, sa catégorie (indice dans `LOGEMENTS`), son panneau (local).
+#[derive(Clone, Debug)]
+pub struct Logement { pub inst: usize, pub cat: usize, pub panneau: [i32; 3] }
+pub(super) static A_VENDRE: OnceLock<Vec<Logement>> = OnceLock::new();
+/// Trois habitations de chaque catégorie, les mieux placées (près du cœur de leur quartier), chacune avec un poteau « À
+/// vendre » contre sa façade, au bord de la rue.
+fn logements(b: &mut B, pl: &mut Plan) {
+    let mut v = Vec::new();
+    for (k, (_, pat, _)) in LOGEMENTS.iter().enumerate() {
+        let mut c: Vec<usize> = (0..b.cad.len()).filter(|&i| b.cad[i].pat == *pat && b.cad[i].alias.is_none()).collect();
+        c.sort_by_key(|&i| { let r = b.cad[i].r; let q = QUARTIERS[b.cad[i].quartier as usize - 1].2; ((r[0] + r[2]) / 2 - q[0]).pow(2) + ((r[1] + r[3]) / 2 - q[1]).pow(2) });
+        let mut n = 0; for i in c { if n == 3 { break; } let ins = b.cad[i].clone(); let (du, dw) = sens(ins.rot);
+            // le panneau : sur la rue, à deux pas de la porte, contre la façade
+            let Some((u, w)) = [(ins.acces[0] + 2 * dw.abs(), ins.acces[1] + 2 * du.abs()), (ins.acces[0] - 2 * dw.abs(), ins.acces[1] - 2 * du.abs())].into_iter().find(|&(u, w)| dedans(u, w) && pl.way[at(u, w)] != 0 && !pl.busy[at(u, w)] && pl.lv[at(u, w)] as i32 == ins.y) else { continue };
+            let _ = (du, dw); b.n(u, ins.y + 1, w, "signpost"); pl.busy[at(u, w)] = true; v.push(Logement { inst: i, cat: k, panneau: [u, ins.y + 1, w] }); n += 1; } }
+    let _ = A_VENDRE.set(v);
 }

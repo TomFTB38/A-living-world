@@ -390,26 +390,30 @@ pub fn population() -> Vec<Walker> {
     let c = ae::DIMS[0].center; let mut o = Vec::new(); let mut n = 0u32;
     let add = |o: &mut Vec<Walker>, kind: u8, a: [f64; 2], b: [f64; 2], seed: u32| { let h = |i: i32| hash_float(seed as i32, i, 77, 1);
         let p = [c[0] as f64 + a[0], 0.0, c[1] as f64 + a[1]]; o.push(Walker { kind, a: [c[0] as f64 + a[0], c[1] as f64 + a[1]], b: [c[0] as f64 + b[0], c[1] as f64 + b[1]], t: h(1), dir: if h(2) < 0.5 { 1.0 } else { -1.0 }, speed: 1.1 + 0.5 * h(3), pause: 0.0, phase: h(4) * 6.0, p, yaw: 0.0, moving: false, seed, roam: None, pose: 0 }); };
-    // qui passe, selon la hauteur : le cœur riche (r < 110), la ville des artisans, la ville basse
-    let pick = |r: f64, h: f64| -> u8 { let t: &[u8] = if r < 110.0 { &[4, 4, 5, 3, 6, 7, 4, 5, 3, 9, 4, 3] } else if r < 175.0 { &[1, 3, 0, 2, 6, 4, 1, 5, 0, 3] } else { &[0, 0, 1, 2, 2, 1, 0, 6, 8, 0, 2, 1, 0, 11, 9, 0] }; t[(h * t.len() as f64) as usize % t.len()] };
-    for (ax, d) in [[1.0f64, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]].iter().enumerate() {
-        let edge = ae::capital_r(d[1].atan2(d[0])) - 14.0; let mut r = 78.0;
-        while r < edge { n += 1; let h = |i: i32| hash_float(ax as i32, n as i32, i, 31);
-            let len = 18.0 + 30.0 * h(1); let (r0, r1) = (r, (r + len).min(edge)); let lat = (h(2) - 0.5) * 13.0; r += len * (0.25 + 0.3 * h(3));
-            if ax == 2 && r1 > 205.0 && r0 < 292.0 { continue; } // la place du Puits d'Éther, au sud
-            let side = [-d[1], d[0]]; let p = |r: f64| [d[0] * r + side[0] * lat, d[1] * r + side[1] * lat];
-            add(&mut o, pick(r0, h(4)), p(r0), p(r1), n); // deux passants par tronçon, de part et d'autre de la chaussée
-            let lat2 = -lat * 0.6 + (h(5) - 0.5) * 3.0; let q = |r: f64| [d[0] * r + side[0] * lat2, d[1] * r + side[1] * lat2]; add(&mut o, pick(r0, h(6)), q(r1), q(r0), n + 5000);
-            for j in 0..3 { let l3 = (h(7 + j) - 0.5) * 14.0; let a3 = r0 + (r1 - r0) * h(10 + j) * 0.5; let q3 = |r: f64| [d[0] * r + side[0] * l3, d[1] * r + side[1] * l3]; // et trois de plus : la foule des avenues
-                if j % 2 == 0 { add(&mut o, pick(r0, h(13 + j)), q3(a3), q3(r1), n + 10_000 * (j as u32 + 2)); } else { add(&mut o, pick(r0, h(13 + j)), q3(r1), q3(a3), n + 10_000 * (j as u32 + 2)); } }
+    // qui passe, selon le quartier (dans l'ordre de `aetheria::QUARTIERS`)
+    const GENS: [&[u8]; 12] = [&[4, 4, 7, 6, 4, 5, 4, 3], &[4, 3, 6, 0, 4, 1, 7, 3], &[4, 4, 0, 6, 4, 1, 5], &[0, 0, 2, 1, 0, 0, 6, 8, 0, 2, 11, 0], &[1, 1, 0, 2, 1, 0, 4, 6, 1, 9],
+        &[2, 2, 0, 2, 1, 6, 2, 8], &[3, 3, 0, 3, 4, 6, 3, 9], &[6, 7, 6, 6, 0, 7, 2], &[5, 5, 0, 4, 5, 9, 6], &[0, 3, 4, 1, 0, 5, 9, 0], &[0, 2, 0, 0, 1, 2, 11, 6], &[3, 2, 6, 0, 3, 9, 1]];
+    let pick_q = |u: f64, w: f64, h: f64| -> u8 { let t = GENS[ae::quartier_de(u, w)]; t[(h * t.len() as f64) as usize % t.len()] };
+    // la foule des voies : par tronçons, deux passants de part et d'autre de la chaussée, et trois de plus
+    for (ax, (va, vb, genre)) in ae::voies().into_iter().enumerate() {
+        let (dx, dz) = (vb[0] - va[0], vb[1] - va[1]); let ln = dx.hypot(dz); let d = [dx / ln, dz / ln]; let side = [-d[1], d[0]]; let large = if genre == 0 { 13.0 } else { 7.0 };
+        let mut r = 0.0; while r < ln { n += 1; let h = |i: i32| hash_float(ax as i32, n as i32, i, 31);
+            let len = 18.0 + 30.0 * h(1); let (r0, r1) = (r, (r + len).min(ln)); let lat = (h(2) - 0.5) * large; r += len * (0.25 + 0.3 * h(3));
+            let p = |r: f64, l: f64| [va[0] + d[0] * r + side[0] * l, va[1] + d[1] * r + side[1] * l];
+            let ok = |q: [f64; 2]| q[0].hypot(q[1]) > 40.0 && ae::capital_top(q[0], q[1]).is_some_and(|t| t.1) && (q[0] - ae::ARRIVEE[0] as f64).hypot(q[1] - ae::ARRIVEE[1] as f64) > 34.0;
+            if !ok(p(r0, lat)) || !ok(p(r1, lat)) { continue; } let m = p((r0 + r1) / 2.0, 0.0);
+            add(&mut o, pick_q(m[0], m[1], h(4)), p(r0, lat), p(r1, lat), n);
+            let lat2 = -lat * 0.6 + (h(5) - 0.5) * 3.0; add(&mut o, pick_q(m[0], m[1], h(6)), p(r1, lat2), p(r0, lat2), n + 5000);
+            for j in 0..3 { let l3 = (h(7 + j) - 0.5) * large; let a3 = r0 + (r1 - r0) * h(10 + j) * 0.5;
+                if j % 2 == 0 { add(&mut o, pick_q(m[0], m[1], h(13 + j)), p(a3, l3), p(r1, l3), n + 10_000 * (j as u32 + 2)); } else { add(&mut o, pick_q(m[0], m[1], h(13 + j)), p(r1, l3), p(a3, l3), n + 10_000 * (j as u32 + 2)); } }
         }
     }
     // Les flâneurs : partout dans les rues et les ruelles libres (relevées par `aetheria::walk_level`), de case en case
-    let want = 3000; let mut k = 0; let mut tries = 0;
-    while k < want && tries < 3_000_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 211, 1) * 680.0) as i32 - 340, (hash_float(tries, 0, 211, 2) * 680.0) as i32 - 340);
+    let want = 4500; let mut k = 0; let mut tries = 0;
+    while k < want && tries < 6_000_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 211, 1) * 1240.0) as i32 - 620, (hash_float(tries, 0, 211, 2) * 1040.0) as i32 - 520);
         if ae::walk_level(u, w) < 0 { continue; } k += 1; let seed = 20_000 + k as u32; let h = hash_float(seed as i32, 0, 77, 9);
         let (nc, hd) = roam_step([u, w], [0, 0], seed, 0, &|_| true); let cell = |q: [i32; 2]| [c[0] as f64 + q[0] as f64 + 0.5, c[1] as f64 + q[1] as f64 + 0.5];
-        o.push(Walker { kind: pick((u as f64).hypot(w as f64), h), a: cell([u, w]), b: cell(nc), t: hash_float(seed as i32, 1, 77, 9), dir: 1.0, speed: 1.0 + 0.6 * hash_float(seed as i32, 2, 77, 9), pause: 0.0, phase: h * 6.0, p: [cell([u, w])[0], 0.0, cell([u, w])[1]], yaw: 0.0, moving: true, seed, roam: Some([nc[0], nc[1], hd[0], hd[1]]), pose: 0 }); }
+        o.push(Walker { kind: pick_q(u as f64, w as f64, h), a: cell([u, w]), b: cell(nc), t: hash_float(seed as i32, 1, 77, 9), dir: 1.0, speed: 1.0 + 0.6 * hash_float(seed as i32, 2, 77, 9), pause: 0.0, phase: h * 6.0, p: [cell([u, w])[0], 0.0, cell([u, w])[1]], yaw: 0.0, moving: true, seed, roam: Some([nc[0], nc[1], hd[0], hd[1]]), pose: 0 }); }
     // Les attroupements : des groupes de trois à cinq qui bavardent, tournés les uns vers les autres — autour du Puits
     // d'Éther (sur le pourtour de la place, hors des deux fontaines des dieux) et sur les placettes de la ville (là où les
     // rues s'élargissent : au moins 60 cases libres de plain-pied autour). Ceux qui tomberaient dans un obstacle sont
@@ -417,31 +421,43 @@ pub fn population() -> Vec<Walker> {
     let mut centers: Vec<[f64; 2]> = Vec::new();
     for i in 0..26 { let a = i as f64 / 26.0 * std::f64::consts::TAU + 0.1; let r = 31.0 + 6.0 * hash_float(i, 0, 61, 1); let p = [ae::PLAZA[0] as f64 + a.cos() * r, ae::PLAZA[1] as f64 + a.sin() * r];
         if [-22.0, 22.0].iter().any(|dx| (p[0] - ae::PLAZA[0] as f64 - dx).hypot(p[1] - ae::PLAZA[1] as f64 - 24.0) < 14.0) || p[0].abs() < 12.0 { continue; } centers.push(p); }
-    let mut tries = 0; while centers.len() < 140 && tries < 60_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 223, 1) * 680.0) as i32 - 340, (hash_float(tries, 0, 223, 2) * 680.0) as i32 - 340);
+    let mut tries = 0; while centers.len() < 260 && tries < 120_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 223, 1) * 1240.0) as i32 - 620, (hash_float(tries, 0, 223, 2) * 1040.0) as i32 - 520);
         let l = ae::walk_level(u, w); if l < 0 || centers.iter().any(|c| (c[0] - u as f64).hypot(c[1] - w as f64) < 14.0) { continue; }
         let open = (-4..=4).flat_map(|dw| (-4..=4).map(move |du| (du, dw))).filter(|(du, dw)| ae::walk_level(u + du, w + dw) == l).count(); if open >= 60 { centers.push([u as f64 + 0.5, w as f64 + 0.5]); } }
     for (gi, g) in centers.iter().enumerate() { let n = 3 + (hash_float(gi as i32, 1, 67, 1) * 3.0) as usize; let a0 = hash_float(gi as i32, 2, 67, 1) * 6.3; let r = g[0].hypot(g[1]);
         for m in 0..n { let a = a0 + m as f64 / n as f64 * std::f64::consts::TAU; let d = 0.95 + 0.25 * hash_float(gi as i32, m as i32, 71, 1); let p = [g[0] + a.cos() * d, g[1] + a.sin() * d];
-            let seed = 60_000 + (gi * 8 + m) as u32; add(&mut o, pick(r, hash_float(seed as i32, 0, 73, 1)), p, p, seed);
+            let seed = 60_000 + (gi * 8 + m) as u32; add(&mut o, pick_q(p[0], p[1], hash_float(seed as i32, 0, 73, 1)), p, p, seed); let _ = r;
             if let Some(w) = o.last_mut() { w.yaw = (g[0] - p[0]).atan2(g[1] - p[1]); w.speed = 0.0; if hash_float(seed as i32, 3, 73, 1) < 0.22 { w.pose = 2; } } } } // (certains se sont assis par terre)
     // Les pique-niques : une nappe, deux à quatre convives assis autour, et parfois un qui s'est allongé — sur l'herbe des
     // jardins de la couronne du Puits d'Éther (entre les cerisiers), et sur une placette sur trois (la ville a très peu
     // de verdure : on pique-nique aussi sur le marbre, au soleil)
     let mut spots: Vec<[f64; 2]> = (0..14).map(|i| { let a = i as f64 / 14.0 * std::f64::consts::TAU + 0.2; [ae::PLAZA[0] as f64 + a.cos() * 21.0, ae::PLAZA[1] as f64 + a.sin() * 21.0] }).filter(|p| (p[0] - ae::PLAZA[0] as f64).abs() > 4.0 && (p[1] - ae::PLAZA[1] as f64).abs() > 4.0).collect();
     spots.extend(centers.iter().skip(26).step_by(3).map(|c| [c[0] + 3.5, c[1] + 3.5]).filter(|p| ae::walk_level(p[0].floor() as i32, p[1].floor() as i32) >= 0));
-    for (pi, s) in spots.iter().enumerate() { let cpos = *s; let seed = 80_000 + pi as u32 * 8; let r = cpos[0].hypot(cpos[1]);
+    for (pi, s) in spots.iter().enumerate() { let cpos = *s; let seed = 80_000 + pi as u32 * 8;
         add(&mut o, 0, cpos, cpos, seed); if let Some(w) = o.last_mut() { w.pose = 9; w.speed = 0.0; w.yaw = hash_float(seed as i32, 0, 79, 1) * 6.3; }
         let n = 2 + (hash_float(seed as i32, 1, 79, 1) * 3.0) as usize; let a0 = hash_float(seed as i32, 2, 79, 1) * 6.3;
         for m in 0..n { let a = a0 + m as f64 / n as f64 * std::f64::consts::TAU; let lie = m == 0 && hash_float(seed as i32, 3, 79, 1) < 0.6;
-            let d = if lie { 0.9 } else { 1.55 }; let p = [cpos[0] + a.cos() * d, cpos[1] + a.sin() * d]; add(&mut o, pick(r, hash_float(seed as i32 + m as i32, 4, 79, 1)), p, p, seed + 1 + m as u32);
+            let d = if lie { 0.9 } else { 1.55 }; let p = [cpos[0] + a.cos() * d, cpos[1] + a.sin() * d]; add(&mut o, pick_q(p[0], p[1], hash_float(seed as i32 + m as i32, 4, 79, 1)), p, p, seed + 1 + m as u32);
             if let Some(w) = o.last_mut() { w.speed = 0.0; if lie { w.pose = 3; w.yaw = a.cos().atan2(a.sin()); /* tourné vers l'extérieur : il s'étend de tout son long vers la nappe */ } else { w.pose = 2; w.yaw = (cpos[0] - p[0]).atan2(cpos[1] - p[1]); } } } }
     // Ceux qui cherchent où s'asseoir : sur un muret, une marche, le rebord d'un bassin (trouvé au premier pas, dans le
     // monde) ; s'il n'y a rien autour, ils repartent flâner
-    let mut k2 = 0; let mut tries = 0; while k2 < 600 && tries < 600_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 227, 1) * 680.0) as i32 - 340, (hash_float(tries, 0, 227, 2) * 680.0) as i32 - 340);
+    let mut k2 = 0; let mut tries = 0; while k2 < 900 && tries < 1_200_000 { tries += 1; let (u, w) = ((hash_float(tries, 0, 227, 1) * 1240.0) as i32 - 620, (hash_float(tries, 0, 227, 2) * 1040.0) as i32 - 520);
         if ae::walk_level(u, w) < 0 { continue; } k2 += 1; let seed = 90_000 + k2 as u32; let p = [u as f64 + 0.5, w as f64 + 0.5];
-        add(&mut o, pick((u as f64).hypot(w as f64), hash_float(seed as i32, 0, 83, 1)), p, p, seed); if let Some(w) = o.last_mut() { w.pose = 4; w.speed = 0.0; } }
-    for (i, x) in [-20.0, 20.0, -17.0, 17.0].iter().enumerate() { add(&mut o, if i < 2 { 7 } else { 6 }, [*x, 38.5], [*x, 38.5], 900 + i as u32); } // les gardes au pied du grand escalier du palais, devant les jardins
-    add(&mut o, 10, [0.0, 60.0], [0.0, 60.0], 999); // le souverain, sur la terrasse
+        add(&mut o, pick_q(p[0], p[1], hash_float(seed as i32, 0, 83, 1)), p, p, seed); if let Some(w) = o.last_mut() { w.pose = 4; w.speed = 0.0; } }
+    let (pu, pw) = (ae::PALACE[0] as f64, ae::PALACE[1] as f64);
+    for (i, x) in [-20.0, 20.0, -17.0, 17.0].iter().enumerate() { add(&mut o, if i < 2 { 7 } else { 6 }, [pu + *x, pw + 38.5], [pu + *x, pw + 38.5], 900 + i as u32); } // les gardes au pied du grand escalier du palais, devant les jardins
+    add(&mut o, 10, [pu, pw + 60.0], [pu, pw + 60.0], 999); // le souverain, sur le parvis
+    // Les gens des bâtiments (le plan cadastral) : chaque commerce, atelier, caserne, temple, laboratoire, bibliothèque a
+    // quelqu'un à son poste, juste derrière la porte, tourné vers elle (un marchand, un artisan, un garde, un prêtre…) ; une
+    // maison sur trois a un habitant qui en sort et flâne dans les rues du quartier
+    for (bi, i) in ae::cadastre().iter().enumerate() { if i.pat == "accès aux galeries" { continue; } let seed = 140_000 + bi as u32 * 4; let (du, dw) = match i.rot { 0 => (0, 1), 1 => (1, 0), 2 => (0, -1), _ => (-1, 0) };
+        let metier: Option<u8> = match i.pat { "B22" | "B23" | "B24" | "B25" | "B26" | "B27" | "B28" | "B17" => Some(1), "B21" | "B29" | "B30" | "B31" | "B32" | "B33" | "B46" | "B47" | "B48" => Some(2),
+            "B34" | "B35" | "B36" | "B37" | "B44" | "B50" => Some(3), "B38" | "B39" | "B40" => Some(6), "B41" | "B42" | "B43" => Some(5), "B02" | "B03" | "B05" | "B06" | "B07" | "B08" | "B09" | "B10" | "B11" | "B45" => Some(4), _ => None };
+        let dedans = [i.acces[0] as f64 - 3.0 * du as f64 + 0.5, i.acces[1] as f64 - 3.0 * dw as f64 + 0.5];
+        if let Some(k) = metier { add(&mut o, k, dedans, dedans, seed); if let Some(w) = o.last_mut() { w.speed = 0.0; w.yaw = (du as f64).atan2(dw as f64); } }
+        if metier.is_none() || hash_float(seed as i32, 1, 89, 1) < 0.2 { if hash_float(seed as i32, 2, 89, 1) > 0.34 { continue; } let (u, w) = (i.acces[0], i.acces[1]); if ae::walk_level(u, w) < 0 { continue; }
+            let (nc, hd) = roam_step([u, w], [du, dw], seed, 0, &|_| true); let cell = |q: [i32; 2]| [c[0] as f64 + q[0] as f64 + 0.5, c[1] as f64 + q[1] as f64 + 0.5];
+            o.push(Walker { kind: pick_q(u as f64, w as f64, hash_float(seed as i32, 3, 89, 1)), a: cell([u, w]), b: cell(nc), t: 0.0, dir: 1.0, speed: 1.0 + 0.5 * hash_float(seed as i32, 4, 89, 1), pause: 2.0 + 6.0 * hash_float(seed as i32, 5, 89, 1), phase: hash_float(seed as i32, 6, 89, 1) * 6.0, p: [cell([u, w])[0], 0.0, cell([u, w])[1]], yaw: 0.0, moving: false, seed: seed + 1, roam: Some([nc[0], nc[1], hd[0], hd[1]]), pose: 0 }); } }
     // les géants forgerons de la Forge des Titans, chacun à son enclume
     // (le premier, le maître des forges, est un personnage du récit : voir la campagne)
     for (i, (p, yaw)) in ae::forge().geants.iter().enumerate().skip(1) { let w = ae::world([0, 0, 0]); let q = [p[0] + w[0] as f64, p[1], p[2] + w[2] as f64];

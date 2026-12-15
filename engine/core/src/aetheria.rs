@@ -171,6 +171,8 @@ const VOIES: [([f64; 2], [f64; 2], u8); 8] = [
     ([0.0, 0.0], [-430.0, -365.0], 1), ([0.0, 0.0], [-330.0, 480.0], 1), ([0.0, 0.0], [380.0, 440.0], 1)];
 /// Les anneaux : autour du gouffre (rayon 86), et la grande ceinture entre les quartiers (une ellipse).
 const ANNEAUX: [(f64, f64); 2] = [(86.0, 86.0), (255.0, 218.0)];
+/// Les grandes voies (de, à, genre : 0 l'axe monumental, 1 une avenue), pour les habitants qui les parcourent.
+pub fn voies() -> Vec<([f64; 2], [f64; 2], u8)> { VOIES.to_vec() }
 /// La distance à l'axe de la voie la plus proche, et son genre, s'il y en a une à moins de quinze blocs.
 pub(crate) fn av_dist(u: f64, w: f64) -> Option<(f64, u8)> {
     if (u - PLAZA[0] as f64).hypot(w - PLAZA[1] as f64) < GOUFFRE - 2.0 { return None; }
@@ -205,7 +207,7 @@ fn land_base(k: usize, u: f64, w: f64) -> Option<f64> {
 }
 
 /// Une boîte de blocs (bornes incluses), en coordonnées locales.
-#[derive(Clone, Copy)] pub(crate) struct Piece { a: [i32; 3], b: [i32; 3], id: Id }
+#[derive(Clone, Copy)] pub(crate) struct Piece { pub(crate) a: [i32; 3], pub(crate) b: [i32; 3], pub(crate) id: Id }
 struct Layout { cad: Vec<Inst>, pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle, inf: Infini, prof: Profondeurs }
 /// Un édifice que la corruption ronge (les Terres corrompues) : son emprise locale, le niveau de son sol, sa hauteur.
 #[derive(Clone, Copy)] struct Ruin { r: [i32; 4], y: i32, h: i32, seed: i32, /** brûlé et abandonné (la Citadelle), pas rongé par la corruption : pas de cristal */ burnt: bool }
@@ -219,9 +221,6 @@ impl B {
     pub(crate) fn dc(&self, a: [i32; 3]) -> [i32; 3] { [a[0] + self.decal[0], a[1], a[2] + self.decal[1]] }
     pub(crate) fn air(&mut self, a: [i32; 3], b: [i32; 3]) { let (a, b) = (self.dc(a), self.dc(b)); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]), a[2].max(b[2])], id: 0 }); }
     pub(crate) fn n(&mut self, x: i32, y: i32, z: i32, n: &str) { self.put([x, y, z], [x, y, z], n); }
-    /// Ce qui est posé en c pour l'instant, parmi les pièces posées depuis `depuis` (la dernière qui le couvre ; 0, l'air,
-    /// sinon).
-    pub(crate) fn quoi(&self, c: [i32; 3], depuis: usize) -> Id { for q in self.p[depuis.min(self.p.len())..].iter().rev() { if (0..3).all(|i| q.a[i] <= c[i] && c[i] <= q.b[i]) { return q.id; } } 0 }
 }
 
 fn layout() -> &'static Layout {
@@ -608,7 +607,11 @@ const ROW: [&[&str]; 7] = [
 /// Le nombre de bâtiments posés par le plan de la ville (pour les mesures).
 pub static HOUSES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 mod cite;
-pub use cite::Inst;
+pub use cite::{Inst, Logement, LOGEMENTS, GAL_Y};
+/// Les habitations à vendre de la capitale (voir `cite::logements`).
+/// Les escaliers de terrasse : la case du haut (locale) et le sens de la descente.
+pub fn escaliers() -> &'static [([i32; 3], [i32; 2])] { layout(); cite::ESCALIERS.get().map_or(&[], |v| v.as_slice()) }
+pub fn a_vendre() -> &'static [Logement] { layout(); cite::A_VENDRE.get().map_or(&[], |v| v.as_slice()) }
 use cite::city;
 /// Le plan cadastral de la capitale : chaque bâtiment posé (voir `cite`).
 pub fn cadastre() -> &'static [Inst] { &layout().cad }
@@ -968,11 +971,28 @@ impl Session {
     /// Une case qu'on ne creuse pas et où l'on ne bâtit pas : la zone d'une porte encore fermée.
     pub fn aeth_protected(&self, p: [i32; 3]) -> bool {
         if self.creative || !inside(p[0] as f64, p[2] as f64) { return false; }
-        gates().iter().enumerate().any(|(k, g)| !self.aeth_gate_open(k) && (0..3).all(|i| p[i] >= g.zone.0[i] && p[i] <= g.zone.1[i]))
+        gates().iter().enumerate().any(|(k, g)| !self.aeth_gate_open(k) && (0..3).all(|i| p[i] >= g.zone.0[i] && p[i] <= g.zone.1[i])) || self.aeth_chez_autrui(p)
+    }
+    /// Dans un bâtiment de la capitale qui n'est pas au joueur ? (on n'y casse ni n'y pose rien ; une habitation achetée,
+    /// elle, s'aménage librement)
+    pub fn aeth_chez_autrui(&self, p: [i32; 3]) -> bool {
+        if self.creative || !inside(p[0] as f64, p[2] as f64) { return false; } let l = local([p[0] as f64, p[1] as f64, p[2] as f64]); let (u, w) = (l[0].floor() as i32, l[2].floor() as i32);
+        cadastre().iter().any(|i| i.pat != "accès aux galeries" && u >= i.r[0] && u <= i.r[2] && w >= i.r[1] && w <= i.r[3] && p[1] > i.y && p[1] <= i.y + i.h + 2 && !self.flag(&format!("aeth_logement_{}", i.num)))
+    }
+    /// Le panneau « À vendre » d'une habitation de la capitale, en p (monde) : son prix, et l'achat si l'on a de quoi payer.
+    pub fn aeth_panneau(&mut self, p: [i32; 3]) -> bool {
+        if !self.in_aetheria() { return false; } let l = local([p[0] as f64, p[1] as f64, p[2] as f64]); let q = [l[0].floor() as i32, p[1], l[2].floor() as i32];
+        let Some(lg) = a_vendre().iter().find(|g| g.panneau == q) else { return false }; let (cat, _, prix) = LOGEMENTS[lg.cat];
+        let drapeau = format!("aeth_logement_{}", cadastre()[lg.inst].num);
+        if self.flag(&drapeau) { self.notes.push(format!("{cat} : chez vous. Meubles, décorations, rangements, éclairages : l'intérieur est à vous (les murs restent ceux de la capitale).")); return true; }
+        let a = self.count("worn_coin"); if a < prix { self.notes.push(format!("{cat} à vendre : {prix} pièces (vous en avez {a}).")); return true; }
+        self.take("worn_coin", prix); self.camp.flags.insert(drapeau); self.dirty = true;
+        self.notes.push(format!("{cat} achetée {prix} pièces : elle est à vous. Vous pouvez en aménager l'intérieur.")); true
     }
     /// Poser un bloc ici ? Non au-dessus du vide (rien de plein dessous jusqu'au fond) : pas de pont improvisé.
     pub fn aeth_refuse(&self, p: [i32; 3]) -> Option<&'static str> {
         if self.creative || !inside(p[0] as f64, p[2] as f64) { return None; }
+        if self.aeth_chez_autrui(p) { return Some("Ce bâtiment n'est pas à vous : achetez une habitation pour l'aménager"); }
         let held = (1..=p[1]).any(|d| self.world.get(p[0], p[1] - d, p[2]).is_some_and(|b| b != 0 && crate::blocks::is_solid(b)));
         (!held).then_some("L'abîme d'Aethéria ne porte rien : on n'y bâtit pas")
     }
