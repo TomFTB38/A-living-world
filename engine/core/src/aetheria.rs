@@ -642,6 +642,8 @@ pub static HOUSES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsi
 mod cite;
 pub use cite::{Inst, Logement, LOGEMENTS, GAL_Y};
 /// Les habitations à vendre de la capitale (voir `cite::logements`).
+/// Les amas de roche au bord de l'île : le centre de la grosse boule (local) et la direction du bord.
+pub fn amas() -> &'static [([i32; 3], f64)] { layout(); cite::AMAS.get().map_or(&[], |v| v.as_slice()) }
 /// Les escaliers de terrasse : la case du haut (locale) et le sens de la descente.
 pub fn escaliers() -> &'static [([i32; 3], [i32; 2])] { layout(); cite::ESCALIERS.get().map_or(&[], |v| v.as_slice()) }
 pub fn a_vendre() -> &'static [Logement] { layout(); cite::A_VENDRE.get().map_or(&[], |v| v.as_slice()) }
@@ -825,7 +827,7 @@ fn chunk_brut(cx: i32, cz: i32) -> Option<Vec<Id>> {
         let moss = |y: i32| noise().n2(u / 7.0 + y as f64 / 9.0, w / 7.0) > 0.15;
         // la capitale et les îlots : la roche du dessous (terre, strates, mousse, veines d'Éther) ; le pavé de la ville ne
         // descend sous la surface que loin du bord (au bord, c'est la falaise qui se voit)
-        if cover == ae_marble || cover == stone && under == grass { let band = if cover == ae_marble && edge_r >= 8.0 { band } else { 0 };
+        if cover == ae_marble || cover == stone && under == grass { let band = 0; let _ = band; // (sous la ville : de la terre puis la roche, pas de pavé qui se verrait en bandes blanches au bord)
             for y in bottom..=yt { set(&mut v, y, if y == yt { under } else if yt - y <= band { cover } else { roche_dessous(x, y, z, yt - y) }); } }
         else { for y in bottom..=yt { set(&mut v, y, if y == yt { under } else if yt - y <= band { cover } else if moss(y) { mossy } else if (y + x + z).rem_euclid(7) == 0 { granite } else { stone }); } }
         if half { set(&mut v, yt + 1, if cover == ae_marble { ae_slab } else { slab }); }
@@ -1067,6 +1069,11 @@ impl Session {
         if self.flag("aeth_lame2") && self.aeth.blade < 2 && self.aeth.blade > 0 { self.aeth.blade = 2; self.notes.push("Lame d'Éther stabilisée (niveau II) : elle perce désormais l'armure d'Éther des gardes d'élite.".into()); self.dirty = true; }
         if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world);
             // la nuit sans Éther : les rues de la capitale se sont vidées (chacun s'est barricadé chez soi)
+            // les heures : la nuit, la plupart des gens rentrent chez eux (les gardes, eux, veillent) ; les boutiques, les ateliers,
+            // les bureaux n'ont personne à leur poste avant huit heures ni après vingt heures ; on sort peu à peu au matin
+            { let h = self.hour.rem_euclid(24.0); let nuit = if h >= 21.0 { ((h - 21.0) / 2.0).min(1.0) } else if h < 5.0 { 1.0 } else if h < 7.0 { 1.0 - (h - 5.0) / 2.0 } else { 0.0 } * 0.85; let ouvert = (8.0..20.0).contains(&h);
+                for f in self.aeth.folk.iter_mut() { if matches!(f.kind, 6 | 7 | 10) { continue; } let poste = f.seed >= 140_000 && f.seed % 4 == 0;
+                    if poste && !ouvert || !poste && crate::noise::hash_float(f.seed as i32, 0, 97, 1) < nuit { f.p[1] = -1000.0; } } }
             if self.crise_active() { let c = world([0, 0, 0]); for f in self.aeth.folk.iter_mut() { let (du, dw) = (f.p[0] - c[0] as f64, f.p[2] - c[2] as f64); if du.hypot(dw) < capital_r(dw.atan2(du)) + 10.0 { f.p[1] = -1000.0; } } } self.infiltration_tick(dt); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
         self.terres_tick(dt);
         if self.dead.is_some() { self.aeth.pad_t = 0.0; return; }

@@ -88,6 +88,8 @@ impl Plan {
 
 /// Les cartes que la partie garde de la capitale : où l'on marche (le niveau, sinon -1) et où il y a un jardin.
 pub(super) static WALK: OnceLock<Vec<i8>> = OnceLock::new();
+/// Les amas de roche du bord de l'île : le centre de la grosse boule (local) et la direction du bord (vue du centre).
+pub(super) static AMAS: OnceLock<Vec<([i32; 3], f64)>> = OnceLock::new();
 /// Le haut de chaque escalier de terrasse (la case où l'on se tient, locale) et le sens où il descend.
 pub(super) static ESCALIERS: OnceLock<Vec<([i32; 3], [i32; 2])>> = OnceLock::new();
 static JARDIN: OnceLock<Vec<bool>> = OnceLock::new();
@@ -293,7 +295,7 @@ pub(super) fn city(b: &mut B) {
     // mousse, à cheval sur le bord de la falaise (posées sur elle, un peu en surplomb), jamais devant un pont, la place
     // d'arrivée ni une cascade
     let pierres = ["stone", "stone", "slate", "granite", "mossy_stone", "stone", "aether_vein"];
-    let n = (capital_r(0.0) * std::f64::consts::TAU / 38.0) as i32;
+    let n = (capital_r(0.0) * std::f64::consts::TAU / 38.0) as i32; let mut amas: Vec<([i32; 3], f64)> = Vec::new();
     for k in 0..n { if hash_float(k, 0, 401, 1) < 0.45 { continue; }
         let a = (k as f64 + 0.3 + 0.4 * hash_float(k, 1, 401, 1)) / n as f64 * std::f64::consts::TAU; let r = capital_r(a);
         let (x, z) = ((a.cos() * r) as i32, (a.sin() * r) as i32);
@@ -302,7 +304,7 @@ pub(super) fn city(b: &mut B) {
         let Some((t, _)) = capital_top(a.cos() * (r - 7.0), a.sin() * (r - 7.0)) else { continue }; let t = t as i32;
         // la grosse boule, en bord de falaise, puis une ou deux plus petites de part et d'autre, plus haut ou en dessous
         let (tu, tw) = (-a.sin(), a.cos()); let h = |i: i32| hash_float(k, i, 403, 1);
-        let mut boules = vec![(r - 1.0, 0.0, t as f64 - 1.0, 2.6 + 1.6 * h(2))];
+        let mut boules = vec![(r - 1.0, 0.0, t as f64 - 1.0, 2.6 + 1.6 * h(2))]; amas.push(([(a.cos() * (r - 1.0)) as i32, t, (a.sin() * (r - 1.0)) as i32], a));
         for j in 0..1 + (h(3) * 2.0) as i32 { let s = if j == 0 { 1.0 } else { -1.0 }; boules.push((r - 2.5 + 2.0 * h(4 + j), s * (2.5 + 2.0 * h(6 + j)), t as f64 - 2.0 + 3.5 * h(8 + j), 1.6 + 1.2 * h(10 + j))); }
         for (rr, lat, cy, ray) in boules { let (cu, cw) = (a.cos() * rr + tu * lat, a.sin() * rr + tw * lat); let ri = ray.ceil() as i32 + 1;
             for dw in -ri..=ri { for du in -ri..=ri { let (u, w) = (cu.round() as i32 + du, cw.round() as i32 + dw); let d2 = (u as f64 + 0.5 - cu).powi(2) + (w as f64 + 0.5 - cw).powi(2);
@@ -310,6 +312,7 @@ pub(super) fn city(b: &mut B) {
                 // (rien ne pend dans le vide : chaque colonne descend jusqu'au dessus de l'île, ou jusque dans sa falaise)
                 let y0 = if capital_top(u as f64 + 0.5, w as f64 + 0.5).is_some() { y0.min(t) } else { y0 };
                 b.put([u, y0, w], [u, y1, w], pierres[(hash_float(u, w, 407, 1) * pierres.len() as f64) as usize % pierres.len()]); } } } }
+    let _ = AMAS.set(amas);
     // les îlots : des rochers flottants autour de la cité, couverts d'herbe, certains avec un arbre
     for (i, l) in islets().iter().enumerate() { let h = hash_float(i as i32, 0, 41, 1); if l.r > 9.0 { if h < 0.5 { cypress(b, l.c[0], l.y + 1, l.c[1], h); } else { blossom(b, l.c[0], l.y + 1, l.c[1], h); } } }
 }

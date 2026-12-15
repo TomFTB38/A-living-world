@@ -80,3 +80,7 @@ auvents violet, vert et vert d'eau, tapis violet.
 - **Amas de roche** : de loin en loin au bord de l'île (une cinquantaine), deux ou trois boules de roche à cheval sur le
   bord de la falaise, jamais devant un pont, la place d'arrivée ni une cascade. Le dessous reste au moins jusqu'à y = 8
   passé le bord, pour que les galeries restent dans la roche (vérifié par le test des galeries).
+- **Murs aveugles** : sur les flancs sans pièce derrière, des panneaux sculptés à hauteur d'étage (marbre et pierre
+  claire, pas sur les commerces de bois) et, quand le mur est en retrait dans l'emprise, du lierre.
+- **Les heures des habitants** : la nuit (de 21 h à 7 h, peu à peu), la plupart rentrent chez eux ; les gardes veillent ;
+  personne à son poste dans les boutiques, ateliers et bureaux avant 8 h ni après 20 h.

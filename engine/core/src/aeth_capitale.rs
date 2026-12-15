@@ -208,7 +208,7 @@ impl F<'_> {
         for v in 1..h { 'r: for w in (d - 8).max(0)..d { for u in 0..l { let n = self.nom(u, v, w, depuis); if fenetre(n) { rangs.push(v); if !n.contains('@') && n.starts_with("window") { modele = n; } break 'r; } } } }
         if rangs.is_empty() { return; }
         let mur = |n: &str| { let b = &crate::blocks::BLOCKS[by_name(n).unwrap_or(0) as usize]; b.solid && b.opaque && matches!(b.shape, crate::blocks::Shape::Cube) && !n.contains("roof") && !n.contains("tile") && !n.contains("log") };
-        let mut poses: Vec<(i32, i32, i32, &str)> = Vec::new();
+        let mut poses: Vec<(i32, i32, i32, &str)> = Vec::new(); let mut fenetres_posees: Vec<(usize, i32)> = Vec::new();
         // trois faces : l'ouest (u croissant vers l'intérieur), l'est, le nord (l'arrière)
         for face in 0..3 { let (n_t, n_d) = if face < 2 { (d, l) } else { (l, d) };
             for v in rangs.iter().copied() { for t in 2..n_t - 2 { if (t - 1) % 3 != 0 { continue; }
@@ -220,8 +220,21 @@ impl F<'_> {
                 let voisin = |dv: i32, dt: i32| { let (a, c) = match face { 0 => (k, t + dt), 1 => (l - 1 - k, t + dt), _ => (t + dt, k) }; mur(self.nom(a, v + dv, c, depuis)) };
                 if !(voisin(1, 0) && voisin(-1, 0) && voisin(0, 1) && voisin(0, -1)) { continue; }
                 let (ou, ow) = if k == 0 { (u - [1, -1, 0][face], w - [0, 0, 1][face]) } else { cell(k - 1) }; if k > 0 && self.nom(ou, v, ow, depuis) != "air" { continue; }
-                poses.push((u, v, w, modele));
+                poses.push((u, v, w, modele)); fenetres_posees.push((face, t));
             } } }
+        // les murs aveugles (sans pièce derrière, donc sans fenêtre) : de loin en loin, du lierre qui grimpe depuis le sol, et,
+        // sur le marbre et la pierre claire, un panneau sculpté à hauteur d'étage
+        let metier = ("B21"..="B33").contains(&id); let clair = |n: &str| n.starts_with("marble") || n.starts_with("limestone") || n.starts_with("aether_marble") || n.starts_with("plaster") || n == "sandstone";
+        for face in 0..3usize { let (n_t, n_d) = if face < 2 { (d, l) } else { (l, d) };
+            for t in 2..n_t - 2 { if fenetres_posees.iter().any(|&(f, tt)| f == face && (tt - t).abs() <= 1) { continue; }
+                let cell = |k: i32| -> (i32, i32) { match face { 0 => (k, t), 1 => (l - 1 - k, t), _ => (t, k) } };
+                let Some(k) = (0..n_d / 2).find(|&k| { let (u, w) = cell(k); self.nom(u, 2, w, depuis) != "air" }) else { continue };
+                let (u, w) = cell(k); let n2 = self.nom(u, 2, w, depuis); if !mur(n2) { continue; }
+                let (ou, ow) = if k == 0 { (u - [1, -1, 0][face], w - [0, 0, 1][face]) } else { cell(k - 1) }; if self.nom(ou, 1, ow, depuis) != "air" { continue; }
+                let hh = crate::noise::hash_float(t + 31 * face as i32, l * 7 + d, 501, 1);
+                if hh < 0.16 && k >= 1 { let haut = (2 + (hh * 40.0) as i32).min(h - 2); for v in 1..=haut { if self.nom(ou, v, ow, depuis) == "air" && mur(self.nom(u, v, w, depuis)) { poses.push((ou, v, ow, "vine")); } else { break; } } }
+                else if !metier && (t - 2) % 5 == 0 && clair(n2) { for v in [3, 7] { if v < h - 2 && mur(self.nom(u, v, w, depuis)) && mur(self.nom(u, v + 1, w, depuis)) && self.nom(ou, v, ow, depuis) == "air" { poses.push((u, v, w, "aether_carved")); } } }
+            } }
         for (u, v, w, n) in poses { self.n(u, v, w, n); }
     }
     /// Les petits détails de façade des planches, posés après coup sur les maisons, boutiques et ateliers (B12 à B33) là
