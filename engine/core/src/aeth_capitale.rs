@@ -233,7 +233,13 @@ impl F<'_> {
                 let (ou, ow) = if k == 0 { (u - [1, -1, 0][face], w - [0, 0, 1][face]) } else { cell(k - 1) }; if self.nom(ou, 1, ow, depuis) != "air" { continue; }
                 let hh = crate::noise::hash_float(t + 31 * face as i32, l * 7 + d, 501, 1);
                 if hh < 0.16 && k >= 1 { let haut = (2 + (hh * 40.0) as i32).min(h - 2); for v in 1..=haut { if self.nom(ou, v, ow, depuis) == "air" && mur(self.nom(u, v, w, depuis)) { poses.push((ou, v, ow, "vine")); } else { break; } } }
-                else if !metier && (t - 2) % 5 == 0 && clair(n2) { for v in [3, 7] { if v < h - 2 && mur(self.nom(u, v, w, depuis)) && mur(self.nom(u, v + 1, w, depuis)) && self.nom(ou, v, ow, depuis) == "air" { poses.push((u, v, w, "aether_carved")); } } }
+                // le mur lui-même : un soubassement d'une autre pierre au pied, et, une case sur quatre, une chaîne verticale
+                // (marbre veiné sur le marbre et la pierre claire, poteau de bois sombre sur les commerces et les ateliers)
+                let (socle, chaine) = if metier { ("stone_bricks", "planks_dark") } else if clair(n2) { ("aether_carved", "marble_veined") } else { ("stone_bricks", "aether_carved") };
+                let pilier = (t - 2) % 4 == 0;
+                for v in 1..h { let (cu, cw) = cell(k); let n = self.nom(cu, v, cw, depuis); if !mur(n) { if v > 2 { break; } continue; }
+                    let (xu, xw) = if k == 0 { (cu - [1, -1, 0][face], cw - [0, 0, 1][face]) } else { cell(k - 1) }; if self.nom(xu, v, xw, depuis) != "air" { continue; }
+                    if v == 1 { poses.push((cu, v, cw, socle)); } else if pilier { poses.push((cu, v, cw, chaine)); } }
             } }
         for (u, v, w, n) in poses { self.n(u, v, w, n); }
     }

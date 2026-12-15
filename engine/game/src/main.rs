@@ -1237,6 +1237,8 @@ fn capture(a: &[String]) {
             "haut" => { s.player.fly = true; s.player.p = w([60, 130, 330]); /* au-dessus du quartier culturel : le gouffre du Puits, les institutions, le palais au fond */ }
             "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;
                 s.player.p = [b[0] as f64 + 0.5 + d[0] as f64 * 42.0 + d[1] as f64 * 22.0, alw_core::aetheria::L0 as f64 + 16.0, b[2] as f64 + 0.5 + d[1] as f64 * 42.0 - d[0] as f64 * 22.0]; } // sur le pont, côté territoire : la porte et la ville derrière
+            "nuit" => { s.player.fly = true; s.hour = 23.0; let (e, _) = alw_core::aetheria::street_view(); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // la même rue, à 23 heures : presque personne
+            "jour" => { s.player.fly = true; s.hour = 12.0; let (e, _) = alw_core::aetheria::street_view(); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // la même rue, à midi
             "rue" => { s.player.fly = true; let (e, _) = alw_core::aetheria::street_view(); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // dans une grande rue de la ville basse, vers le palais
             "ruelle" => { s.player.fly = true; let (e, _) = alw_core::aetheria::street_view_of(1, 1); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // dans une ruelle de la ville basse, entre les échoppes
             "palais" => { s.player.fly = true; let p = alw_core::aetheria::PALACE; s.player.p = w([p[0] + 18, alw_core::aetheria::L4 + 10, p[1] + 175]); } // au bord de l'axe monumental (hors de l'allée, où AION vous repère), dans le quartier des institutions, face au palais
@@ -1356,6 +1358,7 @@ fn capture(a: &[String]) {
         let t = Instant::now(); while t.elapsed().as_secs_f64() < 12.0 { pump(&mut s, &mut g); for _ in 0..3 { s.vit = [100.0; 3]; s.tick(dt, none, Actions::default()); } if s.world.waiting() == 0 && t.elapsed().as_secs_f64() > 3.0 { break; } }
         match k { "pont" => { let b = alw_core::aetheria::gates()[2].barrier[alw_core::aetheria::gates()[2].barrier.len() / 2]; look_at(&mut s, [b[0] as f64 + 0.5, b[1] as f64, b[2] as f64 + 0.5]); }
             "terres" => { let l = alw_core::aetheria::LANDS[0].1; look_at(&mut s, w([l[0], alw_core::aetheria::L0 + 6, l[1]])); }
+            "nuit" | "jour" => { let (_, f) = alw_core::aetheria::street_view(); look_at(&mut s, [f[0] as f64 + 0.5, f[1] as f64, f[2] as f64 + 0.5]); }
             "rue" => { let (_, f) = alw_core::aetheria::street_view(); look_at(&mut s, [f[0] as f64 + 0.5, f[1] as f64, f[2] as f64 + 0.5]); }
             "ruelle" => { let (_, f) = alw_core::aetheria::street_view_of(1, 1); look_at(&mut s, [f[0] as f64 + 0.5, f[1] as f64 + 1.0, f[2] as f64 + 0.5]); }
             "palais" => { let p = alw_core::aetheria::PALACE; look_at(&mut s, w([p[0], alw_core::aetheria::L5 + 30, p[1]])) }

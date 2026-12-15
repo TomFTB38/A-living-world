@@ -1168,3 +1168,13 @@ fn la_capitale_se_parcourt_dessus_et_dessous() {
     assert!(s.count("worn_coin") < 2000, "on a payé"); let autre = ae::cadastre().iter().find(|j| j.num != i.num && j.pat == "B14").unwrap(); assert!(s.aeth_chez_autrui(ae::world([(autre.r[0] + autre.r[2]) / 2, autre.y + 2, (autre.r[1] + autre.r[3]) / 2])), "la maison d'à côté n'est pas à nous");
     assert_eq!(ae::a_vendre().len(), 18, "dix-huit habitations à vendre");
 }
+
+#[test]
+fn les_habitants_vivent_au_rythme_des_heures() {
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s);
+    let compte = |s: &Session| { let f = &s.aeth.folk; (f.iter().filter(|w| w.p[1] > -500.0 && w.seed >= 140_000 && w.seed % 4 == 0 && !matches!(w.kind, 6 | 7)).count(), f.iter().filter(|w| w.p[1] > -500.0 && !matches!(w.kind, 6 | 7 | 10)).count(), f.iter().filter(|w| w.p[1] > -500.0 && matches!(w.kind, 6 | 7)).count()) };
+    s.hour = 12.0; run(&mut s, 0.2); let (postes, gens, gardes) = compte(&s); println!("midi : {postes} à leur poste, {gens} passants, {gardes} gardes");
+    assert!(postes > 300, "à midi, les boutiques et les ateliers ont leur monde"); assert!(gens > 5000);
+    s.hour = 2.0; run(&mut s, 0.2); let (p2, g2, gd2) = compte(&s); println!("2 h : {p2} à leur poste, {g2} passants, {gd2} gardes");
+    assert_eq!(p2, 0, "la nuit, personne à son poste (hors les gardes des casernes)"); assert!(g2 * 4 < gens, "la nuit, la plupart sont rentrés"); assert_eq!(gd2, gardes, "les gardes veillent");
+}
