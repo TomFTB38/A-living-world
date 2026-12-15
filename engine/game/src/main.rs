@@ -1234,12 +1234,12 @@ fn capture(a: &[String]) {
         let _ = s.command("/aetheria"); for _ in 0..12 { s.camp_skip(); s.tick(dt, none, Actions::default()); }
         let palace = { let p = alw_core::aetheria::PALACE; w([p[0], alw_core::aetheria::L5 + 14, p[1]]) };
         match k {
-            "haut" => { s.player.fly = true; s.player.p = w([140, 105, 360]); /* au sud-est, au-dessus du vide : la colline entière, du rempart au palais */ }
+            "haut" => { s.player.fly = true; s.player.p = w([60, 130, 330]); /* au-dessus du quartier culturel : le gouffre du Puits, les institutions, le palais au fond */ }
             "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;
                 s.player.p = [b[0] as f64 + 0.5 + d[0] as f64 * 42.0 + d[1] as f64 * 22.0, alw_core::aetheria::L0 as f64 + 16.0, b[2] as f64 + 0.5 + d[1] as f64 * 42.0 - d[0] as f64 * 22.0]; } // sur le pont, côté territoire : la porte et la ville derrière
             "rue" => { s.player.fly = true; let (e, _) = alw_core::aetheria::street_view(); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // dans une grande rue de la ville basse, vers le palais
             "ruelle" => { s.player.fly = true; let (e, _) = alw_core::aetheria::street_view_of(1, 1); s.player.p = [e[0] as f64 + 0.5, e[1] as f64, e[2] as f64 + 0.5]; } // dans une ruelle de la ville basse, entre les échoppes
-            "palais" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L2 + 10, 150]); } // sur la grande avenue du sud, face au palais
+            "palais" => { s.player.fly = true; let p = alw_core::aetheria::PALACE; s.player.p = w([p[0], alw_core::aetheria::L4 + 10, p[1] + 175]); } // sur l'axe monumental, dans le quartier des institutions, face au palais
             "puits" => { s.player.fly = true; s.player.p = w([0, alw_core::aetheria::L0 + 24, alw_core::aetheria::PLAZA[1] + 44]); } // le Puits d'Éther, au milieu de la place : de haut, dans l'axe de l'avenue (rien ne cache la fosse)
             "pnj" => { s.player.fly = true; s.player.p = w([174, 30, 0]); let c = w([187, 0, 0]); s.aeth.folk = alw_core::aeth_pnj::lineup(c[0], c[2]); } // les douze archétypes d'habitants, côte à côte sur l'avenue de l'est
             "naelia" => { s.player.fly = true; let _ = s.camp_do("place naelia"); let r = alw_core::aetheria::refuge(); s.player.p = w([r[0] + 3, r[1], r[2] + 3]); } // Naelia, dans son refuge de la ville basse
@@ -1255,7 +1255,7 @@ fn capture(a: &[String]) {
                 s.player.p = [lo[0] as f64 - 2.5, lo[1] as f64 + 2.4, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]; } // depuis la porte de la salle de surveillance
             "chronos" | "originel" => { // Chronos éveillé sur le toit du Temple de l'Infini ; les archives du Sanctuaire originel et leurs projections
                 let n = if k == "chronos" { 18 } else { 19 }; for q in 1..=n { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } let z = alw_core::aetheria::infini(); s.player.fly = true;
-                s.player.p = if k == "chronos" { w([9, z.toit + 3, 674]) } else { w([9, 10, 547]) }; }
+                let d = alw_core::aetheria::decalage(3); s.player.p = if k == "chronos" { w([9 + d[0], z.toit + 3, 674 + d[1]]) } else { w([9 + d[0], 10, 547 + d[1]]) }; }
             "crise" => { // la nuit sans Éther : la place du Puits, la gemme violette, la nuit
                 for q in 1..=20 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } s.player.fly = true; s.player.p = w([alw_core::aetheria::PLAZA[0] + 22, alw_core::aetheria::L0 + 9, alw_core::aetheria::PLAZA[1] - 30]); }
             "profondeurs" => { // le niveau −64 : l'anneau du récepteur, les fenêtres sur la chambre, la sentinelle
@@ -1299,7 +1299,7 @@ fn capture(a: &[String]) {
                 for q in 1..=16 { let _ = s.camp_do(&format!("quete a2_{q:02} terminee")); } let z = alw_core::aetheria::infini(); s.player.fly = true; s.player.p = w([-10, z.gp + 7, 609]); }
             "sanctuaire" | "infini" => { // le Sanctuaire interdit (l'avenue des colonnes, les rochers flottants, le temple) ; la salle des plateformes suspendues
                 for k in 1..=17 { let _ = s.camp_do(&format!("quete a2_{k:02} terminee")); } let z = alw_core::aetheria::infini(); s.player.fly = true;
-                s.player.p = if k == "sanctuaire" { w([26, z.gp + 16, 540]) } else { w([2, z.f + 5, 655]) }; }
+                let d = alw_core::aetheria::decalage(3); s.player.p = if k == "sanctuaire" { w([26 + d[0], z.gp + 16, 540 + d[1]]) } else { w([2 + d[0], z.f + 5, 655 + d[1]]) }; }
             "vision" => { // la Vision d'Éther au-dessus du poste des Gardiens : les gardes marqués d'une lueur rouge
                 for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09", "a2_10", "a2_11", "a2_12", "a2_13"] { let _ = s.camp_do(&format!("quete {q} terminee")); }
                 let f = alw_core::aetheria::world(alw_core::aetheria::citadelle().poste); s.player.fly = true; s.player.p = [f[0] as f64 + 30.0, f[1] as f64 + 14.0, f[2] as f64 + 26.0]; }
@@ -1335,7 +1335,7 @@ fn capture(a: &[String]) {
             "piquenique" => { s.player.fly = true; s.player.p = w([28, alw_core::aetheria::L0 + 4, alw_core::aetheria::PLAZA[1] + 12]); } // un pique-nique dans les jardins de la couronne du Puits
             "dessous" => { s.player.fly = true; s.player.p = w([260, 12, 640]); } // loin de l'île, en dessous de son bord : la pointe renversée et la mer de nuages
             "chute" => { s.player.fly = true; s.player.p = w([48, alw_core::aetheria::L0 - 4, alw_core::aetheria::capital_r(std::f64::consts::FRAC_PI_2) as i32 + 50]); } // hors de l'île, au sud : les canaux qui tombent dans le vide
-            "colline" => { s.player.fly = true; s.player.p = w([300, alw_core::aetheria::L0 + 6, 360]); }
+            "colline" => { s.player.fly = true; s.player.p = w([330, alw_core::aetheria::L0 + 40, 560]); } // au sud-est, au-dessus du vide : la falaise, le quartier résidentiel
             // la galerie des patrons de la capitale (aetheria::GALERIE) : « gal_<k>_face » (trois quarts avant, depuis le
             // sud-ouest, comme la vue isométrique des planches), « gal_<k>_dos » (trois quarts arrière), « gal_<k>_int »
             g if g.starts_with("gal_") => { let (k, vue) = gal_vue(g); let (cam, _) = gal_cam(k, vue); s.player.fly = true; s.creative = true; s.player.p = cam; }
@@ -1350,7 +1350,7 @@ fn capture(a: &[String]) {
             "terres" => { let l = alw_core::aetheria::LANDS[0].1; look_at(&mut s, w([l[0], alw_core::aetheria::L0 + 6, l[1]])); }
             "rue" => { let (_, f) = alw_core::aetheria::street_view(); look_at(&mut s, [f[0] as f64 + 0.5, f[1] as f64, f[2] as f64 + 0.5]); }
             "ruelle" => { let (_, f) = alw_core::aetheria::street_view_of(1, 1); look_at(&mut s, [f[0] as f64 + 0.5, f[1] as f64 + 1.0, f[2] as f64 + 0.5]); }
-            "palais" => look_at(&mut s, w([0, alw_core::aetheria::L5 + 40, 0])),
+            "palais" => { let p = alw_core::aetheria::PALACE; look_at(&mut s, w([p[0], alw_core::aetheria::L5 + 30, p[1]])) }
             g if g.starts_with("gal_") => { let (k, vue) = gal_vue(g); let (_, t) = gal_cam(k, vue); look_at(&mut s, t); }
             c if c.starts_with("cat_") => { let i: usize = c[4..].parse().unwrap_or(0); let ht = alw_core::aeth_patrons::MODELS[i].size.2; let o = alw_core::aetheria::catalogue_spot(i); look_at(&mut s, w([o[0], o[1] + ht * 2 / 5, o[2]])); }
             "puits" => look_at(&mut s, w([0, alw_core::aetheria::L0 - 8, alw_core::aetheria::PLAZA[1] - 4])),
@@ -1362,8 +1362,8 @@ fn capture(a: &[String]) {
                 if let Some(i) = s.horde.foes.iter().position(|f| Some(f.sp) == sp && f.dead == 0.0) { s.horde.foes[i].p = c; s.horde.foes[i].yaw = 0.8; s.horde.foes[i].speed = 0.0; }
                 s.player.p = [c[0] + 4.5, c[1] + 0.6, c[2] + 5.5]; look_at(&mut s, [c[0], c[1] + 2.0, c[2]]); }
             "cachots" => { let p = &alw_core::aetheria::citadelle().cachots; let (lo, hi) = (alw_core::aetheria::world(p.cellules.0), alw_core::aetheria::world(p.cellules.1)); look_at(&mut s, [hi[0] as f64, lo[1] as f64 + 1.6, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]); }
-            "sanctuaire" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([0, z.f + 10, 650])); }
-            "temple" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([0, z.f + 14, 640])); }
+            "sanctuaire" => { let z = alw_core::aetheria::infini(); let d = alw_core::aetheria::decalage(3); look_at(&mut s, w([d[0], z.f + 10, 650 + d[1]])); }
+            "temple" => { let z = alw_core::aetheria::infini(); let d = alw_core::aetheria::decalage(3); look_at(&mut s, w([d[0], z.f + 14, 640 + d[1]])); }
             "crise" => { look_at(&mut s, w([alw_core::aetheria::PLAZA[0], alw_core::aetheria::L0 + 6, alw_core::aetheria::PLAZA[1]])); }
             "decor" => { look_at(&mut s, w([51, 50, 179])); }
             k if alw_core::aeth_patrons::palais::vue(k).is_some() => { let (_, t) = alw_core::aeth_patrons::palais::vue(k).unwrap(); look_at(&mut s, w(t)); }
@@ -1371,7 +1371,7 @@ fn capture(a: &[String]) {
             "siege" => { let m = alw_core::siege::marches(); look_at(&mut s, w([m[0], m[1] + 4, m[2] - 5])); }
             "duel" => { look_at(&mut s, w(alw_core::aetheria::palais(0, 5, 8))); }
             "gouvernement" => { look_at(&mut s, w(alw_core::aetheria::palais(0, 15, 41))); }
-            "age_ordre" | "age_libres" => { look_at(&mut s, w([0, alw_core::aetheria::L5 + 3, 44])); }
+            "age_ordre" | "age_libres" => { let p = alw_core::aetheria::PALACE; look_at(&mut s, w([p[0], alw_core::aetheria::L5 + 3, p[1] + 44])); }
             "passage" => { look_at(&mut s, w(alw_core::aetheria::palais(0, 5, 3))); }
             "reunion" => { look_at(&mut s, w([alw_core::aetheria::PALACE[0], alw_core::aetheria::L5 + 2, alw_core::aetheria::PALACE[1] + 36])); }
             "quartier" => { let e = alw_core::guerre::etendards()[1].unwrap(); look_at(&mut s, w([e.pied[0], e.pied[1] + 2, e.pied[2]])); }
@@ -1381,8 +1381,8 @@ fn capture(a: &[String]) {
             "chronos" => { let c = alw_core::session::Session::chronos_centre(); let sp = alw_core::hostile::species("chronos");
                 if let Some(i) = s.horde.foes.iter().position(|f| Some(f.sp) == sp && f.dead == 0.0) { s.horde.foes[i].p = c; s.horde.foes[i].yaw = 0.7; s.horde.foes[i].speed = 0.0; }
                 look_at(&mut s, [c[0], c[1] + 2.5, c[2]]); }
-            "originel" => { look_at(&mut s, w([-2, 8, 528])); }
-            "infini" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w([18, z.f - 1, 665])); }
+            "originel" => { let d = alw_core::aetheria::decalage(3); look_at(&mut s, w([-2 + d[0], 8, 528 + d[1]])); }
+            "infini" => { let z = alw_core::aetheria::infini(); let d = alw_core::aetheria::decalage(3); look_at(&mut s, w([18 + d[0], z.f - 1, 665 + d[1]])); }
             "vision" => { let f = alw_core::aetheria::world(alw_core::aetheria::citadelle().poste); look_at(&mut s, [f[0] as f64, f[1] as f64, f[2] as f64]); s.aeth.ether = 100.0; s.aeth.pouvoirs.sel = 0; let _ = s.pouvoir(); }
             "citadelle" | "poste" => { let ci = alw_core::aetheria::citadelle(); let f = alw_core::aetheria::world(if k == "citadelle" { ci.fort } else { ci.poste }); look_at(&mut s, [f[0] as f64, f[1] as f64 + 2.0, f[2] as f64]); }
             "lave" => { let f = alw_core::aetheria::forge(); let (g, _) = f.geants[0]; let c = alw_core::aetheria::world([0, 0, 0]); look_at(&mut s, [g[0] + c[0] as f64, g[1] - 1.0, g[2] + c[2] as f64 + 11.0]); }

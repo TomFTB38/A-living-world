@@ -35,7 +35,7 @@ fn npc_a(s: &mut Session, who: &str, q: [i32; 3]) {
 /// Les cinq âges (Partie XI du cahier) : le nom de l'âge, selon la faction victorieuse (l'ordre de `FACTIONS`).
 pub const AGES: [&str; 5] = ["l'Âge d'Or", "l'Âge du Savoir", "l'Âge de Fer", "l'Âge des Libertés", "l'Âge de l'Ascension"];
 /// Le monument de l'âge, sur le parvis du palais (centre en coordonnées locales ; les pieds sur le parvis).
-pub const MONUMENT: [i32; 3] = [0, crate::aetheria::L5 + 1, 46];
+pub const MONUMENT: [i32; 3] = [crate::aetheria::PALACE[0], crate::aetheria::L5 + 1, crate::aetheria::PALACE[1] + 46];
 /// Le monument de chaque âge : un socle de 7 × 7 (pierre sculptée, puis marbre), et dessus ce que la faction a voulu
 /// montrer. Des blocs ordinaires, tous portés (pas de lumière ajoutée).
 pub fn monument(f: usize) -> Vec<([i32; 3], &'static str)> {

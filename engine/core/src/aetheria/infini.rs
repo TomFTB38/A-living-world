@@ -50,11 +50,25 @@ pub struct Infini {
     sol) ; l'autel du quatrième stabilisateur ; la faille (au-dessus de la maquette du Puits) ; ses salles (le puits, les
     archives, la salle du Puits) */ pub orig_puits: [i32; 3], pub couvercle: Vec<[i32; 3]>, pub memoires: Vec<[i32; 3]>, pub autel: [i32; 3], pub faille: [f64; 3], pub orig: [([i32; 3], [i32; 3]); 3],
 }
+impl Infini {
+    /// Décale tout ce que le récit retrouve (bâti dans l'ancien repère) vers l'emplacement du territoire.
+    pub(super) fn decale(&mut self, d: [i32; 2]) {
+        let p = |q: &mut [i32; 3]| { q[0] += d[0]; q[2] += d[1]; }; let v = |l: &mut Vec<[i32; 3]>| for q in l.iter_mut() { q[0] += d[0]; q[2] += d[1]; };
+        let bx = |b: &mut ([i32; 3], [i32; 3])| { b.0[0] += d[0]; b.0[2] += d[1]; b.1[0] += d[0]; b.1[2] += d[1]; };
+        p(&mut self.stele); bx(&mut self.rocher); v(&mut self.dalles); v(&mut self.blocs); p(&mut self.levier_puits); v(&mut self.grille_puits); v(&mut self.porte);
+        for c in &mut self.colonnes { c.a[0] += d[0]; c.a[1] += d[1]; } for c in &mut self.champs { bx(c); }
+        v(&mut self.pont); p(&mut self.dalle1); p(&mut self.bloc1); p(&mut self.sablier); p(&mut self.pivot); for l in &mut self.pierres { v(l); } v(&mut self.radeau); p(&mut self.levier_grav);
+        v(&mut self.cache); p(&mut self.cristal); v(&mut self.sceau); for c in &mut self.salles { bx(c); } p(&mut self.cadran); v(&mut self.ancres); v(&mut self.trou); bx(&mut self.arene);
+        p(&mut self.orig_puits); v(&mut self.couvercle); v(&mut self.memoires); p(&mut self.autel); self.faille[0] += d[0] as f64; self.faille[2] += d[1] as f64; for c in &mut self.orig { bx(c); }
+    }
+}
 /// La hauteur des fûts des ancres du temps : au repos, puis quand Chronos les élève (phases 2 et 3).
 pub const ANCRE_H: [i32; 2] = [2, 10];
 
 const K: usize = 3;
-fn g(u: i32, w: i32) -> Option<i32> { land_top(K, u as f64 + 0.5, w as f64 + 0.5).map(|y| y as i32) }
+/// Le Sanctuaire est bâti dans son ancien repère (avant le plan directeur), décalé d'un bloc : `D` (voir `B::decal`).
+const D: [i32; 2] = super::decalage(K);
+fn g(u: i32, w: i32) -> Option<i32> { land_top(K, (u + D[0]) as f64 + 0.5, (w + D[1]) as f64 + 0.5).map(|y| y as i32) }
 
 /// Un rocher flottant : un dessus plat (marbre), un ventre qui s'effile en pointe, des cristaux qui pendent.
 fn rocher(b: &mut B, c: [i32; 3], r: i32, seed: i32) {
@@ -124,7 +138,7 @@ fn vie(b: &mut B) {
     // des bosquets de bouleaux d'argent, des buissons, des pans de murs moussus, des grappes de cristal
     let mut pris: Vec<[i32; 2]> = Vec::new(); let mut cristaux: Vec<[i32; 3]> = Vec::new();
     for i in 0..260 { let (u, w) = (((hash_float(i, 3, 37, 1) - 0.5) * 230.0) as i32, 590 + ((hash_float(i, 3, 37, 2) - 0.5) * 230.0) as i32); if !libre(u, w) || (u.abs() < 58 && (626..656).contains(&w)) { continue; } let Some(y) = g(u, w) else { continue };
-        if super::land_r(K, ((w - super::LANDS[K].1[1]) as f64).atan2((u - super::LANDS[K].1[0]) as f64)) - ((u - super::LANDS[K].1[0]) as f64).hypot((w - super::LANDS[K].1[1]) as f64) < 6.0 { continue; }
+        if super::land_r(K, ((w - super::LANDS_AVANT[K][1]) as f64).atan2((u - super::LANDS_AVANT[K][0]) as f64)) - ((u - super::LANDS_AVANT[K][0]) as f64).hypot((w - super::LANDS_AVANT[K][1]) as f64) < 6.0 { continue; }
         if pris.iter().any(|a| (a[0] - u).abs() < 6 && (a[1] - w).abs() < 6) { continue; } let h = hash_float(i, 3, 37, 3); let bosquet = super::noise().n2(u as f64 / 40.0 + 3.0, w as f64 / 40.0) > 0.1;
         if bosquet && h < 0.6 { bouleau(b, u, y + 1, w, h * 1.6); pris.push([u, w]); }
         else if h < 0.3 { let r = 1 + (h * 10.0) as i32 % 2; b.put([u - r, y + 1, w - 1], [u + r, y + 1, w + 1], "beech_leaves_deep"); b.put([u - 1, y + 1, w - r], [u + 1, y + 1, w + r], "beech_leaves_deep"); pris.push([u, w]); }

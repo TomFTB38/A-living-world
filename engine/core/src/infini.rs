@@ -44,7 +44,7 @@ pub fn mechs() -> Mech {
     // le radeau : il va et vient le long du gouffre, deux cases par cran
     m.dials.push(Dial { name: format!("{TAG}radeau"), n: 5, draw: (0..5).map(|k| s.radeau.iter().map(|q| (w([q[0], q[1], q[2] + 2 * k]), bras)).collect()).collect(), auto: RADEAU_T, swing: true, carry: true, ..Default::default() });
     // les blocs d'Éther reviennent à leur place quand on s'éloigne (tant que la porte, ou le pont, n'en a pas besoin)
-    m.homes.push(Home { min: world([-44, s.gp - 10, 586]), max: world([44, s.gp + 24, 626]), homes: s.blocs.iter().map(|q| w(*q)).collect(), keep: format!("{TAG}porte") });
+    let dd = crate::aetheria::decalage(3); m.homes.push(Home { min: world([-44 + dd[0], s.gp - 10, 586 + dd[1]]), max: world([44 + dd[0], s.gp + 24, 626 + dd[1]]), homes: s.blocs.iter().map(|q| w(*q)).collect(), keep: format!("{TAG}porte") });
     let r1 = wb(s.salles[1]); m.homes.push(Home { min: r1.0, max: r1.1, homes: vec![w(s.bloc1)], keep: format!("{TAG}pont") });
     let hint = |m: &mut Mech, b: ([i32; 3], [i32; 3]), t: &str| { let b = wb(b); m.hints.push(Hint { min: b.0, max: b.1, text: t.into(), shown: false, xp: 0.0 }) };
     hint(&mut m, s.salles[0], "Trois dalles serties de runes devant la porte du temple. Quelque part alentour, trois blocs d'Éther attendent qu'on les y pose.");

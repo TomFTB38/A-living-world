@@ -1156,7 +1156,7 @@ fn far_water(c: &crate::gen::Column) -> [f64; 3] {
 /// leurs tranches en gradins. On ne peut pas l'atteindre (c'est l'abîme), on la voit seulement, comme le relief lointain.
 fn aeth_tips(cx0: f64, cz0: f64) -> (Vec<u8>, usize) {
     let mut o = VBuf::new(120_000); o.scale = FAR_SCALE;
-    let c = crate::aetheria::DIMS[0].center; const S: i32 = 4; const R: i32 = 920; let n = 2 * R / S; let m = (n + 2) as usize;
+    let c = crate::aetheria::DIMS[0].center; const S: i32 = 4; const R: i32 = 1250; let n = 2 * R / S; let m = (n + 2) as usize;
     let (bx0, bz0) = (c[0] as f64 - R as f64, c[1] as f64 - R as f64); // coin de la grille, dans le monde
     let mut tip = vec![f64::NAN; m * m]; // le fond de chaque colonne, NAN là où il n'y a rien à dessiner (pas de terre, ou les chunks y suffisent)
     for j in 0..m { for i in 0..m { let (x, z) = (bx0 + (i as f64 - 1.0) * S as f64 + 2.0, bz0 + (j as f64 - 1.0) * S as f64 + 2.0);

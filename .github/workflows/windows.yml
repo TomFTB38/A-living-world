@@ -361,63 +361,11 @@ jobs:
           shot ultra -38.5 53 0.5 -20 52 -30 16.4 8 1280 720 2048 ultra
           shot basse -38.5 53 0.5 -20 52 -30 16.4 6 1280 720 1536 basse
           shot aeth_vue -38.5 53 0.5 -20 52 -30 16.5 12 1280 720 4096 aeth_vue
-          shot aeth_haut -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 6144 aeth_haut
-          shot aeth_pont -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 6144 aeth_pont
-          shot aeth_terres -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 6144 aeth_terres
-          shot aeth_colline -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 6144 aeth_colline
-          shot aeth_rue -38.5 53 0.5 -20 52 -30 16.5 10 1280 720 4096 aeth_rue
-          shot aeth_ruelle -38.5 53 0.5 -20 52 -30 16.5 8 1280 720 4096 aeth_ruelle
-          shot aeth_puits -38.5 53 0.5 -20 52 -30 16.5 8 1280 720 4096 aeth_puits
+          shot aeth_haut -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 4096 aeth_haut
           shot aeth_palais -38.5 53 0.5 -20 52 -30 16.5 12 1280 720 4096 aeth_palais
-          shot aeth_chute -38.5 53 0.5 -20 52 -30 16.5 12 1280 720 4096 aeth_chute
-          shot aeth_dessous -38.5 53 0.5 -20 52 -30 16.5 12 1280 720 4096 aeth_dessous
-          shot aeth_pnj -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_pnj
-          shot aeth_piquenique -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_piquenique
-          shot aeth_naelia -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_naelia
-          shot aeth_labo -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_labo
-          shot aeth_origines -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_origines
-          shot aeth_forge -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_forge
-          shot aeth_volcan -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_volcan
-          shot aeth_antre -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_antre
-          shot aeth_bouclier -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_bouclier
-          shot aeth_lave -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_lave
-          shot aeth_citadelle -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_citadelle
-          shot aeth_poste -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_poste
-          shot aeth_cachots -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_cachots
-          shot aeth_fosse -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_fosse
-          shot aeth_vision -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_vision
-          shot aeth_sanctuaire -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_sanctuaire
-          shot aeth_temple -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_temple
-          shot aeth_infini -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_infini
-          shot aeth_chronos -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_chronos
-          shot aeth_originel -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_originel
-          shot aeth_crise -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_crise
-          shot aeth_profondeurs -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_profondeurs
-          shot aeth_noyau -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_noyau
-          shot aeth_azrael -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_azrael
-          shot aeth_reunion -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_reunion
-          shot aeth_quartier -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_quartier
-          shot aeth_siege -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_siege
-          shot aeth_duel -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_duel
-          shot aeth_gal_57_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_57_face
-          shot aeth_gal_72_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_72_face
-          shot aeth_gal_75_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_75_face
-          shot aeth_gal_93_face -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gal_93_face
-          shot aeth_gouvernement -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_gouvernement
-          shot aeth_age_ordre -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_ordre
-          shot aeth_age_libres -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_age_libres
-          shot aeth_passage -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_passage
-          shot aeth_maison -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_maison
-          shot aeth_palais_facade -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_facade
-          shot aeth_palais_hall -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_hall
-          shot aeth_palais_conseil -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_conseil
-          shot aeth_palais_trone -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_trone
-          shot aeth_palais_archives -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_archives
-          shot aeth_palais_chambre -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_chambre
-          shot aeth_palais_jardin -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_jardin
-          shot aeth_palais_sanctuaire -38.5 53 0.5 -20 52 -30 13.5 6 1280 720 2048 aeth_palais_sanctuaire
-          shot aeth_decor -38.5 53 0.5 -20 52 -30 15.5 6 1280 720 2048 aeth_decor
-          shot aeth_primordiale -38.5 53 0.5 -20 52 -30 13.5 10 1280 720 4096 aeth_primordiale
+          shot aeth_puits -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_puits
+          shot aeth_rue -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_rue
+          shot aeth_colline -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 4096 aeth_colline
           shot minimale -38.5 53 0.5 -20 52 -30 16.4 5 1280 720 1024 minimale
           shot haute -38.5 53 0.5 -20 52 -30 16.4 8 1280 720 4096 haute
           shot pluie -62 47 -55 -54 42 -51 16.4 4 1280 720 2048 pluie

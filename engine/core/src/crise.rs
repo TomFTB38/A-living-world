@@ -10,7 +10,7 @@
 //! 4. évacuer l'hospice en feu : quatre malades, avant que le toit ne cède.
 //! Le nombre de survivants (et l'estime des rebelles de Kessa ou des Gardiens) dépend de ces choix et de la vitesse.
 //! Le compte est gardé dans les relations du récit (`aeth_survivants`, `gardiens`) : il survit à la sauvegarde.
-use crate::aetheria::{capital_top, placed_near, refuge, walk_level, world, PALACE, PLAZA, L0};
+use crate::aetheria::{capital_top, placed_near, refuge, walk_level, world, PLAZA, L0};
 use crate::blocks::{by_name, Id, BLOCKS};
 use crate::hostile::Ai;
 use crate::player::Voxels;
@@ -33,7 +33,7 @@ pub struct Crise { /** les relais en recharge (s restantes, 0 : rien ; <0 : rech
 
 /// Les trois relais d'Éther, sur la chaussée des avenues ouest, nord et est (le pied du fût, local).
 pub fn relais() -> [[i32; 3]; 3] {
-    [(-160, 5), (5, -160), (160, -5)].map(|(u, w)| { let y = capital_top(u as f64 + 0.5, w as f64 + 0.5).map_or(L0, |t| t.0 as i32); [u, y + 1, w] })
+    [(-160, 15), (5, -160), (160, -14)].map(|(u, w)| { let y = capital_top(u as f64 + 0.5, w as f64 + 0.5).map_or(L0, |t| t.0 as i32); [u, y + 1, w] })
 }
 /// La case du cristal d'un relais, celle de son levier (local).
 pub fn relais_cristal(k: usize) -> [i32; 3] { let r = relais()[k]; [r[0], r[1] + 5, r[2]] }
@@ -62,7 +62,7 @@ impl Session {
     /// La crise est en cours : la gemme violette, les rues vides.
     pub fn crise_active(&self) -> bool { self.flag("aeth_crise") && !self.flag("aeth_crise_finie") }
     /// Dans la capitale ?
-    pub fn dans_la_cite(&self) -> bool { let c = world([PALACE[0], 0, PALACE[1]]); let (du, dw) = (self.player.p[0] - c[0] as f64, self.player.p[2] - c[2] as f64); self.in_aetheria() && du.hypot(dw) < crate::aetheria::capital_r(dw.atan2(du)) + 15.0 }
+    pub fn dans_la_cite(&self) -> bool { let c = world([0, 0, 0]); let (du, dw) = (self.player.p[0] - c[0] as f64, self.player.p[2] - c[2] as f64); self.in_aetheria() && du.hypot(dw) < crate::aetheria::capital_r(dw.atan2(du)) + 15.0 }
     fn survivants(&mut self, n: i32) { *self.camp.rel.entry("aeth_survivants".into()).or_insert(0) += n; self.dirty = true; }
     /// Des automates corrompus autour d'un point (monde), tout de suite à la poursuite du joueur.
     fn lacher(&mut self, autour: [f64; 3], n: usize, r: f64, g: u32) {

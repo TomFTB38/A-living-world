@@ -53,49 +53,49 @@ pub fn dim_at(x: f64, z: f64) -> Option<&'static Dim> { DIMS.iter().find(|d| (x 
 pub fn inside(x: f64, z: f64) -> bool { dim_at(x, z).is_some_and(|d| d.id == "aetheria") }
 const C: [i32; 2] = DIMS[0].center;
 
-/// Les niveaux de la capitale : la ville basse (et les ponts), la ville moyenne, la ville haute, le palais.
-/// La cité est une colline : six terrasses de neuf blocs, serrées, chacune tenue par un haut mur blanc et or, qui montent
-/// jusqu'au palais adossé à la falaise nord ; plus on monte, plus le quartier est riche. L0 la ville
-/// basse (le peuple, les marchés, le port des ponts), L1 les artisans et les citoyens, L2 les notables et les jardins,
-/// L3 le savoir et les temples, L4 le pouvoir et les grandes demeures, L5 le palais.
+/// Les niveaux de la capitale (plan directeur V2.1, coupe de l'île) : L0 la terrasse basse (le Portail des Mondes au sud ; la
+/// place du Puits d'Éther, au fond de son gouffre, au centre), L1 les habitations populaires et l'agriculture, L2 les
+/// commerces, l'artisanat et la culture, L3 les institutions, les sciences, la défense et l'énergie, L4 les villas
+/// aristocratiques et les temples, L5 le palais. Chaque terrasse est tenue par un haut mur blanc et or.
 pub const L0: i32 = 22; pub const L1: i32 = 30; pub const L2: i32 = 38; pub const L3: i32 = 46; pub const L4: i32 = 54; pub const L5: i32 = 62;
-/// La hauteur d'une terrasse (huit blocs : l'île est assez basse pour que le palais monte jusqu'au plafond du monde).
+/// La hauteur d'une terrasse.
 pub const STEP: i32 = 8;
-/// Les limites des terrasses : la distance au palais (déformée en lobes), de la plus haute à la plus basse.
-const TIERS: [(f64, i32); 5] = [(76.0, L5), (110.0, L4), (142.0, L3), (171.0, L2), (200.0, L1)];
-/// Le centre du palais, en coordonnées locales (le centre de la dimension en 0, 0 ; le nord vers les z négatifs).
-pub const PALACE: [i32; 2] = [0, 0];
-/// La place d'arrivée (au sud, sur la grande avenue qui mène au pont du sud), la plate-forme qui la domine (à l'ouest de
-/// l'avenue), le portail dimensionnel (à l'est ; son origine : le milieu de son bord nord, au sol ; il regarde vers le sud)
-/// et la case où l'on se tient sous son arche.
-pub const PLAZA: [i32; 2] = [0, 248];
-/// L'hôtel du Conseil : au nord-ouest du palais, entre les avenues de l'ouest et du nord.
-pub const HALL_CONSEIL: [i32; 2] = [-88, -52];
-pub const PLATFORM: [i32; 3] = [-34, L0 + 14, 253];
-pub const PORTAL_O: [i32; 3] = [48, L0 + 1, 217];
+/// Le centre de l'île (local 0, 0) : la place du Puits d'Éther, au fond de son gouffre (le nord vers les z négatifs).
+pub const PLAZA: [i32; 2] = [0, 0];
+/// Le centre du palais de l'Éternité, adossé à la falaise nord.
+pub const PALACE: [i32; 2] = [0, -380];
+/// La place d'arrivée, au sud de l'île : le Portail des Mondes (son origine : le milieu de son bord nord, au sol ; il regarde
+/// vers le sud), la plate-forme qui la domine (à l'ouest de l'axe), la case où l'on se tient sous l'arche.
+pub const ARRIVEE: [i32; 2] = [0, 430];
+pub const PLATFORM: [i32; 3] = [ARRIVEE[0] - 34, L0 + 14, ARRIVEE[1] + 5];
+pub const PORTAL_O: [i32; 3] = [ARRIVEE[0] + 48, L0 + 1, ARRIVEE[1] - 31];
 pub const RETURN_PAD: [i32; 3] = [PORTAL_O[0], PORTAL_O[1] + 4, PORTAL_O[2] + 19];
-/// Un endroit de la place, à l'écart du portail.
+/// L'hôtel du Conseil : dans le quartier institutionnel, à l'ouest de l'axe monumental.
+pub const HALL_CONSEIL: [i32; 2] = [-70, -205];
+/// Un endroit de la place du Puits, à l'écart du puits.
 pub const PLAZA_SPOT: [i32; 3] = [PLAZA[0] + 12, L0 + 1, PLAZA[1] + 3];
-/// Les quatre territoires : nom, centre local, rayon moyen.
-/// Chacun au bout d'un pont droit, à l'ouest, au nord, à l'est et au sud de la capitale (les ponts suivent les axes :
-/// leurs balustrades, leurs portes restent droites).
-pub const LANDS: [(&str, [i32; 2], f64); 4] = [("les terres corrompues", [-570, 0], 125.0), ("la forge des Titans", [0, -580], 150.0), ("la citadelle rebelle", [590, 0], 120.0), ("le sanctuaire interdit", [0, 590], 125.0)];
-/// Le décalage de chaque pont par rapport au centre, en travers de son cap : aucun, les quatre ponts sont dans l'axe des
-/// quatre grandes avenues (nord, sud, est, ouest) qui partent du palais.
-pub const BRIDGE_OFF: [i32; 4] = [0, 0, 0, 0];
+/// Les quatre territoires : nom, centre local, rayon moyen. Chacun au bout d'un pont droit (plan directeur) : le pont I à
+/// l'ouest, le pont II au nord-est (au bout du quartier aristocratique), le pont III à l'est, le pont IV au sud-ouest.
+pub const LANDS: [(&str, [i32; 2], f64); 4] = [("les terres corrompues", [-860, 60], 125.0), ("la forge des Titans", [330, -700], 150.0), ("la citadelle rebelle", [815, 235], 120.0), ("le sanctuaire interdit", [-330, 675], 125.0)];
+/// Où chaque territoire était avant le plan directeur : le Sanctuaire interdit est bâti dans ce repère-là (ses ouvrages sont
+/// décalés d'un bloc, voir `decalage`).
+pub const LANDS_AVANT: [[i32; 2]; 4] = [[-570, 0], [0, -580], [590, 0], [0, 590]];
+/// Le décalage d'un territoire depuis son ancien emplacement.
+pub const fn decalage(k: usize) -> [i32; 2] { [LANDS[k].1[0] - LANDS_AVANT[k][0], LANDS[k].1[1] - LANDS_AVANT[k][1]] }
+/// Le décalage de chaque pont par rapport au centre, en travers de son cap (voir `bridge_pt`).
+pub const BRIDGE_OFF: [i32; 4] = [-60, 330, 235, 330];
 /// Le cap de chaque pont depuis le centre (0 : ouest, 1 : nord, 2 : est, 3 : sud).
 pub const BRIDGE_DIR: [[i32; 2]; 4] = [[-1, 0], [0, -1], [1, 0], [0, 1]];
-/// Les avenues : leur cap depuis le palais (radians, 0 vers le sud, en tournant vers l'est) — les quatre points cardinaux.
-const AVENUES: [f64; 4] = [0.0, std::f64::consts::FRAC_PI_2, std::f64::consts::PI, -std::f64::consts::FRAC_PI_2];
-/// Le profil d'une grande avenue, depuis son axe : la chaussée et ses promenades (jusqu'à 8,5 blocs, aussi large que le
-/// tablier des ponts), le canal (de 9 à 11), sa margelle (jusqu'à 12).
-pub const AV_ROAD: f64 = 8.5; pub const AV_CANAL: f64 = 11.0; pub const AV_HALF: f64 = 12.0;
+/// Le profil de l'axe monumental, depuis son axe : la chaussée et ses promenades (jusqu'à 8,5 blocs), le canal (de 9 à
+/// 11), sa margelle (jusqu'à 12). Les autres avenues : une chaussée de onze blocs et ses bordures sculptées (jusqu'à 6).
+pub const AV_ROAD: f64 = 8.5; pub const AV_CANAL: f64 = 11.0; pub const AV_HALF: f64 = 12.0; pub const AV2_ROAD: f64 = 5.0; pub const AV2_HALF: f64 = 6.0;
 
 fn noise() -> &'static Noise { static N: OnceLock<Noise> = OnceLock::new(); N.get_or_init(|| Noise::new(0x7AE7)) }
 pub(crate) fn id(n: &str) -> Id { by_name(n).unwrap_or_else(|| panic!("bloc inconnu : {n}")) }
 
-/// Le rayon de la capitale dans la direction `a` (vue du centre) : une masse irrégulière, plus longue d'est en ouest.
-pub fn capital_r(a: f64) -> f64 { 300.0 + 22.0 * (2.0 * a + 0.6).sin() + 14.0 * (3.0 * a + 2.2).sin() + 7.0 * (7.0 * a + 1.0).sin() }
+/// Le rayon de l'île dans la direction `a` (vue du centre) : un plateau irrégulier d'environ 1 200 blocs d'est en ouest et
+/// 1 000 du nord au sud.
+pub fn capital_r(a: f64) -> f64 { let e = 1.0 / ((a.cos() / 600.0).powi(2) + (a.sin() / 500.0).powi(2)).sqrt(); e * (1.0 + 0.035 * (2.0 * a + 0.6).sin() + 0.025 * (3.0 * a + 2.2).sin() + 0.012 * (7.0 * a + 1.0).sin()) }
 fn land_r(k: usize, a: f64) -> f64 { let r = LANDS[k].2; let base = r * (1.0 + 0.16 * (2.0 * a + k as f64).sin() + 0.1 * (3.0 * a + 1.7 * k as f64).sin() + 0.05 * (6.0 * a + k as f64 * 0.5).sin());
     if k != 1 { return base; }
     // la Forge des Titans : l'île s'étend jusqu'au pied de son grand volcan (le cercle de sa base, vu depuis le centre)
@@ -112,6 +112,7 @@ const LACS: [([i32; 2], f64); 3] = [([78, -14], 9.0), ([-80, -12], 10.0), ([44, 
 /// et le niveau où affleure la lave, s'il y en a là.
 fn forge_relief(u: f64, w: f64) -> (f64, Option<f64>) {
     let c = LANDS[1].1; let (x, z) = (u - c[0] as f64, w - c[1] as f64); let (mut h, mut lava) = (0.0, None::<f64>);
+    let (u, w) = (u - decalage(1)[0] as f64, w - decalage(1)[1] as f64);
     let (vc, vr, vh, cr, cd) = VOLCAN; let dv = (x - vc[0] as f64).hypot(z - vc[1] as f64);
     if dv < vr { let t = 1.0 - dv / vr; let rough = 3.0 * noise().n2(u / 9.0 + 40.0, w / 9.0) * t + 5.0 * noise().n2((z - vc[1] as f64).atan2(x - vc[0] as f64) * 3.0, dv / 14.0) * t;
         let rim = vh * (1.0 - cr / vr).powf(1.5);
@@ -123,38 +124,73 @@ fn forge_relief(u: f64, w: f64) -> (f64, Option<f64>) {
 }
 /// Le niveau (absolu) où affleure la lave en (u, w) local, dans la Forge : le cratère, les petits volcans, les lacs.
 pub fn forge_lava(u: f64, w: f64) -> Option<i32> { let base = land_base(1, u, w)?; forge_relief(u, w).1.map(|l| (base + l).floor() as i32) }
-/// Distance au palais, déformée : les terrasses dessinent des lobes, pas des anneaux.
-fn terrace_d(u: f64, w: f64) -> f64 { let (du, dw) = (u - PALACE[0] as f64, w - PALACE[1] as f64); let a = dw.atan2(du); du.hypot(dw) * (1.0 + 0.07 * (3.0 * a + 0.8).sin() + 0.03 * (5.0 * a + 2.0).sin()) + 3.0 * noise().n2(u / 40.0, w / 40.0) }
-/// Le niveau en marches (hors avenues) et en rampe douce (sur les avenues : un demi-bloc par pas).
-fn level_of(d: f64) -> i32 { TIERS.iter().find(|t| d < t.0).map_or(L0, |t| t.1) }
-fn ramp_of(d: f64) -> f64 {
-    // une rampe de dix-huit pas (un demi-bloc par pas) de part et d'autre de chaque mur de terrasse
-    for (k, (at, hi)) in TIERS.iter().enumerate() { let lo = TIERS.get(k + 1).map_or(L0, |t| t.1); let t = (at + 9.0 - d) / 18.0; if (0.0..=1.0).contains(&t) { return lo as f64 + (hi - lo) as f64 * t; } }
-    level_of(d) as f64
-}
-/// Sur une avenue ? (à moins de `half` blocs de son axe, au-delà du palais)
-fn on_avenue(u: f64, w: f64, half: f64) -> bool {
-    av_dist(u, w).is_some_and(|p| p <= half)
-}
-/// La distance à l'axe de la grande avenue la plus proche (au-delà du palais), s'il y en a une à moins de quinze blocs.
-pub(crate) fn av_dist(u: f64, w: f64) -> Option<f64> {
-    let (du, dw) = (u - PALACE[0] as f64, w - PALACE[1] as f64); if du.hypot(dw) < 50.0 { return None; }
-    AVENUES.iter().filter_map(|a| { let (s, c) = (a.sin(), a.cos()); (du * s + dw * c > 0.0).then(|| (du * c - dw * s).abs()) }).filter(|p| *p < 15.0).reduce(f64::min)
-}
 
+/// Les douze quartiers du plan directeur (V2.1) : numéro, nom, centre (local), niveau de leur terrasse (0 à 5).
+pub const QUARTIERS: [(u8, &str, [i32; 2], i32); 12] = [
+    (1, "royal", [0, -330], 5), (2, "institutionnel", [0, -195], 3), (3, "aristocratique", [300, -250], 4), (4, "résidentiel", [300, 285], 1),
+    (5, "commercial", [-320, 110], 2), (6, "artisanal", [310, 110], 2), (7, "scientifique", [-325, -65], 3), (8, "militaire", [320, -60], 3),
+    (9, "sacré", [-305, -250], 4), (10, "culturel", [0, 215], 2), (11, "agricole", [-300, 285], 1), (12, "énergétique", [0, 0], 3)];
+/// Le quartier d'un point (son indice dans `QUARTIERS`) : le centre le plus proche, les limites ondulées.
+pub fn quartier_de(u: f64, w: f64) -> usize {
+    let (du, dw) = (40.0 * noise().n2(u / 90.0 + 11.0, w / 90.0), 40.0 * noise().n2(u / 90.0, w / 90.0 - 23.0)); let (u, w) = (u + du, w + dw);
+    (0..12).min_by(|&a, &b| { let d = |k: usize| { let c = QUARTIERS[k].2; let s = if k == 11 { 0.62 } else { 1.0 }; (u - c[0] as f64).hypot(w - c[1] as f64) / s }; d(a).partial_cmp(&d(b)).unwrap() }).unwrap()
+}
+/// Le niveau continu du plateau (0 à 5) : chaque quartier tire le sol vers le niveau de sa terrasse, la place d'arrivée vers
+/// la terrasse basse ; les terrasses sont ce niveau arrondi, les avenues le suivent en rampe.
+fn niveau_continu(u: f64, w: f64) -> f64 {
+    let (mut s, mut k) = (0.0, 0.0);
+    for (c, l) in QUARTIERS.iter().map(|q| (q.2, q.3 as f64)).chain([(ARRIVEE, 0.0)]) { let d2 = (u - c[0] as f64).powi(2) + (w - c[1] as f64).powi(2); let p = 1.0 / (d2 + 900.0).powi(2); s += p * l; k += p; }
+    (s / k + 0.3 * noise().n2(u / 70.0 - 7.0, w / 70.0 + 5.0)).clamp(0.0, 5.0)
+}
+/// Le gouffre du Puits : la place (rayon 30) au fond, à la terrasse basse, puis trois gradins de seize blocs qui remontent
+/// jusqu'à la ville haute.
+const GOUFFRE: f64 = 30.0; const GRADIN: f64 = 16.0; const GOUFFRE_R: f64 = GOUFFRE + 3.0 * GRADIN;
+fn dans_le_palais(u: f64, w: f64) -> bool { (u - PALACE[0] as f64).abs() <= 62.0 && w <= PALACE[1] as f64 + 60.0 && w >= PALACE[1] as f64 - 60.0 }
+/// La terrasse en ce point (0 à 5), hors avenues.
+fn terrasse(u: f64, w: f64) -> i32 {
+    if dans_le_palais(u, w) { return 5; }
+    let q = niveau_continu(u, w).round() as i32; let r = (u - PLAZA[0] as f64).hypot(w - PLAZA[1] as f64);
+    if r < GOUFFRE_R { q.min(1 + ((r - GOUFFRE) / GRADIN).floor() as i32).max(0) } else { q }
+}
+/// La hauteur d'une avenue en ce point : le niveau de la terrasse, sauf de part et d'autre d'un mur de terrasse, où elle
+/// monte en rampe douce (au plus un demi-bloc par pas) ; dans le gouffre, une seule rampe de la place jusqu'en haut.
+fn rampe(u: f64, w: f64) -> f64 {
+    if dans_le_palais(u, w) { return L5 as f64; }
+    let r = (u - PLAZA[0] as f64).hypot(w - PLAZA[1] as f64);
+    if r < GOUFFRE_R + 2.0 { return L0 as f64 + ((r - GOUFFRE + 3.0) * 0.5).clamp(0.0, 3.0 * STEP as f64); }
+    let t = niveau_continu(u, w); let g = (niveau_continu(u + 1.0, w) - niveau_continu(u - 1.0, w)).hypot(niveau_continu(u, w + 1.0) - niveau_continu(u, w - 1.0)) / 2.0;
+    let j = t.floor(); let x = t - (j + 0.5); let d = (9.0 * g).clamp(0.06, 0.5); let hi = (j + 1.0).min(5.0);
+    let f = ((x + d) / (2.0 * d)).clamp(0.0, 1.0); L0 as f64 + STEP as f64 * (j + (hi - j) * f)
+}
+/// Les grandes voies du plan : d'un point à un autre (local), et leur genre (0 l'axe monumental, 1 une avenue). L'axe
+/// monumental va du Portail des Mondes au parvis du palais en traversant la place du Puits ; les avenues rayonnent de la
+/// place vers les quatre ponts et les quartiers.
+const VOIES: [([f64; 2], [f64; 2], u8); 8] = [
+    ([0.0, 405.0], [0.0, -318.0], 0),
+    ([0.0, 0.0], [-700.0, 60.0], 1), ([0.0, 0.0], [700.0, -60.0], 1), ([0.0, 0.0], [700.0, 235.0], 1), ([0.0, 0.0], [330.0, -460.0], 1),
+    ([0.0, 0.0], [-430.0, -365.0], 1), ([0.0, 0.0], [-330.0, 480.0], 1), ([0.0, 0.0], [380.0, 440.0], 1)];
+/// Les anneaux : autour du gouffre (rayon 86), et la grande ceinture entre les quartiers (une ellipse).
+const ANNEAUX: [(f64, f64); 2] = [(86.0, 86.0), (255.0, 218.0)];
+/// La distance à l'axe de la voie la plus proche, et son genre, s'il y en a une à moins de quinze blocs.
+pub(crate) fn av_dist(u: f64, w: f64) -> Option<(f64, u8)> {
+    if (u - PLAZA[0] as f64).hypot(w - PLAZA[1] as f64) < GOUFFRE - 2.0 { return None; }
+    let mut best: Option<(f64, u8)> = None; let mut prend = |p: f64, k: u8| { if p < 15.0 && best.is_none_or(|b| p - if k == 0 { 6.0 } else { 0.0 } < b.0 - if b.1 == 0 { 6.0 } else { 0.0 }) { best = Some((p, k)); } };
+    for (a, b, k) in VOIES { let (dx, dz) = (b[0] - a[0], b[1] - a[1]); let l2 = dx * dx + dz * dz; let t = (((u - a[0]) * dx + (w - a[1]) * dz) / l2).clamp(0.0, 1.0);
+        prend((u - a[0] - t * dx).hypot(w - a[1] - t * dz), k); }
+    for (rx, rw) in ANNEAUX { let f = ((u / rx).powi(2) + (w / rw).powi(2)).sqrt(); if f > 0.01 { prend((f - 1.0).abs() * u.hypot(w) / f, 1); } }
+    best
+}
+/// Sur une voie ? (sur sa chaussée ou ses bordures)
+fn on_avenue(u: f64, w: f64) -> bool { av_dist(u, w).is_some_and(|(p, k)| p <= if k == 0 { AV_HALF } else { AV2_HALF }) }
 
-/// Le dessus de l'île de la capitale en ce point (local), s'il y a de l'île : (hauteur du sol, est-ce une avenue).
+/// Le dessus de l'île de la capitale en ce point (local), s'il y a de l'île : (hauteur du sol, est-ce une voie — avenue,
+/// place pavée).
 pub fn capital_top(u: f64, w: f64) -> Option<(f64, bool)> {
     let r = u.hypot(w); if r > capital_r(w.atan2(u)) { return None; }
-    if (u - PLAZA[0] as f64).hypot(w - PLAZA[1] as f64) < 30.0 || (u - PORTAL_O[0] as f64).abs() <= 21.0 && w >= PORTAL_O[2] as f64 - 1.0 && w <= PLAZA[1] as f64 + 12.0
+    // la place du Puits, la place d'arrivée, le portail, la plate-forme : plates, à la terrasse basse
+    if (u - PLAZA[0] as f64).hypot(w - PLAZA[1] as f64) < GOUFFRE || (u - ARRIVEE[0] as f64).hypot(w - ARRIVEE[1] as f64) < 32.0 || (u - PORTAL_O[0] as f64).abs() <= 21.0 && w >= PORTAL_O[2] as f64 - 1.0 && w <= ARRIVEE[1] as f64 + 12.0
         || (u - PLATFORM[0] as f64).abs() <= 10.0 && w >= PLATFORM[2] as f64 - 36.0 && w <= PLATFORM[2] as f64 + 10.0 { return Some((L0 as f64, true)); }
-    let d = terrace_d(u, w); if on_avenue(u, w, AV_HALF) { Some((ramp_of(d), true)) } else { Some(((level_of(d) + relief(u, w, d)) as f64, false)) }
-}
-/// Le relief d'une terrasse : çà et là une butte d'un étage plus haute, ou une place en contrebas d'un étage — sauf au
-/// sommet (le palais et la ville haute restent les plus hauts), sur les avenues, à la place d'arrivée et au bord de l'île.
-fn relief(u: f64, w: f64, d: f64) -> i32 {
-    let base = level_of(d); if base >= L4 || d < 84.0 || u.hypot(w) > capital_r(w.atan2(u)) - 14.0 { return 0; }
-    let n = noise().n2(u / 46.0 + 31.0, w / 46.0 - 17.0); if n > 0.4 { STEP } else if n < -0.45 && base > L0 { -STEP } else { 0 }
+    if on_avenue(u, w) && !dans_le_palais(u, w) { Some(((rampe(u, w) * 2.0).floor() / 2.0, true)) } else { Some((L0 as f64 + (STEP * terrasse(u, w)) as f64, false)) }
 }
 pub fn land_top(k: usize, u: f64, w: f64) -> Option<f64> {
     let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = du.hypot(dw); if r > land_r(k, dw.atan2(du)) { return None; }
@@ -163,22 +199,25 @@ pub fn land_top(k: usize, u: f64, w: f64) -> Option<f64> {
 /// Le relief doux d'un territoire, avant ce qu'y ajoute la Forge.
 fn land_base(k: usize, u: f64, w: f64) -> Option<f64> {
     let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = du.hypot(dw); if r > land_r(k, dw.atan2(du)) { return None; }
+    // le relief est tiré dans l'ancien repère du territoire (il n'a pas changé en s'éloignant de la capitale)
+    let (u, w) = (u - decalage(k)[0] as f64, w - decalage(k)[1] as f64);
     let hill = (noise().n2(u / 70.0 + k as f64 * 9.0, w / 70.0) * 0.5 + 0.5) * [6.0, 9.0, 12.0, 8.0][k] * (r / 60.0).min(1.0); Some(L0 as f64 + hill)
 }
 
 /// Une boîte de blocs (bornes incluses), en coordonnées locales.
 #[derive(Clone, Copy)] pub(crate) struct Piece { a: [i32; 3], b: [i32; 3], id: Id }
-struct Layout { pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle, inf: Infini, prof: Profondeurs }
+struct Layout { cad: Vec<Inst>, pieces: Vec<Piece>, grid: std::collections::HashMap<(i32, i32), Vec<u32>>, gates: Vec<Gate>, placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle, inf: Infini, prof: Profondeurs }
 /// Un édifice que la corruption ronge (les Terres corrompues) : son emprise locale, le niveau de son sol, sa hauteur.
 #[derive(Clone, Copy)] struct Ruin { r: [i32; 4], y: i32, h: i32, seed: i32, /** brûlé et abandonné (la Citadelle), pas rongé par la corruption : pas de cristal */ burnt: bool }
 /// Une porte de pont : la barrière (les cases d'énergie, à ôter à l'ouverture) et la zone protégée autour.
 #[derive(Clone)] pub struct Gate { pub barrier: Vec<[i32; 3]>, pub zone: ([i32; 3], [i32; 3]) }
 
-pub(crate) struct B { pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle, inf: Infini, prof: Profondeurs }
+pub(crate) struct B { /** le plan cadastral de la capitale */ pub(crate) cad: Vec<Inst>, /** un décalage ajouté à tout ce qu'on pose (un territoire bâti dans son ancien repère) */ pub(crate) decal: [i32; 2], pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle, inf: Infini, prof: Profondeurs }
 impl B {
-    pub(crate) fn put_id(&mut self, a: [i32; 3], b: [i32; 3], id: Id) { self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
-    pub(crate) fn put(&mut self, a: [i32; 3], b: [i32; 3], n: &str) { let id = id(n); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
-    pub(crate) fn air(&mut self, a: [i32; 3], b: [i32; 3]) { self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]), a[2].max(b[2])], id: 0 }); }
+    pub(crate) fn put_id(&mut self, a: [i32; 3], b: [i32; 3], id: Id) { let (a, b) = (self.dc(a), self.dc(b)); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
+    pub(crate) fn put(&mut self, a: [i32; 3], b: [i32; 3], n: &str) { let id = id(n); let (a, b) = (self.dc(a), self.dc(b)); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
+    pub(crate) fn dc(&self, a: [i32; 3]) -> [i32; 3] { [a[0] + self.decal[0], a[1], a[2] + self.decal[1]] }
+    pub(crate) fn air(&mut self, a: [i32; 3], b: [i32; 3]) { let (a, b) = (self.dc(a), self.dc(b)); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]), a[2].max(b[2])], id: 0 }); }
     pub(crate) fn n(&mut self, x: i32, y: i32, z: i32, n: &str) { self.put([x, y, z], [x, y, z], n); }
     /// Ce qui est posé en c pour l'instant, parmi les pièces posées depuis `depuis` (la dernière qui le couvre ; 0, l'air,
     /// sinon).
@@ -188,21 +227,17 @@ impl B {
 fn layout() -> &'static Layout {
     static L: OnceLock<Layout> = OnceLock::new();
     L.get_or_init(|| {
-        let mut b = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default(), prof: Profondeurs::default() }; let mut gates = Vec::new();
+        let mut b = B { cad: Vec::new(), decal: [0, 0], p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default(), prof: Profondeurs::default() }; let mut gates = Vec::new();
         city(&mut b); { let p = profondeurs::build(&mut b); b.prof = p; } if catalogue_on() { catalogue(&mut b); } galerie(&mut b); for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
         let mut grid: std::collections::HashMap<(i32, i32), Vec<u32>> = Default::default();
         for (i, p) in b.p.iter().enumerate() { for gx in (p.a[0] + C[0]).div_euclid(CX as i32)..=(p.b[0] + C[0]).div_euclid(CX as i32) { for gz in (p.a[2] + C[1]).div_euclid(CX as i32)..=(p.b[2] + C[1]).div_euclid(CX as i32) { grid.entry((gx, gz)).or_default().push(i as u32); } } }
-        Layout { pieces: b.p, grid, gates, placed: b.placed, ruins: b.ruins, forge: b.forge, cit: b.cit, inf: b.inf, prof: b.prof }
+        Layout { cad: b.cad, pieces: b.p, grid, gates, placed: b.placed, ruins: b.ruins, forge: b.forge, cit: b.cit, inf: b.inf, prof: b.prof }
     })
 }
 pub fn gates() -> &'static [Gate] { &layout().gates }
 /// Où est posé l'édifice `name` (le premier de ce nom, le plus près du palais) : son emprise (u0, w0, u1, w1 locaux), le
 /// niveau de son sol et sa hauteur. Pour les quêtes (« infiltrer l'hôtel du Conseil »).
-pub fn placed(name: &str) -> Option<([i32; 4], i32, i32)> {
-    let m = crate::aeth_patrons::MODELS.iter().find(|m| m.name == name)?;
-    layout().placed.iter().filter(|p| p.0 == name).map(|&(_, o, y, rot)| { let (_, d, h) = m.size; let half = (d - 1) / 2; let (bu, bw) = match rot % 4 { 0 => (0, half), 1 => (half, 0), 2 => (0, -half), _ => (-half, 0) };
-        (place_of(m, o[0] + bu, o[1] + bw, rot).0, y, h) }).min_by_key(|(r, _, _)| (r[0] + r[2]).pow(2) + (r[1] + r[3]).pow(2))
-}
+pub fn placed(name: &str) -> Option<([i32; 4], i32, i32)> { near_in(&layout().placed, name, PALACE) }
 /// L'origine du modèle du palais de l'Éternité (local) : le point (u, v, w) = (0, 0, 0) du repère de `aeth_palais.rs`.
 pub fn palais_origine() -> [i32; 3] { let m = crate::aeth_patrons::MODELS.iter().find(|m| m.name == "palais de l'Éternité").unwrap(); let (_, o) = place_of(m, PALACE[0], PALACE[1], 0); [o[0], L5 + 1, o[1]] }
 /// Les intérieurs dont on relève la clarté (coins en coordonnées du monde, niveau de jour minimal) : le palais de
@@ -218,9 +253,10 @@ pub fn palais(u: i32, v: i32, w: i32) -> [i32; 3] { let o = palais_origine(); [o
 /// Le même, mais l'exemplaire le plus proche du point local `at` (le laboratoire des Terres corrompues, pas celui de la ville).
 pub fn placed_near(name: &str, at: [i32; 2]) -> Option<([i32; 4], i32, i32)> { near_in(&layout().placed, name, at) }
 fn near_in(list: &[(&'static str, [i32; 2], i32, u8)], name: &str, at: [i32; 2]) -> Option<([i32; 4], i32, i32)> {
-    let m = crate::aeth_patrons::MODELS.iter().find(|m| m.name == name)?;
-    list.iter().filter(|p| p.0 == name).map(|&(_, o, y, rot)| { let (_, d, h) = m.size; let half = (d - 1) / 2; let (bu, bw) = match rot % 4 { 0 => (0, half), 1 => (half, 0), 2 => (0, -half), _ => (-half, 0) };
-        (place_of(m, o[0] + bu, o[1] + bw, rot).0, y, h) }).min_by_key(|(r, _, _)| (r[0] + r[2] - 2 * at[0]).pow(2) + (r[1] + r[3] - 2 * at[1]).pow(2))
+    let ancien = crate::aeth_patrons::MODELS.iter().find(|m| m.name == name).and_then(|m| list.iter().filter(|p| p.0 == name).map(|&(_, o, y, rot)| { let (_, d, h) = m.size; let half = (d - 1) / 2; let (bu, bw) = match rot % 4 { 0 => (0, half), 1 => (half, 0), 2 => (0, -half), _ => (-half, 0) };
+        (place_of(m, o[0] + bu, o[1] + bw, rot).0, y, h) }).min_by_key(|(r, _, _)| (r[0] + r[2] - 2 * at[0]).pow(2) + (r[1] + r[3] - 2 * at[1]).pow(2)));
+    // sinon, un bâtiment du plan cadastral qui porte ce nom (un patron, ou le nom que lui donnent les quêtes)
+    ancien.or_else(|| layout().cad.iter().filter(|i| i.alias == Some(name) || i.pat == name).map(|i| (i.r, i.y, i.h)).min_by_key(|(r, _, _)| (r[0] + r[2] - 2 * at[0]).pow(2) + (r[1] + r[3] - 2 * at[1]).pow(2)))
 }
 /// Le relief d'un territoire en un point local (le niveau du sol), s'il y a de la terre là.
 pub fn land_height(k: usize, u: f64, w: f64) -> Option<i32> { land_top(k, u, w).map(|y| y as i32) }
@@ -450,13 +486,13 @@ pub fn zone_contains(name: &str, p: [f64; 3]) -> bool { zone(name).is_some_and(|
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
     let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
     match name {
-        "allee" => w([-10, 0, 120], [10, CH as i32 - 1, PLAZA[1] - 30]), // l'allée centrale, entre la place d'arrivée et le palais
-        "puits" => w([PLAZA[0] - 44, 0, PLAZA[1] - 40], [PLAZA[0] + 44, CH as i32 - 1, PLAZA[1] + 40]), // la place, plate-forme d'arrivée comprise
+        "allee" => w([PLAZA[0] - 10, 0, PALACE[1] + 62], [PLAZA[0] + 10, CH as i32 - 1, PLAZA[1] - GOUFFRE_R as i32]), // l'allée centrale (l'axe monumental), entre le gouffre du Puits et le parvis du palais
+        "puits" => w([PLAZA[0] - 44, 0, PLAZA[1] - 40], [PLAZA[0] + 44, CH as i32 - 1, PLAZA[1] + 40]), // la place du Puits
         "refuge" => { let r = refuge(); w([r[0] - 3, r[1] - 1, r[2] - 3], [r[0] + 3, r[1] + 3, r[2] + 3]) }
         "conseil" => { let (r, y, h) = placed("hôtel du Conseil")?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) } // dedans
         "toit" => { let (r, y, h) = placed("hôtel du Conseil")?; w([r[0], y + h - 4, r[1]], [r[2], CH as i32 - 1, r[3]]) } // sur les toits
         // le premier pont, passé sa porte ; les Terres corrompues ; les abords et l'intérieur du laboratoire
-        "pont1" => { let (a, e) = (bridge_begin(0) + 20, bridge_end(0) - 8); w([-e, 0, -9], [-a, CH as i32 - 1, 9]) }
+        "pont1" => { let (a, e) = (bridge_begin(0) + 20, bridge_end(0) - 8); let (p, q) = (bridge_pt(0, a, -9), bridge_pt(0, e, 9)); w([p[0].min(q[0]), 0, p[1].min(q[1])], [p[0].max(q[0]), CH as i32 - 1, p[1].max(q[1])]) }
         "terres" => { let (c, r) = (LANDS[0].1, LANDS[0].2 as i32); w([c[0] - r - 30, 0, c[1] - r - 30], [-(bridge_end(0) - 8), CH as i32 - 1, c[1] + r + 30]) }
         "labo" => { let (r, y, h) = labo()?; w([r[0] - 14, y - 4, r[1] - 14], [r[2] + 14, y + h + 6, r[3] + 14]) }
         // les salles du Laboratoire des Origines (déjà dans le monde)
@@ -526,11 +562,7 @@ fn galerie(b: &mut B) {
     for (k, (id, v)) in GALERIE.iter().enumerate() { let c = galerie_spot(k); let (l, d, _) = crate::aeth_patrons::capitale::patron(id).unwrap().dims;
         b.put([c[0] - 8, L0 - 3, c[2] - 8], [c[0] + l + 7, L0, c[2] + d + 9], "aether_marble"); b.put([c[0] - 8, L0, c[2] + d + 9], [c[0] + l + 7, L0, c[2] + d + 9], "aether_carved");
         b.put([c[0] - 2, L0, c[2] - 2], [c[0] + l + 1, L0, c[2] + d + 2], "setts");
-        let depuis = b.p.len(); let mut f = crate::aeth_patrons::F { b, o: [c[0], L0 + 1, c[2]], rot: 0, seed: k as i32, st: 0, flip: None }; f.patron(id, *v);
-        // la palette officielle (marbre, or, Éther) sur tout ce que le patron vient de poser ; les commerces et les ateliers
-        // (B21 à B33) gardent les matériaux de leurs planches (bois, pierre, tuiles rouges) : leurs fenêtres s'éclairent, leur or devient du bois
-        let metier = ("B21"..="B33").contains(id);
-        for q in &mut b.p[depuis..] { let h = crate::noise::hash_int(q.a[0], q.a[1], q.a[2], 7) as u32; q.id = if metier { crate::aeth_patrons::capitale::metier(q.id, h) } else { crate::aeth_patrons::capitale::officiel(q.id, *v, h) }; } }
+        cite::bati_patron(b, id, *v, [c[0], L0 + 1, c[2]], 0, k as i32); }
 }
 pub fn catalogue_on() -> bool { std::env::var("ALW_CATALOGUE").is_ok() }
 /// Le centre du socle du modèle `i` (coordonnées locales, au niveau du sol).
@@ -550,8 +582,6 @@ fn put_model(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32) { pu
 /// Pareil, dans le style d'un quartier (voir `STYLES`).
 fn put_model_st(b: &mut B, m: &Model, o: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) { b.placed.push((m.name, o, y, rot)); let mut f = F { b, o: [o[0], y + 1, o[1]], rot, seed, st, flip: None }; f.build(m); }
 
-/// Pour finir, dans les petits espaces restés libres : des kiosques, des fontaines, des étals, des loges.
-const TINY: [&[&str]; 7] = [&["kiosque", "petite fontaine", "loge", "fontaine à vasques"], &["loge", "étal", "petite fontaine", "maisonnette"], &["étal", "kiosque", "loge", "petite fontaine"], &["kiosque", "loge", "petite fontaine"], &["loge", "étal", "kiosque"], &["kiosque", "petite fontaine", "loge"], &["étal", "loge", "kiosque"]];
 /// Les maisons qui comblent chaque quartier, selon son style (noble, populaire, commerçant, savant, militaire, sacré,
 /// industriel).
 const FILL: [&[&str]; 7] = [
@@ -575,256 +605,53 @@ const ROW: [&[&str]; 7] = [
     &["maison-tour", "maison de rang large", "fleuriste", "herboristerie"],
     &["maison de rang", "maison de rang large", "forge d'artisan", "poterie", "menuiserie"],
 ];
-/// Pose un modèle tourné d'un huitième de tour, centré en `c` : on le construit à part, puis on le rééchantillonne case
-/// par case (chaque case prend le bloc de l'endroit du modèle qui tombe dessus, ou à défaut d'un de ses voisins proches,
-/// pour que les murs en biais restent étanches). Rend le demi-côté de l'emprise.
-fn put_model_45(b: &mut B, m: &Model, c: [i32; 2], y: i32, rot: u8, seed: i32, st: u8) -> i32 {
-    let mut t = B { p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default(), prof: Profondeurs::default() }; { let mut f = F { b: &mut t, o: [0, 0, 0], rot, seed: seed + c[0] * 7919 + c[1] * 104729, st, flip: None }; f.build(m); }
-    let mut cells: std::collections::HashMap<(i32, i32, i32), Id> = Default::default();
-    for p in &t.p { for yy in p.a[1]..=p.b[1] { for z in p.a[2]..=p.b[2] { for x in p.a[0]..=p.b[0] { if p.id == 0 { cells.remove(&(x, yy, z)); } else { cells.insert((x, yy, z), p.id); } } } } }
-    let (mut x0, mut x1, mut z0, mut z1, mut y0m, mut y1) = (i32::MAX, i32::MIN, i32::MAX, i32::MIN, 0, 0); for &(x, yy, z) in cells.keys() { x0 = x0.min(x); x1 = x1.max(x); z0 = z0.min(z); z1 = z1.max(z); y0m = y0m.min(yy); y1 = y1.max(yy); }
-    let (mx, mz) = ((x0 + x1) as f64 / 2.0, (z0 + z1) as f64 / 2.0); let k = std::f64::consts::FRAC_1_SQRT_2;
-    let half = (((x1 - x0).pow(2) + (z1 - z0).pow(2)) as f64).sqrt() as i32 / 2 + 2;
-    for dz in -half..=half { for dx in -half..=half {
-        let src = |ox: f64, oz: f64| { let (fx, fz) = (dx as f64 + ox, dz as f64 + oz); ((mx + (fx + fz) * k).round() as i32, (mz + (fz - fx) * k).round() as i32) };
-        let mut run: Option<(i32, Id)> = None;
-        for yy in y0m..=y1 + 1 {
-            let mut id: Id = 0; for (ox, oz) in [(0.0, 0.0), (0.3, 0.0), (-0.3, 0.0), (0.0, 0.3), (0.0, -0.3)] { let (sx, sz) = src(ox, oz); if let Some(&v) = cells.get(&(sx, yy, sz)) { id = v; break; } }
-            match run { Some((y0, r)) if r == id => { let _ = y0; } Some((y0, r)) => { if r != 0 { b.put_id([c[0] + dx, y + 1 + y0, c[1] + dz], [c[0] + dx, y + yy, c[1] + dz], r); } run = Some((yy, id)); } None => run = Some((yy, id)) }
-        }
-    } }
-    half
-}
-
-/// La capitale : le palais au sommet, puis les quartiers, chacun avec ses modèles, posés au plus serré sur leur terrasse
-/// (sans chevaucher une avenue, une autre maison ou le vide), façade tournée vers le palais ; la place d'arrivée, son
-/// portail, la plate-forme ; les cascades d'Éther.
 /// Le nombre de bâtiments posés par le plan de la ville (pour les mesures).
 pub static HOUSES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-fn city(b: &mut B) {
-    // les trois relais d'Éther des avenues (la quête 21 les rallume)
-    crate::crise::bati_relais(&mut |a, z, n| b.put(a, z, n));
-    // le palais de l'Éternité, façade au sud
-    let pal = model("palais de l'Éternité"); let (_, o) = place_of(pal, PALACE[0], PALACE[1], 0); put_model(b, pal, o, L5, 0, 1);
-    // ses chemins du siège (acte VII) : le souterrain, l'échelle et la trappe du toit, la porte de service, celle des ambassades
-    crate::siege::bati_palais(&mut |a, z, n| if n == "air" { b.air(a, z) } else { b.put(a, z, n) });
-    // la grande halle du marché, à l'ouest de la place d'arrivée, son portique tourné vers la grande avenue du sud ; posée sur un
-    // soubassement de marbre à la hauteur du plus haut point de son emprise
-    let gh = model("grande halle"); let (ghr, gho) = place_of(gh, -70, 222, 1);
-    let gy = (ghr[1]..=ghr[3]).flat_map(|w| (ghr[0]..=ghr[2]).map(move |u| (u, w))).filter_map(|(u, w)| capital_top(u as f64 + 0.5, w as f64 + 0.5).map(|t| t.0 as i32)).max().unwrap_or(L0);
-    for w in ghr[1]..=ghr[3] { for u in ghr[0]..=ghr[2] { if let Some((t, _)) = capital_top(u as f64 + 0.5, w as f64 + 0.5) { if (t as i32) < gy { b.put([u, t as i32 + 1, w], [u, gy, w], if (u + w) % 5 == 0 { "aether_carved" } else { "aether_marble" }); } } } }
-    put_model(b, gh, gho, gy, 1, 4); HOUSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    // l'hôtel du Conseil de l'Éternité, siège du gouvernement, au nord-ouest du palais sur la terrasse des notables, sur un
-    // soubassement de marbre (il entre dans l'histoire : le joueur doit s'y introduire, quête « Les secrets du Conseil »)
-    let hc = model("hôtel du Conseil"); let (hcr, hco) = place_of(hc, HALL_CONSEIL[0], HALL_CONSEIL[1], 1);
-    let hy = (hcr[1]..=hcr[3]).flat_map(|w| (hcr[0]..=hcr[2]).map(move |u| (u, w))).filter_map(|(u, w)| capital_top(u as f64 + 0.5, w as f64 + 0.5).map(|t| t.0 as i32)).max().unwrap_or(L4);
-    for w in hcr[1]..=hcr[3] { for u in hcr[0]..=hcr[2] { if let Some((t, _)) = capital_top(u as f64 + 0.5, w as f64 + 0.5) { if (t as i32) < hy { b.put([u, t as i32 + 1, w], [u, hy, w], if (u + w) % 5 == 0 { "aether_carved" } else { "aether_marble" }); } } } }
-    put_model(b, hc, hco, hy, 1, 7); HOUSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    // le Puits d'Éther, cœur énergétique de la cité, au milieu de la place d'arrivée, sur la grande avenue du sud
-    let pe = model("puits d'Éther"); let (_, peo) = place_of(pe, PLAZA[0], PLAZA[1], 0); put_model(b, pe, peo, L0, 0, 6);
-    // la table du conseil, sur le parvis (la réunion des cinq dirigeants, quête 25)
-    for q in crate::guerre::table_reunion() { b.n(q[0], q[1], q[2], "table"); }
-    // deux colosses gardent le parvis du palais, de part et d'autre de la grande avenue du sud
-    for (n, u) in [("colosse de Zeus", PALACE[0] - 21), ("colosse d'Athéna", PALACE[0] + 21)] { let m = model(n); let (_, o) = place_of(m, u, PALACE[1] + 48, 0); put_model(b, m, o, L5, 0, 5); }
-    // le portail dimensionnel, la plate-forme d'arrivée et son escalier
-    put_model(b, model("portail dimensionnel"), [PORTAL_O[0], PORTAL_O[2]], L0, 0, 2);
-    let pf = PLATFORM; b.put([pf[0] - 7, L0 + 1, pf[2] - 7], [pf[0] + 7, pf[1] - 1, pf[2] + 7], "marble"); b.put([pf[0] - 8, pf[1] - 1, pf[2] - 8], [pf[0] + 8, pf[1] - 1, pf[2] + 8], "aether_marble");
-    for (dx, dz) in [(-8, -8), (8, -8), (-8, 8), (8, 8)] { b.put([pf[0] + dx, pf[1], pf[2] + dz], [pf[0] + dx, pf[1] + 4, pf[2] + dz], "marble"); b.n(pf[0] + dx, pf[1] + 5, pf[2] + dz, "crystal_blue"); b.n(pf[0] + dx, pf[1] + 6, pf[2] + dz, "crystal_blue_point_up_2"); }
-    for k in 0..26 { let (z, h2) = (pf[2] - 8 - k, (pf[1] - 1) * 2 - k); for x in pf[0] - 2..=pf[0] + 2 { b.put([x, L0 + 1, z], [x, h2 / 2 - if h2 % 2 == 1 { 0 } else { 1 }, z], "marble"); if h2 % 2 == 1 { b.n(x, h2 / 2, z, "marble_slab"); } } }
-    for (u, w) in [(PLAZA[0] - 22, PLAZA[1] + 24), (PLAZA[0] + 22, PLAZA[1] + 24)] { let m = model("fontaine des dieux"); let (_, o) = place_of(m, u, w, 2); put_model(b, m, o, L0, 2, 3); }
-    // la carte des terrasses, une fois pour toutes (pas de 1 bloc), et l'occupation
-    const R: i32 = 350; let n = (2 * R + 1) as usize; let mut lv = vec![-1i8; n * n]; let at = |u: i32, w: i32| ((u + R) as usize) + ((w + R) as usize) * n;
-    for w in -R..=R { for u in -R..=R { if let Some((t, av)) = capital_top(u as f64 + 0.5, w as f64 + 0.5) { lv[at(u, w)] = if av { -2 } else { t as i8 }; } } }
-    let mut busy = vec![false; n * n];
-    let mark = |busy: &mut Vec<bool>, r: [i32; 4]| { for w in r[1].max(-R)..=r[3].min(R) { for u in r[0].max(-R)..=r[2].min(R) { busy[at(u, w)] = true; } } };
-    mark(&mut busy, [PALACE[0] - 52, PALACE[1] - 42, PALACE[0] + 52, PALACE[1] + 42]); mark(&mut busy, [PALACE[0] - 31, PALACE[1] + 39, PALACE[0] + 31, PALACE[1] + 58]); mark(&mut busy, place_of(model("grande halle"), -70, 222, 1).0); mark(&mut busy, place_of(model("hôtel du Conseil"), HALL_CONSEIL[0], HALL_CONSEIL[1], 1).0); mark(&mut busy, [PLATFORM[0] - 12, PORTAL_O[2] - 4, PORTAL_O[0] + 22, PLAZA[1] + 34]); mark(&mut busy, [PLATFORM[0] - 12, PLATFORM[2] - 38, PLATFORM[0] + 12, PLAZA[1]]);
-    // les quartiers : (niveau, secteur vu du palais en radians — 0 au sud, π/2 à l'ouest… —, les modèles, du plus grand au plus petit)
-    // plus haut, plus riche : chaque terrasse a ses bâtiments (secteur vu du palais en radians — 0 au sud, croissant vers l'est —)
-    // les quartiers : (niveau, de l'angle, à l'angle — vu du palais —, les édifices propres au quartier, son style)
-    // styles : 0 noble, 1 populaire, 2 commerçant, 3 savant, 4 militaire, 5 sacré, 6 industriel (voir `STYLES`)
-    let quarters: [(i32, f64, f64, &[&str], u8); 13] = [
-        (L5, -3.2, 3.2, &["jardin suspendu monumental", "fontaine des dieux", "pavillon de jardin", "statue d'Apollon"], 0),
-        (L4, -3.2, 0.0, &["jardin suspendu", "fontaine des dieux", "statue de Zeus", "hôtel du Conseil", "tribunal", "archives centrales", "ambassade", "résidence de notable", "pavillon de jardin", "autel céleste"], 0),
-        (L4, 0.0, 3.2, &["jardin suspendu", "statue d'Athéna", "villa suspendue", "centrale d'Éther", "réservoir d'Éther", "résidence de notable", "maison noble", "fontaine monumentale"], 0),
-        (L3, -1.6, 0.6, &["petit jardin suspendu", "statue de Zeus", "fontaine à vasques", "temple de l'Éther", "sanctuaire", "cloître", "autel céleste", "pavillon de jardin", "mausolée"], 5),
-        (L3, 0.6, 3.2, &["statue d'Athéna", "fontaine à vasques", "académie", "bibliothèque", "musée des reliques", "théâtre", "observatoire", "maison noble", "autel céleste"], 3),
-        (L3, -3.2, -1.6, &["centre de recherche", "laboratoire", "observatoire", "atelier d'automates", "centre médical"], 3),
-        (L2, -3.2, 3.2, &["jardin suspendu", "petit jardin suspendu", "fontaine des dieux", "statue d'Apollon", "fontaine à vasques", "place monumentale", "jardin botanique", "résidence de notable", "maison noble", "bains publics", "serre aethérienne", "pavillon de jardin", "fontaine monumentale"], 0),
-        (L1, -1.0, 1.3, &["statue d'Athéna", "caserne des Gardiens", "arsenal", "bastion d'angle", "tour de garde", "prison"], 4),
-        (L1, 1.3, 3.2, &["maison double", "maison à terrasse", "relais de transport", "taverne", "maison des guildes", "hospice", "petit jardin suspendu", "fontaine à vasques", "statue de Poséidon", "maison résidentielle"], 1),
-        (L1, -3.2, -1.0, &["forge technologique", "entrepôt", "atelier d'automates", "réservoir d'Éther", "fontaine à vasques", "bains publics"], 6),
-        (L0, -0.4, 1.4, &["fontaine des dieux", "statue de Poséidon", "maison des guildes", "taverne", "relais de transport", "boutique", "échoppe d'artisan"], 2),
-        (L0, 1.4, 3.2, &["immeuble résidentiel", "ferme suspendue", "école", "hospice", "petit jardin suspendu", "maison de citoyen", "échoppe d'artisan", "maison résidentielle"], 1),
-        (L0, -3.2, -0.4, &["fontaine à vasques", "statue de Poséidon", "immeuble résidentiel", "serre aethérienne", "entrepôt", "maison de citoyen", "boutique", "échoppe d'artisan"], 1),
-    ];
-    // Les maisons, serrées : chaque îlot (une cellule entre les rues) a son alignement, droit ou en biais (45°) ; on y
-    // essaie, en des points pris le long des rues d'abord (à une demi-maison du bord), les modèles du quartier (du plus grand au plus petit), puis des petites
-    // maisons pour combler. Une maison tient sur un seul niveau (avec deux pas de marge, loin du bord d'une terrasse), hors
-    // des rues, des canaux et des autres maisons, à un pas de ses voisines ; sa façade regarde la rue la plus proche.
-    // Un îlot sur huit est un jardin ; un seul grand édifice par îlot.
-    let lvl = |u: i32, w: i32| if u < -R || w < -R || u > R || w > R { -1 } else { lv[at(u, w)] };
-    // les rues et les canaux, relevés une fois pour toutes (0 rien, 1 rue ou ruelle, 2 canal)
-    let mut way = vec![0u8; ((2 * R + 1) * (2 * R + 1)) as usize]; for w in -R..=R { for u in -R..=R { if lv[at(u, w)] >= 0 { way[at(u, w)] = match street(u, w) { 2 => 1, 1 => 3, _ => if canal(u, w) { 2 } else { 0 } }; } } }
-    // 1 une rue, 3 une ruelle : les grands édifices peuvent fermer une rue ou une ruelle (elle bute sur eux, comme sur un
-    // monument), jamais une avenue ni un canal
-    let open = |u: i32, w: i32| u > -R && w > -R && u < R && w < R && way[at(u, w)] == 0;
-    let open0 = |u: i32, w: i32| u > -R && w > -R && u < R && w < R && way[at(u, w)] != 2;
-    // la distance de chaque case à la rue, la ruelle, le canal ou l'avenue la plus proche, et cette case-là (pour tourner les
-    // façades vers elle)
-    let mut dist = vec![u16::MAX; n * n]; let mut src = vec![0usize; n * n]; let mut q = std::collections::VecDeque::new();
-    for i in 0..n * n { if lv[i] == -2 || (lv[i] >= 0 && way[i] != 0) { dist[i] = 0; src[i] = i; q.push_back(i); } }
-    while let Some(i) = q.pop_front() { let (iu, iw) = (i % n, i / n); for (du, dw) in [(1i32, 0i32), (-1, 0), (0, 1), (0, -1)] { let (a, c) = (iu as i32 + du, iw as i32 + dw); if a < 0 || c < 0 || a >= n as i32 || c >= n as i32 { continue; }
-        let j = a as usize + c as usize * n; if lv[j] >= 0 && dist[j] == u16::MAX { dist[j] = dist[i] + 1; src[j] = src[i]; q.push_back(j); } } }
-    let mut pts: Vec<(f64, i32, i32)> = Vec::new(); let mut w = -R + 6; while w < R - 6 { let mut u = -R + 6; while u < R - 6 { if lv[at(u, w)] >= 0 && !busy[at(u, w)] { let (a, b) = near2(u as f64 + 0.5, w as f64 + 0.5); pts.push(((b.0 - a.0 - 15.0).abs() + 4.0 * hash_float(u, w, 73, 1), u, w)); } u += 1; } w += 1; }
-    pts.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
-    // pour les maisons : d'abord les points à une demi-maison d'une rue ou d'une ruelle, pour qu'elles s'alignent sur elle
-    let mut pts2: Vec<(f64, i32, i32)> = pts.iter().map(|&(_, u, w)| { let d = dist[at(u, w)] as f64; ((d - 6.0).abs() + 3.0 * hash_float(u, w, 71, 1), u, w) }).collect();
-    pts2.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
-    let mut count: std::collections::HashMap<&str, i32> = Default::default(); let mut landmark: std::collections::HashSet<i32> = Default::default(); let mut seed = 10;
-    // d'abord les grands édifices, au cœur des îlots (sinon les petits monuments prendraient la place), puis le reste
-    let mut pts0: Vec<(f64, i32, i32)> = pts.iter().map(|&(_, u, w)| { let (_, c) = block_of(u, w); ((u as f64 - c[0]).hypot(w as f64 - c[1]) + 2.0 * hash_float(u, w, 75, 1), u, w) }).collect();
-    pts0.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
-    for stage in 0..6 { let (pass, big_only) = if stage == 0 { (0, true) } else { (stage - 1, false) }; for &(_, u, w) in if stage == 0 { &pts0 } else if pass == 0 { &pts } else { &pts2 } {
-        let y = lv[at(u, w)]; if y < 0 || busy[at(u, w)] || way[at(u, w)] != 0 { continue; } let (bid, bs) = block_of(u, w); if garden_block(bid) { continue; }
-        let (du, dw) = ((u - PALACE[0]) as f64, (w - PALACE[1]) as f64); let ang = du.atan2(dw);
-        let base = level_of(terrace_d(u as f64 + 0.5, w as f64 + 0.5)) as i8; let q = quarters.iter().find(|q| q.0 as i8 == base && ang >= q.1 && ang < q.2); let style = q.map_or(if (y as i32) < L2 { 1 } else { 0 }, |q| q.4);
-        let basin = pass == 1 && (u as f64 - bs[0]).abs() < 4.0 && (w as f64 - bs[1]).abs() < 4.0 && hash_float(bid, 0, 113, 1) < 0.35;
-        let list: &[&str] = if basin { &["grand bassin", "bassin grec"] } else if pass == 0 && (y as i32 >= L2 || hash_float(bid, 0, 109, 1) < 0.6) { q.map_or(&[], |q| q.3) } else if pass == 0 { &[] } else if pass == 1 { FILL[style as usize] } else if pass == 2 { ROW[style as usize] } else if pass == 3 { TINY[style as usize] } else { &["obélisque", "colonne votive"] };
-        let diag = hash_float(bid, 0, 79, 1) < 0.45; let (ox, oz) = (u as f64 - bs[0], w as f64 - bs[1]); let (ox, oz) = if ox.hypot(oz) < 2.0 { (du, dw) } else { (ox, oz) };
-        // les maisons regardent la rue ou la ruelle la plus proche
-        let (ox, oz) = { let i = at(u, w); let d = dist[i]; if pass > 0 && d > 0 && d < 40 { ((src[i] % n) as f64 - (u + R) as f64, (src[i] / n) as f64 - (w + R) as f64) } else { (ox, oz) } };
-        let rot = if diag { rot_to(ox + oz, oz - ox) } else { rot_to(ox, oz) };
-        let mut order: Vec<&str> = list.iter().copied().filter(|n| !big_only || { let m = model(n); m.size.0 * m.size.1 >= 500 }).collect(); if pass == 0 { order.sort_by_key(|n| { let m = model(n); -(m.size.0 * m.size.1) }); } else { order.sort_by_key(|n| (hash_float(u, w, n.len() as i32, 107) * 1000.0) as i32); } // pour combler, des maisons de toutes tailles, au hasard
-        // pour combler les derniers vides, une maison essaie aussi les autres sens (sa façade sur le côté)
-        let rots: Vec<u8> = if pass >= 2 && pass < 4 { (0..4).map(|k| (rot + k) % 4).collect() } else { vec![rot] }; let rot0 = rot;
-        'fit: for rot in rots { let _ = rot0;
-        for (mi, n) in order.iter().enumerate() { let m = model(n); let cap = if *n == "grande halle" { 1 } else if n.contains("jardin suspendu") || n.starts_with("statue") || n.starts_with("fontaine") { 4 } else { 99 }; if *count.get(n).unwrap_or(&0) >= cap { continue; } if pass == 0 && ((mi == 0 && list.len() > 2 && *count.get(n).unwrap_or(&0) >= 2) || (landmark.contains(&bid) && m.cat != "monument")) { continue; }
-            // l'emprise (et sa marge) : une liste de cases
-            let area = |pad: i32| -> Vec<(i32, i32)> { let mut v = Vec::new();
-                if diag { let (a_, b_) = if rot % 2 == 0 { (m.size.0, m.size.1) } else { (m.size.1, m.size.0) }; let k = std::f64::consts::FRAC_1_SQRT_2;
-                    let (hs, ht) = ((a_ as f64 * k).ceil() as i32 + 1 + pad, (b_ as f64 * k).ceil() as i32 + 1 + pad); let (s0, t0) = (u + w, u - w);
-                    for s in s0 - hs..=s0 + hs { for t in t0 - ht..=t0 + ht { if (s + t).rem_euclid(2) == 0 { v.push(((s + t) / 2, (s - t) / 2)); } else { v.push(((s + t - 1) / 2, (s - t + 1) / 2)); } } } }
-                else { let (r, _) = place_of(m, u, w, rot); for ww in r[1] - pad..=r[3] + pad { for uu in r[0] - pad..=r[2] + pad { v.push((uu, ww)); } } }
-                v };
-            // un tri rapide sur neuf points de l'emprise avant de la parcourir en entier
-            let (ea, eb) = { let (a_, b_) = if rot % 2 == 0 { (m.size.0, m.size.1) } else { (m.size.1, m.size.0) }; (a_ / 2 + 1, b_ / 2 + 1) };
-            let probe = |i: i32, j: i32| -> (i32, i32) { if diag { let (ds, dt) = (((i * ea) as f64 * std::f64::consts::SQRT_2) as i32, ((j * eb) as f64 * std::f64::consts::SQRT_2) as i32); let (s_, t_) = (u + w + ds, u - w + dt); ((s_ + t_).div_euclid(2), (s_ - t_).div_euclid(2)) } else { (u + i * ea, w + j * eb) } };
-            if !(-1..=1).all(|i| (-1..=1).all(|j| { let (a_, c_) = probe(i, j); lvl(a_, c_) >= 0 && (if pass == 0 { open0(a_, c_) } else { open(a_, c_) }) && !busy[at(a_, c_)] })) { continue; }
-            // dans les quartiers populaires et commerçants, les maisons se touchent (mitoyennes) ; ailleurs, un passage étroit
-            let inner = area(if pass == 4 { 2 } else if style == 1 || style == 2 || pass >= 2 { -2 } else { -1 }); if !inner.iter().all(|&(a_, c_)| lvl(a_, c_) >= 0 && !busy[at(a_, c_)]) { continue; }
-            // sur un seul niveau, ou à cheval sur le mur d'une terrasse (la moitié au moins en haut) : alors la maison se pose
-            // en haut, sur un soubassement de marbre qui descend jusqu'à la terrasse d'en dessous
-            let top = inner.iter().map(|&(a_, c_)| lvl(a_, c_)).max().unwrap_or(-1); let high = inner.iter().filter(|&&(a_, c_)| lvl(a_, c_) == top).count();
-            // les grands édifices peuvent descendre de deux étages (un soubassement plus haut), les maisons d'un seul
-            let drop = if pass == 0 { 3 } else { 1 }; if !inner.iter().all(|&(a_, c_)| { let l = lvl(a_, c_) as i32; l >= 0 && (top as i32 - l) % STEP == 0 && top as i32 - l <= drop * STEP }) || high * 10 < inner.len() * if pass == 0 { 2 } else { 5 } { continue; } let y = top;
-            if !inner.iter().all(|&(a_, c_)| if pass == 0 { open0(a_, c_) } else { open(a_, c_) }) { continue; }
-            if !inner.iter().all(|&(a_, c_)| { let r = (a_ as f64).hypot(c_ as f64); r < capital_r((c_ as f64).atan2(a_ as f64)) - 3.0 }) { continue; }
-            for &(a_, c_) in &inner { let l = lvl(a_, c_) as i32; if l < y as i32 { b.put([a_, l + 1, c_], [a_, y as i32, c_], if (a_ + c_) % 5 == 0 { "aether_carved" } else { "aether_marble" }); } }
-            if diag { put_model_45(b, m, [u, w], y as i32, rot, seed, style); } else { let (_, o) = place_of(m, u, w, rot); put_model_st(b, m, o, y as i32, rot, seed, style); }
-            if m.cat != "nature" && m.cat != "monument" { HOUSES.fetch_add(1, std::sync::atomic::Ordering::Relaxed); } seed += 1; *count.entry(n).or_default() += 1; if pass == 0 && m.cat != "monument" { landmark.insert(bid); } for &(a_, c_) in &inner { busy[at(a_, c_)] = true; } break 'fit;
-        } }
-    } }
-    if std::env::var("AETH_COMPTE").is_ok() { let mut v: Vec<_> = count.iter().collect(); v.sort(); for (k, n) in v { eprintln!("{n:4} {k}"); } }
-    // Les ruelles : là où deux maisons ne laissent entre elles qu'un passage de deux à cinq blocs, on le pave (de pierre
-    // claire en ville basse, de marbre plus haut) ; plus d'herbe ni de fleurs dans ces passages.
-    let mut alley = vec![false; n * n];
-    for w in -R + 6..R - 6 { for u in -R + 6..R - 6 { let i = at(u, w); if lv[i] < 0 || busy[i] || way[i] != 0 { continue; }
-        let hit = |du: i32, dw: i32| (1..=5).find(|k| { let j = at(u + du * k, w + dw * k); busy[j] || way[j] == 1 || way[j] == 3 }).map_or(99, |k| k);
-        if hit(1, 0) + hit(-1, 0) <= 7 || hit(0, 1) + hit(0, -1) <= 7 { alley[i] = true; } } }
-    for w in -R + 6..R - 6 { let mut u = -R + 6; while u < R - 6 { let i = at(u, w); if !alley[i] { u += 1; continue; } let y = lv[i]; let mut e = u; while e + 1 < R - 6 && alley[at(e + 1, w)] && lv[at(e + 1, w)] == y { e += 1; }
-        b.put([u, y as i32, w], [e, y as i32, w], if (y as i32) < L2 { "limestone" } else { "aether_marble" }); for k in u..=e { busy[at(k, w)] = true; } u = e + 1; } }
-    // La verdure : au bord de chaque terrasse, des cyprès en rang et du lierre qui pend le long du mur ; dans les
-    // jardins, des massifs de fleurs (roses, bleues, violettes, blanches), des cerisiers en fleurs et une fontaine ou un
-    // pavillon ; ailleurs, des fleurs çà et là et de petits cerisiers dans les espaces libres.
-    let free_cell = |busy: &Vec<bool>, u: i32, w: i32, y: i8| lvl(u, w) == y && !busy[at(u, w)] && open(u, w);
-    for w in -R + 1..R { for u in -R + 1..R { let y = lvl(u, w); if y < 0 || !free_cell(&busy, u, w, y) { continue; }
-        let low = (1..=3).find_map(|k| [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().find(|(a, b)| { let l = lvl(u + a * k, w + b * k); l >= 0 && l < y - 3 }).map(|d| (k, *d)));
-        let Some((k, (da, db))) = low else { continue }; let y = y as i32; let h = hash_float(u, w, 31, 1);
-        if k == 2 && (u * 3 + w * 5).rem_euclid(9) == 0 { cypress(b, u, y + 1, w, h); busy[at(u, w)] = true; }
-        else if k == 1 { if h < 0.5 { let lo = lvl(u + da, w + db) as i32; let n = 2 + (h * 12.0) as i32; b.put([u + da, (y - n).max(lo + 1), w + db], [u + da, y - 1, w + db], "vine"); } }
-    } }
-    // une fontaine ou un pavillon au cœur de chaque jardin, s'il y tient
-    for &(_, u, w) in &pts { let (bid, bs) = block_of(u, w); if !garden_block(bid) || ((u as f64 - bs[0]).abs() > 2.0 || (w as f64 - bs[1]).abs() > 2.0) { continue; }
-        let y = lvl(u, w); if y < 0 { continue; } let m = model(if hash_float(bid, 0, 83, 1) < 0.5 { "fontaine des dieux" } else { "pavillon de jardin" }); let (r, o) = place_of(m, u, w, 0);
-        if (r[1] - 2..=r[3] + 2).all(|ww| (r[0] - 2..=r[2] + 2).all(|uu| free_cell(&busy, uu, ww, y))) { put_model(b, m, o, y as i32, 0, seed); seed += 1; mark(&mut busy, r); } }
-    // les cerisiers
-    let mut w = -R + 3; while w < R - 3 { let mut u = -R + 3 + (w / 6 % 2) * 3; while u < R - 3 {
-        let y = lvl(u, w); let h = hash_float(u, w, 37, 1); let g = garden_block(block_of(u, w).0);
-        if y >= 0 && h < if g { 0.75 } else { 0.1 } && (-2..=2).all(|dw| (-2..=2).all(|du| free_cell(&busy, u + du, w + dw, y))) {
-            if h < 0.06 { cypress(b, u, y as i32 + 1, w, h); } else { blossom(b, u, y as i32 + 1, w, h); } mark(&mut busy, [u - 2, w - 2, u + 2, w + 2]); }
-        u += 6; } w += 6; }
-    // les fleurs, en massifs d'une même couleur
-    for w in -R + 1..R { for u in -R + 1..R { let y = lvl(u, w); if y < 0 || !free_cell(&busy, u, w, y) { continue; }
-        let h = hash_float(u, w, 53, 1); let g = garden_block(block_of(u, w).0); if !g || h > 0.55 { continue; }
-        let c = ((noise().n2(u as f64 / 6.0, w as f64 / 6.0) * 0.5 + 0.5) * 5.0) as usize; b.n(u, y as i32 + 1, w, ["pink_flower", "gentian", "lupine", "edelweiss", "pink_flower"][c.min(4)]);
-    } }
-    // Le mobilier des rues : au bord d'une rue ou d'une ruelle assez large (deux cases libres de l'autre côté), contre
-    // une maison, de loin en loin : un réverbère (un socle sculpté, un fût, une lanterne), un banc entre deux pots de
-    // fleurs, une fougère en pot, un cyprès ; jamais deux à moins de quatre pas.
-    let mut deco = vec![false; n * n];
-    for w in -R + 3..R - 3 { for u in -R + 3..R - 3 { let i = at(u, w); let y = lv[i]; if y < 0 || busy[i] || !(way[i] == 1 || way[i] == 3) { continue; }
-        let h = hash_float(u, w, 211, 1); if h > 0.16 { continue; }
-        let rue = |busy: &Vec<bool>, a: i32, c: i32| { let j = at(a, c); lv[j] == y && !busy[j] && (way[j] == 1 || way[j] == 3) };
-        let Some(&(du, dw)) = [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().find(|(a, c)| busy[at(u + a, w + c)] && rue(&busy, u - a, w - c) && rue(&busy, u - 2 * a, w - 2 * c)) else { continue };
-        if (-4..=4).any(|a| (-4..=4).any(|c| deco[at(u + a, w + c)])) { continue; }
-        let (y, k) = (y as i32, hash_float(u, w, 213, 1));
-        if k < 0.4 { b.n(u, y + 1, w, "aether_carved"); b.put([u, y + 2, w], [u, y + 3, w], "stone_pillar"); b.n(u, y + 4, w, "lantern"); }
-        else if k < 0.65 { b.n(u, y + 1, w, "bench"); for s in [1, -1] { let (a, c) = (u + dw * s, w + du * s); if rue(&busy, a, c) && busy[at(a + du, c + dw)] { b.n(a, y + 1, c, if (u + w) % 2 == 0 { "flower_pot" } else { "potted_fern" }); busy[at(a, c)] = true; deco[at(a, c)] = true; } } }
-        else if k < 0.85 { b.n(u, y + 1, w, "potted_fern"); }
-        else { cypress(b, u, y + 1, w, k); }
-        busy[i] = true; deco[i] = true; } }
-    // Où l'on marche : les rues et les ruelles que les maisons, les arbres et les monuments ont laissées libres, et les
-    // passages pavés entre les maisons ; chaque case garde la hauteur de sa terrasse (pour les habitants, `walk_level`).
-    let _ = WALK.set((0..n * n).map(|i| if lv[i] >= 0 && (alley[i] || ((way[i] == 1 || way[i] == 3) && !busy[i])) { lv[i] } else { -1 }).collect());
-    // Les cascades d'Éther : des rideaux de lumière qui tombent du bord dans l'abîme.
-    for k in 0..12 { let a = k as f64 * 0.52 + 0.3; if BRIDGE_DIR.iter().any(|d| ((d[1] as f64).atan2(d[0] as f64) - a).rem_euclid(std::f64::consts::TAU).min((a - (d[1] as f64).atan2(d[0] as f64)).rem_euclid(std::f64::consts::TAU)) < 0.12) { continue; }
-        let r = capital_r(a) + 1.0; let (x, z) = ((a.cos() * r) as i32, (a.sin() * r) as i32); let top = capital_top(a.cos() * (r - 4.0), a.sin() * (r - 4.0)).map_or(L0, |t| t.0 as i32);
-        for dx in -2..=2 { b.put([x + dx, 4, z], [x + dx, top - 3, z], "light_beam"); } }
-    // Les îlots : des rochers flottants autour de la cité, couverts d'herbe, certains avec un arbre.
-    for (i, l) in islets().iter().enumerate() { let h = hash_float(i as i32, 0, 41, 1); if l.r > 9.0 { if h < 0.5 { cypress(b, l.c[0], l.y + 1, l.c[1], h); } else { blossom(b, l.c[0], l.y + 1, l.c[1], h); } } }
-}
-static WALK: OnceLock<Vec<i8>> = OnceLock::new(); const WALK_R: i32 = 350;
+mod cite;
+pub use cite::Inst;
+use cite::city;
+/// Le plan cadastral de la capitale : chaque bâtiment posé (voir `cite`).
+pub fn cadastre() -> &'static [Inst] { &layout().cad }
+/// Un jardin (de l'herbe au cœur d'un îlot) en (u, w) locaux ?
+pub fn jardin(u: i32, w: i32) -> bool { layout(); cite::jardin(u, w) }
 /// La hauteur de la terrasse si l'on peut marcher en (u, w) locaux (une rue, une ruelle ou un passage libres), sinon -1.
-pub fn walk_level(u: i32, w: i32) -> i8 { layout(); if u.abs() >= WALK_R || w.abs() >= WALK_R { return -1; } WALK.get().map_or(-1, |v| v[((u + WALK_R) + (w + WALK_R) * (2 * WALK_R + 1)) as usize]) }
+pub fn walk_level(u: i32, w: i32) -> i8 { layout(); if !cite::dedans(u, w) { return -1; } cite::WALK.get().map_or(-1, |v| v[cite::at(u, w)]) }
 /// Un point au milieu d'une grande rue de la ville basse, près de la place, et un point plus loin dans la même rue
 /// (pour les captures et les essais) ; coordonnées du monde.
 pub fn street_view() -> ([i32; 3], [i32; 3]) { street_view_of(2, 3) }
 /// Pareil pour une ruelle (`kind` 1) ou une rue (2), à `eye` blocs au-dessus du pavé.
 pub fn street_view_of(kind: u8, eye: i32) -> ([i32; 3], [i32; 3]) {
-    let mut best = None; 'o: for r in 20..160 { for k in 0..64 { let a = k as f64 / 64.0 * std::f64::consts::TAU; let (u, w) = (PLAZA[0] + (a.cos() * r as f64) as i32, PLAZA[1] - 30 + (a.sin() * r as f64) as i32);
-        let ok = |u: i32, w: i32| street(u, w) == kind && capital_top(u as f64 + 0.5, w as f64 + 0.5).is_some_and(|t| !t.1 && t.0 as i32 == L0);
-        let s = if kind == 2 { 2 } else { 0 }; if !(-s..=s).all(|d| ok(u + d, w) && ok(u, w + d)) || !ok(u, w) { continue; }
+    // une rue droite du quartier culturel, au nord de la place d'arrivée
+    let mut best = None; 'o: for r in 20..220 { for k in 0..64 { let a = k as f64 / 64.0 * std::f64::consts::TAU; let (u, w) = (ARRIVEE[0] + (a.cos() * r as f64) as i32, ARRIVEE[1] - 140 + (a.sin() * r as f64) as i32);
+        let y0 = capital_top(u as f64 + 0.5, w as f64 + 0.5).map_or(-1, |t| if t.1 { -1 } else { t.0 as i32 });
+        let ok = |u: i32, w: i32| street(u, w) == kind && capital_top(u as f64 + 0.5, w as f64 + 0.5).is_some_and(|t| !t.1 && t.0 as i32 == y0);
+        let s = if kind == 2 { 2 } else { 0 }; if y0 < 0 || !(-s..=s).all(|d| ok(u + d, w) && ok(u, w + d)) || !ok(u, w) { continue; }
         // la direction de la rue : celle où elle se prolonge le plus loin
         let dir = (0..16).map(|j| { let b = j as f64 / 16.0 * std::f64::consts::TAU; let n = (1..40).take_while(|t| ok(u + (b.cos() * *t as f64) as i32, w + (b.sin() * *t as f64) as i32)).count(); (n, b) }).max_by_key(|x| x.0).unwrap();
-        if dir.0 >= if kind == 2 { 18 } else { 14 } { best = Some(((u, w), dir.1, dir.0)); break 'o; } } }
-    let ((u, w), b, n) = best.unwrap_or(((PLAZA[0], PLAZA[1]), 0.0, 10)); let far = (u + (b.cos() * n as f64) as i32, w + (b.sin() * n as f64) as i32);
-    (world([u, L0 + eye, w]), world([far.0, L0 + eye + 1, far.1]))
+        if dir.0 >= if kind == 2 { 18 } else { 14 } { best = Some(((u, w), dir.1, dir.0, y0)); break 'o; } } }
+    let ((u, w), b, n, y0) = best.unwrap_or(((ARRIVEE[0], ARRIVEE[1]), 0.0, 10, L0)); let far = (u + (b.cos() * n as f64) as i32, w + (b.sin() * n as f64) as i32);
+    (world([u, y0 + eye, w]), world([far.0, y0 + eye + 1, far.1]))
 }
-/// Les îlots : des cellules irrégulières (un point jeté au hasard dans chaque carreau de soixante-deux pas, chaque case
-/// appartenant au plus proche) ; leur identifiant et leur centre.
-const G: f64 = 70.0;
-fn seed_of(i: i32, j: i32) -> [f64; 2] { [(i as f64 + 0.15 + 0.7 * hash_float(i, j, 89, 1)) * G, (j as f64 + 0.15 + 0.7 * hash_float(i, j, 89, 2)) * G] }
-fn near2(u: f64, w: f64) -> ((f64, i32, [f64; 2]), (f64, i32)) {
-    let (ci, cj) = ((u / G).floor() as i32, (w / G).floor() as i32); let mut a = (f64::MAX, 0, [0.0, 0.0]); let mut b = (f64::MAX, 0);
-    for j in cj - 1..=cj + 1 { for i in ci - 1..=ci + 1 { let p = seed_of(i, j); let d = (u - p[0]).hypot(w - p[1]); let id = i * 1000 + j;
-        if d < a.0 { b = (a.0, a.1); a = (d, id, p); } else if d < b.0 { b = (d, id); } } }
-    (a, b)
-}
-pub(crate) fn block_of(u: i32, w: i32) -> (i32, [f64; 2]) { let (a, _) = near2(u as f64 + 0.5, w as f64 + 0.5); (a.1, a.2) }
-/// Les rues entre les îlots, qui suivent leurs bords : 2 une rue (cinq blocs), 1 une ruelle (deux à trois), 0 dedans.
-pub(crate) fn street(u: i32, w: i32) -> u8 {
-    let (a, b) = near2(u as f64 + 0.5, w as f64 + 0.5); let (x, y) = (a.1.min(b.1), a.1.max(b.1)); let wide = hash_float(x, y, 97, 1) < 0.22;
-    let gap = b.0 - a.0; if wide && gap < 5.0 { 2 } else if gap < 1.9 { 1 } else { 0 }
-}
-/// Un îlot sur trente est un jardin (la ville est de pierre).
-fn garden_block(id: i32) -> bool { hash_float(id, 0, 101, 1) < 0.03 }
-/// Les canaux : deux anneaux d'eau au pied des murs des terrasses de la ville basse et de la ville moyenne, loin des bords et
-/// des avenues (l'eau y est retenue de partout).
-pub(crate) fn canal(u: i32, w: i32) -> bool {
-    let (fu, fw) = (u as f64 + 0.5, w as f64 + 0.5); let d = terrace_d(fu, fw); if !(203.5..207.0).contains(&d) { return false; }
-    let Some((t, av)) = capital_top(fu, fw) else { return false }; if av || !(t as i32 == L0 || t as i32 == L1) { return false; }
-    if fu.hypot(fw) > capital_r(fw.atan2(fu)) - 8.0 { return false; }
-    [(3.0, 0.0), (-3.0, 0.0), (0.0, 3.0), (0.0, -3.0)].iter().all(|(a, b)| capital_top(fu + a, fw + b).is_some_and(|n| !n.1 && n.0 == t))
+/// La part des tronçons de rue qui manquent dans chaque quartier (de grands îlots chez les grands édifices, des impasses).
+const MANQUE: [f64; 12] = [0.6, 0.5, 0.5, 0.12, 0.12, 0.2, 0.45, 0.45, 0.5, 0.4, 0.35, 0.3];
+/// Les rues : une trame de rues droites (nord-sud tous les 36 blocs, est-ouest tous les 31), chaque ligne légèrement
+/// décalée et ondulante ; des tronçons manquent (voir `MANQUE`). 2 une rue (cinq blocs, sept dans le quartier commerçant),
+/// 1 une ruelle (trois), 0 rien. Ni dans le gouffre du Puits, ni au palais, ni sur la place d'arrivée.
+pub fn street(u: i32, w: i32) -> u8 {
+    let (fu, fw) = (u as f64 + 0.5, w as f64 + 0.5);
+    if (fu - PLAZA[0] as f64).hypot(fw - PLAZA[1] as f64) < GOUFFRE_R + 6.0 || dans_le_palais(fu, fw) || (fu - ARRIVEE[0] as f64).hypot(fw - ARRIVEE[1] as f64) < 40.0 { return 0; }
+    let mut best = 0u8;
+    for axe in 0..2 { let (a, b, s, s2) = if axe == 0 { (u, w, 36, 31) } else { (w, u, 31, 36) };
+        let k0 = (a as f64 / s as f64).round() as i32;
+        for k in k0 - 1..=k0 + 1 {
+            let x = k * s + ((hash_float(k, axe, 141, 1) - 0.5) * 8.0) as i32 + (2.5 * noise().n2(k as f64 * 3.1 + axe as f64 * 50.0, b as f64 / 70.0)).round() as i32;
+            if (a - x).abs() > 3 { continue; }
+            let seg = (b as f64 / s2 as f64).floor() as i32;
+            let (cu, cw) = if axe == 0 { (x as f64, (seg as f64 + 0.5) * s2 as f64) } else { ((seg as f64 + 0.5) * s2 as f64, x as f64) };
+            let q = quartier_de(cu, cw); if hash_float(k * 7 + axe, seg, 143, 1) < MANQUE[q] { continue; }
+            let ruelle = hash_float(k, seg * 3 + axe, 147, 1) < 0.25; let hw = if ruelle { 1 } else if q == 4 { 3 } else { 2 };
+            if (a - x).abs() <= hw { best = best.max(if ruelle { 1 } else { 2 }); } } }
+    best
 }
 /// Un cyprès : un fût étroit et sombre, plus large au milieu.
 fn cypress(b: &mut B, u: i32, y: i32, w: i32, h: f64) {
@@ -843,8 +670,8 @@ pub fn islets() -> &'static [Islet] {
     static I: OnceLock<Vec<Islet>> = OnceLock::new();
     I.get_or_init(|| { let mut v: Vec<Islet> = Vec::new();
         for i in 0..400 { if v.len() >= 26 { break; }
-            let (a, d) = (hash_float(i, 1, 43, 1) * std::f64::consts::TAU, 300.0 + hash_float(i, 1, 43, 2) * 420.0); let r = 5.0 + hash_float(i, 1, 43, 3).powi(2) * 20.0;
-            let c = [(a.cos() * d) as i32, (a.sin() * d) as i32]; let y = 12 + (hash_float(i, 1, 43, 4) * 60.0) as i32;
+            let a = hash_float(i, 1, 43, 1) * std::f64::consts::TAU; let r = 5.0 + hash_float(i, 1, 43, 3).powi(2) * 20.0;
+            let d = capital_r(a) + 30.0 + hash_float(i, 1, 43, 2) * 320.0; let c = [(a.cos() * d) as i32, (a.sin() * d) as i32]; let y = 12 + (hash_float(i, 1, 43, 4) * 60.0) as i32;
             if d < capital_r(a) + r + 25.0 || LANDS.iter().any(|l| ((c[0] - l.1[0]) as f64).hypot((c[1] - l.1[1]) as f64) < l.2 * 1.35 + r + 20.0) { continue; }
             if (0..4).any(|k| (0..80).any(|s| { let p = bridge_pt(k, s * 10, 0); ((c[0] - p[0]) as f64).hypot((c[1] - p[1]) as f64) < r + 28.0 })) { continue; }
             if v.iter().any(|o| ((c[0] - o.c[0]) as f64).hypot((c[1] - o.c[1]) as f64) < r + o.r + 14.0) { continue; }
@@ -889,7 +716,7 @@ fn land(b: &mut B, k: usize) {
             for q in q0..=q1 { let (u, w) = if along == 0 { (e, q) } else { (q, e) }; b.put([u, y - 8, w], [u, top, w], if k == 1 { "slate" } else { "aether_marble" }); b.air([u, top + 1, w], [u, top + 4, w]); } } } }
     if k == 1 { forge_build(b); }
     if k == 2 { let ci = citadelle::build(b); b.cit = ci; }
-    if k == 3 { let s = infini::build(b); b.inf = s; }
+    if k == 3 { b.decal = decalage(3); let mut s = infini::build(b); b.decal = [0, 0]; s.decale(decalage(3)); b.inf = s; }
     // la forge : les quatre poteaux d'angle de la corniche du grand atelier restaient en l'air au-dessus des braseros du toit
     // (le toit a été repris pour la Forge primordiale) : on les retire, rien d'un bâtiment ne doit flotter
     if k == 1 { for u in [-21, 21] { for w in [-597, -567] { b.air([u, 57, w], [u, 59, w]); } } }
@@ -952,7 +779,7 @@ fn chunk_brut(cx: i32, cz: i32) -> Option<Vec<Id>> {
         // le dessus, le dessous (une pointe rocheuse, plus profonde au cœur), la matière
         let (top, under, cover, edge_r) = if let Some((t, avenue)) = capital_top(u, w) { let r = u.hypot(w); let e = (capital_r(w.atan2(u)) - r).max(0.0);
                 // une ville de pierre : tout est pavé (de pierre claire en ville basse, de marbre plus haut), sauf les jardins
-                let _ = pav; (t, if avenue || street(x - C[0], z - C[1]) > 0 { ae_marble } else if garden_block(block_of(x - C[0], z - C[1]).0) { grass } else if t < L2 as f64 { lime } else { ae_marble }, ae_marble, e) }
+                let _ = pav; (t, if avenue || street(x - C[0], z - C[1]) > 0 { ae_marble } else if cite::jardin(x - C[0], z - C[1]) { grass } else if t < L2 as f64 { lime } else { ae_marble }, ae_marble, e) }
             else if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let e = (land_r(k, dw.atan2(du)) - du.hypot(dw)).max(0.0); (t, [id("abyss_rock"), basalt, grass, grass][k], [id("abyss_rock"), basalt, ash, _dirt][k], e) }
             else if let Some((t, e)) = islet_top(u, w) { (t, grass, stone, e) }
             else { continue };
@@ -962,15 +789,14 @@ fn chunk_brut(cx: i32, cz: i32) -> Option<Vec<Id>> {
         let moss = |y: i32| noise().n2(u / 7.0 + y as f64 / 9.0, w / 7.0) > 0.15;
         for y in bottom..=yt { set(&mut v, y, if y == yt { under } else if yt - y <= band { cover } else if moss(y) { mossy } else if (y + x + z).rem_euclid(7) == 0 { granite } else { stone }); }
         if half { set(&mut v, yt + 1, if cover == ae_marble { ae_slab } else { slab }); }
-        // un canal : deux blocs d'eau dans un lit de marbre, des nénuphars ; une rue le franchit sur une passerelle
-        if cover == ae_marble && canal(x - C[0], z - C[1]) { set(&mut v, yt - 2, ae_marble); set(&mut v, yt - 1, water); set(&mut v, yt, water);
-            if street(x - C[0], z - C[1]) > 0 { set(&mut v, yt + 1, ae_slab); } else if hash_float(x, z, 103, 1) < 0.06 { set(&mut v, yt + 1, id("lily_pad")); } }
         // les canaux des grandes avenues : deux blocs d'eau dans un lit de marbre, qui descendent les terrasses en petites
         // chutes (l'eau suit la rampe de l'avenue) et, au bord de l'île, tombent dans le vide le long de la falaise ; une
         // margelle sculptée, des lanternes de cristal ; une passerelle là où une rue les franchit
-        if cover == ae_marble && edge_r > 0.0 && capital_top(u, w).is_some_and(|t| t.1) { if let Some(p) = av_dist(u, w) {
-            if p > AV_ROAD && p <= AV_CANAL { set(&mut v, yt + 1, 0); set(&mut v, yt - 2, ae_marble); set(&mut v, yt - 1, water); set(&mut v, yt, water);
-                if street(x - C[0], z - C[1]) > 0 { set(&mut v, yt + 1, ae_slab); }
+        if cover == ae_marble && edge_r > 0.0 && capital_top(u, w).is_some_and(|t| t.1) { if let Some((p, genre)) = av_dist(u, w) {
+            // les autres avenues : une bordure sculptée, une lanterne de cristal tous les douze pas
+            if genre == 1 { if p > AV2_ROAD && p <= AV2_HALF { set(&mut v, yt, ae_carved); if (x + z).rem_euclid(12) == 0 && edge_r > 3.0 { set(&mut v, yt + 1, pillar); set(&mut v, yt + 2, pillar); set(&mut v, yt + 3, brass_slab); set(&mut v, yt + 4, id("crystal_blue_point_up_1")); } } }
+            else if p > AV_ROAD && p <= AV_CANAL { set(&mut v, yt + 1, 0); set(&mut v, yt - 2, ae_marble); set(&mut v, yt - 1, water); set(&mut v, yt, water);
+                if street(x - C[0], z - C[1]) > 0 { set(&mut v, yt, ae_slab); } // une passerelle au ras de la chaussée, là où une rue franchit le canal
                 if edge_r < 1.6 { for y in (yt - 70).max(2)..=yt { set(&mut v, y, water); } } }
             else if p > AV_CANAL && p <= AV_HALF { set(&mut v, yt, ae_carved); if (x + z).rem_euclid(12) == 0 && edge_r > 3.0 { set(&mut v, yt + 1, pillar); set(&mut v, yt + 2, pillar); set(&mut v, yt + 3, brass_slab); set(&mut v, yt + 4, id("crystal_blue_point_up_1")); } } } }
         // le parapet au bord de la capitale (sauf au départ des ponts et devant la plate-forme)
@@ -1184,7 +1010,7 @@ impl Session {
         if self.flag("aeth_lame2") && self.aeth.blade < 2 && self.aeth.blade > 0 { self.aeth.blade = 2; self.notes.push("Lame d'Éther stabilisée (niveau II) : elle perce désormais l'armure d'Éther des gardes d'élite.".into()); self.dirty = true; }
         if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world);
             // la nuit sans Éther : les rues de la capitale se sont vidées (chacun s'est barricadé chez soi)
-            if self.crise_active() { let c = world([PALACE[0], 0, PALACE[1]]); for f in self.aeth.folk.iter_mut() { let (du, dw) = (f.p[0] - c[0] as f64, f.p[2] - c[2] as f64); if du.hypot(dw) < capital_r(dw.atan2(du)) + 10.0 { f.p[1] = -1000.0; } } } self.infiltration_tick(dt); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
+            if self.crise_active() { let c = world([0, 0, 0]); for f in self.aeth.folk.iter_mut() { let (du, dw) = (f.p[0] - c[0] as f64, f.p[2] - c[2] as f64); if du.hypot(dw) < capital_r(dw.atan2(du)) + 10.0 { f.p[1] = -1000.0; } } } self.infiltration_tick(dt); } else if !self.aeth.folk.is_empty() { self.aeth.folk.clear(); }
         self.terres_tick(dt);
         if self.dead.is_some() { self.aeth.pad_t = 0.0; return; }
         let feet = [self.player.p[0].floor() as i32, (self.player.p[1] + 0.05).floor() as i32, self.player.p[2].floor() as i32];

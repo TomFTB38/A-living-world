@@ -12,6 +12,9 @@ Cahier des charges : « Master prompt — reconstruction intégrale de la capita
 | La galerie (chaque patron bâti, dans ses variantes) | `aetheria::GALERIE`, loin au sud de la cité |
 | Vérification d'un patron (dimensions, flottants, accès à pied) et vues | `engine/tools/patron.py` (données : `cargo run --example patron_donnees -- <k>`) |
 | Tests | `engine/core/tests/capitale.rs` |
+| L'île (terrain, quartiers, voies) | `engine/core/src/aetheria.rs` (`capital_top`, `QUARTIERS`, `VOIES`, `street`) |
+| Le plan cadastral (le millier de bâtiments) | `engine/core/src/aetheria/cite.rs` ; registre : `docs/aetheria/cadastre.csv`, vue : `plan_ile.png` (`cargo run --release --example plan_ile -- csv`) |
+| Point de restauration avant l'île | branche `restauration-avant-ile` |
 | Point de restauration avant la reconstruction | branche `restauration-avant-capitale-v2` (commit 55bdb23) |
 
 ## Décisions prises sans validation explicite (à confirmer)
@@ -32,3 +35,27 @@ Le créateur a répondu « C'est parti » sans trancher les points soulevés ; o
 B12 (petite maison), B14 (maison familiale), B22 (petite boutique), chacun en trois variantes (A, B, C).
 Nouveaux blocs : tuiles bleues, violettes et vert d'eau (avec leurs pentes), volets peints (bleu, vert, rouge),
 auvents violet, vert et vert d'eau, tapis violet.
+
+## Phase 3 — l'île (plan directeur V2.1)
+
+- **Taille** : une île d'environ 1 200 × 1 000 blocs (contour irrégulier). Le palais au nord, le Puits d'Éther au centre,
+  au fond d'un gouffre (sa place à la terrasse basse, trois gradins jusqu'à la ville haute), le Portail des Mondes au sud.
+- **Niveaux** : chaque quartier tire le sol vers sa terrasse (L0 arrivée, L1 résidentiel et agricole, L2 commerces,
+  artisanat, culture, L3 institutions, sciences, militaire, énergie, L4 aristocratique et sacré, L5 palais) ; les murs de
+  terrasse sont arrondis à huit blocs ; les avenues les franchissent en rampe douce (un demi-bloc par pas au plus).
+- **Voies** : l'axe monumental (Portail → Puits → parvis du palais, avec ses canaux), sept avenues qui rayonnent du Puits
+  vers les ponts et les quartiers, deux anneaux ; une trame de rues et de ruelles dont des tronçons manquent (de grands
+  îlots chez les grands édifices, des impasses).
+- **Bâtiments** : décision du créateur (déc. 2026) : « île 1 200 × 1 000, environ 1 000 bâtiments ». La répartition du
+  plan (§ 14, 300 bâtiments) est multipliée par 3,4 (les monuments uniques restent seuls : tribunal, observatoire, grand
+  temple, bibliothèque, théâtre) ; les quartiers populaires comblent ensuite leurs façades libres, les quartiers nobles à
+  moitié (leurs jardins restent). Résultat : **1 392 bâtiments**, 28 % de la surface bâtie (le plan dit 40 %).
+- **Lieux des quêtes conservés** (anciens modèles, déplacés dans leur quartier) : l'hôtel du Conseil, l'hospice, la
+  maison au toit-jardin (la résidence du héros), le puits d'Éther, le portail, les relais. Les édifices de quartier que
+  cherche la guerre des factions portent leur ancien nom (`alias` du cadastre).
+- **Écarts au plan, à confirmer** : les ponts restent droits et suivent les axes (un pont tourné aurait obligé à
+  rebâtir les territoires) : pont I à l'ouest (comme le plan), pont II au nord-est (le plan : à l'est), pont III à l'est
+  (comme le plan), pont IV au sud-ouest (le plan : au nord-ouest). Les territoires sont décalés en bloc (le Sanctuaire
+  interdit est bâti dans son ancien repère, décalé).
+- **Pas encore fait** : des escaliers là où une rue bute sur un mur de terrasse (on passe par les avenues), le réseau
+  souterrain (§ 37), les logements achetables, l'occupation des bâtiments par les PNJ.

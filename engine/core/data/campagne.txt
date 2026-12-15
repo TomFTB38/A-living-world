@@ -1249,7 +1249,7 @@ quete a2_01
 titre Un monde impossible
 chapitre Chapitre II · Acte I : L'étranger
 resume Le portail vous a mené dans une cité suspendue au-dessus du vide. Des terrasses de marbre et d'or, une gemme qui pulse au cœur de la place : Aethéria existe. Ses habitants ignorent tout du monde d'où vous venez.
-objectif puits | zone aetheria.puits | Observer le Puits d'Éther, au milieu de la place d'arrivée
+objectif puits | zone aetheria.puits | Observer le Puits d'Éther, au cœur de la cité (l'axe monumental y monte depuis le Portail)
 objectif habitants | dialogue | Parler à un habitant (clic droit)
 objectif allee | zone aetheria.allee | Remonter l'allée centrale, vers le palais de l'Éternité ! scene perturbation
 objectif perturbation | scene perturbation | Comprendre ce qui arrive au Puits
@@ -1258,7 +1258,7 @@ termine xp 80 ; drapeau aeth_recherche ; codex aion ; place naelia ; quete a2_02
 quete a2_02
 titre L'étranger recherché
 chapitre Chapitre II · Acte I : L'étranger
-resume AION, l'intelligence qui veille sur la cité, vous a désigné comme une anomalie. Les gardes vous cherchent. Il faut disparaître dans les ruelles de la ville basse, à l'ouest de la place d'arrivée.
+resume AION, l'intelligence qui veille sur la cité, vous a désigné comme une anomalie. Les gardes vous cherchent. Il faut disparaître dans les ruelles de la ville basse, à l'ouest de l'axe monumental.
 avec naelia
 objectif refuge | zone aetheria.refuge | Gagner les ruelles de la ville basse sans vous faire prendre @ naelia
 objectif naelia | dialogue | Suivre la jeune femme qui vous fait signe @ naelia
