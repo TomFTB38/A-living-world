@@ -54,10 +54,11 @@ auvents violet, vert et vert d'eau, tapis violet.
 - **Lieux des quêtes conservés** (anciens modèles, déplacés dans leur quartier) : l'hôtel du Conseil, l'hospice, la
   maison au toit-jardin (la résidence du héros), le puits d'Éther, le portail, les relais. Les édifices de quartier que
   cherche la guerre des factions portent leur ancien nom (`alias` du cadastre).
-- **Écarts au plan, à confirmer** : les ponts restent droits et suivent les axes (un pont tourné aurait obligé à
-  rebâtir les territoires) : pont I à l'ouest (comme le plan), pont II au nord-est (le plan : à l'est), pont III à l'est
-  (comme le plan), pont IV au sud-ouest (le plan : au nord-ouest). Les territoires sont décalés en bloc (le Sanctuaire
-  interdit est bâti dans son ancien repère, décalé).
+- **Ponts et territoires, comme le plan** : les quatre ponts restent droits, deux de chaque côté. Pont I à l'ouest vers
+  les Terres corrompues, pont II à l'est vers la Forge des Titans (sur w = -90), pont III à l'est vers la Citadelle, pont
+  IV à l'ouest vers le Sanctuaire interdit (sur w = -330, au nord-ouest). La Forge et le Sanctuaire ont été déplacés et
+  tournés d'un quart de tour avec leur pont : ils restent décrits dans leur ancien repère (`LANDS_AVANT`, `TOUR`,
+  `depuis_ancien` / `vers_ancien_f`) ; leur relief, leur forme, le grand volcan et le temple tournent avec eux.
 - **Escaliers** : là où une rue ou une ruelle bute sur un mur de terrasse et reprend huit blocs plus bas, un escalier de
   marbre de toute sa largeur (523 départs de marche, soit une centaine d'escaliers ; `aetheria::escaliers`).
 - **Souterrain** (§ 37, `cite::souterrain`) : un anneau de galeries autour du Puits (hors des Profondeurs), une branche

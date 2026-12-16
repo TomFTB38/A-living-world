@@ -30,21 +30,21 @@ pub const MEMOIRES: [&str; 5] = [
 /// Les mécanismes du temple (dans le monde).
 pub fn mechs() -> Mech {
     let s = infini(); let mut m = Mech::default(); let w = world;
-    m.wires.push(Wire { name: format!("{TAG}puits"), inputs: vec![w(s.levier_puits)], doors: s.grille_puits.iter().map(|q| (w(*q), id("iron_bars"))).collect(), latch: true, ..Default::default() });
+    m.wires.push(Wire { name: format!("{TAG}puits"), inputs: vec![w(s.levier_puits)], doors: s.grille_puits.iter().map(|q| (w(*q), crate::aetheria::tourne_bloc(id("iron_bars"), crate::aetheria::TOUR[3]))).collect() /* (tournés avec le temple) */, latch: true, ..Default::default() });
     m.wires.push(Wire { name: format!("{TAG}porte"), inputs: s.dalles.iter().map(|q| w(*q)).collect(), all: true, latch: true, ..Default::default() });
     m.wires.push(Wire { name: format!("{TAG}pont"), inputs: vec![w(s.dalle1)], ..Default::default() });
     m.wires.push(Wire { name: format!("{TAG}grav"), inputs: vec![w(s.levier_grav)], latch: true, ..Default::default() });
     // le pivot : deux bras de huit cases en équerre, qui tournent d'un quart de tour (qui s'y tient tourne avec eux)
-    let dirs = [(0, -1), (1, 0), (0, 1), (-1, 0)]; let pc = s.pivot; let bras = id("aether_marble");
+    let dirs = [(0, -1), (1, 0), (0, 1), (-1, 0)].map(|d| crate::aetheria::tourne_dir(3, d)); let pc = s.pivot; /* (le temple a tourné avec son territoire) */ let bras = id("aether_marble");
     let arm = |k: usize| -> Vec<([i32; 3], Id)> { let (du, dw) = dirs[k % 4]; (1..=8).map(|i| (w([pc[0] + du * i, pc[1], pc[2] + dw * i]), bras)).collect() };
     m.dials.push(Dial { name: format!("{TAG}pivot"), n: 4, draw: (0..4).map(|k| [arm(k), arm(k + 1)].concat()).collect(), auto: PIVOT_T, carry: true, ..Default::default() });
     // les pierres qui paraissent et disparaissent : A, A et B, B, A et B
     let verre = id("aether_glass"); let jeu = |k: usize| -> Vec<([i32; 3], Id)> { s.pierres[k].iter().map(|q| (w(*q), verre)).collect() };
     m.dials.push(Dial { name: format!("{TAG}pierres"), n: 4, draw: vec![jeu(0), [jeu(0), jeu(1)].concat(), jeu(1), [jeu(0), jeu(1)].concat()], auto: PIERRES_T, ..Default::default() });
     // le radeau : il va et vient le long du gouffre, deux cases par cran
-    m.dials.push(Dial { name: format!("{TAG}radeau"), n: 5, draw: (0..5).map(|k| s.radeau.iter().map(|q| (w([q[0], q[1], q[2] + 2 * k]), bras)).collect()).collect(), auto: RADEAU_T, swing: true, carry: true, ..Default::default() });
+    m.dials.push(Dial { name: format!("{TAG}radeau"), n: 5, draw: (0..5).map(|k| { let (du, dw) = crate::aetheria::tourne_dir(3, (0, 2 * k as i32)); s.radeau.iter().map(|q| (w([q[0] + du, q[1], q[2] + dw]), bras)).collect() }).collect(), auto: RADEAU_T, swing: true, carry: true, ..Default::default() });
     // les blocs d'Éther reviennent à leur place quand on s'éloigne (tant que la porte, ou le pont, n'en a pas besoin)
-    let dd = crate::aetheria::decalage(3); m.homes.push(Home { min: world([-44 + dd[0], s.gp - 10, 586 + dd[1]]), max: world([44 + dd[0], s.gp + 24, 626 + dd[1]]), homes: s.blocs.iter().map(|q| w(*q)).collect(), keep: format!("{TAG}porte") });
+    let (h0, h1) = (crate::aetheria::depuis_ancien(3, [-44, s.gp - 10, 586]), crate::aetheria::depuis_ancien(3, [44, s.gp + 24, 626])); m.homes.push(Home { min: world([h0[0].min(h1[0]), h0[1], h0[2].min(h1[2])]), max: world([h0[0].max(h1[0]), h1[1], h0[2].max(h1[2])]), homes: s.blocs.iter().map(|q| w(*q)).collect(), keep: format!("{TAG}porte") });
     let r1 = wb(s.salles[1]); m.homes.push(Home { min: r1.0, max: r1.1, homes: vec![w(s.bloc1)], keep: format!("{TAG}pont") });
     let hint = |m: &mut Mech, b: ([i32; 3], [i32; 3]), t: &str| { let b = wb(b); m.hints.push(Hint { min: b.0, max: b.1, text: t.into(), shown: false, xp: 0.0 }) };
     hint(&mut m, s.salles[0], "Trois dalles serties de runes devant la porte du temple. Quelque part alentour, trois blocs d'Éther attendent qu'on les y pose.");

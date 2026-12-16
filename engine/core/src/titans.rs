@@ -23,7 +23,9 @@ const GARDES: [(i32, i32); 10] = [(0, 32), (-20, 40), (22, 38), (40, 30), (-42, 
 pub const PIECES: [&str; 3] = ["noyau_ether", "engrenage_aether", "circuit_cristal"];
 
 impl Session {
-    fn dans_la_forge(&self) -> bool { self.in_aetheria() && local(self.player.p)[2] < -(bridge_begin(1) + 40) as f64 }
+    fn dans_la_forge(&self) -> bool { let l = local(self.player.p); let (d, c) = (crate::aetheria::BRIDGE_DIR[1], crate::aetheria::LANDS[1].1);
+        // passé les quarante premiers blocs du pont II, de son côté (pas sur la citadelle, sa voisine au sud)
+        self.in_aetheria() && l[0] * d[0] as f64 + l[2] * d[1] as f64 > (bridge_begin(1) + 40) as f64 && (l[2] - c[1] as f64).abs() < 300.0 && crate::aetheria::land_height(2, l[0], l[2]).is_none() }
     /// Chaque image : les automates à l'approche ; les dalles, l'alarme, les relais ; les composants ; NEXUS qui vous suit.
     pub fn forge_tick(&mut self, dt: f64) {
         let near = self.dans_la_forge();

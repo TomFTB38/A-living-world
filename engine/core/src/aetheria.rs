@@ -77,7 +77,7 @@ pub fn under_tip(x: f64, z: f64) -> Option<f64> {
     if let Some((t, _)) = capital_top(u, w) { let e = (capital_r(w.atan2(u)) - u.hypot(w)).max(0.0);
         // (au moins jusqu'à y = 8 sous la ville, passé le bord : les galeries souterraines restent dans la roche)
         return Some(t.floor() - dessous_capitale(u, w, e).max((t.floor() - 8.0) * (e / 30.0).clamp(0.0, 1.0))); }
-    let (t, e, r) = if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = land_r(k, dw.atan2(du)); (t, (r - du.hypot(dw)).max(0.0), r) }
+    let (t, e, r) = if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (d, r) = land_dr(k, u, w); (t, (r - d).max(0.0), r) }
         else { let (t, e) = islet_top(u, w)?; (t, e, 30.0) };
     Some(t.floor() - under_depth(u, w, e, r))
 }
@@ -108,17 +108,36 @@ pub const HALL_CONSEIL: [i32; 2] = [-70, -205];
 /// Un endroit de la place du Puits, à l'écart du puits.
 pub const PLAZA_SPOT: [i32; 3] = [PLAZA[0] + 12, L0 + 1, PLAZA[1] + 3];
 /// Les quatre territoires : nom, centre local, rayon moyen. Chacun au bout d'un pont droit (plan directeur) : le pont I à
-/// l'ouest, le pont II au nord-est (au bout du quartier aristocratique), le pont III à l'est, le pont IV au sud-ouest.
-pub const LANDS: [(&str, [i32; 2], f64); 4] = [("les terres corrompues", [-860, 60], 125.0), ("la forge des Titans", [330, -700], 150.0), ("la citadelle rebelle", [815, 235], 120.0), ("le sanctuaire interdit", [-330, 675], 125.0)];
+/// l'ouest, le pont II à l'est (au nord du pont III), le pont III à l'est, le pont IV au nord-ouest.
+pub const LANDS: [(&str, [i32; 2], f64); 4] = [("les terres corrompues", [-860, 60], 125.0), ("la forge des Titans", [1000, -90], 150.0), ("la citadelle rebelle", [815, 235], 120.0), ("le sanctuaire interdit", [-730, -330], 125.0)];
 /// Où chaque territoire était avant le plan directeur : le Sanctuaire interdit est bâti dans ce repère-là (ses ouvrages sont
 /// décalés d'un bloc, voir `decalage`).
 pub const LANDS_AVANT: [[i32; 2]; 4] = [[-570, 0], [0, -580], [590, 0], [0, 590]];
 /// Le décalage d'un territoire depuis son ancien emplacement.
 pub const fn decalage(k: usize) -> [i32; 2] { [LANDS[k].1[0] - LANDS_AVANT[k][0], LANDS[k].1[1] - LANDS_AVANT[k][1]] }
+/// De combien de quarts de tour chaque territoire a tourné en changeant de place (un quart de tour envoie +z vers +x, comme
+/// le sens des blocs) : la Forge, dont le pont arrivait du sud, le reçoit maintenant de l'ouest (son volcan est passé du nord
+/// à l'est, derrière elle) ; le Sanctuaire, dont le pont arrivait du nord, le reçoit maintenant de l'est.
+/// Le centre du grand volcan de la Forge (local, à son emplacement actuel).
+pub fn volcan_centre() -> [i32; 2] { let (u, w) = depuis_ancien_f(1, (LANDS_AVANT[1][0] + VOLCAN.0[0]) as f64, (LANDS_AVANT[1][1] + VOLCAN.0[1]) as f64); [u.round() as i32, w.round() as i32] }
+pub const TOUR: [u8; 4] = [0, 3, 0, 3];
+fn tourne(r: u8, x: f64, z: f64) -> (f64, f64) { let (mut x, mut z) = (x, z); for _ in 0..r % 4 { (x, z) = (z, -x); } (x, z) }
+/// Une direction (en cases) de l'ancien repère d'un territoire, tournée avec lui.
+pub fn tourne_dir(k: usize, d: (i32, i32)) -> (i32, i32) { let (x, z) = tourne(TOUR[k], d.0 as f64, d.1 as f64); (x.round() as i32, z.round() as i32) }
+/// Un point (continu, local) de l'ancien repère d'un territoire, à son emplacement actuel.
+pub fn depuis_ancien_f(k: usize, u: f64, w: f64) -> (f64, f64) { let (a, b) = tourne(TOUR[k], u - LANDS_AVANT[k][0] as f64, w - LANDS_AVANT[k][1] as f64); (LANDS[k].1[0] as f64 + a, LANDS[k].1[1] as f64 + b) }
+/// Un point (continu, local) de l'emplacement actuel, dans l'ancien repère du territoire.
+pub fn vers_ancien_f(k: usize, u: f64, w: f64) -> (f64, f64) { let (a, b) = tourne(4 - TOUR[k] % 4, u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); (LANDS_AVANT[k][0] as f64 + a, LANDS_AVANT[k][1] as f64 + b) }
+/// Une case (locale) de l'ancien repère d'un territoire, à son emplacement actuel.
+pub fn depuis_ancien(k: usize, p: [i32; 3]) -> [i32; 3] { let (u, w) = depuis_ancien_f(k, p[0] as f64 + 0.5, p[2] as f64 + 0.5); [u.floor() as i32, p[1], w.floor() as i32] }
+/// Un bloc tourné de `r` quarts de tour (son sens, s'il en a un).
+pub fn tourne_bloc(id: Id, r: u8) -> Id { if r % 4 == 0 { return id; } let Some(i) = crate::shapes::info(id) else { return id };
+    let f = match i.kind { crate::shapes::Kind::Post => if r % 2 == 1 && i.facing > 0 { 3 - i.facing } else { i.facing }, crate::shapes::Kind::Drip => return id, _ => (i.facing + r) % 4 };
+    crate::shapes::variant(i.base, f, i.top, i.open, i.upper) }
 /// Le décalage de chaque pont par rapport au centre, en travers de son cap (voir `bridge_pt`).
-pub const BRIDGE_OFF: [i32; 4] = [-60, 330, 235, 330];
-/// Le cap de chaque pont depuis le centre (0 : ouest, 1 : nord, 2 : est, 3 : sud).
-pub const BRIDGE_DIR: [[i32; 2]; 4] = [[-1, 0], [0, -1], [1, 0], [0, 1]];
+pub const BRIDGE_OFF: [i32; 4] = [-60, -90, 235, 330];
+/// Le cap de chaque pont depuis le centre (le pont I vers l'ouest, le II vers l'est, le III vers l'est, le IV vers l'ouest).
+pub const BRIDGE_DIR: [[i32; 2]; 4] = [[-1, 0], [1, 0], [1, 0], [-1, 0]];
 /// Le profil de l'axe monumental, depuis son axe : la chaussée et ses promenades (jusqu'à 8,5 blocs), le canal (de 9 à
 /// 11), sa margelle (jusqu'à 12). Les autres avenues : une chaussée de onze blocs et ses bordures sculptées (jusqu'à 6).
 pub const AV_ROAD: f64 = 8.5; pub const AV_CANAL: f64 = 11.0; pub const AV_HALF: f64 = 12.0; pub const AV2_ROAD: f64 = 5.0; pub const AV2_HALF: f64 = 6.0;
@@ -144,8 +163,8 @@ const LACS: [([i32; 2], f64); 3] = [([78, -14], 9.0), ([-80, -12], 10.0), ([44, 
 /// Le relief que la Forge ajoute à son île en (u, w) local : le grand volcan et son cratère, les petits volcans, les lacs ;
 /// et le niveau où affleure la lave, s'il y en a là.
 fn forge_relief(u: f64, w: f64) -> (f64, Option<f64>) {
-    let c = LANDS[1].1; let (x, z) = (u - c[0] as f64, w - c[1] as f64); let (mut h, mut lava) = (0.0, None::<f64>);
-    let (u, w) = (u - decalage(1)[0] as f64, w - decalage(1)[1] as f64);
+    // (dans l'ancien repère de la Forge : son relief a tourné avec elle)
+    let (u, w) = vers_ancien_f(1, u, w); let c = LANDS_AVANT[1]; let (x, z) = (u - c[0] as f64, w - c[1] as f64); let (mut h, mut lava) = (0.0, None::<f64>);
     let (vc, vr, vh, cr, cd) = VOLCAN; let dv = (x - vc[0] as f64).hypot(z - vc[1] as f64);
     if dv < vr { let t = 1.0 - dv / vr; let rough = 3.0 * noise().n2(u / 9.0 + 40.0, w / 9.0) * t + 5.0 * noise().n2((z - vc[1] as f64).atan2(x - vc[0] as f64) * 3.0, dv / 14.0) * t;
         let rim = vh * (1.0 - cr / vr).powf(1.5);
@@ -197,11 +216,11 @@ fn rampe(u: f64, w: f64) -> f64 {
 }
 /// Les grandes voies du plan : d'un point à un autre (local), et leur genre (0 l'axe monumental, 1 une avenue). L'axe
 /// monumental va du Portail des Mondes au parvis du palais en traversant la place du Puits ; les avenues rayonnent de la
-/// place vers les quatre ponts et les quartiers.
+/// place vers les quatre ponts (I à l'ouest, II et III à l'est, IV au nord-ouest) et les quartiers.
 const VOIES: [([f64; 2], [f64; 2], u8); 8] = [
     ([0.0, 405.0], [0.0, -318.0], 0),
-    ([0.0, 0.0], [-700.0, 60.0], 1), ([0.0, 0.0], [700.0, -60.0], 1), ([0.0, 0.0], [700.0, 235.0], 1), ([0.0, 0.0], [330.0, -460.0], 1),
-    ([0.0, 0.0], [-430.0, -365.0], 1), ([0.0, 0.0], [-330.0, 480.0], 1), ([0.0, 0.0], [380.0, 440.0], 1)];
+    ([0.0, 0.0], [-700.0, 60.0], 1), ([0.0, 0.0], [700.0, -90.0], 1), ([0.0, 0.0], [700.0, 235.0], 1), ([0.0, 0.0], [330.0, -460.0], 1),
+    ([0.0, 0.0], [-700.0, -330.0], 1), ([0.0, 0.0], [-330.0, 480.0], 1), ([0.0, 0.0], [380.0, 440.0], 1)];
 /// Les anneaux : autour du gouffre (rayon 86), et la grande ceinture entre les quartiers (une ellipse).
 const ANNEAUX: [(f64, f64); 2] = [(86.0, 86.0), (255.0, 218.0)];
 /// Les grandes voies (de, à, genre : 0 l'axe monumental, 1 une avenue), pour les habitants qui les parcourent.
@@ -227,15 +246,17 @@ pub fn capital_top(u: f64, w: f64) -> Option<(f64, bool)> {
         || (u - PLATFORM[0] as f64).abs() <= 10.0 && w >= PLATFORM[2] as f64 - 36.0 && w <= PLATFORM[2] as f64 + 10.0 { return Some((L0 as f64, true)); }
     if on_avenue(u, w) && !dans_le_palais(u, w) { Some(((rampe(u, w) * 2.0).floor() / 2.0, true)) } else { Some((L0 as f64 + (STEP * terrasse(u, w)) as f64, false)) }
 }
+/// Un point (local, à l'emplacement actuel) vu du centre d'un territoire, dans son ancien repère (où sa forme est tirée) :
+/// la distance au centre et le rayon du bord dans cette direction.
+fn land_dr(k: usize, u: f64, w: f64) -> (f64, f64) { let (u, w) = vers_ancien_f(k, u, w); let (du, dw) = (u - LANDS_AVANT[k][0] as f64, w - LANDS_AVANT[k][1] as f64); (du.hypot(dw), land_r(k, dw.atan2(du))) }
 pub fn land_top(k: usize, u: f64, w: f64) -> Option<f64> {
-    let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = du.hypot(dw); if r > land_r(k, dw.atan2(du)) { return None; }
+    let (d, r) = land_dr(k, u, w); if d > r { return None; }
     let base = land_base(k, u, w)?; Some(if k == 1 { (base + forge_relief(u, w).0).min(CH as f64 - 8.0).floor() } else { base.floor() })
 }
 /// Le relief doux d'un territoire, avant ce qu'y ajoute la Forge.
 fn land_base(k: usize, u: f64, w: f64) -> Option<f64> {
-    let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let r = du.hypot(dw); if r > land_r(k, dw.atan2(du)) { return None; }
-    // le relief est tiré dans l'ancien repère du territoire (il n'a pas changé en s'éloignant de la capitale)
-    let (u, w) = (u - decalage(k)[0] as f64, w - decalage(k)[1] as f64);
+    // la forme et le relief sont tirés dans l'ancien repère du territoire (ils n'ont pas changé en le déplaçant)
+    let (u, w) = vers_ancien_f(k, u, w); let (du, dw) = (u - LANDS_AVANT[k][0] as f64, w - LANDS_AVANT[k][1] as f64); let r = du.hypot(dw); if r > land_r(k, dw.atan2(du)) { return None; }
     let hill = (noise().n2(u / 70.0 + k as f64 * 9.0, w / 70.0) * 0.5 + 0.5) * [6.0, 9.0, 12.0, 8.0][k] * (r / 60.0).min(1.0); Some(L0 as f64 + hill)
 }
 
@@ -247,11 +268,13 @@ struct Layout { cad: Vec<Inst>, pieces: Vec<Piece>, grid: std::collections::Hash
 /// Une porte de pont : la barrière (les cases d'énergie, à ôter à l'ouverture) et la zone protégée autour.
 #[derive(Clone)] pub struct Gate { pub barrier: Vec<[i32; 3]>, pub zone: ([i32; 3], [i32; 3]) }
 
-pub(crate) struct B { /** le plan cadastral de la capitale */ pub(crate) cad: Vec<Inst>, /** un décalage ajouté à tout ce qu'on pose (un territoire bâti dans son ancien repère) */ pub(crate) decal: [i32; 2], pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle, inf: Infini, prof: Profondeurs }
+pub(crate) struct B { /** le plan cadastral de la capitale */ pub(crate) cad: Vec<Inst>, /** le territoire bâti dans son ancien repère, s'il y en a un : tout ce qu'on pose est déplacé (et tourné) à son emplacement */ pub(crate) repere: Option<usize>, pub(crate) p: Vec<Piece>, /** les édifices posés : nom, origine, niveau, orientation */ pub(crate) placed: Vec<(&'static str, [i32; 2], i32, u8)>, ruins: Vec<Ruin>, forge: Forge, cit: Citadelle, inf: Infini, prof: Profondeurs }
 impl B {
-    pub(crate) fn put_id(&mut self, a: [i32; 3], b: [i32; 3], id: Id) { let (a, b) = (self.dc(a), self.dc(b)); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
-    pub(crate) fn put(&mut self, a: [i32; 3], b: [i32; 3], n: &str) { let id = id(n); let (a, b) = (self.dc(a), self.dc(b)); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
-    pub(crate) fn dc(&self, a: [i32; 3]) -> [i32; 3] { [a[0] + self.decal[0], a[1], a[2] + self.decal[1]] }
+    pub(crate) fn put_id(&mut self, a: [i32; 3], b: [i32; 3], id: Id) { let (a, b, id) = (self.dc(a), self.dc(b), self.tb(id)); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
+    pub(crate) fn put(&mut self, a: [i32; 3], b: [i32; 3], n: &str) { let id = self.tb(id(n)); let (a, b) = (self.dc(a), self.dc(b)); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]).min(CH as i32 - 1), a[2].max(b[2])], id }); }
+    pub(crate) fn dc(&self, a: [i32; 3]) -> [i32; 3] { match self.repere { Some(k) => depuis_ancien(k, a), None => a } }
+    /// Le bloc tourné avec le territoire bâti dans son ancien repère.
+    fn tb(&self, id: Id) -> Id { match self.repere { Some(k) => tourne_bloc(id, TOUR[k]), None => id } }
     pub(crate) fn air(&mut self, a: [i32; 3], b: [i32; 3]) { let (a, b) = (self.dc(a), self.dc(b)); self.p.push(Piece { a: [a[0].min(b[0]), a[1].min(b[1]), a[2].min(b[2])], b: [a[0].max(b[0]), a[1].max(b[1]), a[2].max(b[2])], id: 0 }); }
     pub(crate) fn n(&mut self, x: i32, y: i32, z: i32, n: &str) { self.put([x, y, z], [x, y, z], n); }
 }
@@ -259,7 +282,7 @@ impl B {
 fn layout() -> &'static Layout {
     static L: OnceLock<Layout> = OnceLock::new();
     L.get_or_init(|| {
-        let mut b = B { cad: Vec::new(), decal: [0, 0], p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default(), prof: Profondeurs::default() }; let mut gates = Vec::new();
+        let mut b = B { cad: Vec::new(), repere: None, p: Vec::new(), placed: Vec::new(), ruins: Vec::new(), forge: Forge::default(), cit: Citadelle::default(), inf: Infini::default(), prof: Profondeurs::default() }; let mut gates = Vec::new();
         city(&mut b); { let p = profondeurs::build(&mut b); b.prof = p; } if catalogue_on() { catalogue(&mut b); } galerie(&mut b); for k in 0..4 { land(&mut b, k); gates.push(bridge(&mut b, k)); }
         let mut grid: std::collections::HashMap<(i32, i32), Vec<u32>> = Default::default();
         for (i, p) in b.p.iter().enumerate() { for gx in (p.a[0] + C[0]).div_euclid(CX as i32)..=(p.b[0] + C[0]).div_euclid(CX as i32) { for gz in (p.a[2] + C[1]).div_euclid(CX as i32)..=(p.b[2] + C[1]).div_euclid(CX as i32) { grid.entry((gx, gz)).or_default().push(i as u32); } } }
@@ -368,7 +391,7 @@ fn forge_build(b: &mut B) {
     // 28 de haut). Au fond, le foyer du maître des forges, sa gueule de magma, son enclume ; de part et d'autre, deux autres
     // géants à leurs enclumes ; au milieu, un fleuve de lave qu'enjambent deux ponts de basalte ; quatre colonnes ; des
     // veines de magma dans les parois.
-    { let v = [c[0] + VOLCAN.0[0], c[1] + VOLCAN.0[1]]; let dir = { let (dx, dz) = ((c[0] - v[0]) as f64, (c[1] - v[1]) as f64); let l = dx.hypot(dz); (dx / l, dz / l) };
+    { let v = volcan_centre(); let dir = { let (dx, dz) = ((c[0] - v[0]) as f64, (c[1] - v[1]) as f64); let l = dx.hypot(dz); (dx / l, dz / l) };
         let at = |d: f64, q: f64| ((v[0] as f64 + dir.0 * d - dir.1 * q).round() as i32, (v[1] as f64 + dir.1 * d + dir.0 * q).round() as i32);
         let cell = |b: &mut B, d: i32, q: i32, y0: i32, y1: i32, name: &str| { let (x, z) = at(d as f64, q as f64); if name == "air" { b.air([x, y0, z], [x, y1, z]); } else { b.put([x, y0, z], [x, y1, z], name); } };
         let vr = VOLCAN.1 as i32; let (eu, ew) = at(VOLCAN.1 - 4.0, 0.0); let fy = land_top(k, eu as f64 + 0.5, ew as f64 + 0.5).map_or(L0, |y| y as i32);
@@ -450,7 +473,7 @@ fn forge_build(b: &mut B) {
         fo.geants.push(([gu as f64 + 0.5, gy as f64 + 1.0, gw as f64 + 0.5], (f[0] as f64).atan2(f[1] as f64))); }
     // des maisons de géants et des temples d'Héphaïstos, là où le sol est plat : loin des édifices, des dalles, des forges,
     // du volcan, de l'axe du pont
-    let mut lieux: Vec<(i32, i32)> = Vec::new(); let (vc, vr) = ([c[0] + VOLCAN.0[0], c[1] + VOLCAN.0[1]], VOLCAN.1);
+    let mut lieux: Vec<(i32, i32)> = Vec::new(); let (vc, vr) = (volcan_centre(), VOLCAN.1);
     for i in 0..400 { if lieux.len() >= 5 { break; } let a = hash_float(i, 77, 1, 1) * std::f64::consts::TAU; let d = 60.0 + 90.0 * hash_float(i, 77, 1, 2);
         let (u, w) = (c[0] + (a.cos() * d) as i32, c[1] + (a.sin() * d) as i32); let temple = lieux.len() >= 3; let rr = if temple { 15 } else { 12 };
         if ((u - vc[0]) as f64).hypot((w - vc[1]) as f64) < vr + 14.0 || ((u - c[0]).abs() < 20 && w > c[1]) { continue; }
@@ -540,11 +563,11 @@ pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
         "prison_inf" => { let p = &citadelle().cachots; w(p.bas_niveau.0, p.bas_niveau.1) }
         "fosse" => { let p = &citadelle().cachots; w(p.fosse.0, p.fosse.1) }
         "poste" => { let ci = citadelle(); let r = ci.poste_r; w([r[0] - 4, ci.poste[1] - 6, r[1] - 4], [r[2] + 4, ci.poste[1] + 16, r[3] + 4]) }
-        "forge" => { let (c, r) = (LANDS[1].1, LANDS[1].2 as i32); let e = bridge_pt(1, bridge_end(1) - 8, 0); w([c[0] - r - 30, 0, c[1] - r - 30], [c[0] + r + 30, CH as i32 - 1, e[1].min(c[1] + r + 30)]) }
+        "forge" => { let (c, r) = (LANDS[1].1, LANDS[1].2 as i32); let e = bridge_pt(1, bridge_end(1) - 8, 0); w([e[0].max(c[0] - r - 30), 0, c[1] - r - 30], [c[0] + r + 30, CH as i32 - 1, c[1] + r + 30]) } // (le pont arrive de l'ouest)
         n @ ("atelier_dedans" | "centrale_dedans" | "arsenal_dedans") => { let name = match n { "atelier_dedans" => FORGE_HALLS[1], "centrale_dedans" => FORGE_HALLS[0], _ => FORGE_HALLS[2] };
             let (r, y, h) = placed_near(name, LANDS[1].1)?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) }
         "primordiale" => { let p = &forge().primo; if p.vannes.is_empty() { return None; } let r = 20; let c = p.centre; w([c[0] - r, c[1] - 1, c[2] - r], [c[0] + r, c[1] + 20, c[2] + r]) }
-        "sanctuaire" => { let (c, r) = (LANDS[3].1, LANDS[3].2 as i32); let e = bridge_pt(3, bridge_end(3) - 8, 0); w([c[0] - r - 30, 0, e[1].max(c[1] - r - 30)], [c[0] + r + 30, CH as i32 - 1, c[1] + r + 30]) }
+        "sanctuaire" => { let (c, r) = (LANDS[3].1, LANDS[3].2 as i32); let e = bridge_pt(3, bridge_end(3) - 8, 0); w([c[0] - r - 30, 0, c[1] - r - 30], [e[0].min(c[0] + r + 30), CH as i32 - 1, c[1] + r + 30]) } // (le pont arrive de l'est)
         "anomalie" => { let r = infini().rocher; w(r.0, r.1) }
         n @ ("prof_12" | "prof_28" | "prof_44" | "prof_64") => { let k = ["prof_12", "prof_28", "prof_44", "prof_64"].iter().position(|x| *x == n)?; let b = profondeurs().niveaux[k]; w(b.0, b.1) }
         "noyau" => { let b = profondeurs().salle_noyau; w(b.0, b.1) }
@@ -756,10 +779,10 @@ fn land(b: &mut B, k: usize) {
             for q in q0..=q1 { let (u, w) = if along == 0 { (e, q) } else { (q, e) }; b.put([u, y - 8, w], [u, top, w], if k == 1 { "slate" } else { "aether_marble" }); b.air([u, top + 1, w], [u, top + 4, w]); } } } }
     if k == 1 { forge_build(b); }
     if k == 2 { let ci = citadelle::build(b); b.cit = ci; }
-    if k == 3 { b.decal = decalage(3); let mut s = infini::build(b); b.decal = [0, 0]; s.decale(decalage(3)); b.inf = s; }
+    if k == 3 { b.repere = Some(3); let mut s = infini::build(b); b.repere = None; s.transforme(3); b.inf = s; }
     // la forge : les quatre poteaux d'angle de la corniche du grand atelier restaient en l'air au-dessus des braseros du toit
     // (le toit a été repris pour la Forge primordiale) : on les retire, rien d'un bâtiment ne doit flotter
-    if k == 1 { for u in [-21, 21] { for w in [-597, -567] { b.air([u, 57, w], [u, 59, w]); } } }
+    if k == 1 { for u in [-21, 21] { for w in [-597, -567] { let (du, dw) = tourne_dir(1, (u - LANDS_AVANT[1][0], w - LANDS_AVANT[1][1])); let p = [LANDS[1].1[0] + du, 57, LANDS[1].1[1] + dw]; /* (relevés dans l'ancien repère de la Forge ; ses édifices tournent case pour case autour de son centre) */ b.air(p, [p[0], 59, p[2]]); } } }
     if k == 0 { for c in cages() { b.air([c[0] - 2, c[1], c[2] - 2], [c[0] + 2, c[1] + 4, c[2] + 2]); b.put([c[0] - 1, c[1] - 1, c[2] - 1], [c[0] + 1, c[1] - 1, c[2] + 1], "obsidian"); for q in cage_cells(c) { b.n(q[0], q[1], q[2], "crystal_violet"); } } }
 }
 /// Le pont vers le territoire `k`, droit le long de son axe : un tablier de dix-sept blocs entre deux balustrades, des
@@ -820,7 +843,7 @@ fn chunk_brut(cx: i32, cz: i32) -> Option<Vec<Id>> {
         let (top, under, cover, edge_r) = if let Some((t, avenue)) = capital_top(u, w) { let r = u.hypot(w); let e = (capital_r(w.atan2(u)) - r).max(0.0);
                 // une ville de pierre : tout est pavé (de pierre claire en ville basse, de marbre plus haut), sauf les jardins
                 let _ = pav; (t, if avenue || street(x - C[0], z - C[1]) > 0 { ae_marble } else if cite::jardin(x - C[0], z - C[1]) { grass } else if t < L2 as f64 { lime } else { ae_marble }, ae_marble, e) }
-            else if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let (du, dw) = (u - LANDS[k].1[0] as f64, w - LANDS[k].1[1] as f64); let e = (land_r(k, dw.atan2(du)) - du.hypot(dw)).max(0.0); (t, [id("abyss_rock"), basalt, grass, grass][k], [id("abyss_rock"), basalt, ash, _dirt][k], e) }
+            else if let Some((k, t)) = (0..4).find_map(|k| land_top(k, u, w).map(|t| (k, t))) { let e = { let (d, r) = land_dr(k, u, w); (r - d).max(0.0) }; (t, [id("abyss_rock"), basalt, grass, grass][k], [id("abyss_rock"), basalt, ash, _dirt][k], e) }
             else if let Some((t, e)) = islet_top(u, w) { (t, grass, stone, e) }
             else { continue };
         let yt = top.floor() as i32; let half = top - yt as f64 >= 0.5;
@@ -869,8 +892,8 @@ fn chunk_brut(cx: i32, cz: i32) -> Option<Vec<Id>> {
     Some(v)
 }
 /// La Forge des Titans, volcanique : à quel point le point (monde) y est (1 sur le territoire, 0 à 70 blocs de son bord).
-pub fn forge_weight(p: [f64; 3]) -> f64 { let (u, w) = (p[0] - C[0] as f64, p[2] - C[1] as f64); let (du, dw) = (u - LANDS[1].1[0] as f64, w - LANDS[1].1[1] as f64);
-    let r = land_r(1, dw.atan2(du)); (1.0 - (du.hypot(dw) - r) / 70.0).clamp(0.0, 1.0) }
+pub fn forge_weight(p: [f64; 3]) -> f64 { let (u, w) = (p[0] - C[0] as f64, p[2] - C[1] as f64); 
+    let (d, r) = land_dr(1, u, w); (1.0 - (d - r) / 70.0).clamp(0.0, 1.0) }
 /// Ce que devient chaque bloc dans la Forge des Titans : le marbre blanc et l'or de la cité y sont de briques noires, d'ardoise,
 /// de cuivre ; le verre, ambré comme une braise ; les cristaux bleus, du magma ; les arbres en fleurs n'y poussent pas ;
 /// la pierre (moussue ou non), du basalte et du marbre noir. Les formes (marches, pentes, demi-blocs) gardent leur forme.
@@ -888,7 +911,7 @@ fn forge_map() -> &'static std::collections::HashMap<Id, Id> {
 }
 /// La Forge volcanique : la matière changée (voir `forge_map`), et au sol, un réseau de fissures où luit le magma.
 fn forge_pass(v: &mut [Id], ox: i32, oz: i32) {
-    let n = CX as i32; let (c, r) = (LANDS[1].1, LANDS[1].2 + VOLCAN.0[1].abs() as f64 + VOLCAN.1); let (lx, lz) = (ox - C[0], oz - C[1]);
+    let n = CX as i32; let (c, r) = (LANDS[1].1, LANDS[1].2 + (VOLCAN.0[0] as f64).hypot(VOLCAN.0[1] as f64) + VOLCAN.1); /* (le volcan a tourné avec la Forge : un carré qui le contient dans tous les sens) */ let (lx, lz) = (ox - C[0], oz - C[1]);
     if lx + n < c[0] - r as i32 || lx > c[0] + r as i32 || lz + n < c[1] - r as i32 || lz > c[1] + r as i32 { return; }
     let m = forge_map(); let magma = id("magma"); let obs = id("obsidian");
     let rune = id("aether_rune");

@@ -51,24 +51,25 @@ pub struct Infini {
     archives, la salle du Puits) */ pub orig_puits: [i32; 3], pub couvercle: Vec<[i32; 3]>, pub memoires: Vec<[i32; 3]>, pub autel: [i32; 3], pub faille: [f64; 3], pub orig: [([i32; 3], [i32; 3]); 3],
 }
 impl Infini {
-    /// Décale tout ce que le récit retrouve (bâti dans l'ancien repère) vers l'emplacement du territoire.
-    pub(super) fn decale(&mut self, d: [i32; 2]) {
-        let p = |q: &mut [i32; 3]| { q[0] += d[0]; q[2] += d[1]; }; let v = |l: &mut Vec<[i32; 3]>| for q in l.iter_mut() { q[0] += d[0]; q[2] += d[1]; };
-        let bx = |b: &mut ([i32; 3], [i32; 3])| { b.0[0] += d[0]; b.0[2] += d[1]; b.1[0] += d[0]; b.1[2] += d[1]; };
+    /// Déplace (et tourne) tout ce que le récit retrouve, bâti dans l'ancien repère, à l'emplacement du territoire `k`.
+    pub(super) fn transforme(&mut self, k: usize) {
+        let p = |q: &mut [i32; 3]| { *q = super::depuis_ancien(k, *q); }; let v = |l: &mut Vec<[i32; 3]>| for q in l.iter_mut() { *q = super::depuis_ancien(k, *q); };
+        let bx = |b: &mut ([i32; 3], [i32; 3])| { let (a, c) = (super::depuis_ancien(k, b.0), super::depuis_ancien(k, b.1)); *b = ([a[0].min(c[0]), a[1].min(c[1]), a[2].min(c[2])], [a[0].max(c[0]), a[1].max(c[1]), a[2].max(c[2])]); };
         p(&mut self.stele); bx(&mut self.rocher); v(&mut self.dalles); v(&mut self.blocs); p(&mut self.levier_puits); v(&mut self.grille_puits); v(&mut self.porte);
-        for c in &mut self.colonnes { c.a[0] += d[0]; c.a[1] += d[1]; } for c in &mut self.champs { bx(c); }
+        for c in &mut self.colonnes { let (a, z) = (super::depuis_ancien(k, [c.a[0], 0, c.a[1]]), super::depuis_ancien(k, [c.a[0] + c.n[0] - 1, 0, c.a[1] + c.n[1] - 1])); c.a = [a[0].min(z[0]), a[2].min(z[2])]; if super::TOUR[k] % 2 == 1 { c.n = [c.n[1], c.n[0]]; } }
+        for c in &mut self.champs { bx(c); }
         v(&mut self.pont); p(&mut self.dalle1); p(&mut self.bloc1); p(&mut self.sablier); p(&mut self.pivot); for l in &mut self.pierres { v(l); } v(&mut self.radeau); p(&mut self.levier_grav);
         v(&mut self.cache); p(&mut self.cristal); v(&mut self.sceau); for c in &mut self.salles { bx(c); } p(&mut self.cadran); v(&mut self.ancres); v(&mut self.trou); bx(&mut self.arene);
-        p(&mut self.orig_puits); v(&mut self.couvercle); v(&mut self.memoires); p(&mut self.autel); self.faille[0] += d[0] as f64; self.faille[2] += d[1] as f64; for c in &mut self.orig { bx(c); }
+        p(&mut self.orig_puits); v(&mut self.couvercle); v(&mut self.memoires); p(&mut self.autel); let (a, b) = super::depuis_ancien_f(k, self.faille[0], self.faille[2]); self.faille[0] = a; self.faille[2] = b; for c in &mut self.orig { bx(c); }
     }
 }
 /// La hauteur des fûts des ancres du temps : au repos, puis quand Chronos les élève (phases 2 et 3).
 pub const ANCRE_H: [i32; 2] = [2, 10];
 
 const K: usize = 3;
-/// Le Sanctuaire est bâti dans son ancien repère (avant le plan directeur), décalé d'un bloc : `D` (voir `B::decal`).
-const D: [i32; 2] = super::decalage(K);
-fn g(u: i32, w: i32) -> Option<i32> { land_top(K, (u + D[0]) as f64 + 0.5, (w + D[1]) as f64 + 0.5).map(|y| y as i32) }
+/// Le Sanctuaire est bâti dans son ancien repère (avant le plan directeur), puis déplacé et tourné d'un bloc à son
+/// emplacement (voir `B::repere`) : son relief se lit donc à l'emplacement actuel.
+fn g(u: i32, w: i32) -> Option<i32> { let (a, b) = super::depuis_ancien_f(K, u as f64 + 0.5, w as f64 + 0.5); land_top(K, a, b).map(|y| y as i32) }
 
 /// Un rocher flottant : un dessus plat (marbre), un ventre qui s'effile en pointe, des cristaux qui pendent.
 fn rocher(b: &mut B, c: [i32; 3], r: i32, seed: i32) {
