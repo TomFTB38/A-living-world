@@ -1159,6 +1159,9 @@ fn la_capitale_se_parcourt_dessus_et_dessous() {
     // les galeries restent dans la roche : sous chaque édicule et au bout de chaque branche, le dessous de l'île est plus bas
     for i in ae::cadastre().iter().filter(|i| i.pat == "accès aux galeries") { let c = ae::world([(i.r[0] + i.r[2]) / 2, 0, (i.r[1] + i.r[3]) / 2]);
         let b = ae::under_tip(c[0] as f64 + 0.5, c[2] as f64 + 0.5).unwrap(); assert!(b < (ae::GAL_Y - 1) as f64, "sous l'édicule {:?}, le dessous est à {b}", i.r); }
+    // les passages secrets : derrière un mur fissuré, un boyau et une cache avec son coffre
+    assert!(ae::secrets().len() >= 2, "{} passages secrets", ae::secrets().len());
+    for (c, _) in ae::secrets() { let p = ae::world(*c); ici(&mut s, [p[0], p[1] + 30, p[2]]); assert!(name(&s, p).starts_with("chest"), "un coffre au bout du passage secret, en {c:?} : {}", name(&s, p)); }
     // une habitation à vendre : trop chère sans argent, achetée avec ; on aménage chez soi, pas chez les autres
     let l = ae::a_vendre()[0].clone(); let i = ae::cadastre()[l.inst].clone(); let pn = ae::world(l.panneau); ici(&mut s, pn); assert_eq!(name(&s, pn), "signpost");
     let dedans = ae::world([(i.r[0] + i.r[2]) / 2, i.y + 2, (i.r[1] + i.r[3]) / 2]); assert!(s.aeth_chez_autrui(dedans), "pas encore à nous");

@@ -642,6 +642,8 @@ pub static HOUSES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsi
 mod cite;
 pub use cite::{Inst, Logement, LOGEMENTS, GAL_Y};
 /// Les habitations à vendre de la capitale (voir `cite::logements`).
+/// Les coffres des passages secrets du souterrain (locaux).
+pub fn secrets() -> &'static [([i32; 3], [i32; 2])] { layout(); cite::SECRETS.get().map_or(&[], |v| v.as_slice()) }
 /// Les amas de roche au bord de l'île : le centre de la grosse boule (local) et la direction du bord.
 pub fn amas() -> &'static [([i32; 3], f64)] { layout(); cite::AMAS.get().map_or(&[], |v| v.as_slice()) }
 /// Les escaliers de terrasse : la case du haut (locale) et le sens de la descente.

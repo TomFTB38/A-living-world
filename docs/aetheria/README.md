@@ -49,7 +49,8 @@ auvents violet, vert et vert d'eau, tapis violet.
 - **Bâtiments** : décision du créateur (déc. 2026) : « île 1 200 × 1 000, environ 1 000 bâtiments ». La répartition du
   plan (§ 14, 300 bâtiments) est multipliée par 3,4 (les monuments uniques restent seuls : tribunal, observatoire, grand
   temple, bibliothèque, théâtre) ; les quartiers populaires comblent ensuite leurs façades libres, les quartiers nobles à
-  moitié (leurs jardins restent). Résultat : **1 392 bâtiments**, 28 % de la surface bâtie (le plan dit 40 %).
+  moitié (leurs jardins restent). Résultat : **1 552 bâtiments**, 31 % de la surface bâtie (le plan dit 40 % ; les quartiers nobles se serrent davantage
+  depuis déc. 2026 ; aller plus loin demanderait de bâtir au cœur des îlots, desservis par des ruelles).
 - **Lieux des quêtes conservés** (anciens modèles, déplacés dans leur quartier) : l'hôtel du Conseil, l'hospice, la
   maison au toit-jardin (la résidence du héros), le puits d'Éther, le portail, les relais. Les édifices de quartier que
   cherche la guerre des factions portent leur ancien nom (`alias` du cadastre).
@@ -62,7 +63,8 @@ auvents violet, vert et vert d'eau, tapis violet.
 - **Souterrain** (§ 37, `cite::souterrain`) : un anneau de galeries autour du Puits (hors des Profondeurs), une branche
   sous chaque avenue et sous l'axe monumental, une salle de distribution à chaque départ, une réserve à chaque coude, une
   crypte sous le quartier sacré, une salle technique sous chaque station d'Éther (B50) reliée au réseau ; treize
-  édicules d'accès (un escalier en colimaçon chacun). Pas de passage secret pour l'instant.
+  édicules d'accès (un escalier en colimaçon chacun) ; trois passages secrets (la crypte, deux réserves : un mur
+  fissuré à casser, un boyau, une cache voûtée et son coffre ; `aetheria::secrets`).
 - **Habitations achetables** (§ 44) : dix-huit (trois par catégorie : petite maison B12, maison de citoyen B13, familiale
   B14, avec terrasse B16, résidence panoramique B20, villa aristocratique B09), un poteau « À vendre » devant chacune ;
   clic droit : le prix, puis l'achat. Dans la capitale, on ne casse ni ne pose rien dans un bâtiment qui n'est pas à soi

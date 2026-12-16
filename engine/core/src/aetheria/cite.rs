@@ -51,7 +51,7 @@ const MULT: f64 = 3.4;
 const VARS: [&[Var]; 12] = [&[Var::C, Var::A], &[Var::A, Var::C], &[Var::A, Var::C, Var::A, Var::B], &[Var::B, Var::A, Var::B], &[Var::A, Var::B, Var::C], &[Var::B, Var::A],
     &[Var::A, Var::C], &[Var::A, Var::B], &[Var::C, Var::A], &[Var::A, Var::C], &[Var::B, Var::A], &[Var::A, Var::C]];
 /// Le passage laissé entre deux bâtiments voisins : large chez les grands, étroit dans les quartiers populaires.
-const MARGE: [i32; 12] = [3, 2, 2, 1, 1, 1, 2, 2, 2, 2, 1, 2];
+const MARGE: [i32; 12] = [3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2];
 /// Le style des anciens modèles posés dans chaque quartier (voir `aeth_patrons::STYLES`).
 const STYLE: [u8; 12] = [0, 0, 0, 1, 2, 6, 3, 4, 5, 3, 1, 6];
 /// Les noms sous lesquels les quêtes cherchent un édifice de quartier (la guerre des factions) : le nom, le patron, le
@@ -90,6 +90,8 @@ impl Plan {
 pub(super) static WALK: OnceLock<Vec<i8>> = OnceLock::new();
 /// Les amas de roche du bord de l'île : le centre de la grosse boule (local) et la direction du bord (vue du centre).
 pub(super) static AMAS: OnceLock<Vec<([i32; 3], f64)>> = OnceLock::new();
+/// Les coffres des passages secrets du souterrain (locaux) et le sens du boyau (du mur fissuré vers la cache).
+pub(super) static SECRETS: OnceLock<Vec<([i32; 3], [i32; 2])>> = OnceLock::new();
 /// Le haut de chaque escalier de terrasse (la case où l'on se tient, locale) et le sens où il descend.
 pub(super) static ESCALIERS: OnceLock<Vec<([i32; 3], [i32; 2])>> = OnceLock::new();
 static JARDIN: OnceLock<Vec<bool>> = OnceLock::new();
@@ -221,9 +223,9 @@ pub(super) fn city(b: &mut B) {
         // (les quartiers nobles, à moitié : un îlot sur deux reste un jardin)
         if qk != 11 {
             let noble = ![3, 4, 5, 9, 10].contains(&qk);
-            let ordinaires: Vec<&'static str> = BATI[qk].iter().map(|x| x.0).filter(|p| !UNIQUES.contains(p) && { let (l, d, _) = crate::aeth_patrons::capitale::patron(p).unwrap().dims; l * d < if noble { 700 } else { 500 } }).collect();
+            let ordinaires: Vec<&'static str> = BATI[qk].iter().map(|x| x.0).filter(|p| !UNIQUES.contains(p) && { let (l, d, _) = crate::aeth_patrons::capitale::patron(p).unwrap().dims; l * d < if noble { 800 } else { 500 } }).collect();
             if ordinaires.is_empty() { continue; }
-            for &f in &ordre { if !pl.libre(f.0, f.1) || noble && hash_float(f.0.div_euclid(36), f.1.div_euclid(31), 163, 1) < 0.5 { continue; } let s = (hash_float(f.0, f.1, 159, 1) * ordinaires.len() as f64) as usize;
+            for &f in &ordre { if !pl.libre(f.0, f.1) || noble && hash_float(f.0.div_euclid(36), f.1.div_euclid(31), 163, 1) < if qk == 0 { 0.5 } else { 0.12 } { continue; } let s = (hash_float(f.0, f.1, 159, 1) * ordinaires.len() as f64) as usize;
                 for t in 0..ordinaires.len() { if pose(b, &mut pl, Quoi::P(ordinaires[(s + t) % ordinaires.len()], var(hash_float(f.0, f.1, 161, 1))), qk, f, &mut num, &mut seed) { break; } } } }
     }
     // les noms que cherchent les quêtes
@@ -405,6 +407,26 @@ fn souterrain(b: &mut B) {
         for k in (6..n).step_by(12) { if k < 9 || k > n - 9 { continue; } let (u, w) = (a[0] + su * k, a[1] + sw * k); if segs.iter().any(|(p, q)| (p != a || q != c) && u >= p[0].min(q[0]) - 4 && u <= p[0].max(q[0]) + 4 && w >= p[1].min(q[1]) - 4 && w <= p[1].max(q[1]) + 4) { continue; } for s in [-2, 2] { let (x, z) = (u + s * sw.abs(), w + s * su.abs()); b.put([x, GAL_Y + 2, z], [x, GAL_Y + 3, z], "aether_alloy_circuit"); } } }
     // les édicules, refaits par-dessus (une galerie qui passe sous un escalier ne le mure pas)
     let ed: Vec<([i32; 4], i32, u8)> = b.cad.iter().filter(|i| i.pat == "accès aux galeries").map(|i| (i.r, i.y, i.rot)).collect(); for (r, y, rot) in ed { edicule(Some(&mut *b), r, y, rot); }
+    // les passages secrets : derrière un pan de mur fissuré d'une salle (la crypte, deux réserves), un boyau d'un bloc de
+    // large et de deux de haut, puis une cache voûtée et son coffre. Le mur fissuré se casse à la pioche.
+    let kiosques: Vec<[i32; 4]> = b.cad.iter().filter(|i| i.pat == "accès aux galeries").map(|i| i.r).collect();
+    let libre = |a: [i32; 2], c: [i32; 2]| { let (u0, u1, w0, w1) = (a[0].min(c[0]) - 3, a[0].max(c[0]) + 3, a[1].min(c[1]) - 3, a[1].max(c[1]) + 3);
+        !prof(a, c) && !segs.iter().any(|(p, q)| u1 >= p[0].min(q[0]) - 2 && u0 <= p[0].max(q[0]) + 2 && w1 >= p[1].min(q[1]) - 2 && w0 <= p[1].max(q[1]) + 2)
+            && !kiosques.iter().any(|r| u1 >= r[0] - 2 && u0 <= r[2] + 2 && w1 >= r[1] - 2 && w0 <= r[3] + 2) };
+    let mut secrets: Vec<([i32; 3], [i32; 2])> = Vec::new();
+    let choisies: Vec<([i32; 2], i32, i32)> = salles.iter().filter(|x| x.3 == 2).chain(salles.iter().filter(|x| x.3 == 1).take(2)).map(|x| (x.0, x.1, x.2)).collect();
+    for (c, hu, hw) in choisies {
+        for (du, dw) in [(1i32, 0i32), (-1, 0), (0, 1), (0, -1)] {
+            let (mu, mw) = if du != 0 { (c[0] + du * (hu + 1), c[1]) } else { (c[0], c[1] + dw * (hw + 1)) };
+            let fin = [mu + du * 15, mw + dw * 15]; let cache = [fin[0] + du * 3, fin[1] + dw * 3];
+            if !libre([mu + du * 2, mw + dw * 2], cache) { continue; }
+            b.put([mu, GAL_Y + 1, mw], [mu, GAL_Y + 2, mw], "cracked_wall");
+            b.air([(mu + du).min(fin[0]), GAL_Y + 1, (mw + dw).min(fin[1])], [(mu + du).max(fin[0]), GAL_Y + 2, (mw + dw).max(fin[1])]);
+            b.air([cache[0] - 2, GAL_Y + 1, cache[1] - 2], [cache[0] + 2, GAL_Y + 3, cache[1] + 2]); b.put([cache[0] - 2, GAL_Y, cache[1] - 2], [cache[0] + 2, GAL_Y, cache[1] + 2], "stone_bricks");
+            let coffre = [cache[0] + du * 2, GAL_Y + 1, cache[1] + dw * 2]; b.put_id([coffre[0], coffre[1], coffre[2]], [coffre[0], coffre[1], coffre[2]], crate::shapes::variant(id("chest"), match (-du, -dw) { (0, 1) => 0, (1, 0) => 1, (0, -1) => 2, _ => 3 }, false, false, false));
+            for (a, e) in [(-2, -2), (2, -2), (-2, 2), (2, 2)] { b.n(cache[0] + a, GAL_Y + 1, cache[1] + e, "funeral_urn"); } b.n(cache[0] + if du != 0 { 0 } else { 2 }, GAL_Y + 1, cache[1] + if du != 0 { 2 } else { 0 }, "glow_jar");
+            secrets.push((coffre, [du, dw])); break; } }
+    let _ = SECRETS.set(secrets);
     // le mobilier des salles
     for (c, hu, hw, g) in &salles { let (u, w) = (c[0], c[1]);
         match g {
