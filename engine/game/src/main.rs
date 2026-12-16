@@ -1234,7 +1234,7 @@ fn capture(a: &[String]) {
         let _ = s.command("/aetheria"); for _ in 0..12 { s.camp_skip(); s.tick(dt, none, Actions::default()); }
         let palace = { let p = alw_core::aetheria::PALACE; w([p[0], alw_core::aetheria::L5 + 14, p[1]]) };
         match k {
-            "ponts" => { s.player.fly = true; s.player.p = w([0, 420, 1050]); /* toute l'île vue de haut, du sud : les quatre ponts, deux à l'est (Forge, Citadelle), deux à l'ouest (Terres, Sanctuaire) */ }
+            "ponts" => { s.player.fly = true; s.player.p = w([470, 190, 430]); /* au-dessus du bord est de la capitale : les deux ponts de l'est (Forge des Titans, Citadelle) et leurs territoires */ }
             "haut" => { s.player.fly = true; s.player.p = w([60, 130, 330]); /* au-dessus du quartier culturel : le gouffre du Puits, les institutions, le palais au fond */ }
             "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;
                 s.player.p = [b[0] as f64 + 0.5 + d[0] as f64 * 42.0 + d[1] as f64 * 22.0, alw_core::aetheria::L0 as f64 + 16.0, b[2] as f64 + 0.5 + d[1] as f64 * 42.0 - d[0] as f64 * 22.0]; } // sur le pont, côté territoire : la porte et la ville derrière
@@ -1321,7 +1321,7 @@ fn capture(a: &[String]) {
             "temple" => { // un temple d'Héphaïstos et une maison de géant, dans la Forge
                 let f = alw_core::aetheria::forge(); let t = f.lieux.get(3).copied().unwrap_or((0, -500)); s.player.fly = true; s.player.p = w([t.0 + 26, 40, t.1 + 26]); }
             "volcan" => { // le grand volcan de la Forge des Titans, vu depuis l'arrivée du deuxième pont
-                let e = alw_core::aetheria::bridge_end(1); let p = alw_core::aetheria::bridge_pt(1, e - 60, 30); s.player.fly = true; s.player.p = w([p[0], 80, p[1]]); }
+                let c = alw_core::aetheria::LANDS[1].1; s.player.fly = true; s.player.p = w([c[0] - 40, 75, c[1] + 25]); /* (au cœur de la Forge, côté pont : le volcan à moins de deux cents blocs, dans les morceaux chargés) */ }
             "forge" => { // l'acte III : la Forge des Titans, devant l'atelier, ses dalles de détection, NEXUS réparé à vos côtés
                 for q in ["a2_01", "a2_02", "a2_03", "a2_04", "a2_05", "a2_06", "a2_07", "a2_08", "a2_09"] { let _ = s.camp_do(&format!("quete {q} terminee")); } let _ = s.camp_do("quete a2_10 acceptee"); let _ = s.camp_do("place nexus"); let _ = s.camp_do("drapeau aeth_nexus");
                 // un géant forgeron à son enclume, vu de trois quarts ; NEXUS à vos côtés
@@ -1376,7 +1376,7 @@ fn capture(a: &[String]) {
                 if let Some(i) = s.horde.foes.iter().position(|f| Some(f.sp) == sp && f.dead == 0.0) { s.horde.foes[i].p = c; s.horde.foes[i].yaw = 0.8; s.horde.foes[i].speed = 0.0; }
                 s.player.p = [c[0] + 4.5, c[1] + 0.6, c[2] + 5.5]; look_at(&mut s, [c[0], c[1] + 2.0, c[2]]); }
             "cachots" => { let p = &alw_core::aetheria::citadelle().cachots; let (lo, hi) = (alw_core::aetheria::world(p.cellules.0), alw_core::aetheria::world(p.cellules.1)); look_at(&mut s, [hi[0] as f64, lo[1] as f64 + 1.6, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]); }
-            "ponts" => { look_at(&mut s, w([0, 0, -120])); }
+            "ponts" => { look_at(&mut s, w([900, 20, 40])); }
             "sanctuaire" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w(alw_core::aetheria::depuis_ancien(3, [0, z.f + 10, 650]))); }
             "temple" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w(alw_core::aetheria::depuis_ancien(3, [0, z.f + 14, 640]))); }
             "crise" => { look_at(&mut s, w([alw_core::aetheria::PLAZA[0], alw_core::aetheria::L0 + 6, alw_core::aetheria::PLAZA[1]])); }
