@@ -1741,7 +1741,9 @@ impl F<'_> {
         let p = pal(var); let (l, d) = (17, 15); let fw = d - 2; let pr = d - 1;
         let (bas, haut, toit) = match var { Var::A => ("stone_bricks", "plaster", "roof_tiles"), Var::B => ("stone_bricks", "plaster", "roof_tiles_blue"), Var::C => ("sandstone", "plaster", "roof_tiles") };
         self.bx(0, 0, 0, l - 1, 0, d - 1, "ashlar"); self.bx(1, 0, 1, l - 2, 0, fw - 1, "planks");
-        self.murs_m(0, 0, l - 1, fw, 1, 4, bas, p.taille); self.dalle(0, 0, l - 1, fw, 5, &p, "planks"); self.bx(0, 5, 0, l - 1, 5, 0, "planks_dark"); self.bx(0, 5, fw, l - 1, 5, fw, "planks_dark");
+        // (planche : la pierre au soubassement seulement, couches 1 et 2 ; au-dessus, l'enduit entre les poteaux de chêne)
+        self.murs_m(0, 0, l - 1, fw, 1, 2, bas, p.taille); self.murs_m(0, 0, l - 1, fw, 3, 4, haut, "planks_dark"); for u in [4, 8, 12] { for w in [0, fw] { self.bx(u, 3, w, u, 4, w, "planks_dark"); } } for w in [4, 9] { for u in [0, l - 1] { self.bx(u, 3, w, u, 4, w, "planks_dark"); } }
+        self.dalle(0, 0, l - 1, fw, 5, &p, "planks"); self.bx(0, 5, 0, l - 1, 5, 0, "planks_dark"); self.bx(0, 5, fw, l - 1, 5, fw, "planks_dark");
         self.murs_m(0, 0, l - 1, fw, 6, 7, haut, "planks_dark"); for u in [4, 8, 12] { for w in [0, fw] { self.bx(u, 6, w, u, 7, w, "planks_dark"); } }
         self.toit_u(0, l - 1, 0, fw, 8, toit, Some(haut), 12);
         for u0 in [1, 11] { self.pignon_toit(u0, u0 + 4, 9, pr, 8, toit, Some((haut, &[fw])), 12, Some((8, fw, 12))); self.fenetre(u0 + 2, 8, fw, 2, 0); }
@@ -1755,7 +1757,7 @@ impl F<'_> {
         for u in [4, 12] { self.fenetre(u, 2, 0, 2, 2); self.fenetre(u, 6, 0, 2, 2); } for w in [4, 9] { self.fenetre(0, 2, w, 2, 3); self.fenetre(l - 1, 2, w, 2, 1); self.fenetre(0, 6, w, 2, 3); self.fenetre(l - 1, 6, w, 2, 1); }
         // la salle : la cheminée et sa souche (ouest), les longues tables et leurs bancs, le comptoir (est), ses tabourets, les
         // tonneaux et le casier à vin derrière, le tapis ; l'escalier contre le mur nord (vers l'est)
-        self.r(1, 1, 6, "fireplace", 3); self.bx(1, 2, 6, 1, 11, 6, "clay_bricks"); self.n(1, 12, 6, "chimney_pot");
+        self.r(1, 1, 6, "fireplace", 3); self.bx(1, 2, 6, 1, 11, 6, "stone_bricks"); /* la souche de pierre grise de la planche */ self.n(1, 12, 6, "chimney_pot");
         for (u, w) in [(3, 5), (3, 9), (8, 6), (8, 10)] { for du in 0..2 { self.r(u + du, 1, w, "table", 0); self.r(u + du, 1, w - 1, "bench", 2); self.r(u + du, 1, w + 1, "bench", 0); } self.r(u, 2, w, "candle", 0); }
         for w in 4..=9 { self.r(12, 1, w, "table", 0); self.r(11, 1, w, "stool", 0); } self.r(12, 2, 5, "bottles", 0); self.r(12, 2, 8, "bread_basket", 0);
         for w in 3..=10 { self.r(15, 1, w, if w % 3 == 0 { "wine_rack" } else { "barrel" }, 1); } for w in [3, 6, 9] { self.r(15, 2, w, "barrel", 0); } self.r(14, 1, 12, "cupboard", 1);
