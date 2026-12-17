@@ -27,7 +27,9 @@ export const MATERIALS = ['grass_top', 'grass_side', 'dirt', 'path', 'stone', 'm
   // La palette officielle de la capitale : marbre veiné, marbre poli, frise de grecques, bronze antique.
   'marble_veined', 'marble_polished', 'marble_frieze', 'bronze', 'gold_patina', 'dome_glass',
   // Le dessous des îles d'Aethéria : une roche grise parcourue de veines d'Éther qui luisent.
-  'aether_vein'];
+  'aether_vein',
+  // Le grès ocre, mat : les rives des toits des maisons et ateliers de la capitale, comme sur leurs planches.
+  'ochre_sandstone'];
 export const matLayer = (name) => MATERIALS.indexOf(name) * VARIANTS;
 
 const defs = [
@@ -554,6 +556,8 @@ defs.push(['verriere', 'deco', null, 0.5, { model: 'verriere', solid: true, cat:
 for (const f of [0, 1, 2, 3]) defs.push([`verriere_pente_${f}`, 'deco', null, 0.5, { model: 'verriere_pente', solid: true, cat: 'rock', drop: 'verriere' }]);
 // La roche du dessous des îles d'Aethéria, veinée d'Éther qui luit.
 cube('aether_vein', 'aether_vein', 2.0, 'rock', { light: 4 });
+// Le grès ocre mat des rives de toit (maisons et ateliers de la capitale), et ses formes.
+cube('ochre_sandstone', 'ochre_sandstone', 1.5, 'rock'); forms('ochre_sandstone', 1.5, 'rock'); slopes('ochre_sandstone', 1.5, 'rock');
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

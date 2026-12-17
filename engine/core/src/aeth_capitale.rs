@@ -184,7 +184,7 @@ impl F<'_> {
 
     /// Pose un patron du catalogue (son coin nord-ouest à l'origine de `F`).
     pub fn patron(&mut self, id: &str, v: Var) {
-        RIVE.with(|r| r.set(if ("B21"..="B33").contains(&id) && id != "B27" { "gold_patina" /* (les planches des maisons et ateliers : des rives ocre, en pentes) */ } else if v == Var::B { "limestone" } else { "marble" })); TOITS.with(|t| t.borrow_mut().clear());
+        RIVE.with(|r| r.set(if ("B21"..="B33").contains(&id) && id != "B27" { "ochre_sandstone" /* (les planches des maisons et ateliers : des rives ocre et mates, en pentes) */ } else if v == Var::B { "limestone" } else { "marble" })); TOITS.with(|t| t.borrow_mut().clear());
         let depuis = self.b.p.len();
         match id { "B02" => self.b02(v), "B03" => self.b03(v), "B04" => self.b04(v), "B05" => self.b05(v), "B06" => self.b06(v), "B07" => self.b07(v), "B08" => self.b08(v), "B09" => self.b09(v), "B10" => self.b10(v), "B11" => self.b11(v), "B12" => self.b12(v), "B13" => self.b13(v), "B14" => self.b14(v), "B15" => self.b15(v), "B16" => self.b16(v), "B17" => self.b17(v), "B18" => self.b18(v), "B19" => self.b19(v), "B20" => self.b20(v), "B21" => self.b21(v), "B22" => self.b22(v), "B23" => self.b23(v), "B24" => self.b24(v), "B25" => self.b25(v), "B26" => self.b26(v), "B27" => self.b27(v), "B28" => self.b28(v), "B29" => self.b29(v), "B30" => self.b30(v), "B31" => self.b31(v), "B32" => self.b32(v), "B33" => self.b33(v), "B34" => self.b34(v), "B35" => self.b35(v), "B36" => self.b36(v), "B37" => self.b37(v), "B38" => self.b38(v), "B39" => self.b39(v), "B40" => self.b40(v), "B41" => self.b41(v), "B42" => self.b42(v), "B43" => self.b43(v), "B44" => self.b44(v), "B45" => self.b45(v), "B46" => self.b46(v), "B47" => self.b47(v), "B48" => self.b48(v), "B50" => self.b50(v), _ => panic!("le patron {id} n'est pas encore bâti") }
         if ("B12"..="B33").contains(&id) { self.parer(id, depuis); }
@@ -263,14 +263,17 @@ impl F<'_> {
         // les colombages des commerces et des ateliers (planches) : sur l'enduit des étages, vu du dehors sur les quatre faces,
         // un poteau de bois sombre toutes les trois cases et une sablière à chaque étage
         if id >= "B21" && id != "B27" /* (la halle marchande est une halle de pierre sur sa planche : arcades et piles, sans pans de bois) */ { let enduit = |n: &str| n.starts_with("plaster") || n == "limestone" || n == "limestone_masonry" || n == "sandstone" || n == "clay_bricks";
+            // (la poutre d'étage ne traverse que les murs pleins, pas les pignons : sous les pentes, l'enduit clair entre les
+            // poteaux, comme sur les planches)
             // (pas de poteau collé à un poteau que le patron a déjà posé : les pans restent lisibles, sans se changer en mur de bois)
+            let mur_plein = |n: &str| n != "air" && !n.contains("slope") && !n.contains("ridge") && !n.contains("slab") && !n.starts_with("roof");
             let bois_pres = |n: &str| n.starts_with("planks") || n.starts_with("oak") || n.starts_with("spruce");
             let mut bois: Vec<(i32, i32, i32)> = vec![];
             for v in dv + 4..=h { let poutre = (v - dv - 4) % 4 == 0;
                 for u in 0..l { for sens in [1, -1] { let mut w = if sens == 1 { 0 } else { d - 1 }; while w >= 0 && w < d && self.nom(u, v, w, depuis) == "air" { w += sens; }
-                    if w >= 0 && w < d && enduit(self.nom(u, v, w, depuis)) && (poutre || (u % 3 == 0 && !bois_pres(self.nom(u - 1, v, w, depuis)) && !bois_pres(self.nom(u + 1, v, w, depuis)))) { bois.push((u, v, w)); } } }
+                    if w >= 0 && w < d && enduit(self.nom(u, v, w, depuis)) && ((poutre && mur_plein(self.nom(1, v, w, depuis)) && mur_plein(self.nom(l - 2, v, w, depuis))) || (u % 3 == 0 && !bois_pres(self.nom(u - 1, v, w, depuis)) && !bois_pres(self.nom(u + 1, v, w, depuis)))) { bois.push((u, v, w)); } } }
                 for w in 0..d { for sens in [1, -1] { let mut u = if sens == 1 { 0 } else { l - 1 }; while u >= 0 && u < l && self.nom(u, v, w, depuis) == "air" { u += sens; }
-                    if u >= 0 && u < l && enduit(self.nom(u, v, w, depuis)) && (poutre || (w % 3 == 0 && !bois_pres(self.nom(u, v, w - 1, depuis)) && !bois_pres(self.nom(u, v, w + 1, depuis)))) { bois.push((u, v, w)); } } } }
+                    if u >= 0 && u < l && enduit(self.nom(u, v, w, depuis)) && ((poutre && mur_plein(self.nom(u, v, 1, depuis)) && mur_plein(self.nom(u, v, d - 2, depuis))) || (w % 3 == 0 && !bois_pres(self.nom(u, v, w - 1, depuis)) && !bois_pres(self.nom(u, v, w + 1, depuis)))) { bois.push((u, v, w)); } } } }
             for (u, v, w) in bois { self.n(u, v, w, "planks"); } /* (le chêne blond des planches, pas le bois sombre) */ }
         for (u, v, n) in poses { self.r(u, v, e, n, 0); }
     }

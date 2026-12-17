@@ -2,9 +2,9 @@
 use crate::blocks::{Block, Shape};
 
 pub const VARIANTS: u32 = 4;
-pub const MATERIALS: [&str; 133] = ["grass_top", "grass_side", "dirt", "path", "stone", "mossy_stone", "limestone", "granite", "gravel", "sand", "bark_oak", "bark_birch", "bark_beech", "leaf_oak", "leaf_birch", "leaf_beech", "planks", "forest_soil", "water_foam", "end_oak", "end_birch", "end_beech", "snow", "snow_side", "ice", "bark_spruce", "end_spruce", "leaf_spruce", "leaf_snow", "grass_dry_top", "grass_dry_side", "dry_earth", "bark_dead", "end_dead", "lichen", "bark_acacia", "end_acacia", "leaf_acacia", "bone", "wood_inner", "sandstone", "sandstone_top", "red_sandstone", "cactus_side", "cactus_top", "bark_palm", "end_palm", "leaf_palm", "ore_copper", "ore_tin", "ore_iron", "ore_coal", "clay", "stone_bricks", "bricks", "thatch", "planks_birch", "planks_spruce", "cobble", "farmland_top", "plaster", "dark_timber", "roof_tiles", "slate", "marble", "ashlar", "fieldstone", "setts", "polished_stone", "checker", "terracotta", "parquet", "shingles", "wool", "rug", "frame_square", "frame_cross", "frame_diag", "wattle", "books", "hay", "crate", "chiseled", "stained_glass", "iron_plate", "verdigris", "coral", "planks_wreck", "lime_masonry", "rubble", "beam_end", "boards", "tiles_moss", "path_top", "flowstone", "basalt", "obsidian", "lava", "magma", "crystal_violet", "crystal_blue", "crystal_pink", "crystal_white", "abyss_rock", "glow_moss", "mycelium", "mushroom_stem", "cap_red", "cap_violet", "cap_blue", "gills", "ice_blue", "rail_bed", "leaf_cherry", "leaf_maple_red", "leaf_maple_orange", "leaf_birch_gold", "turf", "aether_pane", "aether_gold", "aether_alloy", "aether_rune", "aether_alloy_diag", "aether_alloy_chevron", "aether_alloy_lattice", "aether_alloy_circuit", "marble_veined", "marble_polished", "marble_frieze", "bronze", "gold_patina", "dome_glass", "aether_vein"];
+pub const MATERIALS: [&str; 134] = ["grass_top", "grass_side", "dirt", "path", "stone", "mossy_stone", "limestone", "granite", "gravel", "sand", "bark_oak", "bark_birch", "bark_beech", "leaf_oak", "leaf_birch", "leaf_beech", "planks", "forest_soil", "water_foam", "end_oak", "end_birch", "end_beech", "snow", "snow_side", "ice", "bark_spruce", "end_spruce", "leaf_spruce", "leaf_snow", "grass_dry_top", "grass_dry_side", "dry_earth", "bark_dead", "end_dead", "lichen", "bark_acacia", "end_acacia", "leaf_acacia", "bone", "wood_inner", "sandstone", "sandstone_top", "red_sandstone", "cactus_side", "cactus_top", "bark_palm", "end_palm", "leaf_palm", "ore_copper", "ore_tin", "ore_iron", "ore_coal", "clay", "stone_bricks", "bricks", "thatch", "planks_birch", "planks_spruce", "cobble", "farmland_top", "plaster", "dark_timber", "roof_tiles", "slate", "marble", "ashlar", "fieldstone", "setts", "polished_stone", "checker", "terracotta", "parquet", "shingles", "wool", "rug", "frame_square", "frame_cross", "frame_diag", "wattle", "books", "hay", "crate", "chiseled", "stained_glass", "iron_plate", "verdigris", "coral", "planks_wreck", "lime_masonry", "rubble", "beam_end", "boards", "tiles_moss", "path_top", "flowstone", "basalt", "obsidian", "lava", "magma", "crystal_violet", "crystal_blue", "crystal_pink", "crystal_white", "abyss_rock", "glow_moss", "mycelium", "mushroom_stem", "cap_red", "cap_violet", "cap_blue", "gills", "ice_blue", "rail_bed", "leaf_cherry", "leaf_maple_red", "leaf_maple_orange", "leaf_birch_gold", "turf", "aether_pane", "aether_gold", "aether_alloy", "aether_rune", "aether_alloy_diag", "aether_alloy_chevron", "aether_alloy_lattice", "aether_alloy_circuit", "marble_veined", "marble_polished", "marble_frieze", "bronze", "gold_patina", "dome_glass", "aether_vein", "ochre_sandstone"];
 
-pub const BLOCKS: [Block; 2711] = [
+pub const BLOCKS: [Block; 2756] = [
     Block { id: 0, name: "air", shape: Shape::Air, hardness: 0.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "decor", drop: Some("air") },
     Block { id: 1, name: "grass", shape: Shape::Cube, hardness: 0.5, faces: [0,4,8], dir_faces: [4,0,8,4], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
     Block { id: 2, name: "dirt", shape: Shape::Cube, hardness: 0.45, faces: [8,8,8], dir_faces: [8,8,8,8], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
@@ -2716,6 +2716,51 @@ pub const BLOCKS: [Block; 2711] = [
     Block { id: 2708, name: "verriere_pente_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere_pente"), cat: "rock", drop: Some("verriere") },
     Block { id: 2709, name: "verriere_pente_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("verriere_pente"), cat: "rock", drop: Some("verriere") },
     Block { id: 2710, name: "aether_vein", shape: Shape::Cube, hardness: 2.0, faces: [528,528,528], dir_faces: [528,528,528,528], grain: [0,0,0,0], solid: true, opaque: true, light: 4, tint: [1.0,1.0,1.0], model: None, cat: "rock", drop: Some("aether_vein") },
+    Block { id: 2711, name: "ochre_sandstone", shape: Shape::Cube, hardness: 1.5, faces: [532,532,532], dir_faces: [532,532,532,532], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "rock", drop: Some("ochre_sandstone") },
+    Block { id: 2712, name: "ochre_sandstone_stairs", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("ochre_sandstone_stairs") },
+    Block { id: 2713, name: "ochre_sandstone_stairs_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("ochre_sandstone_stairs") },
+    Block { id: 2714, name: "ochre_sandstone_stairs_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("ochre_sandstone_stairs") },
+    Block { id: 2715, name: "ochre_sandstone_stairs_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("ochre_sandstone_stairs") },
+    Block { id: 2716, name: "ochre_sandstone_stairs_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("ochre_sandstone_stairs") },
+    Block { id: 2717, name: "ochre_sandstone_stairs_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("ochre_sandstone_stairs") },
+    Block { id: 2718, name: "ochre_sandstone_stairs_top_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("ochre_sandstone_stairs") },
+    Block { id: 2719, name: "ochre_sandstone_stairs_top_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "rock", drop: Some("ochre_sandstone_stairs") },
+    Block { id: 2720, name: "ochre_sandstone_slab", shape: Shape::Deco, hardness: 0.8999999999999999, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("ochre_sandstone_slab") },
+    Block { id: 2721, name: "ochre_sandstone_slab_top", shape: Shape::Deco, hardness: 0.8999999999999999, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("ochre_sandstone_slab") },
+    Block { id: 2722, name: "ochre_sandstone_vslab", shape: Shape::Deco, hardness: 0.8999999999999999, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("ochre_sandstone_vslab") },
+    Block { id: 2723, name: "ochre_sandstone_vslab_1", shape: Shape::Deco, hardness: 0.8999999999999999, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("ochre_sandstone_vslab") },
+    Block { id: 2724, name: "ochre_sandstone_vslab_2", shape: Shape::Deco, hardness: 0.8999999999999999, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("ochre_sandstone_vslab") },
+    Block { id: 2725, name: "ochre_sandstone_vslab_3", shape: Shape::Deco, hardness: 0.8999999999999999, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "rock", drop: Some("ochre_sandstone_vslab") },
+    Block { id: 2726, name: "ochre_sandstone_slope", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_slope") },
+    Block { id: 2727, name: "ochre_sandstone_slope_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_slope") },
+    Block { id: 2728, name: "ochre_sandstone_slope_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_slope") },
+    Block { id: 2729, name: "ochre_sandstone_slope_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_slope") },
+    Block { id: 2730, name: "ochre_sandstone_slope_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_slope") },
+    Block { id: 2731, name: "ochre_sandstone_slope_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_slope") },
+    Block { id: 2732, name: "ochre_sandstone_slope_top_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_slope") },
+    Block { id: 2733, name: "ochre_sandstone_slope_top_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_slope") },
+    Block { id: 2734, name: "ochre_sandstone_corner", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_corner") },
+    Block { id: 2735, name: "ochre_sandstone_corner_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_corner") },
+    Block { id: 2736, name: "ochre_sandstone_corner_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_corner") },
+    Block { id: 2737, name: "ochre_sandstone_corner_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_corner") },
+    Block { id: 2738, name: "ochre_sandstone_corner_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_corner") },
+    Block { id: 2739, name: "ochre_sandstone_corner_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_corner") },
+    Block { id: 2740, name: "ochre_sandstone_corner_top_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_corner") },
+    Block { id: 2741, name: "ochre_sandstone_corner_top_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_corner") },
+    Block { id: 2742, name: "ochre_sandstone_valley", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_valley") },
+    Block { id: 2743, name: "ochre_sandstone_valley_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_valley") },
+    Block { id: 2744, name: "ochre_sandstone_valley_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_valley") },
+    Block { id: 2745, name: "ochre_sandstone_valley_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_valley") },
+    Block { id: 2746, name: "ochre_sandstone_valley_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_valley") },
+    Block { id: 2747, name: "ochre_sandstone_valley_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_valley") },
+    Block { id: 2748, name: "ochre_sandstone_valley_top_2", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_valley") },
+    Block { id: 2749, name: "ochre_sandstone_valley_top_3", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_valley") },
+    Block { id: 2750, name: "ochre_sandstone_ridge", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_ridge") },
+    Block { id: 2751, name: "ochre_sandstone_ridge_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_ridge") },
+    Block { id: 2752, name: "ochre_sandstone_ridge_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_ridge") },
+    Block { id: 2753, name: "ochre_sandstone_ridge_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_ridge") },
+    Block { id: 2754, name: "ochre_sandstone_peak", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_peak") },
+    Block { id: 2755, name: "ochre_sandstone_peak_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_peak") },
 ];
 
 #[allow(non_snake_case)]
@@ -5158,4 +5203,49 @@ pub mod B {
     pub const VERRIERE_PENTE_2: crate::blocks::Id = 2708;
     pub const VERRIERE_PENTE_3: crate::blocks::Id = 2709;
     pub const AETHER_VEIN: crate::blocks::Id = 2710;
+    pub const OCHRE_SANDSTONE: crate::blocks::Id = 2711;
+    pub const OCHRE_SANDSTONE_STAIRS: crate::blocks::Id = 2712;
+    pub const OCHRE_SANDSTONE_STAIRS_1: crate::blocks::Id = 2713;
+    pub const OCHRE_SANDSTONE_STAIRS_2: crate::blocks::Id = 2714;
+    pub const OCHRE_SANDSTONE_STAIRS_3: crate::blocks::Id = 2715;
+    pub const OCHRE_SANDSTONE_STAIRS_TOP: crate::blocks::Id = 2716;
+    pub const OCHRE_SANDSTONE_STAIRS_TOP_1: crate::blocks::Id = 2717;
+    pub const OCHRE_SANDSTONE_STAIRS_TOP_2: crate::blocks::Id = 2718;
+    pub const OCHRE_SANDSTONE_STAIRS_TOP_3: crate::blocks::Id = 2719;
+    pub const OCHRE_SANDSTONE_SLAB: crate::blocks::Id = 2720;
+    pub const OCHRE_SANDSTONE_SLAB_TOP: crate::blocks::Id = 2721;
+    pub const OCHRE_SANDSTONE_VSLAB: crate::blocks::Id = 2722;
+    pub const OCHRE_SANDSTONE_VSLAB_1: crate::blocks::Id = 2723;
+    pub const OCHRE_SANDSTONE_VSLAB_2: crate::blocks::Id = 2724;
+    pub const OCHRE_SANDSTONE_VSLAB_3: crate::blocks::Id = 2725;
+    pub const OCHRE_SANDSTONE_SLOPE: crate::blocks::Id = 2726;
+    pub const OCHRE_SANDSTONE_SLOPE_1: crate::blocks::Id = 2727;
+    pub const OCHRE_SANDSTONE_SLOPE_2: crate::blocks::Id = 2728;
+    pub const OCHRE_SANDSTONE_SLOPE_3: crate::blocks::Id = 2729;
+    pub const OCHRE_SANDSTONE_SLOPE_TOP: crate::blocks::Id = 2730;
+    pub const OCHRE_SANDSTONE_SLOPE_TOP_1: crate::blocks::Id = 2731;
+    pub const OCHRE_SANDSTONE_SLOPE_TOP_2: crate::blocks::Id = 2732;
+    pub const OCHRE_SANDSTONE_SLOPE_TOP_3: crate::blocks::Id = 2733;
+    pub const OCHRE_SANDSTONE_CORNER: crate::blocks::Id = 2734;
+    pub const OCHRE_SANDSTONE_CORNER_1: crate::blocks::Id = 2735;
+    pub const OCHRE_SANDSTONE_CORNER_2: crate::blocks::Id = 2736;
+    pub const OCHRE_SANDSTONE_CORNER_3: crate::blocks::Id = 2737;
+    pub const OCHRE_SANDSTONE_CORNER_TOP: crate::blocks::Id = 2738;
+    pub const OCHRE_SANDSTONE_CORNER_TOP_1: crate::blocks::Id = 2739;
+    pub const OCHRE_SANDSTONE_CORNER_TOP_2: crate::blocks::Id = 2740;
+    pub const OCHRE_SANDSTONE_CORNER_TOP_3: crate::blocks::Id = 2741;
+    pub const OCHRE_SANDSTONE_VALLEY: crate::blocks::Id = 2742;
+    pub const OCHRE_SANDSTONE_VALLEY_1: crate::blocks::Id = 2743;
+    pub const OCHRE_SANDSTONE_VALLEY_2: crate::blocks::Id = 2744;
+    pub const OCHRE_SANDSTONE_VALLEY_3: crate::blocks::Id = 2745;
+    pub const OCHRE_SANDSTONE_VALLEY_TOP: crate::blocks::Id = 2746;
+    pub const OCHRE_SANDSTONE_VALLEY_TOP_1: crate::blocks::Id = 2747;
+    pub const OCHRE_SANDSTONE_VALLEY_TOP_2: crate::blocks::Id = 2748;
+    pub const OCHRE_SANDSTONE_VALLEY_TOP_3: crate::blocks::Id = 2749;
+    pub const OCHRE_SANDSTONE_RIDGE: crate::blocks::Id = 2750;
+    pub const OCHRE_SANDSTONE_RIDGE_1: crate::blocks::Id = 2751;
+    pub const OCHRE_SANDSTONE_RIDGE_TOP: crate::blocks::Id = 2752;
+    pub const OCHRE_SANDSTONE_RIDGE_TOP_1: crate::blocks::Id = 2753;
+    pub const OCHRE_SANDSTONE_PEAK: crate::blocks::Id = 2754;
+    pub const OCHRE_SANDSTONE_PEAK_TOP: crate::blocks::Id = 2755;
 }

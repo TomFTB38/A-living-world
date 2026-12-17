@@ -1019,3 +1019,20 @@ stone_bricks_ridge | Faîtage de pierre taillée | batir | 1.2 | 64 | Des toits 
 stone_bricks_peak | Épi de pierre taillée | batir | 1.2 | 64 | Des toits de pierre en gradins. |
 verriere | Verrière | batir | 0.5 | 64 | Du verre clair serti d'or : on voit le ciel au travers. |
 aether_vein | Roche veinée d'Éther | batir | 2.0 | 64 | La roche du dessous des îles d'Aethéria, parcourue de veines d'Éther qui luisent d'un bleu froid. |
+ochre_sandstone | Grès ocre | batir | 1.5 | 64 | Un grès chaud et mat, couleur de miel : les rives des toits des maisons et des ateliers. |
+ochre_sandstone_stairs | Escalier de grès ocre | batir | 1.5 | 64 | Une marche pleine. |
+ochre_sandstone_slab | Dalle de grès ocre | batir | 1 | 64 | Un demi-bloc couché. |
+ochre_sandstone_vslab | Dalle verticale de grès ocre | batir | 1 | 64 | Un demi-bloc debout. |
+ochre_sandstone_sill | Couche de grès ocre | batir | 0.5 | 64 | Un quart de bloc couché, en bas ou en haut : seuils, appuis, marches fines, plafonds à caissons. |
+ochre_sandstone_cladding | Plaque de grès ocre | batir | 0.5 | 64 | Un quart de bloc debout contre le fond : parements, bandeaux, encadrements en léger relief. |
+ochre_sandstone_moulding | Moulure de grès ocre | batir | 0.5 | 64 | Une demi-dalle de demi-dalle, le long du fond, en bas ou en haut : corniches, plinthes, cordons. |
+ochre_sandstone_fillet | Baguette de grès ocre | batir | 0.5 | 64 | Un quart sur un quart, le long du fond : filets, larmiers, rebords fins. |
+ochre_sandstone_pilaster | Pilastre de grès ocre | batir | 0.5 | 64 | Un demi de large, un quart de saillie, sur toute la hauteur : pilastres et chambranles. |
+ochre_sandstone_quoin | Chaîne d'angle de grès ocre | batir | 0.5 | 64 | Une colonne d'un demi sur un demi dans un coin : angles saillants, harpes. |
+ochre_sandstone_nub | Dé de grès ocre | batir | 0.5 | 64 | Un demi-bloc cubique dans un coin, en bas ou en haut : merlons, pinacles, consoles. |
+ochre_sandstone_column | Colonnette de grès ocre | batir | 0.5 | 64 | Une colonne d'un demi de section, au centre du bloc : balustres, meneaux, piliers fins. |
+ochre_sandstone_slope | Pente de grès ocre | batir | 1.5 | 64 | Les rives des toits des maisons et ateliers. |
+ochre_sandstone_corner | Arêtier de grès ocre | batir | 1.5 | 64 | Les rives des toits des maisons et ateliers. |
+ochre_sandstone_valley | Noue de grès ocre | batir | 1.5 | 64 | Les rives des toits des maisons et ateliers. |
+ochre_sandstone_ridge | Faîtage de grès ocre | batir | 1.5 | 64 | Les rives des toits des maisons et ateliers. |
+ochre_sandstone_peak | Épi de grès ocre | batir | 1.5 | 64 | Les rives des toits des maisons et ateliers. |
