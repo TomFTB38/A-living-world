@@ -33,11 +33,11 @@ impl K {
     /// Boîte orientée (centre, demi-axes), couleur unie.
     fn r(&mut self, c: [f64; 3], a: [[f64; 3]; 3], col: C) { let mut a = a; let d = a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0]) + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]); if d < 0.0 { a[2] = [-a[2][0], -a[2][1], -a[2][2]]; } obox(&mut self.o, c, a, col, -1.0, self.s, self.l); }
     /// Pièce ronde entre deux centres (cylindre, tronc de cône ; `hole` : anneau), matière devinée à la couleur.
-    fn cy(&mut self, p0: [f64; 3], p1: [f64; 3], r0: f64, r1: f64, hole: f64, c: C) { let n = if r0.max(r1) < 0.1 { 10 } else { 16 }; cyl(&mut self.o, p0, p1, r0, r1, hole, c, -1.0, self.s, self.l, n); }
+    fn cy(&mut self, p0: [f64; 3], p1: [f64; 3], r0: f64, r1: f64, hole: f64, c: C) { let n = if r0.max(r1) < 0.15 { 8 } else { 12 }; /* (assez rond à la distance d'un pas ; les villes en portent des dizaines de milliers) */ cyl(&mut self.o, p0, p1, r0, r1, hole, c, -1.0, self.s, self.l, n); }
     /// Pièce tournée d'axe vertical en (cx, cz) : un profil (hauteur, rayon), d'une seule couleur.
     fn lathe(&mut self, cx: f64, cz: f64, prof: &[(f64, f64)], c: C) { for w in prof.windows(2) { self.cy([cx, w[0].0, cz], [cx, w[1].0, cz], w[0].1, w[1].1, 0.0, c); } }
     /// Pièce tournée dans une matière donnée (« hay »…), teintée.
-    fn lathe_t(&mut self, cx: f64, cz: f64, prof: &[(f64, f64)], m: &str, c: C) { for w in prof.windows(2) { cyl(&mut self.o, [cx, w[0].0, cz], [cx, w[1].0, cz], w[0].1, w[1].1, 0.0, c, layer(m), self.s, self.l, 16); } }
+    fn lathe_t(&mut self, cx: f64, cz: f64, prof: &[(f64, f64)], m: &str, c: C) { for w in prof.windows(2) { cyl(&mut self.o, [cx, w[0].0, cz], [cx, w[1].0, cz], w[0].1, w[1].1, 0.0, c, layer(m), self.s, self.l, 10); } }
     /// Une flamme : cœur clair dans une enveloppe orangée.
     fn flame(&mut self, x: f64, y: f64, z: f64, h: f64) { let w = h * 0.32; self.e([x - w, y, z - w, x + w, y + h, z + w], FLAME); self.e([x - w * 0.5, y + h * 0.15, z - w * 0.5, x + w * 0.5, y + h * 1.15, z + w * 0.5], CORE); }
     fn candle(&mut self, x: f64, y: f64, z: f64, h: f64) { self.b([x - 0.035, y, z - 0.035, x + 0.035, y + h, z + 0.035], WAX); self.b([x - 0.006, y + h, z - 0.006, x + 0.006, y + h + 0.03, z + 0.006], [0.1, 0.08, 0.06]); self.flame(x, y + h + 0.02, z, 0.09); }
@@ -228,7 +228,7 @@ pub fn railing(o: &mut VBuf, model: &str, x: f64, y: f64, z: f64, s: f64, l: f64
     let white = [0.92, 0.9, 0.84];
     match model {
         "balustrade_stone" => if straight { let z_line = sides[2]; let (a, b) = if z_line { ([0.3, 0.0, 0.3, 0.7, 0.14, 0.7], [0.26, 0.84, 0.26, 0.74, 1.0, 0.74]) } else { ([0.3, 0.0, 0.3, 0.7, 0.14, 0.7], [0.26, 0.84, 0.26, 0.74, 1.0, 0.74]) }; k.b(a, STONE2); k.b(b, STONE);
-                k.lathe(0.5, 0.5, &[(0.14, 0.07), (0.22, 0.1), (0.36, 0.13), (0.5, 0.08), (0.6, 0.06), (0.7, 0.09), (0.84, 0.07)], STONE); }
+                k.lathe(0.5, 0.5, &[(0.14, 0.07), (0.36, 0.13), (0.6, 0.06), (0.84, 0.07)], STONE); }
             else { k.b([0.28, 0.0, 0.28, 0.72, 0.92, 0.72], STONE); k.b([0.24, 0.92, 0.24, 0.76, 1.02, 0.76], STONE2); }
         "balustrade_wood" => if straight { k.b([0.46, 0.16, 0.46, 0.54, 0.84, 0.54], tone(WOOD, 0.9)); k.b([0.38, 0.84, 0.38, 0.62, 0.96, 0.62], WOOD); k.b([0.42, 0.08, 0.42, 0.58, 0.16, 0.58], DARK); }
             else { k.b([0.38, 0.0, 0.38, 0.62, 1.04, 0.62], DARK); k.b([0.35, 1.04, 0.35, 0.65, 1.08, 0.65], WOOD); }
@@ -240,7 +240,7 @@ pub fn railing(o: &mut VBuf, model: &str, x: f64, y: f64, z: f64, s: f64, l: f64
         let mut k = K { o: VBuf::new(300), s, l }; k.o.scale = o.scale;
         match model {
             "balustrade_stone" => { k.b([0.5, 0.0, 0.3, 1.0, 0.14, 0.7], STONE2); k.b([0.5, 0.84, 0.26, 1.0, 1.0, 0.74], STONE); k.b([0.5, 0.8, 0.3, 1.0, 0.84, 0.7], STONE2);
-                k.lathe(0.8, 0.5, &[(0.14, 0.07), (0.22, 0.1), (0.36, 0.13), (0.5, 0.08), (0.6, 0.06), (0.7, 0.09), (0.8, 0.07)], STONE); }
+                k.lathe(0.8, 0.5, &[(0.14, 0.07), (0.36, 0.13), (0.6, 0.06), (0.8, 0.07)], STONE); }
             "balustrade_wood" => { k.b([0.5, 0.08, 0.42, 1.0, 0.16, 0.58], DARK); k.b([0.5, 0.84, 0.38, 1.0, 0.96, 0.62], WOOD); for x in [0.7, 0.9] { k.b([x - 0.03, 0.16, 0.46, x + 0.03, 0.84, 0.54], tone(WOOD, 0.9)); } }
             "iron_railing" => { k.b([0.5, 0.12, 0.47, 1.0, 0.17, 0.53], IRON); k.b([0.5, 0.78, 0.47, 1.0, 0.83, 0.53], IRON);
                 for x in [0.625, 0.75, 0.875] { k.b([x - 0.014, 0.0, 0.485, x + 0.014, 0.92, 0.515], IRON); k.b([x - 0.03, 0.92, 0.48, x + 0.03, 0.95, 0.52], IRON); k.b([x - 0.012, 0.95, 0.488, x + 0.012, 1.0, 0.512], IRON); }
@@ -350,7 +350,7 @@ fn build(k: &mut K, m: &str, r: &mut Rng) {
         // contre la face +z (le mur), les pièces de clôture courent selon x au milieu du bloc.
         "balustrade_stone" => { // une plinthe, une main courante, trois balustres tournés en vase
             k.b([0.0, 0.0, 0.3, 1.0, 0.14, 0.7], STONE2); k.b([0.0, 0.84, 0.26, 1.0, 1.0, 0.74], STONE); k.b([0.0, 0.8, 0.3, 1.0, 0.84, 0.7], STONE2);
-            for x in [0.17, 0.5, 0.83] { k.lathe(x, 0.5, &[(0.14, 0.07), (0.22, 0.1), (0.36, 0.13), (0.5, 0.08), (0.6, 0.06), (0.7, 0.09), (0.8, 0.07)], STONE); }
+            for x in [0.17, 0.5, 0.83] { k.lathe(x, 0.5, &[(0.14, 0.07), (0.36, 0.13), (0.6, 0.06), (0.8, 0.07)], STONE); }
         }
         "balustrade_wood" => { // une lisse basse, une main courante, des balustres carrés, un poteau à chaque bout
             k.b([0.0, 0.08, 0.42, 1.0, 0.16, 0.58], DARK); k.b([0.0, 0.84, 0.38, 1.0, 0.96, 0.62], WOOD);

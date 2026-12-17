@@ -259,8 +259,8 @@ fn land_base(k: usize, u: f64, w: f64) -> Option<f64> {
     let (u, w) = vers_ancien_f(k, u, w); let (du, dw) = (u - LANDS_AVANT[k][0] as f64, w - LANDS_AVANT[k][1] as f64); let r = du.hypot(dw); if r > land_r(k, dw.atan2(du)) { return None; }
     let mut hill = (noise().n2(u / 70.0 + k as f64 * 9.0, w / 70.0) * 0.5 + 0.5) * [6.0, 9.0, 12.0, 8.0][k] * (r / 60.0).min(1.0);
     // les Terres corrompues : des crêtes tranchantes que la corruption a soulevées, et des cratères où elle a crevé le sol
-    if k == 0 { let c = (r / 50.0).min(1.0) * ((r - 20.0) / 30.0).clamp(0.0, 1.0); let n = 1.0 - noise().n2(u / 38.0 - 21.0, w / 38.0 + 13.0).abs(); hill += 9.0 * n * n * n * c;
-        for i in 0..6 { let a = hash_float(i, 0, 211, 1) * std::f64::consts::TAU; let rr = 55.0 + 45.0 * hash_float(i, 0, 211, 2); let (cu, cw) = (LANDS_AVANT[0][0] as f64 + a.cos() * rr, LANDS_AVANT[0][1] as f64 + a.sin() * rr);
+    if k == 0 && r > 70.0 { let c = ((r - 70.0) / 25.0).clamp(0.0, 1.0); /* (le cœur, le laboratoire et l'escalier des Origines gardent leur sol) */ let n = 1.0 - noise().n2(u / 38.0 - 21.0, w / 38.0 + 13.0).abs(); hill += 9.0 * n * n * n * c;
+        for i in 0..6 { let a = hash_float(i, 0, 211, 1) * std::f64::consts::TAU; let rr = 95.0 + 25.0 * hash_float(i, 0, 211, 2); let (cu, cw) = (LANDS_AVANT[0][0] as f64 + a.cos() * rr, LANDS_AVANT[0][1] as f64 + a.sin() * rr);
             let rc = 9.0 + 6.0 * hash_float(i, 0, 211, 3); let d = (u - cu).hypot(w - cw); if d < rc + 3.0 { let t = (d / rc).min(1.0); hill += if d < rc { -4.5 * (1.0 - t * t) } else { 1.5 * (1.0 - (d - rc) / 3.0) }; } } }
     Some(L0 as f64 + hill)
 }
@@ -1032,7 +1032,7 @@ pub fn ground(x: f64, z: f64) -> Option<f64> { let (u, w) = (x - C[0] as f64, z 
 // --------------------------------------------------------------------------------------------- dans la partie
 /// Ce que la partie retient d'Aethéria (enregistré) : d'où l'on est venu, le dernier endroit sûr, les portes ouvertes.
 #[derive(Default, Clone, Debug)]
-pub struct State { pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[f64; 3]>, pub opened: [usize; 4], pad_t: f64, /** les habitants de la capitale (non enregistrés : on les recrée en arrivant) */ pub folk: Vec<crate::aeth_pnj::Walker>,
+pub struct State { /** les morceaux dont les bannières ont déjà pris les couleurs du nouvel âge (non enregistré : on revérifie) */ pub bannieres: std::collections::HashSet<(i32, i32)>, pub here: f64, pub back: Option<[f64; 3]>, pub safe: Option<[f64; 3]>, pub opened: [usize; 4], pad_t: f64, /** les habitants de la capitale (non enregistrés : on les recrée en arrivant) */ pub folk: Vec<crate::aeth_pnj::Walker>,
     /** les gardes pleinement simulés (indice dans `folk`) */ pub gardes: std::collections::HashMap<usize, crate::infiltration::Garde>,
     /** la jauge d'Éther ; le niveau de la lame d'Éther (0 : pas encore) ; recherché par la garde */ pub ether: f64, pub blade: u8, pub wanted: bool,
     /** les Terres corrompues : leurs créatures sont-elles là ; minuterie */ pub terres_pop: bool, pub terres_t: f64, pub terres_slots: [u8; 12],
@@ -1076,7 +1076,7 @@ impl Session {
     /// Le panneau « À vendre » d'une habitation de la capitale, en p (monde) : son prix, et l'achat si l'on a de quoi payer.
     pub fn aeth_panneau(&mut self, p: [i32; 3]) -> bool {
         if !self.in_aetheria() { return false; } let l = local([p[0] as f64, p[1] as f64, p[2] as f64]); let q = [l[0].floor() as i32, p[1], l[2].floor() as i32];
-        let Some(lg) = a_vendre().iter().find(|g| g.panneau == q) else { return false }; let (cat, _, prix) = LOGEMENTS[lg.cat];
+        let Some(lg) = a_vendre().iter().find(|g| g.panneau == q) else { return false }; let (cat, _, prix) = LOGEMENTS[lg.cat]; let prix = self.prix_age(prix);
         let drapeau = format!("aeth_logement_{}", cadastre()[lg.inst].num);
         if self.flag(&drapeau) { self.notes.push(format!("{cat} : chez vous. Meubles, décorations, rangements, éclairages : l'intérieur est à vous (les murs restent ceux de la capitale).")); return true; }
         let a = self.count("worn_coin"); if a < prix { self.notes.push(format!("{cat} à vendre : {prix} pièces (vous en avez {a}).")); return true; }

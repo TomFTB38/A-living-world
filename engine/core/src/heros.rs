@@ -77,6 +77,21 @@ impl Session {
         else if self.flag("aeth_sort_exil") { format!("{nom} a pris le pont de l'est à l'aube, seul. Il ne reviendra pas.") }
         else { format!("{nom} a gardé la vie, et un siège au Conseil, sans voix ni garde. Beaucoup ont trouvé cela juste ; quelques-uns, imprudent.") }
     }
+    /// Le prix d'une habitation sous le nouvel âge : l'Âge d'Or fait des remises aux amis du Conseil, l'Âge des Libertés
+    /// distribue des terrains (moitié prix), l'Âge de Fer taxe ; les autres ne changent rien.
+    pub fn prix_age(&self, prix: u32) -> u32 { match self.age() { Some(0) => prix * 3 / 4, Some(3) => prix / 2, Some(2) => prix * 11 / 10, _ => prix } }
+    /// Ce que coûtent les pouvoirs d'Éther sous le nouvel âge : l'Âge du Savoir et celui de l'Ascension les rendent plus sûrs
+    /// (un quart de moins) ; la recharge aussi, sous l'Ascension.
+    pub fn cout_pouvoir(&self, cout: f64, recharge: f64) -> (f64, f64) { match self.age() { Some(1) => (cout * 0.75, recharge), Some(4) => (cout * 0.75, recharge * 0.75), _ => (cout, recharge) } }
+    /// La vigilance des gardes sous le nouvel âge : l'Âge de Fer surveille davantage, l'Âge des Libertés relâche.
+    pub fn vigilance_age(&self) -> f64 { match self.age() { Some(2) => 1.25, Some(3) => 0.85, _ => 1.0 } }
+    /// Les récompenses de la faction victorieuse, une fois (Partie XI du cahier).
+    fn recompenses_age(&mut self, a: usize) {
+        let dons: &[(&str, u32)] = match a { 0 => &[("worn_coin", 400), ("aether_gold", 16)], 1 => &[("crystal_blue", 12), ("books_pile", 4), ("steel_ingot", 8)], 2 => &[("steel_sword", 1), ("steel_helmet", 1), ("steel_ingot", 16)], 3 => &[("stone_bricks", 64), ("planks", 64), ("worn_coin", 150)], _ => &[("crystal_violet", 12), ("crystal_blue", 12)] };
+        let mut dit = Vec::new(); for (k, n) in dons { if let Some(it) = crate::session::item(k) { let reste = self.add_item(k, *n); if reste < *n { dit.push(format!("{} × {}", n - reste, it.label)); } } }
+        let effet = ["les commerces vous font des remises, les habitations coûtent un quart de moins", "les pouvoirs d'Éther coûtent un quart de moins", "les rues sont sûres, mais les gardes voient plus loin ; les habitations sont taxées", "les terrains sont distribués : les habitations coûtent moitié prix ; les gardes relâchent la surveillance", "les pouvoirs d'Éther coûtent un quart de moins et se rechargent plus vite"][a];
+        self.notes.push(format!("Récompenses {} : {}. Sous {}, {}.", DE[a], dit.join(", "), AGES[a], effet));
+    }
     /// « de la faction » du joueur (« du Conseil de l'Éternité », « des Libres Penseurs »...).
     pub fn de_faction(&self) -> &'static str { self.faction_choisie().map_or("de votre faction", |k| DE[k]) }
 
@@ -88,7 +103,15 @@ impl Session {
         let age = self.age(); crate::aeth_pnj::UNIFORME.store(age.map_or(255, |a| a as u8), std::sync::atomic::Ordering::Relaxed);
         if let Some(a) = age {
             if !self.flag("aeth_age_annonce") { self.camp.flags.insert("aeth_age_annonce".into()); let c = format!("age_{}", FACTIONS[a].0); if !self.camp.codex.contains(&c) { self.camp.codex.push(c); }
-                self.notes.push(format!("Aethéria entre dans {}. (Codex : le nouvel âge)", AGES[a])); self.dirty = true; }
+                self.notes.push(format!("Aethéria entre dans {}. (Codex : le nouvel âge)", AGES[a])); self.recompenses_age(a); self.dirty = true; }
+            // les bannières de la cité aux couleurs du vainqueur (quelques morceaux par image ; les changements sont
+            // enregistrés avec le monde, comme toute modification)
+            if self.in_aetheria() { let teinte = by_name(FACTIONS[a].3).unwrap_or(0); let mut faits = 0;
+                for k in self.world.voxel_keys() { if faits >= 6 { break; } if self.aeth.bannieres.contains(&k) { continue; } let Some(v) = self.world.voxels_of(k) else { continue }; faits += 1; self.aeth.bannieres.insert(k);
+                    let mut changes = Vec::new();
+                    for (i, &b) in v.iter().enumerate() { if b == 0 { continue; } let (base, inf) = match crate::shapes::info(b) { Some(i) => (i.base, Some(i)), None => (b, None) }; if base == teinte || !BLOCKS[base as usize].name.starts_with("banner_") { continue; }
+                        let nb = inf.map_or(teinte, |i| crate::shapes::variant(teinte, i.facing, i.top, i.open, i.upper)); let (x, y, z) = (i % CX, i / (CX * CX), (i / CX) % CX); changes.push((k.0 * CX as i32 + x as i32, y as i32, k.1 * CX as i32 + z as i32, nb)); }
+                    for (x, y, z, nb) in changes { self.world.edit(x, y, z, nb); } } }
             if !self.flag("aeth_monument") && self.in_aetheria() {
                 let m = monument(a); let c = world(MONUMENT); let pts: Vec<[i32; 3]> = m.iter().map(|(d, _)| [c[0] + d[0], c[1] + d[1], c[2] + d[2]]).collect();
                 if pts.iter().all(|q| self.world.get(q[0], q[1], q[2]).is_some()) { for (q, (_, n)) in pts.iter().zip(&m) { self.world.edit(q[0], q[1], q[2], by_name(n).unwrap_or(0)); } self.camp.flags.insert("aeth_monument".into()); self.dirty = true; }

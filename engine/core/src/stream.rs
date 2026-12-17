@@ -164,6 +164,9 @@ impl Streamer {
     pub fn voxel_ready(&self, x: f64, z: f64) -> bool { let n = CX as f64; self.vox.contains_key(&((x / n).floor() as i32, (z / n).floor() as i32)) }
     pub fn waiting(&self) -> usize { self.pending.len() }
     pub fn loaded(&self) -> usize { self.loaded.len() }
+    /// Les morceaux dont on a les voxels, et ces voxels.
+    pub fn voxel_keys(&self) -> Vec<Key> { self.vox.keys().copied().collect() }
+    pub fn voxels_of(&self, k: Key) -> Option<Arc<Vec<Id>>> { self.vox.get(&k).cloned() }
 }
 impl Voxels for Streamer {
     fn get(&self, x: i32, y: i32, z: i32) -> Option<Id> {

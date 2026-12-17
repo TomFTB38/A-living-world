@@ -53,7 +53,7 @@ impl Session {
     /// Touche « Pouvoir d'Éther » : lancer celui qu'on a choisi. Rend ce qu'il faut afficher.
     pub fn pouvoir(&mut self) -> String {
         let l = self.pouvoirs(); if l.is_empty() { return "Vous ne maîtrisez encore aucun pouvoir d'Éther.".into(); }
-        let k = if l.contains(&self.aeth.pouvoirs.sel) { self.aeth.pouvoirs.sel } else { l[0] }; let (name, _, cost, cd) = POUVOIRS[k];
+        let k = if l.contains(&self.aeth.pouvoirs.sel) { self.aeth.pouvoirs.sel } else { l[0] }; let (name, _, cost, cd) = POUVOIRS[k]; let (cost, cd) = self.cout_pouvoir(cost, cd);
         if k == TK && self.aeth.pouvoirs.tenu.is_some() { return self.tk_lacher(); }
         if self.aeth.pouvoirs.cd[k] > 0.0 { return format!("{name} : encore {:.0} s.", self.aeth.pouvoirs.cd[k].ceil()); }
         if !self.creative && self.aeth.ether < cost { return format!("{name} : pas assez d'Éther ({:.0} sur {cost:.0}).", self.aeth.ether); }

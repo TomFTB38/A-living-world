@@ -774,7 +774,7 @@ fn le_peche_des_anciens() {
     // l'autel : le quatrième stabilisateur
     let n0 = s.count("stabilisateur"); let a = z.autel; let (du, dw) = ae::tourne_dir(3, (0, 2)); etre(&mut s, [(a[0] + du) as f64 + 0.5, 7.0, (a[2] + dw) as f64 + 0.5]); assert!(s.flag("aeth_stab4") && s.count("stabilisateur") == n0 + 1, "{:?}", s.notes);
     skip(&mut s); run(&mut s, 0.8); assert_eq!(s.quest_state("a2_20"), St::Terminee, "{:?}", s.camp.done); assert!(s.flag("aeth_reconfigurer"));
-    assert!(s.pouvoirs().contains(&4) && s.pouvoirs().contains(&5), "l'Impulsion et la Lévitation : {:?}", s.pouvoirs()); assert_eq!(POUVOIRS.len(), 6);
+    assert!(s.pouvoirs().contains(&4) && s.pouvoirs().contains(&5), "l'Impulsion et la Lévitation : {:?}", s.pouvoirs()); assert_eq!(POUVOIRS.len(), 8);
     // l'Impulsion projette en avant ; la Lévitation retient la chute
     etre(&mut s, sof([0.5, 7.0, 515.5])); s.aeth.ether = 100.0; s.aeth.pouvoirs.sel = 4; s.aeth.pouvoirs.cd = [0.0; 8]; s.player.yaw = 0.0; s.player.pitch = 0.0; let p0 = s.player.p; let m = s.pouvoir(); run(&mut s, 0.5);
     println!("{m} : {:.1} blocs", (s.player.p[2] - p0[2]).abs()); assert!((s.player.p[2] - p0[2]).abs() > 2.5, "l'Impulsion");
@@ -1150,6 +1150,11 @@ fn les_cinq_ages() {
     assert!(s.flag("aeth_monument")); let c = ae::world(he::MONUMENT); assert_eq!(name(&s, [c[0], c[1] + 4, c[2]]), "statue_top"); assert_eq!(name(&s, [c[0], c[1], c[2] + 3]), "aether_carved");
     let garde = s.aeth.folk.iter().find(|w| w.kind == 6).expect("un garde").clone(); assert!(pn::LOIS[2].contains(&pn::line_age(&garde, 0, s.age())));
     let passant = s.aeth.folk.iter().find(|w| w.kind == 0).unwrap().clone(); assert!((0..8).any(|n| pn::AGES[2].contains(&pn::line_age(&passant, n, s.age()))));
+    // la cité change vraiment (Partie XI) : les récompenses de la faction, les prix, la vigilance des gardes ; les bannières
+    // de la ville aux couleurs du vainqueur
+    assert!(s.notes.iter().any(|n| n.starts_with("Récompenses")) && s.count("steel_sword") >= 1, "les récompenses des Gardiens de l'Ordre");
+    assert_eq!(s.prix_age(1000), 1100); assert!((s.vigilance_age() - 1.25).abs() < 1e-9); assert_eq!(s.cout_pouvoir(20.0, 8.0), (20.0, 8.0));
+    run(&mut s, 2.0); let ban = ae::world(ae::palais(-17, 18, 8)); assert!(name(&s, ban).starts_with("banner_red"), "les bannières du palais aux couleurs de l'Ordre : {}", name(&s, ban));
     // avant la victoire, rien de tout cela
     let mut t = engage("a2_29", "ordre"); run(&mut t, 0.3); assert_eq!(t.age(), None); assert!(!t.flag("aeth_monument"));
 }

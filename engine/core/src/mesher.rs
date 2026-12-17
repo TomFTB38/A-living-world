@@ -1178,7 +1178,38 @@ fn aeth_tips(cx0: f64, cz0: f64) -> (Vec<u8>, usize) {
             let step = if capitale { 7.0 } else { 24.0 }; let mut y = b; while y < lo { let y1 = (y + step).min(lo); let mt = roche((y + y1) / 2.0, f as i32);
                 far_face(&mut o, f, [bx[0], y, bx[2], bx[3], y1, bx[5]], BLOCKS[mt as usize].dir_faces[0] as f64, TEX, block_tint(mt), 205.0); y = y1; } }
     } }
+    aeth_dessus(&mut o, cx0, cz0);
     let n = o.n; (o.data, n)
+}
+/// Le dessus d'Aethéria vu de loin, au-delà des chunks chargés (sinon la ville s'arrête net sur la mer de nuages) : le sol
+/// de l'île et des territoires en colonnes de 4 × 4 (le volcan de la Forge compris), les bâtiments du plan cadastral en
+/// volumes (murs, toit dans la teinte de leur quartier), le palais, et les quatre ponts.
+fn aeth_dessus(o: &mut VBuf, cx0: f64, cz0: f64) {
+    let c = crate::aetheria::DIMS[0].center; const S: i32 = 4; const R: i32 = 1350; let n = 2 * R / S; let m = (n + 2) as usize;
+    let (bx0, bz0) = (c[0] as f64 - R as f64, c[1] as f64 - R as f64); let id = |s: &str| by_name(s).unwrap_or(B::STONE);
+    // la hauteur et la matière de chaque colonne
+    let mut top = vec![f64::NAN; m * m]; let mut mat = vec![0 as Id; m * m];
+    let (marbre, rue, herbe, noir, basalte, roche) = (id("aether_marble"), id("polished_stone"), id("grass"), id("marble_black"), id("basalt"), id("stone"));
+    for j in 0..m { for i in 0..m { let (u, w) = (bx0 + (i as f64 - 1.0) * S as f64 + 2.0 - c[0] as f64, bz0 + (j as f64 - 1.0) * S as f64 + 2.0 - c[1] as f64); let k = i + j * m;
+        if let Some((t, voie)) = crate::aetheria::capital_top(u, w) { top[k] = t.floor(); mat[k] = if voie { marbre } else if crate::aetheria::street(u as i32, w as i32) > 0 { rue } else if crate::aetheria::jardin(u as i32, w as i32) { herbe } else { marbre }; continue; }
+        if let Some((kk, t)) = (0..4).find_map(|kk| crate::aetheria::land_top(kk, u, w).map(|t| (kk, t))) { top[k] = t; mat[k] = match kk { 0 => noir, 1 => if t > 40.0 { basalte } else { roche }, _ => herbe }; } } }
+    let x_of = |i: i32| bx0 + i as f64 * S as f64 - cx0; let z_of = |j: i32| bz0 + j as f64 * S as f64 - cz0;
+    for j in 0..n { for i in 0..n { let k = (i + 1) as usize + (j + 1) as usize * m; let t = top[k]; if t.is_nan() { continue; } let mt = mat[k]; let l = BLOCKS[mt as usize].dir_faces[1] as f64;
+        let y1 = t + 1.0; let bx = [x_of(i), 10.0, z_of(j), x_of(i + 1), y1, z_of(j + 1)];
+        // (le dessus, d'un seul tenant sur toute la rangée de même hauteur et même matière : posé par la première case)
+        if i == 0 || { let kp = i as usize + (j + 1) as usize * m; top[kp] != t || mat[kp] != mt } { let mut e = i + 1; while e < n { let ke = (e + 1) as usize + (j + 1) as usize * m; if top[ke] != t || mat[ke] != mt { break; } e += 1; } far_face(o, 0, [bx[0], bx[1], bx[2], x_of(e), bx[4], bx[5]], l, TEX, block_tint(mt), 215.0); }
+        for (f, di, dj) in [(2usize, 0i32, 1i32), (3, 0, -1), (4, 1, 0), (5, -1, 0)] { let nb = top[(i + 1 + di) as usize + (j + 1 + dj) as usize * m]; let lo = if nb.is_nan() { 10.0 } else { nb + 1.0 }; if lo >= y1 { continue; }
+            let side = if mt == herbe || mt == rue { marbre } else { mt }; far_face(o, f, [bx[0], lo, bx[2], bx[3], y1, bx[5]], BLOCKS[side as usize].dir_faces[0] as f64, TEX, block_tint(side), 200.0); } } }
+    // les bâtiments : un volume par bâtiment du plan, le toit dans la teinte de son quartier
+    let boite = |o: &mut VBuf, r: [f64; 4], y0: f64, y1: f64, mur: Id, toit: Id| { let bx = [r[0] + c[0] as f64 - cx0, y0, r[1] + c[1] as f64 - cz0, r[2] + c[0] as f64 - cx0, y1, r[3] + c[1] as f64 - cz0];
+        far_face(o, 0, bx, BLOCKS[toit as usize].dir_faces[1] as f64, TEX, block_tint(toit), 220.0); for f in 2..6 { far_face(o, f, bx, BLOCKS[mur as usize].dir_faces[0] as f64, TEX, block_tint(mur), 205.0); } };
+    let (bleu, rouge, enduit, marbre_mur) = (id("roof_tiles_blue"), id("roof_tiles"), id("plaster"), id("marble"));
+    for b in crate::aetheria::cadastre() { let noble = matches!(b.quartier, 1 | 2 | 3 | 7 | 9); let (mur, toit) = if noble { (marbre_mur, bleu) } else { (enduit, rouge) };
+        boite(o, [b.r[0] as f64, b.r[1] as f64, b.r[2] as f64 + 1.0, b.r[3] as f64 + 1.0], b.y as f64 + 1.0, b.y as f64 + 1.0 + (b.h as f64 * 0.8).max(4.0), mur, toit); }
+    if let Some((r, y, h)) = crate::aetheria::placed_near("palais de l'Éternité", crate::aetheria::PALACE) { boite(o, [r[0] as f64, r[1] as f64, r[2] as f64 + 1.0, r[3] as f64 + 1.0], y as f64 + 1.0, (y + h) as f64 * 0.9 + 4.0, marbre_mur, id("gold_patina")); }
+    // les ponts : le tablier (dix-sept blocs) et ses balustrades, sur toute leur longueur
+    for k in 0..4 { let (s0, s1) = (crate::aetheria::bridge_begin(k), crate::aetheria::bridge_end(k)); let a = crate::aetheria::bridge_pt(k, s0, -8); let b = crate::aetheria::bridge_pt(k, s1, 8);
+        let r = [a[0].min(b[0]) as f64, a[1].min(b[1]) as f64, a[0].max(b[0]) as f64 + 1.0, a[1].max(b[1]) as f64 + 1.0]; let y = crate::aetheria::L0 as f64; boite(o, r, y - 3.0, y + 1.0, marbre, marbre); }
 }
 
 /// Le relief lointain, centré sur un chunk : ce qui se voit au-delà des chunks chargés, et à la place de ceux qui ne le

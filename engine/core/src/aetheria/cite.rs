@@ -298,7 +298,7 @@ pub(super) fn city(b: &mut B) {
             if h < 0.12 { cypress(b, u, y as i32 + 1, w, h); } else { blossom(b, u, y as i32 + 1, w, h); } for dw in -2..=2 { for du in -2..=2 { busy[at(u + du, w + dw)] = true; } } }
         u += 6; } w += 6; }
     for w in -RW + 1..RW { for u in -RU + 1..RU { let y = lvl(u, w); if y < 0 || !free_cell(&busy, u, w, y) { continue; }
-        let h = hash_float(u, w, 53, 1); if h > 0.3 { continue; }
+        let h = hash_float(u, w, 53, 1); if h > 0.12 { continue; } /* (des fleurs semées, pas des massifs : moins lourd à dessiner, plus lisible) */
         let c = ((noise().n2(u as f64 / 6.0, w as f64 / 6.0) * 0.5 + 0.5) * 5.0) as usize; b.n(u, y as i32 + 1, w, ["pink_flower", "gentian", "lupine", "edelweiss", "pink_flower"][c.min(4)]); } }
     // le mobilier des rues : contre un bâtiment, de loin en loin, un réverbère, un banc entre deux pots de fleurs, une fougère
     let mut deco = vec![false; NU * NW];
@@ -440,7 +440,7 @@ fn souterrain(b: &mut B) {
         for k in (3..n).step_by(6) { if k < 4 || k > n - 4 { continue; } let (u, w) = (a[0] + su * k, a[1] + sw * k);
             if segs.iter().any(|(p, q)| (p != a || q != c) && u >= p[0].min(q[0]) - 3 && u <= p[0].max(q[0]) + 3 && w >= p[1].min(q[1]) - 3 && w <= p[1].max(q[1]) + 3) { continue; }
             for s in [-1, 1] { let (x, z) = (u + pu * 2 * s, w + pw * 2 * s); b.put([x, GAL_Y + 2, z], [x, GAL_Y + 4, z], "aether_carved"); let (x, z) = (u + pu * s, w + pw * s); b.n(x, GAL_Y + 4, z, "stone_bricks"); }
-            b.put([u - pu, GAL_Y + 5, w - pw], [u + pu, GAL_Y + 5, w + pw], "stone_bricks"); b.n(u, GAL_Y + 5, w, "aether_rune"); } }
+            b.put([u - pu, GAL_Y + 5, w - pw], [u + pu, GAL_Y + 5, w + pw], "stone_bricks"); b.n(u, GAL_Y + 5, w, "star_lit"); } }
     // les édicules, refaits par-dessus (une galerie qui passe sous un escalier ne le mure pas)
     let ed: Vec<([i32; 4], i32, u8)> = b.cad.iter().filter(|i| i.pat == "accès aux galeries").map(|i| (i.r, i.y, i.rot)).collect(); for (r, y, rot) in ed { edicule(Some(&mut *b), r, y, rot); }
     // les passages secrets : derrière un pan de mur fissuré d'une salle (la crypte, deux réserves), un boyau d'un bloc de
