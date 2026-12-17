@@ -270,7 +270,7 @@ impl F<'_> {
                     if w >= 0 && w < d && enduit(self.nom(u, v, w, depuis)) && (poutre || (u % 3 == 0 && !bois_pres(self.nom(u - 1, v, w, depuis)) && !bois_pres(self.nom(u + 1, v, w, depuis)))) { bois.push((u, v, w)); } } }
                 for w in 0..d { for sens in [1, -1] { let mut u = if sens == 1 { 0 } else { l - 1 }; while u >= 0 && u < l && self.nom(u, v, w, depuis) == "air" { u += sens; }
                     if u >= 0 && u < l && enduit(self.nom(u, v, w, depuis)) && (poutre || (w % 3 == 0 && !bois_pres(self.nom(u, v, w - 1, depuis)) && !bois_pres(self.nom(u, v, w + 1, depuis)))) { bois.push((u, v, w)); } } } }
-            for (u, v, w) in bois { self.n(u, v, w, "planks_dark"); } }
+            for (u, v, w) in bois { self.n(u, v, w, "planks"); } /* (le chêne blond des planches, pas le bois sombre) */ }
         for (u, v, n) in poses { self.r(u, v, e, n, 0); }
     }
 
@@ -1933,9 +1933,10 @@ impl F<'_> {
         let p = pal(var); let (l, d) = (11, 13); let fw = d - 2; let pr = d - 1;
         let (auvent, banniere) = match var { Var::A => ("awning_blue", "banner_violet"), Var::B => ("awning_red", "banner_red"), Var::C => ("awning_red", "banner_violet") };
         self.bx(0, 0, 0, l - 1, 0, d - 1, "stone_bricks"); self.bx(1, 0, 1, l - 2, 0, fw - 1, "polished_stone");
-        self.murs_m(0, 0, l - 1, fw, 1, 1, "stone_bricks", "stone_bricks"); self.murs_m(0, 0, l - 1, fw, 2, 4, p.mur, "planks_dark"); self.bx(0, 4, 0, l - 1, 4, 0, "planks_dark"); self.bx(0, 4, fw, l - 1, 4, fw, "planks_dark");
-        for w in [4, 8] { for u in [0, l - 1] { self.bx(u, 2, w, u, 4, w, "planks_dark"); } }
-        self.toit_w(0, l - 1, 0, pr, 5, "roof_tiles", Some(("plaster", &[0, fw])), 9); for w in [0, fw] { self.bx(5, 5, w, 5, 6, w, "planks_dark"); self.r(5, 7, w, "window", 0); }
+        // (planche : un soubassement de pierre grise de deux assises, puis l'enduit entre les poteaux de chêne)
+        self.murs_m(0, 0, l - 1, fw, 1, 2, "stone_bricks", "stone_bricks"); self.murs_m(0, 0, l - 1, fw, 3, 4, p.mur, "planks"); self.bx(0, 4, 0, l - 1, 4, 0, "planks"); self.bx(0, 4, fw, l - 1, 4, fw, "planks");
+        for w in [4, 8] { for u in [0, l - 1] { self.bx(u, 2, w, u, 4, w, "planks"); } }
+        self.toit_w(0, l - 1, 0, pr, 5, "roof_tiles", Some(("plaster", &[0, fw])), 9); for w in [0, fw] { self.bx(5, 5, w, 5, 6, w, "planks"); self.r(5, 7, w, "window", 0); }
         self.bx(8, 7, 8, 8, 8, 8, "stone_bricks"); self.n(8, 9, 8, "chimney_pot");
         // la façade : la porte, sa marche, la fenêtre de gauche et sa lanterne, l'enseigne, la vitrine sous l'auvent rayé, l'établi
         // de vente devant, les tonneaux fleuris ; les chaînes d'angle
@@ -1958,9 +1959,9 @@ impl F<'_> {
     fn b31(&mut self, var: Var) {
         let p = pal(var); let (l, d) = (13, 11); let fw = d - 2; let pr = d - 1; let toit = "roof_tiles";
         self.bx(0, 0, 0, l - 1, 0, d - 1, "stone_bricks"); self.bx(1, 0, 1, l - 2, 0, fw - 1, "planks");
-        self.murs_m(0, 0, l - 1, fw, 1, 4, "stone_bricks", p.taille); self.dalle(0, 0, l - 1, fw, 5, &p, "planks"); self.bx(0, 5, 0, l - 1, 5, 0, "planks_dark"); self.bx(0, 5, fw, l - 1, 5, fw, "planks_dark");
-        self.murs_m(0, 0, l - 1, fw, 6, 6, "planks_dark", "planks_dark");
-        self.toit_u(0, l - 1, 0, pr, 7, toit, Some("planks_dark"), 10);
+        self.murs_m(0, 0, l - 1, fw, 1, 4, "stone_bricks", p.taille); self.dalle(0, 0, l - 1, fw, 5, &p, "planks"); self.bx(0, 5, 0, l - 1, 5, 0, "planks"); self.bx(0, 5, fw, l - 1, 5, fw, "planks");
+        self.murs_m(0, 0, l - 1, fw, 6, 6, "planks", "planks");
+        self.toit_u(0, l - 1, 0, pr, 7, toit, Some("planks"), 10);
         for u0 in [1, 7] { self.pignon_toit(u0, u0 + 4, 6, pr, 7, toit, Some(("plaster", &[fw])), 10, Some((7, pr, 10))); self.fenetre(u0 + 2, 7, fw, 2, 0); self.r(u0 + 2, 6, pr, p.fleurs, 0); }
         self.bx(9, 8, 2, 9, 9, 2, "stone_bricks"); self.n(9, 10, 2, "chimney_pot");
         // l'escalier contre le mur est (vers le nord), sa trémie, son garde-corps
@@ -1990,18 +1991,18 @@ impl F<'_> {
         let p = pal(var); let (l, d) = (23, 19); let fw = d - 2; let pr = d - 1; let u0 = 2; let toit = "roof_tiles";
         let (banniere, auvent) = match var { Var::A => ("banner_violet", "awning_violet"), Var::B => ("banner_red", "awning_red"), Var::C => ("banner_green", "awning_green") };
         self.bx(0, 0, 0, l - 1, 0, d - 1, "stone_bricks"); self.bx(u0 + 1, 0, 1, l - 2, 0, fw - 1, "planks");
-        self.murs_m(u0, 0, l - 1, fw, 1, 5, "stone_bricks", p.taille); self.dalle(u0, 0, l - 1, fw, 6, &p, "planks"); self.bx(u0, 6, 0, l - 1, 6, 0, "planks_dark"); self.bx(u0, 6, fw, l - 1, 6, fw, "planks_dark");
-        self.murs_m(u0, 0, l - 1, fw, 7, 10, "plaster", "planks_dark"); for u in (u0..l).step_by(4) { for w in [0, fw] { self.bx(u, 7, w, u, 10, w, "planks_dark"); } } for w in [4, 8, 12] { for u in [u0, l - 1] { self.bx(u, 7, w, u, 10, w, "planks_dark"); } }
+        self.murs_m(u0, 0, l - 1, fw, 1, 5, "stone_bricks", p.taille); self.dalle(u0, 0, l - 1, fw, 6, &p, "planks"); self.bx(u0, 6, 0, l - 1, 6, 0, "planks"); self.bx(u0, 6, fw, l - 1, 6, fw, "planks");
+        self.murs_m(u0, 0, l - 1, fw, 7, 10, "plaster", "planks"); for u in (u0..l).step_by(4) { for w in [0, fw] { self.bx(u, 7, w, u, 10, w, "planks"); } } for w in [4, 8, 12] { for u in [u0, l - 1] { self.bx(u, 7, w, u, 10, w, "planks"); } }
         self.toit_u(u0, l - 1, 0, pr, 11, toit, Some("plaster"), 15);
         for a in [4, 10, 16] { self.pignon_toit(a, a + 4, 12, pr, 11, toit, Some(("plaster", &[fw])), 15, Some((11, pr, 15))); self.fenetre(a + 2, 11, fw, 2, 0); }
         for u in [6, 12, 18] { self.bx(u, 13, 2, u, 14, 2, "stone_bricks"); self.n(u, 15, 2, "chimney_pot"); }
         // la roue à aubes : le canal (u 0 et 1), la roue dans le plan w-v (rayon 4), son axe dans le mur
         self.bx(0, 0, 1, 1, 0, fw, "water"); let (cw, cv) = (9, 4);
-        for w in cw - 4..=cw + 4 { for v in 0..=cv + 4 { let (dw, dv) = ((w - cw) as f64, (v - cv) as f64); let r = (dw * dw + dv * dv).sqrt(); if (3.0..=4.4).contains(&r) || ((dw == 0.0 || dv == 0.0) && r < 3.0) { self.n(0, v.max(1), w, if (w + v) % 2 == 0 { "planks_dark" } else { "planks" }); } } }
+        for w in cw - 4..=cw + 4 { for v in 0..=cv + 4 { let (dw, dv) = ((w - cw) as f64, (v - cv) as f64); let r = (dw * dw + dv * dv).sqrt(); if (3.0..=4.4).contains(&r) || ((dw == 0.0 || dv == 0.0) && r < 3.0) { self.n(0, v.max(1), w, if (w + v) % 2 == 0 { "planks" } else { "planks" }); } } }
         self.n(1, cv, cw, "oak_log_x"); for w in [1, fw] { self.bx(0, 1, w, 1, 1, w, "stone_bricks"); }
         // la façade : le grand portail en arc (u 10 à 12) et ses battants ouverts, les marches, deux bannières à la roue
         // dentée, la lanterne, l'auvent rayé de l'est et ses caisses ; les fenêtres des deux niveaux ; le relief
-        self.cordon(u0, l - 1, 6, pr, "planks_dark"); self.chaines(u0, l - 1, 1, 5, pr, p.fin);
+        self.cordon(u0, l - 1, 6, pr, "planks"); self.chaines(u0, l - 1, 1, 5, pr, p.fin);
         self.air(10, 1, fw, 12, 4, fw); self.porte_ouverte(10, 1, fw, 0); self.porte_ouverte(12, 1, fw, 0); for u in 10..=12 { self.r(u, 5, fw, "stone_arch", 0); self.r(u, 0, pr, "stone_bricks_stairs", 2); }
         for u in [7, 15] { for v in 3..=5 { self.r(u, v, pr, banniere, 0); } } self.r(9, 3, pr, "wall_lantern", 0); self.r(13, 3, pr, "wall_lantern", 0);
         for u in 17..=20 { self.r(u, 4, pr, auvent, 0); self.fenetre(u, 2, fw, 2, 0); } for (u, h) in [(17, 2), (18, 1), (20, 1)] { for v in 1..=h { self.n(u, v, pr, "crate"); } }
@@ -2027,8 +2028,8 @@ impl F<'_> {
         let p = pal(var); let (l, d) = (19, 17); let fw = d - 2; let pr = d - 1;
         let (toit, mur, banniere, corps) = match var { Var::A => ("roof_tiles", p.mur, "banner_violet", "copper_roof"), Var::B => ("roof_tiles_violet", "stone_bricks", "banner_blue", "aether_glass"), Var::C => ("roof_tiles", "stone_bricks", "banner_red", "copper_roof") };
         self.bx(0, 0, 0, l - 1, 0, d - 1, "stone_bricks"); self.bx(1, 0, 1, l - 2, 0, fw - 1, "planks");
-        self.murs_m(0, 0, l - 1, fw, 1, 5, mur, p.taille); self.dalle(0, 0, l - 1, fw, 6, &p, "planks"); self.bx(0, 6, 0, l - 1, 6, 0, "planks_dark"); self.bx(0, 6, fw, l - 1, 6, fw, "planks_dark");
-        self.murs_m(0, 0, l - 1, fw, 7, 9, if var == Var::C { "stone_bricks" } else { "plaster" }, "planks_dark");
+        self.murs_m(0, 0, l - 1, fw, 1, 5, mur, p.taille); self.dalle(0, 0, l - 1, fw, 6, &p, "planks"); self.bx(0, 6, 0, l - 1, 6, 0, "planks"); self.bx(0, 6, fw, l - 1, 6, fw, "planks");
+        self.murs_m(0, 0, l - 1, fw, 7, 9, if var == Var::C { "stone_bricks" } else { "plaster" }, "planks");
         self.toit_u(0, l - 1, 0, pr, 10, toit, Some("plaster"), 14);
         self.pignon_toit(5, 13, 8, pr, 10, toit, Some(("plaster", &[fw])), 14, Some((10, pr, 14))); self.pignon_toit(0, 4, 11, pr, 10, toit, Some(("plaster", &[fw])), 14, Some((10, pr, 14)));
         self.fenetre(2, 10, fw, 1, 0); for (u, w) in [(3, 3), (15, 3)] { self.bx(u, 12, w, u, 13, w, "stone_bricks"); self.n(u, 14, w, "chimney_pot"); }
@@ -2041,7 +2042,7 @@ impl F<'_> {
         if var == Var::B { for u in [7, 11] { self.r(u, 1, 11, "crystal_blue_point_up_1", 0); } }
         // la porte de la maison (ouest) sous son arc, la vigne, les caisses ; l'escalier contre le mur ouest (vers le nord)
         self.porte(3, 1, fw, 0); self.r(3, 3, fw, "stone_arch", 0); self.r(3, 0, pr, "stone_bricks_stairs", 2); self.fenetre(1, 2, fw, 2, 0); if var != Var::C { for v in 4..=8 { self.r(1, v, pr, "vine", 0); self.r(2, v, pr, "vine", 0); } }
-        for (u, h) in [(4, 2), (5, 1), (14, 1), (15, 2), (16, 1)] { for v in 1..=h { self.n(u, v, pr, "crate"); } } self.chaines(0, l - 1, 1, 5, pr, p.fin); self.cordon(0, l - 1, 6, pr, "planks_dark");
+        for (u, h) in [(4, 2), (5, 1), (14, 1), (15, 2), (16, 1)] { for v in 1..=h { self.n(u, v, pr, "crate"); } } self.chaines(0, l - 1, 1, 5, pr, p.fin); self.cordon(0, l - 1, 6, pr, "planks");
         self.marches(1, 13, 1, 0, -1, 6, 1, "planks_stairs"); self.air(1, 6, 9, 1, 6, 12); for w in 9..=12 { self.r(2, 7, w, "balustrade_wood", 1); }
         // le palan de l'est : la potence qui sort de la façade, la chaîne, la caisse
         self.n(15, 9, pr, "oak_beam_z"); self.bx(15, 7, pr, 15, 8, pr, "chain"); self.n(15, 6, pr, "crate");
