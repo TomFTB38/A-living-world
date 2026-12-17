@@ -14,25 +14,30 @@
 //! - Impulsion (fin de l'acte V) : 15 points, 3 s ; un bond dans le sens du regard (et un peu vers le haut), qui bouscule ce
 //!   qu'il rencontre devant soi ;
 //! - Lévitation (fin de l'acte V) : 10 points, 8 s ; cinq secondes durant, on ne tombe plus : on plane, on traverse un vide.
-//! Les autres (barrière, voile) viendront avec les actes suivants.
+//! - Barrière énergétique (fin de l'acte VI, les profondeurs du puits) : 30 points, 20 s ; six secondes durant, une sphère
+//!   d'Éther vous entoure et arrête les coups (distincte du Bouclier d'Éther porté au bras) ;
+//! - Voile d'Éther (acte VII, l'heure du choix) : 40 points, 30 s ; huit secondes durant, l'Éther vous camoufle : les gardes
+//!   ne vous voient plus qu'à bout portant. Jamais plus : ce n'est pas une invisibilité qu'on garde.
 use crate::infiltration::ETHER_MAX;
 use crate::player::Voxels;
 use crate::session::Session;
 use crate::blocks::Id;
 
 /// Les pouvoirs : nom, drapeau qui le débloque, coût, recharge (s).
-pub const POUVOIRS: [(&str, &str, f64, f64); 6] = [("Vision d'Éther", "aeth_pouvoir_vision", 5.0, 5.0), ("Foudre", "aeth_pouvoir_foudre", 20.0, 8.0), ("Onde de choc", "aeth_pouvoir_onde", 25.0, 12.0), ("Télékinésie", "aeth_pouvoir_telekinesie", 6.0, 0.6), ("Impulsion", "aeth_pouvoir_impulsion", 15.0, 3.0), ("Lévitation", "aeth_pouvoir_levitation", 10.0, 8.0)];
+pub const POUVOIRS: [(&str, &str, f64, f64); 8] = [("Vision d'Éther", "aeth_pouvoir_vision", 5.0, 5.0), ("Foudre", "aeth_pouvoir_foudre", 20.0, 8.0), ("Onde de choc", "aeth_pouvoir_onde", 25.0, 12.0), ("Télékinésie", "aeth_pouvoir_telekinesie", 6.0, 0.6), ("Impulsion", "aeth_pouvoir_impulsion", 15.0, 3.0), ("Lévitation", "aeth_pouvoir_levitation", 10.0, 8.0), ("Barrière énergétique", "aeth_pouvoir_barriere", 30.0, 20.0), ("Voile d'Éther", "aeth_pouvoir_voile", 40.0, 30.0)];
 /// L'impulsion (vitesse du bond, blocs/s) ; la durée de la lévitation (s), la chute la plus rapide pendant qu'on lévite.
 pub const IMPULSION: f64 = 15.0; pub const LEVITATION: (f64, f64) = (5.0, -0.5);
 /// L'indice de la télékinésie ; sa portée (blocs) ; la distance où flotte le bloc saisi.
 pub const TK: usize = 3; pub const TK_PORTEE: f64 = 14.0;
 /// La durée de la Vision (s), la portée de la Foudre et de l'Onde (blocs), leurs dégâts.
+/// La durée de la Barrière et du Voile (s).
+pub const BARRIERE: f64 = 6.0; pub const VOILE: f64 = 8.0;
 pub const VISION: f64 = 8.0; pub const FOUDRE: (f64, f64) = (18.0, 14.0); pub const ONDE: (f64, f64) = (6.0, 6.0);
 /// Les espèces faites de mécanique, que la Foudre surcharge.
 const AUTOMATES: [&str; 4] = ["automate_forge", "titan_bronze", "automate", "geolier"];
 
 #[derive(Clone, Debug, Default)]
-pub struct Pouvoirs { /** le pouvoir choisi */ pub sel: usize, /** la recharge de chacun (s) */ pub cd: [f64; 6], /** la lévitation encore (s) ; l'élan de l'impulsion (le temps qu'il dure, sa vitesse) */ pub lev: f64, pub elan: (f64, [f64; 2]), /** le bloc d'Éther que tient la télékinésie (sa case, la distance où il flotte) */ pub tenu: Option<([i32; 3], f64)>, /** la Vision encore active (s) */ pub vision: f64,
+pub struct Pouvoirs { /** le pouvoir choisi */ pub sel: usize, /** la recharge de chacun (s) */ pub cd: [f64; 8], /** la Barrière, le Voile encore actifs (s) */ pub barriere: f64, pub voile: f64, /** la lévitation encore (s) ; l'élan de l'impulsion (le temps qu'il dure, sa vitesse) */ pub lev: f64, pub elan: (f64, [f64; 2]), /** le bloc d'Éther que tient la télékinésie (sa case, la distance où il flotte) */ pub tenu: Option<([i32; 3], f64)>, /** la Vision encore active (s) */ pub vision: f64,
     /** l'éclair à dessiner (du bras à l'impact, le temps qui lui reste) ; l'onde (son centre, son âge) */ pub eclair: Option<([f64; 3], [f64; 3], f64)>, pub onde: Option<([f64; 3], f64)> }
 
 impl Session {
@@ -53,7 +58,7 @@ impl Session {
         if self.aeth.pouvoirs.cd[k] > 0.0 { return format!("{name} : encore {:.0} s.", self.aeth.pouvoirs.cd[k].ceil()); }
         if !self.creative && self.aeth.ether < cost { return format!("{name} : pas assez d'Éther ({:.0} sur {cost:.0}).", self.aeth.ether); }
         if !self.creative { self.aeth.ether -= cost; } self.aeth.pouvoirs.cd[k] = cd;
-        match k { 0 => self.vision(), 1 => self.foudre(), 2 => self.onde(), 3 => self.telekinesie(), 4 => self.impulsion(), _ => self.levitation() }
+        match k { 0 => self.vision(), 1 => self.foudre(), 2 => self.onde(), 3 => self.telekinesie(), 4 => self.impulsion(), 5 => self.levitation(), 6 => self.barriere(), _ => self.voile() }
     }
     fn vision(&mut self) -> String { self.aeth.pouvoirs.vision = VISION; self.sound.pickup(); "Vision d'Éther : le monde se teinte de bleu, ce qui vous guette s'allume.".into() }
     /// La Foudre : le long du regard, la première créature (ou le premier garde) touchée ; un mur l'arrête.
@@ -136,6 +141,8 @@ impl Session {
         if n > 0 { format!("Impulsion : vous bondissez, et bousculez {n} ennemi{} au passage !", if n > 1 { "s" } else { "" }) } else { "Impulsion : l'Éther vous projette en avant.".into() }
     }
     /// La Lévitation : quelques secondes sans tomber.
+    fn barriere(&mut self) -> String { self.aeth.pouvoirs.barriere = BARRIERE; self.sound.pickup(); "Barrière énergétique : une sphère d'Éther se referme autour de vous ; six secondes durant, les coups s'y brisent.".into() }
+    fn voile(&mut self) -> String { self.aeth.pouvoirs.voile = VOILE; self.sound.pickup(); "Voile d'Éther : la lumière glisse sur vous ; huit secondes durant, les gardes ne vous voient plus qu'à bout portant.".into() }
     fn levitation(&mut self) -> String { self.aeth.pouvoirs.lev = LEVITATION.0; self.sound.pickup(); "Lévitation : l'Éther vous soulève ; cinq secondes durant, vous ne tombez plus.".into() }
     /// L'Onde de choc : tout ce qui est à portée est repoussé et ébranlé ; les murs fissurés tombent.
     fn onde(&mut self) -> String {
@@ -153,7 +160,7 @@ impl Session {
     /// Chaque image : recharges, durée de la Vision, effets à dessiner ; hors d'Aethéria, l'Éther revient lentement ; les
     /// pouvoirs se débloquent avec les actes (aussi pour une partie déjà avancée).
     pub fn pouvoirs_tick(&mut self, dt: f64) {
-        for (q, f) in [("a2_08", "aeth_pouvoir_vision"), ("a2_12", "aeth_pouvoir_foudre"), ("a2_16", "aeth_pouvoir_onde"), ("a2_20", "aeth_pouvoir_impulsion"), ("a2_20", "aeth_pouvoir_levitation")] {
+        for (q, f) in [("a2_08", "aeth_pouvoir_vision"), ("a2_12", "aeth_pouvoir_foudre"), ("a2_16", "aeth_pouvoir_onde"), ("a2_20", "aeth_pouvoir_impulsion"), ("a2_20", "aeth_pouvoir_levitation"), ("a2_22", "aeth_pouvoir_barriere"), ("a2_26", "aeth_pouvoir_voile")] {
             if !self.flag(f) && self.quest_state(q) == crate::recit::St::Terminee { self.camp.flags.insert(f.into()); let k = POUVOIRS.iter().position(|p| p.1 == f).unwrap_or(0); self.aeth.pouvoirs.sel = k;
                 self.notes.push(format!("Nouveau pouvoir d'Éther : {}. Touche X pour le lancer, B pour changer de pouvoir.", POUVOIRS[k].0)); let _ = self.camp_do("codex pouvoirs_ether"); self.dirty = true; } }
         // les stabilisateurs : un à la fin de chacun des actes II, III et IV (le quatrième est sur l'autel du Sanctuaire originel)
@@ -164,7 +171,9 @@ impl Session {
         // la lévitation : la chute retenue (la pesanteur de l'image suivante est compensée d'avance)
         if self.aeth.pouvoirs.lev > 0.0 { self.aeth.pouvoirs.lev = (self.aeth.pouvoirs.lev - dt).max(0.0); if self.dead.is_none() && !self.player.ground { self.player.v[1] = self.player.v[1].max(LEVITATION.1 + 26.0 * dt); }
             if self.aeth.pouvoirs.lev == 0.0 { self.notes.push("La Lévitation s'éteint.".into()); } }
-        let p = &mut self.aeth.pouvoirs; for c in p.cd.iter_mut() { *c = (*c - dt).max(0.0); } p.vision = (p.vision - dt).max(0.0);
+        { let q = &self.aeth.pouvoirs; let (fb, fv) = (q.barriere > 0.0 && q.barriere <= dt, q.voile > 0.0 && q.voile <= dt);
+            if fb { self.notes.push("La Barrière énergétique se dissipe.".into()); } if fv { self.notes.push("Le Voile d'Éther se lève : on vous voit de nouveau.".into()); } }
+        let p = &mut self.aeth.pouvoirs; for c in p.cd.iter_mut() { *c = (*c - dt).max(0.0); } p.vision = (p.vision - dt).max(0.0); p.barriere = (p.barriere - dt).max(0.0); p.voile = (p.voile - dt).max(0.0);
         if let Some(e) = &mut p.eclair { e.2 -= dt; if e.2 <= 0.0 { p.eclair = None; } } if let Some(o) = &mut p.onde { o.1 += dt; if o.1 > 0.6 { p.onde = None; } }
         if !self.in_aetheria() && self.aeth.blade > 0 { self.aeth.ether = (self.aeth.ether + 1.0 * dt).min(ETHER_MAX); }
     }
@@ -183,6 +192,10 @@ impl Session {
                 let q = [a[0] + d[0] * s + h(1) * jit, a[1] + d[1] * s + h(2) * jit, a[2] + d[2] * s + h(3) * jit]; let e = [q[0] - prev[0], q[1] - prev[1], q[2] - prev[2]]; let l = (e[0] * e[0] + e[1] * e[1] + e[2] * e[2]).sqrt().max(0.01);
                 let m = crate::view::trs((q[0] + prev[0]) * 0.5, (q[1] + prev[1]) * 0.5, (q[2] + prev[2]) * 0.5, e[0].atan2(e[2]), -(e[1] / l).asin(), 1.0); let mut m = m; for r in 8..11 { m[r] *= l as f32; } let _ = t;
                 o.push(dr(m, md.part("foudre_trait"))); prev = q; } }
+        // la Barrière : une sphère d'éclats d'Éther qui tourne autour de soi (trois anneaux)
+        if p.barriere > 0.0 { let k = (p.barriere / 0.4).min(1.0); for (h, r, n) in [(0.2, 0.9, 12), (0.9, 1.1, 14), (1.6, 0.9, 12)] { for j in 0..n { let a = self.elapsed * 1.8 * if h > 1.0 { -1.0 } else { 1.0 } + j as f64 * std::f64::consts::TAU / n as f64; o.push(dr(crate::view::trs(me[0] + a.cos() * r * k, me[1] + h, me[2] + a.sin() * r * k, a, 0.0, 1.0), md.part("tk_eclat"))); } } }
+        // le Voile : quelques reflets épars qui glissent autour de soi
+        if p.voile > 0.0 { for j in 0..5 { let a = self.elapsed * 0.7 + j as f64 * 1.257; o.push(dr(crate::view::trs(me[0] + a.cos() * 0.5, me[1] + 0.6 + 0.5 * (self.elapsed * 1.3 + j as f64).sin(), me[2] + a.sin() * 0.5, a, 0.0, 0.6), md.part("tk_eclat"))); } }
         if p.lev > 0.0 { for j in 0..10 { let a = self.elapsed * 3.0 + j as f64 * std::f64::consts::TAU / 10.0; o.push(dr(crate::view::trs(me[0] + a.cos() * 0.6, me[1] - 0.1 + 0.15 * (self.elapsed * 5.0 + j as f64).sin(), me[2] + a.sin() * 0.6, a, 0.0, 1.0), md.part("tk_eclat"))); } }
         if let Some((c, _)) = p.tenu { for j in 0..8 { let a = self.elapsed * 2.5 + j as f64 * std::f64::consts::TAU / 8.0; let y = c[1] as f64 + 0.5 + 0.6 * (self.elapsed * 3.0 + j as f64).sin();
             o.push(dr(crate::view::trs(c[0] as f64 + 0.5 + a.cos() * 0.95, y, c[2] as f64 + 0.5 + a.sin() * 0.95, a, 0.0, 1.0), md.part("tk_eclat"))); } }

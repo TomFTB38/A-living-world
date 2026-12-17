@@ -257,7 +257,12 @@ pub fn land_top(k: usize, u: f64, w: f64) -> Option<f64> {
 fn land_base(k: usize, u: f64, w: f64) -> Option<f64> {
     // la forme et le relief sont tirés dans l'ancien repère du territoire (ils n'ont pas changé en le déplaçant)
     let (u, w) = vers_ancien_f(k, u, w); let (du, dw) = (u - LANDS_AVANT[k][0] as f64, w - LANDS_AVANT[k][1] as f64); let r = du.hypot(dw); if r > land_r(k, dw.atan2(du)) { return None; }
-    let hill = (noise().n2(u / 70.0 + k as f64 * 9.0, w / 70.0) * 0.5 + 0.5) * [6.0, 9.0, 12.0, 8.0][k] * (r / 60.0).min(1.0); Some(L0 as f64 + hill)
+    let mut hill = (noise().n2(u / 70.0 + k as f64 * 9.0, w / 70.0) * 0.5 + 0.5) * [6.0, 9.0, 12.0, 8.0][k] * (r / 60.0).min(1.0);
+    // les Terres corrompues : des crêtes tranchantes que la corruption a soulevées, et des cratères où elle a crevé le sol
+    if k == 0 { let c = (r / 50.0).min(1.0) * ((r - 20.0) / 30.0).clamp(0.0, 1.0); let n = 1.0 - noise().n2(u / 38.0 - 21.0, w / 38.0 + 13.0).abs(); hill += 9.0 * n * n * n * c;
+        for i in 0..6 { let a = hash_float(i, 0, 211, 1) * std::f64::consts::TAU; let rr = 55.0 + 45.0 * hash_float(i, 0, 211, 2); let (cu, cw) = (LANDS_AVANT[0][0] as f64 + a.cos() * rr, LANDS_AVANT[0][1] as f64 + a.sin() * rr);
+            let rc = 9.0 + 6.0 * hash_float(i, 0, 211, 3); let d = (u - cu).hypot(w - cw); if d < rc + 3.0 { let t = (d / rc).min(1.0); hill += if d < rc { -4.5 * (1.0 - t * t) } else { 1.5 * (1.0 - (d - rc) / 3.0) }; } } }
+    Some(L0 as f64 + hill)
 }
 
 /// Une boîte de blocs (bornes incluses), en coordonnées locales.
@@ -766,11 +771,17 @@ fn islet_top(u: f64, w: f64) -> Option<(f64, f64)> {
 }
 /// Un territoire : son relief est dans `land_top` ; ici, ce qui le distingue, et quelques bâtiments tournés vers son pont.
 fn land(b: &mut B, k: usize) {
-    let (cx, cz) = (LANDS[k].1[0], LANDS[k].1[1]); let at = |u: i32, w: i32| land_top(k, (cx + u) as f64, (cz + w) as f64).map(|y| y as i32);
-    for i in 0..70 { let (u, w) = (((hash_float(i, k as i32, 7, 1) - 0.5) * LANDS[k].2 * 1.5) as i32, ((hash_float(i, k as i32, 7, 2) - 0.5) * LANDS[k].2 * 1.5) as i32); let Some(y) = at(u, w) else { continue }; let (x, z, y) = (cx + u, cz + w, y + 1); let h = hash_float(i, k as i32, 7, 3);
-        if (u.abs() < 40 && w.abs() < 40) || (x.abs() < 14 || z.abs() < 14) { continue; } // le cœur et l'axe du pont restent dégagés
+    let (cx, cz) = (LANDS[k].1[0], LANDS[k].1[1]); let at = |u: i32, w: i32| land_top(k, (cx + u) as f64 + 0.5, (cz + w) as f64 + 0.5).map(|y| y as i32); /* (au milieu de la case, comme le sol des morceaux) */
+    for i in 0..if k == 0 { 240 } else { 70 } { let (u, w) = (((hash_float(i, k as i32, 7, 1) - 0.5) * LANDS[k].2 * 1.5) as i32, ((hash_float(i, k as i32, 7, 2) - 0.5) * LANDS[k].2 * 1.5) as i32); let Some(y) = at(u, w) else { continue }; let (x, z, y) = (cx + u, cz + w, y + 1); let h = hash_float(i, k as i32, 7, 3);
+        if u.abs() < 40 && w.abs() < 40 { continue; } // le cœur reste dégagé
+        if k == 0 { let (bd, bs) = (BRIDGE_DIR[0], [-BRIDGE_DIR[0][1], BRIDGE_DIR[0][0]]); let along = -(u * bd[0] + w * bd[1]); if along > 0 && (u * bs[0] + w * bs[1]).abs() < 8 { continue; } } // (et l'arrivée du pont)
         match k {
-            0 => { if h < 0.5 { let t = 6 + (h * 14.0) as i32; b.put([x, y, z], [x, y + t, z], "dead_log"); for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { b.put([x + dx, y + t - 2, z + dz], [x + dx * 3, y + t - 1, z + dz * 3], "dead_branch"); } } else { b.put([x, y, z], [x, y + 1 + (h * 3.0) as i32, z], "crystal_violet"); b.n(x + 1, y, z, "glowcap_violet"); } }
+            0 => { let g = hash_float(i, 0, 7, 4);
+                if h < 0.3 { let t = 6 + (h * 30.0) as i32; b.put([x, y, z], [x, y + t, z], "dead_log"); for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { if g < 0.75 || dx + dz > 0 { b.put([x + dx, y + t - 2, z + dz], [x + dx * 3, y + t - 1, z + dz * 3], "dead_branch"); } } } // un arbre mort des anciens jardins
+                else if h < 0.5 { let t = 3 + (g * 9.0) as i32; b.put([x, y - 1, z], [x, y + t, z], "crystal_violet"); b.n(x, y + t + 1, z, "crystal_violet_point_up_2"); for (dx, dz) in [(1i32, 0i32), (0, 1), (-1, 0)] { let tt = t / 2 - (dx + dz).abs(); if tt > 0 { b.put([x + dx, y - 1, z + dz], [x + dx, y + tt, z + dz], "crystal_violet"); b.n(x + dx, y + tt + 1, z + dz, "crystal_violet_point_up_2"); } } } // une aiguille de cristal et ses rejets
+                else if h < 0.62 { b.put([x - 1, y - 1, z - 1], [x + 1, y - 1, z + 1], "mycelium"); for (dx, dz) in [(0, 0), (1, 1), (-1, 0)] { b.n(x + dx, y, z + dz, "glowcap_violet"); } } // un rond de champignons luisants
+                else if h < 0.72 { b.put([x, y, z], [x, y + (g * 4.0) as i32, z], "marble_column"); b.n(x + 1, y, z, "bone_pile"); } // une colonne brisée des jardins, des ossements
+                else { b.put([x, y, z], [x, y + 1 + (h * 3.0) as i32, z], "obsidian"); b.n(x, y + 2 + (h * 3.0) as i32, z, "crystal_violet"); } }
             1 => { if h < 0.4 { b.put([x - 2, y - 1, z - 2], [x + 2, y - 1, z + 2], "obsidian"); b.put([x - 1, y, z - 1], [x + 1, y, z + 1], "basalt"); b.n(x, y, z, "magma"); } else { b.put([x - 1, y - 1, z - 1], [x + 1, y - 1, z + 1], "magma"); } } // des fumerolles, des plaques de magma
             _ => {} // la Citadelle (citadelle.rs) et le Sanctuaire interdit (infini.rs) ont leur propre végétation et leurs rochers
         }

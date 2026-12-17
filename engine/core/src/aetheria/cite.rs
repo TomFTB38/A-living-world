@@ -424,8 +424,9 @@ fn souterrain(b: &mut B) {
     // on bâtit par couches : tous les murs, puis tous les vides, puis les sols, le conduit, le mobilier (les galeries se
     // croisent sans se murer)
     let boite = |a: [i32; 2], c: [i32; 2], m: i32| ([a[0].min(c[0]) - m, a[1].min(c[1]) - m], [a[0].max(c[0]) + m, a[1].max(c[1]) + m]);
-    for (a, c) in &segs { let (p, q) = boite(*a, *c, 2); b.put([p[0], GAL_Y, p[1]], [q[0], GAL_Y + 5, q[1]], "stone_bricks"); }
-    for (c, hu, hw, _) in &salles { b.put([c[0] - hu - 1, GAL_Y, c[1] - hw - 1], [c[0] + hu + 1, GAL_Y + 6, c[1] + hw + 1], "stone_bricks_dark"); }
+    // (des murs de pierre claire sur un soubassement de briques : la galerie se lit, même peu éclairée)
+    for (a, c) in &segs { let (p, q) = boite(*a, *c, 2); b.put([p[0], GAL_Y, p[1]], [q[0], GAL_Y + 5, q[1]], "limestone_masonry"); b.put([p[0], GAL_Y, p[1]], [q[0], GAL_Y + 1, q[1]], "stone_bricks"); }
+    for (c, hu, hw, _) in &salles { b.put([c[0] - hu - 1, GAL_Y, c[1] - hw - 1], [c[0] + hu + 1, GAL_Y + 6, c[1] + hw + 1], "limestone_masonry"); b.put([c[0] - hu - 1, GAL_Y, c[1] - hw - 1], [c[0] + hu + 1, GAL_Y + 1, c[1] + hw + 1], "stone_bricks_dark"); }
     for (a, c) in &segs { let (p, q) = boite(*a, *c, 1); b.air([p[0], GAL_Y + 1, p[1]], [q[0], GAL_Y + 4, q[1]]); b.put([p[0], GAL_Y, p[1]], [q[0], GAL_Y, q[1]], "polished_stone"); }
     for (c, hu, hw, _) in &salles { b.air([c[0] - hu, GAL_Y + 1, c[1] - hw], [c[0] + hu, GAL_Y + 5, c[1] + hw]); b.put([c[0] - hu, GAL_Y, c[1] - hw], [c[0] + hu, GAL_Y, c[1] + hw], "polished_stone"); }
     for (a, c) in &liens { b.air([a[0].min(c[0]), GAL_Y + 1, a[1].min(c[1])], [a[0].max(c[0]), GAL_Y + 3, a[1].max(c[1])]); b.put([a[0].min(c[0]), GAL_Y, a[1].min(c[1])], [a[0].max(c[0]), GAL_Y, a[1].max(c[1])], "polished_stone"); }
@@ -433,6 +434,13 @@ fn souterrain(b: &mut B) {
     for (a, c) in &segs { b.put([a[0].min(c[0]), GAL_Y, a[1].min(c[1])], [a[0].max(c[0]), GAL_Y, a[1].max(c[1])], "aether_rune");
         let n = (c[0] - a[0]).abs().max((c[1] - a[1]).abs()); let (su, sw) = ((c[0] - a[0]).signum(), (c[1] - a[1]).signum());
         for k in (6..n).step_by(12) { if k < 9 || k > n - 9 { continue; } let (u, w) = (a[0] + su * k, a[1] + sw * k); if segs.iter().any(|(p, q)| (p != a || q != c) && u >= p[0].min(q[0]) - 4 && u <= p[0].max(q[0]) + 4 && w >= p[1].min(q[1]) - 4 && w <= p[1].max(q[1]) + 4) { continue; } for s in [-2, 2] { let (x, z) = (u + s * sw.abs(), w + s * su.abs()); b.put([x, GAL_Y + 2, z], [x, GAL_Y + 3, z], "aether_alloy_circuit"); } } }
+    // le rythme de la galerie : tous les six pas, deux pilastres sculptés contre les murs, un arc de pierre sous la voûte,
+    // et au faîte une rune d'Éther qui éclaire le sol (on voit loin, et l'on sait où l'on en est)
+    for (a, c) in &segs { let n = (c[0] - a[0]).abs().max((c[1] - a[1]).abs()); let (su, sw) = ((c[0] - a[0]).signum(), (c[1] - a[1]).signum()); let (pu, pw) = (sw.abs(), su.abs());
+        for k in (3..n).step_by(6) { if k < 4 || k > n - 4 { continue; } let (u, w) = (a[0] + su * k, a[1] + sw * k);
+            if segs.iter().any(|(p, q)| (p != a || q != c) && u >= p[0].min(q[0]) - 3 && u <= p[0].max(q[0]) + 3 && w >= p[1].min(q[1]) - 3 && w <= p[1].max(q[1]) + 3) { continue; }
+            for s in [-1, 1] { let (x, z) = (u + pu * 2 * s, w + pw * 2 * s); b.put([x, GAL_Y + 2, z], [x, GAL_Y + 4, z], "aether_carved"); let (x, z) = (u + pu * s, w + pw * s); b.n(x, GAL_Y + 4, z, "stone_bricks"); }
+            b.put([u - pu, GAL_Y + 5, w - pw], [u + pu, GAL_Y + 5, w + pw], "stone_bricks"); b.n(u, GAL_Y + 5, w, "aether_rune"); } }
     // les édicules, refaits par-dessus (une galerie qui passe sous un escalier ne le mure pas)
     let ed: Vec<([i32; 4], i32, u8)> = b.cad.iter().filter(|i| i.pat == "accès aux galeries").map(|i| (i.r, i.y, i.rot)).collect(); for (r, y, rot) in ed { edicule(Some(&mut *b), r, y, rot); }
     // les passages secrets : derrière un pan de mur fissuré d'une salle (la crypte, deux réserves), un boyau d'un bloc de

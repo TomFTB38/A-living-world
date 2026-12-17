@@ -45,7 +45,7 @@ impl Session {
     /// accroupi quand `joueur`), et aucun bloc plein entre ses yeux et la cible.
     fn voit(&self, g: [f64; 3], yaw: f64, cible: [f64; 3], joueur: bool) -> f64 {
         let e = [g[0], g[1] + 1.6, g[2]]; let d = [cible[0] - e[0], cible[1] - e[1], cible[2] - e[2]]; let n = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt(); if n < 0.01 { return 1.0; }
-        let mut r = 18.0; if joueur { if self.player.crouch { r *= 0.55; } let l = self.light_at(cible[0].floor() as i32, cible[1].floor() as i32, cible[2].floor() as i32); if l <= 5 { r *= 0.55; } }
+        let mut r = 18.0; if joueur { if self.player.crouch { r *= 0.55; } let l = self.light_at(cible[0].floor() as i32, cible[1].floor() as i32, cible[2].floor() as i32); if l <= 5 { r *= 0.55; } if self.aeth.pouvoirs.voile > 0.0 { r *= 0.12; /* le Voile d'Éther : à bout portant seulement */ } }
         if n > r { return 0.0; }
         let f = [yaw.sin(), yaw.cos()]; let h = (d[0] * d[0] + d[2] * d[2]).sqrt().max(1e-6); if n > 2.5 && (f[0] * d[0] + f[1] * d[2]) / h < 0.5 { return 0.0; } // hors du champ de vision (sauf tout près : on sent une présence)
         let steps = (n / 0.25) as i32; for k in 1..steps { let t = k as f64 / steps as f64; let q = [e[0] + d[0] * t, e[1] + d[1] * t, e[2] + d[2] * t];

@@ -148,8 +148,12 @@ impl WorldGen {
         let desert = mix.strong(Biome::Desert);
         if desert > 0.01 {
             let a = 0.6 + 0.9 * self.n_warp.n2(x / 900.0, z / 900.0); let u = (x * cos(a) + z * sin(a)) / 34.0 + 1.6 * self.n_deco.n2(x / 90.0, z / 90.0);
-            let crest = sin(u) * 0.5 + 0.5; let dune = 6.0 * crest * crest * (0.45 + 0.55 * smooth(-0.4, 0.4, self.n_hill.n2(x / 180.0 + 7.0, z / 180.0 - 3.0)));
+            // (de grands ergs aux dunes hautes, des étendues plus calmes entre eux ; des rides fines sur les pentes)
+            let erg = smooth(0.0, 0.55, self.n_warp.n2(x / 620.0 + 11.0, z / 620.0 - 5.0)); let ride = 0.35 * sin(u * 5.3 + 2.0 * self.n_deco.n2(x / 23.0, z / 23.0));
+            let crest = sin(u) * 0.5 + 0.5; let dune = (5.0 + 9.0 * erg) * crest * crest * (0.45 + 0.55 * smooth(-0.4, 0.4, self.n_hill.n2(x / 180.0 + 7.0, z / 180.0 - 3.0))) + ride * crest;
             h = lerp(h, low + dune, desert); // le sol plat vient de raw_height ; les dunes s'y posent
+            // de loin en loin, une mesa : un plateau de grès aux flancs abrupts, rayé de strates, posé sur le sable
+            let m = self.mesa(x, z); if m > 0.0 { h = lerp(h, low + 13.0 + 1.5 * self.n_deco.n2(x / 40.0, z / 40.0), m); }
         }
         // Hautes terres : un plateau soulevé, des croupes arrondies et des crêtes, la roche qui perce partout.
         let high = mix.strong(Biome::Highlands);
@@ -210,6 +214,8 @@ impl WorldGen {
     /// Le tirage qui décide, aux confins de deux biomes, lequel l'emporte sur une colonne : par plaques de quelques blocs (un
     /// bruit doux, un soupçon de hasard sur les bords), et non bloc par bloc, ce qui semait le sol de points blancs et gris.
     fn patch(&self, x: i32, z: i32, salt: i32) -> f64 { let (fx, fz, k) = (x as f64, z as f64, salt as f64 * 17.3); (0.5 + 0.62 * self.n_deco.n2(fx / 6.0 + k, fz / 6.0 - k) + 0.14 * (hash_float(x, z, self.seed, salt) - 0.5)).clamp(0.0, 0.999) } // jamais 1 : au cœur du biome, il gagne partout
+    /// Une mesa du désert ici (0 à 1) : rare, au bord net.
+    fn mesa(&self, x: f64, z: f64) -> f64 { let d = self.climate.at(x, z).strong(Biome::Desert); if d < 0.6 { return 0.0; } smooth(0.5, 0.55, self.n_hill.n2(x / 240.0 + 31.0, z / 240.0 - 17.0)) * smooth(0.6, 0.85, d) }
     fn stone_at(&self, x: f64, y: f64, z: f64) -> Id {
         // Surtout de la pierre ordinaire ; le granit et le calcaire ne forment que de rares poches.
         let n = self.n_cliff.n3(x / 38.0, y / 14.0, z / 38.0);
@@ -342,7 +348,7 @@ impl WorldGen {
                     else if fr > 0.72 && self.n_deco.n2(wx / 13.0, wz / 13.0) > 0.25 - 0.9 * deep { B::FOREST_SOIL }
                     else if cliff > 0.45 && !cold && !dry && self.n_deco.n2(wx / 11.0, wz / 11.0) > 0.35 { B::MOSSY_STONE }
                     else if hash_float(wxi, wzi, self.seed, 41) < deep { B::GRASS_DEEP } else { B::GRASS };
-                } else if sandy { v[i] = if depth < 3 && !(depth > 0 && v[idx(x, (y + 1) as usize, z)] != B::SAND) { B::SAND } else { self.sandstone_at(wx, y as f64, wz) }; } // sous le sable, des lits de grès beige et rouge
+                } else if sandy { v[i] = if depth < if self.mesa(wx, wz) > 0.3 { 1 } else { 3 } && !(depth > 0 && v[idx(x, (y + 1) as usize, z)] != B::SAND) { B::SAND } else { self.sandstone_at(wx, y as f64, wz) }; } // sous le sable, des lits de grès beige et rouge
                 else if steep { v[i] = self.stone_at(wx, y as f64, wz); }
                 else if cold || (alp && (depth > 1 || slope > 0.85 || y as f64 > 84.0)) { v[i] = self.stone_at(wx, y as f64, wz); } else if water != 0.0 && depth <= 2 && self.n_deco.n2(wx / 9.0 + 40.0, wz / 9.0) > 0.05 { v[i] = B::CLAY; } else { v[i] = B::DIRT; } // sous le lit des rivières, de l'argile
                 depth += 1;
@@ -438,7 +444,7 @@ impl WorldGen {
                 continue;
             }
             // Désert : presque nu ; quelques touffes d'herbe dure sur les dunes et des buissons morts.
-            if ground == B::SAND { v[idx(x, y, z)] = if r < 0.01 { B::DEAD_BUSH } else if r < 0.028 { B::FEATHER_GRASS } else { litter(0.002, 0.006) }; continue; }
+            if ground == B::SAND { v[idx(x, y, z)] = if r < 0.0015 { B::BONE_PILE } else if r < 0.012 { B::DEAD_BUSH } else if r < 0.028 { B::FEATHER_GRASS } else { litter(0.002, 0.006) }; continue; }
             // Steppe : touffes de stipe en vagues, armoises éparses, quelques buissons morts et de rares fleurs.
             if ground == B::STEPPE_GRASS || ground == B::DRY_EARTH {
                 let clump = smooth(-0.35, 0.55, nd.n2(wx / 9.0 + 13.0, wz / 9.0 - 21.0)); let t = hash_float(wxi, wzi, s, 45);

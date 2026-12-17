@@ -558,6 +558,8 @@ impl Session {
     /// Tout ce qui blesse passe par ici : la musique de danger en dépend. `dodge` : un coup qu'une roulade évite et que l'armure amortit.
     pub fn harm(&mut self, n: f64, cause: &'static str, dodge: bool) {
         if self.creative || self.dead.is_some() || (dodge && self.player.rolling()) { return; }
+        // la Barrière énergétique arrête les coups (pas la faim, le froid ni la chute)
+        if dodge && self.aeth.pouvoirs.barriere > 0.0 { self.sound.thump(self.player.p); return; }
         let n = n * PROFILES[self.profile].harm * if dodge { armor_cut(self.worn().2) * self.prog.hide() } else { 1.0 };
         self.vit[0] = (self.vit[0] - n).max(0.0); self.hurt_at = self.elapsed; self.gain(0); self.sound.hurt(); self.cause = cause;
         if self.vit[0] <= 0.0 { self.die(cause); }

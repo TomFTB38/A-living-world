@@ -576,8 +576,14 @@ fn les_pouvoirs_d_ether() {
     s.aeth.ether = 100.0; s.aeth.pouvoirs.sel = 2; let m = s.pouvoir(); println!("{m}");
     assert!(s.world.get(c[0] - 3, c[1] + 1, c[2]) == Some(0), "le mur fissuré est tombé : {m}"); assert!(s.horde.foes[j].hp < h1);
     // sans assez d'Éther, rien ne part
-    s.aeth.ether = 3.0; s.aeth.pouvoirs.cd = [0.0; 6]; s.aeth.pouvoirs.sel = 1; assert!(s.pouvoir().contains("pas assez"));
+    s.aeth.ether = 3.0; s.aeth.pouvoirs.cd = [0.0; 8]; s.aeth.pouvoirs.sel = 1; assert!(s.pouvoir().contains("pas assez"));
     assert!(s.pouvoir_suivant().contains("Onde"));
+    // la Barrière énergétique arrête les coups six secondes ; le Voile d'Éther dure huit secondes, pas plus
+    for f in ["aeth_pouvoir_barriere", "aeth_pouvoir_voile"] { s.camp.flags.insert(f.into()); }
+    s.aeth.ether = 100.0; s.aeth.pouvoirs.cd = [0.0; 8]; s.aeth.pouvoirs.sel = 6; let m = s.pouvoir(); assert!(m.contains("Barrière") && (s.aeth.ether - 70.0).abs() < 0.5, "{m}");
+    let v0 = s.vit[0]; s.hurt(6.0); assert_eq!(s.vit[0], v0, "la Barrière arrête le coup"); run(&mut s, 6.5); s.hurt(1.0); assert!(s.vit[0] < v0, "après six secondes, on est de nouveau à découvert");
+    s.aeth.pouvoirs.sel = 7; let m = s.pouvoir(); assert!(m.contains("Voile") && s.aeth.pouvoirs.voile > 7.0, "{m}"); assert!(s.pouvoir().contains("encore"), "sa recharge");
+    run(&mut s, 8.5); assert_eq!(s.aeth.pouvoirs.voile, 0.0, "le Voile ne dure pas");
 }
 
 /// Le même chemin à pied, mais on saute aussi par-dessus un trou d'une case (au même niveau, ou un plus bas).
@@ -631,20 +637,20 @@ fn le_sanctuaire_interdit_et_la_telekinesie() {
     s.aeth.ether = 100.0;
     // poser un bloc sur une dalle : le saisir (à sa distance), viser la dalle, le lâcher
     let poser = |s: &mut Session, prise: [f64; 3], bloc: [i32; 3], d: usize| {
-        etre(s, prise); s.aeth.pouvoirs.cd = [0.0; 6]; viser(s, centre(w(bloc))); let m = s.pouvoir(); assert!(m.contains("flotte"), "{m}"); let (_, dist) = s.aeth.pouvoirs.tenu.unwrap();
+        etre(s, prise); s.aeth.pouvoirs.cd = [0.0; 8]; viser(s, centre(w(bloc))); let m = s.pouvoir(); assert!(m.contains("flotte"), "{m}"); let (_, dist) = s.aeth.pouvoirs.tenu.unwrap();
         // on marche jusqu'à la dalle, en le tenant (il suit le regard)
         let p = w(z.dalles[d]); let l = z.dalles[d]; let (a0, b0) = (s.player.p, ae::world([l[0], 0, l[2]])); let dest = [b0[0] as f64 + 0.5, a0[1], b0[2] as f64 - 3.5];
         run(s, 0.2); for k in 1..=30 { let t = k as f64 / 30.0; s.player.p = [a0[0] + (dest[0] - a0[0]) * t, a0[1], a0[2] + (dest[2] - a0[2]) * t]; s.player.v = [0.0; 3]; viser(s, [p[0] as f64 + 0.5, p[1] as f64 + 3.0, p[2] as f64 + 0.5]); run(s, 0.05); }
         assert!(s.aeth.pouvoirs.tenu.is_some(), "on le tient encore");
         viser(s, [p[0] as f64 + 0.5, p[1] as f64 + 0.2, p[2] as f64 + 0.5]); run(s, 0.1); let (now, _) = s.aeth.pouvoirs.tenu.unwrap(); println!("saisi à {dist:.1} ; au-dessus de la dalle : {now:?} (dalle {p:?})");
-        s.aeth.pouvoirs.cd = [0.0; 6]; let m = s.pouvoir(); println!("{m}"); run(s, 0.3); assert!(name(s, [p[0], p[1] + 1, p[2]]) == "push_block" && name(s, p).starts_with("pressure_plate_on"), "le bloc est sur la dalle {d} : {} / {}", name(s, [p[0], p[1] + 1, p[2]]), name(s, p));
+        s.aeth.pouvoirs.cd = [0.0; 8]; let m = s.pouvoir(); println!("{m}"); run(s, 0.3); assert!(name(s, [p[0], p[1] + 1, p[2]]) == "push_block" && name(s, p).starts_with("pressure_plate_on"), "le bloc est sur la dalle {d} : {} / {}", name(s, [p[0], p[1] + 1, p[2]]), name(s, p));
     };
     // 1. celui de l'esplanade
     poser(&mut s, sof([-8.5, z.gp as f64 + 1.0, 612.5]), z.blocs[0], 0);
     // 2. celui que l'anomalie tient en l'air, à huit blocs : hors d'atteinte à la main
     poser(&mut s, sof([14.5, z.gp as f64 + 1.0, 604.5]), z.blocs[1], 2);
     // 3. celui du puits : le levier du haut du pilier, de loin ; la grille s'escamote ; on le tire du fond
-    let lv = w(z.levier_puits); etre(&mut s, sof([-20.5, z.gp as f64 + 1.0, 615.5])); s.aeth.pouvoirs.cd = [0.0; 6]; viser(&mut s, [lv[0] as f64 + 0.5, lv[1] as f64 + 0.8, lv[2] as f64 + 0.5]); let m = s.pouvoir(); assert!(m.contains("bascule"), "{m}"); run(&mut s, 0.4);
+    let lv = w(z.levier_puits); etre(&mut s, sof([-20.5, z.gp as f64 + 1.0, 615.5])); s.aeth.pouvoirs.cd = [0.0; 8]; viser(&mut s, [lv[0] as f64 + 0.5, lv[1] as f64 + 0.8, lv[2] as f64 + 0.5]); let m = s.pouvoir(); assert!(m.contains("bascule"), "{m}"); run(&mut s, 0.4);
     assert!(z.grille_puits.iter().all(|q| name(&s, w(*q)) == "air"), "la grille du puits s'est escamotée");
     poser(&mut s, sof([-23.5, z.gp as f64 + 1.0, 616.2]), z.blocs[2], 1); run(&mut s, 0.5);
     assert!(s.flag("aeth_infini_ouvert") && z.porte.iter().all(|q| name(&s, w(*q)) == "air"), "la porte s'ouvre : {:?}", s.notes);
@@ -664,8 +670,8 @@ fn le_temple_de_l_infini() {
     let parvis = so([0, z.gp + 1, 612]); assert!(on_entre_a_pied(&s, parvis, ([r1.0[0], f + 1, r1.0[2]], [r1.1[0], f + 1, r1.1[2]]) /* (la salle tourne avec le temple : toute sa largeur) */), "on entre dans le temple");
     let nord = so([0, f + 1, 631]); assert!(!on_entre_a_pied(&s, nord, piv), "sans pont, la tranchée arrête");
     // le bloc de la salle, sur la dalle de l'autre rive : le pont d'Éther naît
-    etre(&mut s, sof([0.5, f as f64 + 1.0, 631.5])); s.aeth.pouvoirs.sel = alw_core::pouvoirs::TK; viser(&mut s, centre(w(z.bloc1))); s.aeth.pouvoirs.cd = [0.0; 6]; assert!(s.pouvoir().contains("flotte"));
-    let p = w(z.dalle1); viser(&mut s, [p[0] as f64 + 0.5, p[1] as f64 + 0.2, p[2] as f64 + 0.5]); run(&mut s, 0.1); s.aeth.pouvoirs.cd = [0.0; 6]; let m = s.pouvoir(); println!("{m} ; {:?}", s.aeth.pouvoirs.tenu); run(&mut s, 0.5);
+    etre(&mut s, sof([0.5, f as f64 + 1.0, 631.5])); s.aeth.pouvoirs.sel = alw_core::pouvoirs::TK; viser(&mut s, centre(w(z.bloc1))); s.aeth.pouvoirs.cd = [0.0; 8]; assert!(s.pouvoir().contains("flotte"));
+    let p = w(z.dalle1); viser(&mut s, [p[0] as f64 + 0.5, p[1] as f64 + 0.2, p[2] as f64 + 0.5]); run(&mut s, 0.1); s.aeth.pouvoirs.cd = [0.0; 8]; let m = s.pouvoir(); println!("{m} ; {:?}", s.aeth.pouvoirs.tenu); run(&mut s, 0.5);
     assert!(name(&s, p).starts_with("pressure_plate_on"), "la dalle de l'autre rive porte le bloc : {}", name(&s, [p[0], p[1] + 1, p[2]]));
     assert!(z.pont.iter().all(|q| name(&s, w(*q)) == "aether_glass"), "le pont d'Éther"); assert!(on_entre_a_pied(&s, nord, piv), "par le pont, on gagne la salle pivotante");
     // le sablier ramène le bloc à sa place ; le pont s'efface
@@ -695,7 +701,7 @@ fn le_temple_de_l_infini() {
     // la galerie : le pan de mur n'existe pas ; la Vision le dissout
     let coeur = (w(z.salles[5].0), w(z.salles[5].1)); assert!(!on_entre_a_pied(&s, so([10, f + 15, 663]), coeur), "le mur ferme le cœur");
     assert!(z.cache.iter().all(|q| name(&s, w(*q)) == "aether_marble"), "le mur est du même marbre");
-    s.aeth.pouvoirs.sel = 0; s.aeth.pouvoirs.cd = [0.0; 6]; etre(&mut s, sof([4.5, f as f64 + 15.0, 663.5])); assert!(s.pouvoir().contains("Vision")); run(&mut s, 0.3);
+    s.aeth.pouvoirs.sel = 0; s.aeth.pouvoirs.cd = [0.0; 8]; etre(&mut s, sof([4.5, f as f64 + 15.0, 663.5])); assert!(s.pouvoir().contains("Vision")); run(&mut s, 0.3);
     assert!(s.flag("aeth_passage_cache") && z.cache.iter().all(|q| name(&s, w(*q)) == "air"), "{:?}", s.notes); assert!(on_entre_a_pied(&s, so([10, f + 15, 663]), coeur), "le passage mène au cœur");
     // le Cristal de l'Infini ; l'escalier du toit est scellé
     etre(&mut s, sof([-10.5, f as f64 + 15.0, 663.5])); run(&mut s, 0.3); assert!(s.flag("aeth_coeur_infini"), "{:?}", s.notes); skip(&mut s); run(&mut s, 0.5);
@@ -721,11 +727,11 @@ fn chronos_le_gardien_du_temps() {
     // les quatre ancres : le verrou à la main, le verrou par la télékinésie, la Foudre, l'Onde
     let h = s.aeth.chronos.h; let cr = |k: usize, h: i32| Session::ancre_cristal(k, h);
     let l0 = cr(0, h); assert!(s.lever_at([l0[0], l0[1] + 1, l0[2]])); run(&mut s, 0.1); assert!(s.aeth.chronos.brisees[0] > 0.0, "le verrou à la main");
-    let l1 = cr(1, h); let a1 = w(z.ancres[1]); s.player.p = [a1[0] as f64 - 5.5, a1[1] as f64, a1[2] as f64 + 0.5]; s.aeth.pouvoirs.sel = alw_core::pouvoirs::TK; s.aeth.pouvoirs.cd = [0.0; 6]; s.aeth.ether = 100.0;
+    let l1 = cr(1, h); let a1 = w(z.ancres[1]); s.player.p = [a1[0] as f64 - 5.5, a1[1] as f64, a1[2] as f64 + 0.5]; s.aeth.pouvoirs.sel = alw_core::pouvoirs::TK; s.aeth.pouvoirs.cd = [0.0; 8]; s.aeth.ether = 100.0;
     viser(&mut s, [l1[0] as f64 + 0.5, l1[1] as f64 + 1.8, l1[2] as f64 + 0.5]); let m = s.pouvoir(); run(&mut s, 0.1); assert!(s.aeth.chronos.brisees[1] > 0.0, "le verrou par la télékinésie : {m}");
-    let l2 = cr(2, h); let a2 = w(z.ancres[2]); s.player.p = [a2[0] as f64 + 0.5, a2[1] as f64, a2[2] as f64 - 6.5]; s.aeth.pouvoirs.sel = 1; s.aeth.pouvoirs.cd = [0.0; 6]; tenir(&mut s);
+    let l2 = cr(2, h); let a2 = w(z.ancres[2]); s.player.p = [a2[0] as f64 + 0.5, a2[1] as f64, a2[2] as f64 - 6.5]; s.aeth.pouvoirs.sel = 1; s.aeth.pouvoirs.cd = [0.0; 8]; tenir(&mut s);
     viser(&mut s, centre(l2)); let m = s.pouvoir(); run(&mut s, 0.05); assert!(s.aeth.chronos.brisees[2] > 0.0, "la Foudre : {m} ; {:?}", s.aeth.pouvoirs.eclair);
-    let a3 = w(z.ancres[3]); s.player.p = [a3[0] as f64 + 2.5, a3[1] as f64, a3[2] as f64 + 0.5]; s.aeth.pouvoirs.sel = 2; s.aeth.pouvoirs.cd = [0.0; 6]; tenir(&mut s); let m = s.pouvoir(); run(&mut s, 0.05);
+    let a3 = w(z.ancres[3]); s.player.p = [a3[0] as f64 + 2.5, a3[1] as f64, a3[2] as f64 + 0.5]; s.aeth.pouvoirs.sel = 2; s.aeth.pouvoirs.cd = [0.0; 8]; tenir(&mut s); let m = s.pouvoir(); run(&mut s, 0.05);
     assert!(s.aeth.chronos.brisees[3] > 0.0, "l'Onde : {m}"); assert!(s.aeth.chronos.fige > 0.0, "les quatre brisées, il se fige : {:?}", s.notes);
     // figé, les coups portent pour de bon ; puis les ancres reviennent
     let i = boss(&s); s.horde.foes[i].hp = 0.5 * max; run(&mut s, 1.0); let i = boss(&s); assert!(s.horde.foes[i].hp <= 0.5 * max + 0.01, "figé, il ne guérit pas");
@@ -770,9 +776,9 @@ fn le_peche_des_anciens() {
     skip(&mut s); run(&mut s, 0.8); assert_eq!(s.quest_state("a2_20"), St::Terminee, "{:?}", s.camp.done); assert!(s.flag("aeth_reconfigurer"));
     assert!(s.pouvoirs().contains(&4) && s.pouvoirs().contains(&5), "l'Impulsion et la Lévitation : {:?}", s.pouvoirs()); assert_eq!(POUVOIRS.len(), 6);
     // l'Impulsion projette en avant ; la Lévitation retient la chute
-    etre(&mut s, sof([0.5, 7.0, 515.5])); s.aeth.ether = 100.0; s.aeth.pouvoirs.sel = 4; s.aeth.pouvoirs.cd = [0.0; 6]; s.player.yaw = 0.0; s.player.pitch = 0.0; let p0 = s.player.p; let m = s.pouvoir(); run(&mut s, 0.5);
+    etre(&mut s, sof([0.5, 7.0, 515.5])); s.aeth.ether = 100.0; s.aeth.pouvoirs.sel = 4; s.aeth.pouvoirs.cd = [0.0; 8]; s.player.yaw = 0.0; s.player.pitch = 0.0; let p0 = s.player.p; let m = s.pouvoir(); run(&mut s, 0.5);
     println!("{m} : {:.1} blocs", (s.player.p[2] - p0[2]).abs()); assert!((s.player.p[2] - p0[2]).abs() > 2.5, "l'Impulsion");
-    s.player.p[1] += 6.0; s.player.v = [0.0; 3]; s.aeth.pouvoirs.sel = 5; s.aeth.pouvoirs.cd = [0.0; 6]; let m = s.pouvoir(); let y0 = s.player.p[1]; run(&mut s, 1.0); println!("{m} : {:.2} bloc en 1 s", y0 - s.player.p[1]);
+    s.player.p[1] += 6.0; s.player.v = [0.0; 3]; s.aeth.pouvoirs.sel = 5; s.aeth.pouvoirs.cd = [0.0; 8]; let m = s.pouvoir(); let y0 = s.player.p[1]; run(&mut s, 1.0); println!("{m} : {:.2} bloc en 1 s", y0 - s.player.p[1]);
     assert!(y0 - s.player.p[1] < 1.0, "la Lévitation retient la chute"); assert!(s.quest_state("a2_21") != St::Indisponible);
 }
 
@@ -845,7 +851,7 @@ fn les_profondeurs_du_puits() {
     let t0 = z.tourelles[0]; ici(&mut s, w([t0[0] + 5, ae::SOLS[2] + 1, t0[2] + 2])); s.vit = [100.0; 3]; for _ in 0..(4.0 / DT) as usize { s.tick(DT, Input::default(), Actions::default()); }
     println!("après quatre secondes devant une tourelle : santé {:.0}", s.vit[0]); assert!(s.vit[0] < 100.0, "la tourelle tire");
     // la Foudre en grille une
-    s.aeth.pouvoirs.sel = 1; s.aeth.pouvoirs.cd = [0.0; 6]; s.aeth.ether = 100.0; viser(&mut s, centre(w(t0))); let m = s.pouvoir(); run(&mut s, 0.05); assert_ne!(name(&s, w(t0)), "crystal_violet", "la Foudre la grille : {m}");
+    s.aeth.pouvoirs.sel = 1; s.aeth.pouvoirs.cd = [0.0; 8]; s.aeth.ether = 100.0; viser(&mut s, centre(w(t0))); let m = s.pouvoir(); run(&mut s, 0.05); assert_ne!(name(&s, w(t0)), "crystal_violet", "la Foudre la grille : {m}");
     // le coupe-circuit des archives éteint les autres ; le registre
     assert!(s.lever_at(w(z.coupe))); run(&mut s, 0.3); assert!(s.flag("aeth_tourelles_coupees") && z.tourelles.iter().all(|q| name(&s, w(*q)) != "crystal_violet"));
     let a = z.archives; ici(&mut s, w([a[0], a[1], a[2] + 1])); run(&mut s, 0.6); assert!(s.flag("aeth_archives_securite") && s.camp.done.contains("a2_22.archives"), "{:?}", s.notes);
@@ -910,7 +916,7 @@ fn combat_d_azrael(confinement: bool) -> Session {
     let i = s.azrael_ici().unwrap(); s.aeth.azrael.bouclier = 0.0; s.aeth.azrael.garde = s.horde.foes[i].hp; let a0 = s.horde.foes[i].hp;
     for _ in 0..(14.0 / DT) as usize { if s.aeth.azrael.bouclier > 0.0 { break; } s.vit[0] = 100.0; s.tick(DT, Input::default(), Actions::default()); } assert!(s.aeth.azrael.bouclier > 0.0, "il lève un bouclier");
     let i = s.azrael_ici().unwrap(); let me = s.player.p; s.horde.strike(i, 30.0, me, "épée", true); run(&mut s, 0.1); let i = s.azrael_ici().unwrap(); assert!(s.horde.foes[i].hp >= a0 - 0.01, "le bouclier : {} / {a0}", s.horde.foes[i].hp);
-    let b = s.horde.foes[i].p; s.aeth.pouvoirs.sel = 1; s.aeth.pouvoirs.cd = [0.0; 6]; s.aeth.ether = 100.0; viser(&mut s, [b[0], b[1] + 1.6, b[2]]); let m = s.pouvoir(); run(&mut s, 0.1); assert_eq!(s.aeth.azrael.bouclier, 0.0, "la Foudre brise le bouclier : {m} ; {:?}", s.notes);
+    let b = s.horde.foes[i].p; s.aeth.pouvoirs.sel = 1; s.aeth.pouvoirs.cd = [0.0; 8]; s.aeth.ether = 100.0; viser(&mut s, [b[0], b[1] + 1.6, b[2]]); let m = s.pouvoir(); run(&mut s, 0.1); assert_eq!(s.aeth.azrael.bouclier, 0.0, "la Foudre brise le bouclier : {m} ; {:?}", s.notes);
     // le Transcendant
     let i = s.azrael_ici().unwrap(); s.horde.foes[i].hp = max * 0.6; run(&mut s, 0.2);
     let i = s.azrael_ici().unwrap(); println!("PV {:.0}/{max:.0}", s.horde.foes[i].hp); assert_eq!(s.aeth.azrael.phase, 2); assert_eq!(s.horde.foes[i].sp, sp("azrael_transcendant"));
