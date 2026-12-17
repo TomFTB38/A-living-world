@@ -49,8 +49,11 @@ auvents violet, vert et vert d'eau, tapis violet.
 - **Bâtiments** : décision du créateur (déc. 2026) : « île 1 200 × 1 000, environ 1 000 bâtiments ». La répartition du
   plan (§ 14, 300 bâtiments) est multipliée par 3,4 (les monuments uniques restent seuls : tribunal, observatoire, grand
   temple, bibliothèque, théâtre) ; les quartiers populaires comblent ensuite leurs façades libres, les quartiers nobles à
-  moitié (leurs jardins restent). Résultat : **1 552 bâtiments**, 31 % de la surface bâtie (le plan dit 40 % ; les quartiers nobles se serrent davantage
-  depuis déc. 2026 ; aller plus loin demanderait de bâtir au cœur des îlots, desservis par des ruelles).
+  moitié (leurs jardins restent). Puis les cœurs d'îlots : derrière les façades sur rue, de petites maisons et des ateliers
+  se serrent autour de cours, chacun relié à la rue par un passage pavé (en pavés) que rien ne bouche ensuite ; partout
+  sauf les quartiers royal, institutionnel et énergétique, et un îlot noble sur trois garde son jardin. Résultat :
+  **1 814 bâtiments**, 35 % de la surface bâtie (le plan dit 40 % ; la surface comprend les avenues, les places, les
+  terrasses et les remparts). Contrôle : `examples/acces_cadastre.rs` (chaque seuil relié aux rues).
 - **Lieux des quêtes conservés** (anciens modèles, déplacés dans leur quartier) : l'hôtel du Conseil, l'hospice, la
   maison au toit-jardin (la résidence du héros), le puits d'Éther, le portail, les relais. Les édifices de quartier que
   cherche la guerre des factions portent leur ancien nom (`alias` du cadastre).

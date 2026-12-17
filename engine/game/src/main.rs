@@ -1234,6 +1234,7 @@ fn capture(a: &[String]) {
         let _ = s.command("/aetheria"); for _ in 0..12 { s.camp_skip(); s.tick(dt, none, Actions::default()); }
         let palace = { let p = alw_core::aetheria::PALACE; w([p[0], alw_core::aetheria::L5 + 14, p[1]]) };
         match k {
+            "cour" => { let y = alw_core::aetheria::walk_level(-129, 294) as i32; s.player.fly = true; s.player.p = w([-112, y + 22, 312]); /* au-dessus d'un cœur d'îlot du quartier résidentiel : les maisons de derrière et leur passage pavé vers la rue */ }
             "ponts" => { s.player.fly = true; s.player.p = w([470, 190, 430]); /* au-dessus du bord est de la capitale : les deux ponts de l'est (Forge des Titans, Citadelle) et leurs territoires */ }
             "haut" => { s.player.fly = true; s.player.p = w([60, 130, 330]); /* au-dessus du quartier culturel : le gouffre du Puits, les institutions, le palais au fond */ }
             "pont" => { let g = &alw_core::aetheria::gates()[2]; let b = g.barrier[g.barrier.len() / 2]; let d = alw_core::aetheria::BRIDGE_DIR[2]; s.player.fly = true;
@@ -1377,6 +1378,7 @@ fn capture(a: &[String]) {
                 s.player.p = [c[0] + 4.5, c[1] + 0.6, c[2] + 5.5]; look_at(&mut s, [c[0], c[1] + 2.0, c[2]]); }
             "cachots" => { let p = &alw_core::aetheria::citadelle().cachots; let (lo, hi) = (alw_core::aetheria::world(p.cellules.0), alw_core::aetheria::world(p.cellules.1)); look_at(&mut s, [hi[0] as f64, lo[1] as f64 + 1.6, (lo[2] + hi[2]) as f64 * 0.5 + 0.5]); }
             "ponts" => { look_at(&mut s, w([900, 20, 40])); }
+            "cour" => { let y = alw_core::aetheria::walk_level(-129, 294) as i32; look_at(&mut s, w([-129, y, 294])); }
             "sanctuaire" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w(alw_core::aetheria::depuis_ancien(3, [0, z.f + 10, 650]))); }
             "temple" => { let z = alw_core::aetheria::infini(); look_at(&mut s, w(alw_core::aetheria::depuis_ancien(3, [0, z.f + 14, 640]))); }
             "crise" => { look_at(&mut s, w([alw_core::aetheria::PLAZA[0], alw_core::aetheria::L0 + 6, alw_core::aetheria::PLAZA[1]])); }

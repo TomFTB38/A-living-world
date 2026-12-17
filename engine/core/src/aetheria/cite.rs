@@ -228,6 +228,33 @@ pub(super) fn city(b: &mut B) {
             for &f in &ordre { if !pl.libre(f.0, f.1) || noble && hash_float(f.0.div_euclid(36), f.1.div_euclid(31), 163, 1) < if qk == 0 { 0.5 } else { 0.12 } { continue; } let s = (hash_float(f.0, f.1, 159, 1) * ordinaires.len() as f64) as usize;
                 for t in 0..ordinaires.len() { if pose(b, &mut pl, Quoi::P(ordinaires[(s + t) % ordinaires.len()], var(hash_float(f.0, f.1, 161, 1))), qk, f, &mut num, &mut seed) { break; } } } }
     }
+    // ---- les cœurs d'îlots : derrière les façades sur rue, de petites maisons et des ateliers se
+    // serrent autour de cours, chacun relié à la rue par un passage pavé qu'aucun bâtiment ne viendra ensuite boucher
+    let mut sentier = vec![false; NU * NW];
+    { let mut cands: Vec<(i32, i32, u8)> = Vec::new();
+        for w in (-RW + 2..RW - 2).step_by(2) { for u in (-RU + 2..RU - 2).step_by(2) { if !pl.libre(u, w) { continue; } let q = pl.q[at(u, w)] as usize;
+            // (les quartiers populaires partout ; les quartiers nobles, sauf un îlot sur trois qui garde son jardin ; ni le royal, ni l'institutionnel, ni l'énergétique)
+            if [0usize, 1, 11].contains(&q) || [2usize, 6, 7, 8].contains(&q) && hash_float(u.div_euclid(36), w.div_euclid(31), 177, 1) < 0.33 { continue; }
+            for rot in 0..4u8 { let (du, dw) = sens(rot); if pl.libre(u + du, w + dw) && pl.lv[at(u + du, w + dw)] == pl.lv[at(u, w)] { cands.push((u, w, rot)); } } } }
+        cands.sort_by_key(|f| (hash_float(f.0, f.1 + 7 * f.2 as i32, 171, 1) * 1e6) as i64);
+        let mut seen = vec![0u32; NU * NW]; let mut tour = 0u32;
+        for f in cands { if !pl.libre(f.0, f.1) { continue; } let qk = pl.q[at(f.0, f.1)] as usize;
+            let ord: Vec<&'static str> = BATI[qk].iter().map(|x| x.0).filter(|p| !UNIQUES.contains(p) && { let (l, d, _) = crate::aeth_patrons::capitale::patron(p).unwrap().dims; l * d < if [2usize, 6, 7, 8].contains(&qk) { 800 } else { 500 } }).collect();
+            if ord.is_empty() { continue; } let (du, dw) = sens(f.2); let (fu, fw) = (f.0 + du, f.1 + dw); let y = pl.lv[at(fu, fw)];
+            let s0 = (hash_float(f.0, f.1, 173, 1) * ord.len() as f64) as usize;
+            for t in 0..ord.len() { let pat = ord[(s0 + t) % ord.len()]; let (l, d, _) = crate::aeth_patrons::capitale::patron(pat).unwrap().dims; let r = emprise(f.0, f.1, l, d, f.2);
+                let g = MARGE[qk]; let rm = [r[0] - g, r[1] - g, r[2] + g, r[3] + g];
+                // le chemin vers la rue (au même niveau), sans passer sous le bâtiment ni le long de ses murs
+                tour += 1; let mut file = std::collections::VecDeque::from([(fu, fw)]); let mut venu: std::collections::HashMap<(i32, i32), (i32, i32)> = Default::default(); seen[at(fu, fw)] = tour; let mut fin = None; let mut n = 0;
+                while let Some((a, c)) = file.pop_front() { n += 1; if n > 2500 { break; }
+                    if [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|(da, dc)| { let (x, z) = (a + da, c + dc); dedans(x, z) && { let j = at(x, z); (pl.way[j] != 0 && pl.lv[j] == y && !pl.busy[j]) || (pl.lv[j] == -2 && pl.haut[j] > 0.0 && (pl.haut[j] - y as f32).abs() <= 1.5) } }) { fin = Some((a, c)); break; }
+                    for (da, dc) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { let (x, z) = (a + da, c + dc);
+                        if !pl.libre(x, z) || pl.lv[at(x, z)] != y || seen[at(x, z)] == tour || (x >= rm[0] && x <= rm[2] && z >= rm[1] && z <= rm[3]) { continue; }
+                        seen[at(x, z)] = tour; venu.insert((x, z), (a, c)); file.push_back((x, z)); } }
+                let Some(mut c) = fin else { break }; // (pas de chemin depuis ce seuil : un autre seuil)
+                if !pose(b, &mut pl, Quoi::P(pat, VARS[qk][((hash_float(f.0, f.1, 175, 1) * VARS[qk].len() as f64) as usize).min(VARS[qk].len() - 1)]), qk, f, &mut num, &mut seed) { continue; }
+                loop { let i = at(c.0, c.1); pl.busy[i] = true; sentier[i] = true; let yy = pl.lv[i] as i32; b.n(c.0, yy, c.1, "setts"); match venu.get(&c) { Some(&p) => c = p, None => break } }
+                break; } } }
     // les noms que cherchent les quêtes
     for (nom, pat, qk) in ALIAS { let c0 = QUARTIERS[qk].2;
         if let Some(i) = (0..b.cad.len()).filter(|&i| b.cad[i].pat == pat && b.cad[i].quartier as usize == qk + 1 && b.cad[i].alias.is_none()).min_by_key(|&i| { let r = b.cad[i].r; ((r[0] + r[2]) / 2 - c0[0]).pow(2) + ((r[1] + r[3]) / 2 - c0[1]).pow(2) }) { b.cad[i].alias = Some(nom); } }
@@ -254,6 +281,7 @@ pub(super) fn city(b: &mut B) {
     for w in -RW + 6..RW - 6 { for u in -RU + 6..RU - 6 { let i = at(u, w); if lv[i] < 0 || pl.busy[i] || way[i] != 0 { continue; }
         let hit = |du: i32, dw: i32| (1..=5).find(|k| { let j = at(u + du * k, w + dw * k); pl.busy[j] || way[j] != 0 || lv[j] == -2 }).map_or(99, |k| k);
         if hit(1, 0) + hit(-1, 0) <= 7 || hit(0, 1) + hit(0, -1) <= 7 { alley[i] = true; } } }
+    for i in 0..NU * NW { if sentier[i] { alley[i] = true; } }
     let mut busy = pl.busy.clone();
     // la verdure : au bord de chaque terrasse, des cyprès en rang et du lierre qui pend le long du mur ; dans les jardins (ce
     // qui reste libre au cœur des îlots), des cerisiers en fleurs, des cyprès, des massifs de fleurs d'une même couleur
