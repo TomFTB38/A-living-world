@@ -1196,3 +1196,25 @@ fn les_habitants_vivent_au_rythme_des_heures() {
     assert!(rapproches * 10 > rentrent.len() * 7, "la plupart vont vers leur porte"); assert!(arrives > 0);
     s.hour = 9.0; run(&mut s, 0.3); let k = rentrent.iter().find(|&&k| apres[k].1).unwrap(); let w = &s.aeth.folk[avec[*k]]; assert!(!w.dedans && w.p[1] > -500.0 && porte(w).0 < 3.0, "le matin, il ressort par sa porte"); assert!(g2 * 4 < gens, "la nuit, la plupart sont rentrés"); assert_eq!(gd2, gardes, "les gardes veillent");
 }
+
+#[test]
+fn les_habitants_vivent_chez_eux() {
+    // rentrés pour la nuit, ceux dont la maison est près de nous y entrent par leur porte, vont de pièce en pièce, s'assoient,
+    // et se couchent dans un lit quand la nuit est avancée ; jamais dans un mur
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s);
+    for _ in 0..40 { s.hour = 22.0; run(&mut s, 0.5); }
+    for _ in 0..240 { s.hour = 23.5; run(&mut s, 0.5); }
+    let dans = |s: &Session| s.aeth.folk.iter().filter(|w| w.dedans && w.chez.is_some() && w.p[1] > -500.0).count();
+    let c: Vec<(usize, usize, usize)> = s.aeth.folk.iter().filter_map(|w| w.chez.as_ref().map(|c| c.compte())).collect(); println!("maisons relevées : {} ; avec lit {}, avec siège {} ; cases en moyenne {}", c.len(), c.iter().filter(|x| x.1 > 0).count(), c.iter().filter(|x| x.2 > 0).count(), c.iter().map(|x| x.0).sum::<usize>() / c.len().max(1));
+    let n_soir = dans(&s); let assis = s.aeth.folk.iter().filter(|w| w.chez.is_some() && w.pose == 1).count();
+    for _ in 0..240 { s.hour = 3.0; run(&mut s, 0.5); }
+    let (n, couches) = (dans(&s), s.aeth.folk.iter().filter(|w| w.chez.is_some() && w.pose == 3).count());
+    println!("chez eux, visibles : {n_soir} le soir ({assis} assis), {n} à 3 h dont {couches} couchés");
+    assert!(n > 20, "des habitants vivent dans leur maison"); assert!(couches > 5, "la nuit, on dort dans un lit");
+    for w in s.aeth.folk.iter().filter(|w| w.chez.is_some() && w.p[1] > -500.0) { let q = [w.p[0].floor() as i32, (w.p[1] + 0.01).floor() as i32, w.p[2].floor() as i32];
+        if w.pose == 3 { assert!(name(&s, q).starts_with("bed"), "couché dans un lit : {} en {q:?}", name(&s, q)); continue; }
+        if w.pose == 1 { continue; }
+        for d in 0..2 { let n = name(&s, [q[0], q[1] + d, q[2]]); let b = BLOCKS.iter().find(|b| b.name == n).unwrap(); assert!(!b.solid || n.starts_with("door"), "personne dans un mur : {n} en {q:?}"); } }
+    // le matin, il ressort par sa porte
+    for _ in 0..20 { s.hour = 9.0; run(&mut s, 0.5); } assert_eq!(s.aeth.folk.iter().filter(|w| w.chez.is_some()).count(), 0, "le matin, tout le monde est sorti");
+}
