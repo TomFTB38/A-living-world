@@ -75,7 +75,9 @@ auvents violet, vert et vert d'eau, tapis violet.
   (hors mode créatif) ; une habitation achetée s'aménage librement.
 - **Habitants** : la foule des voies suit les avenues du plan ; chaque quartier a ses gens ; dans chaque commerce,
   atelier, caserne, temple, laboratoire, institution, quelqu'un à son poste derrière la porte ; une maison sur trois a
-  un habitant qui en sort et flâne. Pas encore d'horaires (réveil, travail, sommeil) ni de navigation dans les étages.
+  un habitant qui en sort et flâne. Le soir, chacun rentre à pied chez lui (la maison du plan la plus proche), y va
+  de pièce en pièce et d'étage en étage, s'assoit, se couche et dort ; le matin il ressort. Les 100 habitants les plus
+  proches du joueur sont simulés en entier, les autres avancent sans consulter les blocs (`aeth_pnj::tick_pres`).
 - **Flancs** : les murs latéraux et arrière des patrons reçoivent des fenêtres aux hauteurs de celles de la façade, là
   où une pièce est derrière.
 - **Le dessous de l'île** (`dessous_capitale`, `roche_dessous`) : une coque au rebord découpé, neuf grandes pointes (la

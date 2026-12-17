@@ -1229,3 +1229,45 @@ fn les_habitants_vivent_chez_eux() {
     // le matin, il ressort par sa porte
     for _ in 0..20 { s.hour = 9.0; run(&mut s, 0.5); } assert_eq!(s.aeth.folk.iter().filter(|w| w.chez.is_some()).count(), 0, "le matin, tout le monde est sorti");
 }
+
+#[test]
+fn le_bestiaire_d_aetheria_est_complet() {
+    // les quinze ennemis du cahier (§ 35), chacun avec ses talents, ses forces et sa faiblesse : leur espèce dans le bestiaire
+    let b = alw_core::hostile::bestiary();
+    for (cahier, id) in [("garde standard", "partisan"), ("tireur d'Éther", "tireur"), ("automate militaire", "automate_forge"), ("drone sentinelle", "drone_sentinelle"), ("canalisateur", "canalisateur"),
+        ("Aethérien corrompu", "aetherien_corrompu"), ("spectre du Néant", "echo_neant"), ("traqueur", "traqueur"), ("araignée cristalline", "araignee_cristalline"), ("sentinelle antique", "automate_ancien"),
+        ("chevalier du Néant", "chevalier_neant"), ("anomalie dimensionnelle", "anomalie"), ("créature biologique mutante", "bete_corrompue")] {
+        let k = alw_core::hostile::species(id).unwrap_or_else(|| panic!("{cahier} : l'espèce {id}")); let sp = &b.species[k]; assert!(sp.hp > 0.0 && sp.dmg > 0.0, "{cahier}"); }
+    // les nouveaux hantent les Terres corrompues : chacun paraît quand on approche de sa place
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); let mut vus = std::collections::HashSet::new();
+    for (_, p) in Session::terres_places() { let q = [p[0] + 6.0, p[1] + 3.0, p[2]]; s.player.p = q; ready(&mut s); s.player.p = q; run(&mut s, 1.2); for f in &s.horde.foes { vus.insert(b.species[f.sp].id); } }
+    println!("dans les Terres : {vus:?}");
+    for id in ["traqueur", "araignee_cristalline", "canalisateur", "chevalier_neant", "anomalie", "aetherien_corrompu", "drone_sentinelle"] { assert!(vus.contains(id), "{id} dans les Terres"); }
+}
+
+#[test]
+fn les_quetes_secondaires_se_jouent() {
+    use alw_core::recit::St;
+    // à la fin de l'acte I, les gens des quêtes secondaires attendent devant leurs bâtiments, et les vingt quêtes générales
+    // sont proposées (les autres viennent avec les actes suivants)
+    let mut s = au_debut_de("a2_05");
+    for (p, l) in ae::PNJ_SECONDAIRES.iter().filter(|x| x.0 != "veuve_darius") { let n = s.npc(p).unwrap_or_else(|| panic!("{p} attend devant {l}")); let b = ae::lieu(l).unwrap(); let c = ae::world([b.acces[0], 0, b.acces[1]]); assert!((n[0] - c[0] as f64).abs() + (n[2] - c[2] as f64).abs() < 12.0, "{p} près de {l}"); }
+    let gen = (1..=20).filter(|k| s.quest_state(&format!("s{k:02}")) == St::Disponible).count(); println!("{gen} quêtes générales proposées"); assert!(gen >= 14, "{gen}");
+    // « Le cristal perdu » de bout en bout : Thalia, le théâtre, Ronan (on paie), Thalia
+    parler(&mut s, "thalia", &["Je m'en occupe"]); assert!(s.quest_state("s01").active());
+    s.add_item("worn_coin", 40); aller(&mut s, "theatre"); run(&mut s, 0.5); assert!(s.camp.done.contains("s01.theatre"), "{:?}", s.camp.done);
+    parler(&mut s, "ronan", &["Je paie"]); assert!(s.camp.done.contains("s01.ronan") && s.flag("aeth_s01_paye"));
+    parler(&mut s, "thalia", &["Le voici"]); assert_eq!(s.quest_state("s01"), St::Terminee, "{:?}", s.camp.done);
+    // « Le soldat disparu » : poursuivre les contrebandiers coûte la vie à Darius (son épouse attend à sa place)
+    parler(&mut s, "elise_garde", &["Je m'en occupe"]); aller(&mut s, "bastion"); run(&mut s, 0.5); parler(&mut s, "darius", &["Je les poursuis"]);
+    assert!(s.flag("aeth_darius_mort") && s.npc("darius").is_none() && s.npc("veuve_darius").is_some(), "Darius est mort, Ilse l'attend");
+    parler(&mut s, "elise_garde", &["Je vous ai dit"]); assert_eq!(s.quest_state("s06"), St::Terminee);
+    // « Les dettes du marchand » : un choix, et ses conséquences sur les relations
+    parler(&mut s, "cassia", &["Je m'en occupe"]); parler(&mut s, "darvel", &["J'en parlerai"]); let r0 = s.relation("darvel"); parler(&mut s, "cassia", &["Darvel abuse"]);
+    assert_eq!(s.quest_state("s03"), St::Terminee); assert!(s.relation("darvel") < r0 && s.flag("aeth_s03_cassia"));
+    // les quêtes des factions viennent après l'acte II, l'une après l'autre
+    let mut t = au_debut_de("a2_09"); for f in ["fc1", "fk1", "fo1", "fl1", "ft1"] { assert_eq!(t.quest_state(f), St::Disponible, "{f}"); }
+    parler(&mut t, "intendant", &["Je m'en occupe"]); aller(&mut t, "marche"); run(&mut t, 0.5); aller(&mut t, "entrepot"); run(&mut t, 0.5); let r = t.relation("seraphis");
+    parler(&mut t, "intendant", &["Elles sont praticables"]); assert_eq!(t.quest_state("fc1"), St::Terminee, "{:?}", t.camp.done); assert!(t.relation("seraphis") > r, "la réputation du Conseil monte");
+    assert_eq!(t.quest_state("fc2"), St::Disponible, "la suivante");
+}

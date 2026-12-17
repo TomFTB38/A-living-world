@@ -1282,7 +1282,7 @@ objectif toit | zone aetheria.toit | Atteindre les toits de l'hôtel du Conseil,
 objectif dedans | zone aetheria.conseil | Vous introduire dans l'hôtel du Conseil et trouver les rapports ! codex rapports ; note Sur une table du grand salon : des rapports scellés du Conseil. Vous les lisez et les emportez.
 objectif sortir | zone aetheria.refuge | Ressortir sans vous faire prendre et regagner le refuge @ naelia
 objectif naelia | dialogue | Remettre les rapports à Naelia @ naelia
-termine xp 250 ; oublie aeth_recherche ; drapeau aeth_pont1 ; codex crise ; quete a2_05 acceptee ; note Acte I terminé. Naelia vous a obtenu un statut de visiteur autorisé : la garde ne vous cherche plus. La porte du premier pont, vers les Terres corrompues, s'ouvrira à votre approche.
+termine xp 250 ; oublie aeth_recherche ; drapeau aeth_pont1 ; codex crise ; quete a2_05 acceptee ; note Acte I terminé. Naelia vous a obtenu un statut de visiteur autorisé : la garde ne vous cherche plus. La porte du premier pont, vers les Terres corrompues, s'ouvrira à votre approche. ; place thalia ; place brennos ; place cassia ; place darvel ; place tobias ; place melya ; place elise_garde ; place darius ; place aldric ; place varek ; place maelis ; place ronan ; place odile ; place selene ; place corvin ; place pio ; place hanna ; place gaspard ; place eryon ; place ysolde ; place intendant ; place veilleur ; place sergent ; place porte_voix ; place adepte ; place frere_eryon ; place apprenti_pio ; quete s01 disponible ; quete s02 disponible ; quete s03 disponible ; quete s04 disponible ; quete s05 disponible ; quete s06 disponible ; quete s08 disponible ; quete s09 disponible ; quete s11 disponible ; quete s12 disponible ; quete s13 disponible ; quete s15 disponible ; quete s17 disponible ; quete s19 disponible
 
 perso naelia
 nom Naelia
@@ -1503,7 +1503,7 @@ avec ilyan
 objectif vaincre | garde origines prototype_zero | Vaincre Prototype Zéro ! note Le sujet zéro s'effondre. Les cristaux de son dos s'éteignent un à un. ; codex prototype_vaincu
 objectif archives | zone aetheria.orig_6 | Fouiller les archives d'Azrael, au fond du laboratoire ! codex archives_azrael
 objectif choix | dialogue | Décider avec Ilyan du sort des recherches @ ilyan
-termine xp 500 ; drapeau aeth_pont2 ; codex vision ; quete a2_09 acceptee ; note Acte II terminé. La porte du deuxième pont s'est effacée.
+termine xp 500 ; drapeau aeth_pont2 ; codex vision ; quete a2_09 acceptee ; note Acte II terminé. La porte du deuxième pont s'est effacée. ; quete s10 disponible ; quete s14 disponible ; quete s16 disponible ; quete s18 disponible ; quete s20 disponible ; quete fc1 disponible ; quete fk1 disponible ; quete fo1 disponible ; quete fl1 disponible ; quete ft1 disponible
 
 perso ilyan
 nom Ilyan
@@ -1652,7 +1652,7 @@ objectif tour | dialogue | Écouter le maître des forges @ maitre
 objectif descendre | zone aetheria.primordiale | Monter par la tour d'escalier jusqu'à la Forge primordiale, au cœur du volcan ! codex primordiale ; note Une salle ronde sous le cratère. Une douve de lave, un moule de bronze au centre, et dedans, quelque chose qui bouge.
 objectif vaincre | garde primordiale titan_bronze | Vaincre le Titan de Bronze (les vannes de trempe refroidissent le moule) ! note Le Titan s'effondre dans son moule. Le bronze craque en refroidissant, et la Forge se tait. ; codex titan
 objectif maitre | dialogue | Décider avec le maître des forges du sort des chaînes d'armement @ maitre
-termine xp 600 ; drapeau aeth_pont3 ; quete a2_13 acceptee ; note Acte III terminé. La porte du troisième pont, à l'est, s'est effacée.
+termine xp 600 ; drapeau aeth_pont3 ; quete a2_13 acceptee ; note Acte III terminé. La porte du troisième pont, à l'est, s'est effacée. ; quete s07 disponible
 
 perso nexus
 nom NEXUS
@@ -1661,6 +1661,7 @@ entree nexus.allie ? drapeau aeth_nexus
 entree nexus.reparer ? quete a2_10 active, objectif a2_10.composants
 entree nexus.attente ? quete a2_10 active, objectif a2_10.nexus
 entree nexus.eveil ? quete a2_10 active
+entree nexus.s07_nexus ? quete s07 active, pas_objectif s07.nexus, objectif s07.atelier
 entree nexus.eteint
 
 noeud nexus.eteint
@@ -3029,3 +3030,2083 @@ texte Les Libres Penseurs ont gagné la guerre, et Aethéria appartient à ses c
 codex age_transc
 titre L'Âge de l'Ascension
 texte Les Transcendants ont gagné la guerre, et Aethéria apprend de nouvelles façons de maîtriser l'Éther : chaque quartier reçoit sa part du Puits, on enseigne à le façonner, les expériences sont permises sous l'œil du gouvernement. La garde porte le violet et l'or. Sur le parvis du palais, un monument : une colonne d'obsidienne couronnée de cristal violet. On parle, à voix basse, de nouveaux risques de corruption.
+noeud nexus.s07_nexus_r0
+dit NEXUS | neutre | Restauration... Je me souviens. De tout.
+apres fin
+
+noeud nexus.s07_nexus_r1
+dit NEXUS | neutre | Compris. Arrêt...
+apres fin
+
+noeud nexus.s07_nexus
+dit NEXUS | neutre | Mémoire... fragmentée. Je vois des noms. Des ordres. Des cages.
+dit NEXUS | neutre | Si vous restaurez tout, je saurai. Et ce que je sais pourrait me corrompre encore.
+choix Je restaure ta mémoire. La vérité doit vivre. -> nexus.s07_nexus_r0 ! objectif s07.nexus ; drapeau aeth_nexus_restaure ; codex archives_nexus
+choix J'efface le cœur corrompu. Pardonne-moi. -> nexus.s07_nexus_r1 ! objectif s07.nexus ; drapeau aeth_nexus_detruit ; retire nexus ; note NEXUS s'éteint. Ses voyants pâlissent, un à un. Il ne se rallumera pas.
+
+# ===================================================================================== CHAPITRE II — AETHÉRIA, quêtes secondaires
+# Vingt quêtes générales (s01 à s20) et vingt-cinq quêtes des factions (cinq lieutenants, cinq quêtes chacun), avec leurs
+# personnages (devant leurs bâtiments : `aetheria::PNJ_SECONDAIRES`), leurs choix et leurs conséquences (des morts possibles :
+# Darius, Varek, Maelis, Eryon, NEXUS).
+
+quete s01
+titre Le cristal perdu
+chapitre Aethéria · Quête secondaire
+resume Thalia a perdu le pendentif de cristal de sa mère pendant une représentation au théâtre. Elle croit qu'on le lui a volé.
+avec thalia
+objectif theatre | zone aetheria.theatre | Aller au théâtre d'Aethéria
+objectif ronan | dialogue | Retrouver le pendentif auprès de Ronan @ ronan
+objectif retour | dialogue | Rapporter le pendentif à Thalia @ thalia
+termine xp 150 ; donne worn_coin 30 ; relation thalia +2
+
+quete s02
+titre Un toit pour demain
+chapitre Aethéria · Quête secondaire
+resume Brennos veut relever une maison effondrée de la ville haute pour une famille sans toit. Il lui manque des matériaux.
+avec brennos
+objectif pierre | objet stone_bricks | Rassembler des briques de pierre
+objectif bois | objet planks | Rassembler des planches
+objectif retour | dialogue | Apporter les matériaux à Brennos @ brennos
+termine xp 200 ; donne worn_coin 40 ; relation brennos +2
+
+quete s03
+titre Les dettes du marchand
+chapitre Aethéria · Quête secondaire
+resume Cassia accuse Darvel, l'entreposeur, de retenir sa marchandise. Darvel dit qu'elle lui doit trois mois de loyer.
+avec cassia
+objectif darvel | dialogue | Entendre Darvel à l'entrepôt @ darvel
+objectif retour | dialogue | Rapporter la réponse de Darvel à Cassia @ cassia
+termine xp 180 ; donne crystal_blue 3
+
+quete s04
+titre L'apprenti forgeron
+chapitre Aethéria · Quête secondaire
+resume Tobias doit présenter une épée à son maître pour devenir compagnon. Il n'y arrive pas seul.
+avec tobias
+objectif epee | objet sword | Forger une épée en fer
+objectif retour | dialogue | Montrer l'épée à Tobias @ tobias
+termine xp 220 ; donne steel_ingot 4 ; relation tobias +2
+
+quete s05
+titre Les jardins oubliés
+chapitre Aethéria · Quête secondaire
+resume La serre d'Éther de Melya dépérit : ses cristaux nourriciers sont éteints depuis la crise.
+avec melya
+objectif serre | zone aetheria.serre | Visiter la serre d'Éther
+objectif cristal | objet crystal_blue | Trouver un cristal bleu
+objectif retour | dialogue | Rendre la vie à la serre avec Melya @ melya
+termine xp 200 ; donne bread 6 ; relation melya +2
+
+quete s06
+titre Le soldat disparu
+chapitre Aethéria · Quête secondaire
+resume Darius, un soldat des Gardiens, n'est pas revenu de sa ronde au bastion. Élise, sa lieutenante, craint le pire.
+avec elise_garde
+objectif bastion | zone aetheria.bastion | Fouiller le bastion
+objectif darius | dialogue | Retrouver Darius @ darius
+objectif retour | dialogue | Rendre compte à Élise @ elise_garde
+termine xp 300 ; relation kaelos +3 ; relation elise_garde +2
+
+quete s07
+titre Une mémoire effacée
+chapitre Aethéria · Quête secondaire
+resume Aldric, l'archiviste, a trouvé dans les registres que NEXUS gardait la mémoire des archives d'avant la crise. Sa mémoire est corrompue.
+avec aldric
+objectif atelier | zone aetheria.automates | Passer à l'atelier d'automates de la ville prendre les outils de Pio
+objectif nexus | dialogue | Décider du sort de la mémoire de NEXUS @ nexus
+objectif retour | dialogue | Revenir voir Aldric @ aldric
+termine xp 320 ; donne books_pile 2
+
+quete s08
+titre Les archives interdites
+chapitre Aethéria · Quête secondaire
+resume Aldric veut récupérer des documents que le Conseil a cachés à la grande bibliothèque. Leur contenu pourrait provoquer des émeutes.
+avec aldric
+objectif corvin | dialogue | Obtenir les documents auprès de Corvin @ corvin
+objectif retour | dialogue | Rapporter les documents à Aldric @ aldric
+termine xp 260 ; relation aldric +2
+
+quete s09
+titre Le marché noir
+chapitre Aethéria · Quête secondaire
+resume Hanna, l'aubergiste, a vu passer des cristaux volés au Puits. Quelqu'un les vend sous le manteau.
+avec hanna
+objectif entrepot | zone aetheria.entrepot | Fouiller l'entrepôt des quais
+objectif varek | dialogue | Confronter Varek @ varek
+objectif retour | dialogue | Rassurer Hanna @ hanna
+termine xp 280 ; donne bread 4 ; relation hanna +2
+
+quete s10
+titre Le remède impossible
+chapitre Aethéria · Quête secondaire
+resume Maelis, guérisseuse, est rongée par la maladie du cristal. Un seul remède existe : un éclat du Néant, l'objet même des recherches interdites.
+avec maelis
+objectif labo | zone aetheria.labo_ether | Consulter les recherches au laboratoire d'Éther
+objectif eclat | objet eclat_neant | Trouver un éclat du Néant
+objectif retour | dialogue | Décider avec Maelis @ maelis
+termine xp 350 ; donne crystal_blue 4
+
+quete s11
+titre Les champions de l'arène
+chapitre Aethéria · Quête secondaire
+resume Ronan organise des joutes au théâtre. Il cherche un champion à opposer à ses partisans.
+avec ronan
+objectif joute | zone aetheria.theatre | Monter sur la scène du théâtre ! apparition partisan 2
+objectif retour | dialogue | Toucher votre prix auprès de Ronan @ ronan
+termine xp 250 ; donne worn_coin 60 ; relation ronan +2
+
+quete s12
+titre Une maison dans les nuages
+chapitre Aethéria · Quête secondaire
+resume Odile, qui tient le registre des propriétés, propose de vous aider à vous installer dans la capitale.
+avec odile
+objectif achat | drapeau aeth_proprietaire | Acheter une habitation de la capitale
+objectif retour | dialogue | Faire inscrire votre maison au registre @ odile
+termine xp 200 ; relation odile +2
+
+quete s13
+titre Les lumières d'Aethéria
+chapitre Aethéria · Quête secondaire
+resume Les réverbères des avenues s'éteignent un à un. Odile, à la station de distribution, manque de cuivre pour les conduits.
+avec odile
+objectif station | zone aetheria.station | Passer à la station de distribution
+objectif cuivre | objet copper_ingot | Trouver un lingot de cuivre
+objectif retour | dialogue | Remettre le cuivre à Odile @ odile
+termine xp 180 ; donne worn_coin 25 ; relation odile +1
+
+quete s14
+titre Les fantômes du passé
+chapitre Aethéria · Quête secondaire
+resume Sélène, au mausolée, voit des projections d'Éther apparaître la nuit : des souvenirs d'avant la crise, qui errent.
+avec selene
+objectif mausolee | zone aetheria.mausolee | Observer les projections au mausolée
+objectif temple | zone aetheria.temple | Observer les projections au grand temple
+objectif sanctuaire | zone aetheria.sanctuaire_ville | Observer les projections au petit sanctuaire
+objectif retour | dialogue | Raconter à Sélène ce que vous avez vu @ selene
+termine xp 260 ; relation selene +2
+
+quete s15
+titre Le collectionneur
+chapitre Aethéria · Quête secondaire
+resume Corvin collectionne les reliques des Âges anciens. Il paie bien pour les cristaux rares.
+avec corvin
+objectif cristal | objet crystal_pink | Trouver un cristal rose
+objectif retour | dialogue | Apporter le cristal à Corvin @ corvin
+termine xp 200 ; donne books_pile 3 ; donne worn_coin 40
+
+quete s16
+titre Les automates perdus
+chapitre Aethéria · Quête secondaire
+resume Pio répare les automates de la ville. Trois se sont arrêtés à la manufacture, et Gaspard refuse qu'on y touche.
+avec pio
+objectif manufacture | zone aetheria.manufacture | Visiter la manufacture
+objectif gaspard | dialogue | Obtenir l'accord de Gaspard @ gaspard
+objectif cuivre | objet copper_ingot | Trouver un lingot de cuivre
+objectif retour | dialogue | Rapporter le tout à Pio @ pio
+termine xp 240 ; relation pio +2 ; relation gaspard +1
+
+quete s17
+titre Une dernière lettre
+chapitre Aethéria · Quête secondaire
+resume Hanna garde une lettre qu'un voyageur mort chez elle n'a jamais pu envoyer. Elle voudrait trouver sa famille.
+avec hanna
+objectif ferme | zone aetheria.ferme | Aller aux fermes de la ville
+objectif fenn | dialogue | Demander à Fenn @ porte_voix
+objectif residence | zone aetheria.residence | Porter la lettre à la résidence
+objectif retour | dialogue | Revenir voir Hanna @ hanna
+termine xp 220 ; relation hanna +2
+
+quete s18
+titre Le bâtisseur de l'Éternité
+chapitre Aethéria · Quête secondaire
+resume Gaspard veut relever la façade de la manufacture, fissurée par les secousses de la crise.
+avec gaspard
+objectif pierre | objet stone_bricks | Rassembler des briques de pierre
+objectif marbre | objet aether_marble | Rassembler du marbre aethérien
+objectif retour | dialogue | Livrer les matériaux à Gaspard @ gaspard
+termine xp 220 ; donne worn_coin 45 ; relation gaspard +2
+
+quete s19
+titre La gemme brisée
+chapitre Aethéria · Quête secondaire
+resume Ysolde a lu dans les textes du temple qu'une gemme des fondateurs repose derrière un mur fissuré du souterrain.
+avec ysolde
+objectif chambre | zone aetheria.secret_0 | Trouver la chambre secrète derrière le mur fissuré
+objectif retour | dialogue | Raconter la chambre à Ysolde @ ysolde
+termine xp 260 ; relation ysolde +2
+
+quete s20
+titre Les échos du Néant
+chapitre Aethéria · Quête secondaire
+resume Eryon étudie les anomalies qui hantent les Terres corrompues. Il veut un éclat de l'une d'elles pour ses recherches.
+avec eryon
+objectif terres | zone aetheria.terres | Chasser les anomalies dans les Terres corrompues ! apparition anomalie 2
+objectif eclat | objet eclat_neant | Rapporter un éclat du Néant
+objectif retour | dialogue | Apporter l'éclat à Eryon @ eryon
+termine xp 320 ; relation elara +2
+
+quete fc1
+titre Les routes de la prospérité
+chapitre Aethéria · Quête des Conseil de l'Éternité
+resume Maxence veut rouvrir les routes des caravanes entre la halle et les entrepôts, coupées par la crise.
+avec intendant
+objectif halle | zone aetheria.marche | Inspecter la halle marchande
+objectif quais | zone aetheria.entrepot | Inspecter l'entrepôt des quais
+objectif retour | dialogue | Rendre votre rapport à Maxence @ intendant
+termine xp 220 ; relation seraphis +5 ; donne worn_coin 40 ; quete fc2 disponible
+
+quete fc2
+titre Un traité fragile
+chapitre Aethéria · Quête des Conseil de l'Éternité
+resume Les marchands des quais et ceux de la halle menacent de rompre leur accord. Le Conseil veut un traité.
+avec intendant
+objectif darvel | dialogue | Entendre Darvel @ darvel
+objectif cassia | dialogue | Entendre Cassia @ cassia
+objectif retour | dialogue | Porter les conditions à Maxence @ intendant
+termine xp 240 ; relation seraphis +5 ; quete fc3 disponible
+
+quete fc3
+titre Le trésor disparu
+chapitre Aethéria · Quête des Conseil de l'Éternité
+resume Le trésor du Conseil a perdu une partie de son or ancien. Maxence soupçonne les archives.
+avec intendant
+objectif archives | zone aetheria.archives | Consulter les registres des archives
+objectif or | objet aether_gold | Retrouver de l'or ancien
+objectif retour | dialogue | Rapporter l'or à Maxence @ intendant
+termine xp 260 ; relation seraphis +6 ; donne worn_coin 60 ; quete fc4 disponible
+
+quete fc4
+titre Les héritiers du Conseil
+chapitre Aethéria · Quête des Conseil de l'Éternité
+resume Un siège du Conseil est vacant. Brennos, héritier d'une vieille famille, le réclame ; Maxence veut l'avis d'un étranger.
+avec intendant
+objectif brennos | dialogue | Écouter Brennos @ brennos
+objectif retour | dialogue | Donner votre avis à Maxence @ intendant
+termine xp 240 ; relation seraphis +4 ; quete fc5 disponible
+
+quete fc5
+titre Le prix de la stabilité
+chapitre Aethéria · Quête des Conseil de l'Éternité
+resume Pour garder l'ordre, le Conseil veut renforcer les privilèges des vieilles familles. Maxence vous demande de porter la proposition au bastion.
+avec intendant
+objectif bastion | zone aetheria.bastion | Porter la proposition au bastion
+objectif retour | dialogue | Revenir voir Maxence @ intendant
+termine xp 300 ; relation seraphis +8 ; donne aether_gold 6
+
+quete fk1
+titre Une énergie inconnue
+chapitre Aethéria · Quête des Héritiers du Savoir
+resume Ilona a relevé à la station de distribution une énergie qui ne ressemble pas à l'Éther.
+avec veilleur
+objectif station | zone aetheria.station | Relever les instruments de la station
+objectif cristal | objet crystal_blue | Trouver un cristal bleu chargé
+objectif retour | dialogue | Apporter les mesures à Ilona @ veilleur
+termine xp 240 ; relation elara +5 ; quete fk2 disponible
+
+quete fk2
+titre Le chercheur disparu
+chapitre Aethéria · Quête des Héritiers du Savoir
+resume Tamsin, le frère d'Eryon, cherche un chercheur de l'académie parti étudier les Terres corrompues.
+avec veilleur
+objectif tamsin | dialogue | Interroger Tamsin @ frere_eryon
+objectif terres | zone aetheria.terres | Chercher le chercheur dans les Terres corrompues
+objectif retour | dialogue | Rapporter ses carnets à Ilona @ veilleur
+termine xp 260 ; relation elara +5 ; donne books_pile 2 ; quete fk3 disponible
+
+quete fk3
+titre Les archives scientifiques
+chapitre Aethéria · Quête des Héritiers du Savoir
+resume Les archives scientifiques de la bibliothèque sont en désordre. Ilona veut sauver les traités sur le Puits.
+avec veilleur
+objectif bibliotheque | zone aetheria.bibliotheque | Visiter la grande bibliothèque
+objectif livres | objet books_pile | Rassembler une pile de traités
+objectif retour | dialogue | Remettre les traités à Ilona @ veilleur
+termine xp 240 ; relation elara +5 ; quete fk4 disponible
+
+quete fk4
+titre L'expérience interdite
+chapitre Aethéria · Quête des Héritiers du Savoir
+resume Au laboratoire d'Éther, une expérience que le Conseil avait interdite a repris. Ilona veut savoir si elle doit continuer.
+avec veilleur
+objectif labo | zone aetheria.labo_ether | Observer l'expérience au laboratoire d'Éther
+objectif retour | dialogue | Décider avec Ilona @ veilleur
+termine xp 280 ; relation elara +5 ; quete fk5 disponible
+
+quete fk5
+titre Une invention pour demain
+chapitre Aethéria · Quête des Héritiers du Savoir
+resume Pio a imaginé un automate porteur pour les quartiers hauts. Il lui manque du cuivre et un mécène.
+avec veilleur
+objectif cuivre | objet copper_ingot | Trouver un lingot de cuivre
+objectif pio | dialogue | Porter le cuivre à Pio @ pio
+objectif retour | dialogue | Revenir voir Ilona @ veilleur
+termine xp 300 ; relation elara +8 ; donne steel_ingot 4
+
+quete fo1
+titre La patrouille perdue
+chapitre Aethéria · Quête des Gardiens de l'Ordre
+resume Une patrouille des Gardiens n'est pas revenue des Terres corrompues.
+avec sergent
+objectif pont | zone aetheria.pont1 | Passer le premier pont
+objectif terres | zone aetheria.terres | Fouiller les Terres corrompues ! apparition aetherien_corrompu 2
+objectif retour | dialogue | Faire votre rapport au sergent Brask @ sergent
+termine xp 240 ; relation kaelos +5 ; quete fo2 disponible
+
+quete fo2
+titre Les remparts de l'Éternité
+chapitre Aethéria · Quête des Gardiens de l'Ordre
+resume Le bastion a besoin de pierre pour réparer son rempart.
+avec sergent
+objectif pierre | objet stone_bricks | Rassembler des briques de pierre
+objectif bastion | zone aetheria.bastion | Livrer la pierre au bastion
+objectif retour | dialogue | Revenir voir Brask @ sergent
+termine xp 220 ; relation kaelos +5 ; quete fo3 disponible
+
+quete fo3
+titre L'arsenal oublié
+chapitre Aethéria · Quête des Gardiens de l'Ordre
+resume On a retrouvé l'entrée d'une usine d'armes de l'ancienne garde, dans la Forge des Titans. Brask veut la réactiver.
+avec sergent
+objectif forge | zone aetheria.forge | Inspecter l'usine de la Forge des Titans
+objectif retour | dialogue | Décider avec Brask @ sergent
+termine xp 280 ; relation kaelos +5 ; quete fo4 disponible
+
+quete fo4
+titre La discipline avant tout
+chapitre Aethéria · Quête des Gardiens de l'Ordre
+resume Élise, au poste de garde, a laissé fuir un voleur affamé. Brask veut un exemple.
+avec sergent
+objectif elise | dialogue | Entendre Élise @ elise_garde
+objectif retour | dialogue | Donner votre avis à Brask @ sergent
+termine xp 220 ; relation kaelos +4 ; quete fo5 disponible
+
+quete fo5
+titre Le dernier bastion
+chapitre Aethéria · Quête des Gardiens de l'Ordre
+resume Un Chevalier du Néant rôde au bastion, la nuit. Brask vous confie la garde.
+avec sergent
+objectif bastion | zone aetheria.bastion | Garder le bastion ! apparition chevalier_neant 1
+objectif retour | dialogue | Revenir voir Brask @ sergent
+termine xp 350 ; relation kaelos +8 ; donne steel_sword 1
+
+quete fl1
+titre Le pain du peuple
+chapitre Aethéria · Quête des Libres Penseurs
+resume Les fermes de la ville manquent de grain, et les boulangeries de la ville basse ferment.
+avec porte_voix
+objectif ble | objet wheat | Trouver du blé
+objectif ferme | zone aetheria.ferme | Porter le blé aux fermes
+objectif retour | dialogue | Revenir voir Fenn @ porte_voix
+termine xp 220 ; relation orvann +5 ; donne bread 8 ; quete fl2 disponible
+
+quete fl2
+titre Les artisans oubliés
+chapitre Aethéria · Quête des Libres Penseurs
+resume Les artisans de la ville basse ne sont représentés nulle part. Fenn veut les réunir.
+avec porte_voix
+objectif tobias | dialogue | Convaincre Tobias @ tobias
+objectif gaspard | dialogue | Convaincre Gaspard @ gaspard
+objectif retour | dialogue | Annoncer leur venue à Fenn @ porte_voix
+termine xp 240 ; relation orvann +5 ; quete fl3 disponible
+
+quete fl3
+titre La voix des citoyens
+chapitre Aethéria · Quête des Libres Penseurs
+resume Fenn veut tenir une assemblée publique au théâtre. Ronan hésite à prêter sa salle.
+avec porte_voix
+objectif ronan | dialogue | Convaincre Ronan @ ronan
+objectif theatre | zone aetheria.theatre | Assister à l'assemblée au théâtre
+objectif retour | dialogue | Revenir voir Fenn @ porte_voix
+termine xp 240 ; relation orvann +5 ; quete fl4 disponible
+
+quete fl4
+titre Une propriété pour tous
+chapitre Aethéria · Quête des Libres Penseurs
+resume Fenn veut prouver qu'un étranger peut devenir propriétaire comme un noble.
+avec porte_voix
+objectif achat | drapeau aeth_proprietaire | Acheter une habitation de la capitale
+objectif retour | dialogue | Revenir voir Fenn @ porte_voix
+termine xp 220 ; relation orvann +5 ; donne worn_coin 80 ; quete fl5 disponible
+
+quete fl5
+titre La révolte silencieuse
+chapitre Aethéria · Quête des Libres Penseurs
+resume Des tracts circulent dans la ville basse. Fenn veut savoir s'il faut publier les preuves des archives.
+avec porte_voix
+objectif archives | zone aetheria.archives | Chercher les preuves aux archives
+objectif retour | dialogue | Décider avec Fenn @ porte_voix
+termine xp 300 ; relation orvann +8
+
+quete ft1
+titre Les limites du corps
+chapitre Aethéria · Quête des Transcendants
+resume Nyra étudie l'effet des champignons violets des Terres sur le corps aethérien.
+avec adepte
+objectif champignon | objet glowcap_violet | Cueillir un champignon violet
+objectif jardin | zone aetheria.jardin | Le porter au jardin botanique
+objectif retour | dialogue | Le remettre à Nyra @ adepte
+termine xp 220 ; relation lysandra +5 ; quete ft2 disponible
+
+quete ft2
+titre Le cristal violet
+chapitre Aethéria · Quête des Transcendants
+resume Les Transcendants veulent étudier le cristal violet des Terres, celui qui ronge les édifices.
+avec adepte
+objectif terres | zone aetheria.terres | Aller aux Terres corrompues
+objectif cristal | objet crystal_violet | Récolter du cristal violet
+objectif retour | dialogue | Le remettre à Nyra @ adepte
+termine xp 240 ; relation lysandra +5 ; quete ft3 disponible
+
+quete ft3
+titre Au-delà de la gravité
+chapitre Aethéria · Quête des Transcendants
+resume Nyra veut voir de ses yeux la Lévitation que donne l'Éther.
+avec adepte
+objectif pouvoir | drapeau aeth_pouvoir_levitation | Maîtriser la Lévitation
+objectif sanctuaire | zone aetheria.sanctuaire | Aller au Sanctuaire interdit
+objectif retour | dialogue | Raconter à Nyra @ adepte
+termine xp 280 ; relation lysandra +5 ; quete ft4 disponible
+
+quete ft4
+titre L'expérience de Lysandra
+chapitre Aethéria · Quête des Transcendants
+resume Lysandra veut tester un cristal d'Ascension sur un volontaire. Nyra vous demande d'être ce volontaire.
+avec adepte
+objectif ilona | dialogue | Consulter Ilona @ veilleur
+objectif retour | dialogue | Répondre à Nyra @ adepte
+termine xp 300 ; relation lysandra +5 ; quete ft5 disponible
+
+quete ft5
+titre Le prix de l'Ascension
+chapitre Aethéria · Quête des Transcendants
+resume Au grand temple, les prêtres accusent les Transcendants de profaner l'Éther. Nyra veut une réponse.
+avec adepte
+objectif temple | zone aetheria.temple | Écouter les prêtres au grand temple
+objectif retour | dialogue | Répondre à Nyra @ adepte
+termine xp 320 ; relation lysandra +8
+
+perso thalia
+nom Thalia
+role Marchande de soieries, à la halle
+entree thalia.s01_retour ? quete s01 active, objectif s01.theatre, objectif s01.ronan
+entree thalia.s01_attente ? quete s01 active
+entree thalia.s01_offre ? quete s01 disponible
+entree thalia.repos
+
+noeud thalia.s01_offre
+dit Thalia | neutre | Mon pendentif... Un cristal bleu, monté sur un fil d'or. C'est tout ce qui me reste de ma mère.
+dit Thalia | neutre | Je l'avais encore au théâtre, hier soir. Ronan, le directeur, voit tout ce qui se passe dans sa salle.
+choix Je m'en occupe. -> thalia.s01_oui ! quete s01 acceptee
+choix Pas maintenant. -> fin
+
+noeud thalia.s01_oui
+dit Thalia | sourire | Merci. Le théâtre, à l'ouest. Demandez à Ronan.
+apres fin
+
+noeud thalia.s01_attente
+dit Thalia | neutre | Le théâtre, à l'ouest. Demandez à Ronan.
+apres fin
+
+noeud thalia.s01_fin0
+dit Thalia | sourire | Merci. Vraiment. Ma mère disait que ce cristal gardait ceux qu'on aime.
+apres fin
+
+noeud thalia.s01_retour
+dit Thalia | neutre | Vous l'avez ! Le fil est même réparé...
+choix Le voici. -> thalia.s01_fin0 ! objectif s01.retour
+noeud thalia.repos
+dit Thalia | neutre | Revenez quand vous voulez.
+apres fin
+
+perso brennos
+nom Brennos
+role Maître d'œuvre des quartiers hauts
+entree brennos.fc4_brennos ? quete fc4 active, pas_objectif fc4.brennos
+entree brennos.s02_retour ? quete s02 active, objectif s02.pierre, objectif s02.bois
+entree brennos.s02_attente ? quete s02 active
+entree brennos.s02_offre ? quete s02 disponible
+entree brennos.repos
+
+noeud brennos.s02_offre
+dit Brennos | neutre | Une famille dort sous un porche depuis que leur maison s'est effondrée. Le Conseil promet, et ne fait rien.
+dit Brennos | neutre | Apportez-moi de la brique de pierre et des planches : je m'occupe du reste.
+choix Je m'en occupe. -> brennos.s02_oui ! quete s02 acceptee
+choix Pas maintenant. -> fin
+
+noeud brennos.s02_oui
+dit Brennos | sourire | Merci. De la brique de pierre et des planches. Le chantier attend.
+apres fin
+
+noeud brennos.s02_attente
+dit Brennos | neutre | De la brique de pierre et des planches. Le chantier attend.
+apres fin
+
+noeud brennos.s02_fin0
+dit Brennos | sourire | La famille aura sa maison. Ils voudront vous remercier.
+apres fin
+
+noeud brennos.s02_retour
+dit Brennos | neutre | Parfait. Les murs monteront avant la prochaine lune.
+choix Prenez tout. (32 briques, 32 planches) -> brennos.s02_fin0 ! objectif s02.retour ; prend stone_bricks 32 ; prend planks 32 ; drapeau aeth_maison_relevee
+
+noeud brennos.fc4_brennos_r0
+dit Brennos | neutre | Faites.
+apres fin
+
+noeud brennos.fc4_brennos
+dit Brennos | neutre | Mon père a siégé trente ans. Je connais chaque rue. Mais je sais ce qu'on dit : un siège n'est pas un meuble de famille.
+choix Je vais réfléchir. -> brennos.fc4_brennos_r0 ! objectif fc4.brennos
+noeud brennos.repos
+dit Brennos | neutre | Le Puits nous garde encore un peu.
+apres fin
+
+perso cassia
+nom Cassia
+role Négociante en cristaux
+entree cassia.fc2_cassia ? quete fc2 active, pas_objectif fc2.cassia, objectif fc2.darvel
+entree cassia.s03_retour ? quete s03 active, objectif s03.darvel
+entree cassia.s03_attente ? quete s03 active
+entree cassia.s03_offre ? quete s03 disponible
+entree cassia.repos
+
+noeud cassia.s03_offre
+dit Cassia | neutre | Darvel garde mes caisses de cristaux sous clé. Sans elles, je ne vends rien, et sans vendre, je ne paie rien !
+dit Cassia | neutre | Allez lui parler. Peut-être qu'il vous écoutera, vous.
+choix Je m'en occupe. -> cassia.s03_oui ! quete s03 acceptee
+choix Pas maintenant. -> fin
+
+noeud cassia.s03_oui
+dit Cassia | sourire | Merci. Darvel, à l'entrepôt des quais.
+apres fin
+
+noeud cassia.s03_attente
+dit Cassia | neutre | Darvel, à l'entrepôt des quais.
+apres fin
+
+noeud cassia.s03_fin0
+dit Cassia | sourire | La moitié... Bien. C'est juste, je suppose.
+apres fin
+
+noeud cassia.s03_fin1
+dit Cassia | sourire | Merci ! Il cédera, il a trop peur des juges.
+apres fin
+
+noeud cassia.s03_fin2
+dit Cassia | sourire | Vous feriez ça ? Je vous rembourserai, je le jure.
+apres fin
+
+noeud cassia.s03_retour
+dit Cassia | neutre | Alors ? Il me rend mes caisses ?
+choix Darvel a raison : payez la moitié. -> cassia.s03_fin0 ! objectif s03.retour ; relation darvel +2 ; relation cassia -1 ; drapeau aeth_s03_darvel
+choix Darvel abuse : je l'ai menacé du Conseil. -> cassia.s03_fin1 ! objectif s03.retour ; relation cassia +2 ; relation darvel -2 ; drapeau aeth_s03_cassia
+choix Je paie la moitié pour vous. (40 pièces) -> cassia.s03_fin2 ! objectif s03.retour ; prend worn_coin 40 ; relation cassia +3 ; relation darvel +1 ; drapeau aeth_s03_paye
+
+noeud cassia.fc2_cassia_r0
+dit Cassia | neutre | Qu'ils fassent un effort, pour une fois.
+apres fin
+
+noeud cassia.fc2_cassia
+dit Cassia | neutre | Je signe si les quais baissent leurs prix d'un dixième.
+choix Je transmettrai. -> cassia.fc2_cassia_r0 ! objectif fc2.cassia
+noeud cassia.repos
+dit Cassia | neutre | La cité tient bon, malgré tout.
+apres fin
+
+perso darvel
+nom Darvel
+role Entreposeur des quais
+entree darvel.s03_darvel ? quete s03 active, pas_objectif s03.darvel
+entree darvel.fc2_darvel ? quete fc2 active, pas_objectif fc2.darvel
+entree darvel.repos
+
+noeud darvel.s03_darvel_r0
+dit Darvel | neutre | Je ne bouge pas d'ici.
+apres fin
+
+noeud darvel.s03_darvel
+dit Darvel | neutre | Elle ne vous a pas tout dit. Trois mois de loyer, et pas une pièce. Ses caisses paient sa dette, c'est la loi.
+dit Darvel | neutre | Si elle me paie la moitié, je lui rends tout. Pas avant.
+choix J'en parlerai à Cassia. -> darvel.s03_darvel_r0 ! objectif s03.darvel
+
+noeud darvel.fc2_darvel_r0
+dit Darvel | neutre | Je n'attends que ça.
+apres fin
+
+noeud darvel.fc2_darvel
+dit Darvel | neutre | Un traité ? Si le Conseil garantit les loyers, je signe.
+choix Je transmettrai. -> darvel.fc2_darvel_r0 ! objectif fc2.darvel
+noeud darvel.repos
+dit Darvel | neutre | Le Puits nous garde encore un peu.
+apres fin
+
+perso tobias
+nom Tobias
+role Apprenti forgeron
+entree tobias.fl2_tobias ? quete fl2 active, pas_objectif fl2.tobias
+entree tobias.s04_retour ? quete s04 active, objectif s04.epee
+entree tobias.s04_attente ? quete s04 active
+entree tobias.s04_offre ? quete s04 disponible
+entree tobias.repos
+
+noeud tobias.s04_offre
+dit Tobias | neutre | Mon maître veut une épée de fer, forgée de bout en bout, sans défaut. Les miennes se fendent à la trempe.
+dit Tobias | neutre | Montrez-moi comment faire : forgez-en une, et je regarderai.
+choix Je m'en occupe. -> tobias.s04_oui ! quete s04 acceptee
+choix Pas maintenant. -> fin
+
+noeud tobias.s04_oui
+dit Tobias | sourire | Merci. Une épée de fer. Vous savez forger, non ?
+apres fin
+
+noeud tobias.s04_attente
+dit Tobias | neutre | Une épée de fer. Vous savez forger, non ?
+apres fin
+
+noeud tobias.s04_fin0
+dit Tobias | sourire | Il verra que j'ai appris. Merci !
+apres fin
+
+noeud tobias.s04_fin1
+dit Tobias | sourire | Vous avez raison : c'est la mienne qu'il doit voir.
+apres fin
+
+noeud tobias.s04_retour
+dit Tobias | neutre | Elle est droite, équilibrée... Je comprends enfin la trempe.
+choix Garde-la pour ton maître. -> tobias.s04_fin0 ! objectif s04.retour ; prend sword 1 ; drapeau aeth_tobias_compagnon
+choix Étudie-la, puis forge la tienne. -> tobias.s04_fin1 ! objectif s04.retour ; relation tobias +1
+
+noeud tobias.fl2_tobias_r0
+dit Tobias | neutre | Alors comptez sur moi.
+apres fin
+
+noeud tobias.fl2_tobias
+dit Tobias | neutre | Une assemblée ? Si les compagnons y ont leur mot, j'y vais.
+choix Ils l'auront. -> tobias.fl2_tobias_r0 ! objectif fl2.tobias
+noeud tobias.repos
+dit Tobias | neutre | Bonne journée, étranger.
+apres fin
+
+perso melya
+nom Melya
+role Jardinière de la serre d'Éther
+entree melya.s05_retour ? quete s05 active, objectif s05.serre, objectif s05.cristal
+entree melya.s05_attente ? quete s05 active
+entree melya.s05_offre ? quete s05 disponible
+entree melya.repos
+
+noeud melya.s05_offre
+dit Melya | neutre | Les plantes de la serre se nourrissent d'Éther. Depuis que le Puits faiblit, mes cristaux sont froids.
+dit Melya | neutre | Un cristal bleu, chargé, suffirait à relancer le cycle.
+choix Je m'en occupe. -> melya.s05_oui ! quete s05 acceptee
+choix Pas maintenant. -> fin
+
+noeud melya.s05_oui
+dit Melya | sourire | Merci. Un cristal bleu, et la serre revit.
+apres fin
+
+noeud melya.s05_attente
+dit Melya | neutre | Un cristal bleu, et la serre revit.
+apres fin
+
+noeud melya.s05_fin0
+dit Melya | sourire | La serre nourrira tout le quartier cet hiver.
+apres fin
+
+noeud melya.s05_retour
+dit Melya | neutre | Regardez : les feuilles se redressent déjà.
+choix Voici le cristal. -> melya.s05_fin0 ! objectif s05.retour ; prend crystal_blue 1 ; drapeau aeth_serre_restauree
+noeud melya.repos
+dit Melya | neutre | La cité tient bon, malgré tout.
+apres fin
+
+perso elise_garde
+nom Élise
+role Lieutenante du poste de garde
+entree elise_garde.fo4_elise ? quete fo4 active, pas_objectif fo4.elise
+entree elise_garde.s06_retour ? quete s06 active, objectif s06.bastion, objectif s06.darius
+entree elise_garde.s06_attente ? quete s06 active
+entree elise_garde.s06_offre ? quete s06 disponible
+entree elise_garde.repos
+
+noeud elise_garde.s06_offre
+dit Élise | neutre | Darius n'est pas rentré de sa ronde au bastion. Trois jours. Les contrebandiers passent par là, la nuit.
+dit Élise | neutre | Retrouvez-le. Vivant, si c'est encore possible.
+choix Je m'en occupe. -> elise_garde.s06_oui ! quete s06 acceptee
+choix Pas maintenant. -> fin
+
+noeud elise_garde.s06_oui
+dit Élise | sourire | Merci. Le bastion, au nord-est. Faites vite.
+apres fin
+
+noeud elise_garde.s06_attente
+dit Élise | neutre | Le bastion, au nord-est. Faites vite.
+apres fin
+
+noeud elise_garde.s06_fin0
+dit Élise | sourire | Je ferai mon rapport. Merci d'y être allé.
+apres fin
+
+noeud elise_garde.s06_retour
+dit Élise | neutre | Alors ? Darius ?
+choix Je vous ai dit ce qui s'est passé. -> elise_garde.s06_fin0 ! objectif s06.retour
+
+noeud elise_garde.fo4_elise_r0
+dit Élise | neutre | Merci de m'écouter.
+apres fin
+
+noeud elise_garde.fo4_elise
+dit Élise | neutre | Il avait dix ans et volait du pain. Je ne suis pas devenue garde pour enfermer des enfants.
+choix Je comprends. -> elise_garde.fo4_elise_r0 ! objectif fo4.elise
+noeud elise_garde.repos
+dit Élise | neutre | La cité tient bon, malgré tout.
+apres fin
+
+perso darius
+nom Darius
+role Soldat des Gardiens, porté disparu
+entree darius.s06_darius ? quete s06 active, pas_objectif s06.darius, objectif s06.bastion
+entree darius.repos
+
+noeud darius.s06_darius_r0
+dit Darius | neutre | Merci... Ilse doit être morte d'inquiétude.
+apres fin
+
+noeud darius.s06_darius_r1
+dit Darius | neutre | Allez... Je tiendrai.
+apres fin
+
+noeud darius.s06_darius
+dit Darius | neutre | Vous... Ils m'ont laissé pour mort. Ma jambe... Je ne peux pas marcher.
+dit Darius | neutre | Ils sont partis vers les quais avec leurs caisses. Si vous les suivez maintenant, vous les tenez.
+choix Je vous ramène d'abord. Les caisses attendront. -> darius.s06_darius_r0 ! objectif s06.darius ; drapeau aeth_darius_sauve
+choix Je les poursuis, et je reviens vous chercher. -> darius.s06_darius_r1 ! objectif s06.darius ; drapeau aeth_darius_mort ; drapeau aeth_contrebande_saisie ; retire darius ; place veuve_darius ; note À votre retour, Darius ne respire plus. La caisse saisie prouve tout, mais elle ne le ramènera pas.
+noeud darius.repos
+dit Darius | neutre | Bonne journée, étranger.
+apres fin
+
+perso aldric
+nom Aldric
+role Archiviste de l'administration
+entree aldric.s07_retour ? quete s07 active, objectif s07.atelier, objectif s07.nexus
+entree aldric.s08_retour ? quete s08 active, objectif s08.corvin
+entree aldric.s07_attente ? quete s07 active
+entree aldric.s08_attente ? quete s08 active
+entree aldric.s07_offre ? quete s07 disponible
+entree aldric.s08_offre ? quete s08 disponible
+entree aldric.repos
+
+noeud aldric.s07_offre
+dit Aldric | neutre | Les anciens registres le disent : NEXUS tenait les archives d'avant le Conseil. Tout ce que les puissants ont voulu effacer.
+dit Aldric | neutre | Sa mémoire est corrompue. On peut la restaurer, au risque de réveiller ce qui l'a fait dérailler. Ou l'effacer pour de bon.
+choix Je m'en occupe. -> aldric.s07_oui ! quete s07 acceptee
+choix Pas maintenant. -> fin
+
+noeud aldric.s07_oui
+dit Aldric | sourire | Merci. NEXUS, à l'atelier d'automates de la Forge.
+apres fin
+
+noeud aldric.s07_attente
+dit Aldric | neutre | NEXUS, à l'atelier d'automates de la Forge.
+apres fin
+
+noeud aldric.s07_fin0
+dit Aldric | sourire | Alors les archives se rouvrent, ou se ferment pour toujours. Vous l'avez décidé.
+apres fin
+
+noeud aldric.s07_retour
+dit Aldric | neutre | Qu'avez-vous fait ?
+choix C'est fait. -> aldric.s07_fin0 ! objectif s07.retour
+
+noeud aldric.s08_offre
+dit Aldric | neutre | Des procès-verbaux du Conseil, cachés à la grande bibliothèque. Ce qu'ils disent du Puits suffirait à vider les rues... ou à les remplir.
+dit Aldric | neutre | Corvin, le bibliothécaire, sait où ils sont.
+choix Je m'en occupe. -> aldric.s08_oui ! quete s08 acceptee
+choix Pas maintenant. -> fin
+
+noeud aldric.s08_oui
+dit Aldric | sourire | Merci. Corvin, à la grande bibliothèque.
+apres fin
+
+noeud aldric.s08_attente
+dit Aldric | neutre | Corvin, à la grande bibliothèque.
+apres fin
+
+noeud aldric.s08_fin0
+dit Aldric | sourire | Les placards seront aux portes demain. Espérons que la colère reste juste.
+apres fin
+
+noeud aldric.s08_fin1
+dit Aldric | sourire | Je les mets sous clé. Vous portez ce choix avec moi.
+apres fin
+
+noeud aldric.s08_retour
+dit Aldric | neutre | Vous les avez ? Que fait-on ?
+choix On les rend publics. Le peuple a le droit de savoir. -> aldric.s08_fin0 ! objectif s08.retour ; drapeau aeth_archives_revelees ; rumeur Des procès-verbaux du Conseil circulent dans la ville basse : le Puits faiblissait depuis vingt ans.
+choix On les garde. Une émeute ferait plus de mal que le secret. -> aldric.s08_fin1 ! objectif s08.retour ; drapeau aeth_archives_gardees
+noeud aldric.repos
+dit Aldric | neutre | Revenez quand vous voulez.
+apres fin
+
+perso varek
+nom Varek
+role Contrebandier de la ville basse
+entree varek.s09_varek ? quete s09 active, pas_objectif s09.varek, objectif s09.entrepot
+entree varek.repos
+
+noeud varek.s09_varek_r0
+dit Varek | neutre | La garde ? Jamais !
+apres fin
+
+noeud varek.s09_varek_r1
+dit Varek | neutre | Tu es un drôle de justicier. Adieu.
+apres fin
+
+noeud varek.s09_varek_r2
+dit Varek | neutre | Voilà qui est parlé. Cinquante pièces, et on ne s'est jamais vus.
+apres fin
+
+noeud varek.s09_varek
+dit Varek | neutre | Tiens, l'étranger. Tu as trouvé mes caisses ? Dommage.
+dit Varek | neutre | Je vends ce que le Conseil vole lui-même. Je fais juste moins de discours.
+choix Tu vas répondre devant la garde. -> varek.s09_varek_r0 ! objectif s09.varek ; drapeau aeth_varek_mort ; retire varek ; note Varek tire une lame et se jette sur vous. Vous êtes plus rapide. Il ne se relève pas.
+choix Pars, et ne reviens jamais. -> varek.s09_varek_r1 ! objectif s09.varek ; drapeau aeth_varek_parti ; retire varek
+choix Combien pour mon silence ? -> varek.s09_varek_r2 ! objectif s09.varek ; donne worn_coin 50 ; drapeau aeth_varek_complice
+noeud varek.repos
+dit Varek | neutre | Bonne journée, étranger.
+apres fin
+
+perso maelis
+nom Maelis
+role Guérisseuse, malade du cristal
+entree maelis.s10_retour ? quete s10 active, objectif s10.labo, objectif s10.eclat
+entree maelis.s10_attente ? quete s10 active
+entree maelis.s10_offre ? quete s10 disponible
+entree maelis.repos
+
+noeud maelis.s10_offre
+dit Maelis | neutre | Le cristal gagne mes veines. Je l'ai attrapé en soignant les rescapés des Terres.
+dit Maelis | neutre | Les recherches interdites du laboratoire parlaient d'un remède : un éclat du Néant, dissous. C'est un remède... ou un poison.
+choix Je m'en occupe. -> maelis.s10_oui ! quete s10 acceptee
+choix Pas maintenant. -> fin
+
+noeud maelis.s10_oui
+dit Maelis | sourire | Merci. Un éclat du Néant. Les créatures des Terres en portent.
+apres fin
+
+noeud maelis.s10_attente
+dit Maelis | neutre | Un éclat du Néant. Les créatures des Terres en portent.
+apres fin
+
+noeud maelis.s10_fin0
+dit Maelis | sourire | Le froid recule... Je vis. Mais ces recherches existent toujours.
+apres fin
+
+noeud maelis.s10_fin1
+dit Maelis | sourire | Je comprends... Brûlez tout. Promettez-moi que personne d'autre ne s'en servira.
+apres fin
+
+noeud maelis.s10_retour
+dit Maelis | neutre | Vous l'avez... Alors, qu'en fait-on ?
+choix On garde les recherches, et je vous soigne. -> maelis.s10_fin0 ! objectif s10.retour ; prend eclat_neant 1 ; drapeau aeth_maelis_sauvee ; drapeau aeth_recherche_gardee
+choix Ces recherches doivent disparaître, même pour vous. -> maelis.s10_fin1 ! objectif s10.retour ; prend eclat_neant 1 ; drapeau aeth_maelis_morte ; drapeau aeth_recherches_detruites ; retire maelis ; note Maelis s'éteint à l'aube, à l'hôpital. Ses élèves continuent de soigner les rescapés.
+noeud maelis.repos
+dit Maelis | neutre | Bonne journée, étranger.
+apres fin
+
+perso ronan
+nom Ronan
+role Directeur du théâtre et de ses joutes
+entree ronan.s01_ronan ? quete s01 active, pas_objectif s01.ronan, objectif s01.theatre
+entree ronan.fl3_ronan ? quete fl3 active, pas_objectif fl3.ronan
+entree ronan.s11_retour ? quete s11 active, objectif s11.joute
+entree ronan.s11_attente ? quete s11 active
+entree ronan.s11_offre ? quete s11 disponible
+entree ronan.repos
+
+noeud ronan.s01_ronan_r0
+dit Ronan | neutre | Marché conclu. Il sera content.
+apres fin
+
+noeud ronan.s01_ronan_r1
+dit Ronan | neutre | Bon, bon. Inutile de hausser le ton.
+apres fin
+
+noeud ronan.s01_ronan
+dit Ronan | neutre | Un pendentif bleu ? Un de mes figurants l'a ramassé sous les gradins. Il comptait le revendre, je crois.
+dit Ronan | neutre | Je peux vous le rendre. Mais il a fait l'effort de le garder propre, vous voyez.
+choix Je paie ce qu'il demande. (20 pièces) -> ronan.s01_ronan_r0 ! objectif s01.ronan ; prend worn_coin 20 ; drapeau aeth_s01_paye
+choix Ce n'est pas à lui. Rendez-le. -> ronan.s01_ronan_r1 ! objectif s01.ronan ; relation ronan -1
+
+noeud ronan.s11_offre
+dit Ronan | neutre | Les gens ont besoin de spectacle, avec la crise. Mes joutes remplissent la salle.
+dit Ronan | neutre | Montez sur la scène : deux combattants vous attendent. La foule paie double pour un étranger.
+choix Je m'en occupe. -> ronan.s11_oui ! quete s11 acceptee
+choix Pas maintenant. -> fin
+
+noeud ronan.s11_oui
+dit Ronan | sourire | Merci. La scène du théâtre vous attend.
+apres fin
+
+noeud ronan.s11_attente
+dit Ronan | neutre | La scène du théâtre vous attend.
+apres fin
+
+noeud ronan.s11_fin0
+dit Ronan | sourire | La voici, et une place réservée à vie.
+apres fin
+
+noeud ronan.s11_retour
+dit Ronan | neutre | Quelle joute ! La salle hurlait encore.
+choix Ma part, s'il vous plaît. -> ronan.s11_fin0 ! objectif s11.retour ; drapeau aeth_champion
+
+noeud ronan.fl3_ronan_r0
+dit Ronan | neutre | Ne cassez pas les fauteuils.
+apres fin
+
+noeud ronan.fl3_ronan
+dit Ronan | neutre | Le Conseil me fermera. Mais une salle vide ne nourrit personne non plus... D'accord.
+choix Merci. -> ronan.fl3_ronan_r0 ! objectif fl3.ronan
+noeud ronan.repos
+dit Ronan | neutre | Revenez quand vous voulez.
+apres fin
+
+perso odile
+nom Odile
+role Ingénieure de la station de distribution
+entree odile.s12_retour ? quete s12 active, objectif s12.achat
+entree odile.s13_retour ? quete s13 active, objectif s13.station, objectif s13.cuivre
+entree odile.s12_attente ? quete s12 active
+entree odile.s13_attente ? quete s13 active
+entree odile.s12_offre ? quete s12 disponible
+entree odile.s13_offre ? quete s13 disponible
+entree odile.repos
+
+noeud odile.s12_offre
+dit Odile | neutre | Un étranger qui veut rester ? Il y a des maisons à vendre, un poteau devant chacune. Achetez-en une, et je vous inscris au registre.
+dit Odile | neutre | Une maison, ici, c'est un droit de cité.
+choix Je m'en occupe. -> odile.s12_oui ! quete s12 acceptee
+choix Pas maintenant. -> fin
+
+noeud odile.s12_oui
+dit Odile | sourire | Merci. Achetez une habitation, puis revenez me voir.
+apres fin
+
+noeud odile.s12_attente
+dit Odile | neutre | Achetez une habitation, puis revenez me voir.
+apres fin
+
+noeud odile.s12_fin0
+dit Odile | sourire | Le registre vous donne droit aux fontaines et au marché, comme tout le monde.
+apres fin
+
+noeud odile.s12_retour
+dit Odile | neutre | Bienvenue chez vous, citoyen.
+choix Merci. -> odile.s12_fin0 ! objectif s12.retour ; drapeau aeth_citoyen
+
+noeud odile.s13_offre
+dit Odile | neutre | Les conduits des réverbères sont rongés. Il me faut du cuivre pour les refaire.
+dit Odile | neutre | Rapportez-moi un lingot, et les avenues retrouveront leur lumière.
+choix Je m'en occupe. -> odile.s13_oui ! quete s13 acceptee
+choix Pas maintenant. -> fin
+
+noeud odile.s13_oui
+dit Odile | sourire | Merci. Un lingot de cuivre, à la station.
+apres fin
+
+noeud odile.s13_attente
+dit Odile | neutre | Un lingot de cuivre, à la station.
+apres fin
+
+noeud odile.s13_fin0
+dit Odile | sourire | Ce soir, les avenues seront éclairées.
+apres fin
+
+noeud odile.s13_retour
+dit Odile | neutre | Voilà de quoi refaire trois conduits.
+choix Il est à vous. -> odile.s13_fin0 ! objectif s13.retour ; prend copper_ingot 1 ; drapeau aeth_lumieres
+noeud odile.repos
+dit Odile | neutre | Revenez quand vous voulez.
+apres fin
+
+perso selene
+nom Sélène
+role Gardienne du mausolée
+entree selene.s14_retour ? quete s14 active, objectif s14.mausolee, objectif s14.temple, objectif s14.sanctuaire
+entree selene.s14_attente ? quete s14 active
+entree selene.s14_offre ? quete s14 disponible
+entree selene.repos
+
+noeud selene.s14_offre
+dit Sélène | neutre | Des silhouettes de lumière, la nuit. Des gens morts depuis cent ans, qui marchent dans la ville.
+dit Sélène | neutre | On en voit au mausolée, au grand temple et au petit sanctuaire. Allez les voir : je veux comprendre ce qu'elles cherchent.
+choix Je m'en occupe. -> selene.s14_oui ! quete s14 acceptee
+choix Pas maintenant. -> fin
+
+noeud selene.s14_oui
+dit Sélène | sourire | Merci. Le mausolée, le grand temple, le petit sanctuaire.
+apres fin
+
+noeud selene.s14_attente
+dit Sélène | neutre | Le mausolée, le grand temple, le petit sanctuaire.
+apres fin
+
+noeud selene.s14_fin0
+dit Sélène | sourire | Alors ce sont ses souvenirs à lui. Le Puits se souvient de ceux qui l'ont bâti.
+apres fin
+
+noeud selene.s14_retour
+dit Sélène | neutre | Qu'ont-elles montré ?
+choix Elles refont tous le même chemin : vers le Puits. -> selene.s14_fin0 ! objectif s14.retour ; codex projections
+noeud selene.repos
+dit Sélène | neutre | Revenez quand vous voulez.
+apres fin
+
+perso corvin
+nom Corvin
+role Bibliothécaire et collectionneur
+entree corvin.s08_corvin ? quete s08 active, pas_objectif s08.corvin
+entree corvin.s15_retour ? quete s15 active, objectif s15.cristal
+entree corvin.s15_attente ? quete s15 active
+entree corvin.s15_offre ? quete s15 disponible
+entree corvin.repos
+
+noeud corvin.s08_corvin_r0
+dit Corvin | neutre | Soyez prudent.
+apres fin
+
+noeud corvin.s08_corvin
+dit Corvin | neutre | Les procès-verbaux ? Au fond de la réserve, derrière les traités de géométrie. Personne n'y va jamais.
+dit Corvin | neutre | Prenez-les. Mais réfléchissez à ce que vous en ferez.
+choix Merci. -> corvin.s08_corvin_r0 ! objectif s08.corvin
+
+noeud corvin.s15_offre
+dit Corvin | neutre | Un cristal rose, taillé par les anciens jardiniers. On n'en trouve presque plus.
+dit Corvin | neutre | Rapportez-m'en un, et vous aurez ce que vous voudrez de ma réserve.
+choix Je m'en occupe. -> corvin.s15_oui ! quete s15 acceptee
+choix Pas maintenant. -> fin
+
+noeud corvin.s15_oui
+dit Corvin | sourire | Merci. Un cristal rose.
+apres fin
+
+noeud corvin.s15_attente
+dit Corvin | neutre | Un cristal rose.
+apres fin
+
+noeud corvin.s15_fin0
+dit Corvin | sourire | Prenez ces livres : les plus rares de ma réserve.
+apres fin
+
+noeud corvin.s15_retour
+dit Corvin | neutre | Magnifique. Il ira dans la vitrine des anciens jardins.
+choix Le voici. -> corvin.s15_fin0 ! objectif s15.retour ; prend crystal_pink 1
+noeud corvin.repos
+dit Corvin | neutre | Bonne journée, étranger.
+apres fin
+
+perso pio
+nom Pio
+role Réparateur d'automates
+entree pio.fk5_pio ? quete fk5 active, pas_objectif fk5.pio, objectif fk5.cuivre
+entree pio.s16_retour ? quete s16 active, objectif s16.manufacture, objectif s16.gaspard, objectif s16.cuivre
+entree pio.s16_attente ? quete s16 active
+entree pio.s16_offre ? quete s16 disponible
+entree pio.repos
+
+noeud pio.s16_offre
+dit Pio | neutre | Les automates de la manufacture sont à l'arrêt. Il me faut du cuivre, et l'accord de Gaspard, le contremaître.
+dit Pio | neutre | Lio, mon apprenti, vous montrera le chemin.
+choix Je m'en occupe. -> pio.s16_oui ! quete s16 acceptee
+choix Pas maintenant. -> fin
+
+noeud pio.s16_oui
+dit Pio | sourire | Merci. Du cuivre, et l'accord de Gaspard.
+apres fin
+
+noeud pio.s16_attente
+dit Pio | neutre | Du cuivre, et l'accord de Gaspard.
+apres fin
+
+noeud pio.s16_fin0
+dit Pio | sourire | Les trois tournent de nouveau. La manufacture reprend demain.
+apres fin
+
+noeud pio.s16_retour
+dit Pio | neutre | Du cuivre, et Gaspard d'accord ? Vous faites des miracles.
+choix Au travail. -> pio.s16_fin0 ! objectif s16.retour ; prend copper_ingot 1 ; drapeau aeth_automates_repares
+
+noeud pio.fk5_pio_r0
+dit Pio | neutre | Le premier porteur sera prêt dans un mois.
+apres fin
+
+noeud pio.fk5_pio
+dit Pio | neutre | Le Savoir me finance ? Alors au travail !
+choix Voici le cuivre. -> pio.fk5_pio_r0 ! objectif fk5.pio ; prend copper_ingot 1
+noeud pio.repos
+dit Pio | neutre | Bonne journée, étranger.
+apres fin
+
+perso hanna
+nom Hanna
+role Aubergiste
+entree hanna.s09_retour ? quete s09 active, objectif s09.entrepot, objectif s09.varek
+entree hanna.s17_retour ? quete s17 active, objectif s17.ferme, objectif s17.fenn, objectif s17.residence
+entree hanna.s09_attente ? quete s09 active
+entree hanna.s17_attente ? quete s17 active
+entree hanna.s09_offre ? quete s09 disponible
+entree hanna.s17_offre ? quete s17 disponible
+entree hanna.repos
+
+noeud hanna.s09_offre
+dit Hanna | neutre | Des cristaux du Puits, vendus dans ma salle, sous mon nez. Si la garde l'apprend, c'est moi qu'on fermera.
+dit Hanna | neutre | On dit que ça passe par l'entrepôt des quais. Et qu'un certain Varek tient le commerce.
+choix Je m'en occupe. -> hanna.s09_oui ! quete s09 acceptee
+choix Pas maintenant. -> fin
+
+noeud hanna.s09_oui
+dit Hanna | sourire | Merci. L'entrepôt, puis Varek.
+apres fin
+
+noeud hanna.s09_attente
+dit Hanna | neutre | L'entrepôt, puis Varek.
+apres fin
+
+noeud hanna.s09_fin0
+dit Hanna | sourire | Vous me sauvez la mise. Votre chambre est gratuite, quand vous voulez.
+apres fin
+
+noeud hanna.s09_retour
+dit Hanna | neutre | Alors ? Ma salle est propre ?
+choix C'est réglé. -> hanna.s09_fin0 ! objectif s09.retour
+
+noeud hanna.s17_offre
+dit Hanna | neutre | Un voyageur est mort dans ma chambre du fond, l'hiver dernier. Il avait une lettre pour sa famille, une ferme du sud.
+dit Hanna | neutre | Fenn, aux fermes, connaît tout le monde là-bas.
+choix Je m'en occupe. -> hanna.s17_oui ! quete s17 acceptee
+choix Pas maintenant. -> fin
+
+noeud hanna.s17_oui
+dit Hanna | sourire | Merci. Les fermes, et Fenn.
+apres fin
+
+noeud hanna.s17_attente
+dit Hanna | neutre | Les fermes, et Fenn.
+apres fin
+
+noeud hanna.s17_fin0
+dit Hanna | sourire | Alors il est rentré chez lui, d'une certaine façon.
+apres fin
+
+noeud hanna.s17_retour
+dit Hanna | neutre | Vous l'avez trouvée ?
+choix Elle a sa lettre. -> hanna.s17_fin0 ! objectif s17.retour
+noeud hanna.repos
+dit Hanna | neutre | Bonne journée, étranger.
+apres fin
+
+perso gaspard
+nom Gaspard
+role Contremaître de la manufacture
+entree gaspard.s16_gaspard ? quete s16 active, pas_objectif s16.gaspard, objectif s16.manufacture
+entree gaspard.fl2_gaspard ? quete fl2 active, pas_objectif fl2.gaspard, objectif fl2.tobias
+entree gaspard.s18_retour ? quete s18 active, objectif s18.pierre, objectif s18.marbre
+entree gaspard.s18_attente ? quete s18 active
+entree gaspard.s18_offre ? quete s18 disponible
+entree gaspard.repos
+
+noeud gaspard.s16_gaspard_r0
+dit Gaspard | neutre | Alors c'est d'accord.
+apres fin
+
+noeud gaspard.s16_gaspard
+dit Gaspard | neutre | Pio ? Il a cassé le dernier qu'il a réparé. Enfin... Si vous répondez de lui, qu'il vienne.
+choix J'en réponds. -> gaspard.s16_gaspard_r0 ! objectif s16.gaspard
+
+noeud gaspard.s18_offre
+dit Gaspard | neutre | La façade tient par habitude. Il me faut de la brique de pierre et du marbre aethérien.
+dit Gaspard | neutre | Si on attend, elle tombera sur quelqu'un.
+choix Je m'en occupe. -> gaspard.s18_oui ! quete s18 acceptee
+choix Pas maintenant. -> fin
+
+noeud gaspard.s18_oui
+dit Gaspard | sourire | Merci. De la brique et du marbre aethérien.
+apres fin
+
+noeud gaspard.s18_attente
+dit Gaspard | neutre | De la brique et du marbre aethérien.
+apres fin
+
+noeud gaspard.s18_fin0
+dit Gaspard | sourire | La manufacture est sauvée.
+apres fin
+
+noeud gaspard.s18_retour
+dit Gaspard | neutre | Ça suffira pour la façade et le portail.
+choix Prenez-les. (32 briques, 16 marbres) -> gaspard.s18_fin0 ! objectif s18.retour ; prend stone_bricks 32 ; prend aether_marble 16 ; drapeau aeth_manufacture_relevee
+
+noeud gaspard.fl2_gaspard_r0
+dit Gaspard | neutre | Bien.
+apres fin
+
+noeud gaspard.fl2_gaspard
+dit Gaspard | neutre | J'ai trois cents ouvriers. S'ils votent, je viens.
+choix Ils voteront. -> gaspard.fl2_gaspard_r0 ! objectif fl2.gaspard
+noeud gaspard.repos
+dit Gaspard | neutre | Bonne journée, étranger.
+apres fin
+
+perso eryon
+nom Eryon
+role Chercheur de l'académie
+entree eryon.s20_retour ? quete s20 active, objectif s20.terres, objectif s20.eclat
+entree eryon.s20_attente ? quete s20 active
+entree eryon.s20_offre ? quete s20 disponible
+entree eryon.repos
+
+noeud eryon.s20_offre
+dit Eryon | neutre | Les anomalies des Terres sont des déchirures qui marchent. Si j'en comprends une, je comprends le Néant.
+dit Eryon | neutre | Rapportez-moi un éclat. Je saurai quoi en faire.
+choix Je m'en occupe. -> eryon.s20_oui ! quete s20 acceptee
+choix Pas maintenant. -> fin
+
+noeud eryon.s20_oui
+dit Eryon | sourire | Merci. Un éclat d'une anomalie des Terres.
+apres fin
+
+noeud eryon.s20_attente
+dit Eryon | neutre | Un éclat d'une anomalie des Terres.
+apres fin
+
+noeud eryon.s20_fin0
+dit Eryon | sourire | Merci. Je vous dirai ce que j'y trouve.
+apres fin
+
+noeud eryon.s20_fin1
+dit Eryon | sourire | Vous avez peut-être raison... J'étais pressé.
+apres fin
+
+noeud eryon.s20_retour
+dit Eryon | neutre | Un éclat entier... Je pourrais l'ouvrir dès ce soir.
+choix Étudiez-le. La connaissance vaut le risque. -> eryon.s20_fin0 ! objectif s20.retour ; prend eclat_neant 1 ; drapeau aeth_eryon_mort ; retire eryon ; place frere_eryon ; note Le lendemain, l'académie est fermée. L'éclat s'est ouvert pendant la nuit, et Eryon n'en est pas sorti.
+choix Je le détruis. Personne ne doit l'ouvrir. -> eryon.s20_fin1 ! objectif s20.retour ; prend eclat_neant 1 ; drapeau aeth_eclat_detruit
+noeud eryon.repos
+dit Eryon | neutre | La cité tient bon, malgré tout.
+apres fin
+
+perso ysolde
+nom Ysolde
+role Prêtresse du grand temple
+entree ysolde.s19_retour ? quete s19 active, objectif s19.chambre
+entree ysolde.s19_attente ? quete s19 active
+entree ysolde.s19_offre ? quete s19 disponible
+entree ysolde.repos
+
+noeud ysolde.s19_offre
+dit Ysolde | neutre | Les fondateurs ont caché une gemme sous la ville, derrière un mur qui ne tient plus. La crypte des galeries, dit le texte.
+dit Ysolde | neutre | Allez-y. Ce qu'il y a dans la chambre vous revient ; dites-moi seulement si la gemme y est.
+choix Je m'en occupe. -> ysolde.s19_oui ! quete s19 acceptee
+choix Pas maintenant. -> fin
+
+noeud ysolde.s19_oui
+dit Ysolde | sourire | Merci. La crypte, au fond des galeries.
+apres fin
+
+noeud ysolde.s19_attente
+dit Ysolde | neutre | La crypte, au fond des galeries.
+apres fin
+
+noeud ysolde.s19_fin0
+dit Ysolde | sourire | Alors le texte disait vrai. Les fondateurs l'ont brisée eux-mêmes, pour que personne ne s'en serve.
+apres fin
+
+noeud ysolde.s19_retour
+dit Ysolde | neutre | La gemme ?
+choix Brisée, mais là. -> ysolde.s19_fin0 ! objectif s19.retour ; codex gemme
+noeud ysolde.repos
+dit Ysolde | neutre | La cité tient bon, malgré tout.
+apres fin
+
+perso intendant
+nom Maxence
+role Intendant du Conseil de l'Éternité
+entree intendant.fc1_retour ? quete fc1 active, objectif fc1.halle, objectif fc1.quais
+entree intendant.fc2_retour ? quete fc2 active, objectif fc2.darvel, objectif fc2.cassia
+entree intendant.fc3_retour ? quete fc3 active, objectif fc3.archives, objectif fc3.or
+entree intendant.fc4_retour ? quete fc4 active, objectif fc4.brennos
+entree intendant.fc5_retour ? quete fc5 active, objectif fc5.bastion
+entree intendant.fc1_attente ? quete fc1 active
+entree intendant.fc2_attente ? quete fc2 active
+entree intendant.fc3_attente ? quete fc3 active
+entree intendant.fc4_attente ? quete fc4 active
+entree intendant.fc5_attente ? quete fc5 active
+entree intendant.fc1_offre ? quete fc1 disponible
+entree intendant.fc2_offre ? quete fc2 disponible
+entree intendant.fc3_offre ? quete fc3 disponible
+entree intendant.fc4_offre ? quete fc4 disponible
+entree intendant.fc5_offre ? quete fc5 disponible
+entree intendant.repos
+
+noeud intendant.fc1_offre
+dit Maxence | neutre | Le commerce fait vivre la cité. Les caravanes ne passent plus entre la halle et les quais.
+dit Maxence | neutre | Inspectez la route : la halle marchande, puis l'entrepôt.
+choix Je m'en occupe. -> intendant.fc1_oui ! quete fc1 acceptee
+choix Pas maintenant. -> fin
+
+noeud intendant.fc1_oui
+dit Maxence | sourire | Merci. La halle, puis l'entrepôt des quais.
+apres fin
+
+noeud intendant.fc1_attente
+dit Maxence | neutre | La halle, puis l'entrepôt des quais.
+apres fin
+
+noeud intendant.fc1_fin0
+dit Maxence | sourire | Le Conseil les paiera. La prospérité est à ce prix.
+apres fin
+
+noeud intendant.fc1_retour
+dit Maxence | neutre | Alors, ces routes ?
+choix Elles sont praticables. Il faut des escortes. -> intendant.fc1_fin0 ! objectif fc1.retour ; drapeau aeth_routes
+
+noeud intendant.fc2_offre
+dit Maxence | neutre | Darvel et Cassia, les quais et la halle : s'ils rompent, les prix doublent.
+dit Maxence | neutre | Parlez à l'un et à l'autre. Revenez avec des conditions.
+choix Je m'en occupe. -> intendant.fc2_oui ! quete fc2 acceptee
+choix Pas maintenant. -> fin
+
+noeud intendant.fc2_oui
+dit Maxence | sourire | Merci. Darvel, puis Cassia.
+apres fin
+
+noeud intendant.fc2_attente
+dit Maxence | neutre | Darvel, puis Cassia.
+apres fin
+
+noeud intendant.fc2_fin0
+dit Maxence | sourire | Raisonnable. Le traité sera signé demain.
+apres fin
+
+noeud intendant.fc2_retour
+dit Maxence | neutre | Leurs conditions ?
+choix Le Conseil garantit les loyers, les quais baissent leurs prix. -> intendant.fc2_fin0 ! objectif fc2.retour ; drapeau aeth_traite
+
+noeud intendant.fc3_offre
+dit Maxence | neutre | De l'or ancien manque au trésor. Les registres des archives disent où il est passé.
+dit Maxence | neutre | Rapportez-moi ce que vous trouverez, et de l'or ancien si vous en trouvez.
+choix Je m'en occupe. -> intendant.fc3_oui ! quete fc3 acceptee
+choix Pas maintenant. -> fin
+
+noeud intendant.fc3_oui
+dit Maxence | sourire | Merci. Les archives, puis l'or.
+apres fin
+
+noeud intendant.fc3_attente
+dit Maxence | neutre | Les archives, puis l'or.
+apres fin
+
+noeud intendant.fc3_fin0
+dit Maxence | sourire | Le Conseil n'oubliera pas.
+apres fin
+
+noeud intendant.fc3_retour
+dit Maxence | neutre | Alors, ce trésor ?
+choix Le voici. -> intendant.fc3_fin0 ! objectif fc3.retour ; prend aether_gold 4
+
+noeud intendant.fc4_offre
+dit Maxence | neutre | Brennos réclame le siège de son père. C'est un bon maître d'œuvre, mais un héritier n'est pas un élu.
+dit Maxence | neutre | Parlez-lui. Puis dites-moi ce qu'il faut faire.
+choix Je m'en occupe. -> intendant.fc4_oui ! quete fc4 acceptee
+choix Pas maintenant. -> fin
+
+noeud intendant.fc4_oui
+dit Maxence | sourire | Merci. Brennos, aux résidences.
+apres fin
+
+noeud intendant.fc4_attente
+dit Maxence | neutre | Brennos, aux résidences.
+apres fin
+
+noeud intendant.fc4_fin0
+dit Maxence | sourire | La tradition sera respectée.
+apres fin
+
+noeud intendant.fc4_fin1
+dit Maxence | sourire | Le Conseil n'aime pas ça. Mais je le proposerai.
+apres fin
+
+noeud intendant.fc4_retour
+dit Maxence | neutre | Votre avis ?
+choix Qu'il hérite : il connaît la ville. -> intendant.fc4_fin0 ! objectif fc4.retour ; drapeau aeth_heritier_siege ; relation brennos +2
+choix Qu'on élise : le quartier choisira. -> intendant.fc4_fin1 ! objectif fc4.retour ; drapeau aeth_siege_elu ; relation orvann +3
+
+noeud intendant.fc5_offre
+dit Maxence | neutre | La stabilité a un prix : des privilèges pour ceux qui tiennent la cité.
+dit Maxence | neutre | Allez au bastion : les officiers doivent l'entendre de vous.
+choix Je m'en occupe. -> intendant.fc5_oui ! quete fc5 acceptee
+choix Pas maintenant. -> fin
+
+noeud intendant.fc5_oui
+dit Maxence | sourire | Merci. Le bastion.
+apres fin
+
+noeud intendant.fc5_attente
+dit Maxence | neutre | Le bastion.
+apres fin
+
+noeud intendant.fc5_fin0
+dit Maxence | sourire | Alors la cité tiendra. Elle sera moins juste, mais elle tiendra.
+apres fin
+
+noeud intendant.fc5_fin1
+dit Maxence | sourire | Vous jouez un jeu dangereux. Mais je vous ai demandé votre avis.
+apres fin
+
+noeud intendant.fc5_retour
+dit Maxence | neutre | Les officiers ?
+choix Ils suivront. Les privilèges seront maintenus. -> intendant.fc5_fin0 ! objectif fc5.retour ; drapeau aeth_privileges
+choix J'ai plaidé pour qu'on les réduise. -> intendant.fc5_fin1 ! objectif fc5.retour ; drapeau aeth_privileges_reduits ; relation orvann +3
+noeud intendant.repos
+dit Maxence | neutre | Le Puits nous garde encore un peu.
+apres fin
+
+perso veilleur
+nom Ilona
+role Veilleuse des Héritiers du Savoir
+entree veilleur.ft4_ilona ? quete ft4 active, pas_objectif ft4.ilona
+entree veilleur.fk1_retour ? quete fk1 active, objectif fk1.station, objectif fk1.cristal
+entree veilleur.fk2_retour ? quete fk2 active, objectif fk2.tamsin, objectif fk2.terres
+entree veilleur.fk3_retour ? quete fk3 active, objectif fk3.bibliotheque, objectif fk3.livres
+entree veilleur.fk4_retour ? quete fk4 active, objectif fk4.labo
+entree veilleur.fk5_retour ? quete fk5 active, objectif fk5.cuivre, objectif fk5.pio
+entree veilleur.fk1_attente ? quete fk1 active
+entree veilleur.fk2_attente ? quete fk2 active
+entree veilleur.fk3_attente ? quete fk3 active
+entree veilleur.fk4_attente ? quete fk4 active
+entree veilleur.fk5_attente ? quete fk5 active
+entree veilleur.fk1_offre ? quete fk1 disponible
+entree veilleur.fk2_offre ? quete fk2 disponible
+entree veilleur.fk3_offre ? quete fk3 disponible
+entree veilleur.fk4_offre ? quete fk4 disponible
+entree veilleur.fk5_offre ? quete fk5 disponible
+entree veilleur.repos
+
+noeud veilleur.fk1_offre
+dit Ilona | neutre | Les instruments de la station enregistrent une énergie inconnue. Pas de l'Éther. Autre chose.
+dit Ilona | neutre | Allez y voir, et rapportez un cristal bleu chargé : je mesurerai la différence.
+choix Je m'en occupe. -> veilleur.fk1_oui ! quete fk1 acceptee
+choix Pas maintenant. -> fin
+
+noeud veilleur.fk1_oui
+dit Ilona | sourire | Merci. La station, puis un cristal bleu.
+apres fin
+
+noeud veilleur.fk1_attente
+dit Ilona | neutre | La station, puis un cristal bleu.
+apres fin
+
+noeud veilleur.fk1_fin0
+dit Ilona | sourire | Deux signatures... Le Puits n'est pas seul. Le Savoir doit étudier ça.
+apres fin
+
+noeud veilleur.fk1_retour
+dit Ilona | neutre | Montrez-moi.
+choix Voici le cristal. -> veilleur.fk1_fin0 ! objectif fk1.retour ; prend crystal_blue 1 ; codex energie_inconnue
+
+noeud veilleur.fk2_offre
+dit Ilona | neutre | Un de nos chercheurs n'est pas revenu des Terres. Tamsin, à l'académie, sait par où il est passé.
+dit Ilona | neutre | Trouvez-le.
+choix Je m'en occupe. -> veilleur.fk2_oui ! quete fk2 acceptee
+choix Pas maintenant. -> fin
+
+noeud veilleur.fk2_oui
+dit Ilona | sourire | Merci. Tamsin, à l'académie, puis les Terres.
+apres fin
+
+noeud veilleur.fk2_attente
+dit Ilona | neutre | Tamsin, à l'académie, puis les Terres.
+apres fin
+
+noeud veilleur.fk2_fin0
+dit Ilona | sourire | Ses carnets vivront. Merci de les avoir rapportés.
+apres fin
+
+noeud veilleur.fk2_retour
+dit Ilona | neutre | Vous l'avez trouvé ?
+choix Seulement ses carnets. Il est mort. -> veilleur.fk2_fin0 ! objectif fk2.retour ; codex carnets_terres
+
+noeud veilleur.fk3_offre
+dit Ilona | neutre | Les traités sur le Puits pourrissent à la bibliothèque. Corvin les garde, mais sans moyens.
+dit Ilona | neutre | Rapportez-m'en une pile : l'académie les copiera.
+choix Je m'en occupe. -> veilleur.fk3_oui ! quete fk3 acceptee
+choix Pas maintenant. -> fin
+
+noeud veilleur.fk3_oui
+dit Ilona | sourire | Merci. La bibliothèque.
+apres fin
+
+noeud veilleur.fk3_attente
+dit Ilona | neutre | La bibliothèque.
+apres fin
+
+noeud veilleur.fk3_fin0
+dit Ilona | sourire | L'académie les copiera cette semaine.
+apres fin
+
+noeud veilleur.fk3_retour
+dit Ilona | neutre | Les traités ?
+choix Les voici. -> veilleur.fk3_fin0 ! objectif fk3.retour ; prend books_pile 1
+
+noeud veilleur.fk4_offre
+dit Ilona | neutre | Ils ont repris l'expérience de fusion des cristaux. Elle pourrait sauver le Puits... ou en créer un second, instable.
+dit Ilona | neutre | Allez voir, et décidez avec moi.
+choix Je m'en occupe. -> veilleur.fk4_oui ! quete fk4 acceptee
+choix Pas maintenant. -> fin
+
+noeud veilleur.fk4_oui
+dit Ilona | sourire | Merci. Le laboratoire d'Éther.
+apres fin
+
+noeud veilleur.fk4_attente
+dit Ilona | neutre | Le laboratoire d'Éther.
+apres fin
+
+noeud veilleur.fk4_fin0
+dit Ilona | sourire | Le Savoir avance avec prudence. C'est noté.
+apres fin
+
+noeud veilleur.fk4_fin1
+dit Ilona | sourire | Je ferai fermer la salle. Le risque était trop grand.
+apres fin
+
+noeud veilleur.fk4_retour
+dit Ilona | neutre | Alors ?
+choix Qu'elle continue, sous surveillance. -> veilleur.fk4_fin0 ! objectif fk4.retour ; drapeau aeth_experience_poursuivie
+choix Qu'on l'arrête. -> veilleur.fk4_fin1 ! objectif fk4.retour ; drapeau aeth_experience_arretee
+
+noeud veilleur.fk5_offre
+dit Ilona | neutre | Pio a dessiné un automate porteur : il monterait les charges par les escaliers des terrasses.
+dit Ilona | neutre | Le Savoir le financera. Apportez-lui du cuivre et notre accord.
+choix Je m'en occupe. -> veilleur.fk5_oui ! quete fk5 acceptee
+choix Pas maintenant. -> fin
+
+noeud veilleur.fk5_oui
+dit Ilona | sourire | Merci. Pio, avec du cuivre.
+apres fin
+
+noeud veilleur.fk5_attente
+dit Ilona | neutre | Pio, avec du cuivre.
+apres fin
+
+noeud veilleur.fk5_fin0
+dit Ilona | sourire | Une invention pour demain. Le Savoir n'est pas qu'une bibliothèque.
+apres fin
+
+noeud veilleur.fk5_retour
+dit Ilona | neutre | Pio est au travail ?
+choix Il l'est. -> veilleur.fk5_fin0 ! objectif fk5.retour ; drapeau aeth_porteur
+
+noeud veilleur.ft4_ilona_r0
+dit Ilona | neutre | Alors soyez prudent.
+apres fin
+
+noeud veilleur.ft4_ilona
+dit Ilona | neutre | Le cristal est stable à neuf dixièmes. Le dixième restant... je ne sais pas.
+choix Je prends le risque. -> veilleur.ft4_ilona_r0 ! objectif ft4.ilona
+noeud veilleur.repos
+dit Ilona | neutre | Le Puits nous garde encore un peu.
+apres fin
+
+perso sergent
+nom Brask
+role Sergent des Gardiens de l'Ordre
+entree sergent.fo1_retour ? quete fo1 active, objectif fo1.pont, objectif fo1.terres
+entree sergent.fo2_retour ? quete fo2 active, objectif fo2.pierre, objectif fo2.bastion
+entree sergent.fo3_retour ? quete fo3 active, objectif fo3.forge
+entree sergent.fo4_retour ? quete fo4 active, objectif fo4.elise
+entree sergent.fo5_retour ? quete fo5 active, objectif fo5.bastion
+entree sergent.fo1_attente ? quete fo1 active
+entree sergent.fo2_attente ? quete fo2 active
+entree sergent.fo3_attente ? quete fo3 active
+entree sergent.fo4_attente ? quete fo4 active
+entree sergent.fo5_attente ? quete fo5 active
+entree sergent.fo1_offre ? quete fo1 disponible
+entree sergent.fo2_offre ? quete fo2 disponible
+entree sergent.fo3_offre ? quete fo3 disponible
+entree sergent.fo4_offre ? quete fo4 disponible
+entree sergent.fo5_offre ? quete fo5 disponible
+entree sergent.repos
+
+noeud sergent.fo1_offre
+dit Brask | neutre | Une patrouille est partie aux Terres. Pas de nouvelles depuis deux jours.
+dit Brask | neutre | Passez le premier pont, fouillez les Terres. Méfiez-vous des corrompus.
+choix Je m'en occupe. -> sergent.fo1_oui ! quete fo1 acceptee
+choix Pas maintenant. -> fin
+
+noeud sergent.fo1_oui
+dit Brask | sourire | Merci. Le premier pont, puis les Terres.
+apres fin
+
+noeud sergent.fo1_attente
+dit Brask | neutre | Le premier pont, puis les Terres.
+apres fin
+
+noeud sergent.fo1_fin0
+dit Brask | sourire | Alors ils sont des leurs, maintenant. On murera le pont la nuit.
+apres fin
+
+noeud sergent.fo1_retour
+dit Brask | neutre | La patrouille ?
+choix Je n'ai trouvé que des corrompus. -> sergent.fo1_fin0 ! objectif fo1.retour ; drapeau aeth_patrouille_perdue
+
+noeud sergent.fo2_offre
+dit Brask | neutre | Le rempart du bastion s'effrite. Il me faut de la brique de pierre.
+dit Brask | neutre | Apportez-la au bastion.
+choix Je m'en occupe. -> sergent.fo2_oui ! quete fo2 acceptee
+choix Pas maintenant. -> fin
+
+noeud sergent.fo2_oui
+dit Brask | sourire | Merci. De la brique de pierre, au bastion.
+apres fin
+
+noeud sergent.fo2_attente
+dit Brask | neutre | De la brique de pierre, au bastion.
+apres fin
+
+noeud sergent.fo2_fin0
+dit Brask | sourire | Le bastion tiendra.
+apres fin
+
+noeud sergent.fo2_retour
+dit Brask | neutre | Le rempart ?
+choix Voici la pierre. (32 briques) -> sergent.fo2_fin0 ! objectif fo2.retour ; prend stone_bricks 32 ; drapeau aeth_rempart
+
+noeud sergent.fo3_offre
+dit Brask | neutre | Une usine d'armes, oubliée dans la Forge. Avec elle, plus un quartier ne serait sans défense.
+dit Brask | neutre | Allez voir dans quel état elle est. Puis on décidera.
+choix Je m'en occupe. -> sergent.fo3_oui ! quete fo3 acceptee
+choix Pas maintenant. -> fin
+
+noeud sergent.fo3_oui
+dit Brask | sourire | Merci. La Forge des Titans.
+apres fin
+
+noeud sergent.fo3_attente
+dit Brask | neutre | La Forge des Titans.
+apres fin
+
+noeud sergent.fo3_fin0
+dit Brask | sourire | Des armes pour tous les postes. La cité dormira mieux.
+apres fin
+
+noeud sergent.fo3_fin1
+dit Brask | sourire | Vous êtes un drôle de soldat. Bien. Elle reste éteinte.
+apres fin
+
+noeud sergent.fo3_retour
+dit Brask | neutre | Elle fonctionne ?
+choix Réactivez-la : la population doit être protégée. -> sergent.fo3_fin0 ! objectif fo3.retour ; drapeau aeth_usine_reactivee
+choix Laissez-la éteinte : des armes appellent des guerres. -> sergent.fo3_fin1 ! objectif fo3.retour ; drapeau aeth_usine_eteinte ; relation orvann +2
+
+noeud sergent.fo4_offre
+dit Brask | neutre | Élise a laissé filer un voleur. Un enfant, dit-elle. La discipline, c'est la discipline.
+dit Brask | neutre | Allez l'entendre, puis dites-moi ce que vous en pensez.
+choix Je m'en occupe. -> sergent.fo4_oui ! quete fo4 acceptee
+choix Pas maintenant. -> fin
+
+noeud sergent.fo4_oui
+dit Brask | sourire | Merci. Élise, au poste de garde.
+apres fin
+
+noeud sergent.fo4_attente
+dit Brask | neutre | Élise, au poste de garde.
+apres fin
+
+noeud sergent.fo4_fin0
+dit Brask | sourire | Trois jours d'arrêt. Le poste comprendra.
+apres fin
+
+noeud sergent.fo4_fin1
+dit Brask | sourire | Hm. Je fermerai les yeux, cette fois.
+apres fin
+
+noeud sergent.fo4_retour
+dit Brask | neutre | Alors ?
+choix Qu'elle soit punie : la règle est la règle. -> sergent.fo4_fin0 ! objectif fo4.retour ; drapeau aeth_elise_punie ; relation elise_garde -2
+choix Qu'on la garde : elle a eu raison. -> sergent.fo4_fin1 ! objectif fo4.retour ; drapeau aeth_elise_graciee ; relation elise_garde +2
+
+noeud sergent.fo5_offre
+dit Brask | neutre | Une chose en armure noire rôde au bastion. Mes hommes refusent d'y monter.
+dit Brask | neutre | Vous, vous irez.
+choix Je m'en occupe. -> sergent.fo5_oui ! quete fo5 acceptee
+choix Pas maintenant. -> fin
+
+noeud sergent.fo5_oui
+dit Brask | sourire | Merci. Le bastion.
+apres fin
+
+noeud sergent.fo5_attente
+dit Brask | neutre | Le bastion.
+apres fin
+
+noeud sergent.fo5_fin0
+dit Brask | sourire | Les Gardiens vous doivent leur honneur.
+apres fin
+
+noeud sergent.fo5_retour
+dit Brask | neutre | Il est tombé ?
+choix Le bastion est à vous. -> sergent.fo5_fin0 ! objectif fo5.retour ; drapeau aeth_dernier_bastion
+noeud sergent.repos
+dit Brask | neutre | Revenez quand vous voulez.
+apres fin
+
+perso porte_voix
+nom Fenn
+role Porte-voix des Libres Penseurs
+entree porte_voix.s17_fenn ? quete s17 active, pas_objectif s17.fenn, objectif s17.ferme
+entree porte_voix.fl1_retour ? quete fl1 active, objectif fl1.ble, objectif fl1.ferme
+entree porte_voix.fl2_retour ? quete fl2 active, objectif fl2.tobias, objectif fl2.gaspard
+entree porte_voix.fl3_retour ? quete fl3 active, objectif fl3.ronan, objectif fl3.theatre
+entree porte_voix.fl4_retour ? quete fl4 active, objectif fl4.achat
+entree porte_voix.fl5_retour ? quete fl5 active, objectif fl5.archives
+entree porte_voix.fl1_attente ? quete fl1 active
+entree porte_voix.fl2_attente ? quete fl2 active
+entree porte_voix.fl3_attente ? quete fl3 active
+entree porte_voix.fl4_attente ? quete fl4 active
+entree porte_voix.fl5_attente ? quete fl5 active
+entree porte_voix.fl1_offre ? quete fl1 disponible
+entree porte_voix.fl2_offre ? quete fl2 disponible
+entree porte_voix.fl3_offre ? quete fl3 disponible
+entree porte_voix.fl4_offre ? quete fl4 disponible
+entree porte_voix.fl5_offre ? quete fl5 disponible
+entree porte_voix.repos
+
+noeud porte_voix.s17_fenn_r0
+dit Fenn | neutre | Dites-lui que la ferme l'attend.
+apres fin
+
+noeud porte_voix.s17_fenn
+dit Fenn | neutre | Une lettre pour les Aubrac ? La mère est partie vivre chez sa sœur, dans la résidence des dignitaires où elle sert.
+dit Fenn | neutre | Elle attend des nouvelles de son fils depuis un an.
+choix J'irai la voir. -> porte_voix.s17_fenn_r0 ! objectif s17.fenn
+
+noeud porte_voix.fl1_offre
+dit Fenn | neutre | Le blé ne monte plus jusqu'aux boulangeries d'en bas. Les gros acheteurs raflent tout.
+dit Fenn | neutre | Apportez du blé aux fermes : on fera un grenier commun.
+choix Je m'en occupe. -> porte_voix.fl1_oui ! quete fl1 acceptee
+choix Pas maintenant. -> fin
+
+noeud porte_voix.fl1_oui
+dit Fenn | sourire | Merci. Du blé, aux fermes.
+apres fin
+
+noeud porte_voix.fl1_attente
+dit Fenn | neutre | Du blé, aux fermes.
+apres fin
+
+noeud porte_voix.fl1_fin0
+dit Fenn | sourire | Le grenier commun ouvre demain.
+apres fin
+
+noeud porte_voix.fl1_retour
+dit Fenn | neutre | Le blé ?
+choix Voici. (16 gerbes) -> porte_voix.fl1_fin0 ! objectif fl1.retour ; prend wheat 16 ; drapeau aeth_grenier
+
+noeud porte_voix.fl2_offre
+dit Fenn | neutre | Tobias à la forge, Gaspard à la manufacture : ils font vivre la ville, personne ne les écoute.
+dit Fenn | neutre | Convainquez-les de venir à l'assemblée.
+choix Je m'en occupe. -> porte_voix.fl2_oui ! quete fl2 acceptee
+choix Pas maintenant. -> fin
+
+noeud porte_voix.fl2_oui
+dit Fenn | sourire | Merci. Tobias, puis Gaspard.
+apres fin
+
+noeud porte_voix.fl2_attente
+dit Fenn | neutre | Tobias, puis Gaspard.
+apres fin
+
+noeud porte_voix.fl2_fin0
+dit Fenn | sourire | L'assemblée des artisans est née.
+apres fin
+
+noeud porte_voix.fl2_retour
+dit Fenn | neutre | Ils viennent ?
+choix Tous les deux. -> porte_voix.fl2_fin0 ! objectif fl2.retour ; drapeau aeth_assemblee_artisans
+
+noeud porte_voix.fl3_offre
+dit Fenn | neutre | Une assemblée au théâtre : mille personnes, chacun peut parler.
+dit Fenn | neutre | Ronan hésite : le Conseil lui fait peur.
+choix Je m'en occupe. -> porte_voix.fl3_oui ! quete fl3 acceptee
+choix Pas maintenant. -> fin
+
+noeud porte_voix.fl3_oui
+dit Fenn | sourire | Merci. Ronan, au théâtre.
+apres fin
+
+noeud porte_voix.fl3_attente
+dit Fenn | neutre | Ronan, au théâtre.
+apres fin
+
+noeud porte_voix.fl3_fin0
+dit Fenn | sourire | Et rien de décidé, je parie. Mais tout le monde a parlé.
+apres fin
+
+noeud porte_voix.fl3_retour
+dit Fenn | neutre | Alors, l'assemblée ?
+choix Six heures de débats. -> porte_voix.fl3_fin0 ! objectif fl3.retour ; drapeau aeth_assemblee
+
+noeud porte_voix.fl4_offre
+dit Fenn | neutre | Les maisons de la ville sont à vendre, mais seuls les riches achètent.
+dit Fenn | neutre | Achetez-en une. Si un étranger le peut, tout le monde le peut.
+choix Je m'en occupe. -> porte_voix.fl4_oui ! quete fl4 acceptee
+choix Pas maintenant. -> fin
+
+noeud porte_voix.fl4_oui
+dit Fenn | sourire | Merci. Achetez une maison.
+apres fin
+
+noeud porte_voix.fl4_attente
+dit Fenn | neutre | Achetez une maison.
+apres fin
+
+noeud porte_voix.fl4_fin0
+dit Fenn | sourire | On en parlera à l'assemblée : une maison pour chaque famille.
+apres fin
+
+noeud porte_voix.fl4_retour
+dit Fenn | neutre | Vous êtes propriétaire ?
+choix Comme n'importe qui. -> porte_voix.fl4_fin0 ! objectif fl4.retour ; drapeau aeth_propriete_pour_tous
+
+noeud porte_voix.fl5_offre
+dit Fenn | neutre | On murmure partout. Aux archives, il y a des preuves de ce que le Conseil a caché.
+dit Fenn | neutre | Allez-y. Puis on décide : on publie, ou on attend.
+choix Je m'en occupe. -> porte_voix.fl5_oui ! quete fl5 acceptee
+choix Pas maintenant. -> fin
+
+noeud porte_voix.fl5_oui
+dit Fenn | sourire | Merci. Les archives.
+apres fin
+
+noeud porte_voix.fl5_attente
+dit Fenn | neutre | Les archives.
+apres fin
+
+noeud porte_voix.fl5_fin0
+dit Fenn | sourire | La révolte ne sera plus silencieuse.
+apres fin
+
+noeud porte_voix.fl5_fin1
+dit Fenn | sourire | Alors on attend. Mais pas longtemps.
+apres fin
+
+noeud porte_voix.fl5_retour
+dit Fenn | neutre | Alors ?
+choix On publie. La ville a le droit de savoir. -> porte_voix.fl5_fin0 ! objectif fl5.retour ; drapeau aeth_revolte_publique ; rumeur Les Libres Penseurs affichent aux portes les preuves des mensonges du Conseil.
+choix On attend : la ville n'est pas prête. -> porte_voix.fl5_fin1 ! objectif fl5.retour ; drapeau aeth_revolte_attente
+noeud porte_voix.repos
+dit Fenn | neutre | La cité tient bon, malgré tout.
+apres fin
+
+perso adepte
+nom Nyra
+role Adepte des Transcendants
+entree adepte.ft1_retour ? quete ft1 active, objectif ft1.champignon, objectif ft1.jardin
+entree adepte.ft2_retour ? quete ft2 active, objectif ft2.terres, objectif ft2.cristal
+entree adepte.ft3_retour ? quete ft3 active, objectif ft3.pouvoir, objectif ft3.sanctuaire
+entree adepte.ft4_retour ? quete ft4 active, objectif ft4.ilona
+entree adepte.ft5_retour ? quete ft5 active, objectif ft5.temple
+entree adepte.ft1_attente ? quete ft1 active
+entree adepte.ft2_attente ? quete ft2 active
+entree adepte.ft3_attente ? quete ft3 active
+entree adepte.ft4_attente ? quete ft4 active
+entree adepte.ft5_attente ? quete ft5 active
+entree adepte.ft1_offre ? quete ft1 disponible
+entree adepte.ft2_offre ? quete ft2 disponible
+entree adepte.ft3_offre ? quete ft3 disponible
+entree adepte.ft4_offre ? quete ft4 disponible
+entree adepte.ft5_offre ? quete ft5 disponible
+entree adepte.repos
+
+noeud adepte.ft1_offre
+dit Nyra | neutre | Les champignons violets des Terres changent ceux qui les mangent. Plus forts, plus légers... ou fous.
+dit Nyra | neutre | Rapportez-en un au jardin botanique.
+choix Je m'en occupe. -> adepte.ft1_oui ! quete ft1 acceptee
+choix Pas maintenant. -> fin
+
+noeud adepte.ft1_oui
+dit Nyra | sourire | Merci. Un champignon violet.
+apres fin
+
+noeud adepte.ft1_attente
+dit Nyra | neutre | Un champignon violet.
+apres fin
+
+noeud adepte.ft1_fin0
+dit Nyra | sourire | Les limites du corps ne sont que des habitudes. Nous verrons.
+apres fin
+
+noeud adepte.ft1_retour
+dit Nyra | neutre | Montrez-moi.
+choix Le voici. -> adepte.ft1_fin0 ! objectif ft1.retour ; prend glowcap_violet 1
+
+noeud adepte.ft2_offre
+dit Nyra | neutre | Le cristal violet ronge la pierre, et pourtant il pousse comme une plante. Il y a là un secret.
+dit Nyra | neutre | Rapportez-en un éclat.
+choix Je m'en occupe. -> adepte.ft2_oui ! quete ft2 acceptee
+choix Pas maintenant. -> fin
+
+noeud adepte.ft2_oui
+dit Nyra | sourire | Merci. Les Terres corrompues.
+apres fin
+
+noeud adepte.ft2_attente
+dit Nyra | neutre | Les Terres corrompues.
+apres fin
+
+noeud adepte.ft2_fin0
+dit Nyra | sourire | Il chante encore. Lysandra voudra l'entendre.
+apres fin
+
+noeud adepte.ft2_retour
+dit Nyra | neutre | Le cristal ?
+choix Le voici. -> adepte.ft2_fin0 ! objectif ft2.retour ; prend crystal_violet 1
+
+noeud adepte.ft3_offre
+dit Nyra | neutre | On dit que vous savez léviter. Montrez-le moi au Sanctuaire interdit, là où la pesanteur cède.
+dit Nyra | neutre | Si c'est vrai, tout change.
+choix Je m'en occupe. -> adepte.ft3_oui ! quete ft3 acceptee
+choix Pas maintenant. -> fin
+
+noeud adepte.ft3_oui
+dit Nyra | sourire | Merci. Le Sanctuaire interdit, et la Lévitation.
+apres fin
+
+noeud adepte.ft3_attente
+dit Nyra | neutre | Le Sanctuaire interdit, et la Lévitation.
+apres fin
+
+noeud adepte.ft3_fin0
+dit Nyra | sourire | Au-delà de la gravité... Lysandra avait raison.
+apres fin
+
+noeud adepte.ft3_retour
+dit Nyra | neutre | Vous avez volé ?
+choix Cinq secondes sans tomber. -> adepte.ft3_fin0 ! objectif ft3.retour ; codex gravite
+
+noeud adepte.ft4_offre
+dit Nyra | neutre | Lysandra a façonné un cristal d'Ascension. Il faut un volontaire qui sache déjà manier l'Éther.
+dit Nyra | neutre | Ilona, au laboratoire, l'a vérifié. Parlez-lui d'abord.
+choix Je m'en occupe. -> adepte.ft4_oui ! quete ft4 acceptee
+choix Pas maintenant. -> fin
+
+noeud adepte.ft4_oui
+dit Nyra | sourire | Merci. Ilona, au laboratoire d'Éther.
+apres fin
+
+noeud adepte.ft4_attente
+dit Nyra | neutre | Ilona, au laboratoire d'Éther.
+apres fin
+
+noeud adepte.ft4_fin0
+dit Nyra | sourire | Le cristal se fond dans votre bras. Vous sentez l'Éther plus près.
+apres fin
+
+noeud adepte.ft4_fin1
+dit Nyra | sourire | Lysandra trouvera quelqu'un d'autre. Elle trouve toujours.
+apres fin
+
+noeud adepte.ft4_retour
+dit Nyra | neutre | Alors ? Vous acceptez ?
+choix J'accepte : l'Éther vaut le risque. -> adepte.ft4_fin0 ! objectif ft4.retour ; drapeau aeth_cristal_ascension ; donne crystal_blue 6
+choix Je refuse : pas sur moi. -> adepte.ft4_fin1 ! objectif ft4.retour ; drapeau aeth_ascension_refusee
+
+noeud adepte.ft5_offre
+dit Nyra | neutre | Les prêtres du grand temple disent que nous profanons l'Éther.
+dit Nyra | neutre | Allez au temple. Écoutez-les. Puis dites-moi si l'Ascension en vaut le prix.
+choix Je m'en occupe. -> adepte.ft5_oui ! quete ft5 acceptee
+choix Pas maintenant. -> fin
+
+noeud adepte.ft5_oui
+dit Nyra | sourire | Merci. Le grand temple.
+apres fin
+
+noeud adepte.ft5_attente
+dit Nyra | neutre | Le grand temple.
+apres fin
+
+noeud adepte.ft5_fin0
+dit Nyra | sourire | Alors nous continuerons. Prudemment, je le promets.
+apres fin
+
+noeud adepte.ft5_fin1
+dit Nyra | sourire | Vous me décevez. Mais je transmettrai.
+apres fin
+
+noeud adepte.ft5_retour
+dit Nyra | neutre | Alors ? Le prix ?
+choix Il en vaut la peine, avec prudence. -> adepte.ft5_fin0 ! objectif ft5.retour ; drapeau aeth_ascension_poursuivie
+choix Les prêtres ont raison : il faut s'arrêter. -> adepte.ft5_fin1 ! objectif ft5.retour ; drapeau aeth_ascension_freinee ; relation ysolde +2
+noeud adepte.repos
+dit Nyra | neutre | Le Puits nous garde encore un peu.
+apres fin
+
+perso veuve_darius
+nom Ilse
+role L'épouse de Darius
+entree veuve_darius.repos
+
+
+noeud veuve_darius.repos
+dit Ilse | neutre | Le Puits nous garde encore un peu.
+apres fin
+
+perso frere_eryon
+nom Tamsin
+role Le frère d'Eryon
+entree frere_eryon.fk2_tamsin ? quete fk2 active, pas_objectif fk2.tamsin
+entree frere_eryon.repos
+
+noeud frere_eryon.fk2_tamsin_r0
+dit Tamsin | neutre | Ramenez-le.
+apres fin
+
+noeud frere_eryon.fk2_tamsin
+dit Tamsin | neutre | Il est parti vers les cages de cristal, à l'est du laboratoire. Avec ses carnets.
+choix J'y vais. -> frere_eryon.fk2_tamsin_r0 ! objectif fk2.tamsin
+noeud frere_eryon.repos
+dit Tamsin | neutre | La cité tient bon, malgré tout.
+apres fin
+
+perso apprenti_pio
+nom Lio
+role L'apprenti de Pio
+entree apprenti_pio.repos
+
+
+noeud apprenti_pio.repos
+dit Lio | neutre | Bonne journée, étranger.
+apres fin
+
+codex archives_nexus
+titre Les archives de NEXUS
+texte NEXUS tenait les archives d'avant le Conseil : les ordres, les noms, les cages. Sa mémoire restaurée les rend à la cité.
+
+codex projections
+titre Les projections
+texte Les silhouettes de lumière qui errent la nuit sont des souvenirs du Puits : ceux qui l'ont bâti refont sans fin le chemin vers lui.
+
+codex gemme
+titre La gemme des fondateurs
+texte Les fondateurs ont brisé eux-mêmes la gemme qui alimentait le premier Puits, pour que personne ne s'en serve.
+
+codex energie_inconnue
+titre Une énergie inconnue
+texte La station enregistre deux signatures : l'Éther, et une autre, plus ancienne, qui ne vient pas du Puits.
+
+codex carnets_terres
+titre Les carnets des Terres
+texte Les carnets d'un chercheur mort dans les Terres corrompues : le cristal violet pousse en suivant les veines d'Éther.
+
+codex gravite
+titre Au-delà de la gravité
+texte Au Sanctuaire interdit, la pesanteur cède devant l'Éther. Les Transcendants y voient la preuve de l'Ascension.

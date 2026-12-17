@@ -11,8 +11,10 @@ use crate::player::Voxels;
 use crate::session::Session;
 
 /// Les créatures des Terres : l'espèce et sa place (sur un cercle autour du laboratoire, en fraction de tour et en blocs).
-const BETES: [(&str, f64, f64); 12] = [("bete_corrompue", 0.04, 62.0), ("bete_corrompue", 0.13, 88.0), ("bete_corrompue", 0.22, 54.0), ("golem", 0.31, 76.0), ("bete_corrompue", 0.42, 96.0), ("bete_corrompue", 0.5, 60.0),
-    ("golem", 0.58, 92.0), ("bete_corrompue", 0.66, 70.0), ("bete_corrompue", 0.75, 100.0), ("golem", 0.83, 58.0), ("bete_corrompue", 0.9, 84.0), ("bete_corrompue", 0.97, 106.0)];
+/// (les bêtes près du laboratoire ; plus loin, le reste du bestiaire : le Traqueur, l'Araignée cristalline, l'Aethérien
+/// corrompu, le Canalisateur, le Drone sentinelle, l'Anomalie, le Chevalier du Néant)
+const BETES: [(&str, f64, f64); 12] = [("anomalie", 0.04, 62.0), ("traqueur", 0.13, 88.0), ("chevalier_neant", 0.22, 54.0), ("golem", 0.31, 76.0), ("araignee_cristalline", 0.42, 96.0), ("aetherien_corrompu", 0.5, 60.0),
+    ("canalisateur", 0.58, 92.0), ("bete_corrompue", 0.66, 70.0), ("drone_sentinelle", 0.75, 100.0), ("golem", 0.83, 58.0), ("bete_corrompue", 0.9, 84.0), ("bete_corrompue", 0.97, 106.0)];
 /// Ce que disent les survivants libérés.
 const MERCI: [&str; 3] = ["Une chercheuse sort de la cage en titubant : « Vous n'êtes pas des leurs... Merci. Ilyan est vivant ? Alors il reste de l'espoir. »",
     "Un jardinier se glisse entre les cristaux brisés : « Trois semaines là-dedans. Ils venaient nous mesurer, chaque matin. »",

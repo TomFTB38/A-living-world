@@ -543,12 +543,41 @@ pub fn ilyan_spot() -> [i32; 3] {
 pub const ZONES: [&str; 52] = ["allee", "puits", "refuge", "conseil", "toit", "pont1", "terres", "labo", "labo_dedans", "orig_0", "orig_1", "orig_2", "orig_3", "orig_4", "orig_5", "orig_6", "pont2", "forge", "atelier_dedans", "centrale_dedans", "arsenal_dedans", "primordiale", "pont3", "citadelle", "fort", "poste", "prison_bas", "cellules", "archives", "prison_inf", "fosse", "sanctuaire", "anomalie", "infini_parvis", "infini_equilibres", "infini_pivot", "infini_suspendu", "infini_galerie", "infini_coeur", "infini_toit", "originel", "originel_puits", "prof_12", "prof_28", "prof_44", "prof_64", "noyau", "parvis", "palais_conseil", "residence", "prisme", "prisme_socle"];
 /// Le point (du monde) est-il dans cette zone ?
 pub fn zone_contains(name: &str, p: [f64; 3]) -> bool { zone(name).is_some_and(|(a, b)| (0..3).all(|i| p[i] >= a[i] as f64 - 0.5 && p[i] <= b[i] as f64 + 1.5)) }
+/// Les lieux des quêtes secondaires : un bâtiment du plan cadastral (le plus proche d'un point, pour ce patron). On y
+/// entre (la zone : son intérieur) et quelqu'un attend devant sa porte (voir `pnj_secondaire`).
+pub const LIEUX: [(&str, &str, [i32; 2]); 24] = [
+    ("marche", "B27", [0, 120]), ("forge_ville", "B29", [-200, 150]), ("serre", "B46", [300, -100]), ("caserne", "B38", [200, -300]), ("poste_garde", "B39", [-100, 250]),
+    ("bibliotheque", "B44", [-150, -150]), ("archives", "B05", [-60, -260]), ("labo_ether", "B34", [200, -150]), ("academie", "B35", [250, -200]), ("hopital", "B37", [100, 100]),
+    ("theatre", "B45", [-250, -100]), ("taverne", "B25", [-120, 180]), ("auberge", "B26", [80, 300]), ("entrepot", "B28", [150, 200]), ("automates", "B33", [-250, 200]),
+    ("manufacture", "B32", [-300, 250]), ("temple", "B41", [-300, -250]), ("sanctuaire_ville", "B42", [-350, -150]), ("mausolee", "B43", [-400, -300]), ("ferme", "B47", [350, 100]),
+    ("jardin", "B48", [400, -50]), ("station", "B50", [0, 200]), ("bastion", "B40", [300, -350]), ("residence", "B03", [-100, -300]),
+];
+/// Le bâtiment d'un lieu des quêtes secondaires.
+pub fn lieu(nom: &str) -> Option<Inst> { let &(_, pat, pres) = LIEUX.iter().find(|l| l.0 == nom)?; cadastre().iter().filter(|i| i.pat == pat).min_by_key(|i| ((i.r[0] + i.r[2]) / 2 - pres[0]).pow(2) + ((i.r[1] + i.r[3]) / 2 - pres[1]).pow(2)).cloned() }
+/// Les personnages des quêtes secondaires et le lieu devant lequel ils attendent (`place <perso>` dans le récit).
+pub const PNJ_SECONDAIRES: [(&str, &str); 28] = [
+    ("thalia", "marche"), ("brennos", "residence"), ("cassia", "marche"), ("darvel", "entrepot"), ("tobias", "forge_ville"), ("melya", "serre"), ("elise_garde", "poste_garde"), ("darius", "bastion"),
+    ("aldric", "archives"), ("varek", "taverne"), ("maelis", "hopital"), ("ronan", "theatre"), ("odile", "station"), ("selene", "mausolee"), ("corvin", "bibliotheque"), ("pio", "automates"),
+    ("hanna", "auberge"), ("gaspard", "manufacture"), ("eryon", "academie"), ("ysolde", "temple"),
+    ("intendant", "residence"), ("veilleur", "labo_ether"), ("sergent", "caserne"), ("porte_voix", "ferme"), ("adepte", "jardin"),
+    ("veuve_darius", "bastion"), ("frere_eryon", "academie"), ("apprenti_pio", "manufacture"),
+];
+/// La case (locale) où attend un personnage des quêtes secondaires : devant la porte de son lieu, un pas de côté.
+pub fn pnj_secondaire(who: &str) -> Option<[i32; 3]> {
+    let &(_, l) = PNJ_SECONDAIRES.iter().find(|p| p.0 == who)?; let b = lieu(l)?; let (du, dw) = match b.rot % 4 { 0 | 2 => (1, 0), _ => (0, 1) };
+    let k = PNJ_SECONDAIRES.iter().filter(|p| p.1 == l).position(|p| p.0 == who).unwrap_or(0) as i32; let s = if k % 2 == 0 { 1 } else { -1 } * (1 + k / 2 * 2);
+    Some([b.acces[0] + du * s, walk_level(b.acces[0] + du * s, b.acces[1] + dw * s).max(b.y as i8) as i32 + 1, b.acces[1] + dw * s])
+}
 pub fn zone(name: &str) -> Option<([i32; 3], [i32; 3])> {
     let w = |a: [i32; 3], b: [i32; 3]| Some((world(a), world(b)));
     match name {
         "allee" => w([PLAZA[0] - 10, 0, PALACE[1] + 62], [PLAZA[0] + 10, CH as i32 - 1, PLAZA[1] - GOUFFRE_R as i32]), // l'allée centrale (l'axe monumental), entre le gouffre du Puits et le parvis du palais
         "puits" => w([PLAZA[0] - 44, 0, PLAZA[1] - 40], [PLAZA[0] + 44, CH as i32 - 1, PLAZA[1] + 40]), // la place du Puits
         "refuge" => { let r = refuge(); w([r[0] - 3, r[1] - 1, r[2] - 3], [r[0] + 3, r[1] + 3, r[2] + 3]) }
+        // les lieux des quêtes secondaires : l'intérieur du bâtiment (et le pas de sa porte)
+        // les chambres secrètes du souterrain (le coffre et ce qui l'entoure)
+        n if n.starts_with("secret_") => { let (c, _) = *secrets().get(n[7..].parse::<usize>().ok()?)?; w([c[0] - 3, c[1] - 1, c[2] - 3], [c[0] + 3, c[1] + 3, c[2] + 3]) }
+        n if LIEUX.iter().any(|l| l.0 == n) => { let b = lieu(n)?; let (a0, a1) = (b.r[0].min(b.acces[0]), b.r[1].min(b.acces[1])); let (b0, b1) = (b.r[2].max(b.acces[0]), b.r[3].max(b.acces[1])); w([a0, b.y, a1], [b0, b.y + b.h + 1, b1]) }
         "conseil" => { let (r, y, h) = placed("hôtel du Conseil")?; w([r[0] + 2, y + 1, r[1] + 2], [r[2] - 2, y + h - 2, r[3] - 2]) } // dedans
         "toit" => { let (r, y, h) = placed("hôtel du Conseil")?; w([r[0], y + h - 4, r[1]], [r[2], CH as i32 - 1, r[3]]) } // sur les toits
         // le premier pont, passé sa porte ; les Terres corrompues ; les abords et l'intérieur du laboratoire
@@ -1080,7 +1109,7 @@ impl Session {
         let drapeau = format!("aeth_logement_{}", cadastre()[lg.inst].num);
         if self.flag(&drapeau) { self.notes.push(format!("{cat} : chez vous. Meubles, décorations, rangements, éclairages : l'intérieur est à vous (les murs restent ceux de la capitale).")); return true; }
         let a = self.count("worn_coin"); if a < prix { self.notes.push(format!("{cat} à vendre : {prix} pièces (vous en avez {a}).")); return true; }
-        self.take("worn_coin", prix); self.camp.flags.insert(drapeau); self.dirty = true;
+        self.take("worn_coin", prix); self.camp.flags.insert(drapeau); self.camp.flags.insert("aeth_proprietaire".into()); /* (propriétaire d'une habitation, quelle qu'elle soit : les quêtes le lisent) */ self.dirty = true;
         self.notes.push(format!("{cat} achetée {prix} pièces : elle est à vous. Vous pouvez en aménager l'intérieur.")); true
     }
     /// Poser un bloc ici ? Non au-dessus du vide (rien de plein dessous jusqu'au fond) : pas de pont improvisé.

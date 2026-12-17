@@ -185,10 +185,10 @@ impl Book {
             Fx::Give(k, _) | Fx::Take(k, _) if !item(k) => e.push(format!("{at} : objet inconnu {k}")),
             Fx::Spawn(s, _) | Fx::Raid(s, _) if crate::hostile::species(s).is_none() => e.push(format!("{at} : espèce inconnue {s}")),
             Fx::Rel(p, _) | Fx::Rep(_, p) | Fx::Place(p) if self.perso(p).is_none() => e.push(format!("{at} : personnage inconnu {p}")),
-            Fx::Place(p) if !crate::campagne::PEOPLE.iter().any(|x| x.0 == p) => e.push(format!("{at} : {p} n'a pas de place dans le monde")),
+            Fx::Place(p) if !crate::campagne::PEOPLE.iter().any(|x| x.0 == p) && !crate::aetheria::PNJ_SECONDAIRES.iter().any(|x| x.0 == p) => e.push(format!("{at} : {p} n'a pas de place dans le monde")),
             Fx::Site(l) if !crate::campagne::SITES.contains(&l.as_str()) => e.push(format!("{at} : lieu inconnu {l}")),
             Fx::Open(l, w) if !crate::campagne::site_wires(l).contains(&w.as_str()) && !["porte", "effondrement"].contains(&w.as_str()) => e.push(format!("{at} : mécanisme inconnu {l}.{w}")),
-            Fx::Remove(p) | Fx::Move(p, _) if !crate::campagne::PEOPLE.iter().any(|x| x.0 == p) => e.push(format!("{at} : {p} n'a pas de place dans le monde")),
+            Fx::Remove(p) | Fx::Move(p, _) if !crate::campagne::PEOPLE.iter().any(|x| x.0 == p) && !crate::aetheria::PNJ_SECONDAIRES.iter().any(|x| x.0 == p) && p != "nexus" => e.push(format!("{at} : {p} n'a pas de place dans le monde")),
             Fx::Move(_, z) if !z.split_once('.').is_some_and(|(l, r)| crate::campagne::site_zones(l).contains(&r)) => e.push(format!("{at} : salle inconnue {z}")),
             _ => {} };
         let cond_ok = |c: &Cond, e: &mut Vec<String>, at: &str| match c {
