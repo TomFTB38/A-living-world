@@ -136,7 +136,8 @@ pub fn officiel(id: Id, v: Var, h: u32) -> Id {
 }
 
 thread_local! {
-    /// La matière des rives (les bordures des toits à pignon) du patron en cours : des pentes blanches, jamais des blocs.
+    /// La matière des rives (les bordures des toits à pignon) du patron en cours : des pentes, jamais des blocs ; blanches, sauf
+    /// l'ocre des maisons et ateliers B21 à B33 (hors la halle B27), comme sur leurs planches.
     static RIVE: std::cell::Cell<&'static str> = const { std::cell::Cell::new("marble") };
     /// La hauteur de toit déjà posée sur chaque colonne (u, w) du patron en cours : un pan plus bas posé ensuite s'efface,
     /// les toits qui se croisent (croupes, frontons, ailes) se raccordent sans gradins.
@@ -183,7 +184,7 @@ impl F<'_> {
 
     /// Pose un patron du catalogue (son coin nord-ouest à l'origine de `F`).
     pub fn patron(&mut self, id: &str, v: Var) {
-        RIVE.with(|r| r.set(if v == Var::B { "limestone" } else { "marble" })); TOITS.with(|t| t.borrow_mut().clear());
+        RIVE.with(|r| r.set(if ("B21"..="B33").contains(&id) && id != "B27" { "gold_patina" /* (les planches des maisons et ateliers : des rives ocre, en pentes) */ } else if v == Var::B { "limestone" } else { "marble" })); TOITS.with(|t| t.borrow_mut().clear());
         let depuis = self.b.p.len();
         match id { "B02" => self.b02(v), "B03" => self.b03(v), "B04" => self.b04(v), "B05" => self.b05(v), "B06" => self.b06(v), "B07" => self.b07(v), "B08" => self.b08(v), "B09" => self.b09(v), "B10" => self.b10(v), "B11" => self.b11(v), "B12" => self.b12(v), "B13" => self.b13(v), "B14" => self.b14(v), "B15" => self.b15(v), "B16" => self.b16(v), "B17" => self.b17(v), "B18" => self.b18(v), "B19" => self.b19(v), "B20" => self.b20(v), "B21" => self.b21(v), "B22" => self.b22(v), "B23" => self.b23(v), "B24" => self.b24(v), "B25" => self.b25(v), "B26" => self.b26(v), "B27" => self.b27(v), "B28" => self.b28(v), "B29" => self.b29(v), "B30" => self.b30(v), "B31" => self.b31(v), "B32" => self.b32(v), "B33" => self.b33(v), "B34" => self.b34(v), "B35" => self.b35(v), "B36" => self.b36(v), "B37" => self.b37(v), "B38" => self.b38(v), "B39" => self.b39(v), "B40" => self.b40(v), "B41" => self.b41(v), "B42" => self.b42(v), "B43" => self.b43(v), "B44" => self.b44(v), "B45" => self.b45(v), "B46" => self.b46(v), "B47" => self.b47(v), "B48" => self.b48(v), "B50" => self.b50(v), _ => panic!("le patron {id} n'est pas encore bâti") }
         if ("B12"..="B33").contains(&id) { self.parer(id, depuis); }
