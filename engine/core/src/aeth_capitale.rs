@@ -261,7 +261,7 @@ impl F<'_> {
         if commerce { for u in [du + 3, du - 3] { let v = dv + 3; if u >= 0 && u < l && self.nom(u, v, e, depuis) == "air" && self.nom(u, v - 1, e, depuis) == "air" && plein(self.nom(u, v, fw, depuis)) { poses.push((u, v, "hanging_sign")); break; } } }
         // les colombages des commerces et des ateliers (planches) : sur l'enduit des étages, vu du dehors sur les quatre faces,
         // un poteau de bois sombre toutes les trois cases et une sablière à chaque étage
-        if id >= "B21" { let enduit = |n: &str| n.starts_with("plaster") || n == "limestone" || n == "limestone_masonry" || n == "sandstone" || n == "clay_bricks";
+        if id >= "B21" && id != "B27" /* (la halle marchande est une halle de pierre sur sa planche : arcades et piles, sans pans de bois) */ { let enduit = |n: &str| n.starts_with("plaster") || n == "limestone" || n == "limestone_masonry" || n == "sandstone" || n == "clay_bricks";
             // (pas de poteau collé à un poteau que le patron a déjà posé : les pans restent lisibles, sans se changer en mur de bois)
             let bois_pres = |n: &str| n.starts_with("planks") || n.starts_with("oak") || n.starts_with("spruce");
             let mut bois: Vec<(i32, i32, i32)> = vec![];
@@ -1846,7 +1846,7 @@ impl F<'_> {
         let h = |w: i32| 12 + (3.6 * (std::f64::consts::PI * (w as f64 + 0.5) / d as f64).sin()).floor() as i32;
         let esc = format!("{toit}_stairs");
         for u in 0..l { for w in 0..d { let y = h(w); let (avant, apres) = (if w > 0 { h(w - 1) } else { y - 1 }, if w + 1 < d { h(w + 1) } else { y - 1 });
-            let n: String = if apres > y { esc.clone() } else if avant > y { esc.clone() } else if (5..=d - 6).contains(&w) && u % 4 != 0 && u > 0 && u < l - 1 { "aether_glass".into() } else if (5..=d - 6).contains(&w) { "planks_dark".into() } else { toit.into() };
+            let n: String = if apres > y { esc.clone() } else if avant > y { esc.clone() } else if (8..=d - 9).contains(&w) && u % 4 != 0 && u > 0 && u < l - 1 { "aether_glass".into() } else if (8..=d - 9).contains(&w) { "planks_dark".into() } /* (planche : une verrière étroite au faîte, les tuiles dominent la voûte) */ else { toit.into() };
             let f = if apres > y { 0 } else { 2 }; self.r(u, y, w, &n, f);
             if u == 0 || u == l - 1 { for v in 12..y { self.n(u, v, w, p.mur); } } } }
         for u in (4..l - 1).step_by(4) { self.bx(u, 12, 2, u, 12, d - 3, "oak_beam_z"); }
@@ -1872,12 +1872,12 @@ impl F<'_> {
     /// de la chaîne ; à l'est le quai de chargement couvert sur ses piles de pierre. Planche 4cbf9fa6.
     fn b28(&mut self, var: Var) {
         let p = pal(var); let (l, d) = (19, 15); let fw = d - 2; let pr = d - 1; let (u0, u1) = (3, 15);
-        let (toit, bande) = match var { Var::A => ("roof_tiles", "planks_red"), Var::B => ("roof_tiles_blue", "planks_blue"), Var::C => ("mossy_roof_tiles", "planks_green") };
+        let (toit, bande) = match var { Var::A => ("roof_tiles", "wool_red"), Var::B => ("roof_tiles_blue", "wool_blue"), Var::C => ("mossy_roof_tiles", "wool_green") }; // (planche : la toile du quai rayée de rouge franc et de blanc)
         self.bx(0, 0, 0, l - 1, 0, d - 1, "setts"); self.bx(u0, 0, 0, u1, 0, fw, "stone_bricks"); self.bx(u0 + 1, 0, 1, u1 - 1, 0, fw - 1, "planks");
         self.murs_m(u0, 0, u1, fw, 1, 1, "stone_bricks", "stone_bricks"); self.murs_m(u0, 0, u1, fw, 2, 5, "plaster", "planks_dark");
         for u in (u0..=u1).step_by(3) { for w in [0, fw] { self.bx(u, 2, w, u, 5, w, "planks_dark"); } } for w in (0..=fw).step_by(3) { for u in [u0, u1] { self.bx(u, 2, w, u, 5, w, "planks_dark"); } } self.bx(u0, 5, 0, u1, 5, 0, "planks_dark"); self.bx(u0, 5, fw, u1, 5, fw, "planks_dark");
         self.toit_w(u0, u1, 0, pr, 6, toit, Some(("plaster", &[0, fw])), 12); for w in [0, fw] { for v in [8, 9] { self.r(9, v, w, "window", 0); } self.bx(9, 6, w, 9, 7, w, "planks_dark"); }
-        self.bx(13, 8, 3, 13, 11, 3, "clay_bricks"); self.n(13, 12, 3, "chimney_pot");
+        self.bx(13, 8, 3, 13, 11, 3, "stone_bricks"); self.n(13, 12, 3, "chimney_pot"); /* (la souche de pierre grise de la planche) */
         // le portail : la baie (u 8 à 10, couches 1 à 3), les battants ouverts, le linteau, les marches ; la bannière, les lanternes
         self.air(8, 1, fw, 10, 3, fw); self.porte_ouverte(8, 1, fw, 0); self.porte_ouverte(10, 1, fw, 0); self.bx(8, 4, fw, 10, 4, fw, "planks_dark"); for u in 8..=10 { self.r(u, 0, pr, "stone_bricks_stairs", 2); }
         for v in 4..=5 { self.r(9, v, pr, if var == Var::B { "banner_blue" } else { "banner_red" }, 0); } for u in [7, 11] { self.r(u, 2, pr, "wall_lantern", 0); }
