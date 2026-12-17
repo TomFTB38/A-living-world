@@ -360,16 +360,8 @@ jobs:
           shot bouche 0 60 0 0 60 10 15 4 1280 720 2048 bouche
           shot ultra -38.5 53 0.5 -20 52 -30 16.4 8 1280 720 2048 ultra
           shot basse -38.5 53 0.5 -20 52 -30 16.4 6 1280 720 1536 basse
-          shot aeth_rue -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_rue
-          shot aeth_haut -38.5 53 0.5 -20 52 -30 16.5 16 1280 720 4096 aeth_haut
-          shot aeth_nuit -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_nuit
-          shot aeth_palais -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_palais
-          shot aeth_puits -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_puits
-          shot aeth_dessous_ile -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 4096 aeth_dessous_ile
-          shot aeth_galerie -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_galerie
           shot aeth_maison -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_maison
-          shot aeth_terres -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_terres
-          shot aeth_sanctuaire -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_sanctuaire
+          shot aeth_rue -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_rue
           shot minimale -38.5 53 0.5 -20 52 -30 16.4 5 1280 720 1024 minimale
           shot haute -38.5 53 0.5 -20 52 -30 16.4 8 1280 720 4096 haute
           shot pluie -62 47 -55 -54 42 -51 16.4 4 1280 720 2048 pluie

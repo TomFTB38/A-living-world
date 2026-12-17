@@ -587,6 +587,19 @@ pub fn lineup(x: f64, z: f64) -> Vec<Walker> {
 }
 /// La part des habitants qui sont chez eux à l'heure `h` (0 à 24) : on rentre de 21 h à 23 h, on ressort de 5 h à 7 h ;
 /// au plus fort de la nuit, plus de huit sur dix dorment.
+/// Au plus cent habitants pleinement simulés (le cahier des charges) : les plus proches de `pres`. Les autres vivent
+/// « de loin » : ils suivent toujours le plan des rues et les heures (rentrer, sortir), mais sans lire le monde (pas de
+/// sol exact, pas d'obstacle, pas de vie dans la maison) ; dès qu'ils sont parmi les cent plus proches, ils reprennent tout.
+pub const SIMULES: usize = 100;
+struct Loin; impl crate::player::Voxels for Loin { fn get(&self, _: i32, _: i32, _: i32) -> Option<crate::blocks::Id> { None } }
+pub fn tick_pres(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels, heure: f64, pres: [f64; 3]) {
+    let c = crate::aetheria::DIMS[0].center;
+    let ou = |w: &Walker| if w.p[1] > -500.0 { [w.p[0], w.p[2]] } else if let Some(m) = w.maison { [(c[0] + m[0]) as f64 + 0.5, (c[1] + m[1]) as f64 + 0.5] } else { [1e9, 1e9] };
+    let mut d: Vec<(f64, usize)> = folk.iter().enumerate().map(|(i, w)| { let p = ou(w); ((p[0] - pres[0]).powi(2) + (p[1] - pres[2]).powi(2), i) }).collect();
+    let n = SIMULES.min(d.len()); if n < d.len() { d.select_nth_unstable_by(n, |a, b| a.0.total_cmp(&b.0)); }
+    let mut pres_de = vec![false; folk.len()]; for &(_, i) in &d[..n] { pres_de[i] = true; }
+    for i in 0..folk.len() { if pres_de[i] { tick(&mut folk[i..i + 1], dt, world, heure); } else { if folk[i].chez.is_some() { folk[i].chez = None; folk[i].pose = 0; folk[i].p[1] = -1000.0; } tick(&mut folk[i..i + 1], dt, &Loin, heure); } }
+}
 pub fn part_nuit(h: f64) -> f64 { let h = h.rem_euclid(24.0); 0.85 * if h >= 21.0 { ((h - 21.0) / 2.0).min(1.0) } else if h < 5.0 { 1.0 } else if h < 7.0 { 1.0 - (h - 5.0) / 2.0 } else { 0.0 } }
 /// Un pas de temps : chacun avance sur son tronçon, s'arrête au bout, se retourne ; il suit le sol (les marches comprises).
 pub fn tick(folk: &mut [Walker], dt: f64, world: &impl crate::player::Voxels, heure: f64) {

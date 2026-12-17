@@ -854,7 +854,14 @@ impl Ui {
         circle(self, 0.0, rad, [0.1, 0.12, 0.1, 0.88], 48);
         // Le terrain, par rangées de cases de 4 blocs, coupé au cercle. Couleur lissée sur les voisines, relief ombré.
         let a = &s.map; let g = STEP; let (pi, pj) = ((me[0] / g as f64).floor() as i32, (me[1] / g as f64).floor() as i32); let n = (R_BLOCKS / g as f64).ceil() as i32 + 1;
+        // dans la capitale d'Aethéria, le plan de la ville (avenues, rues, jardins, bâtiments dans la teinte de leur quartier)
+        // plutôt que la bigarrure des toits, illisible à cette échelle
+        let ville = s.in_aetheria(); let ctr = alw_core::aetheria::DIMS[0].center;
+        let plan = |i: i32, j: i32| -> Option<[f32; 3]> { let mut acc = [0u32; 3]; let mut n = 0;
+            for dj in 0..g { for di in 0..g { if let Some(c) = alw_core::aetheria::plan_couleur(i * g + di - ctr[0], j * g + dj - ctr[1]) { for q in 0..3 { acc[q] += c[q] as u32; } n += 1; } } }
+            if n * 2 < g * g { return None; } Some([0, 1, 2].map(|q| ((acc[q] as f32 / n as f32 / 255.0) * 16.0).round() / 16.0)) };
         let col = |i: i32, j: i32| -> Option<[f32; 3]> {
+            if ville { if let Some(c) = plan(i, j) { return Some(c); } }
             let (c0, h) = unpack(a.get(i, j))?; let mut acc = [c0[0] as f32 * 4.0, c0[1] as f32 * 4.0, c0[2] as f32 * 4.0]; let mut wsum = 4.0;
             for (di, dj, wt) in [(1, 0, 2.0), (-1, 0, 2.0), (0, 1, 2.0), (0, -1, 2.0), (1, 1, 1.0), (-1, 1, 1.0), (1, -1, 1.0), (-1, -1, 1.0)] { if let Some((cn, _)) = unpack(a.get(i + di, j + dj)) { for q in 0..3 { acc[q] += cn[q] as f32 * wt; } wsum += wt; } }
             let hn = unpack(a.get(i - 1, j - 1)).map_or(h, |v| v.1); let fshade = (1.0 + (h as f32 - hn as f32) * 0.12).clamp(0.65, 1.35);

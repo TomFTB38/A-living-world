@@ -678,6 +678,25 @@ pub fn cadastre() -> &'static [Inst] { &layout().cad }
 /// Un jardin (de l'herbe au cœur d'un îlot) en (u, w) locaux ?
 pub fn jardin(u: i32, w: i32) -> bool { layout(); cite::jardin(u, w) }
 /// La hauteur de la terrasse si l'on peut marcher en (u, w) locaux (une rue, une ruelle ou un passage libres), sinon -1.
+/// La couleur du plan de la capitale en une case locale, pour la mini-carte : les avenues claires, les rues, les jardins,
+/// les bâtiments dans la teinte (adoucie) de leur quartier, leur bord plus sombre ; plus clair sur les terrasses hautes.
+/// Hors de l'île : rien.
+pub fn plan_couleur(u: i32, w: i32) -> Option<[u8; 3]> {
+    const RU: i32 = 660; const RW: i32 = 560; const NU: usize = (2 * RU) as usize;
+    static PLAN: std::sync::OnceLock<Vec<[u8; 3]>> = std::sync::OnceLock::new();
+    if u < -RU || w < -RW || u >= RU || w >= RW { return None; }
+    let p = PLAN.get_or_init(|| { let cad = cadastre(); let mut img = vec![[0u8; 3]; NU * (2 * RW) as usize];
+        const Q: [[f32; 3]; 12] = [[0.42, 0.48, 0.78], [0.52, 0.7, 0.78], [0.78, 0.6, 0.72], [0.82, 0.68, 0.45], [0.8, 0.55, 0.48], [0.68, 0.55, 0.45], [0.5, 0.65, 0.8], [0.58, 0.58, 0.62], [0.7, 0.58, 0.8], [0.66, 0.6, 0.82], [0.5, 0.7, 0.5], [0.5, 0.78, 0.78]];
+        for w in -RW..RW { for u in -RU..RU { let i = (w + RW) as usize * NU + (u + RU) as usize;
+            img[i] = match capital_top(u as f64 + 0.5, w as f64 + 0.5) { None => [0, 0, 0], Some((t, voie)) => { let k = 0.72 + 0.28 * ((t as f32 - 22.0) / 40.0).clamp(0.0, 1.0);
+                let c: [f32; 3] = if voie { [0.9, 0.86, 0.74] } else if street(u, w) > 0 { [0.78, 0.75, 0.68] } else if jardin(u, w) { [0.38, 0.6, 0.34] } else { [0.62, 0.62, 0.6] };
+                c.map(|x| (x * k * 255.0) as u8) } }; } }
+        for b in cad { let q = Q[(b.quartier as usize).saturating_sub(1).min(11)];
+            for w in b.r[1].max(-RW)..=b.r[3].min(RW - 1) { for u in b.r[0].max(-RU)..=b.r[2].min(RU - 1) { let bord = u == b.r[0] || u == b.r[2] || w == b.r[1] || w == b.r[3];
+                img[(w + RW) as usize * NU + (u + RU) as usize] = q.map(|x| (x * if bord { 0.6 } else { 0.95 } * 255.0) as u8); } } }
+        img });
+    let c = p[(w + RW) as usize * NU + (u + RU) as usize]; if c == [0, 0, 0] { None } else { Some(c) }
+}
 pub fn walk_level(u: i32, w: i32) -> i8 { layout(); if !cite::dedans(u, w) { return -1; } cite::WALK.get().map_or(-1, |v| v[cite::at(u, w)]) }
 /// Un point au milieu d'une grande rue de la ville basse, près de la place, et un point plus loin dans la même rue
 /// (pour les captures et les essais) ; coordonnées du monde.
@@ -1092,7 +1111,7 @@ impl Session {
         if self.flag("aeth_lame") && self.aeth.blade == 0 { self.aeth.blade = 1; self.aeth.ether = crate::infiltration::ETHER_MAX; self.notes.push("Lame d'Éther : le brassard se referme sur votre avant-bras droit. Touche F : une élimination silencieuse, par derrière, sur qui ne vous a pas repéré.".into()); }
         // la lame stabilisée (niveau II), récompense de l'acte IV
         if self.flag("aeth_lame2") && self.aeth.blade < 2 && self.aeth.blade > 0 { self.aeth.blade = 2; self.notes.push("Lame d'Éther stabilisée (niveau II) : elle perce désormais l'armure d'Éther des gardes d'élite.".into()); self.dirty = true; }
-        if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick(&mut self.aeth.folk, dt, &self.world, self.hour);
+        if here { if self.aeth.folk.is_empty() { self.aeth.folk = crate::aeth_pnj::population(); } crate::aeth_pnj::tick_pres(&mut self.aeth.folk, dt, &self.world, self.hour, self.player.p);
             // la nuit sans Éther : les rues de la capitale se sont vidées (chacun s'est barricadé chez soi)
             // les heures : la nuit, la plupart des gens rentrent chez eux (les gardes, eux, veillent) ; les boutiques, les ateliers,
             // les bureaux n'ont personne à leur poste avant huit heures ni après vingt heures ; on sort peu à peu au matin

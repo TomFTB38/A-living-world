@@ -188,7 +188,21 @@ impl F<'_> {
         let depuis = self.b.p.len();
         match id { "B02" => self.b02(v), "B03" => self.b03(v), "B04" => self.b04(v), "B05" => self.b05(v), "B06" => self.b06(v), "B07" => self.b07(v), "B08" => self.b08(v), "B09" => self.b09(v), "B10" => self.b10(v), "B11" => self.b11(v), "B12" => self.b12(v), "B13" => self.b13(v), "B14" => self.b14(v), "B15" => self.b15(v), "B16" => self.b16(v), "B17" => self.b17(v), "B18" => self.b18(v), "B19" => self.b19(v), "B20" => self.b20(v), "B21" => self.b21(v), "B22" => self.b22(v), "B23" => self.b23(v), "B24" => self.b24(v), "B25" => self.b25(v), "B26" => self.b26(v), "B27" => self.b27(v), "B28" => self.b28(v), "B29" => self.b29(v), "B30" => self.b30(v), "B31" => self.b31(v), "B32" => self.b32(v), "B33" => self.b33(v), "B34" => self.b34(v), "B35" => self.b35(v), "B36" => self.b36(v), "B37" => self.b37(v), "B38" => self.b38(v), "B39" => self.b39(v), "B40" => self.b40(v), "B41" => self.b41(v), "B42" => self.b42(v), "B43" => self.b43(v), "B44" => self.b44(v), "B45" => self.b45(v), "B46" => self.b46(v), "B47" => self.b47(v), "B48" => self.b48(v), "B50" => self.b50(v), _ => panic!("le patron {id} n'est pas encore bâti") }
         if ("B12"..="B33").contains(&id) { self.parer(id, depuis); }
-        self.flancs(id, depuis);
+        self.flancs(id, depuis); self.eteindre(id, depuis);
+    }
+    /// Pas de lampe semée dans les pièces : les lanternes, appliques, lustres, chandeliers, bougies, torches et braseros
+    /// posés à l'intérieur (des murs tout autour, un toit au-dessus) s'en vont, avec la chaîne qui pendait un lustre ; ceux
+    /// des façades, des porches et des rues restent. (Les âtres et les fours restent : ils font partie des pièces.)
+    fn eteindre(&mut self, id: &str, depuis: usize) {
+        let (l, d, h) = patron(id).unwrap().dims;
+        let lampe = |n: &str| ["lantern", "wall_lantern", "wall_sconce", "chandelier", "candelabra", "candle", "torch", "storm_lantern", "moroccan_lantern", "glow_jar", "brazier"].iter().any(|k| n == *k || n.strip_prefix(k).is_some_and(|r| r.starts_with('_') || r.starts_with('@')));
+        let plein = |n: &str| n != "air" && !lampe(n) && !n.starts_with("chain");
+        let mut off = Vec::new();
+        for v in 0..=h + 1 { for w in 0..d { for u in 0..l { if !lampe(self.nom(u, v, w, depuis)) { continue; }
+            let ferme = [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().all(|&(du, dw)| (1..=l.max(d) + 1).map(|k| (u + du * k, w + dw * k)).take_while(|&(a, c)| a >= -1 && a <= l && c >= -1 && c <= d).any(|(a, c)| plein(self.nom(a, v, c, depuis))));
+            let toit = (v + 1..=h + 2).any(|y| plein(self.nom(u, y, w, depuis)));
+            if ferme && toit { off.push((u, v, w)); let mut y = v + 1; while self.nom(u, y, w, depuis).starts_with("chain") { off.push((u, y, w)); y += 1; } } } } }
+        for (u, v, w) in off { self.air(u, v, w, u, v, w); }
     }
 
     /// Le nom du bloc posé en (u, v, w) du patron, pour l'instant.
