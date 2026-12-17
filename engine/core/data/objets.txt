@@ -588,6 +588,13 @@ egg_sentinelle | Œuf : La Sentinelle aethérienne | oeufs | 0.1 | 64 | Clic dro
 egg_vaelkar | Œuf : Vaelkar | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : Vaelkar. Pour essayer les créatures en créatif. |
 egg_neant | Œuf : La manifestation du Néant | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : la manifestation du Néant. Pour essayer les créatures en créatif. |
 egg_bete_corrompue | Œuf : bête corrompue | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : une bête corrompue. Pour essayer les créatures en créatif. |
+egg_canalisateur | Œuf : Canalisateur | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un canalisateur. Pour essayer les créatures en créatif. |
+egg_traqueur | Œuf : Traqueur | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un traqueur. Pour essayer les créatures en créatif. |
+egg_araignee_cristalline | Œuf : Araignée cristalline | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : une araignée cristalline. Pour essayer les créatures en créatif. |
+egg_chevalier_neant | Œuf : Chevalier du Néant | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un chevalier du Néant. Pour essayer les créatures en créatif. |
+egg_anomalie | Œuf : Anomalie dimensionnelle | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : une anomalie dimensionnelle. Pour essayer les créatures en créatif. |
+egg_aetherien_corrompu | Œuf : Aethérien corrompu | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un aethérien corrompu. Pour essayer les créatures en créatif. |
+egg_drone_sentinelle | Œuf : Drone sentinelle | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un drone sentinelle. Pour essayer les créatures en créatif. |
 egg_prototype_zero | Œuf : Prototype Zéro | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : Prototype Zéro. Pour essayer les créatures en créatif. |
 egg_geolier | Œuf : Geôlier éternel | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : le Geôlier éternel. Pour essayer les créatures en créatif. |
 egg_garde_cachots | Œuf : garde des cachots | oeufs | 0.1 | 64 | Clic droit sur un bloc pour y faire apparaître : un garde des cachots. Pour essayer les créatures en créatif. |
