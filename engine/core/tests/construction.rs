@@ -212,3 +212,32 @@ fn les_essences_et_le_coffre_legendaire() {
     // on l'ouvre : le couvercle se lève, c'est un battant légendaire ; le butin est là
     assert!(s.basculer(c)); assert!(s.battants.last().is_some_and(|b| b.leg && !b.porte)); assert!(BLOCKS[s.world.get(c[0], c[1], c[2]).unwrap() as usize].name.starts_with("legendary_chest_open"));
 }
+
+/// Le grand coffre : deux coffres de même sorte côte à côte, tournés du même côté, font un seul long coffre (une serrure
+/// au milieu) qu'on ouvre d'un coup ; dans une rangée, ils s'apparient deux par deux. Un chêne et un bouleau, ou deux
+/// coffres dos à dos, ne s'apparient pas. Le coffre d'Éther : tous ouvrent sur la même réserve, où qu'ils soient.
+#[test]
+fn grand_coffre_et_coffre_d_ether() {
+    let (mut s, [_, y, _]) = site(); let c = |n: &str| by_name(n).unwrap();
+    s.world.edit_many(&[(0, y, 0, c("chest")), (1, y, 0, c("chest")), (2, y, 0, c("chest")), (3, y, 0, c("chest"))]);
+    // sens 0 (serrure vers -z) : le +x du dessin est le +x du monde ; (0,1) et (2,3)
+    assert_eq!(s.chest_side_at([0, y, 0]), (0, -1)); assert_eq!(s.chest_side_at([1, y, 0]), (0, 1)); assert_eq!(s.chest_side_at([2, y, 0]), (0, -1)); assert_eq!(s.chest_pair([3, y, 0]), Some([2, y, 0]));
+    s.world.edit(3, y, 0, 0); assert_eq!(s.chest_side_at([2, y, 0]), (0, 0), "seul au bout de la rangée");
+    s.world.edit(1, y, 0, c("birch_chest")); assert_eq!(s.chest_pair([0, y, 0]), None, "chêne et bouleau : deux coffres");
+    s.world.edit_many(&[(0, y, 3, c("chest@1")), (0, y, 4, c("chest@1"))]); // sens 1 : le +x du dessin est le -z du monde
+    assert_eq!(s.chest_side_at([0, y, 4]), (1, -1)); assert_eq!(s.chest_pair([0, y, 4]), Some([0, y, 3]));
+    s.world.edit_many(&[(5, y, 0, c("chest")), (5, y, 1, c("chest@2"))]); assert_eq!(s.chest_pair([5, y, 0]), None, "dos à dos : deux coffres");
+    // ouvert : les deux moitiés s'ouvrent ensemble, chacune son battant de moitié
+    s.world.edit_many(&[(0, y, 0, c("chest")), (1, y, 0, c("chest"))]); s.open_chest([1, y, 0]);
+    assert_eq!(s.chest_cells(), 54); let m: Vec<i8> = s.battants.iter().map(|b| b.cote).collect(); assert!(m.contains(&-1) && m.contains(&1), "{m:?}"); s.close_chest(); s.inv_open = false; idle(&mut s, 1.0);
+    // le coffre d'Éther : deux, posés loin l'un de l'autre ; ce qu'on range dans l'un se retrouve dans l'autre (la réserve
+    // ne dépend pas de la case : en Aethéria, c'est la même)
+    let a = [8, y, 0]; let b = [-10, y, 12];
+    s.world.edit(a[0], a[1], a[2], c("ether_chest")); s.on_placed(a, c("ether_chest")); s.world.edit(b[0], b[1], b[2], c("ether_chest")); s.on_placed(b, c("ether_chest"));
+    s.open_chest(a); assert_eq!(s.chest_cells(), 27); s.chests.get_mut(&s.cle_coffre(a)).unwrap()[4] = Some(Stack::new("pearl", Some(5))); s.close_chest(); s.inv_open = false; idle(&mut s, 1.0);
+    s.open_chest(b); let v = s.chests.get(&s.cle_coffre(b)).unwrap(); assert_eq!(v[4].map(|x| (x.item, x.n)), Some(("pearl", Some(5))), "le contenu est partagé"); s.close_chest(); s.inv_open = false; idle(&mut s, 1.0);
+    assert!(!s.chests.contains_key(&a) && !s.chests.contains_key(&b), "rien n'est rangé chez eux");
+    // on en casse un : la réserve reste
+    s.world.edit(a[0], a[1], a[2], 0); s.on_broken(a, c("ether_chest")); assert!(s.reserve_ether().unwrap()[4].is_some(), "la réserve reste");
+    let d = alw_core::data::db(); assert!(d.recipes.iter().any(|r| r.out == "ether_chest"), "il se fabrique");
+}

@@ -136,6 +136,7 @@ furnace | Four | ateliers | 30 | 8 | Fond les minerais et cuit les briques. Il f
 anvil | Enclume | ateliers | 25 | 8 | Forge les outils de métal ; il faut un marteau. |
 mason_bench | Atelier de taille | ateliers | 15 | 8 | Posez-y un bloc de pierre, de bois, de brique ou de tuile : il se taille en toutes ses formes (dalles, escaliers, piliers, murets, pans de toit, poutres) et ses déclinaisons. Il garde aussi ses recettes de maçonnerie. |
 chest | Coffre | ateliers | 8 | 8 | Range vingt-sept piles d'objets. Clic droit pour l'ouvrir. |
+ether_chest | Coffre d'Éther | ateliers | 25 | 1 | D'obsidienne cerclée d'alliage aethérien, un œil d'Éther pour serrure. Tous les coffres d'Éther ouvrent sur la même réserve, où qu'ils soient : ce qu'on range dans l'un, en bas, se reprend dans l'autre, en Aethéria. |
 legendary_chest | Coffre légendaire | ateliers | 20 | 1 | Bois sombre cerclé d'or, gemmes et serrure de runes : il apparaît là où tombe un boss, son butin dedans. Ne se fabrique pas. |
 bedroll | Sac de couchage | ateliers | 2 | 8 | Pour dormir à la belle étoile. Clic droit la nuit ou fatigué. |
 bed | Lit | ateliers | 20 | 8 | Un vrai repos : on se réveille frais et on y réapparaît. |

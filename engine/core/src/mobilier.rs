@@ -40,6 +40,27 @@ pub fn chest_facing(f: u8, plein: impl Fn(i32, i32) -> bool) -> u8 {
     let libre = |f: u8| { let (dx, dz) = front(f); !plein(dx, dz) };
     if libre(f) { return f % 4; } [2u8, 1, 3].iter().map(|d| (f + d) % 4).find(|g| libre(*g)).unwrap_or(f % 4)
 }
+/// Le sens où se montre le coffre de la case (0, 0) : `get(dx, dz)` lit le bloc voisin, au même niveau.
+pub fn chest_sens(get: &impl Fn(i32, i32) -> Id) -> u8 {
+    chest_facing(facing(get(0, 0)), |dx, dz| { let v = get(dx, dz); crate::blocks::is_solid(v) && !crate::blocks::is_chest(v) })
+}
+/// Deux coffres de même sorte (même bois, ou tous deux légendaires), côte à côte, tournés du même côté, font un grand
+/// coffre : un seul long coffre, une serrure au milieu, un long couvercle. Dans une rangée, on les apparie deux par deux
+/// à partir du bout. Rend le sens du coffre de la case (0, 0) et sa moitié : 0 seul, -1 la moitié dont l'autre est à sa
+/// droite (le +x de son dessin, quand on le regarde de face), +1 celle dont l'autre est à sa gauche.
+pub fn chest_side(get: &impl Fn(i32, i32) -> Id) -> (u8, i8) {
+    let id = get(0, 0); let f = chest_sens(get); if crate::blocks::is_ether_chest(id) { return (f, 0); }
+    let sorte = |v: Id| (crate::bois::de(v), crate::blocks::is_legendary_chest(v));
+    // le +x du dessin, dans le monde : (dx, dz) devient (dz, -dx) à chaque quart de tour
+    let (mut ax, mut az) = (1, 0); for _ in 0..f { (ax, az) = (az, -ax); }
+    let pareil = |k: i32| { let (ox, oz) = (ax * k, az * k); let v = get(ox, oz); crate::blocks::is_chest(v) && !crate::blocks::is_ether_chest(v) && sorte(v) == sorte(id) && chest_sens(&|dx: i32, dz: i32| get(ox + dx, oz + dz)) == f };
+    let mut gauche = 0; while gauche < 8 && pareil(-(gauche + 1)) { gauche += 1; }
+    if gauche % 2 == 1 { (f, 1) } else if pareil(1) { (f, -1) } else { (f, 0) }
+}
+/// La case de l'autre moitié d'un grand coffre (`chest_side`), à partir de sa moitié et de son sens.
+pub fn chest_other(p: [i32; 3], f: u8, side: i8) -> Option<[i32; 3]> {
+    if side == 0 { return None; } let (mut ax, mut az) = (1, 0); for _ in 0..f { (ax, az) = (az, -ax); } let k = -side as i32; Some([p[0] + ax * k, p[1], p[2] + az * k])
+}
 pub fn facing(id: Id) -> u8 { BLOCKS[id as usize].name.rsplit_once('@').and_then(|(_, d)| d.parse().ok()).unwrap_or(0) }
 /// Une place du meuble dans le monde : le quart de tour du meuble, comme son dessin ((x, z) devient (z, 1 - x)).
 pub fn place(p: [i32; 3], id: Id, s: [f64; 3]) -> [f64; 3] { let (mut x, mut z) = (s[0], s[2]); for _ in 0..facing(id) % 4 { (x, z) = (z, 1.0 - x); } [p[0] as f64 + x, p[1] as f64 + s[1], p[2] as f64 + z] }

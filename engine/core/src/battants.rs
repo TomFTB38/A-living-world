@@ -24,7 +24,7 @@ pub fn montrer(p: [i32; 3]) { let mut v = CACHES.lock().unwrap(); if let Some(i)
 /// coffre. `de` et `a` : l'ouverture au départ et à l'arrivée (0 fermé, 1 ouvert). `t` : le temps écoulé.
 #[derive(Clone, Copy, Debug)]
 pub struct Battant { pub p: [i32; 3], pub porte: bool, pub haut: bool, pub facing: u8, pub de: f64, pub a: f64, pub t: f64, pub rendu: bool,
-    /** l'essence (`bois::BOIS`) */ pub bois: u8, /** le coffre légendaire */ pub leg: bool }
+    /** l'essence (`bois::BOIS`) */ pub bois: u8, /** le coffre légendaire */ pub leg: bool, /** le coffre d'Éther */ pub eth: bool, /** la moitié d'un grand coffre (`mobilier::chest_side`) */ pub cote: i8 }
 impl Battant {
     pub fn duree(&self) -> f64 { if self.porte { DOOR_T } else { LID_T } }
     pub fn cases(&self) -> Vec<[i32; 3]> { let mut v = vec![self.p]; if self.haut { v.push([self.p[0], self.p[1] + 1, self.p[2]]); } v }
@@ -35,8 +35,8 @@ impl Battant {
     /// Les pièces à dessiner : (nom de la pièce, matrice).
     pub fn pieces(&self) -> Vec<(&'static str, M4)> {
         let f = self.facing; let o = self.ouverture();
-        let w = self.bois as usize % PORTES.len(); let k = if self.leg { CAISSES.len() - 1 } else { w };
-        if self.porte { vec![(PORTES[w], porte(self.p, f, o))] } else { vec![(CAISSES[k], caisse(self.p, f)), (COUVERCLES[k], couvercle(self.p, f, o))] }
+        let w = self.bois as usize % PORTES.len(); let k = if self.eth { 8 } else if self.leg { 7 } else { w };
+        if self.porte { vec![(PORTES[w], porte(self.p, f, o))] } else { let (c, l) = pieces_coffre(k, self.cote); vec![(c, caisse(self.p, f)), (l, couvercle(self.p, f, o))] }
     }
 }
 
@@ -66,24 +66,32 @@ pub fn couvercle(p: [i32; 3], f: u8, o: f64) -> M4 { let (hy, hz) = crate::meubl
 /// Les pièces mobiles, maillées comme dans le monde : le battant entier (ses deux moitiés), la caisse et le couvercle.
 /// Les noms des pièces : une porte et un coffre par essence (`bois::BOIS`), puis le coffre légendaire.
 pub const PORTES: [&str; 7] = ["porte_battant", "porte_battant_birch", "porte_battant_spruce", "porte_battant_beech", "porte_battant_acacia", "porte_battant_palm", "porte_battant_dead"];
-pub const CAISSES: [&str; 8] = ["coffre_caisse", "coffre_caisse_birch", "coffre_caisse_spruce", "coffre_caisse_beech", "coffre_caisse_acacia", "coffre_caisse_palm", "coffre_caisse_dead", "coffre_caisse_legendaire"];
-pub const COUVERCLES: [&str; 8] = ["coffre_couvercle", "coffre_couvercle_birch", "coffre_couvercle_spruce", "coffre_couvercle_beech", "coffre_couvercle_acacia", "coffre_couvercle_palm", "coffre_couvercle_dead", "coffre_couvercle_legendaire"];
+pub const CAISSES: [&str; 9] = ["coffre_caisse", "coffre_caisse_birch", "coffre_caisse_spruce", "coffre_caisse_beech", "coffre_caisse_acacia", "coffre_caisse_palm", "coffre_caisse_dead", "coffre_caisse_legendaire", "coffre_caisse_ether"];
+pub const COUVERCLES: [&str; 9] = ["coffre_couvercle", "coffre_couvercle_birch", "coffre_couvercle_spruce", "coffre_couvercle_beech", "coffre_couvercle_acacia", "coffre_couvercle_palm", "coffre_couvercle_dead", "coffre_couvercle_legendaire", "coffre_couvercle_ether"];
+/// Les noms des pièces d'un coffre (sorte `k` : une essence, ou le légendaire en dernier) selon sa moitié.
+fn pieces_coffre(k: usize, cote: i8) -> (&'static str, &'static str) {
+    static N: std::sync::OnceLock<Vec<(&'static str, &'static str)>> = std::sync::OnceLock::new();
+    let v = N.get_or_init(|| (0..CAISSES.len()).flat_map(|k| [-1i8, 0, 1].map(move |c| if c == 0 { (CAISSES[k], COUVERCLES[k]) } else {
+        let sfx = if c < 0 { "_g" } else { "_d" }; (&*Box::leak(format!("{}{sfx}", CAISSES[k]).into_boxed_str()), &*Box::leak(format!("{}{sfx}", COUVERCLES[k]).into_boxed_str())) })).collect());
+    v[k * 3 + (cote.clamp(-1, 1) + 1) as usize]
+}
 pub fn parts() -> Vec<(&'static str, crate::mesher::VBuf)> {
     use crate::blocks::by_name; let mut v = Vec::new();
-    for w in 0..PORTES.len() {
-        let mut porte = crate::mesher::VBuf::new(800);
-        for (n, y) in [("door", 0.0), ("door_001", 1.0)] { if let Some(i) = by_name(n).and_then(crate::shapes::info) { crate::mesher::door_leaf(&mut porte, 0.0, y, 0.0, i, 255.0, 0.0); } }
-        let (mut c, mut k) = crate::meubles::coffre_pieces(false);
-        for b in [&mut porte, &mut c, &mut k] { let n = b.n; crate::bois::repeindre(b, 0, n, w); }
-        v.push((PORTES[w], porte)); v.push((CAISSES[w], c)); v.push((COUVERCLES[w], k));
+    for w in 0..CAISSES.len() {
+        let st = if w == 8 { 2 } else if w == 7 { 1 } else { 0 }; let leg = st != 0;
+        if !leg { let mut porte = crate::mesher::VBuf::new(800);
+            for (n, y) in [("door", 0.0), ("door_001", 1.0)] { if let Some(i) = by_name(n).and_then(crate::shapes::info) { crate::mesher::door_leaf(&mut porte, 0.0, y, 0.0, i, 255.0, 0.0); } }
+            let n = porte.n; crate::bois::repeindre(&mut porte, 0, n, w); v.push((PORTES[w], porte)); }
+        for cote in [-1i8, 0, 1] { let (mut c, mut k) = crate::meubles::coffre_pieces(st, cote); if !leg { for b in [&mut c, &mut k] { let n = b.n; crate::bois::repeindre(b, 0, n, w); } }
+            let (nc, nk) = pieces_coffre(w, cote); v.push((nc, c)); v.push((nk, k)); }
     }
-    let (c, k) = crate::meubles::coffre_pieces(true); v.push((CAISSES[7], c)); v.push((COUVERCLES[7], k)); v
+    v
 }
 
 /// Pour l'aperçu (`examples/porte_coffre_vue`) : la porte de la pièce d'essai et deux coffres, à l'instant `t` (0 à 1)
 /// de leur ouverture.
 pub fn apercu(t: f64) -> Vec<(&'static str, M4)> {
-    let b = |p: [i32; 3], porte: bool, facing: u8| Battant { p, porte, haut: porte, facing, de: 0.0, a: 1.0, t: t * if porte { DOOR_T } else { LID_T }, rendu: false, bois: 0, leg: false };
+    let b = |p: [i32; 3], porte: bool, facing: u8| Battant { p, porte, haut: porte, facing, de: 0.0, a: 1.0, t: t * if porte { DOOR_T } else { LID_T }, rendu: false, bois: 0, leg: false, eth: false, cote: 0 };
     [b([5, 21, 10], true, 2), b([2, 21, 5], false, 0), b([4, 21, 5], false, 1)].iter().flat_map(|x| x.pieces()).collect()
 }
 

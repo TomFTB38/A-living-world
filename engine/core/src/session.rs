@@ -15,6 +15,8 @@ use crate::weather::Weather;
 use std::collections::{HashMap, HashSet};
 
 pub const INV_SIZE: usize = 36; pub const STACK: u32 = 99; pub const CHEST_SIZE: usize = 27;
+/// La clé, dans la carte des coffres, de la réserve commune à tous les coffres d'Éther (aucune case du monde n'est là).
+pub const RESERVE_ETHER: [i32; 3] = [i32::MIN, i32::MIN, i32::MIN];
 /// Cases de l'écran d'inventaire : le sac (0 à 35), le coffre ouvert (36 à 89, la seconde moitié pour le coffre voisin), l'équipement (90 à 95).
 /// Deux coffres côte à côte s'ouvrent ensemble : un grand coffre de deux fois vingt-sept cases.
 pub const CHEST_VIEW: usize = 2 * CHEST_SIZE;

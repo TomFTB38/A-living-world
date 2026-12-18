@@ -327,8 +327,11 @@ impl Mesher {
                 let f = BLOCKS[b as usize].name.rsplit_once('@').and_then(|(_, d)| d.parse().ok()).unwrap_or(0u8);
                 crate::meubles::railing(o, m, x, y, z, s, l, crate::meubles::railing_sides([j(1, 0), j(-1, 0), j(0, 1), j(0, -1)], f)); return; }
             // le coffre se tourne vers l'espace libre si sa serrure donne contre un mur (`mobilier::chest_facing`)
-            "chest" | "chest_open" | "legendary_chest" | "legendary_chest_open" => { let f = crate::mobilier::chest_facing(crate::mobilier::facing(b), |dx, dz| is_solid(voxel(dx, 0, dz)) && !crate::blocks::is_chest(voxel(dx, 0, dz)));
-                crate::meubles::draw(o, m, &format!("{m}@{f}"), x, y, z, s, l, r_); return; }
+            "chest" | "chest_open" | "legendary_chest" | "legendary_chest_open" | "ether_chest" | "ether_chest_open" => {
+                // le sens (vers l'espace libre) et la moitié d'un grand coffre ; le voisin est lu avec son essence d'origine
+                let b0 = { let v = voxel(0, 0, 0); if crate::blocks::is_chest(v) { v } else { b } };
+                let get = |dx: i32, dz: i32| if dx == 0 && dz == 0 { b0 } else { voxel(dx, 0, dz) }; let (f, cote) = crate::mobilier::chest_side(&get);
+                crate::meubles::draw(o, m, &format!("{m}@{f}{}", ["#g", "", "#d"][(cote + 1) as usize]), x, y, z, s, l, r_); return; }
             _ if crate::meubles::has(m) => { crate::meubles::draw(o, m, BLOCKS[b as usize].name, x, y, z, s, l, r_); return; }
             // Construction : la géométrie vient de shapes.rs (la même que les collisions), texturée dans sa matière.
             "slab" | "stairs" | "pillar" | "wall" | "dripstone" => {

@@ -1872,11 +1872,14 @@ fn capture(a: &[String]) {
             s.world.edit_many(&e); pump(&mut s, &mut g);
             s.player.p = [x0 as f64 + 0.5, y as f64 + 2.6, z0 as f64 + 0.4];
         } else {
-            e.push((x0 - 1, y, z0 + 3, b("legendary_chest"))); e.push((x0 + 1, y, z0 + 3, b("legendary_chest_open"))); e.push((x0 + 3, y, z0 + 3, b("chest_open"))); e.push((x0 - 3, y, z0 + 3, b("chest")));
+            // un grand coffre de bouleau fermé, deux coffres d'Éther (fermé, ouvert), un grand coffre de chêne ouvert
+            for (dx, n) in [(-4, "birch_chest"), (-3, "birch_chest"), (-1, "ether_chest"), (1, "ether_chest_open"), (3, "chest_open"), (4, "chest_open")] { e.push((x0 + dx, y, z0 + 3, b(n))); }
             s.world.edit_many(&e); pump(&mut s, &mut g); s.player.p = [x0 as f64 + 0.5, y as f64 + 0.4, z0 as f64 + 0.6];
         }
         s.set_creative(true); s.third = false; s.sel = 8; s.player.fly = true; s.tick(0.0, none, Actions::default()); pump(&mut s, &mut g);
-        let e = s.player.eye(); let t = if scene == "essences" { [x0 as f64 + 0.5, y as f64 + 0.6, z0 as f64 + 5.5] } else { [x0 as f64 + 0.5, y as f64 + 0.35, z0 as f64 + 3.5] };
+        let t = if scene == "essences" { [x0 as f64 + 0.5, y as f64 + 0.6, z0 as f64 + 5.5] } else { [x0 as f64 + 0.5, y as f64 + 0.35, z0 as f64 + 3.5] };
+        if scene == "legendaire" { s.player.p = [x0 as f64 + 0.5, y as f64 + 1.2, z0 as f64 - 1.4]; }
+        let e = s.player.eye();
         let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.eye = e; s.look = d;
     }
     if scene == "steppe" {

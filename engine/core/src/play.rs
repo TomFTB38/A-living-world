@@ -31,7 +31,12 @@ impl Session {
         if i < INV_SIZE { self.inv[i] } else if i < EQUIP0 { self.chest_cell(i).and_then(|(c, k)| self.chests.get(&c).and_then(|v| v.get(k).copied().flatten())) } else { self.equip.get(i - EQUIP0).copied().flatten() }
     }
     /// Une case du coffre à l'écran : quel coffre (le premier, ou son voisin pour la seconde moitié), et quelle case.
-    fn chest_cell(&self, i: usize) -> Option<([i32; 3], usize)> { let k = i.checked_sub(CHEST0)?; if k < CHEST_SIZE { self.chest.map(|c| (c, k)) } else if k < CHEST_VIEW { self.chest2.map(|c| (c, k - CHEST_SIZE)) } else { None } }
+    fn chest_cell(&self, i: usize) -> Option<([i32; 3], usize)> { let k = i.checked_sub(CHEST0)?; if k < CHEST_SIZE { self.chest.map(|c| (self.cle_coffre(c), k)) } else if k < CHEST_VIEW { self.chest2.map(|c| (self.cle_coffre(c), k - CHEST_SIZE)) } else { None } }
+    /// Où est rangé le contenu du coffre de cette case : chez lui, ou, pour un coffre d'Éther, dans la réserve commune à
+    /// tous les coffres d'Éther (le monde d'en bas comme Aethéria).
+    pub fn cle_coffre(&self, c: [i32; 3]) -> [i32; 3] { if self.world.get(c[0], c[1], c[2]).is_some_and(is_ether_chest) { RESERVE_ETHER } else { c } }
+    /// Le contenu de la réserve d'Éther.
+    pub fn reserve_ether(&self) -> Option<&Vec<Option<Stack>>> { self.chests.get(&RESERVE_ETHER) }
     /// Combien de cases de coffre sont ouvertes : aucune, un coffre, ou deux côte à côte.
     pub fn chest_cells(&self) -> usize { if self.chest.is_none() { 0 } else if self.chest2.is_some() { CHEST_VIEW } else { CHEST_SIZE } }
     fn set_slot(&mut self, i: usize, v: Option<Stack>) {
@@ -475,10 +480,11 @@ impl Session {
     /// Un besoin vient de changer : son icône se montre un moment (0 vie, 1 faim, 2 soif, 3 endurance, 4 chaleur, 5 fatigue).
     pub fn gain(&mut self, k: usize) { self.last_gain[k] = self.elapsed; }
     /// Ce qui se passe quand un bloc est posé : un feu commence à brûler, un coffre s'ouvre à vide.
-    pub(crate) fn on_placed(&mut self, p: [i32; 3], id: Id) {
+    pub fn on_placed(&mut self, p: [i32; 3], id: Id) {
         // Un feu de camp se pose éteint, avec sa première brassée de bois : il faut l'allumer.
         if id == B::CAMPFIRE { self.world.edit(p[0], p[1], p[2], B::CAMPFIRE_OUT); self.fires.insert(p, FIRE_START); self.notes.push("Feu de camp posé : allumez-le d'un clic droit avec un silex, une torche ou un archet à feu".into()); }
-        if is_chest_shut(id) { self.chests.insert(p, vec![None; CHEST_SIZE]); }
+        if is_chest_shut(id) && !is_ether_chest(id) { self.chests.insert(p, vec![None; CHEST_SIZE]); }
+        if is_ether_chest(id) { self.chests.entry(RESERVE_ETHER).or_insert_with(|| vec![None; CHEST_SIZE]); }
         if is_chest_shut(id) && self.chest_pair(p).is_some() { self.notes.push("Deux coffres côte à côte : un grand coffre".into()); }
     }
     /// Un bloc vient d'être cassé : un coffre rend son contenu, un feu s'éteint pour de bon, une culture est arrachée.
@@ -497,10 +503,10 @@ impl Session {
     /// Un battant change d'état : le monde prend tout de suite l'état d'arrivée, la case quitte le maillage, la pièce mobile
     /// fait le mouvement (`battants`). Un battant déjà en route repart d'où il en est.
     pub(crate) fn battant(&mut self, p: [i32; 3], porte: bool, haut: bool, facing: u8, etait_ouvert: bool, edits: &[(i32, i32, i32, Id)]) {
-        let avant = self.world.get(p[0], p[1], p[2]).unwrap_or(0); let (bois, leg) = (crate::bois::de(avant) as u8, crate::blocks::is_legendary_chest(avant));
+        let avant = self.world.get(p[0], p[1], p[2]).unwrap_or(0); let (bois, leg) = (crate::bois::de(avant) as u8, crate::blocks::is_legendary_chest(avant)); let cote = if porte { 0 } else { self.chest_side_at(p).1 }; let eth = crate::blocks::is_ether_chest(avant);
         let mut de = if etait_ouvert { 1.0 } else { 0.0 };
         if let Some(k) = self.battants.iter().position(|b| b.p == p) { let b = self.battants.remove(k); if b.t < b.duree() { de = b.ouverture(); } if !b.rendu { for c in b.cases() { crate::battants::montrer(c); } } }
-        let b = crate::battants::Battant { p, porte, haut, facing, de, a: 1.0 - if etait_ouvert { 1.0 } else { 0.0 }, t: 0.0, rendu: false, bois, leg };
+        let b = crate::battants::Battant { p, porte, haut, facing, de, a: 1.0 - if etait_ouvert { 1.0 } else { 0.0 }, t: 0.0, rendu: false, bois, leg, eth, cote };
         for c in b.cases() { crate::battants::cacher(c); } self.world.edit_many(edits); self.battants.push(b);
     }
     /// Le mouvement avance ; arrivé, la case revient au maillage (on la remaille), la pièce tient encore un instant.
@@ -581,12 +587,17 @@ impl Session {
     /// Fermer le coffre (ou l'inventaire).
     pub fn close_chest(&mut self) { self.chest = None; self.chest2 = None; self.at_station = None; }
     /// Le coffre voisin (sur les côtés, même hauteur), s'il y en a un.
-    fn chest_pair(&self, p: [i32; 3]) -> Option<[i32; 3]> { [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().map(|(dx, dz)| [p[0] + dx, p[1], p[2] + dz]).find(|q| self.world.get(q[0], q[1], q[2]).is_some_and(is_chest)) }
+    /// L'autre moitié du grand coffre de cette case, s'il en fait un (`mobilier::chest_side`).
+    pub fn chest_pair(&self, p: [i32; 3]) -> Option<[i32; 3]> { let (f, side) = self.chest_side_at(p); crate::mobilier::chest_other(p, f, side) }
+    /// Le sens et la moitié du coffre de cette case.
+    pub fn chest_side_at(&self, p: [i32; 3]) -> (u8, i8) { if !self.world.get(p[0], p[1], p[2]).is_some_and(is_chest) { return (0, 0); } crate::mobilier::chest_side(&|dx, dz| self.world.get(p[0] + dx, p[1], p[2] + dz).unwrap_or(0)) }
     /// Ouvre un coffre (et son voisin : un grand coffre) ; les couvercles se lèvent.
     pub fn open_chest(&mut self, p: [i32; 3]) {
         let pair = self.chest_pair(p); let (a, b) = match pair { Some(q) if q < p => (q, Some(p)), Some(q) => (p, Some(q)), None => (p, None) };
-        for c in [Some(a), b].into_iter().flatten() { self.treasure_found(c); if !self.chests.contains_key(&c) { let l = self.village_loot(c); self.chests.insert(c, l); }
-            if let Some(b) = self.world.get(c[0], c[1], c[2]).filter(|b| is_chest_shut(*b)) { let f = self.chest_facing_at(c, b); self.battant(c, false, false, f, false, &[(c[0], c[1], c[2], chest_flip(b))]); self.lids.push(c); let at = [c[0] as f64 + 0.5, c[1] as f64 + 0.5, c[2] as f64 + 0.5]; self.sound.chest(at, true); if is_legendary_chest(b) { self.sound.legendaire(at, false); } } }
+        for c in [Some(a), b].into_iter().flatten() {
+            if self.cle_coffre(c) == RESERVE_ETHER { self.chests.entry(RESERVE_ETHER).or_insert_with(|| vec![None; CHEST_SIZE]); }
+            else { self.treasure_found(c); if !self.chests.contains_key(&c) { let l = self.village_loot(c); self.chests.insert(c, l); } }
+            if let Some(b) = self.world.get(c[0], c[1], c[2]).filter(|b| is_chest_shut(*b)) { let f = self.chest_facing_at(c, b); self.battant(c, false, false, f, false, &[(c[0], c[1], c[2], chest_flip(b))]); self.lids.push(c); let at = [c[0] as f64 + 0.5, c[1] as f64 + 0.5, c[2] as f64 + 0.5]; self.sound.chest(at, true); if is_legendary_chest(b) || is_ether_chest(b) { self.sound.legendaire(at, false); } } }
         self.econ_fill(a); /* la réserve du village pilote montre ses vrais stocks */
         self.chest = Some(a); self.chest2 = b; self.at_station = None; self.inv_open = true;
     }

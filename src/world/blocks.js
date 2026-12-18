@@ -576,6 +576,10 @@ cube('ochre_sandstone', 'ochre_sandstone', 1.5, 'rock'); forms('ochre_sandstone'
 // gemmes aux coins, une serrure de runes qui luit ; ouvert, son fond rayonne.
 defs.push(['legendary_chest', 'deco', null, 2.5, { model: 'legendary_chest', solid: true, cat: 'wood', light: 7 }], ['legendary_chest_open', 'deco', null, 2.5, { model: 'legendary_chest_open', solid: true, cat: 'wood', light: 11, drop: 'legendary_chest' }]);
 for (const f of ['@1', '@2', '@3']) defs.push([`legendary_chest${f}`, 'deco', null, 2.5, { model: 'legendary_chest', solid: true, cat: 'wood', light: 7, drop: 'legendary_chest' }], [`legendary_chest_open${f}`, 'deco', null, 2.5, { model: 'legendary_chest_open', solid: true, cat: 'wood', light: 11, drop: 'legendary_chest' }]);
+// Le coffre d'Éther : d'obsidienne, cerclé d'alliage aethérien, un œil d'Éther pour serrure. Tous les coffres d'Éther
+// ouvrent sur la même réserve, où qu'ils soient posés (le monde d'en bas, Aethéria).
+defs.push(['ether_chest', 'deco', null, 3.0, { model: 'ether_chest', solid: true, cat: 'rock', light: 6 }], ['ether_chest_open', 'deco', null, 3.0, { model: 'ether_chest_open', solid: true, cat: 'rock', light: 10, drop: 'ether_chest' }]);
+for (const f of ['@1', '@2', '@3']) defs.push([`ether_chest${f}`, 'deco', null, 3.0, { model: 'ether_chest', solid: true, cat: 'rock', light: 6, drop: 'ether_chest' }], [`ether_chest_open${f}`, 'deco', null, 3.0, { model: 'ether_chest_open', solid: true, cat: 'rock', light: 10, drop: 'ether_chest' }]);
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

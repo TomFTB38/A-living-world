@@ -23,7 +23,7 @@ fn main() {
         for (w, _) in alw_core::bois::BOIS.iter().enumerate() { let x = 1 + w as i32 * 1; let n = |b: &str| alw_core::bois::nom_en(b, w);
             if !ouvert { put(x, 21, 10, &n("door_200")); put(x, 22, 10, &n("door_201")); } else { put(x, 21, 10, &n("door_210")); put(x, 22, 10, &n("door_211")); }
             put(x, 21, 8, &n(if ouvert { "chest_open" } else { "chest" })); put(x, 21, 6, &n("chair")); put(x, 21, 4, &n("fence")); put(x, 21, 2, &n("planks_stairs_2")); put(x, 21, 3, &n("table")); }
-        put(8, 21, 8, if ouvert { "legendary_chest_open" } else { "legendary_chest" }); put(9, 21, 8, if ouvert { "legendary_chest_open@1" } else { "legendary_chest@1" });
+        put(8, 21, 8, if ouvert { "legendary_chest_open" } else { "legendary_chest" }); put(9, 21, 8, if ouvert { "ether_chest_open" } else { "ether_chest" }); put(8, 21, 6, "birch_chest"); put(9, 21, 6, "birch_chest");
     }
     let o = if ouvert { "1" } else { "0" };
     if !essences {

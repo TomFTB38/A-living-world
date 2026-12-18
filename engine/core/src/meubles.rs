@@ -9,7 +9,7 @@ const WOOD: C = [0.46, 0.31, 0.17]; const DARK: C = [0.3, 0.19, 0.1]; const IRON
 const FLAME: C = [2.6, 1.4, 0.4]; const CORE: C = [2.9, 2.1, 0.9]; const WAX: C = [0.92, 0.88, 0.76]; const CLAY: C = [0.66, 0.36, 0.22];
 
 /// Les modèles de ce module.
-pub const MODELS: [&str; 149] = ["legendary_chest", "legendary_chest_open", "sapling", "chest", "gravestone", "grave_cross", "bell", "chain", "wall_clock", "cross", "flag", "tanning_vat", "lime_vat", "hides", "sawhorse", "chopping_block", "cart", "trough", "coal_heap", "tool_rack", "fishing_net", "fish_rack", "creel", "mooring_post", "buoy", "net_pile", "anchor", "oars", "rope_rail", "sail", "pennant", "fish_crate", "boat_bench", "chest_open", "bed", "bed_foot", "torch_wall", "chair", "bench", "armchair", "cupboard", "fireplace", "painting", "banner_red", "banner_blue", "banner_green", "banner_gold", "banner_violet", "weapon_rack", "wall_sconce",
+pub const MODELS: [&str; 151] = ["ether_chest", "ether_chest_open", "legendary_chest", "legendary_chest_open", "sapling", "chest", "gravestone", "grave_cross", "bell", "chain", "wall_clock", "cross", "flag", "tanning_vat", "lime_vat", "hides", "sawhorse", "chopping_block", "cart", "trough", "coal_heap", "tool_rack", "fishing_net", "fish_rack", "creel", "mooring_post", "buoy", "net_pile", "anchor", "oars", "rope_rail", "sail", "pennant", "fish_crate", "boat_bench", "chest_open", "bed", "bed_foot", "torch_wall", "chair", "bench", "armchair", "cupboard", "fireplace", "painting", "banner_red", "banner_blue", "banner_green", "banner_gold", "banner_violet", "weapon_rack", "wall_sconce",
     "loom", "spinning_wheel", "grindstone", "signpost", "throne", "curtain", "wall_shelf", "table", "round_table", "stool", "candle", "candelabra", "chandelier", "brazier", "sack",
     "amphora", "flower_pot", "cauldron", "bucket", "log_pile", "carpet_red", "carpet_blue", "carpet_green", "iron_bars", "potted_fern", "books_pile", "bottles", "beehive", "cheese", "bread_basket",
     "lever", "lever_on", "spikes", "spikes_down", "dart_trap",
@@ -52,27 +52,43 @@ pub const CHARNIERE: (f64, f64) = (0.55, 0.84);
 /// du couvercle autour de ses charnières (0 fermé). La caisse et le couvercle se dessinent aussi à part (`battants`).
 /// Légendaire (`leg`) : le même coffre, en bois sombre cerclé d'or, des gemmes violettes aux quatre coins, de petits pieds
 /// d'or, une serrure de runes qui luit, un médaillon sur le couvercle ; ouvert, son fond d'or rayonne.
-fn coffre(k: &mut K, th: f64, caisse: bool, couvercle: bool, leg: bool) {
+/// `moitie` : la moitié d'un grand coffre dont l'autre est à droite (+x) : la caisse et le couvercle courent jusqu'au bord
+/// de la case, sans paroi ni ferrure de ce côté ; la serrure (`serrure`) se pose sur la jointure, au milieu du grand
+/// coffre. L'autre moitié est la même, retournée (`miroir_x`), sans serrure.
+/// `st` : 0 un coffre de bois, 1 le légendaire, 2 le coffre d'Éther (obsidienne, alliage aethérien, gemmes bleues, un œil
+/// d'Éther pour serrure, un fond qui luit bleu).
+fn coffre(k: &mut K, th: f64, caisse: bool, couvercle: bool, st: u8, moitie: bool, serrure: bool) {
+    let leg = st != 0; let eth = st == 2;
     const NOIR: C = [0.03, 0.03, 0.03];
-    let (bois, socle, fer, laiton, mb, mf) = if leg { ([0.42, 0.3, 0.36], [0.5, 0.42, 0.46], [1.0, 0.92, 0.72], [1.0, 0.85, 0.5], "dark_timber", "gold_patina") } else { ([0.8, 0.67, 0.56], [0.85, 0.78, 0.72], [0.62, 0.62, 0.66], [0.78, 0.6, 0.3], "planks", "iron_plate") };
-    const RUNE: C = [0.55, 1.0, 0.98]; const GEMME: C = [0.85, 0.7, 1.1];
+    let (bois, socle, fer, laiton, mb, mf) = if eth { ([0.62, 0.58, 0.8], [0.7, 0.7, 0.85], [0.85, 0.95, 1.05], [0.6, 0.9, 1.0], "obsidian", "aether_alloy") } else if leg { ([0.42, 0.3, 0.36], [0.5, 0.42, 0.46], [1.0, 0.92, 0.72], [1.0, 0.85, 0.5], "dark_timber", "gold_patina") } else { ([0.8, 0.67, 0.56], [0.85, 0.78, 0.72], [0.62, 0.62, 0.66], [0.78, 0.6, 0.3], "planks", "iron_plate") };
+    const RUNE: C = [0.55, 1.0, 0.98]; let gemme: C = if eth { [0.6, 0.85, 1.1] } else { [0.85, 0.7, 1.1] }; let cristal = if eth { "crystal_blue" } else { "crystal_violet" }; let orfevre = if eth { "aether_alloy" } else { "gold_patina" };
     let (s, l) = (k.s, k.l); let lay = |m: &str| layer(m);
+    let d = |v: f64| if moitie { 1.0 } else { v }; // le bord droit : celui de la case pour une moitié
+    let xs = if moitie { 1.0 } else { 0.5 }; // la serrure : au milieu du coffre
     if caisse {
-        k.t([0.055, 0.0, 0.155, 0.945, 0.045, 0.845], "dark_timber", socle);
-        k.t([0.07, 0.045, 0.17, 0.93, 0.07, 0.83], mb, bois);
-        for bb in [[0.07, 0.07, 0.17, 0.93, 0.55, 0.225], [0.07, 0.07, 0.775, 0.93, 0.55, 0.83], [0.07, 0.07, 0.225, 0.125, 0.55, 0.775], [0.875, 0.07, 0.225, 0.93, 0.55, 0.775]] { k.t(bb, mb, bois); }
-        if leg { k.t([0.125, 0.07, 0.225, 0.875, 0.09, 0.775], "aether_gold", [1.3, 1.2, 0.95]); } // le fond d'or, qui rayonne quand on l'ouvre
-        else { k.t([0.125, 0.07, 0.225, 0.875, 0.085, 0.775], "wool", [0.62, 0.14, 0.12]); } // le drap du fond
+        k.t([0.055, 0.0, 0.155, d(0.945), 0.045, 0.845], if eth { "abyss_rock" } else { "dark_timber" }, socle);
+        k.t([0.07, 0.045, 0.17, d(0.93), 0.07, 0.83], mb, bois);
+        for bb in [[0.07, 0.07, 0.17, d(0.93), 0.55, 0.225], [0.07, 0.07, 0.775, d(0.93), 0.55, 0.83], [0.07, 0.07, 0.225, 0.125, 0.55, 0.775]] { k.t(bb, mb, bois); }
+        if !moitie { k.t([0.875, 0.07, 0.225, 0.93, 0.55, 0.775], mb, bois); }
+        if eth { k.t([0.125, 0.07, 0.225, d(0.875), 0.09, 0.775], "aether_vein", [1.2, 1.3, 1.4]); } // un fond de roche veinée d'Éther, qui luit
+        else if leg { k.t([0.125, 0.07, 0.225, d(0.875), 0.09, 0.775], "aether_gold", [1.3, 1.2, 0.95]); } // le fond d'or, qui rayonne quand on l'ouvre
+        else { k.t([0.125, 0.07, 0.225, d(0.875), 0.085, 0.775], "wool", [0.62, 0.14, 0.12]); } // le drap du fond
         for (x0, x1) in [(0.2, 0.25), (0.75, 0.8)] { for (z0, z1) in [(0.158, 0.172), (0.828, 0.842)] { k.t([x0, 0.045, z0, x1, 0.55, z1], mf, fer); } } // les bandes, devant et derrière
-        for (x0, x1) in [(0.058, 0.1), (0.9, 0.942)] { for (z0, z1) in [(0.158, 0.2), (0.8, 0.842)] { k.t([x0, 0.045, z0, x1, 0.55, z1], mf, fer); } } // les quatre arêtes
-        k.t([0.42, 0.33, 0.152, 0.58, 0.53, 0.17], mf, fer);
-        if leg { // la serrure de runes : un œil qui luit et deux traits ; des gemmes aux coins, des pieds d'or
-            obox(&mut k.o, [0.5, 0.43, 0.149], [[0.03, 0.0, 0.0], [0.0, 0.03, 0.0], [0.0, 0.0, 0.004]], RUNE, -1.0, s, l);
-            for dy in [-0.075, 0.075] { obox(&mut k.o, [0.5, 0.43 + dy, 0.149], [[0.05, 0.0, 0.0], [0.0, 0.006, 0.0], [0.0, 0.0, 0.004]], RUNE, -1.0, s, l); }
-            for x in [0.079, 0.921] { for z in [0.179, 0.821] { obox(&mut k.o, [x, 0.5, z], [[0.03, 0.0, 0.0], [0.0, 0.03, 0.0], [0.0, 0.0, 0.03]], GEMME, lay("crystal_violet"), s, l); k.t([x - 0.035, 0.0, z - 0.035, x + 0.035, 0.05, z + 0.035], "gold_patina", fer); } }
-        } else { obox(&mut k.o, [0.5, 0.41, 0.149], [[0.012, 0.0, 0.0], [0.0, 0.035, 0.0], [0.0, 0.0, 0.004]], NOIR, -1.0, s, l); }
-        let anneau = if leg { fer } else { IRON };
-        for sx in [-1.0f64, 1.0] { let xo = 0.5 + sx * 0.44; let xf = 0.5 + sx * 0.455; // les poignées de côté : deux pattes, un anneau tombant
+        let aretes: &[(f64, f64)] = if moitie { &[(0.058, 0.1)] } else { &[(0.058, 0.1), (0.9, 0.942)] };
+        for &(x0, x1) in aretes { for (z0, z1) in [(0.158, 0.2), (0.8, 0.842)] { k.t([x0, 0.045, z0, x1, 0.55, z1], mf, fer); } } // les arêtes
+        if serrure {
+            k.t([xs - 0.08, 0.33, 0.152, xs + 0.08, 0.53, 0.17], mf, fer);
+            if leg { // la serrure de runes : un œil qui luit et deux traits
+                obox(&mut k.o, [xs, 0.43, 0.149], [[0.03, 0.0, 0.0], [0.0, 0.03, 0.0], [0.0, 0.0, 0.004]], RUNE, -1.0, s, l);
+                for dy in [-0.075, 0.075] { obox(&mut k.o, [xs, 0.43 + dy, 0.149], [[0.05, 0.0, 0.0], [0.0, 0.006, 0.0], [0.0, 0.0, 0.004]], RUNE, -1.0, s, l); }
+            } else { obox(&mut k.o, [xs, 0.41, 0.149], [[0.012, 0.0, 0.0], [0.0, 0.035, 0.0], [0.0, 0.0, 0.004]], NOIR, -1.0, s, l); }
+        }
+        if leg { // des gemmes aux coins, des pieds d'or
+            let xx: &[f64] = if moitie { &[0.079] } else { &[0.079, 0.921] };
+            for &x in xx { for z in [0.179, 0.821] { obox(&mut k.o, [x, 0.5, z], [[0.03, 0.0, 0.0], [0.0, 0.03, 0.0], [0.0, 0.0, 0.03]], gemme, lay(cristal), s, l); k.t([x - 0.035, 0.0, z - 0.035, x + 0.035, 0.05, z + 0.035], orfevre, fer); } }
+        }
+        let anneau = if leg { fer } else { IRON }; let cotes: &[f64] = if moitie { &[-1.0] } else { &[-1.0, 1.0] };
+        for &sx in cotes { let xo = 0.5 + sx * 0.44; let xf = 0.5 + sx * 0.455; // les poignées de côté : deux pattes, un anneau tombant
             for zc in [0.42, 0.58] { obox(&mut k.o, [xo + sx * 0.012, 0.37, zc], [[0.012, 0.0, 0.0], [0.0, 0.02, 0.0], [0.0, 0.0, 0.015]], anneau, -1.0, s, l); }
             obox(&mut k.o, [xf, 0.31, 0.5], [[0.008, 0.0, 0.0], [0.0, 0.012, 0.0], [0.0, 0.0, 0.09]], anneau, -1.0, s, l);
             for zc in [0.415, 0.585] { obox(&mut k.o, [xf, 0.34, zc], [[0.008, 0.0, 0.0], [0.0, 0.03, 0.0], [0.0, 0.0, 0.008]], anneau, -1.0, s, l); } }
@@ -85,19 +101,35 @@ fn coffre(k: &mut K, th: f64, caisse: bool, couvercle: bool, leg: bool) {
             let ctr = [bb[0] + h[0], hy + dy * c - dz * n, hz + dy * n + dz * c];
             obox(&mut k.o, ctr, [[h[0], 0.0, 0.0], [0.0, h[1] * c, h[1] * n], [0.0, -h[2] * n, h[2] * c]], col, m.map_or(-1.0, lay), s, l); };
         // trois gradins de planches, puis les bandes qui les enserrent, puis le moraillon
-        rb([0.06, 0.55, 0.16, 0.94, 0.66, 0.84], Some(mb), bois); rb([0.07, 0.66, 0.2, 0.93, 0.72, 0.8], Some(mb), bois); rb([0.08, 0.72, 0.28, 0.92, 0.75, 0.72], Some(mb), bois);
+        rb([0.06, 0.55, 0.16, d(0.94), 0.66, 0.84], Some(mb), bois); rb([0.07, 0.66, 0.2, d(0.93), 0.72, 0.8], Some(mb), bois); rb([0.08, 0.72, 0.28, d(0.92), 0.75, 0.72], Some(mb), bois);
         for (x0, x1) in [(0.2, 0.25), (0.75, 0.8)] { rb([x0, 0.55, 0.15, x1, 0.67, 0.85], Some(mf), fer); rb([x0, 0.66, 0.19, x1, 0.73, 0.81], Some(mf), fer); rb([x0, 0.72, 0.27, x1, 0.762, 0.73], Some(mf), fer); }
-        rb([0.055, 0.55, 0.15, 0.945, 0.575, 0.85], Some(if leg { "gold_patina" } else { "dark_timber" }), if leg { fer } else { socle }); // la lèvre du couvercle
-        rb([0.47, 0.4, 0.132, 0.53, 0.6, 0.148], None, laiton); rb([0.485, 0.43, 0.126, 0.515, 0.47, 0.132], None, if leg { RUNE } else { [0.55, 0.42, 0.2] });
-        if leg { // le médaillon : un disque d'or à huit pans, sa gemme
-            rb([0.4, 0.75, 0.4, 0.6, 0.77, 0.6], Some("gold_patina"), fer); rb([0.43, 0.77, 0.43, 0.57, 0.778, 0.57], Some("gold_patina"), fer); rb([0.465, 0.778, 0.465, 0.535, 0.81, 0.535], Some("crystal_violet"), GEMME);
+        rb([0.055, 0.55, 0.15, d(0.945), 0.575, 0.85], Some(if leg { orfevre } else { "dark_timber" }), if leg { fer } else { socle }); // la lèvre du couvercle
+        if serrure {
+            rb([xs - 0.03, 0.4, 0.132, xs + 0.03, 0.6, 0.148], None, laiton); rb([xs - 0.015, 0.43, 0.126, xs + 0.015, 0.47, 0.132], None, if leg { RUNE } else { [0.55, 0.42, 0.2] });
+            if leg { // le médaillon : un disque d'or à huit pans, sa gemme
+                rb([xs - 0.1, 0.75, 0.4, xs + 0.1, 0.77, 0.6], Some(orfevre), fer); rb([xs - 0.07, 0.77, 0.43, xs + 0.07, 0.778, 0.57], Some(orfevre), fer); rb([xs - 0.035, 0.778, 0.465, xs + 0.035, 0.81, 0.535], Some(cristal), gemme);
+            }
         }
     }
 }
+/// Retourne de gauche à droite (x devient 1 - x) les sommets `[de, ..)` d'un tampon, dans le repère [0, 1] du bloc : la
+/// normale suit, et chaque quadrilatère change de sens de parcours pour rester vu de l'extérieur.
+fn miroir_x(o: &mut VBuf, de: usize) {
+    let sc = o.scale; let q = 4 * VSIZE;
+    for i in (de..o.n).step_by(4) {
+        let mut quad = o.data[i * VSIZE..i * VSIZE + q].to_vec();
+        for v in quad.chunks_exact_mut(VSIZE) { let x = i16::from_le_bytes([v[0], v[1]]) as f64 / sc; v[0..2].copy_from_slice(&(((1.0 - x) * sc).round() as i16).to_le_bytes()); v[8] = (-(v[8] as i8)) as u8; }
+        for (j, k) in [0usize, 3, 2, 1].iter().enumerate() { o.data[(i + j) * VSIZE..(i + j + 1) * VSIZE].copy_from_slice(&quad[k * VSIZE..(k + 1) * VSIZE]); }
+    }
+}
+/// Le coffre d'une moitié (`cote` : 0 seul, -1 l'autre à droite, +1 l'autre à gauche).
+fn coffre_cote(k: &mut K, th: f64, caisse: bool, couvercle: bool, st: u8, cote: i8) {
+    let n0 = k.o.n; coffre(k, th, caisse, couvercle, st, cote != 0, cote <= 0); if cote > 0 { miroir_x(&mut k.o, n0); }
+}
 /// La caisse et le couvercle du coffre (sens 0, fermé), à part, pour l'animation (`battants`).
-pub fn coffre_pieces(leg: bool) -> (VBuf, VBuf) {
-    let mut a = K { o: VBuf::new(400), s: 255.0, l: 0.0 }; coffre(&mut a, 0.0, true, false, leg);
-    let mut b = K { o: VBuf::new(200), s: 255.0, l: 0.0 }; coffre(&mut b, 0.0, false, true, leg); (a.o, b.o)
+pub fn coffre_pieces(st: u8, cote: i8) -> (VBuf, VBuf) {
+    let mut a = K { o: VBuf::new(400), s: 255.0, l: 0.0 }; coffre_cote(&mut a, 0.0, true, false, st, cote);
+    let mut b = K { o: VBuf::new(200), s: 255.0, l: 0.0 }; coffre_cote(&mut b, 0.0, false, true, st, cote); (a.o, b.o)
 }
 fn tone(c: C, k: f64) -> C { [c[0] * k, c[1] * k, c[2] * k] }
 
@@ -323,9 +355,11 @@ fn emit(o: &mut VBuf, src: &VBuf, x: f64, y: f64, z: f64, turns: u8) {
 #[allow(clippy::too_many_arguments)]
 pub fn draw(o: &mut VBuf, model: &str, name: &str, x: f64, y: f64, z: f64, s: f64, l: f64, r: &mut Rng) -> bool {
     if !has(model) { return false; }
+    // une moitié de grand coffre : « coffre@2#g » (l'autre à droite) ou « #d » (à gauche)
+    let (name, cote) = match name.split_once('#') { Some((n, "g")) => (n, -1i8), Some((n, "d")) => (n, 1), _ => (name, 0) };
     let f: u8 = name.rsplit_once('@').and_then(|(_, d)| d.parse().ok()).unwrap_or(0);
     let mut k = K { o: VBuf::new(600), s, l }; k.o.scale = o.scale;
-    build(&mut k, model, r);
+    match model { "chest" | "chest_open" | "legendary_chest" | "legendary_chest_open" if cote != 0 => coffre_cote(&mut k, if model.ends_with("_open") { OUVERT } else { 0.0 }, true, true, model.starts_with("legendary") as u8, cote), _ => build(&mut k, model, r) }
     // Quart de tour autour du centre du bloc, comme les formes de construction : (x, z) devient (z, 1 - x).
     for v in k.o.data.chunks_exact(VSIZE) {
         let mut v = v.to_vec(); let g = |v: &[u8], i: usize| i16::from_le_bytes([v[i], v[i + 1]]) as f64 / o.scale;
@@ -641,10 +675,12 @@ fn build(k: &mut K, m: &str, r: &mut Rng) {
             const STEM: C = [0.42, 0.3, 0.18]; const LEAF: C = [0.3, 0.5, 0.17]; const EARTH: C = [0.36, 0.26, 0.17];
             k.b([0.36, 0.0, 0.36, 0.64, 0.06, 0.64], EARTH); k.b([0.47, 0.0, 0.47, 0.53, 0.62, 0.53], STEM); k.b([0.5, 0.3, 0.48, 0.66, 0.34, 0.52], STEM);
             k.b([0.3, 0.5, 0.32, 0.6, 0.78, 0.62], LEAF); k.b([0.5, 0.38, 0.42, 0.74, 0.58, 0.64], tone(LEAF, 1.12)); k.b([0.4, 0.66, 0.42, 0.62, 0.86, 0.6], tone(LEAF, 0.9)); }
-        "chest" => coffre(k, 0.0, true, true, false),
-        "chest_open" => coffre(k, OUVERT, true, true, false),
-        "legendary_chest" => coffre(k, 0.0, true, true, true),
-        "legendary_chest_open" => coffre(k, OUVERT, true, true, true),
+        "chest" => coffre(k, 0.0, true, true, 0, false, true),
+        "chest_open" => coffre(k, OUVERT, true, true, 0, false, true),
+        "legendary_chest" => coffre(k, 0.0, true, true, 1, false, true),
+        "legendary_chest_open" => coffre(k, OUVERT, true, true, 1, false, true),
+        "ether_chest" => coffre(k, 0.0, true, true, 2, false, true),
+        "ether_chest_open" => coffre(k, OUVERT, true, true, 2, false, true),
         // Le lit, deux blocs de long : la tête contre le mur (+z), le pied vers la pièce. Cadre de chêne, matelas de paille, drap, couverture de laine, oreiller.
         "bed" | "bed_foot" => {
             let head = m == "bed"; const SHEET: C = [0.86, 0.83, 0.74]; const WOOL: C = [0.5, 0.14, 0.12]; const WOOL2: C = [0.62, 0.22, 0.16];
