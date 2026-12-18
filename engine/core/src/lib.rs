@@ -27,6 +27,7 @@ pub mod view;
 pub mod session;
 pub mod actors;
 pub mod audio;
+pub mod musique;
 mod sounds_data;
 pub mod weather;
 pub mod fauna;

@@ -72,8 +72,7 @@ impl Lp { fn new(f: f32, sr: f32) -> Self { Lp { a: if f <= 0.0 { 1.0 } else { 1
 enum Voice {
     Clip { c: Arc<Clip>, pos: f32, inc: f32, g: [f32; 2], lp: Lp, wait: u32 },
     Tone { ph: f32, f0: f32, k: f32, t: f32, dur: f32, a: f32, vol: f32, g: [f32; 2], wait: u32, saw: bool, lp: Lp, music: bool, group: u32 },
-    Note { f: f32, ph: [f32; 3], amp: [f32; 3], mult: [f32; 3], t: f32, dur: f32, vol: f32, lp: Lp, tri: bool, wait: u32, group: u32 },
-    Pad { f: [f32; 6], ph: [f32; 6], n: usize, t: f32, dur: f32, a: f32, vol: f32, lp: [Lp; 2], wait: u32, group: u32 },
+    /** un instrument de la musique (`musique::Synth`) */ Synth(Box<crate::musique::Synth>),
 }
 /// Bandes en boucle : vent, pluie, ruisseau, chute.
 struct Bed { c: Option<Arc<Clip>>, pos: f32, gain: f32, want: f32, pan: f32, tau: f32, lp: Lp }
@@ -86,35 +85,26 @@ impl Reverb {
     fn new(sr: f32, k: f32, fb: f32, st: usize) -> Self { let s = |m: f32| ((m * k * sr / 1000.0) as usize + st).max(8); Reverb { c: [29.7, 37.1, 41.1, 43.7].iter().map(|m| Comb::new(s(*m), fb, 0.3)).collect(), a: [5.0, 1.7].iter().map(|m| All::new(s(*m))).collect() } }
     #[inline] fn run(&mut self, x: f32) -> f32 { let mut o = 0.0; for c in &mut self.c { o += c.run(x); } o *= 0.25; for a in &mut self.a { o = a.run(o); } o }
 }
-#[derive(Clone, Copy, PartialEq, Debug)] pub enum Mood { Calme, Nuit, Construction, Suspense, Danger, /** l'histoire : scènes, carnet */ Legende, /** le combat du cœur de la ruine (l'Écho du Néant) */ Ombre, /** la fin et le générique */ Fin }
-/// La situation du joueur décide de l'humeur. Le danger est réservé aux vraies menaces.
-#[derive(Clone, Copy, Default)] pub struct Situation { pub hurt: bool, pub enemy: bool, pub food: f64, pub water: f64, pub underground: bool, pub submerged: bool, pub building: bool, pub night: bool, pub rain: bool }
+#[derive(Clone, Copy, PartialEq, Debug)] pub enum Mood { Calme, Nuit, Construction, Suspense, Danger, /** l'histoire : scènes, carnet */ Legende, /** le combat du cœur de la ruine (l'Écho du Néant) */ Ombre, /** la fin et le générique */ Fin, /** Aethéria, la cité au-dessus des nuages */ Celeste }
+/// La situation du joueur décide de l'humeur. Le danger est réservé aux vraies menaces (des coups reçus) ; la faim et la
+/// soif ne changent pas la musique.
+#[derive(Clone, Copy, Default)] pub struct Situation { pub hurt: bool, pub enemy: bool, pub food: f64, pub water: f64, pub underground: bool, pub submerged: bool, pub building: bool, pub night: bool, pub rain: bool, pub aetheria: bool }
 pub fn pick_mood(s: Situation) -> Mood {
-    if s.hurt || s.enemy || s.food < 15.0 || s.water < 15.0 { Mood::Danger } else if s.underground || s.submerged { Mood::Suspense } else if s.building { Mood::Construction } else if s.night || s.rain { Mood::Nuit } else { Mood::Calme }
+    if s.hurt || s.enemy { Mood::Danger } else if s.underground || s.submerged { Mood::Suspense } else if s.building { Mood::Construction } else if s.aetheria { Mood::Celeste } else if s.night || s.rain { Mood::Nuit } else { Mood::Calme }
 }
-struct Piece { bpm: f32, root: f32, scale: &'static [f32], chords: [[f32; 3]; 4], inst: u8, density: f32, bars: u32, rest: (f32, f32), arp: bool }
-fn piece(m: Mood) -> Option<Piece> {
-    const MAJ: &[f32] = &[0., 2., 4., 7., 9.]; const MIN: &[f32] = &[0., 3., 5., 7., 10.];
-    match m {
-        Mood::Calme => Some(Piece { bpm: 66., root: 62., scale: MAJ, chords: [[0., 4., 7.], [9., 12., 16.], [5., 9., 12.], [7., 11., 14.]], inst: 0, density: 0.38, bars: 8, rest: (16., 38.), arp: false }),
-        Mood::Nuit => Some(Piece { bpm: 52., root: 57., scale: MIN, chords: [[0., 3., 7.], [8., 12., 15.], [5., 8., 12.], [7., 10., 14.]], inst: 1, density: 0.26, bars: 6, rest: (12., 30.), arp: false }),
-        Mood::Construction => Some(Piece { bpm: 92., root: 67., scale: MAJ, chords: [[0., 4., 7.], [5., 9., 12.], [9., 12., 16.], [7., 11., 14.]], inst: 2, density: 0.6, bars: 8, rest: (5., 12.), arp: true }),
-        // La légende : ré dorien, lent, une harpe de cloches en arpèges sur de longues nappes ; presque sans silence.
-        Mood::Legende => Some(Piece { bpm: 60., root: 62., scale: &[0., 2., 3., 7., 9.], chords: [[0., 3., 7.], [10., 14., 17.], [5., 9., 12.], [7., 10., 14.]], inst: 1, density: 0.42, bars: 8, rest: (1.5, 3.0), arp: true }),
-        // La fin : ré majeur, lumineux, ample, un chant qui monte (I, V, vi, IV) ; elle reprend sans attendre.
-        Mood::Fin => Some(Piece { bpm: 70., root: 62., scale: MAJ, chords: [[0., 4., 7.], [7., 11., 14.], [9., 12., 16.], [5., 9., 12.]], inst: 0, density: 0.55, bars: 8, rest: (1.0, 2.0), arp: true }),
-        _ => None,
-    }
-}
-fn fade_of(m: Mood) -> f32 { match m { Mood::Danger | Mood::Ombre => 0.8, Mood::Construction | Mood::Suspense | Mood::Legende => 2.5, _ => 3.5 } }
-fn hz(m: f32) -> f32 { 440.0 * 2f32.powf((m - 69.0) / 12.0) }
+/// Les ambiances qui jouent sans attendre et tant qu'il le faut ; les autres jouent un morceau de temps en temps.
+fn urgente(m: Mood) -> bool { matches!(m, Mood::Danger | Mood::Legende | Mood::Ombre | Mood::Fin) }
+/// Le silence après un morceau d'ambiance (secondes) : la musique ne joue pas tout le temps.
+fn repos(m: Mood) -> (f32, f32) { match m { Mood::Suspense => (150.0, 330.0), Mood::Construction => (100.0, 240.0), _ => (120.0, 300.0) } }
+fn fade_of(m: Mood) -> f32 { match m { Mood::Danger | Mood::Ombre => 2.5, Mood::Construction | Mood::Suspense | Mood::Legende => 3.0, _ => 4.0 } }
 pub enum Cmd {
     Play { l: L, k: f32, pan: f32, delay: f32 }, Tone { f: f32, to: f32, dur: f32, vol: f32, pan: f32, delay: f32, saw: bool, lp: f32 },
     Env { wind: f32, rain: f32, brook: (f32, f32), fall: (f32, f32), under: bool }, Volumes { master: f32, sfx: f32, music: f32 }, Mood(Mood), Force(Option<Mood>),
 }
 pub struct Mixer {
     sr: f32, bank: Bank, rx: Receiver<Cmd>, v: Vec<Voice>, beds: [Bed; 4], rnd: Rnd, last: HashMap<&'static str, usize>,
-    master: f32, sfx: f32, music: f32, want: Mood, forced: Option<Mood>, mood: Option<Mood>, seen: f32, now: f64, next: f64, bar: u32, step: u32, last_deg: i32, group: u32, groups: Vec<(u32, f32, f32)>,
+    master: f32, sfx: f32, music: f32, want: Mood, forced: Option<Mood>, mood: Option<Mood>, seen: f32, now: f64, group: u32, groups: Vec<(u32, f32, f32)>,
+    /** le compositeur, les notes du morceau en cours, l'heure où il finit, l'heure du prochain */ compo: crate::musique::Compositeur, file: std::collections::VecDeque<crate::musique::Ev>, fin: f64, prochain: f64, notes: u32,
     rev_m: [Reverb; 2], rev_s: [Reverb; 2], mute: [Lp; 2], mute_f: f32, block: Vec<f32>,
 }
 impl Mixer {
@@ -122,7 +112,7 @@ impl Mixer {
         let (tx, rx) = channel();
         let bed = |n: &str, lp: f32, b: &mut Bank| Bed { c: b.loops.remove(n), pos: 0.0, gain: 0.0, want: 0.0, pan: 0.0, tau: 0.6, lp: Lp::new(lp, sr) };
         let beds = [bed("wind", 0.0, &mut bank), bed("rain", 0.0, &mut bank), bed("brook", 5200.0, &mut bank), bed("fall", 0.0, &mut bank)];
-        (Mixer { sr, bank, rx, v: Vec::with_capacity(128), beds, rnd: Rnd(0x9e3779b1), last: HashMap::new(), master: 0.7, sfx: 0.7, music: 0.5, want: Mood::Calme, forced: None, mood: None, seen: 0.0, now: 0.0, next: 3.0, bar: 0, step: 0, last_deg: 3, group: 1, groups: vec![(1, 1.0, 0.0)],
+        (Mixer { sr, bank, rx, v: Vec::with_capacity(128), beds, rnd: Rnd(0x9e3779b1), last: HashMap::new(), master: 0.7, sfx: 0.7, music: 0.5, want: Mood::Calme, forced: None, mood: None, seen: 0.0, now: 0.0, group: 1, groups: vec![(1, 1.0, 0.0)], compo: crate::musique::Compositeur::new(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0x2545f491, |d| d.subsec_nanos() ^ d.as_secs() as u32)), /* chaque partie, d'autres morceaux */ file: Default::default(), fin: 0.0, prochain: 30.0, notes: 0,
             rev_m: [Reverb::new(sr, 1.6, 0.86, 0), Reverb::new(sr, 1.6, 0.86, 23)], rev_s: [Reverb::new(sr, 0.5, 0.62, 0), Reverb::new(sr, 0.5, 0.62, 17)], mute: [Lp::new(0.0, sr); 2], mute_f: 20000.0, block: vec![0.0; 512] }, tx)
     }
     fn secs(&self, s: f32) -> u32 { (s * self.sr) as u32 }
@@ -133,68 +123,40 @@ impl Mixer {
         let c = set[i].clone(); let inc = l.rate * self.rnd.range(0.96, 1.04) * BANK_RATE / self.sr; let g = l.vol * k * self.rnd.range(0.9, 1.0); let lp = if l.lp > 0.0 { l.lp } else { round_lp(l.set) };
         let p = Self::pans(pan); self.v.push(Voice::Clip { c, pos: 0.0, inc, g: [g * p[0], g * p[1]], lp: Lp::new(lp, self.sr), wait: self.secs(delay + l.at) });
     }
-    /// Change d'humeur : la phrase en cours s'éteint sans couper les notes.
-    fn begin(&mut self, m: Mood) {
-        let was = self.mood; let f = fade_of(m); let g = self.group; if let Some(e) = self.groups.iter_mut().find(|e| e.0 == g) { e.2 = 1.0 / f; }
-        self.group += 1; self.groups.push((self.group, 1.0, 0.0)); self.mood = Some(m); self.seen = 0.0; self.bar = 0; self.step = 0; self.last_deg = 2 + self.rnd.pick(3) as i32;
-        self.next = (if self.next > self.now + 6.0 { self.now + 1.0 } else { self.next }).max(self.now + if m == Mood::Danger { 0.05 } else if was.is_some() { 1.0 } else { 3.0 });
+    /// Le morceau en cours s'éteint (en `f` secondes) sans couper les notes.
+    fn eteindre(&mut self, f: f32) {
+        let g = self.group; if let Some(e) = self.groups.iter_mut().find(|e| e.0 == g) { e.2 = 1.0 / f; }
+        self.group += 1; self.groups.push((self.group, 1.0, 0.0)); self.file.clear();
     }
-    fn note(&mut self, f: f32, t: f64, vol: f32, inst: u8) {
-        let (mult, amp, dur, cut): ([f32; 3], [f32; 3], f32, f32) = match inst { 1 => ([1., 4., 0.], [1., 0.28, 0.], 1.5, 3400.), 2 => ([1., 2., 0.], [1., 0.3, 0.], 0.75, 2200.), _ => ([1., 2., 3.], [1., 0.42, 0.12], 2.2, 3400.) };
-        self.v.push(Voice::Note { f, ph: [0.0; 3], amp, mult, t: 0.0, dur, vol, lp: Lp::new(cut, self.sr), tri: inst == 2, wait: self.secs((t - self.now).max(0.0) as f32), group: self.group });
+    /// Un nouveau morceau de cette ambiance, qui commence dans `d` secondes.
+    fn commencer(&mut self, m: Mood, d: f64) {
+        self.eteindre(1.5); let (ev, fin) = self.compo.morceau(m, self.now + d); self.file = ev.into(); self.fin = fin; self.mood = Some(m); self.seen = 0.0;
     }
-    fn pad(&mut self, fr: &[f32], t: f64, dur: f32, vol: f32, cut: f32) {
-        let mut f = [0.0; 6]; let n = (fr.len() * 2).min(6); for (i, x) in fr.iter().take(3).enumerate() { f[i * 2] = x * 0.99769; f[i * 2 + 1] = x * 1.00289; }
-        let mut ph = [0.0; 6]; for p in ph.iter_mut() { *p = self.rnd.next(); }
-        self.v.push(Voice::Pad { f, ph, n, t: 0.0, dur, a: (dur * 0.3).min(2.0), vol, lp: [Lp::new(cut, self.sr); 2], wait: self.secs((t - self.now).max(0.0) as f32), group: self.group });
-    }
-    fn tone_m(&mut self, f: f32, to: f32, dur: f32, vol: f32, t: f64, saw: bool, cut: f32) { let wait = self.secs((t - self.now).max(0.0) as f32); self.v.push(Voice::Tone { ph: 0.0, f0: f, k: if to > 0.0 { (to / f).ln() / dur } else { 0.0 }, t: 0.0, dur, a: 0.004, vol, g: [1.0, 1.0], wait, saw, lp: Lp::new(cut, self.sr), music: true, group: self.group }); }
-    fn schedule(&mut self) {
-        let m = self.mood.unwrap(); let t = self.next;
-        match m {
-            Mood::Suspense => {
-                let b = 60.0 / 46.0; let r = 38.0f32; self.pad(&[hz(r), hz(r + 7.0)], t, b * 8.0, 0.05, 340.0);
-                if self.bar % 2 == 1 { self.pad(&[hz(r + 37.0), hz(r + 38.0)], t + b as f64, b * 5.0, 0.012, 1300.0); }
-                if self.rnd.next() < 0.55 { let o = t + self.rnd.range(b, b * 5.0) as f64; self.tone_m(115.0, 46.0, 0.42, 0.2, o, false, 0.0); self.tone_m(115.0, 46.0, 0.42, 0.13, o + 0.26, false, 0.0); }
-                if self.rnd.next() < 0.7 { let d = [0., 1., 6., 7., 13.][self.rnd.pick(5)]; let o = t + self.rnd.range(b * 2.0, b * 7.0) as f64; self.note(hz(r + 24.0 + d), o, 0.05, 2); }
-                self.bar += 1; self.next = t + (b * 8.0) as f64;
-            }
-            Mood::Ombre => {
-                // L'Ombre : une nappe très grave et une seconde mineure qui grince au-dessus ; un cœur de tambours lents (deux
-                // coups, un silence) ; de temps en temps, un appel de cloches descendant.
-                let b = 60.0 / 72.0f32; let s = self.step % 16; let r = 33.0f32;
-                if s == 0 { self.pad(&[hz(r), hz(r + 7.0), hz(r + 12.0)], t, b * 16.0, 0.06, 420.0); self.pad(&[hz(r + 25.0), hz(r + 26.0)], t + (b * 4.0) as f64, b * 10.0, 0.016, 1600.0); }
-                if [0, 1, 4, 5, 8, 9, 12, 13].contains(&s) { self.tone_m(110.0, 42.0, 0.5, if s % 4 == 0 { 0.32 } else { 0.22 }, t, false, 0.0); }
-                if s == 10 && self.rnd.next() < 0.6 { for (k, d) in [12., 10., 7., 3.].iter().enumerate() { self.note(hz(r + 36.0 + d), t + (k as f32 * b * 0.5) as f64, 0.05, 1); } }
-                if s % 2 == 0 { self.tone_m(hz(r + if s % 8 < 4 { 0.0 } else { 1.0 }), 0.0, b * 0.9, 0.06, t, true, 380.0); }
-                self.step += 1; self.next = t + b as f64;
-            }
-            Mood::Danger => {
-                let e = 15.0 / 128.0f32; let s = self.step % 32; let r = 38.0f32; const LINE: [f32; 16] = [0., 0., 12., 0., 0., 1., 0., 0., 0., 0., 12., 0., 0., 6., 0., 1.]; let n = LINE[(s % 16) as usize];
-                if s % 2 == 0 || n != 0.0 { self.tone_m(hz(r + n), 0.0, e * 1.5, 0.1, t, true, 620.0); }
-                if [0, 6, 8, 16, 22, 24, 28].contains(&s) { self.tone_m(115.0, 46.0, 0.42, if s % 8 == 0 { 0.3 } else { 0.2 }, t, false, 0.0); }
-                if s == 12 || s == 28 { self.pad(&[hz(r + 25.0), hz(r + 26.0), hz(r + 31.0)], t, e * 4.0, 0.035, 2200.0); }
-                self.step += 1; self.next = t + e as f64;
-            }
-            _ => {
-                let p = piece(m).unwrap(); let e = 30.0 / p.bpm; let s = self.step;
-                if s % 8 == 0 {
-                    if self.bar >= p.bars { self.bar = 0; self.step = 0; let g = self.group; if let Some(x) = self.groups.iter_mut().find(|x| x.0 == g) { x.2 = 0.5; } self.group += 1; self.groups.push((self.group, 1.0, 0.0)); let r = self.rnd.range(p.rest.0, p.rest.1); self.next = t + r as f64; return; }
-                    let ch = p.chords[((self.bar / 2) % 4) as usize];
-                    if self.bar % 2 == 0 { let f: Vec<f32> = ch.iter().map(|n| hz(p.root - 12.0 + n)).collect(); self.pad(&f, t, e * 16.0 * 1.05, 0.03, 760.0); }
-                    self.note(hz(p.root - 24.0 + ch[0]), t, 0.1, p.inst); self.bar += 1;
+    /// Quand jouer, quoi : les ambiances urgentes (le danger, les scènes, l'Ombre, la fin, ou celle qu'on impose)
+    /// commencent tout de suite et s'enchaînent ; les autres jouent un morceau, puis se taisent deux à cinq minutes.
+    fn musique(&mut self) {
+        let want = self.forced.unwrap_or(self.want); let presse = |m: Mood, f: bool| f || urgente(m); let force = self.forced.is_some();
+        match self.mood {
+            Some(cur) => {
+                if want != cur && (presse(want, force) || urgente(cur)) && (want == Mood::Danger || self.seen > 2.5) {
+                    // une ambiance urgente commence, ou s'arrête : on s'efface ; après un combat, un temps de silence
+                    self.eteindre(fade_of(cur)); self.mood = None;
+                    if presse(want, force) { self.commencer(want, 0.3); } else { self.prochain = self.now + self.compo_entre(40.0, 100.0); }
+                } else if self.now >= self.fin {
+                    self.mood = None;
+                    if presse(cur, force) && cur == want { let d = self.compo_entre(1.0, 4.0); self.commencer(cur, d); } else { let (a, b) = repos(cur); self.prochain = self.now + self.compo_entre(a, b); }
                 }
-                let ch = p.chords[(((self.bar.max(1) - 1) / 2) % 4) as usize];
-                if p.arp && s % 2 == 0 { self.note(hz(p.root + ch[((s / 2) % 3) as usize]), t, 0.055, p.inst); }
-                let w = if s % 4 == 0 { 1.6 } else if s % 2 == 0 { 1.0 } else { 0.45 };
-                if self.rnd.next() < p.density * w {
-                    self.last_deg = (self.last_deg + [-2, -1, -1, 1, 1, 2][self.rnd.pick(6)]).clamp(0, 9); let n = p.scale.len() as i32; let (deg, oct) = (self.last_deg % n, self.last_deg / n);
-                    let v = self.rnd.range(0.07, 0.115); let o = t + self.rnd.range(0.0, 0.012) as f64; self.note(hz(p.root + 12.0 * oct as f32 + p.scale[deg as usize]), o, v, p.inst);
-                }
-                self.step = s + 1; self.next = t + e as f64;
             }
+            None => { if presse(want, force) { self.commencer(want, 0.3); } else if self.now >= self.prochain { self.commencer(want, 0.5); } }
+        }
+        // les notes qui approchent deviennent des voix
+        while self.file.front().is_some_and(|e| e.t < self.now + 0.25) {
+            let e = self.file.pop_front().unwrap(); if self.v.len() > 120 { continue; } self.notes = self.notes.wrapping_add(1);
+            let wait = self.secs((e.t - self.now).max(0.0) as f32); let g = self.group; let graine = self.notes.wrapping_mul(2246822519) ^ 0x9e37;
+            self.v.push(Voice::Synth(Box::new(crate::musique::Synth::new(e, self.sr, wait, g, graine))));
         }
     }
+    fn compo_entre(&mut self, a: f32, b: f32) -> f64 { (a + (b - a) * self.rnd.next()) as f64 }
     fn control(&mut self, dt: f32) {
         while let Ok(c) = self.rx.try_recv() { match c {
             Cmd::Play { l, k, pan, delay } => self.play(l, k, pan, delay),
@@ -204,11 +166,10 @@ impl Mixer {
             Cmd::Mood(m) => self.want = m, Cmd::Force(m) => self.forced = m,
         } }
         let want = self.forced.unwrap_or(self.want);
-        self.seen = if Some(want) == self.mood { 0.0 } else { self.seen + dt };
-        if Some(want) != self.mood && (want == Mood::Danger || self.seen > 2.5 || self.mood.is_none()) { self.begin(want); }
-        while self.mood.is_some() && self.next < self.now + 0.3 { self.schedule(); }
+        self.seen = if Some(want) == self.mood || self.mood.is_none() { 0.0 } else { self.seen + dt };
+        self.musique();
         for g in &mut self.groups { g.1 = (g.1 - g.2 * dt).max(0.0); }
-        let keep: Vec<u32> = self.groups.iter().filter(|g| g.1 > 0.0 || g.2 == 0.0).map(|g| g.0).collect(); self.v.retain(|v| match v { Voice::Note { group, .. } | Voice::Pad { group, .. } => keep.contains(group), Voice::Tone { group, music: true, .. } => keep.contains(group), _ => true }); self.groups.retain(|g| keep.contains(&g.0));
+        let keep: Vec<u32> = self.groups.iter().filter(|g| g.1 > 0.0 || g.2 == 0.0).map(|g| g.0).collect(); self.v.retain(|v| match v { Voice::Synth(s) => keep.contains(&s.group), Voice::Tone { group, music: true, .. } => keep.contains(group), _ => true }); self.groups.retain(|g| keep.contains(&g.0));
         let k = 1.0 - (-TAU * self.mute_f / self.sr).exp(); self.mute[0].a = k; self.mute[1].a = k;
     }
     /// Remplit un tampon stéréo entrelacé.
@@ -236,25 +197,10 @@ impl Mixer {
                         let s = lp.run(raw) * e * gl; if *music { mus[f * 2] += s; mus[f * 2 + 1] += s; } else { sfx[f * 2] += s * g[0]; sfx[f * 2 + 1] += s * g[1]; } *t += 1.0 / sr;
                     } true
                 }
-                Voice::Note { f: fq, ph, amp, mult, t, dur, vol, lp, tri, wait, group } => {
-                    let gl = glev(*group);
-                    for f in 0..frames {
-                        if *wait > 0 { *wait -= 1; continue; }
-                        if *t >= *dur { return false; }
-                        let mut s = 0.0; for k in 0..3 { if amp[k] > 0.0 { ph[k] = (ph[k] + *fq * mult[k] / sr).fract(); s += amp[k] * if *tri { 1.0 - 4.0 * (ph[k] - 0.5).abs() } else { (ph[k] * TAU).sin() }; } }
-                        let e = if *t < 0.006 { 0.0001 * (*vol / 0.0001).powf(*t / 0.006) } else { *vol * (0.0001 / *vol).powf((*t - 0.006) / (*dur - 0.006)) };
-                        let x = lp.run(s) * e * gl; mus[f * 2] += x; mus[f * 2 + 1] += x; *t += 1.0 / sr;
-                    } true
-                }
-                Voice::Pad { f: fr, ph, n, t, dur, a, vol, lp, wait, group } => {
-                    let gl = glev(*group);
-                    for f in 0..frames {
-                        if *wait > 0 { *wait -= 1; continue; }
-                        if *t >= *dur { return false; }
-                        let (mut x, mut y) = (0.0, 0.0); for k in 0..*n { let d = fr[k] / sr; ph[k] = (ph[k] + d).fract(); let s = ph[k] * 2.0 - 1.0 - blep(ph[k], d); if k % 2 == 0 { x += s; } else { y += s; } }
-                        let e = (if *t < *a { *t / *a } else if *t > *dur - *a { (*dur - *t) / *a } else { 1.0 }) * *vol;
-                        mus[f * 2] += lp[0].run(x) * e * gl; mus[f * 2 + 1] += lp[1].run(y) * e * gl; *t += 1.0 / sr;
-                    } true
+                Voice::Synth(s) => {
+                    let gl = glev(s.group);
+                    for f in 0..frames { if s.wait > 0 { s.wait -= 1; continue; } match s.sample(sr) { Some([a, b]) => { mus[f * 2] += a * gl; mus[f * 2 + 1] += b * gl; } None => return false } }
+                    true
                 }
             });
             let block = &mut self.block; for b in block.iter_mut() { *b = 0.0; }
@@ -278,6 +224,8 @@ impl Mixer {
     }
     pub fn voices(&self) -> usize { self.v.len() }
     pub fn mood(&self) -> Option<Mood> { self.mood }
+    /// Dans combien de secondes le prochain morceau d'ambiance (pour les essais).
+    pub fn prochain(&self) -> f64 { self.prochain - self.now }
 }
 /// Un nombre de 0 à 1 tiré d'une position : deux portes voisines ne grincent pas tout à fait pareil.
 fn h01(p: [f64; 3]) -> f32 { let h = (p[0].floor() as i64).wrapping_mul(73_856_093) ^ (p[1].floor() as i64).wrapping_mul(19_349_663) ^ (p[2].floor() as i64).wrapping_mul(83_492_791); (h.rem_euclid(1000) as f32) / 1000.0 }
