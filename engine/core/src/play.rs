@@ -490,7 +490,42 @@ impl Session {
             let low = if si.upper { [p[0], p[1] - 1, p[2]] } else { p }; edits.push((low[0], low[1], low[2], variant(si.base, si.facing, false, open, false)));
             if self.world.get(low[0], low[1] + 1, low[2]).and_then(crate::shapes::info).is_some_and(|i| i.kind == Kind::Door) { edits.push((low[0], low[1] + 1, low[2], variant(si.base, si.facing, false, open, true))); }
         } else if si.kind == Kind::Shutter { edits.push((p[0], p[1], p[2], variant(si.base, si.facing, false, open, false))); } else { /* la trappe garde le sens dans lequel on l'a posée : elle se relève toujours du même côté, d'où qu'on clique */ edits.push((p[0], p[1], p[2], variant(si.base, (si.facing + 2) % 4, false, open, false))); }
-        self.world.edit_many(&edits); self.sound.place("planks"); self.anim.trigger(); self.dirty = true;
+        if si.kind == Kind::Door { let low = [edits[0].0, edits[0].1, edits[0].2]; self.battant(low, true, edits.len() > 1, si.facing, si.open, &edits); self.sound.door([low[0] as f64 + 0.5, low[1] as f64 + 1.0, low[2] as f64 + 0.5], open); }
+        else { self.world.edit_many(&edits); self.sound.place("planks"); }
+        self.anim.trigger(); self.dirty = true;
+    }
+    /// Un battant change d'état : le monde prend tout de suite l'état d'arrivée, la case quitte le maillage, la pièce mobile
+    /// fait le mouvement (`battants`). Un battant déjà en route repart d'où il en est.
+    pub(crate) fn battant(&mut self, p: [i32; 3], porte: bool, haut: bool, facing: u8, etait_ouvert: bool, edits: &[(i32, i32, i32, Id)]) {
+        let mut de = if etait_ouvert { 1.0 } else { 0.0 };
+        if let Some(k) = self.battants.iter().position(|b| b.p == p) { let b = self.battants.remove(k); if b.t < b.duree() { de = b.ouverture(); } if !b.rendu { for c in b.cases() { crate::battants::montrer(c); } } }
+        let b = crate::battants::Battant { p, porte, haut, facing, de, a: 1.0 - if etait_ouvert { 1.0 } else { 0.0 }, t: 0.0, rendu: false };
+        for c in b.cases() { crate::battants::cacher(c); } self.world.edit_many(edits); self.battants.push(b);
+    }
+    /// Le mouvement avance ; arrivé, la case revient au maillage (on la remaille), la pièce tient encore un instant.
+    pub(crate) fn battants_tick(&mut self, dt: f64) {
+        if self.battants.is_empty() { return; }
+        let mut remailler = Vec::new();
+        for b in self.battants.iter_mut() { b.t += dt; if !b.rendu && b.t >= b.duree() { b.rendu = true; for c in b.cases() { crate::battants::montrer(c); if let Some(id) = self.world.get(c[0], c[1], c[2]) { remailler.push((c[0], c[1], c[2], id)); } } } }
+        if !remailler.is_empty() { self.world.edit_many(&remailler); }
+        self.battants.retain(|b| !b.fini());
+    }
+    pub(crate) fn battants_draws(&self, md: &crate::actors::Models) -> Vec<crate::actors::Draw> {
+        self.battants.iter().flat_map(|b| b.pieces()).map(|(n, m)| crate::actors::Draw { m, r: md.part(n), view: false, local: true, hero: false, dynamic: false, hurt: 0.0 }).collect()
+    }
+    /// Le sens où un coffre se montre : celui de son nom, ou tourné vers l'espace libre (même règle que le mailleur).
+    /// Ouvre ou ferme, avec son mouvement, la porte ou le coffre de cette case, sans rien d'autre (ni sac ni inventaire) :
+    /// pour les scènes et les essais.
+    pub fn basculer(&mut self, p: [i32; 3]) -> bool {
+        let Some(id) = self.world.get(p[0], p[1], p[2]) else { return false };
+        if let Some(si) = crate::shapes::info(id).filter(|i| i.kind == crate::shapes::Kind::Door) { self.toggle(p, si); return true; }
+        if is_chest(id) { let f = self.chest_facing_at(p, id); self.battant(p, false, false, f, !is_chest_shut(id), &[(p[0], p[1], p[2], chest_flip(id))]); self.sound.chest([p[0] as f64 + 0.5, p[1] as f64 + 0.5, p[2] as f64 + 0.5], is_chest_shut(id)); return true; }
+        false
+    }
+    /// Le sens où se montre le coffre de cette case (pour les essais).
+    pub fn chest_facing(&self, x: i32, y: i32, z: i32) -> u8 { self.world.get(x, y, z).map_or(0, |id| self.chest_facing_at([x, y, z], id)) }
+    pub(crate) fn chest_facing_at(&self, c: [i32; 3], id: Id) -> u8 {
+        crate::mobilier::chest_facing(crate::mobilier::facing(id), |dx, dz| self.world.get(c[0] + dx, c[1], c[2] + dz).is_some_and(|v| is_solid(v) && !is_chest(v)))
     }
     pub fn on_broken(&mut self, p: [i32; 3], id: Id) {
         // Un pan de toit retiré : les arêtiers et les noues qu'il justifiait redeviennent des pentes.
@@ -523,16 +558,16 @@ impl Session {
     pub fn open_chest(&mut self, p: [i32; 3]) {
         let pair = self.chest_pair(p); let (a, b) = match pair { Some(q) if q < p => (q, Some(p)), Some(q) => (p, Some(q)), None => (p, None) };
         for c in [Some(a), b].into_iter().flatten() { self.treasure_found(c); if !self.chests.contains_key(&c) { let l = self.village_loot(c); self.chests.insert(c, l); }
-            if let Some(b) = self.world.get(c[0], c[1], c[2]).filter(|b| is_chest_shut(*b)) { if self.world.edit(c[0], c[1], c[2], chest_flip(b)) { self.lids.push(c); } } }
+            if let Some(b) = self.world.get(c[0], c[1], c[2]).filter(|b| is_chest_shut(*b)) { let f = self.chest_facing_at(c, b); self.battant(c, false, false, f, false, &[(c[0], c[1], c[2], chest_flip(b))]); self.lids.push(c); self.sound.chest([c[0] as f64 + 0.5, c[1] as f64 + 0.5, c[2] as f64 + 0.5], true); } }
         self.econ_fill(a); /* la réserve du village pilote montre ses vrais stocks */
-        self.chest = Some(a); self.chest2 = b; self.at_station = None; self.inv_open = true; self.sound.place("chest"); self.sound.creak();
+        self.chest = Some(a); self.chest2 = b; self.at_station = None; self.inv_open = true;
     }
     /// Les couvercles retombent quand on referme.
     pub(crate) fn lids_tick(&mut self, _dt: f64) {
         if self.lids.is_empty() { return; } let open: Vec<[i32; 3]> = if self.inv_open { [self.chest, self.chest2].into_iter().flatten().collect() } else { Vec::new() };
         let shut: Vec<[i32; 3]> = self.lids.iter().copied().filter(|c| !open.contains(c)).collect(); if shut.is_empty() { return; }
-        for c in &shut { if let Some(b) = self.world.get(c[0], c[1], c[2]).filter(|b| is_chest(*b) && !is_chest_shut(*b)) { self.world.edit(c[0], c[1], c[2], chest_flip(b)); } }
-        self.lids.retain(|c| !shut.contains(c)); self.sound.place("chest"); if !self.inv_open { self.chest = None; self.chest2 = None; }
+        for c in &shut { if let Some(b) = self.world.get(c[0], c[1], c[2]).filter(|b| is_chest(*b) && !is_chest_shut(*b)) { let f = self.chest_facing_at(*c, b); self.battant(*c, false, false, f, true, &[(c[0], c[1], c[2], chest_flip(b))]); self.sound.chest([c[0] as f64 + 0.5, c[1] as f64 + 0.5, c[2] as f64 + 0.5], false); } }
+        self.lids.retain(|c| !shut.contains(c)); if !self.inv_open { self.chest = None; self.chest2 = None; }
     }
     /// Un artisan transmet sa technique : ses recettes deviennent faisables (aux ateliers voulus). Pour les villages.
     pub fn learn(&mut self, craftsman: &str) -> bool { match crate::data::db().craftsmen.iter().find(|c| c.id == craftsman) { Some(c) if c.services.contains(&"transmission") => { self.taught.insert(c.id); self.dirty = true; true } _ => false } }

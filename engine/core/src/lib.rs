@@ -39,6 +39,7 @@ pub mod shapes;
 pub mod outdoors;
 pub mod data;
 pub mod play;
+pub mod battants;
 pub mod icons;
 pub mod village;
 pub mod batisse;

@@ -299,6 +299,7 @@ impl Mesher {
 
     #[allow(clippy::too_many_arguments)]
     pub fn deco_model(&self, o: &mut VBuf, b: Id, xi: i32, yi: i32, zi: i32, wx: i32, wz: i32, s: f64, l: f64, lod: u8) {
+        if crate::battants::cache(wx, yi, wz) { return; } // un battant en mouvement : la pièce mobile le dessine
         let (x, y, z) = (xi as f64, yi as f64, zi as f64);
         let mut r = Rng::new(hash_int(wx, yi, wz, 91)); let m = BLOCKS[b as usize].model.unwrap_or("");
         let r_ = &mut r; let picked = BLOCKS[b as usize].name.ends_with("_picked"); // buisson cueilli : même forme, sans les baies
@@ -318,6 +319,9 @@ impl Mesher {
             _ if crate::meubles::is_railing(m) => { let j = |dx: i32, dz: i32| crate::shapes::railing_joins(voxel(dx, 0, dz));
                 let f = BLOCKS[b as usize].name.rsplit_once('@').and_then(|(_, d)| d.parse().ok()).unwrap_or(0u8);
                 crate::meubles::railing(o, m, x, y, z, s, l, crate::meubles::railing_sides([j(1, 0), j(-1, 0), j(0, 1), j(0, -1)], f)); return; }
+            // le coffre se tourne vers l'espace libre si sa serrure donne contre un mur (`mobilier::chest_facing`)
+            "chest" | "chest_open" => { let f = crate::mobilier::chest_facing(crate::mobilier::facing(b), |dx, dz| is_solid(voxel(dx, 0, dz)) && !crate::blocks::is_chest(voxel(dx, 0, dz)));
+                crate::meubles::draw(o, m, &format!("{m}@{f}"), x, y, z, s, l, r_); return; }
             _ if crate::meubles::has(m) => { crate::meubles::draw(o, m, BLOCKS[b as usize].name, x, y, z, s, l, r_); return; }
             // Construction : la géométrie vient de shapes.rs (la même que les collisions), texturée dans sa matière.
             "slab" | "stairs" | "pillar" | "wall" | "dripstone" => {
@@ -339,22 +343,13 @@ impl Mesher {
                 }
                 o.rot = 0; return;
             }
-            "door" | "trapdoor" => {
-                // Battant de planches plus sombres, deux traverses, une poignée de fer du côté opposé aux gonds.
+            "trapdoor" => {
+                // Battant de planches plus sombres.
                 let Some(i) = crate::shapes::info(b) else { return }; let layer = BLOCKS[B::PLANKS as usize].faces[0] as f64;
-                for bb in crate::shapes::geometry(i) {
-                    tbox(o, x, y, z, inset(bb), layer, s, l, 0.72);
-                    let _ = bb;
-                }
-                // Traverses et poignée posées dans le repère du battant (gonds au coin x = 0, z = 0), puis tournées comme lui :
-                // la poignée reste du côté libre, ouvert comme fermé, quel que soit le sens de la porte.
-                if i.kind == crate::shapes::Kind::Door {
-                    let (p, e) = (crate::shapes::PANEL, 0.012); let put = |o: &mut VBuf, bb: [f64; 6], c: [f64; 3]| { let t = crate::shapes::turn(bb, i.facing); bx3(o, x + t[0], y + t[1], z + t[2], x + t[3], y + t[4], z + t[5], c[0], c[1], c[2], 0.0, s, l); };
-                    for h in [0.18, 0.78] { put(o, if i.open { [-e, h, 0.0, p + e, h + 0.1, 1.0] } else { [0.0, h, -e, 1.0, h + 0.1, p + e] }, [0.32, 0.2, 0.1]); }
-                    if !i.upper { put(o, if i.open { [-0.06, 0.92, 0.78, p + 0.06, 0.97, 0.88] } else { [0.78, 0.92, -0.06, 0.88, 0.97, p + 0.06] }, [0.2, 0.2, 0.22]); }
-                }
+                for bb in crate::shapes::geometry(i) { tbox(o, x, y, z, inset(bb), layer, s, l, 0.72); }
                 return;
             }
+            "door" => { let Some(i) = crate::shapes::info(b) else { return }; door_leaf(o, x, y, z, i, s, l); return; }
             "ladder" => {
                 // Deux montants et des barreaux, plaqués contre le mur.
                 let Some(i) = crate::shapes::info(b) else { return }; let bb = crate::shapes::ladder_box(i.facing); let along_x = bb[3] - bb[0] > bb[5] - bb[2];
@@ -515,14 +510,6 @@ impl Mesher {
                 wood(o, 0.02, 0.6, 0.02, 0.98, 0.74, 0.98, 1.0); for (a, c) in [(0.05, 0.05), (0.79, 0.05), (0.05, 0.79), (0.79, 0.79)] { wood(o, a, 0.0, c, a + 0.16, 0.6, c + 0.16, 0.8); }
                 bx3(o, x + 0.18, y + 0.74, z + 0.22, x + 0.6, y + 1.0, z + 0.62, 0.62, 0.6, 0.55, 0.0, s, l); bx3(o, x + 0.6, y + 0.74, z + 0.3, x + 0.68, y + 0.92, z + 0.5, 0.7, 0.68, 0.62, 0.0, s, l);
                 bx3(o, x + 0.68, y + 0.74, z + 0.66, x + 0.9, y + 0.78, z + 0.7, 0.6, 0.6, 0.62, 0.0, s, l); bx3(o, x + 0.7, y + 0.74, z + 0.2, x + 0.86, y + 0.84, z + 0.3, 0.35, 0.34, 0.33, 0.0, s, l);
-                return;
-            }
-            "chest" => {
-                // Coffre : planches cerclées de fer, couvercle bombé, serrure.
-                let wood = |o: &mut VBuf, a: f64, e: f64, c: f64, a1: f64, e1: f64, c1: f64, k: f64| bx3(o, x + a, y + e, z + c, x + a1, y + e1, z + c1, 0.55 * k, 0.37 * k, 0.2 * k, 0.0, s, l);
-                wood(o, 0.08, 0.0, 0.14, 0.92, 0.56, 0.86, 1.0); wood(o, 0.07, 0.56, 0.13, 0.93, 0.72, 0.87, 1.1); wood(o, 0.1, 0.72, 0.18, 0.9, 0.78, 0.82, 1.05);
-                for a in [0.16, 0.8] { bx3(o, x + a, y, z + 0.13, x + a + 0.05, y + 0.785, z + 0.87, 0.24, 0.24, 0.25, 0.0, s, l); }
-                bx3(o, x + 0.44, y + 0.42, z + 0.86, x + 0.56, y + 0.6, z + 0.89, 0.7, 0.58, 0.3, 0.0, s, l);
                 return;
             }
             "bedroll" => {
@@ -1447,6 +1434,42 @@ fn crystal_sprouts(o: &mut VBuf, layer: f64, x: f64, y: f64, z: f64, up: bool, h
     if r(0) > 0.62 { return; } let n = 1 + (r(1) * 2.99) as u32; let d = if up { 1.0 } else { -1.0 };
     for i in 0..n { let (px, pz) = (0.2 + 0.6 * r(10 + i), 0.2 + 0.6 * r(20 + i)); let tilt = [(px - 0.5) * 0.9 + 0.3 * (r(30 + i) - 0.5), d, (pz - 0.5) * 0.9 + 0.3 * (r(40 + i) - 0.5)];
         crystal_prism(o, [x + px, y - d * 0.05, z + pz], tilt, 0.18 + 0.32 * r(50 + i) * if i == 0 { 1.0 } else { 0.7 }, 0.05 + 0.05 * r(60 + i), layer, s, l); }
+}
+/// Une moitié de porte (le bas ou le haut), dessinée dans le repère du battant : `a` le long du battant (0 aux gonds,
+/// 1 du côté de la poignée), `v` la hauteur dans la case, `t` l'épaisseur (0 à PANEL). Fermé, le battant court selon x
+/// contre le bord z = 0 ; ouvert, il a pivoté d'un quart de tour autour de l'axe de ses gonds (x = z = PANEL / 2) et
+/// court selon z (le même pivot que l'animation, `battants`) ; puis le tout tourne avec le sens de la porte.
+/// Planches verticales dans un cadre de chêne sombre (montants et traverses en saillie sur les deux faces), deux
+/// pentures de fer cloutées, en haut un judas grillagé, en bas la poignée, sa platine et le trou de serrure.
+pub fn door_leaf(o: &mut VBuf, x: f64, y: f64, z: f64, i: crate::shapes::Info, s: f64, l: f64) {
+    let p = crate::shapes::PANEL; let (wood, frame) = (mat_layer("planks") as f64, mat_layer("dark_timber") as f64);
+    let place = |a0: f64, a1: f64, v0: f64, v1: f64, t0: f64, t1: f64| -> [f64; 6] {
+        let bb = if i.open { [p - t1, v0, a0, p - t0, v1, a1] } else { [a0, v0, t0, a1, v1, t1] }; crate::shapes::turn(bb, i.facing) };
+    let wood_box = |o: &mut VBuf, a0: f64, a1: f64, v0: f64, v1: f64| { o.rot = 1; tbox_rgb(o, x, y, z, inset(place(a0, a1, v0, v1, 0.0, p)), wood, s, l, [0.78, 0.66, 0.56]); o.rot = 0; };
+    let frame_box = |o: &mut VBuf, a0: f64, a1: f64, v0: f64, v1: f64, rot: u8| { let e = 0.016; o.rot = rot; tbox_rgb(o, x, y, z, place(a0, a1, v0, v1, -e, p + e), frame, s, l, [0.9, 0.82, 0.74]); o.rot = 0; };
+    let iron = |o: &mut VBuf, a0: f64, a1: f64, v0: f64, v1: f64, e: f64, c: [f64; 3]| { let b = place(a0, a1, v0, v1, -e, p + e); bx3(o, x + b[0], y + b[1], z + b[2], x + b[3], y + b[4], z + b[5], c[0], c[1], c[2], 0.0, s, l); };
+    const FER: [f64; 3] = [0.2, 0.2, 0.22]; const CLOU: [f64; 3] = [0.3, 0.29, 0.28];
+    // le cadre : deux montants sur toute la hauteur, une traverse en bas, une au milieu (à cheval sur les deux moitiés), une en haut
+    frame_box(o, 0.0, 0.1, 0.0, 1.0, 1); frame_box(o, 0.9, 1.0, 0.0, 1.0, 1);
+    if !i.upper { frame_box(o, 0.1, 0.9, 0.0, 0.1, 0); frame_box(o, 0.1, 0.9, 0.93, 1.0, 0); } else { frame_box(o, 0.1, 0.9, 0.0, 0.06, 0); frame_box(o, 0.1, 0.9, 0.9, 1.0, 0); }
+    if !i.upper {
+        wood_box(o, 0.1, 0.9, 0.1, 0.93);
+        // penture basse, deux clous
+        iron(o, 0.0, 0.66, 0.2, 0.27, 0.028, FER); iron(o, 0.6, 0.7, 0.18, 0.29, 0.028, FER); for a in [0.22, 0.44] { iron(o, a, a + 0.035, 0.218, 0.252, 0.036, CLOU); }
+        // la poignée : platine, trou de serrure, poignée tirée montée sur deux pattes
+        iron(o, 0.78, 0.9, 0.66, 0.98, 0.026, FER); iron(o, 0.825, 0.845, 0.71, 0.77, 0.03, [0.03, 0.03, 0.03]);
+        iron(o, 0.82, 0.85, 0.82, 0.84, 0.07, FER); iron(o, 0.82, 0.85, 0.94, 0.96, 0.07, FER); iron(o, 0.82, 0.85, 0.82, 0.96, 0.09, [0.26, 0.25, 0.24]);
+    } else {
+        // le judas : une ouverture dans les planches, trois barreaux de fer
+        let (j0, j1, k0, k1) = (0.34, 0.66, 0.4, 0.72);
+        wood_box(o, 0.1, 0.9, 0.06, k0); wood_box(o, 0.1, 0.9, k1, 0.9); wood_box(o, 0.1, j0, k0, k1); wood_box(o, j1, 0.9, k0, k1);
+        for a in [0.42, 0.5, 0.58] { let b = place(a - 0.012, a + 0.012, k0, k1, p * 0.35, p * 0.65); bx3(o, x + b[0], y + b[1], z + b[2], x + b[3], y + b[4], z + b[5], FER[0], FER[1], FER[2], 0.0, s, l); }
+        frame_box(o, j0 - 0.03, j1 + 0.03, k0 - 0.04, k0, 0); frame_box(o, j0 - 0.03, j1 + 0.03, k1, k1 + 0.04, 0);
+        // penture haute, deux clous
+        iron(o, 0.0, 0.66, 0.8, 0.87, 0.028, FER); iron(o, 0.6, 0.7, 0.78, 0.89, 0.028, FER); for a in [0.22, 0.44] { iron(o, a, a + 0.035, 0.818, 0.852, 0.036, CLOU); }
+    }
+    // les gonds : deux pentures s'enroulent autour de l'axe
+    let gond = |o: &mut VBuf, v0: f64, v1: f64| iron(o, -0.04, 0.03, v0, v1, 0.03, FER); if i.upper { gond(o, 0.76, 0.91); } else { gond(o, 0.16, 0.31); }
 }
 fn tbox(o: &mut VBuf, x: f64, y: f64, z: f64, bb: [f64; 6], layer: f64, s: f64, l: f64, tone: f64) { tbox_rgb(o, x, y, z, bb, layer, s, l, [tone; 3]) }
 fn tbox_rgb(o: &mut VBuf, x: f64, y: f64, z: f64, bb: [f64; 6], layer: f64, s: f64, l: f64, t: [f64; 3]) {

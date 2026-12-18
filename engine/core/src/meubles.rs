@@ -42,6 +42,49 @@ impl K {
     fn flame(&mut self, x: f64, y: f64, z: f64, h: f64) { let w = h * 0.32; self.e([x - w, y, z - w, x + w, y + h, z + w], FLAME); self.e([x - w * 0.5, y + h * 0.15, z - w * 0.5, x + w * 0.5, y + h * 1.15, z + w * 0.5], CORE); }
     fn candle(&mut self, x: f64, y: f64, z: f64, h: f64) { self.b([x - 0.035, y, z - 0.035, x + 0.035, y + h, z + 0.035], WAX); self.b([x - 0.006, y + h, z - 0.006, x + 0.006, y + h + 0.03, z + 0.006], [0.1, 0.08, 0.06]); self.flame(x, y + h + 0.02, z, 0.09); }
 }
+/// L'angle du couvercle d'un coffre ouvert (rad), levé sur ses charnières vers l'arrière.
+pub const OUVERT: f64 = 1.8;
+/// L'axe des charnières du couvercle (y, z), au haut du dos de la caisse.
+pub const CHARNIERE: (f64, f64) = (0.55, 0.84);
+/// Le coffre, la serrure devant (-z) : une caisse de planches sur un socle de chêne sombre, cerclée de fer (deux bandes,
+/// les quatre arêtes), une platine et son trou de serrure, deux poignées de côté, l'intérieur doublé de drap rouge ; le
+/// couvercle bombé en trois gradins, cerclé comme la caisse, son moraillon de laiton tombe sur la serrure. `th` : l'angle
+/// du couvercle autour de ses charnières (0 fermé). La caisse et le couvercle se dessinent aussi à part (`battants`).
+fn coffre(k: &mut K, th: f64, caisse: bool, couvercle: bool) {
+    const BOIS: C = [0.8, 0.67, 0.56]; const SOCLE: C = [0.85, 0.78, 0.72]; const FER: C = [0.62, 0.62, 0.66]; const LAITON: C = [0.78, 0.6, 0.3]; const NOIR: C = [0.03, 0.03, 0.03];
+    let (s, l) = (k.s, k.l); let lay = |m: &str| layer(m);
+    if caisse {
+        k.t([0.055, 0.0, 0.155, 0.945, 0.045, 0.845], "dark_timber", SOCLE);
+        k.t([0.07, 0.045, 0.17, 0.93, 0.07, 0.83], "planks", BOIS);
+        for bb in [[0.07, 0.07, 0.17, 0.93, 0.55, 0.225], [0.07, 0.07, 0.775, 0.93, 0.55, 0.83], [0.07, 0.07, 0.225, 0.125, 0.55, 0.775], [0.875, 0.07, 0.225, 0.93, 0.55, 0.775]] { k.t(bb, "planks", BOIS); }
+        k.t([0.125, 0.07, 0.225, 0.875, 0.085, 0.775], "wool", [0.62, 0.14, 0.12]); // le drap du fond
+        for (x0, x1) in [(0.2, 0.25), (0.75, 0.8)] { for (z0, z1) in [(0.158, 0.172), (0.828, 0.842)] { k.t([x0, 0.045, z0, x1, 0.55, z1], "iron_plate", FER); } } // les bandes, devant et derrière
+        for (x0, x1) in [(0.058, 0.1), (0.9, 0.942)] { for (z0, z1) in [(0.158, 0.2), (0.8, 0.842)] { k.t([x0, 0.045, z0, x1, 0.55, z1], "iron_plate", FER); } } // les quatre arêtes
+        k.t([0.42, 0.33, 0.152, 0.58, 0.53, 0.17], "iron_plate", FER); obox(&mut k.o, [0.5, 0.41, 0.149], [[0.012, 0.0, 0.0], [0.0, 0.035, 0.0], [0.0, 0.0, 0.004]], NOIR, -1.0, s, l);
+        for sx in [-1.0f64, 1.0] { let xo = 0.5 + sx * 0.44; let xf = 0.5 + sx * 0.455; // les poignées de côté : deux pattes, un anneau tombant
+            for zc in [0.42, 0.58] { obox(&mut k.o, [xo + sx * 0.012, 0.37, zc], [[0.012, 0.0, 0.0], [0.0, 0.02, 0.0], [0.0, 0.0, 0.015]], IRON, -1.0, s, l); }
+            obox(&mut k.o, [xf, 0.31, 0.5], [[0.008, 0.0, 0.0], [0.0, 0.012, 0.0], [0.0, 0.0, 0.09]], IRON, -1.0, s, l);
+            for zc in [0.415, 0.585] { obox(&mut k.o, [xf, 0.34, zc], [[0.008, 0.0, 0.0], [0.0, 0.03, 0.0], [0.0, 0.0, 0.008]], IRON, -1.0, s, l); } }
+        for x0 in [0.24, 0.7] { k.t([x0, 0.47, 0.835, x0 + 0.06, 0.55, 0.858], "iron_plate", FER); } // les charnières, au dos
+    }
+    if couvercle {
+        let (hy, hz) = CHARNIERE; let (c, n) = (th.cos(), th.sin());
+        let mut rb = |bb: [f64; 6], m: Option<&str>, col: C| {
+            let h = [(bb[3] - bb[0]) * 0.5, (bb[4] - bb[1]) * 0.5, (bb[5] - bb[2]) * 0.5]; let (dy, dz) = (bb[1] + h[1] - hy, bb[2] + h[2] - hz);
+            let ctr = [bb[0] + h[0], hy + dy * c - dz * n, hz + dy * n + dz * c];
+            obox(&mut k.o, ctr, [[h[0], 0.0, 0.0], [0.0, h[1] * c, h[1] * n], [0.0, -h[2] * n, h[2] * c]], col, m.map_or(-1.0, lay), s, l); };
+        // trois gradins de planches, puis les bandes qui les enserrent, puis le moraillon
+        rb([0.06, 0.55, 0.16, 0.94, 0.66, 0.84], Some("planks"), BOIS); rb([0.07, 0.66, 0.2, 0.93, 0.72, 0.8], Some("planks"), BOIS); rb([0.08, 0.72, 0.28, 0.92, 0.75, 0.72], Some("planks"), BOIS);
+        for (x0, x1) in [(0.2, 0.25), (0.75, 0.8)] { rb([x0, 0.55, 0.15, x1, 0.67, 0.85], Some("iron_plate"), FER); rb([x0, 0.66, 0.19, x1, 0.73, 0.81], Some("iron_plate"), FER); rb([x0, 0.72, 0.27, x1, 0.762, 0.73], Some("iron_plate"), FER); }
+        rb([0.055, 0.55, 0.15, 0.945, 0.575, 0.85], Some("dark_timber"), SOCLE); // la lèvre du couvercle
+        rb([0.47, 0.4, 0.132, 0.53, 0.6, 0.148], None, LAITON); rb([0.485, 0.43, 0.126, 0.515, 0.47, 0.132], None, [0.55, 0.42, 0.2]);
+    }
+}
+/// La caisse et le couvercle du coffre (sens 0, fermé), à part, pour l'animation (`battants`).
+pub fn coffre_pieces() -> (VBuf, VBuf) {
+    let mut a = K { o: VBuf::new(400), s: 255.0, l: 0.0 }; coffre(&mut a, 0.0, true, false);
+    let mut b = K { o: VBuf::new(200), s: 255.0, l: 0.0 }; coffre(&mut b, 0.0, false, true); (a.o, b.o)
+}
 fn tone(c: C, k: f64) -> C { [c[0] * k, c[1] * k, c[2] * k] }
 
 /// Un crâne, la face vers -z : la calotte, la mâchoire, deux orbites et le nez sombres. `c` : le centre de la face avant.
@@ -580,26 +623,12 @@ fn build(k: &mut K, m: &str, r: &mut Rng) {
         }
         "boat_bench" => { k.b([0.0, 0.0, 0.35, 1.0, 0.08, 0.65], OLD); } // banc de nage d'une barque, posé en travers
 
-        // Le coffre ouvert : la caisse cerclée, l'intérieur sombre, le couvercle levé sur ses charnières, vers l'arrière.
         "sapling" => { // un plant de chêne : une tige fine, trois bouquets de feuilles, une motte de terre au pied
             const STEM: C = [0.42, 0.3, 0.18]; const LEAF: C = [0.3, 0.5, 0.17]; const EARTH: C = [0.36, 0.26, 0.17];
             k.b([0.36, 0.0, 0.36, 0.64, 0.06, 0.64], EARTH); k.b([0.47, 0.0, 0.47, 0.53, 0.62, 0.53], STEM); k.b([0.5, 0.3, 0.48, 0.66, 0.34, 0.52], STEM);
             k.b([0.3, 0.5, 0.32, 0.6, 0.78, 0.62], LEAF); k.b([0.5, 0.38, 0.42, 0.74, 0.58, 0.64], tone(LEAF, 1.12)); k.b([0.4, 0.66, 0.42, 0.62, 0.86, 0.6], tone(LEAF, 0.9)); }
-        "chest" => { // planches cerclées de fer, couvercle bombé, la serrure sur le devant (côté -z, comme les portes d'une armoire)
-            const CW: C = [0.55, 0.37, 0.2]; const BAND: C = [0.24, 0.24, 0.25];
-            k.b([0.08, 0.0, 0.14, 0.92, 0.56, 0.86], CW); k.b([0.07, 0.56, 0.13, 0.93, 0.72, 0.87], tone(CW, 1.1)); k.b([0.1, 0.72, 0.18, 0.9, 0.78, 0.82], tone(CW, 1.05));
-            for a in [0.16, 0.8] { k.b([a, 0.0, 0.13, a + 0.05, 0.785, 0.87], BAND); } k.b([0.44, 0.42, 0.11, 0.56, 0.6, 0.14], [0.7, 0.58, 0.3]); }
-        "chest_open" => {
-            const CW: C = [0.55, 0.37, 0.2]; const CW2: C = [0.6, 0.41, 0.22]; const BAND: C = [0.24, 0.24, 0.25];
-            k.b([0.08, 0.0, 0.14, 0.92, 0.08, 0.86], CW); k.b([0.08, 0.08, 0.14, 0.92, 0.56, 0.2], CW); k.b([0.08, 0.08, 0.8, 0.92, 0.56, 0.86], CW); k.b([0.08, 0.08, 0.2, 0.14, 0.56, 0.8], CW); k.b([0.86, 0.08, 0.2, 0.92, 0.56, 0.8], CW);
-            k.b([0.14, 0.08, 0.2, 0.86, 0.1, 0.8], [0.16, 0.1, 0.06]);
-            for a in [0.16, 0.8] { k.b([a, 0.0, 0.13, a + 0.05, 0.565, 0.87], BAND); }
-            let th = 1.75f64; let (dz, dy) = ([0.0, th.sin(), -th.cos()], [0.0, th.cos(), th.sin()]); let hinge = [0.5, 0.56, 0.87]; // la charnière au dos (+z), la serrure devant (-z)
-            let c = [hinge[0], hinge[1] + dz[1] * 0.37 + dy[1] * 0.11, hinge[2] + dz[2] * 0.37 + dy[2] * 0.11];
-            k.r(c, [[0.43, 0.0, 0.0], [0.0, dy[1] * 0.11, dy[2] * 0.11], [0.0, dz[1] * 0.37, dz[2] * 0.37]], CW2);
-            for a in [0.185, 0.825] { let cc = [a, c[1] + dy[1] * 0.005, c[2] + dy[2] * 0.005]; k.r(cc, [[0.026, 0.0, 0.0], [0.0, dy[1] * 0.115, dy[2] * 0.115], [0.0, dz[1] * 0.372, dz[2] * 0.372]], BAND); }
-            k.b([0.44, 0.42, 0.11, 0.56, 0.54, 0.14], [0.7, 0.58, 0.3]);
-        }
+        "chest" => coffre(k, 0.0, true, true),
+        "chest_open" => coffre(k, OUVERT, true, true),
         // Le lit, deux blocs de long : la tête contre le mur (+z), le pied vers la pièce. Cadre de chêne, matelas de paille, drap, couverture de laine, oreiller.
         "bed" | "bed_foot" => {
             let head = m == "bed"; const SHEET: C = [0.86, 0.83, 0.74]; const WOOL: C = [0.5, 0.14, 0.12]; const WOOL2: C = [0.62, 0.22, 0.16];

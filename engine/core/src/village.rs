@@ -883,7 +883,7 @@ impl Session {
     fn set_door(&mut self, c: [i32; 3], i: crate::shapes::Info, open: bool) {
         use crate::player::Voxels; let low = if i.upper { [c[0], c[1] - 1, c[2]] } else { c }; let mut e = vec![(low[0], low[1], low[2], variant(i.base, i.facing, false, open, false))];
         if self.world.get(low[0], low[1] + 1, low[2]).and_then(crate::shapes::info).is_some_and(|u| u.kind == crate::shapes::Kind::Door) { e.push((low[0], low[1] + 1, low[2], variant(i.base, i.facing, false, open, true))); }
-        self.world.edit_many(&e); self.sound.place("planks");
+        let haut = e.len() > 1; self.battant(low, true, haut, i.facing, i.open, &e); self.sound.door([low[0] as f64 + 0.5, low[1] as f64 + 1.0, low[2] as f64 + 0.5], open);
     }
     pub fn discover(&mut self, v: &Village) { if !self.town.known.contains(&v.id) { self.town.known.push(v.id); } self.town.atlas.insert(v.id, v.clone()); self.dirty = true; }
     /// Le villageois sous le réticule, à portée de voix et devant le bloc visé.

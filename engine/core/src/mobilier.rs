@@ -28,6 +28,16 @@ pub fn slots(id: Id) -> Vec<[f64; 3]> {
     }
 }
 /// Le sens d'un meuble (0 à 3).
+/// Le même meuble tourné dans le sens `f` (« coffre@2 »…), s'il existe dans ce sens ; sinon `None` (meuble sans sens).
+pub fn turned(id: Id, f: u8) -> Option<Id> { let b = base(id); crate::blocks::by_name(&format!("{b}@1"))?; if f % 4 == 0 { crate::blocks::by_name(b) } else { crate::blocks::by_name(&format!("{b}@{}", f % 4)) } }
+/// Le sens d'un coffre dans le monde : celui de son nom, sauf si sa serrure donne contre un bloc plein (un coffre posé
+/// par un bâtisseur contre un mur) : il se tourne alors vers le premier côté libre, l'opposé d'abord. `plein(dx, dz)` :
+/// la case voisine, au même niveau, est-elle pleine ? (Le mailleur et le jeu tranchent avec la même règle.)
+pub fn chest_facing(f: u8, plein: impl Fn(i32, i32) -> bool) -> u8 {
+    let front = |f: u8| [(0, -1), (-1, 0), (0, 1), (1, 0)][f as usize % 4];
+    let libre = |f: u8| { let (dx, dz) = front(f); !plein(dx, dz) };
+    if libre(f) { return f % 4; } [2u8, 1, 3].iter().map(|d| (f + d) % 4).find(|g| libre(*g)).unwrap_or(f % 4)
+}
 pub fn facing(id: Id) -> u8 { BLOCKS[id as usize].name.rsplit_once('@').and_then(|(_, d)| d.parse().ok()).unwrap_or(0) }
 /// Une place du meuble dans le monde : le quart de tour du meuble, comme son dessin ((x, z) devient (z, 1 - x)).
 pub fn place(p: [i32; 3], id: Id, s: [f64; 3]) -> [f64; 3] { let (mut x, mut z) = (s[0], s[2]); for _ in 0..facing(id) % 4 { (x, z) = (z, 1.0 - x); } [p[0] as f64 + x, p[1] as f64 + s[1], p[2] as f64 + z] }

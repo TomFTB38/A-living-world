@@ -1840,6 +1840,25 @@ fn capture(a: &[String]) {
         let mut found = None; if let Some((cx, cz)) = core { 'g: for r in 0..6i32 { for dz in -r..=r { for dx in -r..=r { if dx.abs().max(dz.abs()) != r { continue; } let v = w.gen_chunk(cx + dx, cz + dz); for y in 2..CH - 4 { for z in 0..CX { for x in 0..CX { if v[idx(x, y, z)] == B::CACTUS && v[idx(x, y + 3, z)] == B::CACTUS && v[idx(x, y - 1, z)] != B::CACTUS { found = Some(((cx + dx) * 32 + x as i32, y as i32, (cz + dz) * 32 + z as i32)); break 'g; } } } } } } } }
         println!("cactus : {found:?}"); if let Some((x, y, z)) = found { let (cx, cy, cz) = (x as f64 + 0.5, y as f64 + 2.0, z as f64 + 0.5); let e = [cx - 3.6, cy + 0.8, cz - 2.2]; s.sel = 8; s.third = false; s.player.fly = true; s.player.p = [e[0], e[1] - 1.62, e[2]]; pump(&mut s, &mut g); let f = view::norm([cx - e[0], cy - e[1], cz - e[2]]); s.player.yaw = f[0].atan2(f[2]); s.player.pitch = f[1].asin(); s.desert = 1.0; s.tick(0.0, none, Actions::default()); }
     }
+    // La porte et le coffre : une pièce de pierre bâtie devant soi (un mur percé d'une porte, des coffres dans plusieurs
+    // sens, un grand coffre dont la serrure donne contre le mur et qui se tourne vers la pièce). « ferme », « ouvert », ou
+    // « mi » : la porte et deux coffres saisis au milieu de leur mouvement.
+    if let Some(k) = scene.strip_prefix("battants_") {
+        let (x0, z0) = (s.player.p[0].floor() as i32, s.player.p[2].floor() as i32); let y = WorldGen::new(SEED).column(x0 as f64 + 0.5, z0 as f64 + 0.5).h.floor() as i32 + 1;
+        let b = |n: &str| alw_core::blocks::by_name(n).unwrap_or(0); let mut e = Vec::new();
+        for x in x0 - 6..=x0 + 6 { for z in z0 - 2..=z0 + 9 { e.push((x, y - 1, z, b("flagstone"))); for h in 0..6 { e.push((x, y + h, z, 0)); } } }
+        for x in x0 - 6..=x0 + 6 { for h in 0..4 { if !(x == x0 && h < 2) { e.push((x, y + h, z0 + 8, b("stone_bricks"))); } } }
+        for z in z0 - 2..z0 + 8 { for h in 0..4 { e.push((x0 - 6, y + h, z, b("stone_bricks"))); } }
+        e.push((x0, y, z0 + 8, b("door_200"))); e.push((x0, y + 1, z0 + 8, b("door_201")));
+        let coffres = [([x0 - 3, y, z0 + 4], "chest"), ([x0 - 1, y, z0 + 5], "chest@1"), ([x0 + 2, y, z0 + 4], "chest@3"), ([x0 + 3, y, z0 + 7], "chest@2"), ([x0 + 4, y, z0 + 7], "chest@2"), ([x0 - 5, y, z0 + 2], "chest@1")];
+        for (c, n) in coffres { e.push((c[0], c[1], c[2], b(n))); } s.world.edit_many(&e); pump(&mut s, &mut g);
+        s.set_creative(true); s.third = false; s.sel = 8; s.player.fly = true; s.player.p = [x0 as f64 + 2.2, y as f64 + 0.6, z0 as f64 + 0.3];
+        if k != "ferme" { for c in [[x0, y, z0 + 8], [x0 - 3, y, z0 + 4], [x0 - 1, y, z0 + 5], [x0 + 2, y, z0 + 4]] { s.basculer(c); } }
+        if k == "mi" { s.tick(alw_core::battants::DOOR_T * 0.45, none, Actions::default()); } else { for _ in 0..3 { s.tick(0.5, none, Actions::default()); } }
+        pump(&mut s, &mut g); std::thread::sleep(std::time::Duration::from_millis(300)); pump(&mut s, &mut g);
+        let e = s.player.eye(); let t = [x0 as f64 - 0.3, y as f64 + 0.7, z0 as f64 + 6.0]; let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.eye = e; s.look = d;
+        println!("{scene} : battants en mouvement {:?}", s.battants.iter().map(|b| (b.p, b.porte, (b.ouverture() * 100.0).round())).collect::<Vec<_>>());
+    }
     if scene == "steppe" {
         let w = WorldGen::new(SEED); let mut found = None; 'p: for r in 8..500 { for k in 0..96 { let a = k as f64 / 96.0 * std::f64::consts::TAU; let (x, z) = (a.cos() * r as f64 * 16.0, a.sin() * r as f64 * 16.0); let c = w.column(x, z); if c.mix.strong(alw_core::biome::Biome::Steppe) > 0.97 && c.water == 0.0 && c.path == 0.0 { found = Some((x, z, a, c.h)); break 'p; } } }
         println!("steppe : {found:?}"); if let Some((x, z, a, h)) = found { s.sel = 8; s.third = false; s.player.fly = true; s.player.p = [x - a.cos() * 14.0, h + 16.0, z - a.sin() * 14.0]; let f = view::norm([a.cos(), -0.22, a.sin()]); s.player.yaw = f[0].atan2(f[2]); s.player.pitch = f[1].asin(); g.settle(); pump(&mut s, &mut g); g.settle(); s.steppe = 1.0; s.tick(0.0, none, Actions::default()); }

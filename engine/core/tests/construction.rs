@@ -142,3 +142,39 @@ fn pieces_fines_du_batisseur() {
     assert_eq!(BLOCKS[shapes::material(by_name("planks_dark_pilaster_2").unwrap()) as usize].name, "planks_dark");
     assert!(item("limestone_masonry_quoin").is_some() && item("aether_marble_nub").is_some());
 }
+
+/// Les battants : la porte et le couvercle prennent tout de suite leur état d'arrivée, leurs cases quittent le maillage le
+/// temps du mouvement (la pièce mobile, à mi-course, est entre les deux), puis y reviennent ; le coffre se pose face à
+/// soi, et celui dont la serrure donne contre un mur se montre tourné vers la pièce.
+#[test]
+fn battants_qui_bougent_et_coffres_face_a_soi() {
+    use alw_core::battants::{cache, DOOR_T, LID_T};
+    let (mut s, [_, y, _]) = site();
+    let mut wall = Vec::new(); for x in -4..=4 { if x != 0 { for h in 0..3 { wall.push((x, y + h, 0, B::STONE)); } } } s.world.edit_many(&wall);
+    s.world.edit_many(&[(0, y, 0, by_name("door").unwrap()), (0, y + 1, 0, by_name("door_001").unwrap())]);
+    s.player.p = [0.5, y as f64, -2.0]; idle(&mut s, 0.2); look_at(&mut s, [0.5, y as f64 + 1.0, 0.1]);
+    s.tick(DT, none(), Actions { place: true, ..Default::default() });
+    assert!(shapes::info(s.world.get(0, y, 0).unwrap()).unwrap().open, "l'état du monde change tout de suite (on peut passer)");
+    assert!(cache(0, y, 0) && cache(0, y + 1, 0), "les deux moitiés quittent le maillage");
+    let b = s.battants[0]; assert!(b.porte && b.haut && b.de == 0.0 && b.a == 1.0);
+    idle(&mut s, DOOR_T * 0.5); let o = s.battants[0].ouverture(); assert!(o > 0.3 && o < 0.99, "à mi-course : {o:.2}");
+    let draws = s.battants[0].pieces(); assert_eq!(draws.len(), 1);
+    idle(&mut s, DOOR_T); assert!(!cache(0, y, 0) && !cache(0, y + 1, 0), "arrivée : la porte revient au maillage");
+    idle(&mut s, 0.5); assert!(s.battants.is_empty(), "le mouvement est oublié");
+    // refermée à mi-course : elle repart d'où elle en est, sans à-coup
+    look_at(&mut s, [0.09, y as f64 + 1.5, 0.5]); s.tick(DT, none(), Actions { place: true, ..Default::default() }); assert!(!shapes::info(s.world.get(0, y, 0).unwrap()).unwrap().open, "refermée");
+    idle(&mut s, 0.27); s.tick(DT, none(), Actions { place: true, ..Default::default() });
+    let b = s.battants.last().unwrap(); assert!(b.a == 1.0 && b.de > 0.0 && b.de < 1.0, "repart de {:.2}", b.de); idle(&mut s, 1.0);
+    // un coffre posé en regardant vers -x : sa serrure regarde le joueur (+x), donc le sens 3
+    let (mut s, [_, y, _]) = site(); s.inv[0] = Some(Stack::new("chest", Some(2))); s.sel = 0; s.player.p = [2.5, y as f64, 0.5]; idle(&mut s, 0.2);
+    look_at(&mut s, [0.5, y as f64 - 0.5, 0.5]); s.tick(DT, none(), Actions { place: true, ..Default::default() }); idle(&mut s, 0.2);
+    let c = s.world.get(0, y, 0).unwrap(); assert_eq!(BLOCKS[c as usize].name, "chest@3", "face au joueur");
+    // ouvert : le couvercle se lève (case cachée), la caisse reste ; refermé : il retombe
+    look_at(&mut s, [0.5, y as f64 + 0.4, 0.5]); s.tick(DT, none(), Actions { place: true, ..Default::default() });
+    assert!(s.inv_open && cache(0, y, 0) && BLOCKS[s.world.get(0, y, 0).unwrap() as usize].name == "chest_open@3");
+    let b = s.battants[0]; assert!(!b.porte && b.facing == 3); idle(&mut s, LID_T + 0.4); assert!(!cache(0, y, 0) && s.battants.is_empty());
+    s.close_chest(); s.inv_open = false; idle(&mut s, DT * 2.0); assert_eq!(BLOCKS[s.world.get(0, y, 0).unwrap() as usize].name, "chest@3", "refermé"); assert!(cache(0, y, 0)); idle(&mut s, LID_T + 0.4); assert!(!cache(0, y, 0));
+    // un coffre de bâtisseur, serrure contre un mur (sens 1 : la serrure vers -x, un mur en x - 1) : il se montre en sens 3
+    s.world.edit_many(&[(-2, y, 2, B::STONE), (-1, y, 2, by_name("chest@1").unwrap())]); assert_eq!(s.chest_facing(-1, y, 2), 3);
+    s.world.edit(-2, y, 2, 0); assert_eq!(s.chest_facing(-1, y, 2), 1, "rien devant : il garde son sens");
+}

@@ -279,6 +279,8 @@ impl Mixer {
     pub fn voices(&self) -> usize { self.v.len() }
     pub fn mood(&self) -> Option<Mood> { self.mood }
 }
+/// Un nombre de 0 à 1 tiré d'une position : deux portes voisines ne grincent pas tout à fait pareil.
+fn h01(p: [f64; 3]) -> f32 { let h = (p[0].floor() as i64).wrapping_mul(73_856_093) ^ (p[1].floor() as i64).wrapping_mul(19_349_663) ^ (p[2].floor() as i64).wrapping_mul(83_492_791); (h.rem_euclid(1000) as f32) / 1000.0 }
 #[inline] fn blep(t: f32, d: f32) -> f32 { if t < d { let x = t / d; x + x - x * x - 1.0 } else if t > 1.0 - d { let x = (t - 1.0) / d; x * x + x + x + 1.0 } else { 0.0 } }
 
 /// Ce que le jeu demande : mêmes règles que le prototype, réglées à l'oreille.
@@ -314,6 +316,22 @@ impl SoundScape {
     pub fn splash(&self, k: f32) { self.send(Cmd::Play { l: l("splash", 0.85, 0.5), k, pan: 0.0, delay: 0.0 }); }
     /// La corde de l'arc qu'on tend : bois qui grince.
     pub fn creak(&self) { self.send(Cmd::Play { l: L { lp: 1400.0, ..l("plankdry", 0.55, 0.22) }, k: 1.0, pan: 0.0, delay: 0.0 }); }
+    /// Une porte qui s'ouvre ou se ferme (le battant met `DOOR_T` s à pivoter) : la clenche se lève, le gond grince
+    /// pendant le mouvement ; à la fermeture, le battant se plaque dans son cadre et la clenche retombe. Une porte
+    /// ouverte par un habitant s'entend de là où elle est.
+    pub fn door(&self, pos: [f64; 3], open: bool) {
+        let Some((v, pan)) = self.at(pos, 28.0) else { return }; let r = 0.92 + 0.16 * h01(pos); let d = crate::battants::DOOR_T as f32;
+        let p = |l: L, k: f32, delay: f32| self.send(Cmd::Play { l, k: k * v, pan, delay });
+        if open { p(l("latch", r, 0.42), 1.0, 0.0); p(L { lp: 3600.0, ..l("creak", r, 0.34) }, 1.0, 0.04); }
+        else { p(L { lp: 3200.0, ..l("creak", 1.12 * r, 0.22) }, 1.0, 0.0); p(l("clunk", r, 0.62), 1.0, d * 0.92); p(l("knock", 0.7 * r, 0.22), 1.0, d * 0.92); p(l("latch", 0.95 * r, 0.36), 1.0, d + 0.03); }
+    }
+    /// Un coffre : la serrure claque et le couvercle grince en se levant ; refermé, il retombe sur la caisse (`LID_T` s).
+    pub fn chest(&self, pos: [f64; 3], open: bool) {
+        let Some((v, pan)) = self.at(pos, 24.0) else { return }; let r = 0.95 + 0.12 * h01(pos); let d = crate::battants::LID_T as f32;
+        let p = |l: L, k: f32, delay: f32| self.send(Cmd::Play { l, k: k * v, pan, delay });
+        if open { p(l("latch", 1.18 * r, 0.4), 1.0, 0.0); p(L { lp: 3000.0, ..l("creak", 1.3 * r, 0.26) }, 1.0, 0.05); }
+        else { p(L { lp: 2800.0, ..l("creak", 1.45 * r, 0.14) }, 1.0, 0.0); p(l("clunk", 1.25 * r, 0.6), 1.0, d * 0.95); p(l("plankdry", 0.9 * r, 0.3), 1.0, d * 0.95); }
+    }
     /// Un objet ramassé : petit claquement clair.
     pub fn pickup(&self) { self.send(Cmd::Tone { f: 820.0, to: 1240.0, dur: 0.06, vol: 0.1, pan: 0.0, delay: 0.0, saw: false, lp: 0.0 }); self.send(Cmd::Play { l: l("leaf", 1.7, 0.18), k: 1.0, pan: 0.0, delay: 0.0 }); }
     /// Un temps de l'ouvrage, selon l'atelier (dans l'ordre de `Station`) : scie et marteau à l'établi, feu qui crépite,
