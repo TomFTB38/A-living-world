@@ -572,7 +572,7 @@ cube('ochre_sandstone', 'ochre_sandstone', 1.5, 'rock'); forms('ochre_sandstone'
     for (const [n, sh, m, h, p] of modeles) { const q = { ...p }; const d = p.drop === undefined ? n : p.drop; q.drop = d === null ? null : d === 'planks' ? pl : `${w}_${d}`; defs.push([`${w}_${n}`, sh, m, h, q]); }
   }
 }
-// Le coffre légendaire : jamais fabriqué, il apparaît là où tombe un boss, avec son butin. Bois d'ébène, ferrures d'or,
+// Le coffre légendaire : jamais fabriqué, il apparaît là où tombe un boss, avec son butin. Bois sombre, ferrures d'or,
 // gemmes aux coins, une serrure de runes qui luit ; ouvert, son fond rayonne.
 defs.push(['legendary_chest', 'deco', null, 2.5, { model: 'legendary_chest', solid: true, cat: 'wood', light: 7 }], ['legendary_chest_open', 'deco', null, 2.5, { model: 'legendary_chest_open', solid: true, cat: 'wood', light: 11, drop: 'legendary_chest' }]);
 for (const f of ['@1', '@2', '@3']) defs.push([`legendary_chest${f}`, 'deco', null, 2.5, { model: 'legendary_chest', solid: true, cat: 'wood', light: 7, drop: 'legendary_chest' }], [`legendary_chest_open${f}`, 'deco', null, 2.5, { model: 'legendary_chest_open', solid: true, cat: 'wood', light: 11, drop: 'legendary_chest' }]);

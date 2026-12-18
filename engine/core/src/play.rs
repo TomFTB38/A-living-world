@@ -511,6 +511,8 @@ impl Session {
         if !remailler.is_empty() { self.world.edit_many(&remailler); }
         self.battants.retain(|b| !b.fini());
     }
+    /// Cette case est-elle retirée du maillage par un battant de cette partie (en mouvement, pas encore remaillé) ?
+    pub fn en_mouvement(&self, p: [i32; 3]) -> bool { self.battants.iter().any(|b| !b.rendu && b.cases().contains(&p)) }
     pub(crate) fn battants_draws(&self, md: &crate::actors::Models) -> Vec<crate::actors::Draw> {
         self.battants.iter().flat_map(|b| b.pieces()).map(|(n, m)| crate::actors::Draw { m, r: md.part(n), view: false, local: true, hero: false, dynamic: false, hurt: 0.0 }).collect()
     }

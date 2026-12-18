@@ -50,7 +50,7 @@ pub const CHARNIERE: (f64, f64) = (0.55, 0.84);
 /// les quatre arêtes), une platine et son trou de serrure, deux poignées de côté, l'intérieur doublé de drap rouge ; le
 /// couvercle bombé en trois gradins, cerclé comme la caisse, son moraillon de laiton tombe sur la serrure. `th` : l'angle
 /// du couvercle autour de ses charnières (0 fermé). La caisse et le couvercle se dessinent aussi à part (`battants`).
-/// Légendaire (`leg`) : le même coffre, en ébène cerclé d'or, des gemmes violettes aux quatre coins, de petits pieds
+/// Légendaire (`leg`) : le même coffre, en bois sombre cerclé d'or, des gemmes violettes aux quatre coins, de petits pieds
 /// d'or, une serrure de runes qui luit, un médaillon sur le couvercle ; ouvert, son fond d'or rayonne.
 fn coffre(k: &mut K, th: f64, caisse: bool, couvercle: bool, leg: bool) {
     const NOIR: C = [0.03, 0.03, 0.03];

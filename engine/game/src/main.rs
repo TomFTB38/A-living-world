@@ -1870,7 +1870,7 @@ fn capture(a: &[String]) {
                 e.push((x, y, z0 + 8, n("door_200"))); e.push((x, y + 1, z0 + 8, n("door_201"))); e.push((x, y, z0 + 6, n("chest"))); e.push((x, y, z0 + 5, n("chair")));
                 e.push((x, y, z0 + 4, n("fence"))); e.push((x, y, z0 + 3, n("planks_stairs_2"))); }
             s.world.edit_many(&e); pump(&mut s, &mut g);
-            s.player.p = [x0 as f64 + 0.5, y as f64 + 1.3, z0 as f64 - 0.6];
+            s.player.p = [x0 as f64 + 0.5, y as f64 + 2.6, z0 as f64 + 0.4];
         } else {
             e.push((x0 - 1, y, z0 + 3, b("legendary_chest"))); e.push((x0 + 1, y, z0 + 3, b("legendary_chest_open"))); e.push((x0 + 3, y, z0 + 3, b("chest_open"))); e.push((x0 - 3, y, z0 + 3, b("chest")));
             s.world.edit_many(&e); pump(&mut s, &mut g); s.player.p = [x0 as f64 + 0.5, y as f64 + 0.4, z0 as f64 + 0.6];
