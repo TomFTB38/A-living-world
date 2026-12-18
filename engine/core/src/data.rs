@@ -93,6 +93,16 @@ impl Db {
             if db.index.insert(d.id, db.items.len()).is_some() { db.errors.push(format!("objets.txt:{} « {} » défini deux fois", ln + 1, d.id)); }
             db.items.push(d);
         }
+        // Les essences : chaque objet de bois de chêne qui existe dans un autre bois (bois.rs) a son objet, rangé juste après
+        // le sien : « Porte (bouleau) »…
+        { let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) }; let mut items = Vec::with_capacity(db.items.len() * 2);
+            for d in std::mem::take(&mut db.items) {
+                let decline = d.id != "planks" && crate::bois::sans(d.id).0 == 0 && crate::bois::sans(&crate::bois::nom_en(d.id, 1)).1 == d.id;
+                let base = d.clone(); items.push(d);
+                if decline { for w in 1..crate::bois::BOIS.len() { let id = crate::bois::nom_en(base.id, w); if let Some(b) = crate::blocks::by_name(&id) { if crate::blocks::BLOCKS[b as usize].name == id {
+                    items.push(Def { id: leak(id), label: leak(format!("{} ({})", base.label, crate::bois::BOIS[w].nom)), block: Some(b), ..base.clone() }); } } } }
+            }
+            db.items = items; db.index = db.items.iter().enumerate().map(|(i, d)| (d.id, i)).collect(); }
         for (ln, line) in RECETTES.lines().enumerate() {
             let l = line.trim(); if l.is_empty() || l.starts_with('#') { continue; }
             if let Some(g) = l.strip_prefix("groupe ") { let p: Vec<&'static str> = g.split('|').map(str::trim).collect(); if p.len() == 3 { db.groups.push((p[0], p[1], p[2].split_whitespace().collect())); } else { db.errors.push(format!("recettes.txt:{} groupe illisible", ln + 1)); } continue; }
@@ -105,6 +115,21 @@ impl Db {
             for part in f[2].split(',') { let mut w = part.split_whitespace(); let (Some(id), Some(Ok(k))) = (w.next(), w.next().map(str::parse::<u32>)) else { db.errors.push(format!("recettes.txt:{} ingrédient « {} » illisible", ln + 1, part.trim())); continue }; let keep = id.starts_with('!'); need.push(Need { id: id.trim_start_matches('!'), n: k, keep }); }
             db.recipes.push(Recipe { out, n, need, at, cat: f[3], artisan });
         }
+        // Selon le bois utilisé : une recette d'objet de bois faite de planches (ou d'un objet de bois) se décline dans chaque
+        // essence ; celle d'origine ne prend plus que du chêne.
+        { let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) }; let mut plus = Vec::new();
+            for r in db.recipes.iter_mut() {
+                let a_variante = |id: &str| id != "planks" && crate::bois::sans(id).0 == 0 && db.index.contains_key(crate::bois::nom_en(id, 1).as_str());
+                if !a_variante(r.out) { continue; }
+                let sub = |n: &str, w: usize| -> Option<String> { if n == "plank" || n == "planks" { Some(crate::bois::BOIS[w].planches.to_string()) } else if a_variante(n) { Some(crate::bois::nom_en(n, w)) } else { None } };
+                if !r.need.iter().any(|n| sub(n.id, 1).is_some()) { continue; }
+                for w in 1..crate::bois::BOIS.len() {
+                    let need = r.need.iter().map(|n| Need { id: sub(n.id, w).map_or(n.id, leak), ..*n }).collect();
+                    plus.push(Recipe { out: leak(crate::bois::nom_en(r.out, w)), n: r.n, need, at: r.at, cat: r.cat, artisan: r.artisan });
+                }
+                for n in r.need.iter_mut() { if n.id == "plank" { n.id = "planks"; } }
+            }
+            db.recipes.extend(plus); }
         for (ln, line) in TRADES.lines().enumerate() {
             let line = line.trim(); if line.is_empty() || line.starts_with('#') { continue; }
             let f: Vec<&str> = line.split('|').map(str::trim).collect(); let pair = |t: &'static str| { let mut w = t.split_whitespace(); Some((w.next()?, w.next()?.parse::<u32>().ok()?)) };

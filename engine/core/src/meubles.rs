@@ -9,7 +9,7 @@ const WOOD: C = [0.46, 0.31, 0.17]; const DARK: C = [0.3, 0.19, 0.1]; const IRON
 const FLAME: C = [2.6, 1.4, 0.4]; const CORE: C = [2.9, 2.1, 0.9]; const WAX: C = [0.92, 0.88, 0.76]; const CLAY: C = [0.66, 0.36, 0.22];
 
 /// Les modèles de ce module.
-pub const MODELS: [&str; 147] = ["sapling", "chest", "gravestone", "grave_cross", "bell", "chain", "wall_clock", "cross", "flag", "tanning_vat", "lime_vat", "hides", "sawhorse", "chopping_block", "cart", "trough", "coal_heap", "tool_rack", "fishing_net", "fish_rack", "creel", "mooring_post", "buoy", "net_pile", "anchor", "oars", "rope_rail", "sail", "pennant", "fish_crate", "boat_bench", "chest_open", "bed", "bed_foot", "torch_wall", "chair", "bench", "armchair", "cupboard", "fireplace", "painting", "banner_red", "banner_blue", "banner_green", "banner_gold", "banner_violet", "weapon_rack", "wall_sconce",
+pub const MODELS: [&str; 149] = ["legendary_chest", "legendary_chest_open", "sapling", "chest", "gravestone", "grave_cross", "bell", "chain", "wall_clock", "cross", "flag", "tanning_vat", "lime_vat", "hides", "sawhorse", "chopping_block", "cart", "trough", "coal_heap", "tool_rack", "fishing_net", "fish_rack", "creel", "mooring_post", "buoy", "net_pile", "anchor", "oars", "rope_rail", "sail", "pennant", "fish_crate", "boat_bench", "chest_open", "bed", "bed_foot", "torch_wall", "chair", "bench", "armchair", "cupboard", "fireplace", "painting", "banner_red", "banner_blue", "banner_green", "banner_gold", "banner_violet", "weapon_rack", "wall_sconce",
     "loom", "spinning_wheel", "grindstone", "signpost", "throne", "curtain", "wall_shelf", "table", "round_table", "stool", "candle", "candelabra", "chandelier", "brazier", "sack",
     "amphora", "flower_pot", "cauldron", "bucket", "log_pile", "carpet_red", "carpet_blue", "carpet_green", "iron_bars", "potted_fern", "books_pile", "bottles", "beehive", "cheese", "bread_basket",
     "lever", "lever_on", "spikes", "spikes_down", "dart_trap",
@@ -50,22 +50,33 @@ pub const CHARNIERE: (f64, f64) = (0.55, 0.84);
 /// les quatre arêtes), une platine et son trou de serrure, deux poignées de côté, l'intérieur doublé de drap rouge ; le
 /// couvercle bombé en trois gradins, cerclé comme la caisse, son moraillon de laiton tombe sur la serrure. `th` : l'angle
 /// du couvercle autour de ses charnières (0 fermé). La caisse et le couvercle se dessinent aussi à part (`battants`).
-fn coffre(k: &mut K, th: f64, caisse: bool, couvercle: bool) {
-    const BOIS: C = [0.8, 0.67, 0.56]; const SOCLE: C = [0.85, 0.78, 0.72]; const FER: C = [0.62, 0.62, 0.66]; const LAITON: C = [0.78, 0.6, 0.3]; const NOIR: C = [0.03, 0.03, 0.03];
+/// Légendaire (`leg`) : le même coffre, en ébène cerclé d'or, des gemmes violettes aux quatre coins, de petits pieds
+/// d'or, une serrure de runes qui luit, un médaillon sur le couvercle ; ouvert, son fond d'or rayonne.
+fn coffre(k: &mut K, th: f64, caisse: bool, couvercle: bool, leg: bool) {
+    const NOIR: C = [0.03, 0.03, 0.03];
+    let (bois, socle, fer, laiton, mb, mf) = if leg { ([0.42, 0.3, 0.36], [0.5, 0.42, 0.46], [1.0, 0.92, 0.72], [1.0, 0.85, 0.5], "dark_timber", "gold_patina") } else { ([0.8, 0.67, 0.56], [0.85, 0.78, 0.72], [0.62, 0.62, 0.66], [0.78, 0.6, 0.3], "planks", "iron_plate") };
+    const RUNE: C = [0.55, 1.0, 0.98]; const GEMME: C = [0.85, 0.7, 1.1];
     let (s, l) = (k.s, k.l); let lay = |m: &str| layer(m);
     if caisse {
-        k.t([0.055, 0.0, 0.155, 0.945, 0.045, 0.845], "dark_timber", SOCLE);
-        k.t([0.07, 0.045, 0.17, 0.93, 0.07, 0.83], "planks", BOIS);
-        for bb in [[0.07, 0.07, 0.17, 0.93, 0.55, 0.225], [0.07, 0.07, 0.775, 0.93, 0.55, 0.83], [0.07, 0.07, 0.225, 0.125, 0.55, 0.775], [0.875, 0.07, 0.225, 0.93, 0.55, 0.775]] { k.t(bb, "planks", BOIS); }
-        k.t([0.125, 0.07, 0.225, 0.875, 0.085, 0.775], "wool", [0.62, 0.14, 0.12]); // le drap du fond
-        for (x0, x1) in [(0.2, 0.25), (0.75, 0.8)] { for (z0, z1) in [(0.158, 0.172), (0.828, 0.842)] { k.t([x0, 0.045, z0, x1, 0.55, z1], "iron_plate", FER); } } // les bandes, devant et derrière
-        for (x0, x1) in [(0.058, 0.1), (0.9, 0.942)] { for (z0, z1) in [(0.158, 0.2), (0.8, 0.842)] { k.t([x0, 0.045, z0, x1, 0.55, z1], "iron_plate", FER); } } // les quatre arêtes
-        k.t([0.42, 0.33, 0.152, 0.58, 0.53, 0.17], "iron_plate", FER); obox(&mut k.o, [0.5, 0.41, 0.149], [[0.012, 0.0, 0.0], [0.0, 0.035, 0.0], [0.0, 0.0, 0.004]], NOIR, -1.0, s, l);
+        k.t([0.055, 0.0, 0.155, 0.945, 0.045, 0.845], "dark_timber", socle);
+        k.t([0.07, 0.045, 0.17, 0.93, 0.07, 0.83], mb, bois);
+        for bb in [[0.07, 0.07, 0.17, 0.93, 0.55, 0.225], [0.07, 0.07, 0.775, 0.93, 0.55, 0.83], [0.07, 0.07, 0.225, 0.125, 0.55, 0.775], [0.875, 0.07, 0.225, 0.93, 0.55, 0.775]] { k.t(bb, mb, bois); }
+        if leg { k.t([0.125, 0.07, 0.225, 0.875, 0.09, 0.775], "aether_gold", [1.3, 1.2, 0.95]); } // le fond d'or, qui rayonne quand on l'ouvre
+        else { k.t([0.125, 0.07, 0.225, 0.875, 0.085, 0.775], "wool", [0.62, 0.14, 0.12]); } // le drap du fond
+        for (x0, x1) in [(0.2, 0.25), (0.75, 0.8)] { for (z0, z1) in [(0.158, 0.172), (0.828, 0.842)] { k.t([x0, 0.045, z0, x1, 0.55, z1], mf, fer); } } // les bandes, devant et derrière
+        for (x0, x1) in [(0.058, 0.1), (0.9, 0.942)] { for (z0, z1) in [(0.158, 0.2), (0.8, 0.842)] { k.t([x0, 0.045, z0, x1, 0.55, z1], mf, fer); } } // les quatre arêtes
+        k.t([0.42, 0.33, 0.152, 0.58, 0.53, 0.17], mf, fer);
+        if leg { // la serrure de runes : un œil qui luit et deux traits ; des gemmes aux coins, des pieds d'or
+            obox(&mut k.o, [0.5, 0.43, 0.149], [[0.03, 0.0, 0.0], [0.0, 0.03, 0.0], [0.0, 0.0, 0.004]], RUNE, -1.0, s, l);
+            for dy in [-0.075, 0.075] { obox(&mut k.o, [0.5, 0.43 + dy, 0.149], [[0.05, 0.0, 0.0], [0.0, 0.006, 0.0], [0.0, 0.0, 0.004]], RUNE, -1.0, s, l); }
+            for x in [0.079, 0.921] { for z in [0.179, 0.821] { obox(&mut k.o, [x, 0.5, z], [[0.03, 0.0, 0.0], [0.0, 0.03, 0.0], [0.0, 0.0, 0.03]], GEMME, lay("crystal_violet"), s, l); k.t([x - 0.035, 0.0, z - 0.035, x + 0.035, 0.05, z + 0.035], "gold_patina", fer); } }
+        } else { obox(&mut k.o, [0.5, 0.41, 0.149], [[0.012, 0.0, 0.0], [0.0, 0.035, 0.0], [0.0, 0.0, 0.004]], NOIR, -1.0, s, l); }
+        let anneau = if leg { fer } else { IRON };
         for sx in [-1.0f64, 1.0] { let xo = 0.5 + sx * 0.44; let xf = 0.5 + sx * 0.455; // les poignées de côté : deux pattes, un anneau tombant
-            for zc in [0.42, 0.58] { obox(&mut k.o, [xo + sx * 0.012, 0.37, zc], [[0.012, 0.0, 0.0], [0.0, 0.02, 0.0], [0.0, 0.0, 0.015]], IRON, -1.0, s, l); }
-            obox(&mut k.o, [xf, 0.31, 0.5], [[0.008, 0.0, 0.0], [0.0, 0.012, 0.0], [0.0, 0.0, 0.09]], IRON, -1.0, s, l);
-            for zc in [0.415, 0.585] { obox(&mut k.o, [xf, 0.34, zc], [[0.008, 0.0, 0.0], [0.0, 0.03, 0.0], [0.0, 0.0, 0.008]], IRON, -1.0, s, l); } }
-        for x0 in [0.24, 0.7] { k.t([x0, 0.47, 0.835, x0 + 0.06, 0.55, 0.858], "iron_plate", FER); } // les charnières, au dos
+            for zc in [0.42, 0.58] { obox(&mut k.o, [xo + sx * 0.012, 0.37, zc], [[0.012, 0.0, 0.0], [0.0, 0.02, 0.0], [0.0, 0.0, 0.015]], anneau, -1.0, s, l); }
+            obox(&mut k.o, [xf, 0.31, 0.5], [[0.008, 0.0, 0.0], [0.0, 0.012, 0.0], [0.0, 0.0, 0.09]], anneau, -1.0, s, l);
+            for zc in [0.415, 0.585] { obox(&mut k.o, [xf, 0.34, zc], [[0.008, 0.0, 0.0], [0.0, 0.03, 0.0], [0.0, 0.0, 0.008]], anneau, -1.0, s, l); } }
+        for x0 in [0.24, 0.7] { k.t([x0, 0.47, 0.835, x0 + 0.06, 0.55, 0.858], mf, fer); } // les charnières, au dos
     }
     if couvercle {
         let (hy, hz) = CHARNIERE; let (c, n) = (th.cos(), th.sin());
@@ -74,16 +85,19 @@ fn coffre(k: &mut K, th: f64, caisse: bool, couvercle: bool) {
             let ctr = [bb[0] + h[0], hy + dy * c - dz * n, hz + dy * n + dz * c];
             obox(&mut k.o, ctr, [[h[0], 0.0, 0.0], [0.0, h[1] * c, h[1] * n], [0.0, -h[2] * n, h[2] * c]], col, m.map_or(-1.0, lay), s, l); };
         // trois gradins de planches, puis les bandes qui les enserrent, puis le moraillon
-        rb([0.06, 0.55, 0.16, 0.94, 0.66, 0.84], Some("planks"), BOIS); rb([0.07, 0.66, 0.2, 0.93, 0.72, 0.8], Some("planks"), BOIS); rb([0.08, 0.72, 0.28, 0.92, 0.75, 0.72], Some("planks"), BOIS);
-        for (x0, x1) in [(0.2, 0.25), (0.75, 0.8)] { rb([x0, 0.55, 0.15, x1, 0.67, 0.85], Some("iron_plate"), FER); rb([x0, 0.66, 0.19, x1, 0.73, 0.81], Some("iron_plate"), FER); rb([x0, 0.72, 0.27, x1, 0.762, 0.73], Some("iron_plate"), FER); }
-        rb([0.055, 0.55, 0.15, 0.945, 0.575, 0.85], Some("dark_timber"), SOCLE); // la lèvre du couvercle
-        rb([0.47, 0.4, 0.132, 0.53, 0.6, 0.148], None, LAITON); rb([0.485, 0.43, 0.126, 0.515, 0.47, 0.132], None, [0.55, 0.42, 0.2]);
+        rb([0.06, 0.55, 0.16, 0.94, 0.66, 0.84], Some(mb), bois); rb([0.07, 0.66, 0.2, 0.93, 0.72, 0.8], Some(mb), bois); rb([0.08, 0.72, 0.28, 0.92, 0.75, 0.72], Some(mb), bois);
+        for (x0, x1) in [(0.2, 0.25), (0.75, 0.8)] { rb([x0, 0.55, 0.15, x1, 0.67, 0.85], Some(mf), fer); rb([x0, 0.66, 0.19, x1, 0.73, 0.81], Some(mf), fer); rb([x0, 0.72, 0.27, x1, 0.762, 0.73], Some(mf), fer); }
+        rb([0.055, 0.55, 0.15, 0.945, 0.575, 0.85], Some(if leg { "gold_patina" } else { "dark_timber" }), if leg { fer } else { socle }); // la lèvre du couvercle
+        rb([0.47, 0.4, 0.132, 0.53, 0.6, 0.148], None, laiton); rb([0.485, 0.43, 0.126, 0.515, 0.47, 0.132], None, if leg { RUNE } else { [0.55, 0.42, 0.2] });
+        if leg { // le médaillon : un disque d'or à huit pans, sa gemme
+            rb([0.4, 0.75, 0.4, 0.6, 0.77, 0.6], Some("gold_patina"), fer); rb([0.43, 0.77, 0.43, 0.57, 0.778, 0.57], Some("gold_patina"), fer); rb([0.465, 0.778, 0.465, 0.535, 0.81, 0.535], Some("crystal_violet"), GEMME);
+        }
     }
 }
 /// La caisse et le couvercle du coffre (sens 0, fermé), à part, pour l'animation (`battants`).
-pub fn coffre_pieces() -> (VBuf, VBuf) {
-    let mut a = K { o: VBuf::new(400), s: 255.0, l: 0.0 }; coffre(&mut a, 0.0, true, false);
-    let mut b = K { o: VBuf::new(200), s: 255.0, l: 0.0 }; coffre(&mut b, 0.0, false, true); (a.o, b.o)
+pub fn coffre_pieces(leg: bool) -> (VBuf, VBuf) {
+    let mut a = K { o: VBuf::new(400), s: 255.0, l: 0.0 }; coffre(&mut a, 0.0, true, false, leg);
+    let mut b = K { o: VBuf::new(200), s: 255.0, l: 0.0 }; coffre(&mut b, 0.0, false, true, leg); (a.o, b.o)
 }
 fn tone(c: C, k: f64) -> C { [c[0] * k, c[1] * k, c[2] * k] }
 
@@ -627,8 +641,10 @@ fn build(k: &mut K, m: &str, r: &mut Rng) {
             const STEM: C = [0.42, 0.3, 0.18]; const LEAF: C = [0.3, 0.5, 0.17]; const EARTH: C = [0.36, 0.26, 0.17];
             k.b([0.36, 0.0, 0.36, 0.64, 0.06, 0.64], EARTH); k.b([0.47, 0.0, 0.47, 0.53, 0.62, 0.53], STEM); k.b([0.5, 0.3, 0.48, 0.66, 0.34, 0.52], STEM);
             k.b([0.3, 0.5, 0.32, 0.6, 0.78, 0.62], LEAF); k.b([0.5, 0.38, 0.42, 0.74, 0.58, 0.64], tone(LEAF, 1.12)); k.b([0.4, 0.66, 0.42, 0.62, 0.86, 0.6], tone(LEAF, 0.9)); }
-        "chest" => coffre(k, 0.0, true, true),
-        "chest_open" => coffre(k, OUVERT, true, true),
+        "chest" => coffre(k, 0.0, true, true, false),
+        "chest_open" => coffre(k, OUVERT, true, true, false),
+        "legendary_chest" => coffre(k, 0.0, true, true, true),
+        "legendary_chest_open" => coffre(k, OUVERT, true, true, true),
         // Le lit, deux blocs de long : la tête contre le mur (+z), le pied vers la pièce. Cadre de chêne, matelas de paille, drap, couverture de laine, oreiller.
         "bed" | "bed_foot" => {
             let head = m == "bed"; const SHEET: C = [0.86, 0.83, 0.74]; const WOOL: C = [0.5, 0.14, 0.12]; const WOOL2: C = [0.62, 0.22, 0.16];

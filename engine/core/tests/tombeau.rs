@@ -69,7 +69,7 @@ fn dalles_idole_rocher_mur_et_gardien() {
     let sp = alw_core::hostile::species(tb::BOSS).unwrap(); s.horde.foes.clear(); put(&mut s, o, [-14, 1, -12]); run(&mut s, 0.3);
     let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("le Gardien chacal se lève"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[i].hp);
     s.horde.foes[i].hp = 1.0; let me_p = s.player.p; s.horde.strike(i, 99.0, me_p, "sword", false); run(&mut s, 1.0);
-    assert!(s.loose.iter().any(|l| l.item == "masque_funeraire") || s.inv.iter().flatten().any(|st| st.item == "masque_funeraire"), "le Masque funéraire");
+    assert!(s.loose.iter().any(|l| l.item == "masque_funeraire") || s.inv.iter().flatten().any(|st| st.item == "masque_funeraire") || s.chests.values().flatten().flatten().any(|st| st.item == "masque_funeraire"), "le Masque funéraire");
     let c = at(o, tb::CHEST); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin"), "le trésor du Pharaon"); s.close_chest();
     // la sauvegarde garde le rocher et la porte
     let t = s.save_text(); let mut b = session(); b.load_text(&t).unwrap(); assert_eq!(b.mech.boulders, s.mech.boulders.iter().map(|x| me::Boulder { t: b.mech.boulders[0].t, ..x.clone() }).collect::<Vec<_>>());

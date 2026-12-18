@@ -1859,6 +1859,26 @@ fn capture(a: &[String]) {
         let e = s.player.eye(); let t = [x0 as f64 - 0.3, y as f64 + 0.7, z0 as f64 + 6.0]; let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.eye = e; s.look = d;
         println!("{scene} : battants en mouvement {:?}", s.battants.iter().map(|b| (b.p, b.porte, (b.ouverture() * 100.0).round())).collect::<Vec<_>>());
     }
+    // Les essences (une colonne par bois : porte, coffre, chaise, clôture, marches) et le coffre légendaire, fermé et ouvert.
+    if scene == "essences" || scene == "legendaire" {
+        let (x0, z0) = (s.player.p[0].floor() as i32, s.player.p[2].floor() as i32); let y = WorldGen::new(SEED).column(x0 as f64 + 0.5, z0 as f64 + 0.5).h.floor() as i32 + 1;
+        let b = |n: &str| alw_core::blocks::by_name(n).unwrap_or(0); let mut e = Vec::new();
+        for x in x0 - 7..=x0 + 7 { for z in z0 - 2..=z0 + 9 { e.push((x, y - 1, z, b("flagstone"))); for h in 0..6 { e.push((x, y + h, z, 0)); } } }
+        if scene == "essences" {
+            for x in x0 - 7..=x0 + 7 { for h in 0..4 { e.push((x, y + h, z0 + 8, b("stone_bricks"))); } }
+            for w in 0..alw_core::bois::BOIS.len() { let x = x0 + 3 - w as i32; let n = |m: &str| b(&alw_core::bois::nom_en(m, w));
+                e.push((x, y, z0 + 8, n("door_200"))); e.push((x, y + 1, z0 + 8, n("door_201"))); e.push((x, y, z0 + 6, n("chest"))); e.push((x, y, z0 + 5, n("chair")));
+                e.push((x, y, z0 + 4, n("fence"))); e.push((x, y, z0 + 3, n("planks_stairs_2"))); }
+            s.world.edit_many(&e); pump(&mut s, &mut g);
+            s.player.p = [x0 as f64 + 0.5, y as f64 + 1.3, z0 as f64 - 0.6];
+        } else {
+            e.push((x0 - 1, y, z0 + 3, b("legendary_chest"))); e.push((x0 + 1, y, z0 + 3, b("legendary_chest_open"))); e.push((x0 + 3, y, z0 + 3, b("chest_open"))); e.push((x0 - 3, y, z0 + 3, b("chest")));
+            s.world.edit_many(&e); pump(&mut s, &mut g); s.player.p = [x0 as f64 + 0.5, y as f64 + 0.4, z0 as f64 + 0.6];
+        }
+        s.set_creative(true); s.third = false; s.sel = 8; s.player.fly = true; s.tick(0.0, none, Actions::default()); pump(&mut s, &mut g);
+        let e = s.player.eye(); let t = if scene == "essences" { [x0 as f64 + 0.5, y as f64 + 0.6, z0 as f64 + 5.5] } else { [x0 as f64 + 0.5, y as f64 + 0.35, z0 as f64 + 3.5] };
+        let d = view::norm([t[0] - e[0], t[1] - e[1], t[2] - e[2]]); s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.eye = e; s.look = d;
+    }
     if scene == "steppe" {
         let w = WorldGen::new(SEED); let mut found = None; 'p: for r in 8..500 { for k in 0..96 { let a = k as f64 / 96.0 * std::f64::consts::TAU; let (x, z) = (a.cos() * r as f64 * 16.0, a.sin() * r as f64 * 16.0); let c = w.column(x, z); if c.mix.strong(alw_core::biome::Biome::Steppe) > 0.97 && c.water == 0.0 && c.path == 0.0 { found = Some((x, z, a, c.h)); break 'p; } } }
         println!("steppe : {found:?}"); if let Some((x, z, a, h)) = found { s.sel = 8; s.third = false; s.player.fly = true; s.player.p = [x - a.cos() * 14.0, h + 16.0, z - a.sin() * 14.0]; let f = view::norm([a.cos(), -0.22, a.sin()]); s.player.yaw = f[0].atan2(f[2]); s.player.pitch = f[1].asin(); g.settle(); pump(&mut s, &mut g); g.settle(); s.steppe = 1.0; s.tick(0.0, none, Actions::default()); }

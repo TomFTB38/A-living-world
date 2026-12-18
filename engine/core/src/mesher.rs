@@ -298,8 +298,15 @@ impl Mesher {
     }
 
     #[allow(clippy::too_many_arguments)]
+    /// Un bloc de décor. Un modèle d'une autre essence que le chêne (porte, coffre, chaise…) est dessiné en chêne, puis
+    /// repeint dans son bois (`bois::repeindre`) ; les formes de planches ont déjà leur matière.
     pub fn deco_model(&self, o: &mut VBuf, b: Id, xi: i32, yi: i32, zi: i32, wx: i32, wz: i32, s: f64, l: f64, lod: u8) {
         if crate::battants::cache(wx, yi, wz) { return; } // un battant en mouvement : la pièce mobile le dessine
+        let w = crate::bois::de(b);
+        if w != 0 && !matches!(BLOCKS[b as usize].model, Some("slab" | "stairs" | "slope")) { let n0 = o.n; self.deco_brut(o, crate::bois::chene(b), xi, yi, zi, wx, wz, s, l, lod); crate::bois::repeindre(o, n0, o.n, w); }
+        else { self.deco_brut(o, b, xi, yi, zi, wx, wz, s, l, lod); }
+    }
+    fn deco_brut(&self, o: &mut VBuf, b: Id, xi: i32, yi: i32, zi: i32, wx: i32, wz: i32, s: f64, l: f64, lod: u8) {
         let (x, y, z) = (xi as f64, yi as f64, zi as f64);
         let mut r = Rng::new(hash_int(wx, yi, wz, 91)); let m = BLOCKS[b as usize].model.unwrap_or("");
         let r_ = &mut r; let picked = BLOCKS[b as usize].name.ends_with("_picked"); // buisson cueilli : même forme, sans les baies
@@ -320,7 +327,7 @@ impl Mesher {
                 let f = BLOCKS[b as usize].name.rsplit_once('@').and_then(|(_, d)| d.parse().ok()).unwrap_or(0u8);
                 crate::meubles::railing(o, m, x, y, z, s, l, crate::meubles::railing_sides([j(1, 0), j(-1, 0), j(0, 1), j(0, -1)], f)); return; }
             // le coffre se tourne vers l'espace libre si sa serrure donne contre un mur (`mobilier::chest_facing`)
-            "chest" | "chest_open" => { let f = crate::mobilier::chest_facing(crate::mobilier::facing(b), |dx, dz| is_solid(voxel(dx, 0, dz)) && !crate::blocks::is_chest(voxel(dx, 0, dz)));
+            "chest" | "chest_open" | "legendary_chest" | "legendary_chest_open" => { let f = crate::mobilier::chest_facing(crate::mobilier::facing(b), |dx, dz| is_solid(voxel(dx, 0, dz)) && !crate::blocks::is_chest(voxel(dx, 0, dz)));
                 crate::meubles::draw(o, m, &format!("{m}@{f}"), x, y, z, s, l, r_); return; }
             _ if crate::meubles::has(m) => { crate::meubles::draw(o, m, BLOCKS[b as usize].name, x, y, z, s, l, r_); return; }
             // Construction : la géométrie vient de shapes.rs (la même que les collisions), texturée dans sa matière.
@@ -624,7 +631,7 @@ impl Mesher {
                 // un rondin) deux lisses qui vont jusqu'au bord de la case : la voisine fait l'autre moitié, ou le bloc les reçoit.
                 let wood =|o: &mut VBuf, a: f64, e: f64, c: f64, a1: f64, e1: f64, c1: f64, k: f64| bx3(o, a, e, c, a1, e1, c1, 0.46 * k, 0.31 * k, 0.18 * k, 0.0, s, l);
                 wood(o, x + 0.39, y, z + 0.39, x + 0.61, y + 1.0, z + 0.61, 1.0);
-                if voxel(0, 1, 0) != B::FENCE { wood(o, x + 0.35, y + 0.97, z + 0.35, x + 0.65, y + 1.04, z + 0.65, 1.12); }
+                if BLOCKS[voxel(0, 1, 0) as usize].model != Some("fence") { wood(o, x + 0.35, y + 0.97, z + 0.35, x + 0.65, y + 1.04, z + 0.65, 1.12); }
                 let con = crate::shapes::fence_joins;
                 let side = [con(voxel(1, 0, 0)), con(voxel(-1, 0, 0)), con(voxel(0, 0, 1)), con(voxel(0, 0, -1))];
                 for yy in [0.34, 0.72] {
@@ -1320,7 +1327,7 @@ pub fn far_trees_mesh(gen: &WorldGen, tx: i32, tz: i32) -> (Vec<u8>, usize) {
 /// sinon la texture de cette couche, teintée par `col`. Pour les toits en pente, les jambes de force, les ailes du moulin.
 #[allow(clippy::too_many_arguments)]
 /// Moyenne du carré de l'albédo de chaque couche de texture (le moteur éclaire albédo² × teinte).
-fn mat_avg2() -> &'static Vec<[f64; 3]> {
+pub fn mat_avg2() -> &'static Vec<[f64; 3]> {
     static A: std::sync::OnceLock<Vec<[f64; 3]>> = std::sync::OnceLock::new();
     A.get_or_init(|| { let t = crate::textures::build_textures(16); let n = 16 * 16; (0..t.layers as usize).map(|l| { let mut s = [0.0f64; 3]; for i in 0..n { for k in 0..3 { let v = t.albedo[(l * n + i) * 4 + k] as f64 / 255.0; s[k] += v * v; } } s.map(|v| (v / n as f64).max(1e-3)) }).collect() })
 }

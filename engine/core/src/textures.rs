@@ -364,7 +364,10 @@ fn planks_wreck(t: &Tile, x: f64, y: f64) -> S {
     if barn { p.c = [0.72, 0.7, 0.64]; p.h = 0.9; } else { p.c = [lerp(p.c[0], 0.2, algae * 0.7), lerp(p.c[1], 0.36, algae * 0.7), lerp(p.c[2], 0.18, algae * 0.7)]; }
     p.r = 0.95; p
 }
-const PLANKS_BIRCH: [C; 3] = pl!("#a3865c", "#c7aa7a", "#e2c999"); const PLANKS_SPRUCE: [C; 3] = pl!("#4a301a", "#6a4628", "#8a603a");
+const PLANKS_BIRCH: [C; 3] = pl!("#a3865c", "#c7aa7a", "#e2c999");
+/// Les autres essences : le hêtre rosé et serré, l'acacia rouge orangé, le palmier paille, le bois mort gris argent.
+const PLANKS_BEECH: [C; 3] = pl!("#94684a", "#b98b66", "#d6aa84"); const PLANKS_ACACIA: [C; 3] = pl!("#7e3519", "#a8512a", "#c97142");
+const PLANKS_PALM: [C; 3] = pl!("#86704c", "#a89169", "#c6b088"); const PLANKS_DEAD: [C; 3] = pl!("#57524b", "#77716a", "#99928a"); const PLANKS_SPRUCE: [C; 3] = pl!("#4a301a", "#6a4628", "#8a603a");
 const CUT_STONE: [C; 4] = pl!("#6e695f", "#8d877a", "#aaa395", "#c4bdae"); const BRICK: [C; 4] = pl!("#6e2c1c", "#8e3c26", "#a8502f", "#bf6a44");
 /// Minerai : la pierre ordinaire, piquée de grains et de veines de la couleur du métal.
 fn ore(t: &Tile, x: f64, y: f64, a: C, b: C) -> S {
@@ -786,7 +789,7 @@ fn gen(name: &str, t: &Tile, x: f64, y: f64) -> S {
         "bark_oak" => b_oak(t, x, y), "bark_birch" => birch(t, x, y), "bark_beech" => b_beech(t, x, y),
         "leaf_oak" => leaf(t, x, y, [1.0, 1.0, 1.0]), "leaf_cherry" => leaf_cherry(t, x, y), "leaf_maple_red" => autumn(t, x, y, [0.78, 0.14, 0.06], [0.93, 0.36, 0.1]), "leaf_maple_orange" => autumn(t, x, y, [0.92, 0.46, 0.08], [0.98, 0.72, 0.18]), "leaf_birch_gold" => autumn(t, x, y, [0.86, 0.64, 0.12], [0.98, 0.86, 0.32]), "leaf_birch" => leaf(t, x, y, [1.2, 1.12, 0.9]), "leaf_beech" => leaf(t, x, y, [0.86, 1.0, 0.82]),
         "end_oak" => wood_end(t, x, y, &OAK_W, 0.78, &b_oak), "end_birch" => wood_end(t, x, y, &BIRCH_W, 0.95, &birch), "end_beech" => wood_end(t, x, y, &BEECH_W, 0.85, &b_beech),
-        "planks" => planks(t, x, y, &PLANKS), "planks_birch" => planks(t, x, y, &PLANKS_BIRCH), "planks_spruce" => planks(t, x, y, &PLANKS_SPRUCE),
+        "planks" => planks(t, x, y, &PLANKS), "planks_birch" => planks(t, x, y, &PLANKS_BIRCH), "planks_spruce" => planks(t, x, y, &PLANKS_SPRUCE), "planks_beech" => planks(t, x, y, &PLANKS_BEECH), "planks_acacia" => planks(t, x, y, &PLANKS_ACACIA), "planks_palm" => planks(t, x, y, &PLANKS_PALM), "planks_dead" => planks(t, x, y, &PLANKS_DEAD),
         "ore_copper" => ore(t, x, y, [0.32, 0.62, 0.48], [0.78, 0.46, 0.24]), "ore_tin" => ore(t, x, y, [0.8, 0.82, 0.84], [0.58, 0.6, 0.62]), "ore_iron" => ore(t, x, y, [0.7, 0.42, 0.28], [0.52, 0.28, 0.18]), "ore_coal" => ore(t, x, y, [0.07, 0.07, 0.08], [0.16, 0.16, 0.17]),
         "clay" => clay(t, x, y), "stone_bricks" => bricks(t, x, y, 16.0, 32.0, &CUT_STONE, [0.36, 0.34, 0.31]), "bricks" => bricks(t, x, y, 8.0, 16.0, &BRICK, [0.74, 0.7, 0.62]),
         "thatch" => thatch(t, x, y), "turf" => turf(t, x, y), "cobble" => cobble(t, x, y), "farmland_top" => farmland(t, x, y),
@@ -853,13 +856,13 @@ pub fn build_textures(size: usize) -> Textures {
 fn grain(n: &str) -> f64 {
     if n.starts_with("leaf") || n.starts_with("grass") || n.contains("moss") { 0.16 } else if n.starts_with("bark") || n.starts_with("end_") { 0.12 }
     else if matches!(n, "stone" | "granite" | "limestone" | "gravel" | "dirt" | "dry_earth" | "path" | "path_top" | "sand" | "sandstone" | "snow" | "lichen") { 0.11 }
-    else if matches!(n, "planks" | "planks_birch" | "planks_spruce" | "dark_timber" | "boards" | "wood_inner") { 0.07 } else { 0.05 }
+    else if matches!(n, "planks" | "planks_birch" | "planks_spruce" | "planks_beech" | "planks_acacia" | "planks_palm" | "planks_dead" | "dark_timber" | "boards" | "wood_inner") { 0.07 } else { 0.05 }
 }
 /// Relief propre à chaque matière : la maçonnerie, les toitures et le bois de charpente sont creusés plus franchement
 /// (joints, rangs de tuiles, planches qui se chevauchent) ; le reste garde un relief doux.
 fn relief(n: &str) -> f64 {
     match n { "stone_bricks" | "bricks" | "cobble" | "fieldstone" | "ashlar" | "setts" | "chiseled" | "lime_masonry" => 2.0, "rubble" | "roof_tiles" | "slate" | "shingles" | "thatch" | "tiles_moss" => 2.2, "boards" => 1.8, "beam_end" => 1.5, "path_top" => 1.2,
-        "dark_timber" | "planks" | "planks_birch" | "planks_spruce" | "planks_wreck" | "parquet" | "wattle" | "crate" | "books" => 1.7, "plaster" | "terracotta" | "wood_inner" | "iron_plate" => 1.4, _ => 1.0 }
+        "dark_timber" | "planks" | "planks_birch" | "planks_spruce" | "planks_beech" | "planks_acacia" | "planks_palm" | "planks_dead" | "planks_wreck" | "parquet" | "wattle" | "crate" | "books" => 1.7, "plaster" | "terracotta" | "wood_inner" | "iron_plate" => 1.4, _ => 1.0 }
 }
 /// Nombre de pixels d'art par côté de bloc.
 pub const ART: usize = 64;

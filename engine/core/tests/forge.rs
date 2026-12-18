@@ -63,7 +63,7 @@ fn le_pont_le_monte_charge_la_coulee_le_maitre_de_forge() {
     let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("le Maître de forge se lève"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[i].hp);
     assert!(name(&s, at(o, [0, 2, fo::GATE_W])).starts_with("iron_bars"), "la grille retombe");
     s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "sword", false); run(&mut s, 1.0); assert_eq!(name(&s, at(o, [0, 2, fo::GATE_W])), "air");
-    assert!(s.loose.iter().any(|l| l.item == "marteau_forge") || s.inv.iter().flatten().any(|st| st.item == "marteau_forge"), "le marteau du maître");
+    assert!(s.loose.iter().any(|l| l.item == "marteau_forge") || s.inv.iter().flatten().any(|st| st.item == "marteau_forge") || s.chests.values().flatten().flatten().any(|st| st.item == "marteau_forge"), "le marteau du maître");
     let c = at(o, fo::CHEST); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin"));
 }
 

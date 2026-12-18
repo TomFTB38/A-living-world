@@ -57,7 +57,7 @@ fn tunnel_vagues_herse_et_champion() {
     let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("le Champion se lève"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[i].hp);
     assert!(name(&s, at(o, [0, SAND + 1, ar::SOUTH_GATE])).starts_with("iron_bars"), "la herse retombe derrière vous");
     s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "spear", false); run(&mut s, 1.0); assert_eq!(name(&s, at(o, [0, SAND + 1, ar::SOUTH_GATE])), "air", "vaincu : la herse se relève");
-    assert!(s.loose.iter().any(|l| l.item == "couronne_laurier") || s.inv.iter().flatten().any(|st| st.item == "couronne_laurier"), "la Couronne de laurier");
+    assert!(s.loose.iter().any(|l| l.item == "couronne_laurier") || s.inv.iter().flatten().any(|st| st.item == "couronne_laurier") || s.chests.values().flatten().flatten().any(|st| st.item == "couronne_laurier"), "la Couronne de laurier");
     let c = at(o, ar::CHEST); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin"), "le coffre des jeux"); s.close_chest();
     // la sauvegarde garde l'arène conquise
     let t = s.save_text(); let mut b = session(); b.load_text(&t).unwrap();

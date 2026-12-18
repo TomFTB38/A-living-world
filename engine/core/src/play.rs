@@ -497,9 +497,10 @@ impl Session {
     /// Un battant change d'état : le monde prend tout de suite l'état d'arrivée, la case quitte le maillage, la pièce mobile
     /// fait le mouvement (`battants`). Un battant déjà en route repart d'où il en est.
     pub(crate) fn battant(&mut self, p: [i32; 3], porte: bool, haut: bool, facing: u8, etait_ouvert: bool, edits: &[(i32, i32, i32, Id)]) {
+        let avant = self.world.get(p[0], p[1], p[2]).unwrap_or(0); let (bois, leg) = (crate::bois::de(avant) as u8, crate::blocks::is_legendary_chest(avant));
         let mut de = if etait_ouvert { 1.0 } else { 0.0 };
         if let Some(k) = self.battants.iter().position(|b| b.p == p) { let b = self.battants.remove(k); if b.t < b.duree() { de = b.ouverture(); } if !b.rendu { for c in b.cases() { crate::battants::montrer(c); } } }
-        let b = crate::battants::Battant { p, porte, haut, facing, de, a: 1.0 - if etait_ouvert { 1.0 } else { 0.0 }, t: 0.0, rendu: false };
+        let b = crate::battants::Battant { p, porte, haut, facing, de, a: 1.0 - if etait_ouvert { 1.0 } else { 0.0 }, t: 0.0, rendu: false, bois, leg };
         for c in b.cases() { crate::battants::cacher(c); } self.world.edit_many(edits); self.battants.push(b);
     }
     /// Le mouvement avance ; arrivé, la case revient au maillage (on la remaille), la pièce tient encore un instant.
@@ -522,6 +523,31 @@ impl Session {
         if is_chest(id) { let f = self.chest_facing_at(p, id); self.battant(p, false, false, f, !is_chest_shut(id), &[(p[0], p[1], p[2], chest_flip(id))]); self.sound.chest([p[0] as f64 + 0.5, p[1] as f64 + 0.5, p[2] as f64 + 0.5], is_chest_shut(id)); return true; }
         false
     }
+    /// Le butin d'un boss tombé : un coffre légendaire apparaît là où il est tombé (la première case libre posée sur du
+    /// plein, au plus près), sa serrure tournée vers le joueur, le butin rangé dedans. `false` s'il n'y a pas de place
+    /// (le butin tombe alors au sol).
+    pub(crate) fn coffre_legendaire(&mut self, p: [f64; 3], butin: &[(&'static str, u32)]) -> Option<[i32; 3]> {
+        let (x0, y0, z0) = (p[0].floor() as i32, p[1].floor() as i32, p[2].floor() as i32);
+        // une case vide posée sur du plein, deux de haut pour qu'on la voie ; jamais dans un passage d'une case (il ne doit
+        // barrer aucun chemin) ni sous les pieds du joueur ; de préférence contre une paroi
+        let plein = |s: &Self, x: i32, y: i32, z: i32| s.world.get(x, y, z).is_none_or(is_solid);
+        let libre = |s: &Self, x: i32, y: i32, z: i32, contre: bool| {
+            if s.world.get(x, y, z) != Some(0) || !s.world.get(x, y - 1, z).is_some_and(is_solid) { return false; }
+            let me = s.player.p; if me[0].floor() as i32 == x && me[2].floor() as i32 == z && (me[1].floor() as i32 - y).abs() <= 1 { return false; }
+            let (a, b, c, d) = (plein(s, x + 1, y, z), plein(s, x - 1, y, z), plein(s, x, y, z + 1), plein(s, x, y, z - 1));
+            !((a && b) || (c && d)) && (!contre || a || b || c || d) };
+        let mut c = None;
+        'r: for contre in [true, false] { for r in 0..=5i32 { for dy in [0, 1, -1, 2, -2] { for dx in -r..=r { for dz in -r..=r { if dx.abs().max(dz.abs()) != r { continue; } if libre(self, x0 + dx, y0 + dy, z0 + dz, contre) { c = Some([x0 + dx, y0 + dy, z0 + dz]); break 'r; } } } } } }
+        let c = c?; let me = self.player.p; let (dx, dz) = (me[0] - (c[0] as f64 + 0.5), me[2] - (c[2] as f64 + 0.5));
+        // la serrure regarde le joueur : sens 0 vers -z, 1 vers -x, 2 vers +z, 3 vers +x
+        let f = if dx.abs() > dz.abs() { if dx < 0.0 { 1 } else { 3 } } else if dz < 0.0 { 0 } else { 2 };
+        let id = by_name(&if f == 0 { "legendary_chest".to_string() } else { format!("legendary_chest@{f}") })?;
+        let mut v: Vec<Option<Stack>> = vec![None; CHEST_SIZE];
+        for (k, (item, n)) in butin.iter().enumerate().take(CHEST_SIZE) { let stack = crate::data::def(item).map_or(64, |d| d.stack.max(1)); v[k] = Some(Stack::new(item, if stack > 1 || *n > 1 { Some(*n) } else { None })); }
+        self.world.edit(c[0], c[1], c[2], id); self.chests.insert(c, v); self.dirty = true;
+        self.sound.legendaire([c[0] as f64 + 0.5, c[1] as f64 + 0.5, c[2] as f64 + 0.5], true); self.notes.push("Un coffre légendaire est apparu : le butin est dedans.".into());
+        Some(c)
+    }
     /// Le sens où se montre le coffre de cette case (pour les essais).
     pub fn chest_facing(&self, x: i32, y: i32, z: i32) -> u8 { self.world.get(x, y, z).map_or(0, |id| self.chest_facing_at([x, y, z], id)) }
     pub(crate) fn chest_facing_at(&self, c: [i32; 3], id: Id) -> u8 {
@@ -540,7 +566,7 @@ impl Session {
         if let Some(si) = crate::shapes::info(id).filter(|i| i.kind == crate::shapes::Kind::Door) {
             let other = if si.upper { [p[0], p[1] - 1, p[2]] } else { [p[0], p[1] + 1, p[2]] };
             if self.world.get(other[0], other[1], other[2]).and_then(crate::shapes::info).is_some_and(|i| i.kind == crate::shapes::Kind::Door) { self.world.edit(other[0], other[1], other[2], 0); }
-            if si.upper && !self.creative { self.add_item("door", 1); }
+            if si.upper && !self.creative { self.add_item(BLOCKS[si.base as usize].name, 1); }
         }
         if self.chest == Some(p) || self.chest2 == Some(p) { self.close_chest(); }
         if self.seated == Some(p) { self.seated = None; }
@@ -558,7 +584,7 @@ impl Session {
     pub fn open_chest(&mut self, p: [i32; 3]) {
         let pair = self.chest_pair(p); let (a, b) = match pair { Some(q) if q < p => (q, Some(p)), Some(q) => (p, Some(q)), None => (p, None) };
         for c in [Some(a), b].into_iter().flatten() { self.treasure_found(c); if !self.chests.contains_key(&c) { let l = self.village_loot(c); self.chests.insert(c, l); }
-            if let Some(b) = self.world.get(c[0], c[1], c[2]).filter(|b| is_chest_shut(*b)) { let f = self.chest_facing_at(c, b); self.battant(c, false, false, f, false, &[(c[0], c[1], c[2], chest_flip(b))]); self.lids.push(c); self.sound.chest([c[0] as f64 + 0.5, c[1] as f64 + 0.5, c[2] as f64 + 0.5], true); } }
+            if let Some(b) = self.world.get(c[0], c[1], c[2]).filter(|b| is_chest_shut(*b)) { let f = self.chest_facing_at(c, b); self.battant(c, false, false, f, false, &[(c[0], c[1], c[2], chest_flip(b))]); self.lids.push(c); let at = [c[0] as f64 + 0.5, c[1] as f64 + 0.5, c[2] as f64 + 0.5]; self.sound.chest(at, true); if is_legendary_chest(b) { self.sound.legendaire(at, false); } } }
         self.econ_fill(a); /* la réserve du village pilote montre ses vrais stocks */
         self.chest = Some(a); self.chest2 = b; self.at_station = None; self.inv_open = true;
     }

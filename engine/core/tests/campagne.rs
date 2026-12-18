@@ -76,7 +76,7 @@ fn la_ruine_salle_par_salle() {
     // le cœur : l'Écho du Néant s'éveille ; vaincu, il laisse un éclat ; le coffre garde le prisme
     let sp = alw_core::hostile::species(ru::BOSS).expect("l'Écho du Néant existe"); assert!(alw_core::hostile::bestiary().species[sp].boss);
     put(&mut s, o, [-1, 1, 25]); run(&mut s, 0.4); let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("il s'éveille"); println!("Écho du Néant : {:.0} PV", s.horde.foes[i].hp);
-    slay(&mut s); run(&mut s, 1.0); assert!(s.mech.guards.iter().any(|g| g.species == ru::BOSS && g.state == 2)); assert!(s.loose.iter().any(|l| l.item == "eclat_neant") || s.inv.iter().flatten().any(|st| st.item == "eclat_neant"));
+    slay(&mut s); run(&mut s, 1.0); assert!(s.mech.guards.iter().any(|g| g.species == ru::BOSS && g.state == 2)); assert!(s.loose.iter().any(|l| l.item == "eclat_neant") || s.inv.iter().flatten().any(|st| st.item == "eclat_neant") || s.chests.values().flatten().flatten().any(|st| st.item == "eclat_neant"));
     let c = ru::chest(o); assert!(is_chest(s.world.get(c[0], c[1], c[2]).unwrap())); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "prisme_memoire"), "le prisme"); s.close_chest();
     // le raccourci : le levier du cœur ouvre le passage vers le seuil
     assert!(bars(&s, o, [-6, 1, 25])); put(&mut s, o, [-4, 1, 28]); lever(&mut s, o, ru::R4_LEVER); assert!(!bars(&s, o, [-6, 1, 25])); assert!(into(&reach_from(&s, o, [-4, 1, 28]), o, ru::A), "le raccourci mène au seuil");

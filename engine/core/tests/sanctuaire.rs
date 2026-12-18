@@ -205,7 +205,7 @@ fn le_colosse_englouti_garde_l_idole() {
     // vaincu : les grilles se relèvent, le harpon tombe, l'expérience d'un boss
     let xp = s.prog.xp; let i = boss(&s).unwrap(); s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "sword", false); run(&mut s, 1.0);
     println!("{:?}", s.notes.iter().rev().take(3).collect::<Vec<_>>()); assert!(s.notes.iter().any(|n| n.contains("Le gardien est vaincu"))); assert!(!bars(&s, o, [17, 1, -1]) && !bars(&s, o, [11, 1, -6]));
-    assert!(s.loose.iter().any(|l| l.item == "harpon_englouti") || s.inv.iter().flatten().any(|st| st.item == "harpon_englouti"), "le harpon englouti"); assert!(s.prog.xp - xp >= 300.0, "{} XP", s.prog.xp - xp);
+    assert!(s.loose.iter().any(|l| l.item == "harpon_englouti") || s.inv.iter().flatten().any(|st| st.item == "harpon_englouti") || s.chests.values().flatten().flatten().any(|st| st.item == "harpon_englouti"), "le harpon englouti"); assert!(s.prog.xp - xp >= 300.0, "{} XP", s.prog.xp - xp);
     put(&mut s, o, [0, 1, 4]); run(&mut s, 0.2); put(&mut s, o, [17, 1, -3]); run(&mut s, 0.3); assert!(boss(&s).is_none(), "vaincu pour de bon");
     // et ça se sauvegarde
     let t = s.save_text(); assert!(t.lines().any(|l| l.starts_with("guard") && l.contains("colosse") && l.split_whitespace().nth(5) == Some("2")), "{}", t.lines().filter(|l| l.starts_with("guard")).collect::<Vec<_>>().join("\n"));

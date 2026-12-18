@@ -41,7 +41,7 @@ pub(crate) fn cave_floor(w: &impl Voxels, x: f64, z: f64, y0: f64) -> Option<(f6
 }
 /// Un perchoir : feuillage, tronc, branche, chapeau de champignon géant, haut d'une clôture ou d'un muret. Une bête de
 /// terre n'y naît pas et n'y reste pas.
-pub(crate) fn perch(b: Id) -> bool { is_leaf(b) || { let n = BLOCKS[b as usize].name; n.contains("_log") || n.ends_with("_branch") || n.starts_with("mushroom_cap") || n.starts_with("fence") || n.starts_with("stone_wall") || n == "iron_railing" } }
+pub(crate) fn perch(b: Id) -> bool { is_leaf(b) || { let n = crate::bois::sans(BLOCKS[b as usize].name).1; n.contains("_log") || n.ends_with("_branch") || n.starts_with("mushroom_cap") || n.starts_with("fence") || n.starts_with("stone_wall") || n == "iron_railing" } }
 /// Quand le pas devant est barré : la direction praticable la plus proche du cap (seize essais tout autour, à un pas),
 /// de préférence du côté `side` (±1), et l'endroit libre à un pas dans cette direction ; rien si la bête est enfermée.
 /// Sans cela, une bête bloquée tournait d'un grand angle à chaque image et faisait la toupie.

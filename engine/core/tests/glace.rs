@@ -59,7 +59,7 @@ fn les_blocs_glissent_les_trois_bassins_la_reine_des_glaces() {
     let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("la Reine des glaces se lève"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[i].hp);
     assert!(name(&s, at(o, [0, 2, gl::GATE_W])).starts_with("iron_bars"), "la grille retombe");
     s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "sword", false); run(&mut s, 1.0); assert_eq!(name(&s, at(o, [0, 2, gl::GATE_W])), "air");
-    assert!(s.loose.iter().any(|l| l.item == "coeur_glace") || s.inv.iter().flatten().any(|st| st.item == "coeur_glace"), "le Cœur de glace");
+    assert!(s.loose.iter().any(|l| l.item == "coeur_glace") || s.inv.iter().flatten().any(|st| st.item == "coeur_glace") || s.chests.values().flatten().flatten().any(|st| st.item == "coeur_glace"), "le Cœur de glace");
     let c = at(o, gl::CHEST); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin"));
     // la sauvegarde garde les dalles à blocs
     let t = s.save_text(); let mut b = { let y = alw_core::gen::FLAT_Y; let mut b = Session::new(alw_core::gen::FLAT | 0x123, &Preset { radius: 2, lod1: 1.5, lod2: 2.5 }, 4, [1200.5, y as f64 + 2.0, 1200.5]); ready(&mut b); b };

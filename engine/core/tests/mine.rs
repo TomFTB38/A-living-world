@@ -83,7 +83,7 @@ fn escalier_wagonnet_marteaux_porte_et_golem() {
     let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("le Golem se lève"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[i].hp);
     assert_eq!(name(&s, at(o, door)), "great_chain", "les chaînes retombent derrière vous");
     s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "hammer", false); run(&mut s, 1.0); assert_eq!(name(&s, at(o, door)), "air", "vaincu : la porte se rouvre");
-    assert!(s.loose.iter().any(|l| l.item == "pierre_coeur") || s.inv.iter().flatten().any(|st| st.item == "pierre_coeur"), "la Pierre-Cœur");
+    assert!(s.loose.iter().any(|l| l.item == "pierre_coeur") || s.inv.iter().flatten().any(|st| st.item == "pierre_coeur") || s.chests.values().flatten().flatten().any(|st| st.item == "pierre_coeur"), "la Pierre-Cœur");
     let c = at(o, mi::CHEST); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin"), "le trésor des rois nains"); s.close_chest();
     // — le butoir : on revient au quai, relève l'aiguillage de l'îlot (en test, directement) : la voie de l'est s'arrête net
     let _ = far; put(&mut s, o, [10, 1, mi::FAR.0 + 1]); let back = ride(&mut s, o); assert_eq!(back, mi::STATION);

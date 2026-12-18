@@ -62,7 +62,7 @@ fn etoiles_planetaire_astronome_et_lunette() {
     let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("l'Astronome se lève"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[i].hp);
     assert!(name(&s, at(o, ob::DOME_DOOR[0])).starts_with("iron_bars"), "la porte de la coupole retombe");
     s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "sword", false); run(&mut s, 1.0); assert_eq!(name(&s, at(o, ob::DOME_DOOR[0])), "air");
-    assert!(s.loose.iter().any(|l| l.item == "astrolabe") || s.inv.iter().flatten().any(|st| st.item == "astrolabe"), "l'Astrolabe");
+    assert!(s.loose.iter().any(|l| l.item == "astrolabe") || s.inv.iter().flatten().any(|st| st.item == "astrolabe") || s.chests.values().flatten().flatten().any(|st| st.item == "astrolabe"), "l'Astrolabe");
     // — la lunette — vers l'étoile d'or de la rose des vents
     let (gold, k0) = (ob::star(o), ob::scope_start(o)); assert_eq!(state(&s, "lunette"), k0); assert!(name(&s, at(o, ob::VAULT_BARS[0])).starts_with("iron_bars"));
     let n = (gold as i32 - k0 as i32).rem_euclid(8) as u32; for _ in 0..n - 1 { lever(&mut s, o, ob::SCOPE_LEVER); } assert!(name(&s, at(o, ob::VAULT_BARS[0])).starts_with("iron_bars"), "pas encore");

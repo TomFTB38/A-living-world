@@ -2,9 +2,9 @@
 use crate::blocks::{Block, Shape};
 
 pub const VARIANTS: u32 = 4;
-pub const MATERIALS: [&str; 134] = ["grass_top", "grass_side", "dirt", "path", "stone", "mossy_stone", "limestone", "granite", "gravel", "sand", "bark_oak", "bark_birch", "bark_beech", "leaf_oak", "leaf_birch", "leaf_beech", "planks", "forest_soil", "water_foam", "end_oak", "end_birch", "end_beech", "snow", "snow_side", "ice", "bark_spruce", "end_spruce", "leaf_spruce", "leaf_snow", "grass_dry_top", "grass_dry_side", "dry_earth", "bark_dead", "end_dead", "lichen", "bark_acacia", "end_acacia", "leaf_acacia", "bone", "wood_inner", "sandstone", "sandstone_top", "red_sandstone", "cactus_side", "cactus_top", "bark_palm", "end_palm", "leaf_palm", "ore_copper", "ore_tin", "ore_iron", "ore_coal", "clay", "stone_bricks", "bricks", "thatch", "planks_birch", "planks_spruce", "cobble", "farmland_top", "plaster", "dark_timber", "roof_tiles", "slate", "marble", "ashlar", "fieldstone", "setts", "polished_stone", "checker", "terracotta", "parquet", "shingles", "wool", "rug", "frame_square", "frame_cross", "frame_diag", "wattle", "books", "hay", "crate", "chiseled", "stained_glass", "iron_plate", "verdigris", "coral", "planks_wreck", "lime_masonry", "rubble", "beam_end", "boards", "tiles_moss", "path_top", "flowstone", "basalt", "obsidian", "lava", "magma", "crystal_violet", "crystal_blue", "crystal_pink", "crystal_white", "abyss_rock", "glow_moss", "mycelium", "mushroom_stem", "cap_red", "cap_violet", "cap_blue", "gills", "ice_blue", "rail_bed", "leaf_cherry", "leaf_maple_red", "leaf_maple_orange", "leaf_birch_gold", "turf", "aether_pane", "aether_gold", "aether_alloy", "aether_rune", "aether_alloy_diag", "aether_alloy_chevron", "aether_alloy_lattice", "aether_alloy_circuit", "marble_veined", "marble_polished", "marble_frieze", "bronze", "gold_patina", "dome_glass", "aether_vein", "ochre_sandstone"];
+pub const MATERIALS: [&str; 138] = ["grass_top", "grass_side", "dirt", "path", "stone", "mossy_stone", "limestone", "granite", "gravel", "sand", "bark_oak", "bark_birch", "bark_beech", "leaf_oak", "leaf_birch", "leaf_beech", "planks", "forest_soil", "water_foam", "end_oak", "end_birch", "end_beech", "snow", "snow_side", "ice", "bark_spruce", "end_spruce", "leaf_spruce", "leaf_snow", "grass_dry_top", "grass_dry_side", "dry_earth", "bark_dead", "end_dead", "lichen", "bark_acacia", "end_acacia", "leaf_acacia", "bone", "wood_inner", "sandstone", "sandstone_top", "red_sandstone", "cactus_side", "cactus_top", "bark_palm", "end_palm", "leaf_palm", "ore_copper", "ore_tin", "ore_iron", "ore_coal", "clay", "stone_bricks", "bricks", "thatch", "planks_birch", "planks_spruce", "cobble", "farmland_top", "plaster", "dark_timber", "roof_tiles", "slate", "marble", "ashlar", "fieldstone", "setts", "polished_stone", "checker", "terracotta", "parquet", "shingles", "wool", "rug", "frame_square", "frame_cross", "frame_diag", "wattle", "books", "hay", "crate", "chiseled", "stained_glass", "iron_plate", "verdigris", "coral", "planks_wreck", "lime_masonry", "rubble", "beam_end", "boards", "tiles_moss", "path_top", "flowstone", "basalt", "obsidian", "lava", "magma", "crystal_violet", "crystal_blue", "crystal_pink", "crystal_white", "abyss_rock", "glow_moss", "mycelium", "mushroom_stem", "cap_red", "cap_violet", "cap_blue", "gills", "ice_blue", "rail_bed", "leaf_cherry", "leaf_maple_red", "leaf_maple_orange", "leaf_birch_gold", "turf", "aether_pane", "aether_gold", "aether_alloy", "aether_rune", "aether_alloy_diag", "aether_alloy_chevron", "aether_alloy_lattice", "aether_alloy_circuit", "marble_veined", "marble_polished", "marble_frieze", "bronze", "gold_patina", "dome_glass", "aether_vein", "ochre_sandstone", "planks_beech", "planks_acacia", "planks_palm", "planks_dead"];
 
-pub const BLOCKS: [Block; 2756] = [
+pub const BLOCKS: [Block; 3842] = [
     Block { id: 0, name: "air", shape: Shape::Air, hardness: 0.0, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "decor", drop: Some("air") },
     Block { id: 1, name: "grass", shape: Shape::Cube, hardness: 0.5, faces: [0,4,8], dir_faces: [4,0,8,4], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
     Block { id: 2, name: "dirt", shape: Shape::Cube, hardness: 0.45, faces: [8,8,8], dir_faces: [8,8,8,8], grain: [0,0,0,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "terrain", drop: Some("dirt") },
@@ -2761,6 +2761,1092 @@ pub const BLOCKS: [Block; 2756] = [
     Block { id: 2753, name: "ochre_sandstone_ridge_top_1", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_ridge") },
     Block { id: 2754, name: "ochre_sandstone_peak", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_peak") },
     Block { id: 2755, name: "ochre_sandstone_peak_top", shape: Shape::Deco, hardness: 1.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "rock", drop: Some("ochre_sandstone_peak") },
+    Block { id: 2756, name: "birch_planks_stairs", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("birch_planks_stairs") },
+    Block { id: 2757, name: "birch_planks_stairs_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("birch_planks_stairs") },
+    Block { id: 2758, name: "birch_planks_stairs_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("birch_planks_stairs") },
+    Block { id: 2759, name: "birch_planks_stairs_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("birch_planks_stairs") },
+    Block { id: 2760, name: "birch_planks_stairs_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("birch_planks_stairs") },
+    Block { id: 2761, name: "birch_planks_stairs_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("birch_planks_stairs") },
+    Block { id: 2762, name: "birch_planks_stairs_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("birch_planks_stairs") },
+    Block { id: 2763, name: "birch_planks_stairs_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("birch_planks_stairs") },
+    Block { id: 2764, name: "birch_planks_slab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_slab") },
+    Block { id: 2765, name: "birch_planks_slab_top", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_slab") },
+    Block { id: 2766, name: "birch_planks_vslab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_vslab") },
+    Block { id: 2767, name: "birch_planks_vslab_1", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_vslab") },
+    Block { id: 2768, name: "birch_planks_vslab_2", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_vslab") },
+    Block { id: 2769, name: "birch_planks_vslab_3", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_vslab") },
+    Block { id: 2770, name: "birch_planks_slope", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_slope") },
+    Block { id: 2771, name: "birch_planks_slope_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_slope") },
+    Block { id: 2772, name: "birch_planks_slope_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_slope") },
+    Block { id: 2773, name: "birch_planks_slope_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_slope") },
+    Block { id: 2774, name: "birch_planks_slope_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_slope") },
+    Block { id: 2775, name: "birch_planks_slope_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_slope") },
+    Block { id: 2776, name: "birch_planks_slope_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_slope") },
+    Block { id: 2777, name: "birch_planks_slope_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_slope") },
+    Block { id: 2778, name: "birch_planks_corner", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_corner") },
+    Block { id: 2779, name: "birch_planks_corner_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_corner") },
+    Block { id: 2780, name: "birch_planks_corner_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_corner") },
+    Block { id: 2781, name: "birch_planks_corner_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_corner") },
+    Block { id: 2782, name: "birch_planks_corner_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_corner") },
+    Block { id: 2783, name: "birch_planks_corner_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_corner") },
+    Block { id: 2784, name: "birch_planks_corner_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_corner") },
+    Block { id: 2785, name: "birch_planks_corner_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_corner") },
+    Block { id: 2786, name: "birch_planks_valley", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_valley") },
+    Block { id: 2787, name: "birch_planks_valley_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_valley") },
+    Block { id: 2788, name: "birch_planks_valley_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_valley") },
+    Block { id: 2789, name: "birch_planks_valley_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_valley") },
+    Block { id: 2790, name: "birch_planks_valley_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_valley") },
+    Block { id: 2791, name: "birch_planks_valley_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_valley") },
+    Block { id: 2792, name: "birch_planks_valley_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_valley") },
+    Block { id: 2793, name: "birch_planks_valley_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_valley") },
+    Block { id: 2794, name: "birch_planks_ridge", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_ridge") },
+    Block { id: 2795, name: "birch_planks_ridge_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_ridge") },
+    Block { id: 2796, name: "birch_planks_ridge_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_ridge") },
+    Block { id: 2797, name: "birch_planks_ridge_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_ridge") },
+    Block { id: 2798, name: "birch_planks_peak", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_peak") },
+    Block { id: 2799, name: "birch_planks_peak_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("birch_planks_peak") },
+    Block { id: 2800, name: "birch_planks_sill", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_sill") },
+    Block { id: 2801, name: "birch_planks_sill_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_sill") },
+    Block { id: 2802, name: "birch_planks_cladding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_cladding") },
+    Block { id: 2803, name: "birch_planks_pilaster", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_pilaster") },
+    Block { id: 2804, name: "birch_planks_quoin", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_quoin") },
+    Block { id: 2805, name: "birch_planks_cladding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_cladding") },
+    Block { id: 2806, name: "birch_planks_pilaster_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_pilaster") },
+    Block { id: 2807, name: "birch_planks_quoin_1", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_quoin") },
+    Block { id: 2808, name: "birch_planks_cladding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_cladding") },
+    Block { id: 2809, name: "birch_planks_pilaster_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_pilaster") },
+    Block { id: 2810, name: "birch_planks_quoin_2", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_quoin") },
+    Block { id: 2811, name: "birch_planks_cladding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_cladding") },
+    Block { id: 2812, name: "birch_planks_pilaster_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_pilaster") },
+    Block { id: 2813, name: "birch_planks_quoin_3", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_quoin") },
+    Block { id: 2814, name: "birch_planks_moulding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_moulding") },
+    Block { id: 2815, name: "birch_planks_fillet", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_fillet") },
+    Block { id: 2816, name: "birch_planks_nub", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_nub") },
+    Block { id: 2817, name: "birch_planks_moulding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_moulding") },
+    Block { id: 2818, name: "birch_planks_fillet_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_fillet") },
+    Block { id: 2819, name: "birch_planks_nub_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_nub") },
+    Block { id: 2820, name: "birch_planks_moulding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_moulding") },
+    Block { id: 2821, name: "birch_planks_fillet_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_fillet") },
+    Block { id: 2822, name: "birch_planks_nub_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_nub") },
+    Block { id: 2823, name: "birch_planks_moulding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_moulding") },
+    Block { id: 2824, name: "birch_planks_fillet_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_fillet") },
+    Block { id: 2825, name: "birch_planks_nub_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_nub") },
+    Block { id: 2826, name: "birch_planks_moulding_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_moulding") },
+    Block { id: 2827, name: "birch_planks_fillet_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_fillet") },
+    Block { id: 2828, name: "birch_planks_nub_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_nub") },
+    Block { id: 2829, name: "birch_planks_moulding_top_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_moulding") },
+    Block { id: 2830, name: "birch_planks_fillet_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_fillet") },
+    Block { id: 2831, name: "birch_planks_nub_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_nub") },
+    Block { id: 2832, name: "birch_planks_moulding_top_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_moulding") },
+    Block { id: 2833, name: "birch_planks_fillet_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_fillet") },
+    Block { id: 2834, name: "birch_planks_nub_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_nub") },
+    Block { id: 2835, name: "birch_planks_moulding_top_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_moulding") },
+    Block { id: 2836, name: "birch_planks_fillet_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_fillet") },
+    Block { id: 2837, name: "birch_planks_nub_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_nub") },
+    Block { id: 2838, name: "birch_planks_column", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("birch_planks_column") },
+    Block { id: 2839, name: "birch_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("fence"), cat: "wood", drop: Some("birch_planks") },
+    Block { id: 2840, name: "birch_chest", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("birch_chest") },
+    Block { id: 2841, name: "birch_door", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("birch_door") },
+    Block { id: 2842, name: "birch_door_001", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 2843, name: "birch_door_010", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("birch_door") },
+    Block { id: 2844, name: "birch_door_011", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 2845, name: "birch_door_100", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("birch_door") },
+    Block { id: 2846, name: "birch_door_101", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 2847, name: "birch_door_110", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("birch_door") },
+    Block { id: 2848, name: "birch_door_111", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 2849, name: "birch_door_200", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("birch_door") },
+    Block { id: 2850, name: "birch_door_201", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 2851, name: "birch_door_210", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("birch_door") },
+    Block { id: 2852, name: "birch_door_211", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 2853, name: "birch_door_300", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("birch_door") },
+    Block { id: 2854, name: "birch_door_301", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 2855, name: "birch_door_310", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("birch_door") },
+    Block { id: 2856, name: "birch_door_311", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 2857, name: "birch_trapdoor", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_trapdoor") },
+    Block { id: 2858, name: "birch_trapdoor_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_trapdoor") },
+    Block { id: 2859, name: "birch_trapdoor_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_trapdoor") },
+    Block { id: 2860, name: "birch_trapdoor_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_trapdoor") },
+    Block { id: 2861, name: "birch_trapdoor_open", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_trapdoor") },
+    Block { id: 2862, name: "birch_trapdoor_open_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_trapdoor") },
+    Block { id: 2863, name: "birch_trapdoor_open_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_trapdoor") },
+    Block { id: 2864, name: "birch_trapdoor_open_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_trapdoor") },
+    Block { id: 2865, name: "birch_shutter", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_shutter") },
+    Block { id: 2866, name: "birch_shutter_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_shutter") },
+    Block { id: 2867, name: "birch_shutter_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_shutter") },
+    Block { id: 2868, name: "birch_shutter_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_shutter") },
+    Block { id: 2869, name: "birch_shutter_open", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_shutter") },
+    Block { id: 2870, name: "birch_shutter_open_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_shutter") },
+    Block { id: 2871, name: "birch_shutter_open_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_shutter") },
+    Block { id: 2872, name: "birch_shutter_open_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("birch_shutter") },
+    Block { id: 2873, name: "birch_chair", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("birch_chair") },
+    Block { id: 2874, name: "birch_chair@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("birch_chair") },
+    Block { id: 2875, name: "birch_chair@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("birch_chair") },
+    Block { id: 2876, name: "birch_chair@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("birch_chair") },
+    Block { id: 2877, name: "birch_bench", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("birch_bench") },
+    Block { id: 2878, name: "birch_bench@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("birch_bench") },
+    Block { id: 2879, name: "birch_bench@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("birch_bench") },
+    Block { id: 2880, name: "birch_bench@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("birch_bench") },
+    Block { id: 2881, name: "birch_armchair", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("birch_armchair") },
+    Block { id: 2882, name: "birch_armchair@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("birch_armchair") },
+    Block { id: 2883, name: "birch_armchair@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("birch_armchair") },
+    Block { id: 2884, name: "birch_armchair@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("birch_armchair") },
+    Block { id: 2885, name: "birch_cupboard", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("birch_cupboard") },
+    Block { id: 2886, name: "birch_cupboard@1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("birch_cupboard") },
+    Block { id: 2887, name: "birch_cupboard@2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("birch_cupboard") },
+    Block { id: 2888, name: "birch_cupboard@3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("birch_cupboard") },
+    Block { id: 2889, name: "birch_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("table"), cat: "wood", drop: Some("birch_table") },
+    Block { id: 2890, name: "birch_round_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("round_table"), cat: "wood", drop: Some("birch_round_table") },
+    Block { id: 2891, name: "birch_stool", shape: Shape::Deco, hardness: 0.4, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stool"), cat: "wood", drop: Some("birch_stool") },
+    Block { id: 2892, name: "birch_chest_open", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("birch_chest") },
+    Block { id: 2893, name: "birch_chest@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("birch_chest") },
+    Block { id: 2894, name: "birch_chest_open@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("birch_chest") },
+    Block { id: 2895, name: "birch_chest@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("birch_chest") },
+    Block { id: 2896, name: "birch_chest_open@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("birch_chest") },
+    Block { id: 2897, name: "birch_chest@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("birch_chest") },
+    Block { id: 2898, name: "birch_chest_open@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("birch_chest") },
+    Block { id: 2899, name: "birch_sawhorse", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("birch_sawhorse") },
+    Block { id: 2900, name: "birch_sawhorse@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("birch_sawhorse") },
+    Block { id: 2901, name: "birch_sawhorse@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("birch_sawhorse") },
+    Block { id: 2902, name: "birch_sawhorse@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("birch_sawhorse") },
+    Block { id: 2903, name: "birch_balustrade_wood", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("birch_balustrade_wood") },
+    Block { id: 2904, name: "birch_balustrade_wood@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("birch_balustrade_wood") },
+    Block { id: 2905, name: "birch_balustrade_wood@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("birch_balustrade_wood") },
+    Block { id: 2906, name: "birch_balustrade_wood@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("birch_balustrade_wood") },
+    Block { id: 2907, name: "birch_picket_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("birch_picket_fence") },
+    Block { id: 2908, name: "birch_picket_fence@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("birch_picket_fence") },
+    Block { id: 2909, name: "birch_picket_fence@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("birch_picket_fence") },
+    Block { id: 2910, name: "birch_picket_fence@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("birch_picket_fence") },
+    Block { id: 2911, name: "birch_garden_gate", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("birch_garden_gate") },
+    Block { id: 2912, name: "birch_garden_gate@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("birch_garden_gate") },
+    Block { id: 2913, name: "birch_garden_gate@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("birch_garden_gate") },
+    Block { id: 2914, name: "birch_garden_gate@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("birch_garden_gate") },
+    Block { id: 2915, name: "birch_shelf", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("birch_shelf") },
+    Block { id: 2916, name: "birch_shelf@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("birch_shelf") },
+    Block { id: 2917, name: "birch_shelf@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("birch_shelf") },
+    Block { id: 2918, name: "birch_shelf@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("birch_shelf") },
+    Block { id: 2919, name: "birch_wardrobe", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("birch_wardrobe") },
+    Block { id: 2920, name: "birch_wardrobe@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("birch_wardrobe") },
+    Block { id: 2921, name: "birch_wardrobe@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("birch_wardrobe") },
+    Block { id: 2922, name: "birch_wardrobe@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("birch_wardrobe") },
+    Block { id: 2923, name: "birch_dresser", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("birch_dresser") },
+    Block { id: 2924, name: "birch_dresser@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("birch_dresser") },
+    Block { id: 2925, name: "birch_dresser@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("birch_dresser") },
+    Block { id: 2926, name: "birch_dresser@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("birch_dresser") },
+    Block { id: 2927, name: "birch_writing_desk", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("birch_writing_desk") },
+    Block { id: 2928, name: "birch_writing_desk@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("birch_writing_desk") },
+    Block { id: 2929, name: "birch_writing_desk@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("birch_writing_desk") },
+    Block { id: 2930, name: "birch_writing_desk@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("birch_writing_desk") },
+    Block { id: 2931, name: "birch_wine_rack", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("birch_wine_rack") },
+    Block { id: 2932, name: "birch_wine_rack@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("birch_wine_rack") },
+    Block { id: 2933, name: "birch_wine_rack@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("birch_wine_rack") },
+    Block { id: 2934, name: "birch_wine_rack@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("birch_wine_rack") },
+    Block { id: 2935, name: "spruce_planks_stairs", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("spruce_planks_stairs") },
+    Block { id: 2936, name: "spruce_planks_stairs_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("spruce_planks_stairs") },
+    Block { id: 2937, name: "spruce_planks_stairs_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("spruce_planks_stairs") },
+    Block { id: 2938, name: "spruce_planks_stairs_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("spruce_planks_stairs") },
+    Block { id: 2939, name: "spruce_planks_stairs_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("spruce_planks_stairs") },
+    Block { id: 2940, name: "spruce_planks_stairs_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("spruce_planks_stairs") },
+    Block { id: 2941, name: "spruce_planks_stairs_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("spruce_planks_stairs") },
+    Block { id: 2942, name: "spruce_planks_stairs_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("spruce_planks_stairs") },
+    Block { id: 2943, name: "spruce_planks_slab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_slab") },
+    Block { id: 2944, name: "spruce_planks_slab_top", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_slab") },
+    Block { id: 2945, name: "spruce_planks_vslab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_vslab") },
+    Block { id: 2946, name: "spruce_planks_vslab_1", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_vslab") },
+    Block { id: 2947, name: "spruce_planks_vslab_2", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_vslab") },
+    Block { id: 2948, name: "spruce_planks_vslab_3", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_vslab") },
+    Block { id: 2949, name: "spruce_planks_slope", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_slope") },
+    Block { id: 2950, name: "spruce_planks_slope_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_slope") },
+    Block { id: 2951, name: "spruce_planks_slope_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_slope") },
+    Block { id: 2952, name: "spruce_planks_slope_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_slope") },
+    Block { id: 2953, name: "spruce_planks_slope_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_slope") },
+    Block { id: 2954, name: "spruce_planks_slope_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_slope") },
+    Block { id: 2955, name: "spruce_planks_slope_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_slope") },
+    Block { id: 2956, name: "spruce_planks_slope_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_slope") },
+    Block { id: 2957, name: "spruce_planks_corner", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_corner") },
+    Block { id: 2958, name: "spruce_planks_corner_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_corner") },
+    Block { id: 2959, name: "spruce_planks_corner_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_corner") },
+    Block { id: 2960, name: "spruce_planks_corner_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_corner") },
+    Block { id: 2961, name: "spruce_planks_corner_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_corner") },
+    Block { id: 2962, name: "spruce_planks_corner_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_corner") },
+    Block { id: 2963, name: "spruce_planks_corner_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_corner") },
+    Block { id: 2964, name: "spruce_planks_corner_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_corner") },
+    Block { id: 2965, name: "spruce_planks_valley", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_valley") },
+    Block { id: 2966, name: "spruce_planks_valley_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_valley") },
+    Block { id: 2967, name: "spruce_planks_valley_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_valley") },
+    Block { id: 2968, name: "spruce_planks_valley_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_valley") },
+    Block { id: 2969, name: "spruce_planks_valley_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_valley") },
+    Block { id: 2970, name: "spruce_planks_valley_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_valley") },
+    Block { id: 2971, name: "spruce_planks_valley_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_valley") },
+    Block { id: 2972, name: "spruce_planks_valley_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_valley") },
+    Block { id: 2973, name: "spruce_planks_ridge", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_ridge") },
+    Block { id: 2974, name: "spruce_planks_ridge_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_ridge") },
+    Block { id: 2975, name: "spruce_planks_ridge_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_ridge") },
+    Block { id: 2976, name: "spruce_planks_ridge_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_ridge") },
+    Block { id: 2977, name: "spruce_planks_peak", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_peak") },
+    Block { id: 2978, name: "spruce_planks_peak_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("spruce_planks_peak") },
+    Block { id: 2979, name: "spruce_planks_sill", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_sill") },
+    Block { id: 2980, name: "spruce_planks_sill_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_sill") },
+    Block { id: 2981, name: "spruce_planks_cladding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_cladding") },
+    Block { id: 2982, name: "spruce_planks_pilaster", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_pilaster") },
+    Block { id: 2983, name: "spruce_planks_quoin", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_quoin") },
+    Block { id: 2984, name: "spruce_planks_cladding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_cladding") },
+    Block { id: 2985, name: "spruce_planks_pilaster_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_pilaster") },
+    Block { id: 2986, name: "spruce_planks_quoin_1", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_quoin") },
+    Block { id: 2987, name: "spruce_planks_cladding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_cladding") },
+    Block { id: 2988, name: "spruce_planks_pilaster_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_pilaster") },
+    Block { id: 2989, name: "spruce_planks_quoin_2", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_quoin") },
+    Block { id: 2990, name: "spruce_planks_cladding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_cladding") },
+    Block { id: 2991, name: "spruce_planks_pilaster_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_pilaster") },
+    Block { id: 2992, name: "spruce_planks_quoin_3", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_quoin") },
+    Block { id: 2993, name: "spruce_planks_moulding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_moulding") },
+    Block { id: 2994, name: "spruce_planks_fillet", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_fillet") },
+    Block { id: 2995, name: "spruce_planks_nub", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_nub") },
+    Block { id: 2996, name: "spruce_planks_moulding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_moulding") },
+    Block { id: 2997, name: "spruce_planks_fillet_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_fillet") },
+    Block { id: 2998, name: "spruce_planks_nub_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_nub") },
+    Block { id: 2999, name: "spruce_planks_moulding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_moulding") },
+    Block { id: 3000, name: "spruce_planks_fillet_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_fillet") },
+    Block { id: 3001, name: "spruce_planks_nub_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_nub") },
+    Block { id: 3002, name: "spruce_planks_moulding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_moulding") },
+    Block { id: 3003, name: "spruce_planks_fillet_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_fillet") },
+    Block { id: 3004, name: "spruce_planks_nub_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_nub") },
+    Block { id: 3005, name: "spruce_planks_moulding_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_moulding") },
+    Block { id: 3006, name: "spruce_planks_fillet_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_fillet") },
+    Block { id: 3007, name: "spruce_planks_nub_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_nub") },
+    Block { id: 3008, name: "spruce_planks_moulding_top_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_moulding") },
+    Block { id: 3009, name: "spruce_planks_fillet_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_fillet") },
+    Block { id: 3010, name: "spruce_planks_nub_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_nub") },
+    Block { id: 3011, name: "spruce_planks_moulding_top_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_moulding") },
+    Block { id: 3012, name: "spruce_planks_fillet_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_fillet") },
+    Block { id: 3013, name: "spruce_planks_nub_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_nub") },
+    Block { id: 3014, name: "spruce_planks_moulding_top_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_moulding") },
+    Block { id: 3015, name: "spruce_planks_fillet_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_fillet") },
+    Block { id: 3016, name: "spruce_planks_nub_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_nub") },
+    Block { id: 3017, name: "spruce_planks_column", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("spruce_planks_column") },
+    Block { id: 3018, name: "spruce_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("fence"), cat: "wood", drop: Some("spruce_planks") },
+    Block { id: 3019, name: "spruce_chest", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("spruce_chest") },
+    Block { id: 3020, name: "spruce_door", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("spruce_door") },
+    Block { id: 3021, name: "spruce_door_001", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3022, name: "spruce_door_010", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("spruce_door") },
+    Block { id: 3023, name: "spruce_door_011", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3024, name: "spruce_door_100", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("spruce_door") },
+    Block { id: 3025, name: "spruce_door_101", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3026, name: "spruce_door_110", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("spruce_door") },
+    Block { id: 3027, name: "spruce_door_111", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3028, name: "spruce_door_200", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("spruce_door") },
+    Block { id: 3029, name: "spruce_door_201", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3030, name: "spruce_door_210", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("spruce_door") },
+    Block { id: 3031, name: "spruce_door_211", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3032, name: "spruce_door_300", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("spruce_door") },
+    Block { id: 3033, name: "spruce_door_301", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3034, name: "spruce_door_310", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("spruce_door") },
+    Block { id: 3035, name: "spruce_door_311", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3036, name: "spruce_trapdoor", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_trapdoor") },
+    Block { id: 3037, name: "spruce_trapdoor_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_trapdoor") },
+    Block { id: 3038, name: "spruce_trapdoor_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_trapdoor") },
+    Block { id: 3039, name: "spruce_trapdoor_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_trapdoor") },
+    Block { id: 3040, name: "spruce_trapdoor_open", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_trapdoor") },
+    Block { id: 3041, name: "spruce_trapdoor_open_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_trapdoor") },
+    Block { id: 3042, name: "spruce_trapdoor_open_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_trapdoor") },
+    Block { id: 3043, name: "spruce_trapdoor_open_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_trapdoor") },
+    Block { id: 3044, name: "spruce_shutter", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_shutter") },
+    Block { id: 3045, name: "spruce_shutter_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_shutter") },
+    Block { id: 3046, name: "spruce_shutter_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_shutter") },
+    Block { id: 3047, name: "spruce_shutter_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_shutter") },
+    Block { id: 3048, name: "spruce_shutter_open", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_shutter") },
+    Block { id: 3049, name: "spruce_shutter_open_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_shutter") },
+    Block { id: 3050, name: "spruce_shutter_open_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_shutter") },
+    Block { id: 3051, name: "spruce_shutter_open_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("spruce_shutter") },
+    Block { id: 3052, name: "spruce_chair", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("spruce_chair") },
+    Block { id: 3053, name: "spruce_chair@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("spruce_chair") },
+    Block { id: 3054, name: "spruce_chair@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("spruce_chair") },
+    Block { id: 3055, name: "spruce_chair@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("spruce_chair") },
+    Block { id: 3056, name: "spruce_bench", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("spruce_bench") },
+    Block { id: 3057, name: "spruce_bench@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("spruce_bench") },
+    Block { id: 3058, name: "spruce_bench@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("spruce_bench") },
+    Block { id: 3059, name: "spruce_bench@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("spruce_bench") },
+    Block { id: 3060, name: "spruce_armchair", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("spruce_armchair") },
+    Block { id: 3061, name: "spruce_armchair@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("spruce_armchair") },
+    Block { id: 3062, name: "spruce_armchair@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("spruce_armchair") },
+    Block { id: 3063, name: "spruce_armchair@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("spruce_armchair") },
+    Block { id: 3064, name: "spruce_cupboard", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("spruce_cupboard") },
+    Block { id: 3065, name: "spruce_cupboard@1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("spruce_cupboard") },
+    Block { id: 3066, name: "spruce_cupboard@2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("spruce_cupboard") },
+    Block { id: 3067, name: "spruce_cupboard@3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("spruce_cupboard") },
+    Block { id: 3068, name: "spruce_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("table"), cat: "wood", drop: Some("spruce_table") },
+    Block { id: 3069, name: "spruce_round_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("round_table"), cat: "wood", drop: Some("spruce_round_table") },
+    Block { id: 3070, name: "spruce_stool", shape: Shape::Deco, hardness: 0.4, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stool"), cat: "wood", drop: Some("spruce_stool") },
+    Block { id: 3071, name: "spruce_chest_open", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("spruce_chest") },
+    Block { id: 3072, name: "spruce_chest@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("spruce_chest") },
+    Block { id: 3073, name: "spruce_chest_open@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("spruce_chest") },
+    Block { id: 3074, name: "spruce_chest@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("spruce_chest") },
+    Block { id: 3075, name: "spruce_chest_open@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("spruce_chest") },
+    Block { id: 3076, name: "spruce_chest@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("spruce_chest") },
+    Block { id: 3077, name: "spruce_chest_open@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("spruce_chest") },
+    Block { id: 3078, name: "spruce_sawhorse", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("spruce_sawhorse") },
+    Block { id: 3079, name: "spruce_sawhorse@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("spruce_sawhorse") },
+    Block { id: 3080, name: "spruce_sawhorse@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("spruce_sawhorse") },
+    Block { id: 3081, name: "spruce_sawhorse@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("spruce_sawhorse") },
+    Block { id: 3082, name: "spruce_balustrade_wood", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("spruce_balustrade_wood") },
+    Block { id: 3083, name: "spruce_balustrade_wood@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("spruce_balustrade_wood") },
+    Block { id: 3084, name: "spruce_balustrade_wood@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("spruce_balustrade_wood") },
+    Block { id: 3085, name: "spruce_balustrade_wood@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("spruce_balustrade_wood") },
+    Block { id: 3086, name: "spruce_picket_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("spruce_picket_fence") },
+    Block { id: 3087, name: "spruce_picket_fence@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("spruce_picket_fence") },
+    Block { id: 3088, name: "spruce_picket_fence@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("spruce_picket_fence") },
+    Block { id: 3089, name: "spruce_picket_fence@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("spruce_picket_fence") },
+    Block { id: 3090, name: "spruce_garden_gate", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("spruce_garden_gate") },
+    Block { id: 3091, name: "spruce_garden_gate@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("spruce_garden_gate") },
+    Block { id: 3092, name: "spruce_garden_gate@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("spruce_garden_gate") },
+    Block { id: 3093, name: "spruce_garden_gate@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("spruce_garden_gate") },
+    Block { id: 3094, name: "spruce_shelf", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("spruce_shelf") },
+    Block { id: 3095, name: "spruce_shelf@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("spruce_shelf") },
+    Block { id: 3096, name: "spruce_shelf@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("spruce_shelf") },
+    Block { id: 3097, name: "spruce_shelf@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("spruce_shelf") },
+    Block { id: 3098, name: "spruce_wardrobe", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("spruce_wardrobe") },
+    Block { id: 3099, name: "spruce_wardrobe@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("spruce_wardrobe") },
+    Block { id: 3100, name: "spruce_wardrobe@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("spruce_wardrobe") },
+    Block { id: 3101, name: "spruce_wardrobe@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("spruce_wardrobe") },
+    Block { id: 3102, name: "spruce_dresser", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("spruce_dresser") },
+    Block { id: 3103, name: "spruce_dresser@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("spruce_dresser") },
+    Block { id: 3104, name: "spruce_dresser@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("spruce_dresser") },
+    Block { id: 3105, name: "spruce_dresser@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("spruce_dresser") },
+    Block { id: 3106, name: "spruce_writing_desk", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("spruce_writing_desk") },
+    Block { id: 3107, name: "spruce_writing_desk@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("spruce_writing_desk") },
+    Block { id: 3108, name: "spruce_writing_desk@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("spruce_writing_desk") },
+    Block { id: 3109, name: "spruce_writing_desk@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("spruce_writing_desk") },
+    Block { id: 3110, name: "spruce_wine_rack", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("spruce_wine_rack") },
+    Block { id: 3111, name: "spruce_wine_rack@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("spruce_wine_rack") },
+    Block { id: 3112, name: "spruce_wine_rack@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("spruce_wine_rack") },
+    Block { id: 3113, name: "spruce_wine_rack@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("spruce_wine_rack") },
+    Block { id: 3114, name: "beech_planks", shape: Shape::Cube, hardness: 0.8, faces: [536,536,536], dir_faces: [536,536,536,536], grain: [0,2,2,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "wood", drop: Some("beech_planks") },
+    Block { id: 3115, name: "beech_planks_stairs", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("beech_planks_stairs") },
+    Block { id: 3116, name: "beech_planks_stairs_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("beech_planks_stairs") },
+    Block { id: 3117, name: "beech_planks_stairs_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("beech_planks_stairs") },
+    Block { id: 3118, name: "beech_planks_stairs_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("beech_planks_stairs") },
+    Block { id: 3119, name: "beech_planks_stairs_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("beech_planks_stairs") },
+    Block { id: 3120, name: "beech_planks_stairs_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("beech_planks_stairs") },
+    Block { id: 3121, name: "beech_planks_stairs_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("beech_planks_stairs") },
+    Block { id: 3122, name: "beech_planks_stairs_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("beech_planks_stairs") },
+    Block { id: 3123, name: "beech_planks_slab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_slab") },
+    Block { id: 3124, name: "beech_planks_slab_top", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_slab") },
+    Block { id: 3125, name: "beech_planks_vslab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_vslab") },
+    Block { id: 3126, name: "beech_planks_vslab_1", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_vslab") },
+    Block { id: 3127, name: "beech_planks_vslab_2", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_vslab") },
+    Block { id: 3128, name: "beech_planks_vslab_3", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_vslab") },
+    Block { id: 3129, name: "beech_planks_slope", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_slope") },
+    Block { id: 3130, name: "beech_planks_slope_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_slope") },
+    Block { id: 3131, name: "beech_planks_slope_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_slope") },
+    Block { id: 3132, name: "beech_planks_slope_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_slope") },
+    Block { id: 3133, name: "beech_planks_slope_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_slope") },
+    Block { id: 3134, name: "beech_planks_slope_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_slope") },
+    Block { id: 3135, name: "beech_planks_slope_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_slope") },
+    Block { id: 3136, name: "beech_planks_slope_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_slope") },
+    Block { id: 3137, name: "beech_planks_corner", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_corner") },
+    Block { id: 3138, name: "beech_planks_corner_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_corner") },
+    Block { id: 3139, name: "beech_planks_corner_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_corner") },
+    Block { id: 3140, name: "beech_planks_corner_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_corner") },
+    Block { id: 3141, name: "beech_planks_corner_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_corner") },
+    Block { id: 3142, name: "beech_planks_corner_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_corner") },
+    Block { id: 3143, name: "beech_planks_corner_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_corner") },
+    Block { id: 3144, name: "beech_planks_corner_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_corner") },
+    Block { id: 3145, name: "beech_planks_valley", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_valley") },
+    Block { id: 3146, name: "beech_planks_valley_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_valley") },
+    Block { id: 3147, name: "beech_planks_valley_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_valley") },
+    Block { id: 3148, name: "beech_planks_valley_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_valley") },
+    Block { id: 3149, name: "beech_planks_valley_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_valley") },
+    Block { id: 3150, name: "beech_planks_valley_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_valley") },
+    Block { id: 3151, name: "beech_planks_valley_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_valley") },
+    Block { id: 3152, name: "beech_planks_valley_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_valley") },
+    Block { id: 3153, name: "beech_planks_ridge", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_ridge") },
+    Block { id: 3154, name: "beech_planks_ridge_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_ridge") },
+    Block { id: 3155, name: "beech_planks_ridge_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_ridge") },
+    Block { id: 3156, name: "beech_planks_ridge_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_ridge") },
+    Block { id: 3157, name: "beech_planks_peak", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_peak") },
+    Block { id: 3158, name: "beech_planks_peak_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("beech_planks_peak") },
+    Block { id: 3159, name: "beech_planks_sill", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_sill") },
+    Block { id: 3160, name: "beech_planks_sill_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_sill") },
+    Block { id: 3161, name: "beech_planks_cladding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_cladding") },
+    Block { id: 3162, name: "beech_planks_pilaster", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_pilaster") },
+    Block { id: 3163, name: "beech_planks_quoin", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_quoin") },
+    Block { id: 3164, name: "beech_planks_cladding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_cladding") },
+    Block { id: 3165, name: "beech_planks_pilaster_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_pilaster") },
+    Block { id: 3166, name: "beech_planks_quoin_1", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_quoin") },
+    Block { id: 3167, name: "beech_planks_cladding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_cladding") },
+    Block { id: 3168, name: "beech_planks_pilaster_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_pilaster") },
+    Block { id: 3169, name: "beech_planks_quoin_2", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_quoin") },
+    Block { id: 3170, name: "beech_planks_cladding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_cladding") },
+    Block { id: 3171, name: "beech_planks_pilaster_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_pilaster") },
+    Block { id: 3172, name: "beech_planks_quoin_3", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_quoin") },
+    Block { id: 3173, name: "beech_planks_moulding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_moulding") },
+    Block { id: 3174, name: "beech_planks_fillet", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_fillet") },
+    Block { id: 3175, name: "beech_planks_nub", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_nub") },
+    Block { id: 3176, name: "beech_planks_moulding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_moulding") },
+    Block { id: 3177, name: "beech_planks_fillet_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_fillet") },
+    Block { id: 3178, name: "beech_planks_nub_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_nub") },
+    Block { id: 3179, name: "beech_planks_moulding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_moulding") },
+    Block { id: 3180, name: "beech_planks_fillet_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_fillet") },
+    Block { id: 3181, name: "beech_planks_nub_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_nub") },
+    Block { id: 3182, name: "beech_planks_moulding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_moulding") },
+    Block { id: 3183, name: "beech_planks_fillet_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_fillet") },
+    Block { id: 3184, name: "beech_planks_nub_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_nub") },
+    Block { id: 3185, name: "beech_planks_moulding_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_moulding") },
+    Block { id: 3186, name: "beech_planks_fillet_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_fillet") },
+    Block { id: 3187, name: "beech_planks_nub_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_nub") },
+    Block { id: 3188, name: "beech_planks_moulding_top_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_moulding") },
+    Block { id: 3189, name: "beech_planks_fillet_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_fillet") },
+    Block { id: 3190, name: "beech_planks_nub_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_nub") },
+    Block { id: 3191, name: "beech_planks_moulding_top_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_moulding") },
+    Block { id: 3192, name: "beech_planks_fillet_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_fillet") },
+    Block { id: 3193, name: "beech_planks_nub_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_nub") },
+    Block { id: 3194, name: "beech_planks_moulding_top_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_moulding") },
+    Block { id: 3195, name: "beech_planks_fillet_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_fillet") },
+    Block { id: 3196, name: "beech_planks_nub_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_nub") },
+    Block { id: 3197, name: "beech_planks_column", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("beech_planks_column") },
+    Block { id: 3198, name: "beech_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("fence"), cat: "wood", drop: Some("beech_planks") },
+    Block { id: 3199, name: "beech_chest", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("beech_chest") },
+    Block { id: 3200, name: "beech_door", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("beech_door") },
+    Block { id: 3201, name: "beech_door_001", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3202, name: "beech_door_010", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("beech_door") },
+    Block { id: 3203, name: "beech_door_011", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3204, name: "beech_door_100", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("beech_door") },
+    Block { id: 3205, name: "beech_door_101", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3206, name: "beech_door_110", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("beech_door") },
+    Block { id: 3207, name: "beech_door_111", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3208, name: "beech_door_200", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("beech_door") },
+    Block { id: 3209, name: "beech_door_201", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3210, name: "beech_door_210", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("beech_door") },
+    Block { id: 3211, name: "beech_door_211", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3212, name: "beech_door_300", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("beech_door") },
+    Block { id: 3213, name: "beech_door_301", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3214, name: "beech_door_310", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("beech_door") },
+    Block { id: 3215, name: "beech_door_311", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3216, name: "beech_trapdoor", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_trapdoor") },
+    Block { id: 3217, name: "beech_trapdoor_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_trapdoor") },
+    Block { id: 3218, name: "beech_trapdoor_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_trapdoor") },
+    Block { id: 3219, name: "beech_trapdoor_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_trapdoor") },
+    Block { id: 3220, name: "beech_trapdoor_open", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_trapdoor") },
+    Block { id: 3221, name: "beech_trapdoor_open_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_trapdoor") },
+    Block { id: 3222, name: "beech_trapdoor_open_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_trapdoor") },
+    Block { id: 3223, name: "beech_trapdoor_open_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_trapdoor") },
+    Block { id: 3224, name: "beech_shutter", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_shutter") },
+    Block { id: 3225, name: "beech_shutter_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_shutter") },
+    Block { id: 3226, name: "beech_shutter_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_shutter") },
+    Block { id: 3227, name: "beech_shutter_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_shutter") },
+    Block { id: 3228, name: "beech_shutter_open", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_shutter") },
+    Block { id: 3229, name: "beech_shutter_open_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_shutter") },
+    Block { id: 3230, name: "beech_shutter_open_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_shutter") },
+    Block { id: 3231, name: "beech_shutter_open_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("beech_shutter") },
+    Block { id: 3232, name: "beech_chair", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("beech_chair") },
+    Block { id: 3233, name: "beech_chair@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("beech_chair") },
+    Block { id: 3234, name: "beech_chair@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("beech_chair") },
+    Block { id: 3235, name: "beech_chair@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("beech_chair") },
+    Block { id: 3236, name: "beech_bench", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("beech_bench") },
+    Block { id: 3237, name: "beech_bench@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("beech_bench") },
+    Block { id: 3238, name: "beech_bench@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("beech_bench") },
+    Block { id: 3239, name: "beech_bench@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("beech_bench") },
+    Block { id: 3240, name: "beech_armchair", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("beech_armchair") },
+    Block { id: 3241, name: "beech_armchair@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("beech_armchair") },
+    Block { id: 3242, name: "beech_armchair@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("beech_armchair") },
+    Block { id: 3243, name: "beech_armchair@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("beech_armchair") },
+    Block { id: 3244, name: "beech_cupboard", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("beech_cupboard") },
+    Block { id: 3245, name: "beech_cupboard@1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("beech_cupboard") },
+    Block { id: 3246, name: "beech_cupboard@2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("beech_cupboard") },
+    Block { id: 3247, name: "beech_cupboard@3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("beech_cupboard") },
+    Block { id: 3248, name: "beech_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("table"), cat: "wood", drop: Some("beech_table") },
+    Block { id: 3249, name: "beech_round_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("round_table"), cat: "wood", drop: Some("beech_round_table") },
+    Block { id: 3250, name: "beech_stool", shape: Shape::Deco, hardness: 0.4, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stool"), cat: "wood", drop: Some("beech_stool") },
+    Block { id: 3251, name: "beech_chest_open", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("beech_chest") },
+    Block { id: 3252, name: "beech_chest@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("beech_chest") },
+    Block { id: 3253, name: "beech_chest_open@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("beech_chest") },
+    Block { id: 3254, name: "beech_chest@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("beech_chest") },
+    Block { id: 3255, name: "beech_chest_open@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("beech_chest") },
+    Block { id: 3256, name: "beech_chest@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("beech_chest") },
+    Block { id: 3257, name: "beech_chest_open@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("beech_chest") },
+    Block { id: 3258, name: "beech_sawhorse", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("beech_sawhorse") },
+    Block { id: 3259, name: "beech_sawhorse@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("beech_sawhorse") },
+    Block { id: 3260, name: "beech_sawhorse@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("beech_sawhorse") },
+    Block { id: 3261, name: "beech_sawhorse@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("beech_sawhorse") },
+    Block { id: 3262, name: "beech_balustrade_wood", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("beech_balustrade_wood") },
+    Block { id: 3263, name: "beech_balustrade_wood@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("beech_balustrade_wood") },
+    Block { id: 3264, name: "beech_balustrade_wood@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("beech_balustrade_wood") },
+    Block { id: 3265, name: "beech_balustrade_wood@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("beech_balustrade_wood") },
+    Block { id: 3266, name: "beech_picket_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("beech_picket_fence") },
+    Block { id: 3267, name: "beech_picket_fence@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("beech_picket_fence") },
+    Block { id: 3268, name: "beech_picket_fence@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("beech_picket_fence") },
+    Block { id: 3269, name: "beech_picket_fence@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("beech_picket_fence") },
+    Block { id: 3270, name: "beech_garden_gate", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("beech_garden_gate") },
+    Block { id: 3271, name: "beech_garden_gate@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("beech_garden_gate") },
+    Block { id: 3272, name: "beech_garden_gate@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("beech_garden_gate") },
+    Block { id: 3273, name: "beech_garden_gate@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("beech_garden_gate") },
+    Block { id: 3274, name: "beech_shelf", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("beech_shelf") },
+    Block { id: 3275, name: "beech_shelf@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("beech_shelf") },
+    Block { id: 3276, name: "beech_shelf@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("beech_shelf") },
+    Block { id: 3277, name: "beech_shelf@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("beech_shelf") },
+    Block { id: 3278, name: "beech_wardrobe", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("beech_wardrobe") },
+    Block { id: 3279, name: "beech_wardrobe@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("beech_wardrobe") },
+    Block { id: 3280, name: "beech_wardrobe@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("beech_wardrobe") },
+    Block { id: 3281, name: "beech_wardrobe@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("beech_wardrobe") },
+    Block { id: 3282, name: "beech_dresser", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("beech_dresser") },
+    Block { id: 3283, name: "beech_dresser@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("beech_dresser") },
+    Block { id: 3284, name: "beech_dresser@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("beech_dresser") },
+    Block { id: 3285, name: "beech_dresser@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("beech_dresser") },
+    Block { id: 3286, name: "beech_writing_desk", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("beech_writing_desk") },
+    Block { id: 3287, name: "beech_writing_desk@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("beech_writing_desk") },
+    Block { id: 3288, name: "beech_writing_desk@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("beech_writing_desk") },
+    Block { id: 3289, name: "beech_writing_desk@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("beech_writing_desk") },
+    Block { id: 3290, name: "beech_wine_rack", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("beech_wine_rack") },
+    Block { id: 3291, name: "beech_wine_rack@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("beech_wine_rack") },
+    Block { id: 3292, name: "beech_wine_rack@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("beech_wine_rack") },
+    Block { id: 3293, name: "beech_wine_rack@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("beech_wine_rack") },
+    Block { id: 3294, name: "acacia_planks", shape: Shape::Cube, hardness: 0.8, faces: [540,540,540], dir_faces: [540,540,540,540], grain: [0,2,2,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "wood", drop: Some("acacia_planks") },
+    Block { id: 3295, name: "acacia_planks_stairs", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("acacia_planks_stairs") },
+    Block { id: 3296, name: "acacia_planks_stairs_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("acacia_planks_stairs") },
+    Block { id: 3297, name: "acacia_planks_stairs_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("acacia_planks_stairs") },
+    Block { id: 3298, name: "acacia_planks_stairs_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("acacia_planks_stairs") },
+    Block { id: 3299, name: "acacia_planks_stairs_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("acacia_planks_stairs") },
+    Block { id: 3300, name: "acacia_planks_stairs_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("acacia_planks_stairs") },
+    Block { id: 3301, name: "acacia_planks_stairs_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("acacia_planks_stairs") },
+    Block { id: 3302, name: "acacia_planks_stairs_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("acacia_planks_stairs") },
+    Block { id: 3303, name: "acacia_planks_slab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_slab") },
+    Block { id: 3304, name: "acacia_planks_slab_top", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_slab") },
+    Block { id: 3305, name: "acacia_planks_vslab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_vslab") },
+    Block { id: 3306, name: "acacia_planks_vslab_1", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_vslab") },
+    Block { id: 3307, name: "acacia_planks_vslab_2", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_vslab") },
+    Block { id: 3308, name: "acacia_planks_vslab_3", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_vslab") },
+    Block { id: 3309, name: "acacia_planks_slope", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_slope") },
+    Block { id: 3310, name: "acacia_planks_slope_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_slope") },
+    Block { id: 3311, name: "acacia_planks_slope_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_slope") },
+    Block { id: 3312, name: "acacia_planks_slope_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_slope") },
+    Block { id: 3313, name: "acacia_planks_slope_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_slope") },
+    Block { id: 3314, name: "acacia_planks_slope_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_slope") },
+    Block { id: 3315, name: "acacia_planks_slope_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_slope") },
+    Block { id: 3316, name: "acacia_planks_slope_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_slope") },
+    Block { id: 3317, name: "acacia_planks_corner", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_corner") },
+    Block { id: 3318, name: "acacia_planks_corner_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_corner") },
+    Block { id: 3319, name: "acacia_planks_corner_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_corner") },
+    Block { id: 3320, name: "acacia_planks_corner_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_corner") },
+    Block { id: 3321, name: "acacia_planks_corner_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_corner") },
+    Block { id: 3322, name: "acacia_planks_corner_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_corner") },
+    Block { id: 3323, name: "acacia_planks_corner_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_corner") },
+    Block { id: 3324, name: "acacia_planks_corner_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_corner") },
+    Block { id: 3325, name: "acacia_planks_valley", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_valley") },
+    Block { id: 3326, name: "acacia_planks_valley_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_valley") },
+    Block { id: 3327, name: "acacia_planks_valley_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_valley") },
+    Block { id: 3328, name: "acacia_planks_valley_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_valley") },
+    Block { id: 3329, name: "acacia_planks_valley_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_valley") },
+    Block { id: 3330, name: "acacia_planks_valley_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_valley") },
+    Block { id: 3331, name: "acacia_planks_valley_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_valley") },
+    Block { id: 3332, name: "acacia_planks_valley_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_valley") },
+    Block { id: 3333, name: "acacia_planks_ridge", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_ridge") },
+    Block { id: 3334, name: "acacia_planks_ridge_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_ridge") },
+    Block { id: 3335, name: "acacia_planks_ridge_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_ridge") },
+    Block { id: 3336, name: "acacia_planks_ridge_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_ridge") },
+    Block { id: 3337, name: "acacia_planks_peak", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_peak") },
+    Block { id: 3338, name: "acacia_planks_peak_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("acacia_planks_peak") },
+    Block { id: 3339, name: "acacia_planks_sill", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_sill") },
+    Block { id: 3340, name: "acacia_planks_sill_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_sill") },
+    Block { id: 3341, name: "acacia_planks_cladding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_cladding") },
+    Block { id: 3342, name: "acacia_planks_pilaster", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_pilaster") },
+    Block { id: 3343, name: "acacia_planks_quoin", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_quoin") },
+    Block { id: 3344, name: "acacia_planks_cladding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_cladding") },
+    Block { id: 3345, name: "acacia_planks_pilaster_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_pilaster") },
+    Block { id: 3346, name: "acacia_planks_quoin_1", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_quoin") },
+    Block { id: 3347, name: "acacia_planks_cladding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_cladding") },
+    Block { id: 3348, name: "acacia_planks_pilaster_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_pilaster") },
+    Block { id: 3349, name: "acacia_planks_quoin_2", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_quoin") },
+    Block { id: 3350, name: "acacia_planks_cladding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_cladding") },
+    Block { id: 3351, name: "acacia_planks_pilaster_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_pilaster") },
+    Block { id: 3352, name: "acacia_planks_quoin_3", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_quoin") },
+    Block { id: 3353, name: "acacia_planks_moulding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_moulding") },
+    Block { id: 3354, name: "acacia_planks_fillet", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_fillet") },
+    Block { id: 3355, name: "acacia_planks_nub", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_nub") },
+    Block { id: 3356, name: "acacia_planks_moulding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_moulding") },
+    Block { id: 3357, name: "acacia_planks_fillet_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_fillet") },
+    Block { id: 3358, name: "acacia_planks_nub_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_nub") },
+    Block { id: 3359, name: "acacia_planks_moulding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_moulding") },
+    Block { id: 3360, name: "acacia_planks_fillet_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_fillet") },
+    Block { id: 3361, name: "acacia_planks_nub_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_nub") },
+    Block { id: 3362, name: "acacia_planks_moulding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_moulding") },
+    Block { id: 3363, name: "acacia_planks_fillet_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_fillet") },
+    Block { id: 3364, name: "acacia_planks_nub_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_nub") },
+    Block { id: 3365, name: "acacia_planks_moulding_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_moulding") },
+    Block { id: 3366, name: "acacia_planks_fillet_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_fillet") },
+    Block { id: 3367, name: "acacia_planks_nub_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_nub") },
+    Block { id: 3368, name: "acacia_planks_moulding_top_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_moulding") },
+    Block { id: 3369, name: "acacia_planks_fillet_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_fillet") },
+    Block { id: 3370, name: "acacia_planks_nub_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_nub") },
+    Block { id: 3371, name: "acacia_planks_moulding_top_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_moulding") },
+    Block { id: 3372, name: "acacia_planks_fillet_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_fillet") },
+    Block { id: 3373, name: "acacia_planks_nub_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_nub") },
+    Block { id: 3374, name: "acacia_planks_moulding_top_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_moulding") },
+    Block { id: 3375, name: "acacia_planks_fillet_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_fillet") },
+    Block { id: 3376, name: "acacia_planks_nub_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_nub") },
+    Block { id: 3377, name: "acacia_planks_column", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("acacia_planks_column") },
+    Block { id: 3378, name: "acacia_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("fence"), cat: "wood", drop: Some("acacia_planks") },
+    Block { id: 3379, name: "acacia_chest", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("acacia_chest") },
+    Block { id: 3380, name: "acacia_door", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("acacia_door") },
+    Block { id: 3381, name: "acacia_door_001", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3382, name: "acacia_door_010", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("acacia_door") },
+    Block { id: 3383, name: "acacia_door_011", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3384, name: "acacia_door_100", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("acacia_door") },
+    Block { id: 3385, name: "acacia_door_101", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3386, name: "acacia_door_110", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("acacia_door") },
+    Block { id: 3387, name: "acacia_door_111", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3388, name: "acacia_door_200", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("acacia_door") },
+    Block { id: 3389, name: "acacia_door_201", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3390, name: "acacia_door_210", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("acacia_door") },
+    Block { id: 3391, name: "acacia_door_211", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3392, name: "acacia_door_300", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("acacia_door") },
+    Block { id: 3393, name: "acacia_door_301", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3394, name: "acacia_door_310", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("acacia_door") },
+    Block { id: 3395, name: "acacia_door_311", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3396, name: "acacia_trapdoor", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_trapdoor") },
+    Block { id: 3397, name: "acacia_trapdoor_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_trapdoor") },
+    Block { id: 3398, name: "acacia_trapdoor_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_trapdoor") },
+    Block { id: 3399, name: "acacia_trapdoor_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_trapdoor") },
+    Block { id: 3400, name: "acacia_trapdoor_open", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_trapdoor") },
+    Block { id: 3401, name: "acacia_trapdoor_open_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_trapdoor") },
+    Block { id: 3402, name: "acacia_trapdoor_open_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_trapdoor") },
+    Block { id: 3403, name: "acacia_trapdoor_open_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_trapdoor") },
+    Block { id: 3404, name: "acacia_shutter", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_shutter") },
+    Block { id: 3405, name: "acacia_shutter_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_shutter") },
+    Block { id: 3406, name: "acacia_shutter_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_shutter") },
+    Block { id: 3407, name: "acacia_shutter_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_shutter") },
+    Block { id: 3408, name: "acacia_shutter_open", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_shutter") },
+    Block { id: 3409, name: "acacia_shutter_open_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_shutter") },
+    Block { id: 3410, name: "acacia_shutter_open_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_shutter") },
+    Block { id: 3411, name: "acacia_shutter_open_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("acacia_shutter") },
+    Block { id: 3412, name: "acacia_chair", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("acacia_chair") },
+    Block { id: 3413, name: "acacia_chair@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("acacia_chair") },
+    Block { id: 3414, name: "acacia_chair@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("acacia_chair") },
+    Block { id: 3415, name: "acacia_chair@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("acacia_chair") },
+    Block { id: 3416, name: "acacia_bench", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("acacia_bench") },
+    Block { id: 3417, name: "acacia_bench@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("acacia_bench") },
+    Block { id: 3418, name: "acacia_bench@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("acacia_bench") },
+    Block { id: 3419, name: "acacia_bench@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("acacia_bench") },
+    Block { id: 3420, name: "acacia_armchair", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("acacia_armchair") },
+    Block { id: 3421, name: "acacia_armchair@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("acacia_armchair") },
+    Block { id: 3422, name: "acacia_armchair@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("acacia_armchair") },
+    Block { id: 3423, name: "acacia_armchair@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("acacia_armchair") },
+    Block { id: 3424, name: "acacia_cupboard", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("acacia_cupboard") },
+    Block { id: 3425, name: "acacia_cupboard@1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("acacia_cupboard") },
+    Block { id: 3426, name: "acacia_cupboard@2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("acacia_cupboard") },
+    Block { id: 3427, name: "acacia_cupboard@3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("acacia_cupboard") },
+    Block { id: 3428, name: "acacia_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("table"), cat: "wood", drop: Some("acacia_table") },
+    Block { id: 3429, name: "acacia_round_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("round_table"), cat: "wood", drop: Some("acacia_round_table") },
+    Block { id: 3430, name: "acacia_stool", shape: Shape::Deco, hardness: 0.4, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stool"), cat: "wood", drop: Some("acacia_stool") },
+    Block { id: 3431, name: "acacia_chest_open", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("acacia_chest") },
+    Block { id: 3432, name: "acacia_chest@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("acacia_chest") },
+    Block { id: 3433, name: "acacia_chest_open@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("acacia_chest") },
+    Block { id: 3434, name: "acacia_chest@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("acacia_chest") },
+    Block { id: 3435, name: "acacia_chest_open@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("acacia_chest") },
+    Block { id: 3436, name: "acacia_chest@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("acacia_chest") },
+    Block { id: 3437, name: "acacia_chest_open@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("acacia_chest") },
+    Block { id: 3438, name: "acacia_sawhorse", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("acacia_sawhorse") },
+    Block { id: 3439, name: "acacia_sawhorse@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("acacia_sawhorse") },
+    Block { id: 3440, name: "acacia_sawhorse@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("acacia_sawhorse") },
+    Block { id: 3441, name: "acacia_sawhorse@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("acacia_sawhorse") },
+    Block { id: 3442, name: "acacia_balustrade_wood", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("acacia_balustrade_wood") },
+    Block { id: 3443, name: "acacia_balustrade_wood@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("acacia_balustrade_wood") },
+    Block { id: 3444, name: "acacia_balustrade_wood@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("acacia_balustrade_wood") },
+    Block { id: 3445, name: "acacia_balustrade_wood@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("acacia_balustrade_wood") },
+    Block { id: 3446, name: "acacia_picket_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("acacia_picket_fence") },
+    Block { id: 3447, name: "acacia_picket_fence@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("acacia_picket_fence") },
+    Block { id: 3448, name: "acacia_picket_fence@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("acacia_picket_fence") },
+    Block { id: 3449, name: "acacia_picket_fence@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("acacia_picket_fence") },
+    Block { id: 3450, name: "acacia_garden_gate", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("acacia_garden_gate") },
+    Block { id: 3451, name: "acacia_garden_gate@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("acacia_garden_gate") },
+    Block { id: 3452, name: "acacia_garden_gate@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("acacia_garden_gate") },
+    Block { id: 3453, name: "acacia_garden_gate@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("acacia_garden_gate") },
+    Block { id: 3454, name: "acacia_shelf", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("acacia_shelf") },
+    Block { id: 3455, name: "acacia_shelf@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("acacia_shelf") },
+    Block { id: 3456, name: "acacia_shelf@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("acacia_shelf") },
+    Block { id: 3457, name: "acacia_shelf@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("acacia_shelf") },
+    Block { id: 3458, name: "acacia_wardrobe", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("acacia_wardrobe") },
+    Block { id: 3459, name: "acacia_wardrobe@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("acacia_wardrobe") },
+    Block { id: 3460, name: "acacia_wardrobe@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("acacia_wardrobe") },
+    Block { id: 3461, name: "acacia_wardrobe@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("acacia_wardrobe") },
+    Block { id: 3462, name: "acacia_dresser", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("acacia_dresser") },
+    Block { id: 3463, name: "acacia_dresser@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("acacia_dresser") },
+    Block { id: 3464, name: "acacia_dresser@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("acacia_dresser") },
+    Block { id: 3465, name: "acacia_dresser@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("acacia_dresser") },
+    Block { id: 3466, name: "acacia_writing_desk", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("acacia_writing_desk") },
+    Block { id: 3467, name: "acacia_writing_desk@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("acacia_writing_desk") },
+    Block { id: 3468, name: "acacia_writing_desk@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("acacia_writing_desk") },
+    Block { id: 3469, name: "acacia_writing_desk@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("acacia_writing_desk") },
+    Block { id: 3470, name: "acacia_wine_rack", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("acacia_wine_rack") },
+    Block { id: 3471, name: "acacia_wine_rack@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("acacia_wine_rack") },
+    Block { id: 3472, name: "acacia_wine_rack@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("acacia_wine_rack") },
+    Block { id: 3473, name: "acacia_wine_rack@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("acacia_wine_rack") },
+    Block { id: 3474, name: "palm_planks", shape: Shape::Cube, hardness: 0.8, faces: [544,544,544], dir_faces: [544,544,544,544], grain: [0,2,2,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "wood", drop: Some("palm_planks") },
+    Block { id: 3475, name: "palm_planks_stairs", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("palm_planks_stairs") },
+    Block { id: 3476, name: "palm_planks_stairs_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("palm_planks_stairs") },
+    Block { id: 3477, name: "palm_planks_stairs_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("palm_planks_stairs") },
+    Block { id: 3478, name: "palm_planks_stairs_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("palm_planks_stairs") },
+    Block { id: 3479, name: "palm_planks_stairs_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("palm_planks_stairs") },
+    Block { id: 3480, name: "palm_planks_stairs_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("palm_planks_stairs") },
+    Block { id: 3481, name: "palm_planks_stairs_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("palm_planks_stairs") },
+    Block { id: 3482, name: "palm_planks_stairs_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("palm_planks_stairs") },
+    Block { id: 3483, name: "palm_planks_slab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_slab") },
+    Block { id: 3484, name: "palm_planks_slab_top", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_slab") },
+    Block { id: 3485, name: "palm_planks_vslab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_vslab") },
+    Block { id: 3486, name: "palm_planks_vslab_1", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_vslab") },
+    Block { id: 3487, name: "palm_planks_vslab_2", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_vslab") },
+    Block { id: 3488, name: "palm_planks_vslab_3", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_vslab") },
+    Block { id: 3489, name: "palm_planks_slope", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_slope") },
+    Block { id: 3490, name: "palm_planks_slope_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_slope") },
+    Block { id: 3491, name: "palm_planks_slope_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_slope") },
+    Block { id: 3492, name: "palm_planks_slope_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_slope") },
+    Block { id: 3493, name: "palm_planks_slope_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_slope") },
+    Block { id: 3494, name: "palm_planks_slope_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_slope") },
+    Block { id: 3495, name: "palm_planks_slope_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_slope") },
+    Block { id: 3496, name: "palm_planks_slope_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_slope") },
+    Block { id: 3497, name: "palm_planks_corner", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_corner") },
+    Block { id: 3498, name: "palm_planks_corner_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_corner") },
+    Block { id: 3499, name: "palm_planks_corner_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_corner") },
+    Block { id: 3500, name: "palm_planks_corner_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_corner") },
+    Block { id: 3501, name: "palm_planks_corner_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_corner") },
+    Block { id: 3502, name: "palm_planks_corner_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_corner") },
+    Block { id: 3503, name: "palm_planks_corner_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_corner") },
+    Block { id: 3504, name: "palm_planks_corner_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_corner") },
+    Block { id: 3505, name: "palm_planks_valley", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_valley") },
+    Block { id: 3506, name: "palm_planks_valley_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_valley") },
+    Block { id: 3507, name: "palm_planks_valley_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_valley") },
+    Block { id: 3508, name: "palm_planks_valley_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_valley") },
+    Block { id: 3509, name: "palm_planks_valley_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_valley") },
+    Block { id: 3510, name: "palm_planks_valley_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_valley") },
+    Block { id: 3511, name: "palm_planks_valley_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_valley") },
+    Block { id: 3512, name: "palm_planks_valley_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_valley") },
+    Block { id: 3513, name: "palm_planks_ridge", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_ridge") },
+    Block { id: 3514, name: "palm_planks_ridge_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_ridge") },
+    Block { id: 3515, name: "palm_planks_ridge_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_ridge") },
+    Block { id: 3516, name: "palm_planks_ridge_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_ridge") },
+    Block { id: 3517, name: "palm_planks_peak", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_peak") },
+    Block { id: 3518, name: "palm_planks_peak_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("palm_planks_peak") },
+    Block { id: 3519, name: "palm_planks_sill", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_sill") },
+    Block { id: 3520, name: "palm_planks_sill_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_sill") },
+    Block { id: 3521, name: "palm_planks_cladding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_cladding") },
+    Block { id: 3522, name: "palm_planks_pilaster", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_pilaster") },
+    Block { id: 3523, name: "palm_planks_quoin", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_quoin") },
+    Block { id: 3524, name: "palm_planks_cladding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_cladding") },
+    Block { id: 3525, name: "palm_planks_pilaster_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_pilaster") },
+    Block { id: 3526, name: "palm_planks_quoin_1", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_quoin") },
+    Block { id: 3527, name: "palm_planks_cladding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_cladding") },
+    Block { id: 3528, name: "palm_planks_pilaster_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_pilaster") },
+    Block { id: 3529, name: "palm_planks_quoin_2", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_quoin") },
+    Block { id: 3530, name: "palm_planks_cladding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_cladding") },
+    Block { id: 3531, name: "palm_planks_pilaster_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_pilaster") },
+    Block { id: 3532, name: "palm_planks_quoin_3", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_quoin") },
+    Block { id: 3533, name: "palm_planks_moulding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_moulding") },
+    Block { id: 3534, name: "palm_planks_fillet", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_fillet") },
+    Block { id: 3535, name: "palm_planks_nub", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_nub") },
+    Block { id: 3536, name: "palm_planks_moulding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_moulding") },
+    Block { id: 3537, name: "palm_planks_fillet_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_fillet") },
+    Block { id: 3538, name: "palm_planks_nub_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_nub") },
+    Block { id: 3539, name: "palm_planks_moulding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_moulding") },
+    Block { id: 3540, name: "palm_planks_fillet_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_fillet") },
+    Block { id: 3541, name: "palm_planks_nub_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_nub") },
+    Block { id: 3542, name: "palm_planks_moulding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_moulding") },
+    Block { id: 3543, name: "palm_planks_fillet_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_fillet") },
+    Block { id: 3544, name: "palm_planks_nub_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_nub") },
+    Block { id: 3545, name: "palm_planks_moulding_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_moulding") },
+    Block { id: 3546, name: "palm_planks_fillet_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_fillet") },
+    Block { id: 3547, name: "palm_planks_nub_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_nub") },
+    Block { id: 3548, name: "palm_planks_moulding_top_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_moulding") },
+    Block { id: 3549, name: "palm_planks_fillet_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_fillet") },
+    Block { id: 3550, name: "palm_planks_nub_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_nub") },
+    Block { id: 3551, name: "palm_planks_moulding_top_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_moulding") },
+    Block { id: 3552, name: "palm_planks_fillet_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_fillet") },
+    Block { id: 3553, name: "palm_planks_nub_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_nub") },
+    Block { id: 3554, name: "palm_planks_moulding_top_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_moulding") },
+    Block { id: 3555, name: "palm_planks_fillet_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_fillet") },
+    Block { id: 3556, name: "palm_planks_nub_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_nub") },
+    Block { id: 3557, name: "palm_planks_column", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("palm_planks_column") },
+    Block { id: 3558, name: "palm_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("fence"), cat: "wood", drop: Some("palm_planks") },
+    Block { id: 3559, name: "palm_chest", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("palm_chest") },
+    Block { id: 3560, name: "palm_door", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("palm_door") },
+    Block { id: 3561, name: "palm_door_001", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3562, name: "palm_door_010", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("palm_door") },
+    Block { id: 3563, name: "palm_door_011", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3564, name: "palm_door_100", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("palm_door") },
+    Block { id: 3565, name: "palm_door_101", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3566, name: "palm_door_110", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("palm_door") },
+    Block { id: 3567, name: "palm_door_111", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3568, name: "palm_door_200", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("palm_door") },
+    Block { id: 3569, name: "palm_door_201", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3570, name: "palm_door_210", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("palm_door") },
+    Block { id: 3571, name: "palm_door_211", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3572, name: "palm_door_300", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("palm_door") },
+    Block { id: 3573, name: "palm_door_301", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3574, name: "palm_door_310", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("palm_door") },
+    Block { id: 3575, name: "palm_door_311", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3576, name: "palm_trapdoor", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_trapdoor") },
+    Block { id: 3577, name: "palm_trapdoor_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_trapdoor") },
+    Block { id: 3578, name: "palm_trapdoor_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_trapdoor") },
+    Block { id: 3579, name: "palm_trapdoor_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_trapdoor") },
+    Block { id: 3580, name: "palm_trapdoor_open", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_trapdoor") },
+    Block { id: 3581, name: "palm_trapdoor_open_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_trapdoor") },
+    Block { id: 3582, name: "palm_trapdoor_open_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_trapdoor") },
+    Block { id: 3583, name: "palm_trapdoor_open_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_trapdoor") },
+    Block { id: 3584, name: "palm_shutter", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_shutter") },
+    Block { id: 3585, name: "palm_shutter_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_shutter") },
+    Block { id: 3586, name: "palm_shutter_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_shutter") },
+    Block { id: 3587, name: "palm_shutter_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_shutter") },
+    Block { id: 3588, name: "palm_shutter_open", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_shutter") },
+    Block { id: 3589, name: "palm_shutter_open_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_shutter") },
+    Block { id: 3590, name: "palm_shutter_open_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_shutter") },
+    Block { id: 3591, name: "palm_shutter_open_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("palm_shutter") },
+    Block { id: 3592, name: "palm_chair", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("palm_chair") },
+    Block { id: 3593, name: "palm_chair@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("palm_chair") },
+    Block { id: 3594, name: "palm_chair@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("palm_chair") },
+    Block { id: 3595, name: "palm_chair@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("palm_chair") },
+    Block { id: 3596, name: "palm_bench", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("palm_bench") },
+    Block { id: 3597, name: "palm_bench@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("palm_bench") },
+    Block { id: 3598, name: "palm_bench@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("palm_bench") },
+    Block { id: 3599, name: "palm_bench@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("palm_bench") },
+    Block { id: 3600, name: "palm_armchair", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("palm_armchair") },
+    Block { id: 3601, name: "palm_armchair@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("palm_armchair") },
+    Block { id: 3602, name: "palm_armchair@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("palm_armchair") },
+    Block { id: 3603, name: "palm_armchair@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("palm_armchair") },
+    Block { id: 3604, name: "palm_cupboard", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("palm_cupboard") },
+    Block { id: 3605, name: "palm_cupboard@1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("palm_cupboard") },
+    Block { id: 3606, name: "palm_cupboard@2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("palm_cupboard") },
+    Block { id: 3607, name: "palm_cupboard@3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("palm_cupboard") },
+    Block { id: 3608, name: "palm_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("table"), cat: "wood", drop: Some("palm_table") },
+    Block { id: 3609, name: "palm_round_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("round_table"), cat: "wood", drop: Some("palm_round_table") },
+    Block { id: 3610, name: "palm_stool", shape: Shape::Deco, hardness: 0.4, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stool"), cat: "wood", drop: Some("palm_stool") },
+    Block { id: 3611, name: "palm_chest_open", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("palm_chest") },
+    Block { id: 3612, name: "palm_chest@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("palm_chest") },
+    Block { id: 3613, name: "palm_chest_open@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("palm_chest") },
+    Block { id: 3614, name: "palm_chest@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("palm_chest") },
+    Block { id: 3615, name: "palm_chest_open@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("palm_chest") },
+    Block { id: 3616, name: "palm_chest@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("palm_chest") },
+    Block { id: 3617, name: "palm_chest_open@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("palm_chest") },
+    Block { id: 3618, name: "palm_sawhorse", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("palm_sawhorse") },
+    Block { id: 3619, name: "palm_sawhorse@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("palm_sawhorse") },
+    Block { id: 3620, name: "palm_sawhorse@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("palm_sawhorse") },
+    Block { id: 3621, name: "palm_sawhorse@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("palm_sawhorse") },
+    Block { id: 3622, name: "palm_balustrade_wood", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("palm_balustrade_wood") },
+    Block { id: 3623, name: "palm_balustrade_wood@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("palm_balustrade_wood") },
+    Block { id: 3624, name: "palm_balustrade_wood@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("palm_balustrade_wood") },
+    Block { id: 3625, name: "palm_balustrade_wood@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("palm_balustrade_wood") },
+    Block { id: 3626, name: "palm_picket_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("palm_picket_fence") },
+    Block { id: 3627, name: "palm_picket_fence@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("palm_picket_fence") },
+    Block { id: 3628, name: "palm_picket_fence@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("palm_picket_fence") },
+    Block { id: 3629, name: "palm_picket_fence@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("palm_picket_fence") },
+    Block { id: 3630, name: "palm_garden_gate", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("palm_garden_gate") },
+    Block { id: 3631, name: "palm_garden_gate@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("palm_garden_gate") },
+    Block { id: 3632, name: "palm_garden_gate@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("palm_garden_gate") },
+    Block { id: 3633, name: "palm_garden_gate@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("palm_garden_gate") },
+    Block { id: 3634, name: "palm_shelf", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("palm_shelf") },
+    Block { id: 3635, name: "palm_shelf@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("palm_shelf") },
+    Block { id: 3636, name: "palm_shelf@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("palm_shelf") },
+    Block { id: 3637, name: "palm_shelf@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("palm_shelf") },
+    Block { id: 3638, name: "palm_wardrobe", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("palm_wardrobe") },
+    Block { id: 3639, name: "palm_wardrobe@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("palm_wardrobe") },
+    Block { id: 3640, name: "palm_wardrobe@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("palm_wardrobe") },
+    Block { id: 3641, name: "palm_wardrobe@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("palm_wardrobe") },
+    Block { id: 3642, name: "palm_dresser", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("palm_dresser") },
+    Block { id: 3643, name: "palm_dresser@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("palm_dresser") },
+    Block { id: 3644, name: "palm_dresser@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("palm_dresser") },
+    Block { id: 3645, name: "palm_dresser@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("palm_dresser") },
+    Block { id: 3646, name: "palm_writing_desk", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("palm_writing_desk") },
+    Block { id: 3647, name: "palm_writing_desk@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("palm_writing_desk") },
+    Block { id: 3648, name: "palm_writing_desk@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("palm_writing_desk") },
+    Block { id: 3649, name: "palm_writing_desk@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("palm_writing_desk") },
+    Block { id: 3650, name: "palm_wine_rack", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("palm_wine_rack") },
+    Block { id: 3651, name: "palm_wine_rack@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("palm_wine_rack") },
+    Block { id: 3652, name: "palm_wine_rack@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("palm_wine_rack") },
+    Block { id: 3653, name: "palm_wine_rack@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("palm_wine_rack") },
+    Block { id: 3654, name: "dead_planks", shape: Shape::Cube, hardness: 0.8, faces: [548,548,548], dir_faces: [548,548,548,548], grain: [0,2,2,0], solid: true, opaque: true, light: 0, tint: [1.0,1.0,1.0], model: None, cat: "wood", drop: Some("dead_planks") },
+    Block { id: 3655, name: "dead_planks_stairs", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("dead_planks_stairs") },
+    Block { id: 3656, name: "dead_planks_stairs_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("dead_planks_stairs") },
+    Block { id: 3657, name: "dead_planks_stairs_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("dead_planks_stairs") },
+    Block { id: 3658, name: "dead_planks_stairs_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("dead_planks_stairs") },
+    Block { id: 3659, name: "dead_planks_stairs_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("dead_planks_stairs") },
+    Block { id: 3660, name: "dead_planks_stairs_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("dead_planks_stairs") },
+    Block { id: 3661, name: "dead_planks_stairs_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("dead_planks_stairs") },
+    Block { id: 3662, name: "dead_planks_stairs_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stairs"), cat: "wood", drop: Some("dead_planks_stairs") },
+    Block { id: 3663, name: "dead_planks_slab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_slab") },
+    Block { id: 3664, name: "dead_planks_slab_top", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_slab") },
+    Block { id: 3665, name: "dead_planks_vslab", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_vslab") },
+    Block { id: 3666, name: "dead_planks_vslab_1", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_vslab") },
+    Block { id: 3667, name: "dead_planks_vslab_2", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_vslab") },
+    Block { id: 3668, name: "dead_planks_vslab_3", shape: Shape::Deco, hardness: 0.48, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_vslab") },
+    Block { id: 3669, name: "dead_planks_slope", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_slope") },
+    Block { id: 3670, name: "dead_planks_slope_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_slope") },
+    Block { id: 3671, name: "dead_planks_slope_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_slope") },
+    Block { id: 3672, name: "dead_planks_slope_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_slope") },
+    Block { id: 3673, name: "dead_planks_slope_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_slope") },
+    Block { id: 3674, name: "dead_planks_slope_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_slope") },
+    Block { id: 3675, name: "dead_planks_slope_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_slope") },
+    Block { id: 3676, name: "dead_planks_slope_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_slope") },
+    Block { id: 3677, name: "dead_planks_corner", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_corner") },
+    Block { id: 3678, name: "dead_planks_corner_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_corner") },
+    Block { id: 3679, name: "dead_planks_corner_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_corner") },
+    Block { id: 3680, name: "dead_planks_corner_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_corner") },
+    Block { id: 3681, name: "dead_planks_corner_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_corner") },
+    Block { id: 3682, name: "dead_planks_corner_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_corner") },
+    Block { id: 3683, name: "dead_planks_corner_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_corner") },
+    Block { id: 3684, name: "dead_planks_corner_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_corner") },
+    Block { id: 3685, name: "dead_planks_valley", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_valley") },
+    Block { id: 3686, name: "dead_planks_valley_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_valley") },
+    Block { id: 3687, name: "dead_planks_valley_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_valley") },
+    Block { id: 3688, name: "dead_planks_valley_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_valley") },
+    Block { id: 3689, name: "dead_planks_valley_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_valley") },
+    Block { id: 3690, name: "dead_planks_valley_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_valley") },
+    Block { id: 3691, name: "dead_planks_valley_top_2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_valley") },
+    Block { id: 3692, name: "dead_planks_valley_top_3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_valley") },
+    Block { id: 3693, name: "dead_planks_ridge", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_ridge") },
+    Block { id: 3694, name: "dead_planks_ridge_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_ridge") },
+    Block { id: 3695, name: "dead_planks_ridge_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_ridge") },
+    Block { id: 3696, name: "dead_planks_ridge_top_1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_ridge") },
+    Block { id: 3697, name: "dead_planks_peak", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_peak") },
+    Block { id: 3698, name: "dead_planks_peak_top", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slope"), cat: "wood", drop: Some("dead_planks_peak") },
+    Block { id: 3699, name: "dead_planks_sill", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_sill") },
+    Block { id: 3700, name: "dead_planks_sill_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_sill") },
+    Block { id: 3701, name: "dead_planks_cladding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_cladding") },
+    Block { id: 3702, name: "dead_planks_pilaster", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_pilaster") },
+    Block { id: 3703, name: "dead_planks_quoin", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_quoin") },
+    Block { id: 3704, name: "dead_planks_cladding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_cladding") },
+    Block { id: 3705, name: "dead_planks_pilaster_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_pilaster") },
+    Block { id: 3706, name: "dead_planks_quoin_1", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_quoin") },
+    Block { id: 3707, name: "dead_planks_cladding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_cladding") },
+    Block { id: 3708, name: "dead_planks_pilaster_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_pilaster") },
+    Block { id: 3709, name: "dead_planks_quoin_2", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_quoin") },
+    Block { id: 3710, name: "dead_planks_cladding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_cladding") },
+    Block { id: 3711, name: "dead_planks_pilaster_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_pilaster") },
+    Block { id: 3712, name: "dead_planks_quoin_3", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_quoin") },
+    Block { id: 3713, name: "dead_planks_moulding", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_moulding") },
+    Block { id: 3714, name: "dead_planks_fillet", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_fillet") },
+    Block { id: 3715, name: "dead_planks_nub", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_nub") },
+    Block { id: 3716, name: "dead_planks_moulding_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_moulding") },
+    Block { id: 3717, name: "dead_planks_fillet_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_fillet") },
+    Block { id: 3718, name: "dead_planks_nub_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_nub") },
+    Block { id: 3719, name: "dead_planks_moulding_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_moulding") },
+    Block { id: 3720, name: "dead_planks_fillet_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_fillet") },
+    Block { id: 3721, name: "dead_planks_nub_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_nub") },
+    Block { id: 3722, name: "dead_planks_moulding_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_moulding") },
+    Block { id: 3723, name: "dead_planks_fillet_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_fillet") },
+    Block { id: 3724, name: "dead_planks_nub_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_nub") },
+    Block { id: 3725, name: "dead_planks_moulding_top", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_moulding") },
+    Block { id: 3726, name: "dead_planks_fillet_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_fillet") },
+    Block { id: 3727, name: "dead_planks_nub_top", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_nub") },
+    Block { id: 3728, name: "dead_planks_moulding_top_1", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_moulding") },
+    Block { id: 3729, name: "dead_planks_fillet_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_fillet") },
+    Block { id: 3730, name: "dead_planks_nub_top_1", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_nub") },
+    Block { id: 3731, name: "dead_planks_moulding_top_2", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_moulding") },
+    Block { id: 3732, name: "dead_planks_fillet_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_fillet") },
+    Block { id: 3733, name: "dead_planks_nub_top_2", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_nub") },
+    Block { id: 3734, name: "dead_planks_moulding_top_3", shape: Shape::Deco, hardness: 0.24, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_moulding") },
+    Block { id: 3735, name: "dead_planks_fillet_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_fillet") },
+    Block { id: 3736, name: "dead_planks_nub_top_3", shape: Shape::Deco, hardness: 0.16000000000000003, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_nub") },
+    Block { id: 3737, name: "dead_planks_column", shape: Shape::Deco, hardness: 0.32000000000000006, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("slab"), cat: "wood", drop: Some("dead_planks_column") },
+    Block { id: 3738, name: "dead_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("fence"), cat: "wood", drop: Some("dead_planks") },
+    Block { id: 3739, name: "dead_chest", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("dead_chest") },
+    Block { id: 3740, name: "dead_door", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("dead_door") },
+    Block { id: 3741, name: "dead_door_001", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3742, name: "dead_door_010", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("dead_door") },
+    Block { id: 3743, name: "dead_door_011", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3744, name: "dead_door_100", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("dead_door") },
+    Block { id: 3745, name: "dead_door_101", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3746, name: "dead_door_110", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("dead_door") },
+    Block { id: 3747, name: "dead_door_111", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3748, name: "dead_door_200", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("dead_door") },
+    Block { id: 3749, name: "dead_door_201", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3750, name: "dead_door_210", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("dead_door") },
+    Block { id: 3751, name: "dead_door_211", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3752, name: "dead_door_300", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("dead_door") },
+    Block { id: 3753, name: "dead_door_301", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3754, name: "dead_door_310", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: Some("dead_door") },
+    Block { id: 3755, name: "dead_door_311", shape: Shape::Deco, hardness: 0.7, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("door"), cat: "wood", drop: None },
+    Block { id: 3756, name: "dead_trapdoor", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_trapdoor") },
+    Block { id: 3757, name: "dead_trapdoor_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_trapdoor") },
+    Block { id: 3758, name: "dead_trapdoor_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_trapdoor") },
+    Block { id: 3759, name: "dead_trapdoor_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_trapdoor") },
+    Block { id: 3760, name: "dead_trapdoor_open", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_trapdoor") },
+    Block { id: 3761, name: "dead_trapdoor_open_1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_trapdoor") },
+    Block { id: 3762, name: "dead_trapdoor_open_2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_trapdoor") },
+    Block { id: 3763, name: "dead_trapdoor_open_3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_trapdoor") },
+    Block { id: 3764, name: "dead_shutter", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_shutter") },
+    Block { id: 3765, name: "dead_shutter_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_shutter") },
+    Block { id: 3766, name: "dead_shutter_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_shutter") },
+    Block { id: 3767, name: "dead_shutter_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_shutter") },
+    Block { id: 3768, name: "dead_shutter_open", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_shutter") },
+    Block { id: 3769, name: "dead_shutter_open_1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_shutter") },
+    Block { id: 3770, name: "dead_shutter_open_2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_shutter") },
+    Block { id: 3771, name: "dead_shutter_open_3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("trapdoor"), cat: "wood", drop: Some("dead_shutter") },
+    Block { id: 3772, name: "dead_chair", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("dead_chair") },
+    Block { id: 3773, name: "dead_chair@1", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("dead_chair") },
+    Block { id: 3774, name: "dead_chair@2", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("dead_chair") },
+    Block { id: 3775, name: "dead_chair@3", shape: Shape::Deco, hardness: 0.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chair"), cat: "wood", drop: Some("dead_chair") },
+    Block { id: 3776, name: "dead_bench", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("dead_bench") },
+    Block { id: 3777, name: "dead_bench@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("dead_bench") },
+    Block { id: 3778, name: "dead_bench@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("dead_bench") },
+    Block { id: 3779, name: "dead_bench@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("bench"), cat: "wood", drop: Some("dead_bench") },
+    Block { id: 3780, name: "dead_armchair", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("dead_armchair") },
+    Block { id: 3781, name: "dead_armchair@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("dead_armchair") },
+    Block { id: 3782, name: "dead_armchair@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("dead_armchair") },
+    Block { id: 3783, name: "dead_armchair@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("armchair"), cat: "wood", drop: Some("dead_armchair") },
+    Block { id: 3784, name: "dead_cupboard", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("dead_cupboard") },
+    Block { id: 3785, name: "dead_cupboard@1", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("dead_cupboard") },
+    Block { id: 3786, name: "dead_cupboard@2", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("dead_cupboard") },
+    Block { id: 3787, name: "dead_cupboard@3", shape: Shape::Deco, hardness: 0.9, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("cupboard"), cat: "wood", drop: Some("dead_cupboard") },
+    Block { id: 3788, name: "dead_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("table"), cat: "wood", drop: Some("dead_table") },
+    Block { id: 3789, name: "dead_round_table", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("round_table"), cat: "wood", drop: Some("dead_round_table") },
+    Block { id: 3790, name: "dead_stool", shape: Shape::Deco, hardness: 0.4, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: false, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("stool"), cat: "wood", drop: Some("dead_stool") },
+    Block { id: 3791, name: "dead_chest_open", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("dead_chest") },
+    Block { id: 3792, name: "dead_chest@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("dead_chest") },
+    Block { id: 3793, name: "dead_chest_open@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("dead_chest") },
+    Block { id: 3794, name: "dead_chest@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("dead_chest") },
+    Block { id: 3795, name: "dead_chest_open@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("dead_chest") },
+    Block { id: 3796, name: "dead_chest@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest"), cat: "wood", drop: Some("dead_chest") },
+    Block { id: 3797, name: "dead_chest_open@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("chest_open"), cat: "wood", drop: Some("dead_chest") },
+    Block { id: 3798, name: "dead_sawhorse", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("dead_sawhorse") },
+    Block { id: 3799, name: "dead_sawhorse@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("dead_sawhorse") },
+    Block { id: 3800, name: "dead_sawhorse@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("dead_sawhorse") },
+    Block { id: 3801, name: "dead_sawhorse@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("sawhorse"), cat: "wood", drop: Some("dead_sawhorse") },
+    Block { id: 3802, name: "dead_balustrade_wood", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("dead_balustrade_wood") },
+    Block { id: 3803, name: "dead_balustrade_wood@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("dead_balustrade_wood") },
+    Block { id: 3804, name: "dead_balustrade_wood@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("dead_balustrade_wood") },
+    Block { id: 3805, name: "dead_balustrade_wood@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("balustrade_wood"), cat: "wood", drop: Some("dead_balustrade_wood") },
+    Block { id: 3806, name: "dead_picket_fence", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("dead_picket_fence") },
+    Block { id: 3807, name: "dead_picket_fence@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("dead_picket_fence") },
+    Block { id: 3808, name: "dead_picket_fence@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("dead_picket_fence") },
+    Block { id: 3809, name: "dead_picket_fence@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("picket_fence"), cat: "wood", drop: Some("dead_picket_fence") },
+    Block { id: 3810, name: "dead_garden_gate", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("dead_garden_gate") },
+    Block { id: 3811, name: "dead_garden_gate@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("dead_garden_gate") },
+    Block { id: 3812, name: "dead_garden_gate@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("dead_garden_gate") },
+    Block { id: 3813, name: "dead_garden_gate@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("garden_gate"), cat: "wood", drop: Some("dead_garden_gate") },
+    Block { id: 3814, name: "dead_shelf", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("dead_shelf") },
+    Block { id: 3815, name: "dead_shelf@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("dead_shelf") },
+    Block { id: 3816, name: "dead_shelf@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("dead_shelf") },
+    Block { id: 3817, name: "dead_shelf@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("shelf"), cat: "wood", drop: Some("dead_shelf") },
+    Block { id: 3818, name: "dead_wardrobe", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("dead_wardrobe") },
+    Block { id: 3819, name: "dead_wardrobe@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("dead_wardrobe") },
+    Block { id: 3820, name: "dead_wardrobe@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("dead_wardrobe") },
+    Block { id: 3821, name: "dead_wardrobe@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wardrobe"), cat: "wood", drop: Some("dead_wardrobe") },
+    Block { id: 3822, name: "dead_dresser", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("dead_dresser") },
+    Block { id: 3823, name: "dead_dresser@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("dead_dresser") },
+    Block { id: 3824, name: "dead_dresser@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("dead_dresser") },
+    Block { id: 3825, name: "dead_dresser@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("dresser"), cat: "wood", drop: Some("dead_dresser") },
+    Block { id: 3826, name: "dead_writing_desk", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("dead_writing_desk") },
+    Block { id: 3827, name: "dead_writing_desk@1", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("dead_writing_desk") },
+    Block { id: 3828, name: "dead_writing_desk@2", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("dead_writing_desk") },
+    Block { id: 3829, name: "dead_writing_desk@3", shape: Shape::Deco, hardness: 0.6, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("writing_desk"), cat: "wood", drop: Some("dead_writing_desk") },
+    Block { id: 3830, name: "dead_wine_rack", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("dead_wine_rack") },
+    Block { id: 3831, name: "dead_wine_rack@1", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("dead_wine_rack") },
+    Block { id: 3832, name: "dead_wine_rack@2", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("dead_wine_rack") },
+    Block { id: 3833, name: "dead_wine_rack@3", shape: Shape::Deco, hardness: 0.8, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 0, tint: [1.0,1.0,1.0], model: Some("wine_rack"), cat: "wood", drop: Some("dead_wine_rack") },
+    Block { id: 3834, name: "legendary_chest", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 7, tint: [1.0,1.0,1.0], model: Some("legendary_chest"), cat: "wood", drop: Some("legendary_chest") },
+    Block { id: 3835, name: "legendary_chest_open", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 11, tint: [1.0,1.0,1.0], model: Some("legendary_chest_open"), cat: "wood", drop: Some("legendary_chest") },
+    Block { id: 3836, name: "legendary_chest@1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 7, tint: [1.0,1.0,1.0], model: Some("legendary_chest"), cat: "wood", drop: Some("legendary_chest") },
+    Block { id: 3837, name: "legendary_chest_open@1", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 11, tint: [1.0,1.0,1.0], model: Some("legendary_chest_open"), cat: "wood", drop: Some("legendary_chest") },
+    Block { id: 3838, name: "legendary_chest@2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 7, tint: [1.0,1.0,1.0], model: Some("legendary_chest"), cat: "wood", drop: Some("legendary_chest") },
+    Block { id: 3839, name: "legendary_chest_open@2", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 11, tint: [1.0,1.0,1.0], model: Some("legendary_chest_open"), cat: "wood", drop: Some("legendary_chest") },
+    Block { id: 3840, name: "legendary_chest@3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 7, tint: [1.0,1.0,1.0], model: Some("legendary_chest"), cat: "wood", drop: Some("legendary_chest") },
+    Block { id: 3841, name: "legendary_chest_open@3", shape: Shape::Deco, hardness: 2.5, faces: [0, 0, 0], dir_faces: [0, 0, 0, 0], grain: [0,0,0,0], solid: true, opaque: false, light: 11, tint: [1.0,1.0,1.0], model: Some("legendary_chest_open"), cat: "wood", drop: Some("legendary_chest") },
 ];
 
 #[allow(non_snake_case)]
@@ -5248,4 +6334,814 @@ pub mod B {
     pub const OCHRE_SANDSTONE_RIDGE_TOP_1: crate::blocks::Id = 2753;
     pub const OCHRE_SANDSTONE_PEAK: crate::blocks::Id = 2754;
     pub const OCHRE_SANDSTONE_PEAK_TOP: crate::blocks::Id = 2755;
+    pub const BIRCH_PLANKS_STAIRS: crate::blocks::Id = 2756;
+    pub const BIRCH_PLANKS_STAIRS_1: crate::blocks::Id = 2757;
+    pub const BIRCH_PLANKS_STAIRS_2: crate::blocks::Id = 2758;
+    pub const BIRCH_PLANKS_STAIRS_3: crate::blocks::Id = 2759;
+    pub const BIRCH_PLANKS_STAIRS_TOP: crate::blocks::Id = 2760;
+    pub const BIRCH_PLANKS_STAIRS_TOP_1: crate::blocks::Id = 2761;
+    pub const BIRCH_PLANKS_STAIRS_TOP_2: crate::blocks::Id = 2762;
+    pub const BIRCH_PLANKS_STAIRS_TOP_3: crate::blocks::Id = 2763;
+    pub const BIRCH_PLANKS_SLAB: crate::blocks::Id = 2764;
+    pub const BIRCH_PLANKS_SLAB_TOP: crate::blocks::Id = 2765;
+    pub const BIRCH_PLANKS_VSLAB: crate::blocks::Id = 2766;
+    pub const BIRCH_PLANKS_VSLAB_1: crate::blocks::Id = 2767;
+    pub const BIRCH_PLANKS_VSLAB_2: crate::blocks::Id = 2768;
+    pub const BIRCH_PLANKS_VSLAB_3: crate::blocks::Id = 2769;
+    pub const BIRCH_PLANKS_SLOPE: crate::blocks::Id = 2770;
+    pub const BIRCH_PLANKS_SLOPE_1: crate::blocks::Id = 2771;
+    pub const BIRCH_PLANKS_SLOPE_2: crate::blocks::Id = 2772;
+    pub const BIRCH_PLANKS_SLOPE_3: crate::blocks::Id = 2773;
+    pub const BIRCH_PLANKS_SLOPE_TOP: crate::blocks::Id = 2774;
+    pub const BIRCH_PLANKS_SLOPE_TOP_1: crate::blocks::Id = 2775;
+    pub const BIRCH_PLANKS_SLOPE_TOP_2: crate::blocks::Id = 2776;
+    pub const BIRCH_PLANKS_SLOPE_TOP_3: crate::blocks::Id = 2777;
+    pub const BIRCH_PLANKS_CORNER: crate::blocks::Id = 2778;
+    pub const BIRCH_PLANKS_CORNER_1: crate::blocks::Id = 2779;
+    pub const BIRCH_PLANKS_CORNER_2: crate::blocks::Id = 2780;
+    pub const BIRCH_PLANKS_CORNER_3: crate::blocks::Id = 2781;
+    pub const BIRCH_PLANKS_CORNER_TOP: crate::blocks::Id = 2782;
+    pub const BIRCH_PLANKS_CORNER_TOP_1: crate::blocks::Id = 2783;
+    pub const BIRCH_PLANKS_CORNER_TOP_2: crate::blocks::Id = 2784;
+    pub const BIRCH_PLANKS_CORNER_TOP_3: crate::blocks::Id = 2785;
+    pub const BIRCH_PLANKS_VALLEY: crate::blocks::Id = 2786;
+    pub const BIRCH_PLANKS_VALLEY_1: crate::blocks::Id = 2787;
+    pub const BIRCH_PLANKS_VALLEY_2: crate::blocks::Id = 2788;
+    pub const BIRCH_PLANKS_VALLEY_3: crate::blocks::Id = 2789;
+    pub const BIRCH_PLANKS_VALLEY_TOP: crate::blocks::Id = 2790;
+    pub const BIRCH_PLANKS_VALLEY_TOP_1: crate::blocks::Id = 2791;
+    pub const BIRCH_PLANKS_VALLEY_TOP_2: crate::blocks::Id = 2792;
+    pub const BIRCH_PLANKS_VALLEY_TOP_3: crate::blocks::Id = 2793;
+    pub const BIRCH_PLANKS_RIDGE: crate::blocks::Id = 2794;
+    pub const BIRCH_PLANKS_RIDGE_1: crate::blocks::Id = 2795;
+    pub const BIRCH_PLANKS_RIDGE_TOP: crate::blocks::Id = 2796;
+    pub const BIRCH_PLANKS_RIDGE_TOP_1: crate::blocks::Id = 2797;
+    pub const BIRCH_PLANKS_PEAK: crate::blocks::Id = 2798;
+    pub const BIRCH_PLANKS_PEAK_TOP: crate::blocks::Id = 2799;
+    pub const BIRCH_PLANKS_SILL: crate::blocks::Id = 2800;
+    pub const BIRCH_PLANKS_SILL_TOP: crate::blocks::Id = 2801;
+    pub const BIRCH_PLANKS_CLADDING: crate::blocks::Id = 2802;
+    pub const BIRCH_PLANKS_PILASTER: crate::blocks::Id = 2803;
+    pub const BIRCH_PLANKS_QUOIN: crate::blocks::Id = 2804;
+    pub const BIRCH_PLANKS_CLADDING_1: crate::blocks::Id = 2805;
+    pub const BIRCH_PLANKS_PILASTER_1: crate::blocks::Id = 2806;
+    pub const BIRCH_PLANKS_QUOIN_1: crate::blocks::Id = 2807;
+    pub const BIRCH_PLANKS_CLADDING_2: crate::blocks::Id = 2808;
+    pub const BIRCH_PLANKS_PILASTER_2: crate::blocks::Id = 2809;
+    pub const BIRCH_PLANKS_QUOIN_2: crate::blocks::Id = 2810;
+    pub const BIRCH_PLANKS_CLADDING_3: crate::blocks::Id = 2811;
+    pub const BIRCH_PLANKS_PILASTER_3: crate::blocks::Id = 2812;
+    pub const BIRCH_PLANKS_QUOIN_3: crate::blocks::Id = 2813;
+    pub const BIRCH_PLANKS_MOULDING: crate::blocks::Id = 2814;
+    pub const BIRCH_PLANKS_FILLET: crate::blocks::Id = 2815;
+    pub const BIRCH_PLANKS_NUB: crate::blocks::Id = 2816;
+    pub const BIRCH_PLANKS_MOULDING_1: crate::blocks::Id = 2817;
+    pub const BIRCH_PLANKS_FILLET_1: crate::blocks::Id = 2818;
+    pub const BIRCH_PLANKS_NUB_1: crate::blocks::Id = 2819;
+    pub const BIRCH_PLANKS_MOULDING_2: crate::blocks::Id = 2820;
+    pub const BIRCH_PLANKS_FILLET_2: crate::blocks::Id = 2821;
+    pub const BIRCH_PLANKS_NUB_2: crate::blocks::Id = 2822;
+    pub const BIRCH_PLANKS_MOULDING_3: crate::blocks::Id = 2823;
+    pub const BIRCH_PLANKS_FILLET_3: crate::blocks::Id = 2824;
+    pub const BIRCH_PLANKS_NUB_3: crate::blocks::Id = 2825;
+    pub const BIRCH_PLANKS_MOULDING_TOP: crate::blocks::Id = 2826;
+    pub const BIRCH_PLANKS_FILLET_TOP: crate::blocks::Id = 2827;
+    pub const BIRCH_PLANKS_NUB_TOP: crate::blocks::Id = 2828;
+    pub const BIRCH_PLANKS_MOULDING_TOP_1: crate::blocks::Id = 2829;
+    pub const BIRCH_PLANKS_FILLET_TOP_1: crate::blocks::Id = 2830;
+    pub const BIRCH_PLANKS_NUB_TOP_1: crate::blocks::Id = 2831;
+    pub const BIRCH_PLANKS_MOULDING_TOP_2: crate::blocks::Id = 2832;
+    pub const BIRCH_PLANKS_FILLET_TOP_2: crate::blocks::Id = 2833;
+    pub const BIRCH_PLANKS_NUB_TOP_2: crate::blocks::Id = 2834;
+    pub const BIRCH_PLANKS_MOULDING_TOP_3: crate::blocks::Id = 2835;
+    pub const BIRCH_PLANKS_FILLET_TOP_3: crate::blocks::Id = 2836;
+    pub const BIRCH_PLANKS_NUB_TOP_3: crate::blocks::Id = 2837;
+    pub const BIRCH_PLANKS_COLUMN: crate::blocks::Id = 2838;
+    pub const BIRCH_FENCE: crate::blocks::Id = 2839;
+    pub const BIRCH_CHEST: crate::blocks::Id = 2840;
+    pub const BIRCH_DOOR: crate::blocks::Id = 2841;
+    pub const BIRCH_DOOR_001: crate::blocks::Id = 2842;
+    pub const BIRCH_DOOR_010: crate::blocks::Id = 2843;
+    pub const BIRCH_DOOR_011: crate::blocks::Id = 2844;
+    pub const BIRCH_DOOR_100: crate::blocks::Id = 2845;
+    pub const BIRCH_DOOR_101: crate::blocks::Id = 2846;
+    pub const BIRCH_DOOR_110: crate::blocks::Id = 2847;
+    pub const BIRCH_DOOR_111: crate::blocks::Id = 2848;
+    pub const BIRCH_DOOR_200: crate::blocks::Id = 2849;
+    pub const BIRCH_DOOR_201: crate::blocks::Id = 2850;
+    pub const BIRCH_DOOR_210: crate::blocks::Id = 2851;
+    pub const BIRCH_DOOR_211: crate::blocks::Id = 2852;
+    pub const BIRCH_DOOR_300: crate::blocks::Id = 2853;
+    pub const BIRCH_DOOR_301: crate::blocks::Id = 2854;
+    pub const BIRCH_DOOR_310: crate::blocks::Id = 2855;
+    pub const BIRCH_DOOR_311: crate::blocks::Id = 2856;
+    pub const BIRCH_TRAPDOOR: crate::blocks::Id = 2857;
+    pub const BIRCH_TRAPDOOR_1: crate::blocks::Id = 2858;
+    pub const BIRCH_TRAPDOOR_2: crate::blocks::Id = 2859;
+    pub const BIRCH_TRAPDOOR_3: crate::blocks::Id = 2860;
+    pub const BIRCH_TRAPDOOR_OPEN: crate::blocks::Id = 2861;
+    pub const BIRCH_TRAPDOOR_OPEN_1: crate::blocks::Id = 2862;
+    pub const BIRCH_TRAPDOOR_OPEN_2: crate::blocks::Id = 2863;
+    pub const BIRCH_TRAPDOOR_OPEN_3: crate::blocks::Id = 2864;
+    pub const BIRCH_SHUTTER: crate::blocks::Id = 2865;
+    pub const BIRCH_SHUTTER_1: crate::blocks::Id = 2866;
+    pub const BIRCH_SHUTTER_2: crate::blocks::Id = 2867;
+    pub const BIRCH_SHUTTER_3: crate::blocks::Id = 2868;
+    pub const BIRCH_SHUTTER_OPEN: crate::blocks::Id = 2869;
+    pub const BIRCH_SHUTTER_OPEN_1: crate::blocks::Id = 2870;
+    pub const BIRCH_SHUTTER_OPEN_2: crate::blocks::Id = 2871;
+    pub const BIRCH_SHUTTER_OPEN_3: crate::blocks::Id = 2872;
+    pub const BIRCH_CHAIR: crate::blocks::Id = 2873;
+    pub const BIRCH_BENCH: crate::blocks::Id = 2877;
+    pub const BIRCH_ARMCHAIR: crate::blocks::Id = 2881;
+    pub const BIRCH_CUPBOARD: crate::blocks::Id = 2885;
+    pub const BIRCH_TABLE: crate::blocks::Id = 2889;
+    pub const BIRCH_ROUND_TABLE: crate::blocks::Id = 2890;
+    pub const BIRCH_STOOL: crate::blocks::Id = 2891;
+    pub const BIRCH_CHEST_OPEN: crate::blocks::Id = 2892;
+    pub const BIRCH_SAWHORSE: crate::blocks::Id = 2899;
+    pub const BIRCH_BALUSTRADE_WOOD: crate::blocks::Id = 2903;
+    pub const BIRCH_PICKET_FENCE: crate::blocks::Id = 2907;
+    pub const BIRCH_GARDEN_GATE: crate::blocks::Id = 2911;
+    pub const BIRCH_SHELF: crate::blocks::Id = 2915;
+    pub const BIRCH_WARDROBE: crate::blocks::Id = 2919;
+    pub const BIRCH_DRESSER: crate::blocks::Id = 2923;
+    pub const BIRCH_WRITING_DESK: crate::blocks::Id = 2927;
+    pub const BIRCH_WINE_RACK: crate::blocks::Id = 2931;
+    pub const SPRUCE_PLANKS_STAIRS: crate::blocks::Id = 2935;
+    pub const SPRUCE_PLANKS_STAIRS_1: crate::blocks::Id = 2936;
+    pub const SPRUCE_PLANKS_STAIRS_2: crate::blocks::Id = 2937;
+    pub const SPRUCE_PLANKS_STAIRS_3: crate::blocks::Id = 2938;
+    pub const SPRUCE_PLANKS_STAIRS_TOP: crate::blocks::Id = 2939;
+    pub const SPRUCE_PLANKS_STAIRS_TOP_1: crate::blocks::Id = 2940;
+    pub const SPRUCE_PLANKS_STAIRS_TOP_2: crate::blocks::Id = 2941;
+    pub const SPRUCE_PLANKS_STAIRS_TOP_3: crate::blocks::Id = 2942;
+    pub const SPRUCE_PLANKS_SLAB: crate::blocks::Id = 2943;
+    pub const SPRUCE_PLANKS_SLAB_TOP: crate::blocks::Id = 2944;
+    pub const SPRUCE_PLANKS_VSLAB: crate::blocks::Id = 2945;
+    pub const SPRUCE_PLANKS_VSLAB_1: crate::blocks::Id = 2946;
+    pub const SPRUCE_PLANKS_VSLAB_2: crate::blocks::Id = 2947;
+    pub const SPRUCE_PLANKS_VSLAB_3: crate::blocks::Id = 2948;
+    pub const SPRUCE_PLANKS_SLOPE: crate::blocks::Id = 2949;
+    pub const SPRUCE_PLANKS_SLOPE_1: crate::blocks::Id = 2950;
+    pub const SPRUCE_PLANKS_SLOPE_2: crate::blocks::Id = 2951;
+    pub const SPRUCE_PLANKS_SLOPE_3: crate::blocks::Id = 2952;
+    pub const SPRUCE_PLANKS_SLOPE_TOP: crate::blocks::Id = 2953;
+    pub const SPRUCE_PLANKS_SLOPE_TOP_1: crate::blocks::Id = 2954;
+    pub const SPRUCE_PLANKS_SLOPE_TOP_2: crate::blocks::Id = 2955;
+    pub const SPRUCE_PLANKS_SLOPE_TOP_3: crate::blocks::Id = 2956;
+    pub const SPRUCE_PLANKS_CORNER: crate::blocks::Id = 2957;
+    pub const SPRUCE_PLANKS_CORNER_1: crate::blocks::Id = 2958;
+    pub const SPRUCE_PLANKS_CORNER_2: crate::blocks::Id = 2959;
+    pub const SPRUCE_PLANKS_CORNER_3: crate::blocks::Id = 2960;
+    pub const SPRUCE_PLANKS_CORNER_TOP: crate::blocks::Id = 2961;
+    pub const SPRUCE_PLANKS_CORNER_TOP_1: crate::blocks::Id = 2962;
+    pub const SPRUCE_PLANKS_CORNER_TOP_2: crate::blocks::Id = 2963;
+    pub const SPRUCE_PLANKS_CORNER_TOP_3: crate::blocks::Id = 2964;
+    pub const SPRUCE_PLANKS_VALLEY: crate::blocks::Id = 2965;
+    pub const SPRUCE_PLANKS_VALLEY_1: crate::blocks::Id = 2966;
+    pub const SPRUCE_PLANKS_VALLEY_2: crate::blocks::Id = 2967;
+    pub const SPRUCE_PLANKS_VALLEY_3: crate::blocks::Id = 2968;
+    pub const SPRUCE_PLANKS_VALLEY_TOP: crate::blocks::Id = 2969;
+    pub const SPRUCE_PLANKS_VALLEY_TOP_1: crate::blocks::Id = 2970;
+    pub const SPRUCE_PLANKS_VALLEY_TOP_2: crate::blocks::Id = 2971;
+    pub const SPRUCE_PLANKS_VALLEY_TOP_3: crate::blocks::Id = 2972;
+    pub const SPRUCE_PLANKS_RIDGE: crate::blocks::Id = 2973;
+    pub const SPRUCE_PLANKS_RIDGE_1: crate::blocks::Id = 2974;
+    pub const SPRUCE_PLANKS_RIDGE_TOP: crate::blocks::Id = 2975;
+    pub const SPRUCE_PLANKS_RIDGE_TOP_1: crate::blocks::Id = 2976;
+    pub const SPRUCE_PLANKS_PEAK: crate::blocks::Id = 2977;
+    pub const SPRUCE_PLANKS_PEAK_TOP: crate::blocks::Id = 2978;
+    pub const SPRUCE_PLANKS_SILL: crate::blocks::Id = 2979;
+    pub const SPRUCE_PLANKS_SILL_TOP: crate::blocks::Id = 2980;
+    pub const SPRUCE_PLANKS_CLADDING: crate::blocks::Id = 2981;
+    pub const SPRUCE_PLANKS_PILASTER: crate::blocks::Id = 2982;
+    pub const SPRUCE_PLANKS_QUOIN: crate::blocks::Id = 2983;
+    pub const SPRUCE_PLANKS_CLADDING_1: crate::blocks::Id = 2984;
+    pub const SPRUCE_PLANKS_PILASTER_1: crate::blocks::Id = 2985;
+    pub const SPRUCE_PLANKS_QUOIN_1: crate::blocks::Id = 2986;
+    pub const SPRUCE_PLANKS_CLADDING_2: crate::blocks::Id = 2987;
+    pub const SPRUCE_PLANKS_PILASTER_2: crate::blocks::Id = 2988;
+    pub const SPRUCE_PLANKS_QUOIN_2: crate::blocks::Id = 2989;
+    pub const SPRUCE_PLANKS_CLADDING_3: crate::blocks::Id = 2990;
+    pub const SPRUCE_PLANKS_PILASTER_3: crate::blocks::Id = 2991;
+    pub const SPRUCE_PLANKS_QUOIN_3: crate::blocks::Id = 2992;
+    pub const SPRUCE_PLANKS_MOULDING: crate::blocks::Id = 2993;
+    pub const SPRUCE_PLANKS_FILLET: crate::blocks::Id = 2994;
+    pub const SPRUCE_PLANKS_NUB: crate::blocks::Id = 2995;
+    pub const SPRUCE_PLANKS_MOULDING_1: crate::blocks::Id = 2996;
+    pub const SPRUCE_PLANKS_FILLET_1: crate::blocks::Id = 2997;
+    pub const SPRUCE_PLANKS_NUB_1: crate::blocks::Id = 2998;
+    pub const SPRUCE_PLANKS_MOULDING_2: crate::blocks::Id = 2999;
+    pub const SPRUCE_PLANKS_FILLET_2: crate::blocks::Id = 3000;
+    pub const SPRUCE_PLANKS_NUB_2: crate::blocks::Id = 3001;
+    pub const SPRUCE_PLANKS_MOULDING_3: crate::blocks::Id = 3002;
+    pub const SPRUCE_PLANKS_FILLET_3: crate::blocks::Id = 3003;
+    pub const SPRUCE_PLANKS_NUB_3: crate::blocks::Id = 3004;
+    pub const SPRUCE_PLANKS_MOULDING_TOP: crate::blocks::Id = 3005;
+    pub const SPRUCE_PLANKS_FILLET_TOP: crate::blocks::Id = 3006;
+    pub const SPRUCE_PLANKS_NUB_TOP: crate::blocks::Id = 3007;
+    pub const SPRUCE_PLANKS_MOULDING_TOP_1: crate::blocks::Id = 3008;
+    pub const SPRUCE_PLANKS_FILLET_TOP_1: crate::blocks::Id = 3009;
+    pub const SPRUCE_PLANKS_NUB_TOP_1: crate::blocks::Id = 3010;
+    pub const SPRUCE_PLANKS_MOULDING_TOP_2: crate::blocks::Id = 3011;
+    pub const SPRUCE_PLANKS_FILLET_TOP_2: crate::blocks::Id = 3012;
+    pub const SPRUCE_PLANKS_NUB_TOP_2: crate::blocks::Id = 3013;
+    pub const SPRUCE_PLANKS_MOULDING_TOP_3: crate::blocks::Id = 3014;
+    pub const SPRUCE_PLANKS_FILLET_TOP_3: crate::blocks::Id = 3015;
+    pub const SPRUCE_PLANKS_NUB_TOP_3: crate::blocks::Id = 3016;
+    pub const SPRUCE_PLANKS_COLUMN: crate::blocks::Id = 3017;
+    pub const SPRUCE_FENCE: crate::blocks::Id = 3018;
+    pub const SPRUCE_CHEST: crate::blocks::Id = 3019;
+    pub const SPRUCE_DOOR: crate::blocks::Id = 3020;
+    pub const SPRUCE_DOOR_001: crate::blocks::Id = 3021;
+    pub const SPRUCE_DOOR_010: crate::blocks::Id = 3022;
+    pub const SPRUCE_DOOR_011: crate::blocks::Id = 3023;
+    pub const SPRUCE_DOOR_100: crate::blocks::Id = 3024;
+    pub const SPRUCE_DOOR_101: crate::blocks::Id = 3025;
+    pub const SPRUCE_DOOR_110: crate::blocks::Id = 3026;
+    pub const SPRUCE_DOOR_111: crate::blocks::Id = 3027;
+    pub const SPRUCE_DOOR_200: crate::blocks::Id = 3028;
+    pub const SPRUCE_DOOR_201: crate::blocks::Id = 3029;
+    pub const SPRUCE_DOOR_210: crate::blocks::Id = 3030;
+    pub const SPRUCE_DOOR_211: crate::blocks::Id = 3031;
+    pub const SPRUCE_DOOR_300: crate::blocks::Id = 3032;
+    pub const SPRUCE_DOOR_301: crate::blocks::Id = 3033;
+    pub const SPRUCE_DOOR_310: crate::blocks::Id = 3034;
+    pub const SPRUCE_DOOR_311: crate::blocks::Id = 3035;
+    pub const SPRUCE_TRAPDOOR: crate::blocks::Id = 3036;
+    pub const SPRUCE_TRAPDOOR_1: crate::blocks::Id = 3037;
+    pub const SPRUCE_TRAPDOOR_2: crate::blocks::Id = 3038;
+    pub const SPRUCE_TRAPDOOR_3: crate::blocks::Id = 3039;
+    pub const SPRUCE_TRAPDOOR_OPEN: crate::blocks::Id = 3040;
+    pub const SPRUCE_TRAPDOOR_OPEN_1: crate::blocks::Id = 3041;
+    pub const SPRUCE_TRAPDOOR_OPEN_2: crate::blocks::Id = 3042;
+    pub const SPRUCE_TRAPDOOR_OPEN_3: crate::blocks::Id = 3043;
+    pub const SPRUCE_SHUTTER: crate::blocks::Id = 3044;
+    pub const SPRUCE_SHUTTER_1: crate::blocks::Id = 3045;
+    pub const SPRUCE_SHUTTER_2: crate::blocks::Id = 3046;
+    pub const SPRUCE_SHUTTER_3: crate::blocks::Id = 3047;
+    pub const SPRUCE_SHUTTER_OPEN: crate::blocks::Id = 3048;
+    pub const SPRUCE_SHUTTER_OPEN_1: crate::blocks::Id = 3049;
+    pub const SPRUCE_SHUTTER_OPEN_2: crate::blocks::Id = 3050;
+    pub const SPRUCE_SHUTTER_OPEN_3: crate::blocks::Id = 3051;
+    pub const SPRUCE_CHAIR: crate::blocks::Id = 3052;
+    pub const SPRUCE_BENCH: crate::blocks::Id = 3056;
+    pub const SPRUCE_ARMCHAIR: crate::blocks::Id = 3060;
+    pub const SPRUCE_CUPBOARD: crate::blocks::Id = 3064;
+    pub const SPRUCE_TABLE: crate::blocks::Id = 3068;
+    pub const SPRUCE_ROUND_TABLE: crate::blocks::Id = 3069;
+    pub const SPRUCE_STOOL: crate::blocks::Id = 3070;
+    pub const SPRUCE_CHEST_OPEN: crate::blocks::Id = 3071;
+    pub const SPRUCE_SAWHORSE: crate::blocks::Id = 3078;
+    pub const SPRUCE_BALUSTRADE_WOOD: crate::blocks::Id = 3082;
+    pub const SPRUCE_PICKET_FENCE: crate::blocks::Id = 3086;
+    pub const SPRUCE_GARDEN_GATE: crate::blocks::Id = 3090;
+    pub const SPRUCE_SHELF: crate::blocks::Id = 3094;
+    pub const SPRUCE_WARDROBE: crate::blocks::Id = 3098;
+    pub const SPRUCE_DRESSER: crate::blocks::Id = 3102;
+    pub const SPRUCE_WRITING_DESK: crate::blocks::Id = 3106;
+    pub const SPRUCE_WINE_RACK: crate::blocks::Id = 3110;
+    pub const BEECH_PLANKS: crate::blocks::Id = 3114;
+    pub const BEECH_PLANKS_STAIRS: crate::blocks::Id = 3115;
+    pub const BEECH_PLANKS_STAIRS_1: crate::blocks::Id = 3116;
+    pub const BEECH_PLANKS_STAIRS_2: crate::blocks::Id = 3117;
+    pub const BEECH_PLANKS_STAIRS_3: crate::blocks::Id = 3118;
+    pub const BEECH_PLANKS_STAIRS_TOP: crate::blocks::Id = 3119;
+    pub const BEECH_PLANKS_STAIRS_TOP_1: crate::blocks::Id = 3120;
+    pub const BEECH_PLANKS_STAIRS_TOP_2: crate::blocks::Id = 3121;
+    pub const BEECH_PLANKS_STAIRS_TOP_3: crate::blocks::Id = 3122;
+    pub const BEECH_PLANKS_SLAB: crate::blocks::Id = 3123;
+    pub const BEECH_PLANKS_SLAB_TOP: crate::blocks::Id = 3124;
+    pub const BEECH_PLANKS_VSLAB: crate::blocks::Id = 3125;
+    pub const BEECH_PLANKS_VSLAB_1: crate::blocks::Id = 3126;
+    pub const BEECH_PLANKS_VSLAB_2: crate::blocks::Id = 3127;
+    pub const BEECH_PLANKS_VSLAB_3: crate::blocks::Id = 3128;
+    pub const BEECH_PLANKS_SLOPE: crate::blocks::Id = 3129;
+    pub const BEECH_PLANKS_SLOPE_1: crate::blocks::Id = 3130;
+    pub const BEECH_PLANKS_SLOPE_2: crate::blocks::Id = 3131;
+    pub const BEECH_PLANKS_SLOPE_3: crate::blocks::Id = 3132;
+    pub const BEECH_PLANKS_SLOPE_TOP: crate::blocks::Id = 3133;
+    pub const BEECH_PLANKS_SLOPE_TOP_1: crate::blocks::Id = 3134;
+    pub const BEECH_PLANKS_SLOPE_TOP_2: crate::blocks::Id = 3135;
+    pub const BEECH_PLANKS_SLOPE_TOP_3: crate::blocks::Id = 3136;
+    pub const BEECH_PLANKS_CORNER: crate::blocks::Id = 3137;
+    pub const BEECH_PLANKS_CORNER_1: crate::blocks::Id = 3138;
+    pub const BEECH_PLANKS_CORNER_2: crate::blocks::Id = 3139;
+    pub const BEECH_PLANKS_CORNER_3: crate::blocks::Id = 3140;
+    pub const BEECH_PLANKS_CORNER_TOP: crate::blocks::Id = 3141;
+    pub const BEECH_PLANKS_CORNER_TOP_1: crate::blocks::Id = 3142;
+    pub const BEECH_PLANKS_CORNER_TOP_2: crate::blocks::Id = 3143;
+    pub const BEECH_PLANKS_CORNER_TOP_3: crate::blocks::Id = 3144;
+    pub const BEECH_PLANKS_VALLEY: crate::blocks::Id = 3145;
+    pub const BEECH_PLANKS_VALLEY_1: crate::blocks::Id = 3146;
+    pub const BEECH_PLANKS_VALLEY_2: crate::blocks::Id = 3147;
+    pub const BEECH_PLANKS_VALLEY_3: crate::blocks::Id = 3148;
+    pub const BEECH_PLANKS_VALLEY_TOP: crate::blocks::Id = 3149;
+    pub const BEECH_PLANKS_VALLEY_TOP_1: crate::blocks::Id = 3150;
+    pub const BEECH_PLANKS_VALLEY_TOP_2: crate::blocks::Id = 3151;
+    pub const BEECH_PLANKS_VALLEY_TOP_3: crate::blocks::Id = 3152;
+    pub const BEECH_PLANKS_RIDGE: crate::blocks::Id = 3153;
+    pub const BEECH_PLANKS_RIDGE_1: crate::blocks::Id = 3154;
+    pub const BEECH_PLANKS_RIDGE_TOP: crate::blocks::Id = 3155;
+    pub const BEECH_PLANKS_RIDGE_TOP_1: crate::blocks::Id = 3156;
+    pub const BEECH_PLANKS_PEAK: crate::blocks::Id = 3157;
+    pub const BEECH_PLANKS_PEAK_TOP: crate::blocks::Id = 3158;
+    pub const BEECH_PLANKS_SILL: crate::blocks::Id = 3159;
+    pub const BEECH_PLANKS_SILL_TOP: crate::blocks::Id = 3160;
+    pub const BEECH_PLANKS_CLADDING: crate::blocks::Id = 3161;
+    pub const BEECH_PLANKS_PILASTER: crate::blocks::Id = 3162;
+    pub const BEECH_PLANKS_QUOIN: crate::blocks::Id = 3163;
+    pub const BEECH_PLANKS_CLADDING_1: crate::blocks::Id = 3164;
+    pub const BEECH_PLANKS_PILASTER_1: crate::blocks::Id = 3165;
+    pub const BEECH_PLANKS_QUOIN_1: crate::blocks::Id = 3166;
+    pub const BEECH_PLANKS_CLADDING_2: crate::blocks::Id = 3167;
+    pub const BEECH_PLANKS_PILASTER_2: crate::blocks::Id = 3168;
+    pub const BEECH_PLANKS_QUOIN_2: crate::blocks::Id = 3169;
+    pub const BEECH_PLANKS_CLADDING_3: crate::blocks::Id = 3170;
+    pub const BEECH_PLANKS_PILASTER_3: crate::blocks::Id = 3171;
+    pub const BEECH_PLANKS_QUOIN_3: crate::blocks::Id = 3172;
+    pub const BEECH_PLANKS_MOULDING: crate::blocks::Id = 3173;
+    pub const BEECH_PLANKS_FILLET: crate::blocks::Id = 3174;
+    pub const BEECH_PLANKS_NUB: crate::blocks::Id = 3175;
+    pub const BEECH_PLANKS_MOULDING_1: crate::blocks::Id = 3176;
+    pub const BEECH_PLANKS_FILLET_1: crate::blocks::Id = 3177;
+    pub const BEECH_PLANKS_NUB_1: crate::blocks::Id = 3178;
+    pub const BEECH_PLANKS_MOULDING_2: crate::blocks::Id = 3179;
+    pub const BEECH_PLANKS_FILLET_2: crate::blocks::Id = 3180;
+    pub const BEECH_PLANKS_NUB_2: crate::blocks::Id = 3181;
+    pub const BEECH_PLANKS_MOULDING_3: crate::blocks::Id = 3182;
+    pub const BEECH_PLANKS_FILLET_3: crate::blocks::Id = 3183;
+    pub const BEECH_PLANKS_NUB_3: crate::blocks::Id = 3184;
+    pub const BEECH_PLANKS_MOULDING_TOP: crate::blocks::Id = 3185;
+    pub const BEECH_PLANKS_FILLET_TOP: crate::blocks::Id = 3186;
+    pub const BEECH_PLANKS_NUB_TOP: crate::blocks::Id = 3187;
+    pub const BEECH_PLANKS_MOULDING_TOP_1: crate::blocks::Id = 3188;
+    pub const BEECH_PLANKS_FILLET_TOP_1: crate::blocks::Id = 3189;
+    pub const BEECH_PLANKS_NUB_TOP_1: crate::blocks::Id = 3190;
+    pub const BEECH_PLANKS_MOULDING_TOP_2: crate::blocks::Id = 3191;
+    pub const BEECH_PLANKS_FILLET_TOP_2: crate::blocks::Id = 3192;
+    pub const BEECH_PLANKS_NUB_TOP_2: crate::blocks::Id = 3193;
+    pub const BEECH_PLANKS_MOULDING_TOP_3: crate::blocks::Id = 3194;
+    pub const BEECH_PLANKS_FILLET_TOP_3: crate::blocks::Id = 3195;
+    pub const BEECH_PLANKS_NUB_TOP_3: crate::blocks::Id = 3196;
+    pub const BEECH_PLANKS_COLUMN: crate::blocks::Id = 3197;
+    pub const BEECH_FENCE: crate::blocks::Id = 3198;
+    pub const BEECH_CHEST: crate::blocks::Id = 3199;
+    pub const BEECH_DOOR: crate::blocks::Id = 3200;
+    pub const BEECH_DOOR_001: crate::blocks::Id = 3201;
+    pub const BEECH_DOOR_010: crate::blocks::Id = 3202;
+    pub const BEECH_DOOR_011: crate::blocks::Id = 3203;
+    pub const BEECH_DOOR_100: crate::blocks::Id = 3204;
+    pub const BEECH_DOOR_101: crate::blocks::Id = 3205;
+    pub const BEECH_DOOR_110: crate::blocks::Id = 3206;
+    pub const BEECH_DOOR_111: crate::blocks::Id = 3207;
+    pub const BEECH_DOOR_200: crate::blocks::Id = 3208;
+    pub const BEECH_DOOR_201: crate::blocks::Id = 3209;
+    pub const BEECH_DOOR_210: crate::blocks::Id = 3210;
+    pub const BEECH_DOOR_211: crate::blocks::Id = 3211;
+    pub const BEECH_DOOR_300: crate::blocks::Id = 3212;
+    pub const BEECH_DOOR_301: crate::blocks::Id = 3213;
+    pub const BEECH_DOOR_310: crate::blocks::Id = 3214;
+    pub const BEECH_DOOR_311: crate::blocks::Id = 3215;
+    pub const BEECH_TRAPDOOR: crate::blocks::Id = 3216;
+    pub const BEECH_TRAPDOOR_1: crate::blocks::Id = 3217;
+    pub const BEECH_TRAPDOOR_2: crate::blocks::Id = 3218;
+    pub const BEECH_TRAPDOOR_3: crate::blocks::Id = 3219;
+    pub const BEECH_TRAPDOOR_OPEN: crate::blocks::Id = 3220;
+    pub const BEECH_TRAPDOOR_OPEN_1: crate::blocks::Id = 3221;
+    pub const BEECH_TRAPDOOR_OPEN_2: crate::blocks::Id = 3222;
+    pub const BEECH_TRAPDOOR_OPEN_3: crate::blocks::Id = 3223;
+    pub const BEECH_SHUTTER: crate::blocks::Id = 3224;
+    pub const BEECH_SHUTTER_1: crate::blocks::Id = 3225;
+    pub const BEECH_SHUTTER_2: crate::blocks::Id = 3226;
+    pub const BEECH_SHUTTER_3: crate::blocks::Id = 3227;
+    pub const BEECH_SHUTTER_OPEN: crate::blocks::Id = 3228;
+    pub const BEECH_SHUTTER_OPEN_1: crate::blocks::Id = 3229;
+    pub const BEECH_SHUTTER_OPEN_2: crate::blocks::Id = 3230;
+    pub const BEECH_SHUTTER_OPEN_3: crate::blocks::Id = 3231;
+    pub const BEECH_CHAIR: crate::blocks::Id = 3232;
+    pub const BEECH_BENCH: crate::blocks::Id = 3236;
+    pub const BEECH_ARMCHAIR: crate::blocks::Id = 3240;
+    pub const BEECH_CUPBOARD: crate::blocks::Id = 3244;
+    pub const BEECH_TABLE: crate::blocks::Id = 3248;
+    pub const BEECH_ROUND_TABLE: crate::blocks::Id = 3249;
+    pub const BEECH_STOOL: crate::blocks::Id = 3250;
+    pub const BEECH_CHEST_OPEN: crate::blocks::Id = 3251;
+    pub const BEECH_SAWHORSE: crate::blocks::Id = 3258;
+    pub const BEECH_BALUSTRADE_WOOD: crate::blocks::Id = 3262;
+    pub const BEECH_PICKET_FENCE: crate::blocks::Id = 3266;
+    pub const BEECH_GARDEN_GATE: crate::blocks::Id = 3270;
+    pub const BEECH_SHELF: crate::blocks::Id = 3274;
+    pub const BEECH_WARDROBE: crate::blocks::Id = 3278;
+    pub const BEECH_DRESSER: crate::blocks::Id = 3282;
+    pub const BEECH_WRITING_DESK: crate::blocks::Id = 3286;
+    pub const BEECH_WINE_RACK: crate::blocks::Id = 3290;
+    pub const ACACIA_PLANKS: crate::blocks::Id = 3294;
+    pub const ACACIA_PLANKS_STAIRS: crate::blocks::Id = 3295;
+    pub const ACACIA_PLANKS_STAIRS_1: crate::blocks::Id = 3296;
+    pub const ACACIA_PLANKS_STAIRS_2: crate::blocks::Id = 3297;
+    pub const ACACIA_PLANKS_STAIRS_3: crate::blocks::Id = 3298;
+    pub const ACACIA_PLANKS_STAIRS_TOP: crate::blocks::Id = 3299;
+    pub const ACACIA_PLANKS_STAIRS_TOP_1: crate::blocks::Id = 3300;
+    pub const ACACIA_PLANKS_STAIRS_TOP_2: crate::blocks::Id = 3301;
+    pub const ACACIA_PLANKS_STAIRS_TOP_3: crate::blocks::Id = 3302;
+    pub const ACACIA_PLANKS_SLAB: crate::blocks::Id = 3303;
+    pub const ACACIA_PLANKS_SLAB_TOP: crate::blocks::Id = 3304;
+    pub const ACACIA_PLANKS_VSLAB: crate::blocks::Id = 3305;
+    pub const ACACIA_PLANKS_VSLAB_1: crate::blocks::Id = 3306;
+    pub const ACACIA_PLANKS_VSLAB_2: crate::blocks::Id = 3307;
+    pub const ACACIA_PLANKS_VSLAB_3: crate::blocks::Id = 3308;
+    pub const ACACIA_PLANKS_SLOPE: crate::blocks::Id = 3309;
+    pub const ACACIA_PLANKS_SLOPE_1: crate::blocks::Id = 3310;
+    pub const ACACIA_PLANKS_SLOPE_2: crate::blocks::Id = 3311;
+    pub const ACACIA_PLANKS_SLOPE_3: crate::blocks::Id = 3312;
+    pub const ACACIA_PLANKS_SLOPE_TOP: crate::blocks::Id = 3313;
+    pub const ACACIA_PLANKS_SLOPE_TOP_1: crate::blocks::Id = 3314;
+    pub const ACACIA_PLANKS_SLOPE_TOP_2: crate::blocks::Id = 3315;
+    pub const ACACIA_PLANKS_SLOPE_TOP_3: crate::blocks::Id = 3316;
+    pub const ACACIA_PLANKS_CORNER: crate::blocks::Id = 3317;
+    pub const ACACIA_PLANKS_CORNER_1: crate::blocks::Id = 3318;
+    pub const ACACIA_PLANKS_CORNER_2: crate::blocks::Id = 3319;
+    pub const ACACIA_PLANKS_CORNER_3: crate::blocks::Id = 3320;
+    pub const ACACIA_PLANKS_CORNER_TOP: crate::blocks::Id = 3321;
+    pub const ACACIA_PLANKS_CORNER_TOP_1: crate::blocks::Id = 3322;
+    pub const ACACIA_PLANKS_CORNER_TOP_2: crate::blocks::Id = 3323;
+    pub const ACACIA_PLANKS_CORNER_TOP_3: crate::blocks::Id = 3324;
+    pub const ACACIA_PLANKS_VALLEY: crate::blocks::Id = 3325;
+    pub const ACACIA_PLANKS_VALLEY_1: crate::blocks::Id = 3326;
+    pub const ACACIA_PLANKS_VALLEY_2: crate::blocks::Id = 3327;
+    pub const ACACIA_PLANKS_VALLEY_3: crate::blocks::Id = 3328;
+    pub const ACACIA_PLANKS_VALLEY_TOP: crate::blocks::Id = 3329;
+    pub const ACACIA_PLANKS_VALLEY_TOP_1: crate::blocks::Id = 3330;
+    pub const ACACIA_PLANKS_VALLEY_TOP_2: crate::blocks::Id = 3331;
+    pub const ACACIA_PLANKS_VALLEY_TOP_3: crate::blocks::Id = 3332;
+    pub const ACACIA_PLANKS_RIDGE: crate::blocks::Id = 3333;
+    pub const ACACIA_PLANKS_RIDGE_1: crate::blocks::Id = 3334;
+    pub const ACACIA_PLANKS_RIDGE_TOP: crate::blocks::Id = 3335;
+    pub const ACACIA_PLANKS_RIDGE_TOP_1: crate::blocks::Id = 3336;
+    pub const ACACIA_PLANKS_PEAK: crate::blocks::Id = 3337;
+    pub const ACACIA_PLANKS_PEAK_TOP: crate::blocks::Id = 3338;
+    pub const ACACIA_PLANKS_SILL: crate::blocks::Id = 3339;
+    pub const ACACIA_PLANKS_SILL_TOP: crate::blocks::Id = 3340;
+    pub const ACACIA_PLANKS_CLADDING: crate::blocks::Id = 3341;
+    pub const ACACIA_PLANKS_PILASTER: crate::blocks::Id = 3342;
+    pub const ACACIA_PLANKS_QUOIN: crate::blocks::Id = 3343;
+    pub const ACACIA_PLANKS_CLADDING_1: crate::blocks::Id = 3344;
+    pub const ACACIA_PLANKS_PILASTER_1: crate::blocks::Id = 3345;
+    pub const ACACIA_PLANKS_QUOIN_1: crate::blocks::Id = 3346;
+    pub const ACACIA_PLANKS_CLADDING_2: crate::blocks::Id = 3347;
+    pub const ACACIA_PLANKS_PILASTER_2: crate::blocks::Id = 3348;
+    pub const ACACIA_PLANKS_QUOIN_2: crate::blocks::Id = 3349;
+    pub const ACACIA_PLANKS_CLADDING_3: crate::blocks::Id = 3350;
+    pub const ACACIA_PLANKS_PILASTER_3: crate::blocks::Id = 3351;
+    pub const ACACIA_PLANKS_QUOIN_3: crate::blocks::Id = 3352;
+    pub const ACACIA_PLANKS_MOULDING: crate::blocks::Id = 3353;
+    pub const ACACIA_PLANKS_FILLET: crate::blocks::Id = 3354;
+    pub const ACACIA_PLANKS_NUB: crate::blocks::Id = 3355;
+    pub const ACACIA_PLANKS_MOULDING_1: crate::blocks::Id = 3356;
+    pub const ACACIA_PLANKS_FILLET_1: crate::blocks::Id = 3357;
+    pub const ACACIA_PLANKS_NUB_1: crate::blocks::Id = 3358;
+    pub const ACACIA_PLANKS_MOULDING_2: crate::blocks::Id = 3359;
+    pub const ACACIA_PLANKS_FILLET_2: crate::blocks::Id = 3360;
+    pub const ACACIA_PLANKS_NUB_2: crate::blocks::Id = 3361;
+    pub const ACACIA_PLANKS_MOULDING_3: crate::blocks::Id = 3362;
+    pub const ACACIA_PLANKS_FILLET_3: crate::blocks::Id = 3363;
+    pub const ACACIA_PLANKS_NUB_3: crate::blocks::Id = 3364;
+    pub const ACACIA_PLANKS_MOULDING_TOP: crate::blocks::Id = 3365;
+    pub const ACACIA_PLANKS_FILLET_TOP: crate::blocks::Id = 3366;
+    pub const ACACIA_PLANKS_NUB_TOP: crate::blocks::Id = 3367;
+    pub const ACACIA_PLANKS_MOULDING_TOP_1: crate::blocks::Id = 3368;
+    pub const ACACIA_PLANKS_FILLET_TOP_1: crate::blocks::Id = 3369;
+    pub const ACACIA_PLANKS_NUB_TOP_1: crate::blocks::Id = 3370;
+    pub const ACACIA_PLANKS_MOULDING_TOP_2: crate::blocks::Id = 3371;
+    pub const ACACIA_PLANKS_FILLET_TOP_2: crate::blocks::Id = 3372;
+    pub const ACACIA_PLANKS_NUB_TOP_2: crate::blocks::Id = 3373;
+    pub const ACACIA_PLANKS_MOULDING_TOP_3: crate::blocks::Id = 3374;
+    pub const ACACIA_PLANKS_FILLET_TOP_3: crate::blocks::Id = 3375;
+    pub const ACACIA_PLANKS_NUB_TOP_3: crate::blocks::Id = 3376;
+    pub const ACACIA_PLANKS_COLUMN: crate::blocks::Id = 3377;
+    pub const ACACIA_FENCE: crate::blocks::Id = 3378;
+    pub const ACACIA_CHEST: crate::blocks::Id = 3379;
+    pub const ACACIA_DOOR: crate::blocks::Id = 3380;
+    pub const ACACIA_DOOR_001: crate::blocks::Id = 3381;
+    pub const ACACIA_DOOR_010: crate::blocks::Id = 3382;
+    pub const ACACIA_DOOR_011: crate::blocks::Id = 3383;
+    pub const ACACIA_DOOR_100: crate::blocks::Id = 3384;
+    pub const ACACIA_DOOR_101: crate::blocks::Id = 3385;
+    pub const ACACIA_DOOR_110: crate::blocks::Id = 3386;
+    pub const ACACIA_DOOR_111: crate::blocks::Id = 3387;
+    pub const ACACIA_DOOR_200: crate::blocks::Id = 3388;
+    pub const ACACIA_DOOR_201: crate::blocks::Id = 3389;
+    pub const ACACIA_DOOR_210: crate::blocks::Id = 3390;
+    pub const ACACIA_DOOR_211: crate::blocks::Id = 3391;
+    pub const ACACIA_DOOR_300: crate::blocks::Id = 3392;
+    pub const ACACIA_DOOR_301: crate::blocks::Id = 3393;
+    pub const ACACIA_DOOR_310: crate::blocks::Id = 3394;
+    pub const ACACIA_DOOR_311: crate::blocks::Id = 3395;
+    pub const ACACIA_TRAPDOOR: crate::blocks::Id = 3396;
+    pub const ACACIA_TRAPDOOR_1: crate::blocks::Id = 3397;
+    pub const ACACIA_TRAPDOOR_2: crate::blocks::Id = 3398;
+    pub const ACACIA_TRAPDOOR_3: crate::blocks::Id = 3399;
+    pub const ACACIA_TRAPDOOR_OPEN: crate::blocks::Id = 3400;
+    pub const ACACIA_TRAPDOOR_OPEN_1: crate::blocks::Id = 3401;
+    pub const ACACIA_TRAPDOOR_OPEN_2: crate::blocks::Id = 3402;
+    pub const ACACIA_TRAPDOOR_OPEN_3: crate::blocks::Id = 3403;
+    pub const ACACIA_SHUTTER: crate::blocks::Id = 3404;
+    pub const ACACIA_SHUTTER_1: crate::blocks::Id = 3405;
+    pub const ACACIA_SHUTTER_2: crate::blocks::Id = 3406;
+    pub const ACACIA_SHUTTER_3: crate::blocks::Id = 3407;
+    pub const ACACIA_SHUTTER_OPEN: crate::blocks::Id = 3408;
+    pub const ACACIA_SHUTTER_OPEN_1: crate::blocks::Id = 3409;
+    pub const ACACIA_SHUTTER_OPEN_2: crate::blocks::Id = 3410;
+    pub const ACACIA_SHUTTER_OPEN_3: crate::blocks::Id = 3411;
+    pub const ACACIA_CHAIR: crate::blocks::Id = 3412;
+    pub const ACACIA_BENCH: crate::blocks::Id = 3416;
+    pub const ACACIA_ARMCHAIR: crate::blocks::Id = 3420;
+    pub const ACACIA_CUPBOARD: crate::blocks::Id = 3424;
+    pub const ACACIA_TABLE: crate::blocks::Id = 3428;
+    pub const ACACIA_ROUND_TABLE: crate::blocks::Id = 3429;
+    pub const ACACIA_STOOL: crate::blocks::Id = 3430;
+    pub const ACACIA_CHEST_OPEN: crate::blocks::Id = 3431;
+    pub const ACACIA_SAWHORSE: crate::blocks::Id = 3438;
+    pub const ACACIA_BALUSTRADE_WOOD: crate::blocks::Id = 3442;
+    pub const ACACIA_PICKET_FENCE: crate::blocks::Id = 3446;
+    pub const ACACIA_GARDEN_GATE: crate::blocks::Id = 3450;
+    pub const ACACIA_SHELF: crate::blocks::Id = 3454;
+    pub const ACACIA_WARDROBE: crate::blocks::Id = 3458;
+    pub const ACACIA_DRESSER: crate::blocks::Id = 3462;
+    pub const ACACIA_WRITING_DESK: crate::blocks::Id = 3466;
+    pub const ACACIA_WINE_RACK: crate::blocks::Id = 3470;
+    pub const PALM_PLANKS: crate::blocks::Id = 3474;
+    pub const PALM_PLANKS_STAIRS: crate::blocks::Id = 3475;
+    pub const PALM_PLANKS_STAIRS_1: crate::blocks::Id = 3476;
+    pub const PALM_PLANKS_STAIRS_2: crate::blocks::Id = 3477;
+    pub const PALM_PLANKS_STAIRS_3: crate::blocks::Id = 3478;
+    pub const PALM_PLANKS_STAIRS_TOP: crate::blocks::Id = 3479;
+    pub const PALM_PLANKS_STAIRS_TOP_1: crate::blocks::Id = 3480;
+    pub const PALM_PLANKS_STAIRS_TOP_2: crate::blocks::Id = 3481;
+    pub const PALM_PLANKS_STAIRS_TOP_3: crate::blocks::Id = 3482;
+    pub const PALM_PLANKS_SLAB: crate::blocks::Id = 3483;
+    pub const PALM_PLANKS_SLAB_TOP: crate::blocks::Id = 3484;
+    pub const PALM_PLANKS_VSLAB: crate::blocks::Id = 3485;
+    pub const PALM_PLANKS_VSLAB_1: crate::blocks::Id = 3486;
+    pub const PALM_PLANKS_VSLAB_2: crate::blocks::Id = 3487;
+    pub const PALM_PLANKS_VSLAB_3: crate::blocks::Id = 3488;
+    pub const PALM_PLANKS_SLOPE: crate::blocks::Id = 3489;
+    pub const PALM_PLANKS_SLOPE_1: crate::blocks::Id = 3490;
+    pub const PALM_PLANKS_SLOPE_2: crate::blocks::Id = 3491;
+    pub const PALM_PLANKS_SLOPE_3: crate::blocks::Id = 3492;
+    pub const PALM_PLANKS_SLOPE_TOP: crate::blocks::Id = 3493;
+    pub const PALM_PLANKS_SLOPE_TOP_1: crate::blocks::Id = 3494;
+    pub const PALM_PLANKS_SLOPE_TOP_2: crate::blocks::Id = 3495;
+    pub const PALM_PLANKS_SLOPE_TOP_3: crate::blocks::Id = 3496;
+    pub const PALM_PLANKS_CORNER: crate::blocks::Id = 3497;
+    pub const PALM_PLANKS_CORNER_1: crate::blocks::Id = 3498;
+    pub const PALM_PLANKS_CORNER_2: crate::blocks::Id = 3499;
+    pub const PALM_PLANKS_CORNER_3: crate::blocks::Id = 3500;
+    pub const PALM_PLANKS_CORNER_TOP: crate::blocks::Id = 3501;
+    pub const PALM_PLANKS_CORNER_TOP_1: crate::blocks::Id = 3502;
+    pub const PALM_PLANKS_CORNER_TOP_2: crate::blocks::Id = 3503;
+    pub const PALM_PLANKS_CORNER_TOP_3: crate::blocks::Id = 3504;
+    pub const PALM_PLANKS_VALLEY: crate::blocks::Id = 3505;
+    pub const PALM_PLANKS_VALLEY_1: crate::blocks::Id = 3506;
+    pub const PALM_PLANKS_VALLEY_2: crate::blocks::Id = 3507;
+    pub const PALM_PLANKS_VALLEY_3: crate::blocks::Id = 3508;
+    pub const PALM_PLANKS_VALLEY_TOP: crate::blocks::Id = 3509;
+    pub const PALM_PLANKS_VALLEY_TOP_1: crate::blocks::Id = 3510;
+    pub const PALM_PLANKS_VALLEY_TOP_2: crate::blocks::Id = 3511;
+    pub const PALM_PLANKS_VALLEY_TOP_3: crate::blocks::Id = 3512;
+    pub const PALM_PLANKS_RIDGE: crate::blocks::Id = 3513;
+    pub const PALM_PLANKS_RIDGE_1: crate::blocks::Id = 3514;
+    pub const PALM_PLANKS_RIDGE_TOP: crate::blocks::Id = 3515;
+    pub const PALM_PLANKS_RIDGE_TOP_1: crate::blocks::Id = 3516;
+    pub const PALM_PLANKS_PEAK: crate::blocks::Id = 3517;
+    pub const PALM_PLANKS_PEAK_TOP: crate::blocks::Id = 3518;
+    pub const PALM_PLANKS_SILL: crate::blocks::Id = 3519;
+    pub const PALM_PLANKS_SILL_TOP: crate::blocks::Id = 3520;
+    pub const PALM_PLANKS_CLADDING: crate::blocks::Id = 3521;
+    pub const PALM_PLANKS_PILASTER: crate::blocks::Id = 3522;
+    pub const PALM_PLANKS_QUOIN: crate::blocks::Id = 3523;
+    pub const PALM_PLANKS_CLADDING_1: crate::blocks::Id = 3524;
+    pub const PALM_PLANKS_PILASTER_1: crate::blocks::Id = 3525;
+    pub const PALM_PLANKS_QUOIN_1: crate::blocks::Id = 3526;
+    pub const PALM_PLANKS_CLADDING_2: crate::blocks::Id = 3527;
+    pub const PALM_PLANKS_PILASTER_2: crate::blocks::Id = 3528;
+    pub const PALM_PLANKS_QUOIN_2: crate::blocks::Id = 3529;
+    pub const PALM_PLANKS_CLADDING_3: crate::blocks::Id = 3530;
+    pub const PALM_PLANKS_PILASTER_3: crate::blocks::Id = 3531;
+    pub const PALM_PLANKS_QUOIN_3: crate::blocks::Id = 3532;
+    pub const PALM_PLANKS_MOULDING: crate::blocks::Id = 3533;
+    pub const PALM_PLANKS_FILLET: crate::blocks::Id = 3534;
+    pub const PALM_PLANKS_NUB: crate::blocks::Id = 3535;
+    pub const PALM_PLANKS_MOULDING_1: crate::blocks::Id = 3536;
+    pub const PALM_PLANKS_FILLET_1: crate::blocks::Id = 3537;
+    pub const PALM_PLANKS_NUB_1: crate::blocks::Id = 3538;
+    pub const PALM_PLANKS_MOULDING_2: crate::blocks::Id = 3539;
+    pub const PALM_PLANKS_FILLET_2: crate::blocks::Id = 3540;
+    pub const PALM_PLANKS_NUB_2: crate::blocks::Id = 3541;
+    pub const PALM_PLANKS_MOULDING_3: crate::blocks::Id = 3542;
+    pub const PALM_PLANKS_FILLET_3: crate::blocks::Id = 3543;
+    pub const PALM_PLANKS_NUB_3: crate::blocks::Id = 3544;
+    pub const PALM_PLANKS_MOULDING_TOP: crate::blocks::Id = 3545;
+    pub const PALM_PLANKS_FILLET_TOP: crate::blocks::Id = 3546;
+    pub const PALM_PLANKS_NUB_TOP: crate::blocks::Id = 3547;
+    pub const PALM_PLANKS_MOULDING_TOP_1: crate::blocks::Id = 3548;
+    pub const PALM_PLANKS_FILLET_TOP_1: crate::blocks::Id = 3549;
+    pub const PALM_PLANKS_NUB_TOP_1: crate::blocks::Id = 3550;
+    pub const PALM_PLANKS_MOULDING_TOP_2: crate::blocks::Id = 3551;
+    pub const PALM_PLANKS_FILLET_TOP_2: crate::blocks::Id = 3552;
+    pub const PALM_PLANKS_NUB_TOP_2: crate::blocks::Id = 3553;
+    pub const PALM_PLANKS_MOULDING_TOP_3: crate::blocks::Id = 3554;
+    pub const PALM_PLANKS_FILLET_TOP_3: crate::blocks::Id = 3555;
+    pub const PALM_PLANKS_NUB_TOP_3: crate::blocks::Id = 3556;
+    pub const PALM_PLANKS_COLUMN: crate::blocks::Id = 3557;
+    pub const PALM_FENCE: crate::blocks::Id = 3558;
+    pub const PALM_CHEST: crate::blocks::Id = 3559;
+    pub const PALM_DOOR: crate::blocks::Id = 3560;
+    pub const PALM_DOOR_001: crate::blocks::Id = 3561;
+    pub const PALM_DOOR_010: crate::blocks::Id = 3562;
+    pub const PALM_DOOR_011: crate::blocks::Id = 3563;
+    pub const PALM_DOOR_100: crate::blocks::Id = 3564;
+    pub const PALM_DOOR_101: crate::blocks::Id = 3565;
+    pub const PALM_DOOR_110: crate::blocks::Id = 3566;
+    pub const PALM_DOOR_111: crate::blocks::Id = 3567;
+    pub const PALM_DOOR_200: crate::blocks::Id = 3568;
+    pub const PALM_DOOR_201: crate::blocks::Id = 3569;
+    pub const PALM_DOOR_210: crate::blocks::Id = 3570;
+    pub const PALM_DOOR_211: crate::blocks::Id = 3571;
+    pub const PALM_DOOR_300: crate::blocks::Id = 3572;
+    pub const PALM_DOOR_301: crate::blocks::Id = 3573;
+    pub const PALM_DOOR_310: crate::blocks::Id = 3574;
+    pub const PALM_DOOR_311: crate::blocks::Id = 3575;
+    pub const PALM_TRAPDOOR: crate::blocks::Id = 3576;
+    pub const PALM_TRAPDOOR_1: crate::blocks::Id = 3577;
+    pub const PALM_TRAPDOOR_2: crate::blocks::Id = 3578;
+    pub const PALM_TRAPDOOR_3: crate::blocks::Id = 3579;
+    pub const PALM_TRAPDOOR_OPEN: crate::blocks::Id = 3580;
+    pub const PALM_TRAPDOOR_OPEN_1: crate::blocks::Id = 3581;
+    pub const PALM_TRAPDOOR_OPEN_2: crate::blocks::Id = 3582;
+    pub const PALM_TRAPDOOR_OPEN_3: crate::blocks::Id = 3583;
+    pub const PALM_SHUTTER: crate::blocks::Id = 3584;
+    pub const PALM_SHUTTER_1: crate::blocks::Id = 3585;
+    pub const PALM_SHUTTER_2: crate::blocks::Id = 3586;
+    pub const PALM_SHUTTER_3: crate::blocks::Id = 3587;
+    pub const PALM_SHUTTER_OPEN: crate::blocks::Id = 3588;
+    pub const PALM_SHUTTER_OPEN_1: crate::blocks::Id = 3589;
+    pub const PALM_SHUTTER_OPEN_2: crate::blocks::Id = 3590;
+    pub const PALM_SHUTTER_OPEN_3: crate::blocks::Id = 3591;
+    pub const PALM_CHAIR: crate::blocks::Id = 3592;
+    pub const PALM_BENCH: crate::blocks::Id = 3596;
+    pub const PALM_ARMCHAIR: crate::blocks::Id = 3600;
+    pub const PALM_CUPBOARD: crate::blocks::Id = 3604;
+    pub const PALM_TABLE: crate::blocks::Id = 3608;
+    pub const PALM_ROUND_TABLE: crate::blocks::Id = 3609;
+    pub const PALM_STOOL: crate::blocks::Id = 3610;
+    pub const PALM_CHEST_OPEN: crate::blocks::Id = 3611;
+    pub const PALM_SAWHORSE: crate::blocks::Id = 3618;
+    pub const PALM_BALUSTRADE_WOOD: crate::blocks::Id = 3622;
+    pub const PALM_PICKET_FENCE: crate::blocks::Id = 3626;
+    pub const PALM_GARDEN_GATE: crate::blocks::Id = 3630;
+    pub const PALM_SHELF: crate::blocks::Id = 3634;
+    pub const PALM_WARDROBE: crate::blocks::Id = 3638;
+    pub const PALM_DRESSER: crate::blocks::Id = 3642;
+    pub const PALM_WRITING_DESK: crate::blocks::Id = 3646;
+    pub const PALM_WINE_RACK: crate::blocks::Id = 3650;
+    pub const DEAD_PLANKS: crate::blocks::Id = 3654;
+    pub const DEAD_PLANKS_STAIRS: crate::blocks::Id = 3655;
+    pub const DEAD_PLANKS_STAIRS_1: crate::blocks::Id = 3656;
+    pub const DEAD_PLANKS_STAIRS_2: crate::blocks::Id = 3657;
+    pub const DEAD_PLANKS_STAIRS_3: crate::blocks::Id = 3658;
+    pub const DEAD_PLANKS_STAIRS_TOP: crate::blocks::Id = 3659;
+    pub const DEAD_PLANKS_STAIRS_TOP_1: crate::blocks::Id = 3660;
+    pub const DEAD_PLANKS_STAIRS_TOP_2: crate::blocks::Id = 3661;
+    pub const DEAD_PLANKS_STAIRS_TOP_3: crate::blocks::Id = 3662;
+    pub const DEAD_PLANKS_SLAB: crate::blocks::Id = 3663;
+    pub const DEAD_PLANKS_SLAB_TOP: crate::blocks::Id = 3664;
+    pub const DEAD_PLANKS_VSLAB: crate::blocks::Id = 3665;
+    pub const DEAD_PLANKS_VSLAB_1: crate::blocks::Id = 3666;
+    pub const DEAD_PLANKS_VSLAB_2: crate::blocks::Id = 3667;
+    pub const DEAD_PLANKS_VSLAB_3: crate::blocks::Id = 3668;
+    pub const DEAD_PLANKS_SLOPE: crate::blocks::Id = 3669;
+    pub const DEAD_PLANKS_SLOPE_1: crate::blocks::Id = 3670;
+    pub const DEAD_PLANKS_SLOPE_2: crate::blocks::Id = 3671;
+    pub const DEAD_PLANKS_SLOPE_3: crate::blocks::Id = 3672;
+    pub const DEAD_PLANKS_SLOPE_TOP: crate::blocks::Id = 3673;
+    pub const DEAD_PLANKS_SLOPE_TOP_1: crate::blocks::Id = 3674;
+    pub const DEAD_PLANKS_SLOPE_TOP_2: crate::blocks::Id = 3675;
+    pub const DEAD_PLANKS_SLOPE_TOP_3: crate::blocks::Id = 3676;
+    pub const DEAD_PLANKS_CORNER: crate::blocks::Id = 3677;
+    pub const DEAD_PLANKS_CORNER_1: crate::blocks::Id = 3678;
+    pub const DEAD_PLANKS_CORNER_2: crate::blocks::Id = 3679;
+    pub const DEAD_PLANKS_CORNER_3: crate::blocks::Id = 3680;
+    pub const DEAD_PLANKS_CORNER_TOP: crate::blocks::Id = 3681;
+    pub const DEAD_PLANKS_CORNER_TOP_1: crate::blocks::Id = 3682;
+    pub const DEAD_PLANKS_CORNER_TOP_2: crate::blocks::Id = 3683;
+    pub const DEAD_PLANKS_CORNER_TOP_3: crate::blocks::Id = 3684;
+    pub const DEAD_PLANKS_VALLEY: crate::blocks::Id = 3685;
+    pub const DEAD_PLANKS_VALLEY_1: crate::blocks::Id = 3686;
+    pub const DEAD_PLANKS_VALLEY_2: crate::blocks::Id = 3687;
+    pub const DEAD_PLANKS_VALLEY_3: crate::blocks::Id = 3688;
+    pub const DEAD_PLANKS_VALLEY_TOP: crate::blocks::Id = 3689;
+    pub const DEAD_PLANKS_VALLEY_TOP_1: crate::blocks::Id = 3690;
+    pub const DEAD_PLANKS_VALLEY_TOP_2: crate::blocks::Id = 3691;
+    pub const DEAD_PLANKS_VALLEY_TOP_3: crate::blocks::Id = 3692;
+    pub const DEAD_PLANKS_RIDGE: crate::blocks::Id = 3693;
+    pub const DEAD_PLANKS_RIDGE_1: crate::blocks::Id = 3694;
+    pub const DEAD_PLANKS_RIDGE_TOP: crate::blocks::Id = 3695;
+    pub const DEAD_PLANKS_RIDGE_TOP_1: crate::blocks::Id = 3696;
+    pub const DEAD_PLANKS_PEAK: crate::blocks::Id = 3697;
+    pub const DEAD_PLANKS_PEAK_TOP: crate::blocks::Id = 3698;
+    pub const DEAD_PLANKS_SILL: crate::blocks::Id = 3699;
+    pub const DEAD_PLANKS_SILL_TOP: crate::blocks::Id = 3700;
+    pub const DEAD_PLANKS_CLADDING: crate::blocks::Id = 3701;
+    pub const DEAD_PLANKS_PILASTER: crate::blocks::Id = 3702;
+    pub const DEAD_PLANKS_QUOIN: crate::blocks::Id = 3703;
+    pub const DEAD_PLANKS_CLADDING_1: crate::blocks::Id = 3704;
+    pub const DEAD_PLANKS_PILASTER_1: crate::blocks::Id = 3705;
+    pub const DEAD_PLANKS_QUOIN_1: crate::blocks::Id = 3706;
+    pub const DEAD_PLANKS_CLADDING_2: crate::blocks::Id = 3707;
+    pub const DEAD_PLANKS_PILASTER_2: crate::blocks::Id = 3708;
+    pub const DEAD_PLANKS_QUOIN_2: crate::blocks::Id = 3709;
+    pub const DEAD_PLANKS_CLADDING_3: crate::blocks::Id = 3710;
+    pub const DEAD_PLANKS_PILASTER_3: crate::blocks::Id = 3711;
+    pub const DEAD_PLANKS_QUOIN_3: crate::blocks::Id = 3712;
+    pub const DEAD_PLANKS_MOULDING: crate::blocks::Id = 3713;
+    pub const DEAD_PLANKS_FILLET: crate::blocks::Id = 3714;
+    pub const DEAD_PLANKS_NUB: crate::blocks::Id = 3715;
+    pub const DEAD_PLANKS_MOULDING_1: crate::blocks::Id = 3716;
+    pub const DEAD_PLANKS_FILLET_1: crate::blocks::Id = 3717;
+    pub const DEAD_PLANKS_NUB_1: crate::blocks::Id = 3718;
+    pub const DEAD_PLANKS_MOULDING_2: crate::blocks::Id = 3719;
+    pub const DEAD_PLANKS_FILLET_2: crate::blocks::Id = 3720;
+    pub const DEAD_PLANKS_NUB_2: crate::blocks::Id = 3721;
+    pub const DEAD_PLANKS_MOULDING_3: crate::blocks::Id = 3722;
+    pub const DEAD_PLANKS_FILLET_3: crate::blocks::Id = 3723;
+    pub const DEAD_PLANKS_NUB_3: crate::blocks::Id = 3724;
+    pub const DEAD_PLANKS_MOULDING_TOP: crate::blocks::Id = 3725;
+    pub const DEAD_PLANKS_FILLET_TOP: crate::blocks::Id = 3726;
+    pub const DEAD_PLANKS_NUB_TOP: crate::blocks::Id = 3727;
+    pub const DEAD_PLANKS_MOULDING_TOP_1: crate::blocks::Id = 3728;
+    pub const DEAD_PLANKS_FILLET_TOP_1: crate::blocks::Id = 3729;
+    pub const DEAD_PLANKS_NUB_TOP_1: crate::blocks::Id = 3730;
+    pub const DEAD_PLANKS_MOULDING_TOP_2: crate::blocks::Id = 3731;
+    pub const DEAD_PLANKS_FILLET_TOP_2: crate::blocks::Id = 3732;
+    pub const DEAD_PLANKS_NUB_TOP_2: crate::blocks::Id = 3733;
+    pub const DEAD_PLANKS_MOULDING_TOP_3: crate::blocks::Id = 3734;
+    pub const DEAD_PLANKS_FILLET_TOP_3: crate::blocks::Id = 3735;
+    pub const DEAD_PLANKS_NUB_TOP_3: crate::blocks::Id = 3736;
+    pub const DEAD_PLANKS_COLUMN: crate::blocks::Id = 3737;
+    pub const DEAD_FENCE: crate::blocks::Id = 3738;
+    pub const DEAD_CHEST: crate::blocks::Id = 3739;
+    pub const DEAD_DOOR: crate::blocks::Id = 3740;
+    pub const DEAD_DOOR_001: crate::blocks::Id = 3741;
+    pub const DEAD_DOOR_010: crate::blocks::Id = 3742;
+    pub const DEAD_DOOR_011: crate::blocks::Id = 3743;
+    pub const DEAD_DOOR_100: crate::blocks::Id = 3744;
+    pub const DEAD_DOOR_101: crate::blocks::Id = 3745;
+    pub const DEAD_DOOR_110: crate::blocks::Id = 3746;
+    pub const DEAD_DOOR_111: crate::blocks::Id = 3747;
+    pub const DEAD_DOOR_200: crate::blocks::Id = 3748;
+    pub const DEAD_DOOR_201: crate::blocks::Id = 3749;
+    pub const DEAD_DOOR_210: crate::blocks::Id = 3750;
+    pub const DEAD_DOOR_211: crate::blocks::Id = 3751;
+    pub const DEAD_DOOR_300: crate::blocks::Id = 3752;
+    pub const DEAD_DOOR_301: crate::blocks::Id = 3753;
+    pub const DEAD_DOOR_310: crate::blocks::Id = 3754;
+    pub const DEAD_DOOR_311: crate::blocks::Id = 3755;
+    pub const DEAD_TRAPDOOR: crate::blocks::Id = 3756;
+    pub const DEAD_TRAPDOOR_1: crate::blocks::Id = 3757;
+    pub const DEAD_TRAPDOOR_2: crate::blocks::Id = 3758;
+    pub const DEAD_TRAPDOOR_3: crate::blocks::Id = 3759;
+    pub const DEAD_TRAPDOOR_OPEN: crate::blocks::Id = 3760;
+    pub const DEAD_TRAPDOOR_OPEN_1: crate::blocks::Id = 3761;
+    pub const DEAD_TRAPDOOR_OPEN_2: crate::blocks::Id = 3762;
+    pub const DEAD_TRAPDOOR_OPEN_3: crate::blocks::Id = 3763;
+    pub const DEAD_SHUTTER: crate::blocks::Id = 3764;
+    pub const DEAD_SHUTTER_1: crate::blocks::Id = 3765;
+    pub const DEAD_SHUTTER_2: crate::blocks::Id = 3766;
+    pub const DEAD_SHUTTER_3: crate::blocks::Id = 3767;
+    pub const DEAD_SHUTTER_OPEN: crate::blocks::Id = 3768;
+    pub const DEAD_SHUTTER_OPEN_1: crate::blocks::Id = 3769;
+    pub const DEAD_SHUTTER_OPEN_2: crate::blocks::Id = 3770;
+    pub const DEAD_SHUTTER_OPEN_3: crate::blocks::Id = 3771;
+    pub const DEAD_CHAIR: crate::blocks::Id = 3772;
+    pub const DEAD_BENCH: crate::blocks::Id = 3776;
+    pub const DEAD_ARMCHAIR: crate::blocks::Id = 3780;
+    pub const DEAD_CUPBOARD: crate::blocks::Id = 3784;
+    pub const DEAD_TABLE: crate::blocks::Id = 3788;
+    pub const DEAD_ROUND_TABLE: crate::blocks::Id = 3789;
+    pub const DEAD_STOOL: crate::blocks::Id = 3790;
+    pub const DEAD_CHEST_OPEN: crate::blocks::Id = 3791;
+    pub const DEAD_SAWHORSE: crate::blocks::Id = 3798;
+    pub const DEAD_BALUSTRADE_WOOD: crate::blocks::Id = 3802;
+    pub const DEAD_PICKET_FENCE: crate::blocks::Id = 3806;
+    pub const DEAD_GARDEN_GATE: crate::blocks::Id = 3810;
+    pub const DEAD_SHELF: crate::blocks::Id = 3814;
+    pub const DEAD_WARDROBE: crate::blocks::Id = 3818;
+    pub const DEAD_DRESSER: crate::blocks::Id = 3822;
+    pub const DEAD_WRITING_DESK: crate::blocks::Id = 3826;
+    pub const DEAD_WINE_RACK: crate::blocks::Id = 3830;
+    pub const LEGENDARY_CHEST: crate::blocks::Id = 3834;
+    pub const LEGENDARY_CHEST_OPEN: crate::blocks::Id = 3835;
 }

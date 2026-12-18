@@ -8,7 +8,9 @@ use crate::session::{Session, Stack};
 /// Un meuble dont on se sert (siège, rangement, plateau).
 pub fn furniture_like(id: Id) -> bool { seat(id).is_some() || storage(id) || !slots(id).is_empty() }
 /// Le nom d'un meuble sans son sens (« chair@2 » → « chair »).
-pub fn base(id: Id) -> &'static str { let n = BLOCKS[id as usize].name; n.split('@').next().unwrap_or(n) }
+pub fn base(id: Id) -> &'static str { let n = crate::bois::sans(BLOCKS[id as usize].name).1; n.split('@').next().unwrap_or(n) }
+/// Le nom sans le sens, essence comprise (« birch_chair@2 » → « birch_chair »).
+pub fn stem(id: Id) -> &'static str { let n = BLOCKS[id as usize].name; n.split('@').next().unwrap_or(n) }
 /// La hauteur de l'assise d'un siège, si c'en est un.
 pub fn seat(id: Id) -> Option<f64> {
     Some(match base(id) { "chair" => 0.52, "bench" => 0.5, "armchair" | "throne" => 0.56, "stool" => 0.535, "pouf" => 0.36, "sedari" => 0.42, "fur_bench" => 0.5, "sea_chest" => 0.55, _ => return None })
@@ -29,7 +31,7 @@ pub fn slots(id: Id) -> Vec<[f64; 3]> {
 }
 /// Le sens d'un meuble (0 à 3).
 /// Le même meuble tourné dans le sens `f` (« coffre@2 »…), s'il existe dans ce sens ; sinon `None` (meuble sans sens).
-pub fn turned(id: Id, f: u8) -> Option<Id> { let b = base(id); crate::blocks::by_name(&format!("{b}@1"))?; if f % 4 == 0 { crate::blocks::by_name(b) } else { crate::blocks::by_name(&format!("{b}@{}", f % 4)) } }
+pub fn turned(id: Id, f: u8) -> Option<Id> { let b = stem(id); crate::blocks::by_name(&format!("{b}@1"))?; if f % 4 == 0 { crate::blocks::by_name(b) } else { crate::blocks::by_name(&format!("{b}@{}", f % 4)) } }
 /// Le sens d'un coffre dans le monde : celui de son nom, sauf si sa serrure donne contre un bloc plein (un coffre posé
 /// par un bâtisseur contre un mur) : il se tourne alors vers le premier côté libre, l'opposé d'abord. `plein(dx, dz)` :
 /// la case voisine, au même niveau, est-elle pleine ? (Le mailleur et le jeu tranchent avec la même règle.)

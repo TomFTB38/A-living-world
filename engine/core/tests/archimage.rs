@@ -60,7 +60,7 @@ fn portails_cadran_grimoire_cachot_et_archimage() {
     let sp = alw_core::hostile::species(am::BOSS).unwrap(); put(&mut s, o, [0, 1, 23]); run(&mut s, 0.3);
     let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("l'Archimage se lève"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[i].hp);
     s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "sword", false); run(&mut s, 1.0);
-    assert!(s.loose.iter().any(|l| l.item == "orbe_arcanes") || s.inv.iter().flatten().any(|st| st.item == "orbe_arcanes"), "l'Orbe des arcanes");
+    assert!(s.loose.iter().any(|l| l.item == "orbe_arcanes") || s.inv.iter().flatten().any(|st| st.item == "orbe_arcanes") || s.chests.values().flatten().flatten().any(|st| st.item == "orbe_arcanes"), "l'Orbe des arcanes");
     let c = at(o, am::CHEST); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin"), "le trésor de l'Archimage"); s.close_chest();
     assert_eq!(step_on(&mut s, o, am::SANCTUM_PAD), ar[0], "le Sanctuaire ramène au hall");
     // la sauvegarde garde les portails, le cadran, la formule

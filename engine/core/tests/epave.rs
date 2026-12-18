@@ -56,7 +56,7 @@ fn maree_canons_vergue_et_le_capitaine() {
     let k = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("le Capitaine se lève"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[k].hp);
     assert_eq!(name(&s, at(o, ep::CABIN_DOOR[0])), "great_chain", "la porte se referme");
     s.horde.foes[k].hp = 1.0; let me = s.player.p; s.horde.strike(k, 99.0, me, "sword", false); run(&mut s, 1.0); assert_eq!(name(&s, at(o, ep::CABIN_DOOR[0])), "air");
-    assert!(s.loose.iter().any(|l| l.item == "boussole_capitaine") || s.inv.iter().flatten().any(|st| st.item == "boussole_capitaine"), "la Boussole du Capitaine");
+    assert!(s.loose.iter().any(|l| l.item == "boussole_capitaine") || s.inv.iter().flatten().any(|st| st.item == "boussole_capitaine") || s.chests.values().flatten().flatten().any(|st| st.item == "boussole_capitaine"), "la Boussole du Capitaine");
     let c = at(o, ep::CHEST); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin")); s.close_chest();
     // la sauvegarde garde la marée
     let t = s.save_text(); let mut b = session(); b.load_text(&t).unwrap(); assert_eq!(b.mech.tides.len(), 1); assert!((b.mech.tides[0].t - s.mech.tides[0].t).abs() < 1e-6); assert_eq!(b.mech.tides[0].name, s.mech.tides[0].name);

@@ -18,6 +18,11 @@ pub const FINES: [(&str, Kind); 8] = [("_sill", Kind::Sill), ("_cladding", Kind:
 pub type Bx = [f64; 6];
 
 fn parse(name: &str) -> Option<Info> {
+    // la porte, la trappe, le volet d'une autre essence : ceux du chêne, de base « essence_porte »
+    let (w, sans) = crate::bois::sans(name);
+    if w != 0 && (sans.starts_with("door") || sans.starts_with("trapdoor") || sans.starts_with("shutter")) {
+        let i = parse(sans)?; let base = BLOCKS[i.base as usize].name; return Some(Info { base: by_name(&crate::bois::nom_en(base, w)).unwrap_or(i.base), ..i });
+    }
     let digit = |s: &str| s.parse::<u8>().ok();
     let base = |n: &str| by_name(n).unwrap_or(0);
     // Meubles orientables : « chaise », « chaise@1 » à « chaise@3 ».
@@ -105,7 +110,7 @@ pub fn geometry(i: Info) -> Vec<Bx> {
         Kind::Drip => { let steps: &[(f64, f64, f64)] = match i.facing { 0 => &[(0.0, 0.35, 0.36), (0.35, 1.0, 0.42)], 1 => &[(0.0, 0.5, 0.2), (0.5, 1.0, 0.28)], _ => &[(0.0, 0.28, 0.06), (0.28, 0.62, 0.12), (0.62, 1.0, 0.18)] };
             steps.iter().map(|&(a, b, w)| { let (y0, y1) = if i.top { (a, b) } else { (1.0 - b, 1.0 - a) }; [0.5 - w, y0, 0.5 - w, 0.5 + w, y1, 0.5 + w] }).collect() }
         Kind::Wall => r(&[[0.0, 0.0, 0.3125, 1.0, 1.0, 0.6875]]),
-        Kind::Turn => r(&turn_boxes(BLOCKS[i.base as usize].name)),
+        Kind::Turn => r(&turn_boxes(crate::bois::sans(BLOCKS[i.base as usize].name).1)),
         // Les couvertures se touchent en petites marches d'un huitième : on y marche comme sur une pente, et elles collent à la
         // surface dessinée (une marche ne dépasse jamais de plus d'un huitième de bloc). Renversées, elles pendent du haut.
         Kind::Slope => { let q = |k: usize| k as f64 / RS as f64; if i.top { r(&(0..RS).map(|k| [0.0, q(k), 1.0 - q(k + 1), 1.0, q(k + 1), 1.0]).collect::<Vec<_>>()) } else { r(&(0..RS).map(|k| [0.0, q(k), q(k), 1.0, q(k + 1), 1.0]).collect::<Vec<_>>()) } }
@@ -151,7 +156,7 @@ pub fn is_ladder(id: Id) -> bool { info(id).is_some_and(|i| i.kind == Kind::Ladd
 
 /// La variante d'une famille pour un sens, une moitié, un état.
 pub fn variant(base: Id, facing: u8, top: bool, open: bool, upper: bool) -> Id {
-    let n = BLOCKS[base as usize].name; let f = facing % 4; let sfx = |f: u8| if f == 0 { String::new() } else { format!("_{f}") };
+    let (w, n) = crate::bois::sans(BLOCKS[base as usize].name); let f = facing % 4; let sfx = |f: u8| if f == 0 { String::new() } else { format!("_{f}") };
     let name = match info(base).map(|i| i.kind) {
         Some(Kind::Slab) => if top { format!("{n}_top") } else { n.to_string() },
         Some(Kind::Stairs) => format!("{n}{}{}", if top { "_top" } else { "" }, sfx(f)),
@@ -176,7 +181,7 @@ pub fn variant(base: Id, facing: u8, top: bool, open: bool, upper: bool) -> Id {
         Some(Kind::Moulding) | Some(Kind::Fillet) | Some(Kind::Nub) => format!("{n}{}{}", if top { "_top" } else { "" }, sfx(f)),
         _ => n.to_string(),
     };
-    by_name(&name).unwrap_or(base)
+    by_name(&crate::bois::nom_en(&name, w)).unwrap_or(base)
 }
 /// Le sens du regard, au quart de tour près (0 : +z, 1 : +x, 2 : -z, 3 : -x).
 pub fn facing_of(dx: f64, dz: f64) -> u8 { if dx.abs() > dz.abs() { if dx > 0.0 { 1 } else { 3 } } else if dz > 0.0 { 0 } else { 2 } }
@@ -225,12 +230,12 @@ pub fn is_roof(id: Id) -> bool { info(id).is_some_and(|i| matches!(i.kind, Kind:
 // Un seul principe : la boîte d'un bloc est le bord de son dessin. Les formes de construction ont leur géométrie (ci-dessus) ;
 // les blocs de décor prennent la boîte englobante de leur modèle ; la clôture et la branche suivent leurs bras vers les voisins.
 use crate::player::Voxels;
-use crate::blocks::{is_solid, is_log, is_branch, is_leaf, Shape, B};
+use crate::blocks::{is_solid, is_log, is_branch, is_leaf, Shape};
 
 /// Une clôture se lie à une autre clôture, à un bloc plein, à un rondin, à une poutre, à un pilier, à un mur.
 /// Ce qui tient une barrière raccordée : une autre barrière, la clôture de bois, un portillon, et tout ce qui tient la clôture.
 pub fn railing_joins(b: Id) -> bool { let m = BLOCKS[b as usize].model.unwrap_or(""); crate::meubles::is_railing(m) || m == "garden_gate" || fence_joins(b) }
-pub fn fence_joins(b: Id) -> bool { crate::meubles::is_railing(BLOCKS[b as usize].model.unwrap_or("")) || BLOCKS[b as usize].model == Some("garden_gate") || b == B::FENCE || BLOCKS[b as usize].opaque || is_log(b) || info(b).is_some_and(|i| matches!(i.kind, Kind::Post | Kind::Elbow | Kind::Pillar | Kind::Wall)) }
+pub fn fence_joins(b: Id) -> bool { crate::meubles::is_railing(BLOCKS[b as usize].model.unwrap_or("")) || BLOCKS[b as usize].model == Some("garden_gate") || BLOCKS[b as usize].model == Some("fence") || BLOCKS[b as usize].opaque || is_log(b) || info(b).is_some_and(|i| matches!(i.kind, Kind::Post | Kind::Elbow | Kind::Pillar | Kind::Wall)) }
 
 /// La boîte englobante du dessin d'un bloc de décor sans forme, dans sa case (plusieurs tirages : certains modèles varient
 /// d'une case à l'autre). Un dessin trop mince pour être visé garde au moins un huitième de bloc d'épaisseur.

@@ -360,8 +360,8 @@ fn batiment_de(m: [i32; 2]) -> Option<&'static crate::aetheria::Inst> {
 }
 /// Relève l'intérieur d'une maison (ses morceaux doivent être chargés) : où l'on tient debout, les lits, les sièges.
 fn releve(world: &impl crate::player::Voxels, b: &crate::aetheria::Inst) -> Option<Chez> {
-    let c = crate::aetheria::DIMS[0].center; let nom = |x: i32, y: i32, z: i32| world.get(x, y, z).map(|k| crate::blocks::BLOCKS[k as usize].name);
-    let plein = |x: i32, y: i32, z: i32| world.get(x, y, z).map(|k| k != 0 && crate::blocks::is_solid(k) && !crate::blocks::BLOCKS[k as usize].name.starts_with("door"));
+    let c = crate::aetheria::DIMS[0].center; let nom = |x: i32, y: i32, z: i32| world.get(x, y, z).map(|k| crate::bois::sans(crate::blocks::BLOCKS[k as usize].name).1);
+    let plein = |x: i32, y: i32, z: i32| world.get(x, y, z).map(|k| k != 0 && crate::blocks::is_solid(k) && !crate::bois::sans(crate::blocks::BLOCKS[k as usize].name).1.starts_with("door"));
     let (y0, y1) = (b.y + 1, b.y + b.h + 1); let mut cases = Vec::new(); let mut ou: std::collections::HashMap<[i32; 3], usize> = Default::default();
     for z in b.r[1] + c[1]..=b.r[3] + c[1] { for x in b.r[0] + c[0]..=b.r[2] + c[0] { for y in y0..=y1 {
         if plein(x, y - 1, z)? && !plein(x, y, z)? && !plein(x, y + 1, z)? { ou.insert([x, y, z], cases.len()); cases.push([x, y, z]); } } } }

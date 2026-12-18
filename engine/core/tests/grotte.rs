@@ -95,7 +95,7 @@ fn les_rois_regardent_leur_temple_dans_l_ordre_qu_on_veut_et_le_roi_noye_se_leve
     assert!(name(&s, at(o, [0, 3, gr::DOOR_W])).starts_with("iron_bars"), "la grille retombe derrière vous");
     let xp = s.prog.xp; s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "sword", false); run(&mut s, 1.0);
     assert_eq!(name(&s, at(o, [0, 3, gr::DOOR_W])), "air", "vaincu : la grille se relève"); assert!(s.prog.xp - xp >= 300.0);
-    assert!(s.loose.iter().any(|l| l.item == "couronne_noyee") || s.inv.iter().flatten().any(|st| st.item == "couronne_noyee"), "la couronne du Roi noyé");
+    assert!(s.loose.iter().any(|l| l.item == "couronne_noyee") || s.inv.iter().flatten().any(|st| st.item == "couronne_noyee") || s.chests.values().flatten().flatten().any(|st| st.item == "couronne_noyee"), "la couronne du Roi noyé");
     let c = at(o, gr::CHEST); s.open_chest(c); println!("le trésor : {:?}", s.chests[&c].iter().flatten().map(|st| st.item).collect::<Vec<_>>()); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin"));
     // tout se sauvegarde : la citerne, les rois, les fils
     let t = s.save_text(); assert!(t.lines().any(|l| l.starts_with("pool ")));

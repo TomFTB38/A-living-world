@@ -29,7 +29,7 @@ export const MATERIALS = ['grass_top', 'grass_side', 'dirt', 'path', 'stone', 'm
   // Le dessous des îles d'Aethéria : une roche grise parcourue de veines d'Éther qui luisent.
   'aether_vein',
   // Le grès ocre, mat : les rives des toits des maisons et ateliers de la capitale, comme sur leurs planches.
-  'ochre_sandstone'];
+  'ochre_sandstone', 'planks_beech', 'planks_acacia', 'planks_palm', 'planks_dead'];
 export const matLayer = (name) => MATERIALS.indexOf(name) * VARIANTS;
 
 const defs = [
@@ -558,6 +558,24 @@ for (const f of [0, 1, 2, 3]) defs.push([`verriere_pente_${f}`, 'deco', null, 0.
 cube('aether_vein', 'aether_vein', 2.0, 'rock', { light: 4 });
 // Le grès ocre mat des rives de toit (maisons et ateliers de la capitale), et ses formes.
 cube('ochre_sandstone', 'ochre_sandstone', 1.5, 'rock'); forms('ochre_sandstone', 1.5, 'rock'); slopes('ochre_sandstone', 1.5, 'rock');
+// Les essences (ajoutées à la fin : les identifiants sont stables). Chaque bois donne ses planches ; ce qu'on bâtit et ce
+// qu'on meuble en planches existe dans chaque bois : « bouleau_porte », « birch_planks_slab »… La porte, la trappe, le
+// volet, la clôture, la barrière, le portillon, la balustrade, le coffre et les meubles de bois gardent leur modèle ; le
+// mailleur leur donne la texture et la couleur de l'essence (engine/core/src/bois.rs). Le chêne reste le bloc d'origine.
+{
+  const FAMILLES = [/^door(_\d{3})?$/, /^trapdoor(_open)?(_\d)?$/, /^shutter(_open)?(_\d)?$/, /^fence$/, /^chest(_open)?(@\d)?$/,
+    /^(garden_gate|picket_fence|balustrade_wood|chair|bench|armchair|cupboard|wardrobe|dresser|writing_desk|wine_rack|shelf|sawhorse)(@\d)?$/, /^(table|round_table|stool)$/];
+  const modeles = defs.filter((d) => FAMILLES.some((r) => r.test(d[0])));
+  for (const [w, pl, mat] of [['birch', 'birch_planks', 'planks_birch'], ['spruce', 'spruce_planks', 'planks_spruce'], ['beech', 'beech_planks', 'planks_beech'], ['acacia', 'acacia_planks', 'planks_acacia'], ['palm', 'palm_planks', 'planks_palm'], ['dead', 'dead_planks', 'planks_dead']]) {
+    if (!defs.some((d) => d[0] === pl)) cube(pl, mat, 0.8, 'wood');
+    forms(pl, 0.8, 'wood'); slopes(pl, 0.8, 'wood'); fines(pl, 0.8, 'wood');
+    for (const [n, sh, m, h, p] of modeles) { const q = { ...p }; const d = p.drop === undefined ? n : p.drop; q.drop = d === null ? null : d === 'planks' ? pl : `${w}_${d}`; defs.push([`${w}_${n}`, sh, m, h, q]); }
+  }
+}
+// Le coffre légendaire : jamais fabriqué, il apparaît là où tombe un boss, avec son butin. Bois d'ébène, ferrures d'or,
+// gemmes aux coins, une serrure de runes qui luit ; ouvert, son fond rayonne.
+defs.push(['legendary_chest', 'deco', null, 2.5, { model: 'legendary_chest', solid: true, cat: 'wood', light: 7 }], ['legendary_chest_open', 'deco', null, 2.5, { model: 'legendary_chest_open', solid: true, cat: 'wood', light: 11, drop: 'legendary_chest' }]);
+for (const f of ['@1', '@2', '@3']) defs.push([`legendary_chest${f}`, 'deco', null, 2.5, { model: 'legendary_chest', solid: true, cat: 'wood', light: 7, drop: 'legendary_chest' }], [`legendary_chest_open${f}`, 'deco', null, 2.5, { model: 'legendary_chest_open', solid: true, cat: 'wood', light: 11, drop: 'legendary_chest' }]);
 export const BLOCKS = defs.map(([name, shape, mats, hardness, p], id) => ({
   id, name, shape, hardness,
   faces: mats ? mats.map(matLayer) : null,

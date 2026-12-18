@@ -58,7 +58,7 @@ fn spores_liane_ronces_et_la_mere_racine() {
     let sp = alw_core::hostile::species(se::BOSS).unwrap(); put(&mut s, o, [0, se::DECK + 1, -7]); run(&mut s, 0.3);
     let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("la Mère-Racine s'éveille"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[i].hp);
     s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "axe", false); run(&mut s, 1.0);
-    assert!(s.loose.iter().any(|l| l.item == "graine_mere") || s.inv.iter().flatten().any(|st| st.item == "graine_mere"), "la Graine-Mère");
+    assert!(s.loose.iter().any(|l| l.item == "graine_mere") || s.inv.iter().flatten().any(|st| st.item == "graine_mere") || s.chests.values().flatten().flatten().any(|st| st.item == "graine_mere"), "la Graine-Mère");
     let c = at(o, se::CHEST); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin")); s.close_chest();
     // la sauvegarde garde la liane, le pont, les spores
     let t = s.save_text(); let mut b = session(); b.load_text(&t).unwrap();

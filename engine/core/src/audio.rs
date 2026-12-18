@@ -332,6 +332,14 @@ impl SoundScape {
         if open { p(l("latch", 1.18 * r, 0.4), 1.0, 0.0); p(L { lp: 3000.0, ..l("creak", 1.3 * r, 0.26) }, 1.0, 0.05); }
         else { p(L { lp: 2800.0, ..l("creak", 1.45 * r, 0.14) }, 1.0, 0.0); p(l("clunk", 1.25 * r, 0.6), 1.0, d * 0.95); p(l("plankdry", 0.9 * r, 0.3), 1.0, d * 0.95); }
     }
+    /// Le coffre légendaire : un arpège de cloches claires qui monte, un frisson de verre ; à son apparition, en plus, le
+    /// choc sourd du coffre qui se pose.
+    pub fn legendaire(&self, pos: [f64; 3], apparition: bool) {
+        let Some((v, pan)) = self.at(pos, 40.0) else { return };
+        for (i, f) in [523.25f32, 659.25, 783.99, 1046.5, 1318.5].iter().enumerate() { let d = i as f32 * 0.085; self.send(Cmd::Tone { f: *f, to: *f, dur: 0.9 - d, vol: 0.05 * v, pan, delay: d, saw: false, lp: 0.0 }); self.send(Cmd::Tone { f: *f * 2.0, to: *f * 2.0, dur: 0.5, vol: 0.015 * v, pan, delay: d, saw: false, lp: 0.0 }); }
+        self.send(Cmd::Play { l: L { lp: 6000.0, ..l("glass", 1.6, 0.12) }, k: v, pan, delay: 0.3 });
+        if apparition { self.send(Cmd::Play { l: l("clunk", 0.75, 0.8), k: v, pan, delay: 0.0 }); self.send(Cmd::Play { l: l("knock", 0.6, 0.4), k: v, pan, delay: 0.0 }); }
+    }
     /// Un objet ramassé : petit claquement clair.
     pub fn pickup(&self) { self.send(Cmd::Tone { f: 820.0, to: 1240.0, dur: 0.06, vol: 0.1, pan: 0.0, delay: 0.0, saw: false, lp: 0.0 }); self.send(Cmd::Play { l: l("leaf", 1.7, 0.18), k: 1.0, pan: 0.0, delay: 0.0 }); }
     /// Un temps de l'ouvrage, selon l'atelier (dans l'ordre de `Station`) : scie et marteau à l'établi, feu qui crépite,

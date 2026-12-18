@@ -23,7 +23,7 @@ use crate::village::Village;
 fn id(n: &str) -> Id { by_name(n).unwrap_or(0) }
 /// Un bloc naturel : terre, herbe, feuillage, tronc, fleurs — ce que la muraille peut remplacer ou dégager.
 fn natural(b: Id) -> bool {
-    let n = BLOCKS[b as usize].name; is_leaf(b) || is_log(b) || is_water(b) || BLOCKS[b as usize].shape == Shape::Deco && !n.starts_with("chest") && !n.starts_with("fence") && !n.starts_with("banner") && !n.contains("sconce") && !n.starts_with("lantern")
+    let n = crate::bois::sans(BLOCKS[b as usize].name).1; is_leaf(b) || is_log(b) || is_water(b) || BLOCKS[b as usize].shape == Shape::Deco && !n.starts_with("chest") && !n.starts_with("fence") && !n.starts_with("banner") && !n.contains("sconce") && !n.starts_with("lantern")
         || matches!(n, "dirt" | "grass" | "sand" | "gravel" | "snow" | "stone" | "granite" | "limestone" | "sandstone" | "clay" | "podzol" | "coarse_dirt" | "mud" | "forest_soil" | "dry_earth" | "moor_grass" | "grass_deep" | "grass_dry" | "mossy_stone" | "lichen_stone" | "red_sandstone" | "ice"
             | "coal_ore" | "iron_ore" | "copper_ore" | "tin_ore" | "pebbles" | "steppe_grass" | "frost_grass")
         || n.starts_with("grass") || n.starts_with("tall_grass") || n.ends_with("_leaves")

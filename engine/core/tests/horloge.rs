@@ -72,7 +72,7 @@ fn rouages_cadran_balancier_et_l_automate() {
     let sp = alw_core::hostile::species(ho::BOSS).unwrap(); s.horde.foes.clear(); put(&mut s, o, [3, 37, -4]); run(&mut s, 0.3);
     let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("l'Automate s'éveille"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[i].hp);
     s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "sword", false); run(&mut s, 1.0);
-    assert!(s.loose.iter().any(|l| l.item == "coeur_horloge") || s.inv.iter().flatten().any(|st| st.item == "coeur_horloge"), "le Cœur d'horloge");
+    assert!(s.loose.iter().any(|l| l.item == "coeur_horloge") || s.inv.iter().flatten().any(|st| st.item == "coeur_horloge") || s.chests.values().flatten().flatten().any(|st| st.item == "coeur_horloge"), "le Cœur d'horloge");
     let c = at(o, ho::CHEST); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin")); s.close_chest();
     // la sauvegarde garde les rouages
     let t = s.save_text(); let mut b = session(); b.load_text(&t).unwrap();

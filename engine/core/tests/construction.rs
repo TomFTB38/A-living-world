@@ -178,3 +178,37 @@ fn battants_qui_bougent_et_coffres_face_a_soi() {
     s.world.edit_many(&[(-2, y, 2, B::STONE), (-1, y, 2, by_name("chest@1").unwrap())]); assert_eq!(s.chest_facing(-1, y, 2), 3);
     s.world.edit(-2, y, 2, 0); assert_eq!(s.chest_facing(-1, y, 2), 1, "rien devant : il garde son sens");
 }
+
+/// Les essences : une porte, une clôture, un coffre, des marches… de chaque bois, fabriqués selon les planches qu'on
+/// emploie ; la porte de bouleau s'ouvre et bouge comme celle de chêne, en restant de bouleau. Le coffre légendaire ne
+/// se fabrique pas : un boss qui tombe le laisse, son butin dedans.
+#[test]
+fn les_essences_et_le_coffre_legendaire() {
+    use alw_core::data::db; use alw_core::bois::{BOIS, MODELES, nom_en};
+    let d = db(); assert!(d.errors.is_empty(), "{:?}", &d.errors[..d.errors.len().min(5)]);
+    let need = |out: &str| d.recipes.iter().find(|r| r.out == out).map(|r| r.need.iter().map(|n| n.id).collect::<Vec<_>>());
+    assert_eq!(need("door").unwrap(), vec!["planks", "stick"], "la porte de chêne ne prend que du chêne");
+    assert_eq!(need("birch_door").unwrap(), vec!["birch_planks", "stick"]); assert_eq!(need("acacia_chest").unwrap(), vec!["acacia_planks", "rope"]);
+    assert_eq!(need("dead_planks_vslab").unwrap(), vec!["dead_planks_slab"]); assert_eq!(need("palm_planks_slope").unwrap(), vec!["palm_planks"]);
+    assert_eq!(need("beech_planks").unwrap(), vec!["beech_log"], "le hêtre donne ses planches");
+    for w in 1..BOIS.len() { for m in MODELES { let id = nom_en(m, w); let it = d.get(&id).unwrap_or_else(|| panic!("objet {id}")); assert!(it.label.contains(BOIS[w].nom), "{}", it.label); assert!(it.block.is_some()); } }
+    assert!(need("legendary_chest").is_none(), "le coffre légendaire ne se fabrique pas"); assert!(d.get("legendary_chest").is_some());
+    let n = d.recipes.iter().filter(|r| r.out.starts_with("spruce_")).count(); println!("{n} recettes d'épicéa ; {} objets", d.items.len());
+    // une porte de bouleau posée, ouverte : de bouleau, ouverte, son battant de bouleau en mouvement
+    let (mut s, [_, y, _]) = site(); s.inv[0] = Some(Stack::new("birch_door", Some(1))); s.sel = 0; s.player.p = [0.5, y as f64, -1.5]; idle(&mut s, 0.2);
+    look_at(&mut s, [0.5, y as f64 - 0.5, 0.5]); s.tick(DT, none(), Actions { place: true, ..Default::default() }); idle(&mut s, 0.3);
+    let b = s.world.get(0, y, 0).unwrap(); assert!(BLOCKS[b as usize].name.starts_with("birch_door"), "{} ; visée {:?} ; notes {:?} ; main {:?}", BLOCKS[b as usize].name, s.target.map(|t| (t.x, t.y, t.z, t.id)), s.notes, s.inv[0]); assert!(BLOCKS[s.world.get(0, y + 1, 0).unwrap() as usize].name.starts_with("birch_door"));
+    look_at(&mut s, [0.5, y as f64 + 1.0, 0.1]); s.tick(DT, none(), Actions { place: true, ..Default::default() });
+    let o = s.world.get(0, y, 0).unwrap(); assert!(shapes::info(o).unwrap().open && BLOCKS[o as usize].name.starts_with("birch_door_"), "{}", BLOCKS[o as usize].name);
+    assert_eq!(s.battants.last().map(|b| (b.porte, b.bois)), Some((true, 1)), "le battant est de bouleau");
+    // un boss tombe : un coffre légendaire apparaît près de lui, son butin dedans, serrure vers le joueur
+    let (mut s, [_, y, _]) = site(); let p = s.player.p; s.horde.foes.clear();
+    let i = s.horde.put(alw_core::hostile::species("gardien_soleil").unwrap(), [p[0], p[1], p[2] + 4.0], 0.0, false); let me = s.player.p;
+    let mut mort = false; for _ in 0..60 { if s.horde.strike(i, 30.0, me, "epee", false) { mort = true; break; } } assert!(mort); idle(&mut s, 2.5);
+    let c = s.chests.iter().find(|(k, _)| s.world.get(k[0], k[1], k[2]).is_some_and(is_legendary_chest)).map(|(k, v)| (*k, v.clone())); let Some((c, v)) = c else { panic!("pas de coffre légendaire ; notes {:?}", s.notes) };
+    let n = v.iter().flatten().count(); assert!(n > 0, "le butin est dedans"); assert!(v.iter().flatten().any(|st| st.item == "worn_coin"), "{v:?}");
+    assert!(s.loose.iter().all(|l| l.item != "worn_coin"), "rien n'est tombé au sol"); assert!(((c[0] as f64 + 0.5 - p[0]).hypot(c[2] as f64 + 0.5 - p[2] - 4.0)) < 4.5, "près du boss");
+    assert_eq!(s.chest_facing(c[0], c[1], c[2]), 0, "la serrure vers le joueur (au sud)"); let _ = y;
+    // on l'ouvre : le couvercle se lève, c'est un battant légendaire ; le butin est là
+    assert!(s.basculer(c)); assert!(s.battants.last().is_some_and(|b| b.leg && !b.porte)); assert!(BLOCKS[s.world.get(c[0], c[1], c[2]).unwrap() as usize].name.starts_with("legendary_chest_open"));
+}

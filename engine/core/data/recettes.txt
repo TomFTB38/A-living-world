@@ -13,7 +13,7 @@ groupe cut | Pierre de taille | stone limestone granite sandstone red_sandstone 
 groupe glow | Champignon lumineux | glowcap glowcap_blue glowcap_pink glowcap_violet glowcap_cyan
 groupe fuel | Charbon | coal charcoal
 groupe berry | Baies | berries rowan_berries
-groupe plank | Planches | planks birch_planks spruce_planks
+groupe plank | Planches | planks birch_planks spruce_planks beech_planks acacia_planks palm_planks dead_planks
 groupe knife | Couteau | stone_knife copper_knife bronze_knife iron_knife
 groupe hammer | Marteau | stone_hammer copper_hammer bronze_hammer iron_hammer
 groupe needle | Aiguille | bone_needle
@@ -31,10 +31,10 @@ rope 1 | main | fiber 3 | matieres
 bandage 1 | main | fiber 2 | vivres
 torch 2 | main | stick 1, fiber 2 | ateliers
 planks 4 | main | oak_log 1 | batir
-planks 4 | main | beech_log 1 | batir
-planks 4 | main | acacia_log 1 | batir
-planks 4 | main | palm_log 1 | batir
-planks 2 | main | dead_log 1 | batir
+beech_planks 4 | main | beech_log 1 | batir
+acacia_planks 4 | main | acacia_log 1 | batir
+palm_planks 4 | main | palm_log 1 | batir
+dead_planks 2 | main | dead_log 1 | batir
 stick 2 | main | plank 1 | matieres
 workbench 1 | main | plank 4 | ateliers
 campfire 1 | main | stick 3, rock 3, fiber 1 | ateliers

@@ -47,7 +47,7 @@ fn le_temple_se_visite_et_le_rayon_suit_les_miroirs() {
     let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("le Gardien du Soleil se lève"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[i].hp);
     assert!(name(&s, at(o, [1, 2, 11])).starts_with("iron_bars"), "la grille retombe");
     s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "sword", false); run(&mut s, 1.0); assert_eq!(name(&s, at(o, [1, 2, 11])), "air");
-    assert!(s.loose.iter().any(|l| l.item == "disque_solaire") || s.inv.iter().flatten().any(|st| st.item == "disque_solaire"), "le Disque du Soleil");
+    assert!(s.loose.iter().any(|l| l.item == "disque_solaire") || s.inv.iter().flatten().any(|st| st.item == "disque_solaire") || s.chests.values().flatten().flatten().any(|st| st.item == "disque_solaire"), "le Disque du Soleil");
     let c = at(o, so::CHEST); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin"));
     // la sauvegarde garde le rayon
     let t = s.save_text(); let l = t.lines().find(|l| l.starts_with("beam ")).expect("le rayon sauvegardé"); println!("{}", &l[..l.len().min(120)]);

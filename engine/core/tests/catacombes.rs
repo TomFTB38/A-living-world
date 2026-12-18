@@ -57,7 +57,7 @@ fn on_descend_on_lit_les_epitaphes_on_reveille_les_rois_dans_l_ordre() {
     let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("le Premier Roi se lève"); println!("{:?} — {:.0} PV", s.notes.last(), s.horde.foes[i].hp);
     assert!(name(&s, at(o, [0, 2, ca::TOMB_DOOR_W])).starts_with("iron_bars"), "la grille retombe");
     s.horde.foes[i].hp = 1.0; let me = s.player.p; s.horde.strike(i, 99.0, me, "sword", false); run(&mut s, 1.0); assert_eq!(name(&s, at(o, [0, 2, ca::TOMB_DOOR_W])), "air");
-    assert!(s.loose.iter().any(|l| l.item == "sceptre_des_rois") || s.inv.iter().flatten().any(|st| st.item == "sceptre_des_rois"), "le Sceptre des Rois");
+    assert!(s.loose.iter().any(|l| l.item == "sceptre_des_rois") || s.inv.iter().flatten().any(|st| st.item == "sceptre_des_rois") || s.chests.values().flatten().flatten().any(|st| st.item == "sceptre_des_rois"), "le Sceptre des Rois");
     let c = at(o, ca::CHEST); s.open_chest(c); assert!(s.chests[&c].iter().flatten().any(|st| st.item == "worn_coin")); s.close_chest();
 }
 

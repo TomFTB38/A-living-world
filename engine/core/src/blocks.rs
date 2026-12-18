@@ -104,7 +104,15 @@ pub const MODES: [&str; 4] = ["selon le regard", "debout", "dans le sens du rega
 pub fn by_name(n: &str) -> Option<Id> { BLOCKS.iter().find(|b| b.name == n).map(|b| b.id) }
 
 /// Un coffre, fermé ou ouvert, quel que soit le côté où regarde son devant.
-pub fn is_chest(id: Id) -> bool { let n = BLOCKS[id as usize].name; n == "chest" || n == "chest_open" || n.starts_with("chest@") || n.starts_with("chest_open@") }
-pub fn is_chest_shut(id: Id) -> bool { let n = BLOCKS[id as usize].name; n == "chest" || n.starts_with("chest@") }
-/// Le même coffre, couvercle levé s'il était baissé et inversement (il garde son sens).
-pub fn chest_flip(id: Id) -> Id { let n = BLOCKS[id as usize].name; let (stem, f) = n.split_once('@').map_or((n, String::new()), |(a, b)| (a, format!("@{b}"))); by_name(&format!("{}{f}", if stem == "chest" { "chest_open" } else { "chest" })).unwrap_or(id) }
+pub fn is_chest(id: Id) -> bool { let n = chest_stem(id); n == "chest" || n == "chest_open" || n == "legendary_chest" || n == "legendary_chest_open" }
+pub fn is_chest_shut(id: Id) -> bool { let n = chest_stem(id); n == "chest" || n == "legendary_chest" }
+/// Le coffre légendaire (récompense des boss), ouvert ou fermé.
+pub fn is_legendary_chest(id: Id) -> bool { chest_stem(id).starts_with("legendary_chest") }
+/// Le nom d'un coffre sans son sens ni son essence (« birch_chest_open@2 » → « chest_open »).
+fn chest_stem(id: Id) -> &'static str { let n = crate::bois::sans(BLOCKS[id as usize].name).1; n.split('@').next().unwrap_or(n) }
+/// Le même coffre, couvercle levé s'il était baissé et inversement (il garde son sens et son essence).
+pub fn chest_flip(id: Id) -> Id {
+    let (w, n) = crate::bois::sans(BLOCKS[id as usize].name); let (stem, f) = n.split_once('@').map_or((n, String::new()), |(a, b)| (a, format!("@{b}")));
+    let autre = match stem { "chest" => "chest_open", "chest_open" => "chest", "legendary_chest" => "legendary_chest_open", "legendary_chest_open" => "legendary_chest", _ => return id };
+    by_name(&crate::bois::nom_en(&format!("{autre}{f}"), w)).unwrap_or(id)
+}

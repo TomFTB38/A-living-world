@@ -14,15 +14,26 @@ fn main() {
     for cx in -1..=1 { for cz in -1..=1 { let mut v = vec![0u16; CX * CH * CX]; for x in 0..CX { for z in 0..CX { for y in 0..=y0 as usize { v[idx(x, y, z)] = floor; } } } world.insert((cx, cz), v); } }
     let mut put = |x: i32, y: i32, z: i32, n: &str| { let b = by_name(n).unwrap_or_else(|| panic!("{n} ?")); let c = world.get_mut(&(x.div_euclid(CX as i32), z.div_euclid(CX as i32))).unwrap(); c[idx(x.rem_euclid(CX as i32) as usize, y as usize, z.rem_euclid(CX as i32) as usize)] = b; };
     // le mur du fond (z = 10), la porte en x = 5 ; un mur de côté (x = 0)
-    for x in 0..11 { for y in 21..24 { if !(x == 5 && y < 23) { put(x, y, 10, "stone_bricks"); } } }
+    let ess = std::env::var("ESSENCES").is_ok();
+    for x in 0..11 { for y in 21..24 { if ess { if y == 23 || x == 0 || x > 7 { put(x, y, 10, "stone_bricks"); } } else if !(x == 5 && y < 23) { put(x, y, 10, "stone_bricks"); } } }
     for z in 2..10 { for y in 21..24 { put(0, y, z, "stone_bricks"); } } let _ = wall;
+    let essences = std::env::var("ESSENCES").is_ok();
+    if essences {
+        // une rangée par famille, une colonne par essence (chêne d'abord), le coffre légendaire au bout
+        for (w, _) in alw_core::bois::BOIS.iter().enumerate() { let x = 1 + w as i32 * 1; let n = |b: &str| alw_core::bois::nom_en(b, w);
+            if !ouvert { put(x, 21, 10, &n("door_200")); put(x, 22, 10, &n("door_201")); } else { put(x, 21, 10, &n("door_210")); put(x, 22, 10, &n("door_211")); }
+            put(x, 21, 8, &n(if ouvert { "chest_open" } else { "chest" })); put(x, 21, 6, &n("chair")); put(x, 21, 4, &n("fence")); put(x, 21, 2, &n("planks_stairs_2")); put(x, 21, 3, &n("table")); }
+        put(8, 21, 8, if ouvert { "legendary_chest_open" } else { "legendary_chest" }); put(9, 21, 8, if ouvert { "legendary_chest_open@1" } else { "legendary_chest@1" });
+    }
     let o = if ouvert { "1" } else { "0" };
+    if !essences {
     put(5, 21, 10, &format!("door_{}{o}0", 2).replace("door_200", "door_200")); put(5, 22, 10, &format!("door_2{o}1"));
     let ch = |f: u8| { let s = if ouvert { "chest_open" } else { "chest" }; if f == 0 { s.to_string() } else { format!("{s}@{f}") } };
     put(2, 21, 5, &ch(0)); put(4, 21, 5, &ch(1)); put(6, 21, 5, &ch(2)); put(8, 21, 5, &ch(3));
     put(1, 21, 8, &ch(3)); // la serrure vers +x… mais posé en sens 3 contre le mur ouest : il doit se tourner tout seul ? (non : +x est libre)
     put(1, 21, 6, &ch(1)); // sens 1 : la serrure vers -x, contre le mur : il se retourne
     put(7, 21, 9, &ch(2)); put(8, 21, 9, &ch(2)); // un grand coffre dont la serrure donne contre le mur du fond : il se retourne
+    }
     if anim >= 0.0 { for c in [[5, 21, 10], [5, 22, 10], [2, 21, 5], [4, 21, 5]] { alw_core::battants::cacher(c); } }
     let t = build_textures(16); let tn = 16usize;
     let mut m = Mesher::new(); let (w, h) = (960usize, 640usize); let mut img = vec![[0.62, 0.72, 0.86]; w * h]; let mut zb = vec![f64::MAX; w * h];
