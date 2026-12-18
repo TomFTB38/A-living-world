@@ -21,7 +21,7 @@ use crate::audio::Mood;
 use std::f32::consts::TAU;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Inst { Harpe, Guitare, Piano, Celesta, Flute, Cordes, Bourdon, Violoncelle, Cor, Choeur, Timbale }
+pub enum Inst { Harpe, Guitare, Piano, Celesta, Flute, Cordes, Bourdon, Violon, Violoncelle, Contrebasse, Cor, Choeur, Timbale }
 /// Une note à jouer : quand (secondes, horloge du mélangeur), quel instrument, une à trois fréquences (une nappe joue un
 /// accord), combien de temps, quel volume, où (−1 à gauche, 1 à droite).
 #[derive(Clone, Copy, Debug)]
@@ -100,12 +100,24 @@ impl Synth {
                 let a = self.pb[0].run(l, fc, sr) * env / n as f32; let b = self.pb[1].run(r, fc, sr) * env / n as f32; self.t += dt;
                 return Some([a * e.vol * self.g[0], b * e.vol * self.g[1]]);
             }
-            Inst::Violoncelle | Inst::Cor => {
-                // une scie adoucie qui enfle ; le cor s'ouvre en montant (son filtre suit l'attaque)
-                let vib = 1.0 + 0.005 * ((t - 0.25).max(0.0) * 2.0).min(1.0) * (TAU * 5.3 * t).sin(); let fq = f * vib; self.ph[0] = (self.ph[0] + fq * dt).fract(); self.ph[1] = (self.ph[1] + fq * dt).fract();
-                let s = 0.7 * scie(self.ph[0], fq * dt) + 0.5 * (self.ph[1] * TAU).sin();
-                let (att, fc) = if e.inst == Inst::Cor { (0.16, f * (1.5 + 2.5 * (t / 0.25).min(1.0))) } else { (0.12, (f * 4.0).min(1300.0)) };
-                let y = self.pb[0].run(s, fc, sr); self.pb[1].run(y, fc * 1.5, sr) * tenu(att, 0.25)
+            Inst::Violon | Inst::Violoncelle | Inst::Contrebasse => {
+                // une corde frottée : l'archet tire une onde en dents de scie (avec son grain), le vibrato vient après
+                // l'attaque, la caisse la colore par ses résonances (plus graves pour le violoncelle et la contrebasse)
+                let (vd, vf, att, caisse): (f32, f32, f32, [(f32, f32); 3]) = match e.inst {
+                    Inst::Violon => (0.006, 5.8, 0.09, [(290.0, 1.0), (470.0, 0.8), (2800.0, 0.55)]),
+                    Inst::Violoncelle => (0.005, 5.3, 0.12, [(110.0, 1.0), (230.0, 0.9), (1300.0, 0.4)]),
+                    _ => (0.004, 4.8, 0.16, [(60.0, 1.0), (120.0, 0.9), (700.0, 0.35)]) };
+                let vib = 1.0 + vd * ((t - 0.22).max(0.0) * 2.5).min(1.0) * (TAU * vf * t).sin(); let fq = f * vib; self.ph[0] = (self.ph[0] + fq * dt).fract();
+                let grain = self.bruit() * 0.08; let s = scie(self.ph[0], fq * dt) * (1.0 + grain);
+                let mut y = 0.25 * s; for (k, (fc, g)) in caisse.iter().enumerate() { y += g * self.svf[k].bande(s, *fc, 0.9, sr); }
+                let haut = match e.inst { Inst::Violon => 4800.0, Inst::Violoncelle => 2600.0, _ => 1100.0 };
+                let y = self.pb[0].run(y, haut, sr); self.pb[1].run(y, haut * 1.3, sr) * 0.55 * tenu(att, 0.22)
+            }
+            Inst::Cor => {
+                // une scie adoucie qui enfle et s'ouvre en montant (son filtre suit l'attaque)
+                let vib = 1.0 + 0.004 * ((t - 0.25).max(0.0) * 2.0).min(1.0) * (TAU * 5.0 * t).sin(); let fq = f * vib; self.ph[0] = (self.ph[0] + fq * dt).fract(); self.ph[1] = (self.ph[1] + fq * dt).fract();
+                let s = 0.7 * scie(self.ph[0], fq * dt) + 0.5 * (self.ph[1] * TAU).sin(); let fc = f * (1.5 + 2.5 * (t / 0.25).min(1.0));
+                let y = self.pb[0].run(s, fc, sr); self.pb[1].run(y, fc * 1.5, sr) * tenu(0.16, 0.25)
             }
             Inst::Timbale => {
                 // un coup grave qui descend un peu, la peau qui frémit
@@ -124,11 +136,11 @@ const LYDIEN: [f32; 7] = [0., 2., 4., 6., 7., 9., 11.]; const MIXO: [f32; 7] = [
 
 /// Ce qui accompagne la mélodie.
 #[derive(Clone, Copy)]
-enum Acc { /** l'accord égrené en croches, selon un motif */ Arpege(Inst, &'static [u8]), /** l'accord plaqué, une ou deux fois par mesure */ Accords(Inst), /** à trois temps : la basse, puis l'accord deux fois */ Valse(Inst), /** une note répétée en croches, la quinte en accent */ Ostinato(Inst), Rien }
+enum Acc { /** le piano à deux mains : la main gauche dans le grave (la basse, son octave), la droite égrène l'accord */ Piano(&'static [u8]), /** l'accord égrené en croches, selon un motif */ Arpege(Inst, &'static [u8]), /** l'accord plaqué, une ou deux fois par mesure */ Accords(Inst), /** à trois temps : la basse, puis l'accord deux fois */ Valse(Inst), /** une note répétée en croches, la quinte en accent */ Ostinato(Inst), Rien }
 /// Un style de morceau : de quoi en composer beaucoup de différents.
 struct Style {
     tempo: (f32, f32), mesure: u8, toniques: &'static [f32], modes: &'static [&'static [f32; 7]], grilles: &'static [[u8; 8]],
-    chant: &'static [Inst], acc: &'static [Acc], basse: Option<Inst>, nappe: Option<Inst>,
+    /** le chant : un instrument par section, tiré de cette liste (un nom répété y pèse plus) */ chant: &'static [Inst], acc: &'static [Acc], /** la basse, tirée de cette liste (vide : aucune) */ basse: &'static [Inst], nappe: Option<Inst>,
     /** 0 des notes longues, 1 des noires, 2 des croches */ densite: u8, /** la part des notes faibles qui se taisent */ silences: f32,
     sections: &'static [&'static str], timbales: &'static [f32], vol: f32,
 }
@@ -142,75 +154,100 @@ fn styles(m: Mood) -> &'static [Style] {
     const G_MODAL: [[u8; 8]; 3] = [[0, 6, 0, 3, 0, 6, 3, 0], [0, 3, 0, 6, 5, 6, 0, 0], [0, 1, 0, 6, 0, 1, 6, 0]];
     const G_DRONE: [[u8; 8]; 2] = [[0, 0, 5, 5, 3, 3, 0, 0], [0, 0, 0, 1, 0, 0, 6, 0]];
     use Inst::*;
-    static CALME: [Style; 5] = [
-        // la prairie : harpe égrenée, flûte, cordes
-        Style { tempo: (70., 82.), mesure: 4, toniques: &[62., 64., 65., 67.], modes: &[&IONIEN], grilles: &G_PAISIBLE, chant: &[Flute], acc: &[Acc::Arpege(Harpe, UP), Acc::Arpege(Harpe, BERCE)], basse: Some(Violoncelle), nappe: Some(Cordes), densite: 1, silences: 0.12, sections: &["AB", "AA", "ABA"], timbales: &[], vol: 1.0 },
-        // une valse des champs, au piano
-        Style { tempo: (96., 112.), mesure: 3, toniques: &[60., 62., 65.], modes: &[&IONIEN, &MIXO], grilles: &G_PAISIBLE, chant: &[Piano], acc: &[Acc::Valse(Piano)], basse: None, nappe: None, densite: 1, silences: 0.1, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
-        // le ruisseau : guitare en arpèges, flûte, violoncelle
-        Style { tempo: (66., 78.), mesure: 4, toniques: &[62., 64., 67.], modes: &[&MIXO, &IONIEN], grilles: &G_PAISIBLE, chant: &[Flute, Piano], acc: &[Acc::Arpege(Guitare, MONTE), Acc::Arpege(Guitare, UP)], basse: Some(Violoncelle), nappe: None, densite: 1, silences: 0.15, sections: &["AA", "AB"], timbales: &[], vol: 1.0 },
-        // le matin : piano posé, célesta en écho, cordes
-        Style { tempo: (60., 70.), mesure: 4, toniques: &[60., 62., 65.], modes: &[&LYDIEN, &IONIEN], grilles: &G_PAISIBLE, chant: &[Celesta, Piano], acc: &[Acc::Accords(Piano)], basse: None, nappe: Some(Cordes), densite: 0, silences: 0.08, sections: &["AB", "A"], timbales: &[], vol: 1.0 },
-        // une chanson de chemin : dorien, guitare et flûte
-        Style { tempo: (80., 92.), mesure: 4, toniques: &[62., 64.], modes: &[&DORIEN], grilles: &G_MODAL, chant: &[Flute], acc: &[Acc::Arpege(Guitare, BERCE)], basse: Some(Guitare), nappe: None, densite: 2, silences: 0.18, sections: &["AA", "AB"], timbales: &[], vol: 1.0 },
+    const P: Acc = Acc::Piano(LARGE); const PM: Acc = Acc::Piano(MONTE); const PU: Acc = Acc::Piano(UP); const PB: Acc = Acc::Piano(BERCE);
+    static CALME: [Style; 6] = [
+        // une romance au piano seul, les deux mains
+        Style { tempo: (64., 76.), mesure: 4, toniques: &[60., 62., 64., 65.], modes: &[&IONIEN, &LYDIEN], grilles: &G_PAISIBLE, chant: &[Piano], acc: &[P, PM], basse: &[], nappe: None, densite: 1, silences: 0.1, sections: &["AB", "ABA", "AA"], timbales: &[], vol: 1.0 },
+        // le piano et le violon, une contrebasse, des cordes
+        Style { tempo: (60., 72.), mesure: 4, toniques: &[60., 62., 65.], modes: &[&IONIEN, &MIXO], grilles: &G_PAISIBLE, chant: &[Violon, Piano, Violon], acc: &[PM, PU], basse: &[Contrebasse], nappe: Some(Cordes), densite: 1, silences: 0.08, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
+        // une valse au piano, le violon ou le violoncelle qui chante
+        Style { tempo: (92., 108.), mesure: 3, toniques: &[60., 62., 65.], modes: &[&IONIEN, &MIXO], grilles: &G_PAISIBLE, chant: &[Piano, Violon, Violoncelle], acc: &[Acc::Valse(Piano)], basse: &[], nappe: None, densite: 1, silences: 0.1, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
+        // la prairie : harpe ou piano égrenés, la flûte ou le violon, le violoncelle
+        Style { tempo: (68., 80.), mesure: 4, toniques: &[62., 64., 65., 67.], modes: &[&IONIEN], grilles: &G_PAISIBLE, chant: &[Flute, Violon, Piano], acc: &[Acc::Arpege(Harpe, UP), PB], basse: &[Violoncelle, Contrebasse], nappe: Some(Cordes), densite: 1, silences: 0.12, sections: &["AB", "AA", "ABA"], timbales: &[], vol: 1.0 },
+        // le ruisseau : la guitare, le piano, une contrebasse
+        Style { tempo: (66., 78.), mesure: 4, toniques: &[60., 62., 64.], modes: &[&MIXO, &IONIEN], grilles: &G_PAISIBLE, chant: &[Piano, Flute, Violon], acc: &[Acc::Arpege(Guitare, MONTE), PM], basse: &[Contrebasse], nappe: None, densite: 1, silences: 0.15, sections: &["AA", "AB"], timbales: &[], vol: 1.0 },
+        // le matin : piano posé, célesta, cordes graves
+        Style { tempo: (58., 68.), mesure: 4, toniques: &[60., 62., 65.], modes: &[&LYDIEN, &IONIEN], grilles: &G_PAISIBLE, chant: &[Piano, Celesta, Piano], acc: &[Acc::Accords(Piano), P], basse: &[Contrebasse, Violoncelle], nappe: Some(Cordes), densite: 0, silences: 0.08, sections: &["AB", "A"], timbales: &[], vol: 1.0 },
     ];
-    static NUIT: [Style; 4] = [
-        // piano seul, lent, mineur
-        Style { tempo: (54., 64.), mesure: 4, toniques: &[57., 60., 62.], modes: &[&EOLIEN], grilles: &G_SOMBRE, chant: &[Piano], acc: &[Acc::Arpege(Piano, LARGE)], basse: None, nappe: None, densite: 0, silences: 0.15, sections: &["A", "AB"], timbales: &[], vol: 1.0 },
-        // harpe et violoncelle sous les étoiles
-        Style { tempo: (52., 60.), mesure: 4, toniques: &[57., 59., 62.], modes: &[&DORIEN, &EOLIEN], grilles: &G_SOMBRE, chant: &[Violoncelle, Flute], acc: &[Acc::Arpege(Harpe, MONTE)], basse: None, nappe: Some(Cordes), densite: 0, silences: 0.1, sections: &["A", "AB"], timbales: &[], vol: 0.9 },
-        // une berceuse au célesta, à trois temps
-        Style { tempo: (72., 84.), mesure: 3, toniques: &[64., 65., 67.], modes: &[&EOLIEN, &DORIEN], grilles: &G_SOMBRE, chant: &[Celesta], acc: &[Acc::Valse(Harpe)], basse: None, nappe: Some(Cordes), densite: 1, silences: 0.12, sections: &["AA", "AB"], timbales: &[], vol: 0.9 },
-        // la flûte grave sur une nappe
-        Style { tempo: (50., 58.), mesure: 4, toniques: &[55., 57.], modes: &[&EOLIEN, &PHRYG], grilles: &G_SOMBRE, chant: &[Flute], acc: &[Acc::Rien], basse: Some(Violoncelle), nappe: Some(Cordes), densite: 0, silences: 0.2, sections: &["A", "AB"], timbales: &[], vol: 1.0 },
+    static NUIT: [Style; 5] = [
+        // piano seul, grave, mineur
+        Style { tempo: (52., 62.), mesure: 4, toniques: &[55., 57., 60.], modes: &[&EOLIEN, &DORIEN], grilles: &G_SOMBRE, chant: &[Piano], acc: &[P, PB], basse: &[], nappe: None, densite: 0, silences: 0.15, sections: &["A", "AB"], timbales: &[], vol: 1.0 },
+        // le violoncelle qui chante sur le piano
+        Style { tempo: (50., 60.), mesure: 4, toniques: &[57., 59., 62.], modes: &[&DORIEN, &EOLIEN], grilles: &G_SOMBRE, chant: &[Violoncelle, Piano], acc: &[PM, Acc::Arpege(Harpe, MONTE)], basse: &[Contrebasse], nappe: Some(Cordes), densite: 0, silences: 0.1, sections: &["A", "AB"], timbales: &[], vol: 1.0 },
+        // une complainte au violon
+        Style { tempo: (54., 64.), mesure: 4, toniques: &[57., 60., 62.], modes: &[&EOLIEN, &HARMO], grilles: &G_SOMBRE, chant: &[Violon, Violon, Piano], acc: &[PB, P], basse: &[Contrebasse], nappe: Some(Cordes), densite: 0, silences: 0.12, sections: &["AB", "A"], timbales: &[], vol: 1.0 },
+        // une berceuse au célesta et au piano, à trois temps
+        Style { tempo: (70., 82.), mesure: 3, toniques: &[60., 62., 64.], modes: &[&EOLIEN, &DORIEN], grilles: &G_SOMBRE, chant: &[Celesta, Piano], acc: &[Acc::Valse(Piano)], basse: &[], nappe: Some(Cordes), densite: 1, silences: 0.12, sections: &["AA", "AB"], timbales: &[], vol: 0.95 },
+        // la flûte grave sur les cordes, une contrebasse
+        Style { tempo: (50., 58.), mesure: 4, toniques: &[55., 57.], modes: &[&EOLIEN, &PHRYG], grilles: &G_SOMBRE, chant: &[Flute, Violoncelle], acc: &[Acc::Rien, PB], basse: &[Contrebasse], nappe: Some(Cordes), densite: 0, silences: 0.2, sections: &["A", "AB"], timbales: &[], vol: 1.0 },
     ];
-    static CONSTRUCTION: [Style; 3] = [
-        // guitare enjouée, piano qui chante
-        Style { tempo: (92., 104.), mesure: 4, toniques: &[64., 67.], modes: &[&IONIEN], grilles: &G_PAISIBLE, chant: &[Piano], acc: &[Acc::Arpege(Guitare, UP)], basse: Some(Violoncelle), nappe: None, densite: 2, silences: 0.1, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
-        // une ritournelle mixolydienne : harpe et flûte
-        Style { tempo: (96., 108.), mesure: 4, toniques: &[62., 67.], modes: &[&MIXO], grilles: &G_MODAL, chant: &[Flute], acc: &[Acc::Arpege(Harpe, MONTE)], basse: Some(Guitare), nappe: None, densite: 2, silences: 0.12, sections: &["AA", "AB"], timbales: &[], vol: 1.0 },
-        // une valse d'atelier
-        Style { tempo: (108., 120.), mesure: 3, toniques: &[60., 65.], modes: &[&IONIEN], grilles: &G_PAISIBLE, chant: &[Piano, Flute], acc: &[Acc::Valse(Guitare)], basse: None, nappe: None, densite: 1, silences: 0.1, sections: &["AB"], timbales: &[], vol: 1.0 },
+    static CONSTRUCTION: [Style; 4] = [
+        // le piano enjoué, la guitare, une contrebasse
+        Style { tempo: (90., 104.), mesure: 4, toniques: &[60., 62., 64.], modes: &[&IONIEN], grilles: &G_PAISIBLE, chant: &[Piano], acc: &[Acc::Arpege(Guitare, UP), PU], basse: &[Contrebasse], nappe: None, densite: 2, silences: 0.1, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
+        // un air de violon, la guitare qui presse doucement
+        Style { tempo: (96., 108.), mesure: 4, toniques: &[60., 62.], modes: &[&MIXO, &DORIEN], grilles: &G_MODAL, chant: &[Violon, Violon, Flute], acc: &[Acc::Arpege(Guitare, MONTE), PM], basse: &[Contrebasse, Guitare], nappe: None, densite: 2, silences: 0.12, sections: &["AA", "AB"], timbales: &[], vol: 1.0 },
+        // une valse d'atelier, au piano
+        Style { tempo: (104., 118.), mesure: 3, toniques: &[60., 62., 65.], modes: &[&IONIEN], grilles: &G_PAISIBLE, chant: &[Piano, Violon], acc: &[Acc::Valse(Piano)], basse: &[], nappe: None, densite: 1, silences: 0.1, sections: &["AB"], timbales: &[], vol: 1.0 },
+        // une ritournelle : harpe et piano, la flûte par moments
+        Style { tempo: (92., 104.), mesure: 4, toniques: &[62., 65.], modes: &[&MIXO, &IONIEN], grilles: &G_MODAL, chant: &[Piano, Flute], acc: &[Acc::Arpege(Harpe, MONTE), PB], basse: &[Violoncelle], nappe: None, densite: 2, silences: 0.12, sections: &["AA", "AB"], timbales: &[], vol: 1.0 },
     ];
-    static SUSPENSE: [Style; 3] = [
-        // une nappe sourde, quelques notes de célesta qui tombent de loin
-        Style { tempo: (44., 52.), mesure: 4, toniques: &[50., 52.], modes: &[&PHRYG, &EOLIEN], grilles: &G_DRONE, chant: &[Celesta], acc: &[Acc::Rien], basse: None, nappe: Some(Bourdon), densite: 0, silences: 0.45, sections: &["A", "AA"], timbales: &[], vol: 0.9 },
+    static SUSPENSE: [Style; 4] = [
+        // les contrebasses pincées qui rôdent, un violon très haut, très loin
+        Style { tempo: (50., 58.), mesure: 4, toniques: &[50., 52.], modes: &[&HARMO, &PHRYG], grilles: &G_DRONE, chant: &[Violon, Celesta], acc: &[Acc::Arpege(Guitare, BERCE)], basse: &[Contrebasse], nappe: Some(Bourdon), densite: 0, silences: 0.45, sections: &["A"], timbales: &[], vol: 0.85 },
+        // une nappe sourde, une contrebasse, quelques notes de piano grave qui tombent de loin
+        Style { tempo: (44., 52.), mesure: 4, toniques: &[48., 50., 52.], modes: &[&PHRYG, &EOLIEN], grilles: &G_DRONE, chant: &[Piano, Celesta], acc: &[Acc::Rien], basse: &[Contrebasse], nappe: Some(Bourdon), densite: 0, silences: 0.45, sections: &["A", "AA"], timbales: &[], vol: 0.9 },
         // la harpe qui hésite, le violoncelle
-        Style { tempo: (48., 56.), mesure: 4, toniques: &[50., 53.], modes: &[&HARMO, &EOLIEN], grilles: &G_DRONE, chant: &[Harpe], acc: &[Acc::Rien], basse: Some(Violoncelle), nappe: Some(Bourdon), densite: 0, silences: 0.4, sections: &["A"], timbales: &[], vol: 0.9 },
+        Style { tempo: (48., 56.), mesure: 4, toniques: &[50., 53.], modes: &[&HARMO, &EOLIEN], grilles: &G_DRONE, chant: &[Harpe, Violoncelle], acc: &[Acc::Rien], basse: &[Contrebasse], nappe: Some(Bourdon), densite: 0, silences: 0.4, sections: &["A"], timbales: &[], vol: 0.9 },
         // la flûte dans la grotte, qui résonne
-        Style { tempo: (46., 54.), mesure: 3, toniques: &[52., 55.], modes: &[&DORIEN, &PHRYG], grilles: &G_DRONE, chant: &[Flute], acc: &[Acc::Rien], basse: None, nappe: Some(Bourdon), densite: 0, silences: 0.35, sections: &["A", "AA"], timbales: &[], vol: 0.9 },
+        Style { tempo: (46., 54.), mesure: 3, toniques: &[52., 55.], modes: &[&DORIEN, &PHRYG], grilles: &G_DRONE, chant: &[Flute, Violon], acc: &[Acc::Rien], basse: &[], nappe: Some(Bourdon), densite: 0, silences: 0.35, sections: &["A", "AA"], timbales: &[], vol: 0.9 },
     ];
-    static DANGER: [Style; 3] = [
-        // cordes en ostinato, timbales, le cor qui appelle
-        Style { tempo: (104., 116.), mesure: 4, toniques: &[50., 52.], modes: &[&HARMO], grilles: &G_SOMBRE, chant: &[Cor], acc: &[Acc::Ostinato(Violoncelle)], basse: None, nappe: Some(Cordes), densite: 0, silences: 0.1, sections: &["AA", "AB"], timbales: &[0., 2.5, 3.0], vol: 1.0 },
-        // la guitare qui presse, les timbales
-        Style { tempo: (112., 124.), mesure: 4, toniques: &[52., 55.], modes: &[&EOLIEN, &PHRYG], grilles: &G_SOMBRE, chant: &[Cor, Violoncelle], acc: &[Acc::Ostinato(Guitare)], basse: Some(Violoncelle), nappe: None, densite: 1, silences: 0.1, sections: &["AB"], timbales: &[0., 1.5, 2.0], vol: 1.0 },
+    // le danger : rien que des cordes, des timbales et le cor (ni piano ni guitare)
+    static DANGER: [Style; 4] = [
+        // les cordes à l'unisson, en croches pressées, le chœur et les timbales
+        Style { tempo: (120., 132.), mesure: 4, toniques: &[47., 50.], modes: &[&PHRYG, &HARMO], grilles: &G_SOMBRE, chant: &[Violon, Violoncelle], acc: &[Acc::Ostinato(Violoncelle)], basse: &[Contrebasse], nappe: Some(Choeur), densite: 1, silences: 0.08, sections: &["AB", "AA"], timbales: &[0., 1.0, 2.0, 3.0], vol: 1.0 },
+        // les violoncelles en ostinato, la contrebasse, les timbales, le cor qui appelle
+        Style { tempo: (104., 116.), mesure: 4, toniques: &[50., 52.], modes: &[&HARMO], grilles: &G_SOMBRE, chant: &[Cor, Violon], acc: &[Acc::Ostinato(Violoncelle)], basse: &[Contrebasse], nappe: Some(Cordes), densite: 0, silences: 0.1, sections: &["AA", "AB"], timbales: &[0., 2.5, 3.0], vol: 1.0 },
+        // les violons qui pressent sur les contrebasses
+        Style { tempo: (112., 124.), mesure: 4, toniques: &[52., 55.], modes: &[&EOLIEN, &PHRYG], grilles: &G_SOMBRE, chant: &[Violon, Cor], acc: &[Acc::Ostinato(Contrebasse)], basse: &[Violoncelle], nappe: None, densite: 1, silences: 0.1, sections: &["AB"], timbales: &[0., 1.5, 2.0], vol: 1.0 },
         // à trois temps, grave, le chœur
-        Style { tempo: (96., 108.), mesure: 3, toniques: &[50., 53.], modes: &[&HARMO], grilles: &G_SOMBRE, chant: &[Cor], acc: &[Acc::Ostinato(Violoncelle)], basse: None, nappe: Some(Choeur), densite: 0, silences: 0.1, sections: &["AA"], timbales: &[0., 2.0], vol: 1.0 },
+        Style { tempo: (96., 108.), mesure: 3, toniques: &[50., 53.], modes: &[&HARMO], grilles: &G_SOMBRE, chant: &[Cor, Violoncelle], acc: &[Acc::Ostinato(Violoncelle)], basse: &[Contrebasse], nappe: Some(Choeur), densite: 0, silences: 0.1, sections: &["AA"], timbales: &[0., 2.0], vol: 1.0 },
     ];
-    static LEGENDE: [Style; 2] = [
-        // ré dorien : la harpe en arpèges, la flûte, les cordes
-        Style { tempo: (58., 66.), mesure: 4, toniques: &[62.], modes: &[&DORIEN], grilles: &G_MODAL, chant: &[Flute], acc: &[Acc::Arpege(Harpe, LARGE)], basse: Some(Violoncelle), nappe: Some(Cordes), densite: 1, silences: 0.08, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
+    static LEGENDE: [Style; 4] = [
+        // le cor qui ouvre le récit, les cordes, la harpe
+        Style { tempo: (54., 62.), mesure: 4, toniques: &[57., 60.], modes: &[&DORIEN, &MIXO], grilles: &G_MODAL, chant: &[Cor, Violon, Flute], acc: &[Acc::Arpege(Harpe, UP), P], basse: &[Contrebasse], nappe: Some(Cordes), densite: 0, silences: 0.08, sections: &["AB"], timbales: &[0.], vol: 1.0 },
+        // ré dorien : la harpe en arpèges, la flûte ou le violon, les cordes
+        Style { tempo: (58., 66.), mesure: 4, toniques: &[62.], modes: &[&DORIEN], grilles: &G_MODAL, chant: &[Flute, Violon], acc: &[Acc::Arpege(Harpe, LARGE)], basse: &[Violoncelle, Contrebasse], nappe: Some(Cordes), densite: 1, silences: 0.08, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
+        // le piano qui raconte, le violoncelle qui répond
+        Style { tempo: (56., 64.), mesure: 4, toniques: &[57., 62.], modes: &[&DORIEN, &EOLIEN], grilles: &G_MODAL, chant: &[Piano, Violoncelle], acc: &[P, PM], basse: &[Contrebasse], nappe: Some(Cordes), densite: 1, silences: 0.08, sections: &["AB"], timbales: &[], vol: 1.0 },
         // le chœur et le célesta, lents
-        Style { tempo: (52., 60.), mesure: 3, toniques: &[60., 62.], modes: &[&DORIEN, &EOLIEN], grilles: &G_MODAL, chant: &[Celesta, Cor], acc: &[Acc::Arpege(Harpe, BERCE)], basse: None, nappe: Some(Choeur), densite: 0, silences: 0.08, sections: &["AB"], timbales: &[], vol: 1.0 },
+        Style { tempo: (52., 60.), mesure: 3, toniques: &[60., 62.], modes: &[&DORIEN, &EOLIEN], grilles: &G_MODAL, chant: &[Celesta, Cor, Violon], acc: &[Acc::Arpege(Harpe, BERCE), PB], basse: &[], nappe: Some(Choeur), densite: 0, silences: 0.08, sections: &["AB"], timbales: &[], vol: 1.0 },
     ];
-    static OMBRE: [Style; 2] = [
-        // un cœur de timbales, un bourdon, le cor grave, le chœur
-        Style { tempo: (68., 76.), mesure: 4, toniques: &[45., 47.], modes: &[&PHRYG, &HARMO], grilles: &G_DRONE, chant: &[Cor], acc: &[Acc::Ostinato(Violoncelle)], basse: None, nappe: Some(Choeur), densite: 0, silences: 0.15, sections: &["AA"], timbales: &[0., 0.5, 2.0, 2.5], vol: 1.0 },
-        Style { tempo: (72., 80.), mesure: 4, toniques: &[45., 48.], modes: &[&HARMO], grilles: &G_SOMBRE, chant: &[Violoncelle, Cor], acc: &[Acc::Ostinato(Violoncelle)], basse: None, nappe: Some(Bourdon), densite: 0, silences: 0.12, sections: &["AB"], timbales: &[0., 0.5, 2.0, 2.5], vol: 1.0 },
+    static OMBRE: [Style; 4] = [
+        // le chœur seul sur un bourdon, le violoncelle, des timbales lentes
+        Style { tempo: (56., 64.), mesure: 3, toniques: &[45., 47.], modes: &[&PHRYG], grilles: &G_DRONE, chant: &[Violoncelle, Cor], acc: &[Acc::Rien], basse: &[Contrebasse], nappe: Some(Choeur), densite: 0, silences: 0.15, sections: &["AA", "AB"], timbales: &[0.], vol: 1.0 },
+        // les violons qui montent, les contrebasses qui grondent
+        Style { tempo: (84., 92.), mesure: 4, toniques: &[46., 48.], modes: &[&HARMO, &PHRYG], grilles: &G_SOMBRE, chant: &[Violon, Violon, Cor], acc: &[Acc::Ostinato(Violoncelle)], basse: &[Contrebasse], nappe: Some(Cordes), densite: 1, silences: 0.1, sections: &["AB"], timbales: &[0., 2.0], vol: 1.0 },
+        // un cœur de timbales, une contrebasse, le cor grave, le chœur
+        Style { tempo: (68., 76.), mesure: 4, toniques: &[45., 47.], modes: &[&PHRYG, &HARMO], grilles: &G_DRONE, chant: &[Cor, Violoncelle], acc: &[Acc::Ostinato(Violoncelle)], basse: &[Contrebasse], nappe: Some(Choeur), densite: 0, silences: 0.15, sections: &["AA"], timbales: &[0., 0.5, 2.0, 2.5], vol: 1.0 },
+        Style { tempo: (72., 80.), mesure: 4, toniques: &[45., 48.], modes: &[&HARMO], grilles: &G_SOMBRE, chant: &[Violon, Cor], acc: &[Acc::Ostinato(Contrebasse)], basse: &[Violoncelle], nappe: Some(Bourdon), densite: 0, silences: 0.12, sections: &["AB"], timbales: &[0., 0.5, 2.0, 2.5], vol: 1.0 },
     ];
-    static FIN: [Style; 2] = [
-        // ré majeur, ample : piano, cordes, flûte
-        Style { tempo: (66., 74.), mesure: 4, toniques: &[62.], modes: &[&IONIEN], grilles: &[[0, 4, 5, 3, 0, 4, 3, 4], [5, 3, 0, 4, 5, 3, 4, 4]], chant: &[Flute, Piano], acc: &[Acc::Arpege(Piano, LARGE)], basse: Some(Violoncelle), nappe: Some(Cordes), densite: 1, silences: 0.06, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
-        Style { tempo: (60., 68.), mesure: 3, toniques: &[62., 65.], modes: &[&IONIEN, &LYDIEN], grilles: &G_PAISIBLE, chant: &[Cor, Flute], acc: &[Acc::Arpege(Harpe, UP)], basse: None, nappe: Some(Choeur), densite: 0, silences: 0.05, sections: &["AB"], timbales: &[], vol: 1.0 },
+    static FIN: [Style; 4] = [
+        // la valse du retour, piano et violon
+        Style { tempo: (84., 96.), mesure: 3, toniques: &[60., 62.], modes: &[&IONIEN], grilles: &G_PAISIBLE, chant: &[Violon, Piano], acc: &[Acc::Valse(Piano)], basse: &[Contrebasse], nappe: Some(Cordes), densite: 1, silences: 0.06, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
+        // ré majeur, ample : piano, cordes, violon
+        Style { tempo: (66., 74.), mesure: 4, toniques: &[62.], modes: &[&IONIEN], grilles: &[[0, 4, 5, 3, 0, 4, 3, 4], [5, 3, 0, 4, 5, 3, 4, 4]], chant: &[Violon, Piano, Flute], acc: &[P, PM], basse: &[Contrebasse, Violoncelle], nappe: Some(Cordes), densite: 1, silences: 0.06, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
+        Style { tempo: (60., 68.), mesure: 3, toniques: &[62., 65.], modes: &[&IONIEN, &LYDIEN], grilles: &G_PAISIBLE, chant: &[Cor, Violon, Piano], acc: &[Acc::Arpege(Harpe, UP), PU], basse: &[Contrebasse], nappe: Some(Choeur), densite: 0, silences: 0.05, sections: &["AB"], timbales: &[], vol: 1.0 },
+        Style { tempo: (62., 70.), mesure: 4, toniques: &[60., 62.], modes: &[&IONIEN], grilles: &G_PAISIBLE, chant: &[Piano], acc: &[P], basse: &[], nappe: Some(Cordes), densite: 1, silences: 0.06, sections: &["ABA"], timbales: &[], vol: 1.0 },
     ];
-    static CELESTE: [Style; 3] = [
+    static CELESTE: [Style; 4] = [
         // Aethéria : lydien, célesta et harpe, le chœur au loin
-        Style { tempo: (60., 70.), mesure: 4, toniques: &[64., 65., 67.], modes: &[&LYDIEN], grilles: &G_PAISIBLE, chant: &[Celesta], acc: &[Acc::Arpege(Harpe, LARGE)], basse: None, nappe: Some(Choeur), densite: 1, silences: 0.12, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
-        // la flûte au-dessus des nuages, les cordes
-        Style { tempo: (54., 64.), mesure: 3, toniques: &[62., 64.], modes: &[&LYDIEN, &IONIEN], grilles: &G_PAISIBLE, chant: &[Flute], acc: &[Acc::Arpege(Harpe, MONTE)], basse: Some(Violoncelle), nappe: Some(Cordes), densite: 1, silences: 0.12, sections: &["AA", "AB"], timbales: &[], vol: 1.0 },
+        Style { tempo: (60., 70.), mesure: 4, toniques: &[62., 64., 65.], modes: &[&LYDIEN], grilles: &G_PAISIBLE, chant: &[Celesta, Piano], acc: &[Acc::Arpege(Harpe, LARGE), P], basse: &[Contrebasse], nappe: Some(Choeur), densite: 1, silences: 0.12, sections: &["AB", "ABA"], timbales: &[], vol: 1.0 },
+        // le violon au-dessus des nuages, les cordes
+        Style { tempo: (54., 64.), mesure: 3, toniques: &[60., 62., 64.], modes: &[&LYDIEN, &IONIEN], grilles: &G_PAISIBLE, chant: &[Violon, Flute, Violon], acc: &[Acc::Arpege(Harpe, MONTE), PB], basse: &[Violoncelle, Contrebasse], nappe: Some(Cordes), densite: 1, silences: 0.12, sections: &["AA", "AB"], timbales: &[], vol: 1.0 },
         // le piano dans la grande salle, le célesta en écho
-        Style { tempo: (66., 76.), mesure: 4, toniques: &[60., 65.], modes: &[&LYDIEN, &MIXO], grilles: &G_PAISIBLE, chant: &[Piano, Celesta], acc: &[Acc::Accords(Celesta)], basse: Some(Violoncelle), nappe: Some(Choeur), densite: 1, silences: 0.1, sections: &["AB"], timbales: &[], vol: 1.0 },
+        Style { tempo: (64., 74.), mesure: 4, toniques: &[60., 62., 65.], modes: &[&LYDIEN, &MIXO], grilles: &G_PAISIBLE, chant: &[Piano, Celesta, Piano], acc: &[Acc::Accords(Celesta), PM], basse: &[Contrebasse], nappe: Some(Choeur), densite: 1, silences: 0.1, sections: &["AB"], timbales: &[], vol: 1.0 },
+        // piano seul, clair, très lent
+        Style { tempo: (50., 58.), mesure: 4, toniques: &[60., 64.], modes: &[&LYDIEN], grilles: &G_PAISIBLE, chant: &[Piano], acc: &[P, PB], basse: &[], nappe: None, densite: 0, silences: 0.1, sections: &["AB", "A"], timbales: &[], vol: 1.0 },
     ];
     match m { Mood::Calme => &CALME, Mood::Nuit => &NUIT, Mood::Construction => &CONSTRUCTION, Mood::Suspense => &SUSPENSE, Mood::Danger => &DANGER, Mood::Legende => &LEGENDE, Mood::Ombre => &OMBRE, Mood::Fin => &FIN, Mood::Celeste => &CELESTE }
 }
@@ -237,12 +274,18 @@ impl Compositeur {
         let st = styles(m); let mut k = self.pick(st.len()); if st.len() > 1 && k == self.dernier[m as usize] { k = (k + 1 + self.pick(st.len() - 1)) % st.len(); } self.dernier[m as usize] = k; let s = &st[k];
         let tempo = self.entre(s.tempo.0, s.tempo.1); let b = 60.0 / tempo; let mes = s.mesure as f32; let bar = b * mes;
         let tonique = s.toniques[self.pick(s.toniques.len())]; let mode = *s.modes[self.pick(s.modes.len())]; let grille = s.grilles[self.pick(s.grilles.len())];
-        let chant = s.chant[self.pick(s.chant.len())]; let acc = s.acc[self.pick(s.acc.len())]; let plan = s.sections[self.pick(s.sections.len())];
+        let acc = s.acc[self.pick(s.acc.len())]; let plan = s.sections[self.pick(s.sections.len())]; let basse = if s.basse.is_empty() { None } else { Some(s.basse[self.pick(s.basse.len())]) };
+        // le chant : un instrument par section (la section B passe souvent à un autre)
+        let chant_a = s.chant[self.pick(s.chant.len())]; let chant_b = { let mut c = s.chant[self.pick(s.chant.len())]; if c == chant_a && s.chant.len() > 1 { c = s.chant[(s.chant.iter().position(|x| *x == chant_a).unwrap_or(0) + 1) % s.chant.len()]; } c };
+        // une doublure : à la reprise, un autre instrument chante avec lui (le violoncelle à l'octave grave, le violon à l'octave)
+        let doublure = if self.u() < 0.4 && !matches!(m, Mood::Suspense) { Some(if self.u() < 0.6 { (Inst::Violoncelle, -12.0) } else { (Inst::Violon, 12.0) }) } else { None };
         // une hauteur en degrés de la gamme → en demi-tons (MIDI)
         let midi = |deg: i32, base: f32| base + 12.0 * deg.div_euclid(7) as f32 + mode[deg.rem_euclid(7) as usize];
-        let reg_chant = match chant { Inst::Violoncelle => tonique - 12.0, Inst::Cor => if tonique < 55.0 { tonique + 12.0 } else { tonique }, Inst::Celesta => if tonique < 60.0 { tonique + 12.0 } else { tonique }, Inst::Flute => if tonique < 62.0 { tonique + 12.0 } else { tonique }, _ => tonique };
-        let mut ev: Vec<Ev> = Vec::new(); let v = s.vol;
-        let vol_chant = v * match chant { Inst::Piano => 0.2, Inst::Celesta => 0.13, Inst::Flute => 0.085, Inst::Cor => 0.07, Inst::Violoncelle => 0.08, Inst::Harpe | Inst::Guitare => 0.18, _ => 0.08 };
+        let v = s.vol;
+        // la tessiture et le volume de chaque instrument qui chante
+        let reg = |c: Inst| match c { Inst::Violoncelle => tonique - 12.0, Inst::Cor => if tonique < 55.0 { tonique + 12.0 } else { tonique }, Inst::Celesta => if tonique < 60.0 { tonique + 12.0 } else { tonique }, Inst::Flute | Inst::Violon => if tonique < 60.0 { tonique + 12.0 } else { tonique }, Inst::Piano => if tonique < 55.0 { tonique + 12.0 } else { tonique }, _ => tonique };
+        let vol_de = |c: Inst| v * match c { Inst::Piano => 0.2, Inst::Celesta => 0.13, Inst::Flute => 0.085, Inst::Cor => 0.07, Inst::Violon => 0.075, Inst::Violoncelle => 0.085, Inst::Harpe | Inst::Guitare => 0.18, _ => 0.08 };
+        let mut ev: Vec<Ev> = Vec::new();
         let intro = 2usize; let mut mesures: Vec<(usize, char, usize)> = Vec::new(); // (degré de l'accord, section, mesure dans la section)
         for _ in 0..intro { mesures.push((grille[0] as usize, '-', 0)); }
         for c in plan.chars() { for i in 0..8 { mesures.push((grille[i] as usize, c, i)); } }
@@ -259,9 +302,15 @@ impl Compositeur {
             let fond = midi(d, tonique - 24.0);
             if let Some(n) = s.nappe { if i % 2 == 0 || der { let f = [hz(accord[0]), hz(accord[1]), hz(accord[2])]; let lo = if n == Inst::Bourdon { [hz(fond), hz(fond + 7.0), hz(fond + 12.0)] } else { f };
                 ev.push(Ev { t, inst: n, f: lo, n: 3, dur: if der { bar * 1.5 } else { bar * 2.0 * 1.02 }, vol: v * if n == Inst::Choeur { 0.05 } else if n == Inst::Bourdon { 0.045 } else { 0.03 }, pan: 0.0 }); } }
-            if let Some(bs) = s.basse { if *sec != '-' || i > 0 { ev.push(Ev { t, inst: bs, f: [hz(fond), 0.0, 0.0], n: 1, dur: if bs == Inst::Guitare { bar * 0.9 } else { bar * 0.98 }, vol: v * if bs == Inst::Guitare { 0.16 } else { 0.07 }, pan: -0.1 }); } }
+            if let Some(bs) = basse { if *sec != '-' || i > 0 { let f = if bs == Inst::Contrebasse && fond > 45.0 { fond - 12.0 } else { fond }; ev.push(Ev { t, inst: bs, f: [hz(f), 0.0, 0.0], n: 1, dur: if bs == Inst::Guitare { bar * 0.9 } else { bar * 0.98 }, vol: v * match bs { Inst::Guitare => 0.16, Inst::Contrebasse => 0.11, _ => 0.07 }, pan: -0.1 }); } }
             if der { break; }
             match acc {
+                Acc::Piano(motif) => {
+                    // main gauche : la basse dans le grave, son octave au milieu de la mesure ; main droite : l'accord égrené
+                    let gauche = if fond > 43.0 { fond - 12.0 } else { fond }; ev.push(Ev { t, inst: Inst::Piano, f: [hz(gauche), 0.0, 0.0], n: 1, dur: bar * 0.95, vol: v * 0.14, pan: -0.2 });
+                    ev.push(Ev { t: t + (b * (mes / 2.0).floor()) as f64, inst: Inst::Piano, f: [hz(gauche + 12.0), 0.0, 0.0], n: 1, dur: bar * 0.5, vol: v * 0.08, pan: -0.2 });
+                    let tons = [accord[0], accord[1], accord[2], accord[0] + 12.0, accord[1] + 12.0]; let n = (mes * 2.0) as usize;
+                    for j in 1..n { let k = motif[j % motif.len()] as usize % tons.len(); ev.push(Ev { t: t + (j as f32 * b * 0.5) as f64, inst: Inst::Piano, f: [hz(tons[k]), 0.0, 0.0], n: 1, dur: b * 1.4, vol: v * 0.06, pan: -0.3 }); } }
                 Acc::Arpege(ins, motif) => { let tons = [accord[0], accord[1], accord[2], accord[0] + 12.0, accord[1] + 12.0]; let n = (mes * 2.0) as usize;
                     for j in 0..n { let k = motif[j % motif.len()] as usize % tons.len(); ev.push(Ev { t: t + (j as f32 * b * 0.5) as f64, inst: ins, f: [hz(tons[k]), 0.0, 0.0], n: 1, dur: b * 1.6, vol: v * if ins == Inst::Piano { 0.075 } else { 0.1 } * if j == 0 { 1.2 } else { 1.0 }, pan: -0.35 }); } }
                 Acc::Accords(ins) => { for (j, at) in [0.0f32, if mes == 4.0 { 2.0 } else { 99.0 }].iter().enumerate() { if *at >= mes { continue; } for (q, x) in accord.iter().enumerate() {
@@ -283,6 +332,7 @@ impl Compositeur {
             // le motif de la section (deux mesures de rythme et un contour), repris s'il revient (A … A)
             let (r1, r2, mut contour) = motifs.get(&sec).cloned().unwrap_or_else(|| (self.pick(rs.len()), self.pick(rs.len()), Vec::new()));
             let haut = if sec == 'B' { 2 } else { 0 }; let nouveau = contour.is_empty();
+            let chant = if sec == 'B' { chant_b } else { chant_a }; let (reg_chant, vol_chant) = (reg(chant), vol_de(chant)); let double = if si > 0 && sec != 'B' { doublure.filter(|(d, _)| *d != chant) } else { None };
             let debut_sec = intro + si * 8;
             for i in 0..8 {
                 let t = t0 + ((debut_sec + i) as f32 * bar) as f64; let d = grille[i] as i32;
@@ -306,7 +356,9 @@ impl Compositeur {
                     if nouveau && i < 2 { contour.push(deg); }
                     let tais = !fort && !cadence && self.u() < s.silences;
                     if !tais { let crescendo = 0.85 + 0.15 * (i as f32 / 7.0); let long = if cadence { bar * 0.95 } else { dur * b * 0.98 };
-                        ev.push(Ev { t: t + (pos * b) as f64 + self.entre(0.0, 0.012) as f64, inst: chant, f: [hz(midi(deg, reg_chant)), 0.0, 0.0], n: 1, dur: long, vol: vol_chant * crescendo * if fort { 1.0 } else { 0.85 }, pan: 0.15 }); }
+                        let tn = t + (pos * b) as f64 + self.entre(0.0, 0.012) as f64; let h = midi(deg, reg_chant);
+                        ev.push(Ev { t: tn, inst: chant, f: [hz(h), 0.0, 0.0], n: 1, dur: long, vol: vol_chant * crescendo * if fort { 1.0 } else { 0.85 }, pan: 0.15 });
+                        if let Some((di, oct)) = double { ev.push(Ev { t: tn + 0.008, inst: di, f: [hz(h + oct), 0.0, 0.0], n: 1, dur: long, vol: vol_de(di) * 0.55 * crescendo, pan: -0.15 }); } }
                     pos += dur;
                 }
                 if nouveau && i == 1 { // le contour du motif : les écarts d'une note à l'autre
