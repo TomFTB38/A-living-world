@@ -15,8 +15,9 @@ def loup_voix(f0c,dur,fs,amp_c,breathy=0.25,rough=0.0,sub=0.0):
     v+=breathy*formant(rng.standard_normal(n),[interp_curve(fs[0],n),interp_curve(fs[1],n)],[300,400],[0.5,0.3])*np.abs(g).mean()*3
     return v*interp_curve(amp_c,n)
 def hurlement(i):
-    d=rng.uniform(2.6,3.6); top=rng.uniform(480,560); s=rng.uniform(330,380)
-    return loup_voix([(0,s),(0.35,top*0.92),(d*0.5,top),(d*0.85,top*0.95),(d,top*0.7)],d,[[(0,380),(d*0.3,620),(d*0.8,600),(d,420)],[(0,800),(d*0.3,1050),(d,850)]],[(0,0),(0.25,0.8),(d*0.6,1),(d*0.9,0.7),(d,0)],breathy=0.15)
+    # grave et ample : départ bas, montée lente vers le palier, longue tenue, chute ; un peu de poitrine en dessous
+    d=rng.uniform(3.2,4.2); top=rng.uniform(290,330); s=rng.uniform(190,215)
+    return loup_voix([(0,s),(0.6,top*0.93),(d*0.5,top),(d*0.85,top*0.96),(d,top*0.68)],d,[[(0,300),(d*0.3,470),(d*0.8,450),(d,330)],[(0,650),(d*0.3,820),(d,690)]],[(0,0),(0.4,0.75),(d*0.6,1),(d*0.9,0.7),(d,0)],breathy=0.18,sub=0.12)
 def grognement(i):
     d=rng.uniform(0.9,1.6); f=rng.uniform(75,105)
     return loup_voix([(0,f),(d*0.5,f*1.15),(d,f*0.9)],d,[[(0,420)],[(0,950)]],[(0,0),(0.12,1),(d*0.7,0.9),(d,0)],breathy=0.6,rough=0.35,sub=0.4)
@@ -29,8 +30,8 @@ def gemissement(i):
     return loup_voix([(0,f),(d*0.3,f*1.08),(d,f*0.75)],d,[[(0,500)],[(0,1300)]],[(0,0),(0.05,1),(d,0)],breathy=0.35)
 def jappement(i):
     # le « kaï » d'un canidé touché : très aigu, net, qui retombe vite ; souvent un second plus court ; peu de souffle
-    d=rng.uniform(0.15,0.2); f=rng.uniform(1250,1450)
-    y=loup_voix([(0,f*0.92),(0.025,f),(d*0.6,f*0.72),(d,f*0.5)],d,[[(0,1000),(d,800)],[(0,2400),(d,2000)]],[(0,0),(0.004,1),(d*0.7,0.65),(d,0)],breathy=0.06,rough=0.0)
+    d=rng.uniform(0.17,0.23); f=rng.uniform(780,900)
+    y=loup_voix([(0,f*0.92),(0.025,f),(d*0.6,f*0.72),(d,f*0.5)],d,[[(0,760),(d,600)],[(0,1800),(d,1500)]],[(0,0),(0.004,1),(d*0.7,0.65),(d,0)],breathy=0.06,rough=0.0)
     return y
 def douleur(i):
     n=int(0.7*SR)
@@ -86,6 +87,7 @@ GOLEM={'idle':[golem_idle]*4,'alert':[golem_alert]*3,'attack':[golem_attack]*4,'
 def main():
   files=[]
   for name,bank,lvl in [('wolf',LOUP,-8),('golem',GOLEM,-6)]:
+      rng.bit_generator.state=np.random.default_rng({'wolf':4101,'golem':4202}[name]).bit_generator.state  # chaque créature son tirage : en refaire une ne change pas l'autre
       for ev,fs in bank.items():
           for i,f in enumerate(fs): files.append(save(f'creature_{name}_{ev}_{i+1:02d}',f(i),lvl-(6 if ev in('move','idle') else 0)))
   print(len(files))
