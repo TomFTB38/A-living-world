@@ -29,20 +29,21 @@ def plancher(k,n,grince=False):
     out=mix(n,(p,0,1),(hollow,0.001,1))
     if grince: out=mix(n,(out,0,1),(creak(rng.uniform(0.18,0.35),rng.uniform(180,420)),rng.uniform(0.03,0.08),0.35))
     return out
-def fer(k,n,damp=1.0,ringk=0.22):
-    # fer massif : un corps grave et lourd, une résonance courte et retenue ; pas d'aigus qui piquent
-    f0=rng.uniform(85,105); ratios=[1,1.58,2.33,2.92,3.67,4.91,6.2]
-    ring=modal([f0*r for r in ratios],[d*damp for d in [0.6,0.45,0.35,0.28,0.22,0.16,0.12]],[1,0.55,0.35,0.2,0.12,0.06,0.03],1.2,spread=0.01)*ringk*k
-    hit=lp(resample(pick(METAL),rng.uniform(0.42,0.52)),2200)*(0.45+0.25*k)
-    thud=lp(burst(0.05,400),180)*1.0*k
-    return lp(mix(n,(hit,0,1),(ring,0,1),(thud,0,1)),4000)
+def fer(k,n,damp=1.0,ringk=0.12):
+    # fer massif, très grave et proche de la roche : un corps sourd et dense, un grain de pierre, à peine un reflet métallique
+    f0=rng.uniform(70,85); ratios=[1,1.58,2.33,2.92,3.67]
+    ring=modal([f0*r for r in ratios],[d*damp for d in [0.45,0.33,0.25,0.2,0.15]],[1,0.5,0.3,0.15,0.08],1.0,spread=0.01)*ringk*k
+    roche=lp(resample(pick(STONE),rng.uniform(0.6,0.7)),2500)*(0.45+0.3*k)
+    hit=lp(resample(pick(METAL),rng.uniform(0.38,0.46)),1800)*(0.2+0.12*k)
+    thud=lp(burst(0.06,350),150)*1.1*k
+    return lp(mix(n,(roche,0,1),(hit,0,1),(ring,0,1),(thud,0,1)),3500)
 def aether(k,n,chante=True):
     st=hp(resample(pick(STONE),rng.uniform(1.02,1.15)),160)*(0.7+0.4*k)   # marbre : plus net et plus serré que la pierre brute
     body=modal([rng.uniform(260,300),rng.uniform(600,680),rng.uniform(1150,1300)],[0.06,0.045,0.03],[1,0.5,0.3],0.12)*0.22*k
     base=rng.choice([392.0,440.0,523.25]); sing=modal([base,base*1.5,base*2,base*3.01],[1.4,1.1,0.9,0.6],[0.5,0.35,0.3,0.12],1.6)  # le marbre qui chante doucement
     sing*=np.minimum(1,T(1.6)/0.04)*(0.05 if chante else 0.0)*k
     return mix(n,(st,0,1),(body,0,1),(sing,0.004,1))
-def fer_pas(k,n): return fer(k,n,damp=0.3,ringk=0.12)
+def fer_pas(k,n): return fer(k,n,damp=0.3,ringk=0.07)
 def aether_pas(k,n): return aether(k,n,chante=rng.random()<0.4)
 F={'herbe':herbe,'pierre':pierre,'plancher':plancher,'fer':fer,'aether':aether}
 REF={'herbe':-14,'pierre':-10,'plancher':-11,'fer':-12,'aether':-10}  # niveaux de référence (crête), relatifs

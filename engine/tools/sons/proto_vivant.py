@@ -16,7 +16,7 @@ def loup_voix(f0c,dur,fs,amp_c,breathy=0.25,rough=0.0,sub=0.0):
     return v*interp_curve(amp_c,n)
 def hurlement(i):
     # « AAAOUUUUUUH » : la gueule s'ouvre sur un A, se referme en O puis en OU qu'il tient longtemps ; la voix monte, tient, retombe à la fin
-    d=rng.uniform(3.4,4.4); top=rng.uniform(290,330); s=rng.uniform(200,225); a=rng.uniform(0.45,0.6)
+    d=rng.uniform(3.4,4.4); top=rng.uniform(400,450); s=rng.uniform(270,300); a=rng.uniform(0.45,0.6)
     f1=[(0,720),(a,760),(a+0.35,520),(a+0.8,330),(d*0.85,310),(d,280)]
     f2=[(0,1200),(a,1250),(a+0.35,900),(a+0.8,660),(d*0.85,620),(d,560)]
     v=loup_voix([(0,s),(a,top*0.95),(a+0.6,top),(d*0.8,top*0.97),(d,top*0.62)],d,[f1,f2],[(0,0),(0.12,0.85),(a,1),(d*0.7,0.9),(d*0.92,0.55),(d,0)],breathy=0.14,sub=0.1)
