@@ -16,12 +16,14 @@ for f in sorted(glob.glob(D + '/*.mp3')):
         on = np.nonzero(np.abs(x) > 320)[0]; x = x[max(on[0] - 16, 0):]
     b = name.encode(); out.append(struct.pack('<B', len(b)) + b + struct.pack('<BBI', ch, loop, len(x)) + x.tobytes()); n += 1
 # Sons de la refonte (engine/tools/sons) : WAV maîtres 48 kHz, ramenés au format de la banque.
-# Les boucles : l'ambiance et le maintien des pouvoirs ; tout le reste, des sons brefs rangés par jeu (nom sans le numéro).
+# Les boucles : le maintien des pouvoirs ; tout le reste, des sons brefs rangés par jeu (nom sans le numéro).
 import sys
-BOUCLES = {'amb_foret_temperee_jour_01': ('foret_jour', 2), 'power_ether_telekinesis_loop_01': ('tk', 1)}
+BOUCLES = {'power_ether_telekinesis_loop_01': ('tk', 1)}
+ECARTES = ('amb_foret_temperee_jour',)  # annulée : chaque élément du décor fera son propre son
 for d in sys.argv[1:]:
     for f in sorted(glob.glob(d + '/**/*.wav', recursive=True)):
         name = os.path.basename(f)[:-4]
+        if name.startswith(ECARTES): continue
         if name in BOUCLES:
             k, ch = BOUCLES[name]; x = dec(f, ch); name = 'loop_' + k; loop = True
         else:

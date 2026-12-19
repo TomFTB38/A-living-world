@@ -331,10 +331,7 @@ impl Session {
         self.env_t -= dt;
         if self.env_t <= 0.0 {
             self.env_t = 0.2; let covered = self.covered(eye); let sub = at(self, eye).is_some_and(is_wet); let brook = if self.flow.quiet < 2.0 { self.flow.last.or(self.brook) } else { self.brook }; let surf = (self.sea * 2.5).min(1.0) * (0.55 + 0.45 * (self.elapsed * 0.75).sin().abs()) * if sub { 0.25 } else { 1.0 }; /* les vagues : un souffle qui enfle et retombe */ self.sound.env(w.cloud, w.rain * (1.0 - self.taiga), covered, sub, brook, self.fall, surf);
-            // la forêt tempérée, le jour : sa boucle (vent dans les feuilles, oiseaux au loin), étouffée sous un toit, absente sous terre, sous la pluie et en Aethéria
-            let jour = crate::noise::smooth(0.0, 0.15, self.sun_height()); let sous_terre = p[1] < self.gen.column(p[0], p[2]).h - 4.0 && covered;
-            let foret = if sub || sous_terre || self.in_aetheria() { 0.0 } else { self.mix().strong(crate::biome::Biome::Temperate) * jour * (1.0 - w.rain).max(0.0) * if covered { 0.35 } else { 1.0 } };
-            self.sound.foret((0.55 * foret) as f32); self.sound.tk_tenu(self.aeth.pouvoirs.tenu.is_some()); /* le bloc tenu par la télékinésie : la boucle de maintien */
+            self.sound.tk_tenu(self.aeth.pouvoirs.tenu.is_some()); /* le bloc tenu par la télékinésie : la boucle de maintien */
             let now = self.elapsed; self.built.retain(|t| now - t < 25.0);
             self.sound.mood(pick_mood(Situation { hurt: now - self.hurt_at < 12.0, enemy: false, food: self.vit[1], water: self.vit[2], submerged: sub, underground: p[1] < self.gen.column(p[0], p[2]).h - 4.0 && covered, building: self.built.len() >= 3, night: self.sun_height() < 0.0, rain: w.rain > 0.5, aetheria: crate::aetheria::inside(p[0], p[2]) }));
         }

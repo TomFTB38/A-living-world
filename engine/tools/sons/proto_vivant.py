@@ -28,8 +28,17 @@ def gemissement(i):
     d=rng.uniform(0.5,0.9); f=rng.uniform(700,900)
     return loup_voix([(0,f),(d*0.3,f*1.08),(d,f*0.75)],d,[[(0,500)],[(0,1300)]],[(0,0),(0.05,1),(d,0)],breathy=0.35)
 def jappement(i):
-    d=rng.uniform(0.14,0.22); f=rng.uniform(850,1050)
-    return loup_voix([(0,f*1.1),(d,f*0.7)],d,[[(0,650)],[(0,1500)]],[(0,0),(0.006,1),(d,0)],breathy=0.3,rough=0.05)
+    # le « kaï » d'un canidé touché : très aigu, net, qui retombe vite ; souvent un second plus court ; peu de souffle
+    d=rng.uniform(0.15,0.2); f=rng.uniform(1250,1450)
+    y=loup_voix([(0,f*0.92),(0.025,f),(d*0.6,f*0.72),(d,f*0.5)],d,[[(0,1000),(d,800)],[(0,2400),(d,2000)]],[(0,0),(0.004,1),(d*0.7,0.65),(d,0)],breathy=0.06,rough=0.0)
+    return y
+def douleur(i):
+    n=int(0.7*SR)
+    coup=mix(int(0.2*SR),(lp(burst(0.035,450),220),0,1.0),(lp(pick(SOFT),400),0,0.5))   # le coup qui porte : chair et fourrure, sourd
+    poil=grains(bp(LEAF,800,4000),n,5,(0.01,0.03),0.12,spread=0.03,pitch=(0.5,0.7))
+    parts=[(coup,0,1),(poil,0,1),(jappement(i),rng.uniform(0.03,0.05),0.9)]
+    if rng.random()<0.6: j2=jappement(i)[:int(0.12*SR)]; parts.append((fade(j2,0.001,0.03),rng.uniform(0.24,0.3),0.55))
+    return mix(n,*parts)
 def morsure(i):
     n=int(0.6*SR); clack=hp(burst(0.006,9000),2500)*1.2   # les mâchoires qui claquent
     return mix(n,(lp(pick(WHOOSH),2500),0,0.25),(grognement(i)[:int(0.35*SR)],0.0,0.6),(clack,0.12,1),(hp(burst(0.004,8000),3000),0.135,0.6))
@@ -40,7 +49,7 @@ def pattes(i):
     return o
 def respiration(i):
     n=int(1.6*SR); return mix(n,(breath(0.55,600,1200,1,True),0,0.5),(breath(0.6,650,1250),0.7,0.7))
-LOUP={'idle':[respiration]*4,'alert':[aboiement,aboiement,grognement],'attack':[morsure]*4,'pain':[jappement]*4,'death':[gemissement]*2,'move':[pattes]*6,'special':[hurlement]*5}
+LOUP={'idle':[respiration]*4,'alert':[aboiement,aboiement,grognement],'attack':[morsure]*4,'pain':[douleur]*5,'death':[gemissement]*2,'move':[pattes]*6,'special':[hurlement]*5}
 # ——— GOLEM DE CRISTAL : roche qui frotte, cristaux qui vibrent, impacts lourds
 def cristaux(n,count,base=None,t0=0,spread=1.0,amp=0.2):
     o=np.zeros(n)

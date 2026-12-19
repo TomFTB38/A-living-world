@@ -122,7 +122,7 @@ pub enum Cmd {
     /** une boucle de la refonte : son volume voulu, la vitesse pour y aller */ Bed { i: usize, want: f32, tau: f32 },
 }
 pub struct Mixer {
-    sr: f32, bank: Bank, rx: Receiver<Cmd>, v: Vec<Voice>, beds: [Bed; 6], rnd: Rnd, last: HashMap<&'static str, usize>,
+    sr: f32, bank: Bank, rx: Receiver<Cmd>, v: Vec<Voice>, beds: [Bed; 5], rnd: Rnd, last: HashMap<&'static str, usize>,
     master: f32, sfx: f32, music: f32, want: Mood, forced: Option<Mood>, mood: Option<Mood>, seen: f32, now: f64, group: u32, groups: Vec<(u32, f32, f32)>,
     /** le compositeur, les notes du morceau en cours, l'heure où il finit, l'heure du prochain */ compo: crate::musique::Compositeur, file: std::collections::VecDeque<crate::musique::Ev>, fin: f64, prochain: f64, notes: u32,
     rev_m: [Reverb; 2], rev_s: [Reverb; 2], mute: [Lp; 2], mute_f: f32, block: Vec<f32>,
@@ -131,7 +131,7 @@ impl Mixer {
     pub fn new(sr: f32, mut bank: Bank) -> (Self, Sender<Cmd>) {
         let (tx, rx) = channel();
         let bed = |n: &str, lp: f32, b: &mut Bank| Bed { c: b.loops.remove(n), pos: 0.0, gain: 0.0, want: 0.0, pan: 0.0, tau: 0.6, lp: Lp::new(lp, sr) };
-        let beds = [bed("wind", 0.0, &mut bank), bed("rain", 0.0, &mut bank), bed("brook", 5200.0, &mut bank), bed("fall", 0.0, &mut bank), bed("foret_jour", 0.0, &mut bank), bed("tk", 0.0, &mut bank)];
+        let beds = [bed("wind", 0.0, &mut bank), bed("rain", 0.0, &mut bank), bed("brook", 5200.0, &mut bank), bed("fall", 0.0, &mut bank), bed("tk", 0.0, &mut bank)];
         (Mixer { sr, bank, rx, v: Vec::with_capacity(128), beds, rnd: Rnd(0x9e3779b1), last: HashMap::new(), master: 0.7, sfx: 0.7, music: 0.5, want: Mood::Calme, forced: None, mood: None, seen: 0.0, now: 0.0, group: 1, groups: vec![(1, 1.0, 0.0)], compo: crate::musique::Compositeur::new(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0x2545f491, |d| d.subsec_nanos() ^ d.as_secs() as u32)), /* chaque partie, d'autres morceaux */ file: Default::default(), fin: 0.0, prochain: 30.0, notes: 0,
             rev_m: [Reverb::new(sr, 1.6, 0.86, 0), Reverb::new(sr, 1.6, 0.86, 23)], rev_s: [Reverb::new(sr, 0.5, 0.62, 0), Reverb::new(sr, 0.5, 0.62, 17)], mute: [Lp::new(0.0, sr); 2], mute_f: 20000.0, block: vec![0.0; 512] }, tx)
     }
@@ -273,9 +273,8 @@ impl SoundScape {
     fn un(&self, set: &'static str, k: f32) { self.send(Cmd::Play { l: l(set, 1.0, 1.0), k, pan: 0.0, delay: 0.0 }); }
     /// Un son de la refonte, placé dans le monde : rien au-delà du rayon.
     pub fn voix(&self, pos: [f64; 3], set: &'static str, r: f64, k: f32) { if let Some((v, pan)) = self.at(pos, r) { self.send(Cmd::Play { l: l(set, 1.0, 1.0), k: k * v, pan, delay: 0.0 }); } }
-    /// Les boucles de la refonte : l'ambiance de la forêt tempérée le jour, la télékinésie qui tient un bloc.
-    pub fn foret(&self, v: f32) { self.send(Cmd::Bed { i: 4, want: v, tau: 2.5 }); }
-    pub fn tk_tenu(&self, on: bool) { self.send(Cmd::Bed { i: 5, want: if on { 0.3 } else { 0.0 }, tau: if on { 0.4 } else { 0.25 } }); }
+    /// La boucle de la télékinésie qui tient un bloc.
+    pub fn tk_tenu(&self, on: bool) { self.send(Cmd::Bed { i: 4, want: if on { 0.3 } else { 0.0 }, tau: if on { 0.4 } else { 0.25 } }); }
     pub fn tk(&self, phase: &'static str) { self.un(match phase { "activate" => "power_ether_telekinesis_activate", "charge" => "power_ether_telekinesis_charge", "release" => "power_ether_telekinesis_release", "impact" => "power_ether_telekinesis_impact", "end" => "power_ether_telekinesis_end", _ => "power_ether_telekinesis_fail" }, 0.8); }
     fn strike(&self, name: &str, tool: Option<&str>) -> &'static Mat {
         let b = sound_of(name); let t = tool.unwrap_or("hand");

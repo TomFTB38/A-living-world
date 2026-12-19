@@ -22,14 +22,14 @@ fn les_banques_du_prototype_existent_et_sonnent() {
         "power_ether_telekinesis_activate", "power_ether_telekinesis_release", "power_ether_telekinesis_impact", "power_ether_telekinesis_end", "power_ether_telekinesis_fail", "mat_plancher_grincement"] {
         assert!(b.count(s) >= 2, "{s} manque"); assert!(b.quietest(s) > 0.02, "{s} : muet");
     }
-    assert!(b.has_loop("foret_jour") && b.has_loop("tk"));
+    assert!(b.has_loop("tk")); assert!(!b.has_loop("foret_jour"), "l'ambiance de forêt est annulée");
     // les anciens sons restent (rien n'est retiré avant validation)
     for s in ["stepgrass", "stepstone", "plank", "metal", "crumble", "creak"] { assert!(b.has(s), "ancien jeu {s} retiré"); }
 }
 #[test]
 fn les_pas_suivent_la_matiere_et_l_allure() {
     let (tx, rx) = channel(); let sc = SoundScape::new(Some(tx));
-    let mut sets = |f: &dyn Fn()| { f(); let mut v = Vec::new(); while let Ok(c) = rx.try_recv() { if let Cmd::Play { l, .. } = c { v.push(l.set); } } v };
+    let sets = |f: &dyn Fn()| { f(); let mut v = Vec::new(); while let Ok(c) = rx.try_recv() { if let Cmd::Play { l, .. } = c { v.push(l.set); } } v };
     assert_eq!(sets(&|| sc.pas("grass", None, Allure::Marche)), vec!["mat_herbe_step_walk"]);
     assert_eq!(sets(&|| sc.pas("grass", None, Allure::Course)), vec!["mat_herbe_step_run"]);
     assert_eq!(sets(&|| sc.pas("stone", None, Allure::Accroupi)), vec!["mat_pierre_step_crouch"]);
@@ -49,9 +49,7 @@ fn les_voix_se_placent_dans_l_espace() {
 #[test]
 fn les_boucles_de_la_refonte_tournent() {
     let (mut m, tx) = Mixer::new(48000.0, bank()); let mut out = vec![0f32; 48000 * 2];
-    tx.send(Cmd::Bed { i: 4, want: 0.55, tau: 0.1 }).unwrap(); for _ in 0..3 { m.render(&mut out); }
-    let rms = (out.iter().map(|x| x * x).sum::<f32>() / out.len() as f32).sqrt(); assert!(rms > 0.002, "la forêt s'entend : {rms}");
-    tx.send(Cmd::Bed { i: 4, want: 0.0, tau: 0.1 }).unwrap(); tx.send(Cmd::Bed { i: 5, want: 0.3, tau: 0.1 }).unwrap(); for _ in 0..3 { m.render(&mut out); }
+    tx.send(Cmd::Bed { i: 4, want: 0.3, tau: 0.1 }).unwrap(); for _ in 0..3 { m.render(&mut out); }
     let rms2 = (out.iter().map(|x| x * x).sum::<f32>() / out.len() as f32).sqrt(); assert!(rms2 > 0.002, "la télékinésie tient : {rms2}");
     // la boucle de maintien ne claque pas à son raccord : pas de saut d'un échantillon à l'autre plus grand qu'ailleurs
     let d: Vec<f32> = out.chunks(2).map(|c| c[0]).collect::<Vec<_>>().windows(2).map(|w| (w[1] - w[0]).abs()).collect(); let mx = d.iter().cloned().fold(0f32, f32::max); let mean = d.iter().sum::<f32>() / d.len() as f32;

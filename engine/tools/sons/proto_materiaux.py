@@ -29,22 +29,23 @@ def plancher(k,n,grince=False):
     out=mix(n,(p,0,1),(hollow,0.001,1))
     if grince: out=mix(n,(out,0,1),(creak(rng.uniform(0.18,0.35),rng.uniform(180,420)),rng.uniform(0.03,0.08),0.35))
     return out
-def fer(k,n,damp=1.0,ringk=0.35):
-    f0=rng.uniform(310,360); ratios=[1,1.58,2.33,2.92,3.67,4.91,6.2]
-    ring=modal([f0*r for r in ratios],[d*damp for d in [0.9,0.7,0.55,0.45,0.35,0.25,0.18]],[1,0.7,0.6,0.45,0.35,0.25,0.15],1.2,spread=0.01)*ringk*k
-    hit=resample(pick(METAL),rng.uniform(0.75,0.95))*(0.6+0.3*k)
-    thud=lp(burst(0.03,600),300)*0.6*k
-    return mix(n,(hit,0,1),(ring,0,1),(thud,0,1))
+def fer(k,n,damp=1.0,ringk=0.22):
+    # fer massif : un corps grave et lourd, une résonance courte et retenue ; pas d'aigus qui piquent
+    f0=rng.uniform(120,150); ratios=[1,1.58,2.33,2.92,3.67,4.91,6.2]
+    ring=modal([f0*r for r in ratios],[d*damp for d in [0.6,0.45,0.35,0.28,0.22,0.16,0.12]],[1,0.55,0.35,0.2,0.12,0.06,0.03],1.2,spread=0.01)*ringk*k
+    hit=lp(resample(pick(METAL),rng.uniform(0.55,0.7)),2800)*(0.45+0.25*k)
+    thud=lp(burst(0.04,500),250)*0.9*k
+    return lp(mix(n,(hit,0,1),(ring,0,1),(thud,0,1)),5000)
 def aether(k,n,chante=True):
     st=hp(resample(pick(STONE),rng.uniform(1.02,1.15)),160)*(0.7+0.4*k)   # marbre : plus net et plus serré que la pierre brute
     body=modal([rng.uniform(260,300),rng.uniform(600,680),rng.uniform(1150,1300)],[0.06,0.045,0.03],[1,0.5,0.3],0.12)*0.22*k
     base=rng.choice([392.0,440.0,523.25]); sing=modal([base,base*1.5,base*2,base*3.01],[1.4,1.1,0.9,0.6],[0.5,0.35,0.3,0.12],1.6)  # le marbre qui chante doucement
     sing*=np.minimum(1,T(1.6)/0.04)*(0.05 if chante else 0.0)*k
     return mix(n,(st,0,1),(body,0,1),(sing,0.004,1))
-def fer_pas(k,n): return fer(k,n,damp=0.35,ringk=0.2)
+def fer_pas(k,n): return fer(k,n,damp=0.3,ringk=0.12)
 def aether_pas(k,n): return aether(k,n,chante=rng.random()<0.4)
 F={'herbe':herbe,'pierre':pierre,'plancher':plancher,'fer':fer,'aether':aether}
-REF={'herbe':-14,'pierre':-10,'plancher':-11,'fer':-8,'aether':-10}  # niveaux de référence (crête), relatifs
+REF={'herbe':-14,'pierre':-10,'plancher':-11,'fer':-12,'aether':-10}  # niveaux de référence (crête), relatifs
 def pas(mat,mode,i):
     # talon puis pointe ; l'écart et la force selon l'allure
     g={'walk':(rng.uniform(0.055,0.085),1.0,0.45),'run':(rng.uniform(0.03,0.045),1.35,0.6),'crouch':(rng.uniform(0.09,0.13),0.45,0.35),'land':(rng.uniform(0.012,0.025),1.6,1.2)}[mode]
@@ -66,7 +67,7 @@ def casse(mat,i):
     elif mat=='plancher':   # le bois se fend
         rup=mix(n,(resample(pick(CHOP),rng.uniform(0.85,1.0)),0.02,0.9),(resample(pick(CRACK),0.8),0.05,0.5)); frag=grains(pick(WOODL),n,6,(0.03,0.08),0.25,t0=0.18,spread=0.4,pitch=(1.1,1.5))
     elif mat=='fer':   # le métal se décroche, sonne et retombe
-        rup=fer(1.0,n,damp=1.6); frag=grains(pick(METAL),n,5,(0.04,0.1),0.3,t0=0.25,spread=0.5,pitch=(1.2,1.8))
+        rup=fer(1.0,n,damp=1.3); frag=lp(grains(pick(METAL),n,5,(0.04,0.1),0.25,t0=0.25,spread=0.5,pitch=(0.55,0.8)),3000)
     else:   # la pierre se fragmente
         rup=mix(n,(resample(pick(STONE),rng.uniform(0.7,0.85)),0.012,1.0),(lp(burst(0.06,900),250),0.01,0.8),(resample(pick(CRACK),rng.uniform(0.6,0.8)),0.03,0.6))
         frag=sum(grains(hp(x,500),n,10,(0.02,0.07),0.3,t0=0.1,spread=0.5,pitch=(1.0,1.6)) for x in (pick(CRUMB),pick(GRAV)))

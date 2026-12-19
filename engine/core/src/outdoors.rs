@@ -83,7 +83,7 @@ impl Session {
         if let Prey::Foe(k) = prey { self.sound.thump(spot); self.horde.strike(k, dmg, from, "fleche", false); return; }
         let loot: &[(&str, u32)] = match prey {
             Prey::Deer(k) => { let at = self.fauna.deer[k].p; self.sound.thump(at); if self.fauna.strike(k, dmg, from) { DEER_LOOT } else { &[] } }
-            Prey::Wild(k) => { let at = self.wild.all[k].p; self.sound.thump(at); self.wild.strike(k, dmg, from).map_or(&[], wild_loot) }
+            Prey::Wild(k) => { let at = self.wild.all[k].p; if self.wild.all[k].kind != crate::wild::Kind::Wolf { self.sound.thump(at); } /* le loup a son propre son de coup */ self.wild.strike(k, dmg, from).map_or(&[], wild_loot) }
             Prey::Foe(_) => &[],
         };
         if !loot.is_empty() && !self.creative { for (id, n) in loot { self.spill(id, *n, [spot[0], spot[1] + 0.5, spot[2]]); } self.skills[2] += 2.0; self.dirty = true; }
