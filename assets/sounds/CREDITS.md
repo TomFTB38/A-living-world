@@ -21,4 +21,6 @@ Les sons CC BY-SA de ce dépôt ne sont pas utilisés.
 blade, whoosh, puff, snort, loop_wind, loop_rain et le grondement de loop_fall sont générés par `tools/make_sounds.py`.
 creak, latch et clunk (portes et coffres) sont générés par `tools/make_sounds_portes.py`.
 
+Refonte des sons (prototype de la phase 1 : herbe, pierre, plancher, fer, pierre d'Éther, loup, golem de cristal, forêt tempérée de jour, télékinésie) : synthèse originale du projet par `engine/tools/sons` (modèles modaux, voix à formants, granulaire), qui réutilise en couches les prises ci-dessus (CC0, et crack en CC BY 3.0, déjà crédité). Aucun autre enregistrement extérieur.
+
 Police de l'interface : Inter, SIL Open Font License 1.1.

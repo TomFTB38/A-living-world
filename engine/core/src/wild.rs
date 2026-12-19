@@ -30,8 +30,14 @@ pub fn parts() -> Vec<(&'static str, VBuf)> {
 /** L'élevage et la compagnie : apprivoisé, sellé, assis, la laine qui repousse (s), le lait (s avant la prochaine traite), l'œuf qui vient (s), un numéro stable. */
 #[derive(Clone, Copy, Debug, Default)] pub struct Farm { pub tame: bool, pub saddle: bool, pub sit: bool, pub shorn: f64, pub milk: f64, pub lay: f64, pub id: u32, pub ridden: bool }
 #[derive(Clone, Debug)] pub struct Critter { pub farm: Farm, pub kind: Kind, pub color: u8, pub p: [f64; 3], gy: f64, pub yaw: f64, state: State, t: f64, pub phase: f64, speed: f64, v: [f64; 3], spin: f64, axis: [f64; 3], step: f64, foot: bool, life: f64, pub hp: f64, pub hit: f64, cd: f64, /** banc de poissons ou groupe de dauphins */ school: u32 }
+impl Critter {
+    /// Sa vitesse au sol (0 à l'arrêt) : pour le rythme des pas.
+    pub fn allure(&self) -> f64 { if matches!(self.state, State::Idle) { 0.0 } else { self.speed.max(self.v[0].hypot(self.v[2])) } }
+}
 /// Ce que cette faune fait entendre.
-#[derive(Clone, Copy, Debug)] pub enum Ev { /** cri de goéland */ Cry([f64; 3]), /** un dauphin replonge */ Splash([f64; 3]), /** la baleine souffle en surface */ Blow([f64; 3]), /** chant de baleine, grave et lointain */ Song([f64; 3]), Caw([f64; 3]), Bark([f64; 3]), Scream([f64; 3]), Thump([f64; 3]), Rustle([f64; 3]), Bite([f64; 3], f64, &'static str), Howl([f64; 3]), Grunt([f64; 3]), /** une poule pond */ Lay([f64; 3]), /** meuglement, bêlement, grognement, hennissement, caquet */ Moo([f64; 3], Kind), /** un loup apprivoisé mord le monstre n° i */ Defend(usize, f64) }
+#[derive(Clone, Copy, Debug)] pub enum Ev { /** cri de goéland */ Cry([f64; 3]), /** un dauphin replonge */ Splash([f64; 3]), /** la baleine souffle en surface */ Blow([f64; 3]), /** chant de baleine, grave et lointain */ Song([f64; 3]), Caw([f64; 3]), Bark([f64; 3]), Scream([f64; 3]), Thump([f64; 3]), Rustle([f64; 3]), Bite([f64; 3], f64, &'static str), Howl([f64; 3]), Grunt([f64; 3]), /** une poule pond */ Lay([f64; 3]), /** meuglement, bêlement, grognement, hennissement, caquet */ Moo([f64; 3], Kind), /** un loup apprivoisé mord le monstre n° i */ Defend(usize, f64), /** une voix propre à l'espèce (refonte des sons) */ Voix([f64; 3], Kind, Voix) }
+/// Les voix propres à une espèce : touchée, tuée, l'appel au loin.
+#[derive(Clone, Copy, Debug, PartialEq)] pub enum Voix { Douleur, Mort, Appel }
 /// Une empreinte posée sur la neige.
 #[derive(Clone, Copy, Debug)] pub struct Print { pub p: [f64; 3], pub yaw: f64, pub age: f64, pub small: bool }
 pub struct Wild { /** le village le plus proche est un village du désert : ses bêtes sont des dromadaires */ pub dry_town: bool, next_id: u32, /** monstres proches : un loup apprivoisé les attaque */ pub threats: Vec<(usize, [f64; 3])>, cold: f64, dry: f64, pub night: bool, rng: Rng, /** tirages des bêtes de ferme, à part : la faune sauvage garde les siens */ farm_rng: Rng, pub all: Vec<Critter>, pub prints: Vec<Print>, pub ev: Vec<Ev>, pub wind: f64, t: f64, last_print: Option<[f64; 3]>, left: bool }
@@ -89,7 +95,8 @@ impl Wild {
     /// Un coup porté à l'animal `i` : il détale, ou tombe. Renvoie son espèce s'il est mort (il disparaît alors).
     pub fn strike(&mut self, i: usize, dmg: f64, from: [f64; 3]) -> Option<Kind> {
         let c = self.all.get_mut(i)?; c.hp -= dmg; c.hit = 0.3; let k = c.kind; { let (dx, dz) = (c.p[0] - from[0], c.p[2] - from[2]); let d = dx.hypot(dz).max(0.1); c.v = [dx / d * 3.0, 0.0, dz / d * 3.0]; }
-        if c.hp <= 0.0 { self.all.remove(i); return Some(k); }
+        if c.hp <= 0.0 { if k == Kind::Wolf { self.ev.push(Ev::Voix(c.p, k, Voix::Mort)); } self.all.remove(i); return Some(k); }
+        if k == Kind::Wolf { self.ev.push(Ev::Voix(c.p, k, Voix::Douleur)); }
         // Frappés, le loup et le sanglier se retournent contre vous (sauf à bout de forces) ; les autres fuient.
         if c.farm.tame { c.state = State::Idle; c.t = 1.0; return None; } // un compagnon encaisse sans se retourner contre vous
         if matches!(k, Kind::Wolf | Kind::Boar | Kind::Bear) && c.hp > hp_of(k) * 0.35 { c.state = State::Chase; c.t = 12.0; if k == Kind::Boar { self.ev.push(Ev::Grunt(c.p)); } return None; }
@@ -287,6 +294,7 @@ impl Wild {
         let weak = c.hp < hp_of(c.kind) * 0.35;
         // L'ours défend son coin : il charge qui s'approche trop, de jour comme de nuit.
         if bear && !weak && c.state != State::Chase && c.state != State::Flee && dist < 6.0 { c.state = State::Chase; c.t = 10.0; self.ev.push(Ev::Grunt(c.p)); }
+        if wolf && c.state == State::Idle && self.night && r.next() < dt * 0.008 { self.ev.push(Ev::Voix(c.p, Kind::Wolf, Voix::Appel)); } // la nuit, le loup hurle de loin en loin
         if wolf && !weak && c.state != State::Chase && c.state != State::Flee && dist < if self.night { 16.0 } else { 8.0 } { c.state = State::Chase; c.t = 20.0; if r.next() < 0.5 { self.ev.push(Ev::Howl(c.p)); } }
         if weak && c.state == State::Chase { c.state = State::Flee; c.t = 12.0; }
         if c.state == State::Chase && (dist > if bear { 18.0 } else { 30.0 } || c.t <= 0.0) { c.state = State::Walk; c.t = r.range(2.0, 5.0); }

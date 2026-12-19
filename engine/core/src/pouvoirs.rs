@@ -56,7 +56,7 @@ impl Session {
         let k = if l.contains(&self.aeth.pouvoirs.sel) { self.aeth.pouvoirs.sel } else { l[0] }; let (name, _, cost, cd) = POUVOIRS[k]; let (cost, cd) = self.cout_pouvoir(cost, cd);
         if k == TK && self.aeth.pouvoirs.tenu.is_some() { return self.tk_lacher(); }
         if self.aeth.pouvoirs.cd[k] > 0.0 { return format!("{name} : encore {:.0} s.", self.aeth.pouvoirs.cd[k].ceil()); }
-        if !self.creative && self.aeth.ether < cost { return format!("{name} : pas assez d'Éther ({:.0} sur {cost:.0}).", self.aeth.ether); }
+        if !self.creative && self.aeth.ether < cost { if k == TK { self.sound.tk("fail"); } return format!("{name} : pas assez d'Éther ({:.0} sur {cost:.0}).", self.aeth.ether); }
         if !self.creative { self.aeth.ether -= cost; } self.aeth.pouvoirs.cd[k] = cd;
         match k { 0 => self.vision(), 1 => self.foudre(), 2 => self.onde(), 3 => self.telekinesie(), 4 => self.impulsion(), 5 => self.levitation(), 6 => self.barriere(), _ => self.voile() }
     }
@@ -93,16 +93,17 @@ impl Session {
         let (eye, d) = self.regard(); let mut t = 0.3; let pb = crate::blocks::by_name("push_block");
         while t < TK_PORTEE { let q = [(eye[0] + d[0] * t).floor() as i32, (eye[1] + d[1] * t).floor() as i32, (eye[2] + d[2] * t).floor() as i32]; t += 0.1;
             let Some(b) = self.world.get(q[0], q[1], q[2]) else { break }; if b == 0 { continue; } let n = crate::blocks::BLOCKS[b as usize].name;
-            if Some(b) == pb { self.aeth.pouvoirs.tenu = Some((q, (t - 0.1).clamp(2.0, TK_PORTEE))); self.sound.pickup(); return "Télékinésie : le bloc d'Éther s'arrache au sol et flotte devant vous. (X pour le lâcher)".into(); }
-            if n.starts_with("lever") { self.lever_at(q); return "Télékinésie : le levier bascule, tiré par une main invisible.".into(); }
+            if Some(b) == pb { self.aeth.pouvoirs.tenu = Some((q, (t - 0.1).clamp(2.0, TK_PORTEE))); self.sound.tk("activate"); return "Télékinésie : le bloc d'Éther s'arrache au sol et flotte devant vous. (X pour le lâcher)".into(); }
+            if n.starts_with("lever") { self.sound.tk("activate"); self.sound.tk("release"); self.lever_at(q); return "Télékinésie : le levier bascule, tiré par une main invisible.".into(); }
             if n.starts_with("iron_bars") || crate::blocks::is_opaque(b) { break; } }
+        self.sound.tk("fail");
         if !self.creative { self.aeth.ether = (self.aeth.ether + POUVOIRS[TK].2).min(ETHER_MAX); } self.aeth.pouvoirs.cd[TK] = 0.0;
         "Télékinésie : rien à saisir (visez un bloc d'Éther ou un levier, à moins de quatorze blocs).".into()
     }
     /// Lâcher le bloc tenu : il tombe droit jusqu'à ce qui le porte ; au-dessus du vide, il retourne à sa place.
     pub fn tk_lacher(&mut self) -> String {
-        let Some((c, _)) = self.aeth.pouvoirs.tenu.take() else { return String::new() }; let pb = crate::blocks::by_name("push_block").unwrap_or(0);
-        if self.world.get(c[0], c[1], c[2]) != Some(pb) { return "Télékinésie : le bloc vous a échappé.".into(); }
+        let Some((c, _)) = self.aeth.pouvoirs.tenu.take() else { return String::new() }; let pb = crate::blocks::by_name("push_block").unwrap_or(0); self.sound.tk("release");
+        if self.world.get(c[0], c[1], c[2]) != Some(pb) { self.sound.tk("end"); return "Télékinésie : le bloc vous a échappé.".into(); }
         let passe = |b: Id| b == 0 || crate::blocks::BLOCKS[b as usize].name == "light_beam" || crate::blocks::is_water(b);
         let chute = |s: &Self, x: i32, z: i32| -> Option<i32> { let mut y = c[1] - 1; while y > c[1] - 48 && s.world.get(x, y, z).is_some_and(passe) { y -= 1; } s.world.get(x, y, z).is_some_and(|b| !passe(b)).then_some(y) };
         if let Some(y) = chute(self, c[0], c[2]) {
@@ -110,7 +111,7 @@ impl Session {
             let plate = |s: &Self, q: [i32; 3]| s.world.get(q[0], q[1], q[2]).is_some_and(|b| crate::blocks::BLOCKS[b as usize].name == "pressure_plate") && s.world.get(q[0], q[1] + 1, q[2]) == Some(0);
             let mut to = [c[0], y + 1, c[2]];
             if !plate(self, [c[0], y, c[2]]) { if let Some(q) = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)].iter().map(|(dx, dz)| [c[0] + dx, y + 1, c[2] + dz]).find(|q| plate(self, *q)) { to = [q[0], q[1] + 1, q[2]]; } }
-            self.world.edit_many(&[(c[0], c[1], c[2], 0), (to[0], to[1], to[2], pb)]); self.sound.place("stone"); self.dirty = true;
+            self.world.edit_many(&[(c[0], c[1], c[2], 0), (to[0], to[1], to[2], pb)]); self.sound.place("stone"); self.sound.tk("impact"); self.dirty = true;
             return if to[0] != c[0] || to[2] != c[2] { "Télékinésie : le bloc d'Éther retombe et glisse sur la dalle, qui l'attire.".into() } else { "Télékinésie : le bloc d'Éther retombe.".into() }; }
         // le vide : le bloc retourne à la place libre la plus proche parmi celles des blocs d'Éther du Sanctuaire
         let s = crate::aetheria::infini(); let homes: Vec<[i32; 3]> = s.blocs.iter().chain(std::iter::once(&s.bloc1)).map(|q| crate::aetheria::world(*q)).filter(|h| self.world.get(h[0], h[1], h[2]) == Some(0)).collect();
