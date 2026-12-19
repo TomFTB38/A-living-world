@@ -31,11 +31,11 @@ def plancher(k,n,grince=False):
     return out
 def fer(k,n,damp=1.0,ringk=0.22):
     # fer massif : un corps grave et lourd, une résonance courte et retenue ; pas d'aigus qui piquent
-    f0=rng.uniform(120,150); ratios=[1,1.58,2.33,2.92,3.67,4.91,6.2]
+    f0=rng.uniform(85,105); ratios=[1,1.58,2.33,2.92,3.67,4.91,6.2]
     ring=modal([f0*r for r in ratios],[d*damp for d in [0.6,0.45,0.35,0.28,0.22,0.16,0.12]],[1,0.55,0.35,0.2,0.12,0.06,0.03],1.2,spread=0.01)*ringk*k
-    hit=lp(resample(pick(METAL),rng.uniform(0.55,0.7)),2800)*(0.45+0.25*k)
-    thud=lp(burst(0.04,500),250)*0.9*k
-    return lp(mix(n,(hit,0,1),(ring,0,1),(thud,0,1)),5000)
+    hit=lp(resample(pick(METAL),rng.uniform(0.42,0.52)),2200)*(0.45+0.25*k)
+    thud=lp(burst(0.05,400),180)*1.0*k
+    return lp(mix(n,(hit,0,1),(ring,0,1),(thud,0,1)),4000)
 def aether(k,n,chante=True):
     st=hp(resample(pick(STONE),rng.uniform(1.02,1.15)),160)*(0.7+0.4*k)   # marbre : plus net et plus serré que la pierre brute
     body=modal([rng.uniform(260,300),rng.uniform(600,680),rng.uniform(1150,1300)],[0.06,0.045,0.03],[1,0.5,0.3],0.12)*0.22*k
@@ -82,6 +82,7 @@ def pose(mat,i):
 def main():
   files=[]
   for mat in F:
+      rng.bit_generator.state=np.random.default_rng(5000+list(F).index(mat)).bit_generator.state  # chaque matière son tirage
       for mode,cnt in [('walk',12),('run',8),('crouch',6),('land',4)]:
           for i in range(cnt): files.append(save(f'mat_{mat}_step_{mode}_{i+1:02d}' if mode!='land' else f'mat_{mat}_land_{i+1:02d}',pas(mat,mode,i),REF[mat]-(8 if mode=='crouch' else 0)+(2 if mode in('run','land') else 0)))
       for i in range(8): files.append(save(f'mat_{mat}_hit_{i+1:02d}',coup(mat,i),REF[mat]+2))

@@ -15,9 +15,13 @@ def loup_voix(f0c,dur,fs,amp_c,breathy=0.25,rough=0.0,sub=0.0):
     v+=breathy*formant(rng.standard_normal(n),[interp_curve(fs[0],n),interp_curve(fs[1],n)],[300,400],[0.5,0.3])*np.abs(g).mean()*3
     return v*interp_curve(amp_c,n)
 def hurlement(i):
-    # grave et ample : départ bas, montée lente vers le palier, longue tenue, chute ; un peu de poitrine en dessous
-    d=rng.uniform(3.2,4.2); top=rng.uniform(290,330); s=rng.uniform(190,215)
-    return loup_voix([(0,s),(0.6,top*0.93),(d*0.5,top),(d*0.85,top*0.96),(d,top*0.68)],d,[[(0,300),(d*0.3,470),(d*0.8,450),(d,330)],[(0,650),(d*0.3,820),(d,690)]],[(0,0),(0.4,0.75),(d*0.6,1),(d*0.9,0.7),(d,0)],breathy=0.18,sub=0.12)
+    # « AAAOUUUUUUH » : la gueule s'ouvre sur un A, se referme en O puis en OU qu'il tient longtemps ; la voix monte, tient, retombe à la fin
+    d=rng.uniform(3.4,4.4); top=rng.uniform(290,330); s=rng.uniform(200,225); a=rng.uniform(0.45,0.6)
+    f1=[(0,720),(a,760),(a+0.35,520),(a+0.8,330),(d*0.85,310),(d,280)]
+    f2=[(0,1200),(a,1250),(a+0.35,900),(a+0.8,660),(d*0.85,620),(d,560)]
+    v=loup_voix([(0,s),(a,top*0.95),(a+0.6,top),(d*0.8,top*0.97),(d,top*0.62)],d,[f1,f2],[(0,0),(0.12,0.85),(a,1),(d*0.7,0.9),(d*0.92,0.55),(d,0)],breathy=0.14,sub=0.1)
+    ouvert=interp_curve([(0,1),(a,1),(a+0.7,0),(d,0)],len(v))   # gueule grande ouverte : le « A » est clair, riche en harmoniques
+    return v+bp(v,600,1700)*2.5*ouvert
 def grognement(i):
     d=rng.uniform(0.9,1.6); f=rng.uniform(75,105)
     return loup_voix([(0,f),(d*0.5,f*1.15),(d,f*0.9)],d,[[(0,420)],[(0,950)]],[(0,0),(0.12,1),(d*0.7,0.9),(d,0)],breathy=0.6,rough=0.35,sub=0.4)
@@ -34,12 +38,13 @@ def jappement(i):
     y=loup_voix([(0,f*0.92),(0.025,f),(d*0.6,f*0.72),(d,f*0.5)],d,[[(0,760),(d,600)],[(0,1800),(d,1500)]],[(0,0),(0.004,1),(d*0.7,0.65),(d,0)],breathy=0.06,rough=0.0)
     return y
 def douleur(i):
-    n=int(0.7*SR)
-    coup=mix(int(0.2*SR),(lp(burst(0.035,450),220),0,1.0),(lp(pick(SOFT),400),0,0.5))   # le coup qui porte : chair et fourrure, sourd
+    # touché, le loup grogne : le coup sourd sur la fourrure, puis un grognement bref, rauque et serré
+    n=int(0.9*SR)
+    coup=mix(int(0.2*SR),(lp(burst(0.035,450),220),0,1.0),(lp(pick(SOFT),400),0,0.5))
     poil=grains(bp(LEAF,800,4000),n,5,(0.01,0.03),0.12,spread=0.03,pitch=(0.5,0.7))
-    parts=[(coup,0,1),(poil,0,1),(jappement(i),rng.uniform(0.03,0.05),0.9)]
-    if rng.random()<0.6: j2=jappement(i)[:int(0.12*SR)]; parts.append((fade(j2,0.001,0.03),rng.uniform(0.24,0.3),0.55))
-    return mix(n,*parts)
+    dd=rng.uniform(0.4,0.65); f=rng.uniform(95,125)
+    g=loup_voix([(0,f*1.2),(0.06,f*1.35),(dd*0.6,f*1.1),(dd,f*0.85)],dd,[[(0,520),(dd,430)],[(0,1100),(dd,950)]],[(0,0),(0.03,1),(dd*0.6,0.85),(dd,0)],breathy=0.5,rough=0.4,sub=0.45)
+    return mix(n,(coup,0,1),(poil,0,1),(g,rng.uniform(0.02,0.05),1.1))
 def morsure(i):
     n=int(0.6*SR); clack=hp(burst(0.006,9000),2500)*1.2   # les mâchoires qui claquent
     return mix(n,(lp(pick(WHOOSH),2500),0,0.25),(grognement(i)[:int(0.35*SR)],0.0,0.6),(clack,0.12,1),(hp(burst(0.004,8000),3000),0.135,0.6))
