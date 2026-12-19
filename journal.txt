@@ -1,0 +1,10 @@
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+137 chunks chargés en 4.2 s
+10 images, 5.0 M triangles, 1757 ms par image sur cette carte
+== spawn : code 0 (essai 1)
+Carte : AdapterInfo { name: "Microsoft Basic Render Driver", vendor: 5140, device: 140, device_type: Cpu, driver: "10.0.26100.33648", driver_info: "", backend: Dx12 }
+69 chunks chargés en 2.9 s
+casse : forest_soil -> Some(0), objets 7 -> 7
+pose : cible None
+10 images, 5.0 M triangles, 1707 ms par image sur cette carte
+== jeu : code 0 (essai 1)
