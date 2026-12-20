@@ -21,7 +21,7 @@ pub(crate) fn ground(w: &impl Voxels, x: f64, z: f64, y0: f64) -> Option<f64> {
     let (fx, fz, base) = (x.floor() as i32, z.floor() as i32, y0.floor() as i32); let mut y = base + 2;
     while y > base - 22 && y > 1 {
         let b = w.get(fx, y, fz)?; if is_water(b) { return None; }
-        if is_solid(b) && BLOCKS[b as usize].shape != Shape::Leaf { return if BLOCKS[b as usize].cat == "wood" { None } else { Some((y + 1) as f64) }; }
+        if is_solid(b) && BLOCKS[b as usize].shape != Shape::Leaf { let k = &BLOCKS[b as usize]; return if k.cat == "wood" && k.name.contains("log") { None } else { Some((y + 1) as f64) }; } // un tronc d'arbre n'est pas un sol ; un plancher, si
         y -= 1;
     }
     None

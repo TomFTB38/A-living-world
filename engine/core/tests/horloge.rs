@@ -78,3 +78,24 @@ fn rouages_cadran_balancier_et_l_automate() {
     let t = s.save_text(); let mut b = session(); b.load_text(&t).unwrap();
     let st = |s: &Session| s.mech.dials.iter().map(|d| (d.name.clone(), d.state, d.goal, d.levers.len(), d.draw.len())).collect::<Vec<_>>(); assert_eq!(st(&b), st(&s));
 }
+
+/// Au beffroi : la cloche pend bien au-dessus du boss (il ne s'y coince plus), et ses renforts, quand il enrage, apparaissent
+/// libres sur le plancher du beffroi (ni dans un mur ni dehors) et se mettent en marche.
+#[test]
+fn le_beffroi_laisse_la_place_au_boss_et_a_ses_renforts() {
+    let (mut s, o) = world(); let b = ho::FLOORS[3];
+    let bas = (b + 1..ho::TOP).find(|v| (-3..=3).any(|u| (-3..=3).any(|w| name(&s, at(o, [u, *v, w])).starts_with("brass")))).expect("la cloche");
+    let (bw, bh) = alw_core::hostile::foe_box(alw_core::hostile::bestiary().species.iter().find(|x| x.id == ho::BOSS).unwrap().body, alw_core::hostile::bestiary().species.iter().find(|x| x.id == ho::BOSS).unwrap().size); let _ = bw;
+    assert!((bas - (b + 1)) as f64 >= bh + 1.0, "le bas de la cloche ({bas}) à {} blocs du plancher : le boss mesure {bh:.1}", bas - (b + 1));
+    for v in b + 1..bas { for u in -3..=3 { for w in -3..=3 { assert_eq!(name(&s, at(o, [u, v, w])), "air", "rien ne pend sous la cloche en {u} {v} {w}"); } } }
+    // l'Automate s'éveille ; à mi-vie il enrage et appelle deux renforts
+    let sp = alw_core::hostile::species(ho::BOSS).unwrap(); s.horde.foes.clear(); put(&mut s, o, [3, b + 1, -4]); run(&mut s, 0.3);
+    let i = s.horde.foes.iter().position(|f| f.sp == sp && f.dead == 0.0).expect("l'Automate s'éveille"); let n0 = s.horde.foes.len();
+    s.horde.foes[i].hp = s.horde.foes[i].max * 0.45; run(&mut s, 0.5);
+    let _ = n0; let renforts: Vec<usize> = (0..s.horde.foes.len()).filter(|k| *k != i && s.horde.foes[*k].dead == 0.0).collect(); assert_eq!(renforts.len(), 2, "deux renforts : {:?}", s.notes);
+    let debut: Vec<[f64; 3]> = renforts.iter().map(|k| s.horde.foes[*k].p).collect();
+    for p in &debut { let (u, v, w) = (p[0] - o[0] as f64, p[1] - (o[1] + 1) as f64, p[2] - o[2] as f64);
+        assert!(u.abs() < (ho::HALF - 1) as f64 + 0.01 && w > (ho::NORTH + 1) as f64 - 0.01 && w < (ho::SOUTH) as f64 && (v - (b + 1) as f64).abs() < 0.6, "un renfort dans le beffroi, sur le plancher : {u:.1} {v:.1} {w:.1}"); }
+    put(&mut s, o, [-4, b + 1, 6]); run(&mut s, 2.0);
+    for (k, p0) in renforts.iter().zip(&debut) { let p = s.horde.foes[*k].p; assert!((p[0] - p0[0]).hypot(p[2] - p0[2]) > 1.0 || s.horde.foes[*k].dead > 0.0, "le renfort {k} s'est mis en marche ({p0:?} → {p:?})"); }
+}

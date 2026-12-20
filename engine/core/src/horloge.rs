@@ -18,7 +18,7 @@ use crate::sites::{Place, Plan};
 /// La tour : demi-largeur (u, murs compris), murs du nord et du sud (w).
 pub const HALF: i32 = 7; pub const NORTH: i32 = -9; pub const SOUTH: i32 = 9;
 /// Les planchers (le bloc du sol de chaque étage) : rouages, cadran, balancier (la fosse), beffroi ; le haut des murs.
-pub const FLOORS: [i32; 4] = [0, 8, 21, 36]; pub const TOP: i32 = 44;
+pub const FLOORS: [i32; 4] = [0, 8, 21, 36]; pub const TOP: i32 = 47; // le beffroi est haut : la cloche pend bien au-dessus de la tête du boss
 /// Les trois engrenages (leur plan w) et leur centre (u, v) ; les trois leviers ; ce que chaque levier fait tourner.
 pub const GEARS: [i32; 3] = [-3, 0, 3]; pub const GEAR_C: (i32, i32) = (0, 4);
 pub const GEAR_LEVERS: [[i32; 3]; 3] = [[-3, 2, -6], [0, 2, -6], [3, 2, -6]];
@@ -135,8 +135,8 @@ pub(crate) fn carve(p: &mut Plan, o: [i32; 3]) {
     // — LE BEFFROI — de grandes arches sur les quatre côtés, la grande cloche, l'autel et son coffre
     let b = FLOORS[3]; for k in -4..=4 { for v in b + 3..=b + 7 { g.air(k, v, NORTH); g.air(k, v, SOUTH); } for v in b + 3..=b + 7 { g.air(-HALF, v, k * 2); g.air(HALF, v, k * 2); } }
     for k in [-5, 5] { g.column(k, NORTH, b + 3, b + 7); g.column(k, SOUTH, b + 3, b + 7); }
-    for v in b + 4..=TOP - 1 { let r = 0.6 + (TOP - 1 - v) as f64 * 0.55; for du in -3..=3i32 { for dw in -3..=3i32 { let d = ((du * du + dw * dw) as f64).sqrt(); if d <= r && d > r - 1.2 { g.n(du, v, dw, if v == b + 4 { "brass_dark" } else { "brass" }); } } } }
-    for u in -6..=6 { g.n(u, TOP, 0, "brass_dark"); } g.n(0, TOP - 1, 0, "iron_block"); for v in b + 5..=TOP - 2 { g.n(0, v, 0, "chain"); }
+    for v in TOP - 4..=TOP - 1 { let r = 0.6 + (TOP - 1 - v) as f64 * 0.55; for du in -3..=3i32 { for dw in -3..=3i32 { let d = ((du * du + dw * dw) as f64).sqrt(); if d <= r && d > r - 1.2 { g.n(du, v, dw, if v == TOP - 4 { "brass_dark" } else { "brass" }); } } } }
+    for u in -6..=6 { g.n(u, TOP, 0, "brass_dark"); } g.n(0, TOP - 1, 0, "iron_block"); for v in TOP - 3..=TOP - 2 { g.n(0, v, 0, "chain"); }
     g.t(CHEST[0], CHEST[1] - 1, CHEST[2], "altar", 0, -1); g.n(CHEST[0], CHEST[1], CHEST[2], "chest"); for u in [-2, 2] { g.n(u, b + 1, CHEST[2], "lantern"); }
 }
 

@@ -1267,6 +1267,19 @@ impl Horde {
 // ------------------------------------------------------------------------------------------------------- dans la session
 use crate::session::Session;
 impl Session {
+    /// Une place libre près de `p` (le boss qui appelle ses renforts) : un sol au même niveau (à un bloc près), trois blocs d'air
+    /// au-dessus, et le chemin droit depuis le boss sans mur ; on cherche du plus loin (6 blocs) au plus près, tout autour.
+    pub(crate) fn place_libre(&self, p: [f64; 3], pris: &[[f64; 3]], k: usize) -> Option<[f64; 3]> {
+        let plein = |x: f64, y: f64, z: f64| self.world.get(x.floor() as i32, y.floor() as i32, z.floor() as i32).is_none_or(|b| b != 0 && crate::blocks::is_solid(b));
+        for r in [6.0, 5.0, 4.0, 3.0, 2.0] { for j in 0..12 { let a = k as f64 * 2.4 + 1.0 + j as f64 * std::f64::consts::TAU / 12.0; let (x, z) = (p[0] + a.cos() * r, p[2] + a.sin() * r);
+            let sol = (-2..=1).rev().map(|d| p[1].floor() as i32 + d - 1).find(|y| plein(x, *y as f64 + 0.5, z)); let Some(y) = sol.map(|y| (y + 1) as f64) else { continue }; if (y - p[1]).abs() > 1.2 || (0..3).any(|h| plein(x, y + 0.2 + h as f64, z)) { continue; }
+            if pris.iter().any(|q| (q[0] - x).hypot(q[2] - z) < 1.5) { continue; }
+            let pas = (r * 3.0) as i32; if (1..pas).any(|s| { let t = s as f64 / pas as f64; plein(p[0] + (x - p[0]) * t, p[1] + 1.2, p[2] + (z - p[2]) * t) }) { continue; }
+            return Some([x, y, z]); } }
+        None
+    }
+}
+impl Session {
     /// Le niveau de lumière d'une case (0 à 15) : le ciel s'il est à découvert (faible la nuit), et les lumières posées
     /// à portée (torches, lanternes, feux), qui faiblissent d'un niveau par bloc comme dans le moteur d'éclairage.
     pub fn light_at(&self, x: i32, y: i32, z: i32) -> u8 {
@@ -1338,8 +1351,9 @@ impl Session {
                 FoeEv::Reel(p) => { self.sound.cbt_at(p, "cbt_garde_brisee", 30.0); self.notes.push("Sa garde est brisée : il chancelle, frappez !".into()); }
                 // la seconde phase : il jette son heaume et appelle deux hommes, qui accourent
                 FoeEv::Rage(p, who) => { self.sound.fox_scream(p); self.notes.push(match who { "rodeur" => "Le gardien de la crypte rugit : les morts se lèvent !", "araignee" => "Le Golem de minerai frappe le sol : les araignées des cavernes descendent des voûtes !", "archer" => "Le capitaine siffle : ses archers accourent !", "noye" => "Le colosse englouti gronde : les noyés remontent des eaux noires !", _ => "Le chef de guerre entre en rage et appelle ses hommes !" }.into());
-                    if let Some(sp) = species(who) { let me = self.player.p; for k in 0..2 { let a = k as f64 * 2.4 + 1.0; let (x, z) = (p[0] + a.cos() * 6.0, p[2] + a.sin() * 6.0);
-                        let y = ground(&self.world, x, z, p[1] + 3.0).unwrap_or(p[1]); let i = self.horde.put(sp, [x, y, z], (me[0] - x).atan2(me[2] - z), true); let f = &mut self.horde.foes[i]; f.kept = true; f.alert = 1.0; f.seen = Some(me); f.state = Ai::Poursuite; } } }
+                    if let Some(sp) = species(who) { let me = self.player.p; let mut pris: Vec<[f64; 3]> = Vec::new(); for k in 0..2 {
+                        // une place libre au même étage que le boss : ni dans un mur, ni sous une cloche, ni de l'autre côté d'une arche
+                        let Some([x, y, z]) = self.place_libre(p, &pris, k) else { continue }; pris.push([x, y, z]); let i = self.horde.put(sp, [x, y, z], (me[0] - x).atan2(me[2] - z), true); let f = &mut self.horde.foes[i]; f.kept = true; f.alert = 1.0; f.seen = Some(me); f.state = Ai::Poursuite; } } }
                 FoeEv::Loot(_, g) => self.raid_loot(g),
                 FoeEv::Snare(t) => { if self.snare <= 0.0 { self.notes.push("Englué dans la soie : vous êtes ralenti".into()); } self.snare = self.snare.max(t); }
                 FoeEv::Blocked(p) => { self.sound.cbt_at(p, "cbt_bloque", 26.0); if (p[0] - self.player.p[0]).hypot(p[2] - self.player.p[2]) < 8.0 { self.notes.push("Bloqué par son bouclier".into()); } }
