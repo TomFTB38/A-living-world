@@ -48,18 +48,37 @@ fn round_lp(set: &str) -> f32 { match set { "leaf" => 4200.0, "crumble" => 6000.
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Allure { Marche = 0, Course = 1, Accroupi = 2 }
 /// La matière sonore d'un bloc (une des 83 de l'inventaire des sons), « » si le bloc est inconnu.
 pub fn matiere(name: &str) -> &'static str { let t = &crate::matieres_data::BLOCS; t.binary_search_by(|p| p.0.cmp(name)).map_or("", |i| crate::matieres_data::MATIERES[t[i].1 as usize]) }
-macro_rules! jeux { ($($m:literal),*) => {
-    /// Le jeu de sons de la refonte pour une matière et un geste (0 marche, 1 course, 2 accroupi, 3 réception, 4 coup, 5 casse, 6 pose) ;
-    /// None tant que la matière n'a pas encore sa banque : l'ancien son reste.
-    pub fn jeu(m: &str, e: usize) -> Option<&'static str> {
-        $( if m == $m { return [concat!("mat_", $m, "_step_walk"), concat!("mat_", $m, "_step_run"), concat!("mat_", $m, "_step_crouch"), concat!("mat_", $m, "_land"), concat!("mat_", $m, "_hit"), concat!("mat_", $m, "_break"), concat!("mat_", $m, "_place")].get(e).copied(); } )*
-        None
-    }
-    /// Les matières qui ont déjà leur banque.
-    pub const AVEC_BANQUE: &[&str] = &[$($m),*];
-} }
-jeux!("herbe", "pierre", "plancher", "fer", "aether");
+/// Les gestes qu'une matière peut avoir : 0 marche, 1 course, 2 accroupi, 3 réception, 4 coup, 5 casse, 6 pose, 7 traversée (feuillage, herbes).
+pub const GESTES: [&str; 8] = ["step_walk", "step_run", "step_crouch", "land", "hit", "break", "place", "through"];
+/// Le jeu de sons de la refonte pour une matière et un geste, s'il est dans la banque (la liste est écrite avec la banque) ;
+/// None sinon : l'ancien son reste.
+pub fn jeu(m: &str, e: usize) -> Option<&'static str> {
+    let key = format!("mat_{m}_{}", GESTES.get(e)?); let t = &crate::banque_sets::JEUX;
+    t.binary_search(&key.as_str()).ok().map(|i| t[i])
+}
 pub struct Clip { pub pcm: Vec<f32>, pub ch: usize }
+/// IMA ADPCM (4 bits par échantillon, mono) : les sons de la refonte sont rangés ainsi, quatre fois plus petits que le PCM 16 bits.
+/// Blocs de 2048 échantillons : prédicteur i16, index, un octet nul, puis deux échantillons par octet (bits bas d'abord).
+/// Rend les échantillons et le nombre d'octets lus.
+pub fn adpcm(b: &[u8], len: usize) -> Option<(Vec<f32>, usize)> {
+    const STEP: [i32; 89] = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767];
+    const IDX: [i32; 16] = [-1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8];
+    let (mut out, mut p) = (Vec::with_capacity(len), 0usize);
+    while out.len() < len {
+        let m = (len - out.len()).min(2048);
+        let h = b.get(p..p + 4)?; let mut pred = i16::from_le_bytes([h[0], h[1]]) as i32; let mut index = (h[2] as i32).min(88); p += 4;
+        let data = b.get(p..p + m.div_ceil(2))?; p += m.div_ceil(2);
+        for i in 0..m {
+            let code = if i & 1 == 0 { data[i / 2] & 15 } else { data[i / 2] >> 4 } as i32;
+            let step = STEP[index as usize]; let mut d = step >> 3;
+            if code & 4 != 0 { d += step; } if code & 2 != 0 { d += step >> 1; } if code & 1 != 0 { d += step >> 2; }
+            pred = (if code & 8 != 0 { pred - d } else { pred + d }).clamp(-32768, 32767);
+            index = (index + IDX[code as usize]).clamp(0, 88);
+            out.push(pred as f32 / 32768.0);
+        }
+    }
+    Some((out, p))
+}
 #[derive(Default)] pub struct Bank { sets: HashMap<String, Vec<Arc<Clip>>>, loops: HashMap<String, Arc<Clip>> }
 pub const BANK_RATE: f32 = 32000.0;
 impl Bank {
@@ -68,8 +87,9 @@ impl Bank {
         let (mut p, mut o) = (4, Bank::default());
         while p < b.len() {
             let n = b[p] as usize; let name = std::str::from_utf8(b.get(p + 1..p + 1 + n)?).ok()?.to_string(); p += 1 + n;
-            let (ch, lp) = (b[p] as usize, b[p + 1] != 0); let len = u32::from_le_bytes(b.get(p + 2..p + 6)?.try_into().ok()?) as usize; p += 6;
-            let pcm: Vec<f32> = b.get(p..p + len * 2)?.chunks_exact(2).map(|c| i16::from_le_bytes([c[0], c[1]]) as f32 / 32768.0).collect(); p += len * 2;
+            let (ch, fl) = (b[p] as usize, b[p + 1]); let lp = fl & 1 != 0; let len = u32::from_le_bytes(b.get(p + 2..p + 6)?.try_into().ok()?) as usize; p += 6;
+            let pcm: Vec<f32> = if fl & 2 != 0 { let (v, used) = adpcm(b.get(p..)?, len)?; p += used; v }
+                else { let v = b.get(p..p + len * 2)?.chunks_exact(2).map(|c| i16::from_le_bytes([c[0], c[1]]) as f32 / 32768.0).collect(); p += len * 2; v };
             let clip = Arc::new(Clip { pcm, ch });
             if lp { o.loops.insert(name[5..].to_string(), clip); } else { let (s, _) = name.rsplit_once('_')?; o.sets.entry(s.to_string()).or_default().push(clip); }
         }
@@ -265,8 +285,8 @@ impl SoundScape {
     pub fn step(&self, name: &str, through: Option<&str>) { self.pas(name, through, Allure::Marche); }
     /// Un pas : la matière du bloc touché par le pied, et l'allure (la course appuie, l'accroupi effleure).
     pub fn pas(&self, name: &str, through: Option<&str>, a: Allure) {
-        match jeu(matiere(name), a as usize) { Some(s) => self.un(s, 0.6), None => self.lay(sound_of(name).step, match a { Allure::Course => 0.7, Allure::Accroupi => 0.35, Allure::Marche => 0.6 }) }
-        if let Some(t) = through { self.lay(sound_of(t).step, 0.3); }
+        let m = matiere(name); match jeu(m, a as usize).or_else(|| jeu(m, 0)) { Some(s) => self.un(s, if a == Allure::Accroupi && jeu(m, 2).is_none() { 0.3 } else { 0.6 }), None => self.lay(sound_of(name).step, match a { Allure::Course => 0.7, Allure::Accroupi => 0.35, Allure::Marche => 0.6 }) }
+        if let Some(t) = through { match jeu(matiere(t), 7) { Some(s) => self.un(s, 0.5), None => self.lay(sound_of(t).step, 0.3) } }
     }
     pub fn land(&self, name: &str) { match jeu(matiere(name), 3) { Some(s) => self.un(s, 0.8), None => self.lay(sound_of(name).step, 0.8) } }
     /// Un son de la refonte, joué sur le joueur.

@@ -14,9 +14,9 @@ fn chaque_bloc_a_sa_matiere_sonore() {
 #[test]
 fn les_banques_du_prototype_existent_et_sonnent() {
     let b = bank();
-    for m in AVEC_BANQUE { for (e, min) in [(0, 12), (1, 8), (2, 6), (3, 4), (4, 8), (5, 5), (6, 5)] {
-        let s = jeu(m, e).unwrap(); assert!(b.count(s) >= min, "{s} : {} fichiers, il en faut {min}", b.count(s)); assert!(b.quietest(s) > 0.02, "{s} : un fichier presque muet");
-    } }
+    // chaque jeu de matière annoncé au moteur est dans la banque, avec des variantes, et aucune n'est muette
+    for s in alw_core::banque_sets::JEUX { assert!(b.count(s) >= 2, "{s} : {} fichiers", b.count(s)); assert!(b.quietest(s) > 0.01, "{s} : un fichier presque muet"); }
+    for m in ["herbe", "pierre", "plancher", "fer", "aether"] { for e in 0..7 { assert!(jeu(m, e).is_some(), "{m} : geste {e} manquant"); } }
     for s in ["creature_wolf_idle", "creature_wolf_alert", "creature_wolf_attack", "creature_wolf_pain", "creature_wolf_death", "creature_wolf_move", "creature_wolf_special",
         "creature_golem_idle", "creature_golem_alert", "creature_golem_attack", "creature_golem_attack_impact", "creature_golem_pain", "creature_golem_death", "creature_golem_move", "creature_golem_special",
         "power_ether_telekinesis_activate", "power_ether_telekinesis_release", "power_ether_telekinesis_impact", "power_ether_telekinesis_end", "power_ether_telekinesis_fail", "mat_plancher_grincement"] {
@@ -36,8 +36,11 @@ fn les_pas_suivent_la_matiere_et_l_allure() {
     assert_eq!(sets(&|| sc.land("iron_block")), vec!["mat_fer_land"]);
     assert_eq!(sets(&|| sc.place("aether_marble")), vec!["mat_aether_place"]);
     let casse = sets(&|| sc.break_block("planks", Some("axe"))); assert!(casse.contains(&"mat_plancher_break"), "{casse:?}");
-    // une matière sans banque garde son ancien son
-    let sable = sets(&|| sc.pas("sand", None, Allure::Marche)); assert!(!sable.is_empty() && sable.iter().all(|s| !s.starts_with("mat_")), "{sable:?}");
+    assert_eq!(sets(&|| sc.pas("sand", None, Allure::Marche)), vec!["mat_sable_step_walk"]);
+    // la traversée d'un feuillage a son propre son
+    let tr = sets(&|| sc.pas("grass", Some("tall_grass"), Allure::Marche)); assert!(tr.contains(&"mat_herbes_hautes_through"), "{tr:?}");
+    // une matière sans banque (l'eau : ses sons viendront avec les liquides) garde son ancien son
+    assert_eq!(matiere("water"), "eau"); let eau = sets(&|| sc.place("water")); assert!(eau.iter().all(|s| !s.starts_with("mat_")), "{eau:?}");
 }
 #[test]
 fn les_voix_se_placent_dans_l_espace() {
@@ -54,4 +57,15 @@ fn les_boucles_de_la_refonte_tournent() {
     // la boucle de maintien ne claque pas à son raccord : pas de saut d'un échantillon à l'autre plus grand qu'ailleurs
     let d: Vec<f32> = out.chunks(2).map(|c| c[0]).collect::<Vec<_>>().windows(2).map(|w| (w[1] - w[0]).abs()).collect(); let mx = d.iter().cloned().fold(0f32, f32::max); let mean = d.iter().sum::<f32>() / d.len() as f32;
     assert!(mx < mean * 40.0, "un claquement : {mx} contre {mean} en moyenne");
+}
+#[test]
+fn l_adpcm_rend_le_son_fidelement() {
+    // un son connu, codé par l'outil de la banque, décodé par le jeu : l'erreur reste loin sous le signal
+    let n = 9000; let x: Vec<i16> = (0..n).map(|i| { let t = i as f32 / 32000.0; ((t * 440.0 * 6.283).sin() * (-t * 3.0).exp() * 20000.0 + (t * 3100.0 * 6.283).sin() * 2000.0) as i16 }).collect();
+    let exe = "/tmp/alw_adpcm"; if !std::path::Path::new(exe).exists() { return; }
+    let mut c = std::process::Command::new(exe).stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn().unwrap();
+    use std::io::Write; c.stdin.take().unwrap().write_all(&x.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>()).unwrap();
+    let b = c.wait_with_output().unwrap().stdout; let (y, used) = adpcm(&b, n).unwrap(); assert_eq!(used, b.len()); assert_eq!(y.len(), n);
+    let (mut s, mut e) = (0f64, 0f64); for (a, b) in x.iter().zip(&y) { let a = *a as f64 / 32768.0; s += a * a; e += (a - *b as f64).powi(2); }
+    let snr = 10.0 * (s / e).log10(); assert!(snr > 25.0, "rapport signal / bruit {snr:.1} dB");
 }

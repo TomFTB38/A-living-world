@@ -18,6 +18,9 @@ for f in sorted(glob.glob(D + '/*.mp3')):
 # Sons de la refonte (engine/tools/sons) : WAV maîtres 48 kHz, ramenés au format de la banque.
 # Les boucles : le maintien des pouvoirs ; tout le reste, des sons brefs rangés par jeu (nom sans le numéro).
 import sys
+# les sons de la refonte sont rangés en IMA ADPCM (4 bits) : le codeur est en C (tools/sons/adpcm.c), compilé à la volée
+ADPCM = '/tmp/alw_adpcm'
+if not os.path.exists(ADPCM): subprocess.run(['cc', '-O2', '-o', ADPCM, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sons', 'adpcm.c')], check=True)
 BOUCLES = {'power_ether_telekinesis_loop_01': ('tk', 1)}
 ECARTES = ('amb_foret_temperee_jour',)  # annulée : chaque élément du décor fera son propre son
 for d in sys.argv[1:]:
@@ -28,5 +31,13 @@ for d in sys.argv[1:]:
             k, ch = BOUCLES[name]; x = dec(f, ch); name = 'loop_' + k; loop = True
         else:
             x = dec(f, 1); on = np.nonzero(np.abs(x) > 64)[0]; x = x[max(on[0] - 16, 0):]; loop = False; ch = 1
-        b = name.encode(); out.append(struct.pack('<B', len(b)) + b + struct.pack('<BBI', ch, loop, len(x)) + x.tobytes()); n += 1
+        b = name.encode()
+        if loop: data, fl = x.tobytes(), 1   # les boucles restent en PCM 16 bits : leur raccord doit être exact
+        else: data, fl = subprocess.run([ADPCM], input=x.astype('<i2').tobytes(), capture_output=True, check=True).stdout, 2
+        out.append(struct.pack('<B', len(b)) + b + struct.pack('<BBI', ch, fl, len(x)) + data); n += 1
+# la liste des jeux de matières présents, pour le moteur (core/src/banque_sets.rs)
+_jeux = sorted({e[1:1 + e[0]].decode().rsplit('_', 1)[0] for e in out[1:] if e[1:1 + e[0]].decode().startswith('mat_')}, key=lambda s: s.encode())
+with open('core/src/banque_sets.rs', 'w') as f:
+    f.write('//! Écrit par tools/make_bank.py : les jeux de sons de matières présents dans la banque (triés). Ne pas modifier à la main.\n')
+    f.write('pub static JEUX: [&str; %d] = [\n%s];\n' % (len(_jeux), ''.join('    "%s",\n' % j for j in _jeux)))
 open('game/assets/bank.bin', 'wb').write(b''.join(out)); print(n, 'sons,', os.path.getsize('game/assets/bank.bin') // 1024, 'Ko')
