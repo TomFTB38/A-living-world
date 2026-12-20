@@ -52,6 +52,12 @@ pub fn matiere(name: &str) -> &'static str { let t = &crate::matieres_data::BLOC
 pub const GESTES: [&str; 8] = ["step_walk", "step_run", "step_crouch", "land", "hit", "break", "place", "through"];
 /// Le jeu de sons de la refonte pour une matière et un geste, s'il est dans la banque (la liste est écrite avec la banque) ;
 /// None sinon : l'ancien son reste.
+/// Un jeu de sons de la banque par son nom (créatures, combat…), None s'il n'y est pas.
+pub fn son(nom: &str) -> Option<&'static str> { let t = &crate::banque_sets::SONS; t.binary_search(&nom).ok().map(|i| t[i]) }
+/// La classe d'une arme pour son souffle : légère (couteau, faucille), moyenne (épée), lourde (hache, marteau, pioche, pelle, houe), lance ; à mains nues sinon.
+pub fn classe_arme(kind: &str) -> &'static str { match kind { "couteau" | "faucille" => "leger", "epee" => "moyen", "lance" => "lance", "hache" | "marteau" | "pioche" | "pelle" | "houe" => "lourd", _ => "main" } }
+/// Une arme qui tranche ou perce (sinon elle assomme).
+pub fn tranchant(kind: &str) -> bool { matches!(kind, "couteau" | "faucille" | "epee" | "hache" | "lance") }
 pub fn jeu(m: &str, e: usize) -> Option<&'static str> {
     let key = format!("mat_{m}_{}", GESTES.get(e)?); let t = &crate::banque_sets::JEUX;
     t.binary_search(&key.as_str()).ok().map(|i| t[i])
@@ -304,6 +310,19 @@ impl SoundScape {
     pub fn dig(&self, name: &str, tool: Option<&str>) { let b = self.strike(name, tool); match jeu(matiere(name), 4) { Some(s) => self.un(s, 0.85), None => self.lay(b.hit, 0.85) } }
     pub fn break_block(&self, name: &str, tool: Option<&str>) { let b = self.strike(name, tool); match jeu(matiere(name), 5) { Some(s) => self.un(s, 1.0), None => self.lay(b.brk, 1.0) } }
     pub fn place(&self, name: &str) { match jeu(matiere(name), 6) { Some(s) => self.un(s, 0.9), None => self.lay(sound_of(name).put, 0.9) } }
+    /// Le coup du joueur : le souffle selon la classe de l'arme (plus long et plus grave pour un coup appuyé ; l'arme d'Éther chante).
+    pub fn souffle_arme(&self, kind: &str, fort: bool, ether: bool) {
+        let c = classe_arme(kind); let s = if fort && c != "main" { son(&format!("cbt_swing_{c}_fort")) } else { son(&format!("cbt_swing_{c}")) };
+        match s { Some(s) => self.un(s, 1.0), None => self.swing(Some(if c == "lourd" { "axe" } else { "sword" }), 1.0) }
+        if ether { if let Some(s) = son("cbt_swing_ether") { self.un(s, 0.6); } }
+    }
+    /// Le coup qui porte : selon ce qu'il touche (chair, os, armure, bois, pierre, métal, éther) et selon que l'arme tranche ou assomme.
+    pub fn impact(&self, pos: [f64; 3], cible: &str, tranche: bool) {
+        match son(&format!("cbt_hit_{cible}_{}", if tranche { "tranchant" } else { "contondant" })) { Some(s) => self.voix(pos, s, 26.0, 1.0), None => self.thump(pos) }
+    }
+    /// Un son de combat bref, sur le joueur (parade, bouclier, arc) ou dans le monde.
+    pub fn cbt(&self, nom: &str) { if let Some(s) = son(nom) { self.un(s, 1.0); } }
+    pub fn cbt_at(&self, pos: [f64; 3], nom: &str, r: f64) { if let Some(s) = son(nom) { self.voix(pos, s, r, 1.0); } }
     pub fn swing(&self, tool: Option<&str>, k: f32) {
         let l = match tool { Some("sword") => l("blade", 1.0, 0.5), Some("pickaxe") => l("whoosh", 1.05, 0.36), Some("axe") => l("whoosh", 0.9, 0.36), _ => l("puff", 1.0, 0.3) };
         self.send(Cmd::Play { l, k, pan: 0.0, delay: 0.0 });

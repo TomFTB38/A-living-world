@@ -16,6 +16,19 @@ pub const DATA: &str = include_str!("../data/creatures.txt");
 
 // ------------------------------------------------------------------------------------------------------------- données
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Body { Rodeur, Brigand, Bete, Rampant, /** araignée des cavernes : huit pattes */ Araignee, /** golem de cristal : un colosse de roche */ Golem, /** charpente d'homme sculptée, selon la peau : noyé, archer, fantôme, sylvain */ Humain, /** ver des sables */ Ver, /** harpie */ Harpie, /** un brigand monté sur son cheval */ Cavalier }
+/// Ce que le coup touche, pour le son : la peau d'abord (automates, colosses, spectres, sylvains, squelettes), puis le corps, puis l'armure.
+pub fn cible_sonore(s: &Species) -> &'static str {
+    match s.skin {
+        "automate" | "chronos" | "titan" | "sentinelle" | "forgeron" => return "metal",
+        "colosse" | "colosse_gres" | "golem_minerai" | "gardien_givre" | "magma" => return "pierre",
+        "fantome" | "ombre" => return "ether",
+        "sylvain" | "sylvain_ancestral" | "racine" => return "bois",
+        "capitaine" | "premroi" => return "os",
+        "archer" if s.body == Body::Humain => return "os",
+        _ => {}
+    }
+    match s.body { Body::Golem => "pierre", Body::Rodeur | Body::Araignee => "os", Body::Cavalier => "armure", _ => if s.armor >= 0.3 { "armure" } else { "chair" } }
+}
 #[derive(Clone, Debug)]
 pub struct Species {
     pub id: &'static str, pub name: &'static str, pub tier: u8, pub body: Body, pub size: f64, pub hp: f64, pub dmg: f64, pub walk: f64, pub run: f64,
@@ -1322,14 +1335,14 @@ impl Session {
                     if !self.creative && self.dead.is_none() { let (dx, dz) = (self.player.p[0] - from[0], self.player.p[2] - from[2]); let d = dx.hypot(dz).max(0.1); self.player.v[0] += dx / d * push; self.player.v[2] += dz / d * push; self.player.v[1] = self.player.v[1].max(3.0); } }
                 FoeEv::Unhorse(p, yaw) => { self.sound.thump(p); self.sound.hoof(p, true); self.notes.push("Le cavalier vide les étriers : il est à terre, frappez !".into());
                     self.wild.put(crate::wild::Kind::Horse, [p[0] + yaw.cos() * 1.5, p[1], p[2] - yaw.sin() * 1.5], yaw, false); let k = self.wild.all.len() - 1; self.wild.strike(k, 0.0, [p[0] - yaw.sin() * 3.0, p[1], p[2] - yaw.cos() * 3.0]); }
-                FoeEv::Reel(p) => { self.sound.thump(p); self.notes.push("Sa garde est brisée : il chancelle, frappez !".into()); }
+                FoeEv::Reel(p) => { self.sound.cbt_at(p, "cbt_garde_brisee", 30.0); self.notes.push("Sa garde est brisée : il chancelle, frappez !".into()); }
                 // la seconde phase : il jette son heaume et appelle deux hommes, qui accourent
                 FoeEv::Rage(p, who) => { self.sound.fox_scream(p); self.notes.push(match who { "rodeur" => "Le gardien de la crypte rugit : les morts se lèvent !", "araignee" => "Le Golem de minerai frappe le sol : les araignées des cavernes descendent des voûtes !", "archer" => "Le capitaine siffle : ses archers accourent !", "noye" => "Le colosse englouti gronde : les noyés remontent des eaux noires !", _ => "Le chef de guerre entre en rage et appelle ses hommes !" }.into());
                     if let Some(sp) = species(who) { let me = self.player.p; for k in 0..2 { let a = k as f64 * 2.4 + 1.0; let (x, z) = (p[0] + a.cos() * 6.0, p[2] + a.sin() * 6.0);
                         let y = ground(&self.world, x, z, p[1] + 3.0).unwrap_or(p[1]); let i = self.horde.put(sp, [x, y, z], (me[0] - x).atan2(me[2] - z), true); let f = &mut self.horde.foes[i]; f.kept = true; f.alert = 1.0; f.seen = Some(me); f.state = Ai::Poursuite; } } }
                 FoeEv::Loot(_, g) => self.raid_loot(g),
                 FoeEv::Snare(t) => { if self.snare <= 0.0 { self.notes.push("Englué dans la soie : vous êtes ralenti".into()); } self.snare = self.snare.max(t); }
-                FoeEv::Blocked(p) => { self.sound.thump(p); if (p[0] - self.player.p[0]).hypot(p[2] - self.player.p[2]) < 8.0 { self.notes.push("Bloqué par son bouclier".into()); } }
+                FoeEv::Blocked(p) => { self.sound.cbt_at(p, "cbt_bloque", 26.0); if (p[0] - self.player.p[0]).hypot(p[2] - self.player.p[2]) < 8.0 { self.notes.push("Bloqué par son bouclier".into()); } }
                 FoeEv::Die(p, sp, vet, camp, assault) => { let s = &bestiary().species[sp]; if s.body == Body::Golem { self.sound.voix(p, "creature_golem_death", 40.0, 1.0); } else { self.sound.thump(p); } self.skills[2] += 2.0; if (p[0] - self.player.p[0]).hypot(p[2] - self.player.p[2]) < 32.0 { self.earn(Self::kill_xp(sp, vet), &format!("{} vaincu", s.name)); } /* près de soi : on y a pris part */ if let Some(c) = camp { self.camp_kill(c); } if assault { self.raid_kill(p); } if s.id.starts_with("brigand") { self.brigand_down(p); } self.quest_kill(s.id); if self.creative { continue; }
                     let mut butin = Vec::new();
                     for &(id, lo, hi, pr) in &s.loot { let roll = self.horde.roll(); let pr = if vet { (pr * 1.3).min(1.0) } else { pr }; if roll < pr { let n = lo + (self.horde.roll() * (hi - lo + 1) as f64) as u32; butin.push((id, n.min(hi).max(lo))); } }

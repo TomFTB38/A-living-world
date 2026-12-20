@@ -69,3 +69,22 @@ fn l_adpcm_rend_le_son_fidelement() {
     let (mut s, mut e) = (0f64, 0f64); for (a, b) in x.iter().zip(&y) { let a = *a as f64 / 32768.0; s += a * a; e += (a - *b as f64).powi(2); }
     let snr = 10.0 * (s / e).log10(); assert!(snr > 25.0, "rapport signal / bruit {snr:.1} dB");
 }
+#[test]
+fn le_combat_sonne_selon_l_arme_et_la_cible() {
+    use alw_core::hostile::{bestiary, cible_sonore};
+    let sp = |id: &str| bestiary().species.iter().find(|s| s.id == id).unwrap_or_else(|| panic!("{id}"));
+    assert_eq!(cible_sonore(sp("golem")), "pierre"); assert_eq!(cible_sonore(sp("brigand")), "chair"); assert_eq!(cible_sonore(sp("brigand_chef")), "armure");
+    assert_eq!(cible_sonore(sp("rodeur")), "os"); assert_eq!(cible_sonore(sp("brigand_archer")), "chair", "l'archer brigand est un homme, pas un squelette");
+    for s in &bestiary().species { assert!(son(&format!("cbt_hit_{}_tranchant", cible_sonore(s))).is_some(), "{} : pas de son d'impact", s.id); }
+    let b = bank();
+    for s in alw_core::banque_sets::SONS.iter().filter(|s| s.starts_with("cbt_")) { assert!(b.count(s) >= 3, "{s}"); assert!(b.quietest(s) > 0.01, "{s} muet"); }
+    let (tx, rx) = channel(); let mut sc = SoundScape::new(Some(tx)); sc.ear = [0.0; 3];
+    let mut sets = |f: &dyn Fn(&SoundScape)| { f(&sc); let mut v = Vec::new(); while let Ok(c) = rx.try_recv() { if let Cmd::Play { l, .. } = c { v.push(l.set); } } v };
+    assert_eq!(sets(&|s| s.souffle_arme("epee", false, false)), vec!["cbt_swing_moyen"]);
+    assert_eq!(sets(&|s| s.souffle_arme("hache", true, false)), vec!["cbt_swing_lourd_fort"]);
+    assert_eq!(sets(&|s| s.souffle_arme("couteau", false, true)), vec!["cbt_swing_leger", "cbt_swing_ether"]);
+    assert_eq!(sets(&|s| s.impact([2.0, 0.0, 0.0], "armure", true)), vec!["cbt_hit_armure_tranchant"]);
+    assert_eq!(sets(&|s| s.impact([2.0, 0.0, 0.0], "chair", false)), vec!["cbt_hit_chair_contondant"]);
+    assert_eq!(sets(&|s| s.cbt("cbt_parade_parfaite")), vec!["cbt_parade_parfaite"]);
+    sc.ear = [0.0; 3];
+}

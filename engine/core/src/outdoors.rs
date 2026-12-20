@@ -63,7 +63,11 @@ impl Session {
             if let Some((_, prey)) = best { self.arrow_hit(prey, a.p, a.pow); a.life = 1e9; continue; }
             // Puis le décor : la flèche se plante là où elle touche.
             let mut t = 0.0; let mut hit = false;
-            while t < len { let q = [a.p[0] + d[0] * t, a.p[1] + d[1] * t, a.p[2] + d[2] * t]; if self.world.get(q[0].floor() as i32, q[1].floor() as i32, q[2].floor() as i32).is_none_or(|b| b != 0 && is_solid(b)) { a.p = q; a.stuck = true; a.life = 0.0; hit = true; break; } t += 0.1; }
+            while t < len { let q = [a.p[0] + d[0] * t, a.p[1] + d[1] * t, a.p[2] + d[2] * t]; if self.world.get(q[0].floor() as i32, q[1].floor() as i32, q[2].floor() as i32).is_none_or(|b| b != 0 && is_solid(b)) { a.p = q; a.stuck = true; a.life = 0.0; hit = true;
+                // la flèche se plante : le son dit dans quoi (bois, pierre, ou terre et le reste)
+                let b = self.world.get(q[0].floor() as i32, q[1].floor() as i32, q[2].floor() as i32).unwrap_or(0); let m = crate::audio::matiere(crate::blocks::BLOCKS.get(b as usize).map_or("", |x| x.name));
+                let s = match m { "rondin" | "plancher" | "charpente" | "meuble" | "porte" | "trappe" | "cloture" | "bois_creux" | "bardeaux" | "coffre" | "echelle" | "meca_bois" | "branche" => "cbt_fleche_bois", "terre" | "terre_seche" | "herbe" | "chemin" | "humus" | "argile" | "sable" | "neige" | "paille" | "laine" | "feuilles" => "cbt_fleche_terre", _ => "cbt_fleche_pierre" };
+                self.sound.cbt_at(q, s, 30.0); break; } t += 0.1; }
             if !hit { a.p = [a.p[0] + step[0], a.p[1] + step[1], a.p[2] + step[2]]; if a.life > 6.0 { a.life = 1e9; } } else { self.sound.thump(a.p); }
         }
         arrows.retain(|a| a.life < if a.stuck { 600.0 } else { 6.0 }); self.arrows = arrows;
@@ -80,10 +84,10 @@ impl Session {
     fn arrow_hit(&mut self, prey: Prey, from: [f64; 3], pow: f64) {
         let dmg = ARROW_DMG * (0.45 + 0.75 * pow);
         let spot = match prey { Prey::Deer(k) => self.fauna.deer[k].p, Prey::Wild(k) => self.wild.all[k].p, Prey::Foe(k) => self.horde.foes[k].p };
-        if let Prey::Foe(k) = prey { self.sound.thump(spot); self.horde.strike(k, dmg, from, "fleche", false); return; }
+        if let Prey::Foe(k) = prey { match crate::hostile::cible_sonore(&crate::hostile::bestiary().species[self.horde.foes[k].sp]) { "chair" => self.sound.cbt_at(spot, "cbt_fleche_chair", 26.0), c => self.sound.impact(spot, c, true) } self.horde.strike(k, dmg, from, "fleche", false); return; }
         let loot: &[(&str, u32)] = match prey {
-            Prey::Deer(k) => { let at = self.fauna.deer[k].p; self.sound.thump(at); if self.fauna.strike(k, dmg, from) { DEER_LOOT } else { &[] } }
-            Prey::Wild(k) => { let at = self.wild.all[k].p; if self.wild.all[k].kind != crate::wild::Kind::Wolf { self.sound.thump(at); } /* le loup a son propre son de coup */ self.wild.strike(k, dmg, from).map_or(&[], wild_loot) }
+            Prey::Deer(k) => { let at = self.fauna.deer[k].p; self.sound.cbt_at(at, "cbt_fleche_chair", 26.0); if self.fauna.strike(k, dmg, from) { DEER_LOOT } else { &[] } }
+            Prey::Wild(k) => { let at = self.wild.all[k].p; if self.wild.all[k].kind != crate::wild::Kind::Wolf { self.sound.cbt_at(at, "cbt_fleche_chair", 26.0); } /* le loup a son propre son de coup */ self.wild.strike(k, dmg, from).map_or(&[], wild_loot) }
             Prey::Foe(_) => &[],
         };
         if !loot.is_empty() && !self.creative { for (id, n) in loot { self.spill(id, *n, [spot[0], spot[1] + 0.5, spot[2]]); } self.skills[2] += 2.0; self.dirty = true; }
@@ -101,14 +105,14 @@ impl Session {
     pub(crate) fn bow_tick(&mut self, dt: f64, hold: bool) {
         let bow = self.inv[self.sel].is_some_and(|s| s.item == "bow"); let ammo = self.creative || self.count("arrow") > 0;
         if bow && hold && !ammo && self.use_t <= 0.0 { self.notes.push("Plus de flèches".into()); self.use_t = 0.8; }
-        if bow && hold && ammo { if self.bow_t <= 0.0 { self.sound.creak(); } self.bow_t += dt; if !self.creative { self.spend(dt * 1.5); } }
+        if bow && hold && ammo { if self.bow_t <= 0.0 { self.sound.cbt("cbt_arc_tendre"); } self.bow_t += dt; if !self.creative { self.spend(dt * 1.5); } }
         else if self.bow_t > 0.0 {
             let pow = (self.bow_t / DRAW_T).min(1.0); self.bow_t = 0.0;
             if bow && ammo && pow > 0.12 {
                 if !self.creative { self.take_one("arrow"); }
                 let (e, f) = (self.eye, self.look); let sp = ARROW_SPEED * (0.3 + 0.7 * pow);
                 self.arrows.push(Arrow { p: [e[0] + f[0] * 0.6, e[1] + f[1] * 0.6, e[2] + f[2] * 0.6], v: [f[0] * sp, f[1] * sp, f[2] * sp], stuck: false, life: 0.0, pow, npc: false });
-                self.sound.swing(Some("sword"), 1.1 + 0.3 * pow as f32); self.anim.trigger(); self.wear_slot(self.sel, 1);
+                self.sound.cbt("cbt_arc_decoche"); self.anim.trigger(); self.wear_slot(self.sel, 1);
             }
         }
         self.anim.bow = (self.bow_t / DRAW_T).min(1.0);

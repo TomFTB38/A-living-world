@@ -40,4 +40,6 @@ _jeux = sorted({e[1:1 + e[0]].decode().rsplit('_', 1)[0] for e in out[1:] if e[1
 with open('core/src/banque_sets.rs', 'w') as f:
     f.write('//! Écrit par tools/make_bank.py : les jeux de sons de matières présents dans la banque (triés). Ne pas modifier à la main.\n')
     f.write('pub static JEUX: [&str; %d] = [\n%s];\n' % (len(_jeux), ''.join('    "%s",\n' % j for j in _jeux)))
+    _tous = sorted({e[1:1 + e[0]].decode().rsplit('_', 1)[0] for e in out[1:] if not e[1:1 + e[0]].decode().startswith(('mat_', 'loop_'))}, key=lambda s: s.encode())
+    f.write('/// Tous les autres jeux de sons brefs (créatures, combat, pouvoirs…).\npub static SONS: [&str; %d] = [\n%s];\n' % (len(_tous), ''.join('    "%s",\n' % j for j in _tous)))
 open('game/assets/bank.bin', 'wb').write(b''.join(out)); print(n, 'sons,', os.path.getsize('game/assets/bank.bin') // 1024, 'Ko')
