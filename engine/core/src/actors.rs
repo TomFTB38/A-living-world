@@ -455,7 +455,7 @@ impl Anim {
         let bx_ = c * 0.022 * w - 0.05 * self.run; let by = -s.abs() * 0.022 * w - 0.05 * self.low + 0.07 * self.air * (self.rise - 0.5);
         let hand = |m: M4| Draw { m, r, view: true, local: false, hero: true, dynamic: false, hurt: 0.0 };
         match held {
-            None => { let hit = strike.max(push); out.push(hand(mul(&v, &trs(-0.27 + bx_ + 0.08 * hit, -0.33 + by + 0.05 * hit, 0.2 + 0.2 * hit, 0.34 - 0.16 * hit, -2.06 - 0.3 * hit, 0.46)))); }
+            None => { let hit = strike.max(push); let mut court = trs(0.0, 0.0, 0.0, 0.0, 0.0, 1.0); court[5] = 0.85; out.push(hand(mul(&mul(&v, &trs(-0.27 + bx_ + 0.08 * hit, -0.33 + by + 0.05 * hit, 0.2 + 0.2 * hit, 0.34 - 0.16 * hit, -2.06 - 0.3 * hit, 0.40)), &court))); } // le bras plus court, comme quand il tient un outil
             // L'arc, tenu comme un archer : dans la main gauche, presque vertical et le haut un peu penché vers la droite, la
             // flèche encochée sur le côté gauche de la poignée ; bandé, il remonte au milieu de la vue, la corde recule en V
             // jusqu'à la main droite qui l'ancre sous la joue. Au repos, il pend en bas à gauche, le haut penché en avant.
