@@ -490,8 +490,12 @@ impl Anim {
                 out.push(Draw { m: mul(&v, &trs(-0.07 + shake, -0.16 + 0.02 * b, 0.62 - 0.22 * b, 0.0, 0.0, 1.0)), r: md.parts["arrow"], view: true, local: false, hero: true, dynamic: false, hurt: 0.0 });
             }
             Some(h) if h.hold == Hold::Tool => {
-                let arm = mul(&v, &trs(-0.25 + bx_, -0.27 + by - 0.06 * strike, 0.1 + 0.2 * push + 0.12 * strike, 0.22 + 0.3 * strike, -1.72 + 0.22 * self.run + 0.85 * strike - 0.3 * push, 0.46));
-                /* (l'outil plus petit : il ne mange plus le quart de l'écran) */ out.push(hand(arm)); out.push(Draw { m: mul(&arm, &mul(&hold_m(Hold::Tool), &trs(0.0, 0.0, 0.0, 0.0, 0.0, 0.46))), r: h.r, view: true, local: h.local, hero: true, dynamic: false, hurt: 0.0 });
+                // Le bras plus court (un peu moins épais, et raccourci d'un quart dans sa longueur) ; l'outil garde presque sa taille
+                // d'avant (0,64 × 0,46 du bras d'alors : ici 0,28 au lieu de 0,29), tenu au poing, qui finit plus haut sur le bras.
+                const BRAS: f64 = 0.40; const COURT: f32 = 0.85; const OUTIL: f64 = 0.6 * 0.46 / BRAS;
+                let arm = mul(&v, &trs(-0.25 + bx_, -0.27 + by - 0.06 * strike, 0.1 + 0.2 * push + 0.12 * strike, 0.22 + 0.3 * strike, -1.72 + 0.22 * self.run + 0.85 * strike - 0.3 * push, BRAS));
+                let mut court = trs(0.0, 0.0, 0.0, 0.0, 0.0, 1.0); court[5] = COURT; // le long du bras seulement
+                out.push(hand(mul(&arm, &court))); out.push(Draw { m: mul(&arm, &mul(&trs(0.0, 0.58 * (1.0 - COURT as f64), 0.0, 0.0, 0.0, 1.0), &mul(&hold_m(Hold::Tool), &trs(0.0, 0.0, 0.0, 0.0, 0.0, OUTIL)))), r: h.r, view: true, local: h.local, hero: true, dynamic: false, hurt: 0.0 });
             }
             Some(h) => {
                 let sc = if h.hold == Hold::Block { 0.11 } else { 0.2 }; // petit, bas à droite : il ne cache pas ce qu'on bâtit
