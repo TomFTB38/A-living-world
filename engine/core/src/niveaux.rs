@@ -99,12 +99,12 @@ impl Session {
         if self.creative || xp <= 0.0 { return; }
         let before = self.prog.level().0; self.prog.xp += xp; let after = self.prog.level().0; self.dirty = true;
         self.notes.push(format!("+{:.0} XP · {why}", xp));
-        if after > before { self.sound.pickup(); self.notes.push(format!("Niveau {after} ! +{} point{} de compétence (K)", after - before, if after - before > 1 { "s" } else { "" })); }
+        if after > before { self.sound.action("ui_niveau"); self.notes.push(format!("Niveau {after} ! +{} point{} de compétence (K)", after - before, if after - before > 1 { "s" } else { "" })); }
     }
     /// Acheter le rang suivant d'une compétence.
     pub fn buy_skill(&mut self, i: usize) -> Result<String, String> {
         if let Some(w) = self.prog.why_not(i) { return Err(w); }
-        self.prog.ranks[i] += 1; self.dirty = true; let s = SKILLS[i]; self.sound.pickup();
+        self.prog.ranks[i] += 1; self.dirty = true; let s = SKILLS[i]; self.sound.action("ui_competence");
         Ok(format!("{} · rang {}/{}", s.name, self.prog.ranks[i], RANKS))
     }
     /// L'écran des compétences : chaque compétence, son rang, le prix du suivant, et si on peut le prendre.

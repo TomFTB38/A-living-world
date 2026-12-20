@@ -84,7 +84,7 @@ impl Session {
     }
     /// S'asseoir : le joueur se pose sur l'assise, face au devant du siège.
     pub fn sit(&mut self, p: [i32; 3], id: Id) {
-        let Some(h) = seat(id) else { return }; let (fx, fz) = front(id); self.seated = Some(p); self.ride = None;
+        let Some(h) = seat(id) else { return }; let (fx, fz) = front(id); self.sound.action("surv_asseoir"); self.seated = Some(p); self.ride = None;
         self.player.p = [p[0] as f64 + 0.5, p[1] as f64 + h - 0.45, p[2] as f64 + 0.5]; self.player.v = [0.0; 3]; self.player.yaw = (fx as f64).atan2(fz as f64);
         self.notes.push("Vous vous asseyez (avancez ou sautez pour vous lever)".into());
     }

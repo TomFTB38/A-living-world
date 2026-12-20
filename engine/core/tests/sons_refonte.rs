@@ -88,3 +88,18 @@ fn le_combat_sonne_selon_l_arme_et_la_cible() {
     assert_eq!(sets(&|s| s.cbt("cbt_parade_parfaite")), vec!["cbt_parade_parfaite"]);
     sc.ear = [0.0; 3];
 }
+#[test]
+fn actions_armures_outils_interface() {
+    assert_eq!(armure_classe("iron_chestplate"), "plaques"); assert_eq!(armure_classe("steel_helmet"), "mailles"); assert_eq!(armure_classe("leather_jacket"), "cuir");
+    assert_eq!(armure_classe("lined_fur_coat"), "fourrure"); assert_eq!(armure_classe("chitin_vest"), "chitine"); assert_eq!(armure_classe("fiber_tunic"), "tissu");
+    assert_eq!(couche_outil("pioche", "silex"), Some("outil_pioche_pierre")); assert_eq!(couche_outil("hache", "acier"), Some("outil_hache_fer")); assert_eq!(couche_outil("epee", "fer"), None);
+    let b = bank();
+    for p in ["arm_", "outil_", "surv_", "joueur_touche_", "elv_", "peche_", "ui_"] { let n = alw_core::banque_sets::SONS.iter().filter(|s| s.starts_with(p)).inspect(|s| { assert!(b.count(s) >= 2, "{s}"); assert!(b.quietest(s) > 0.005, "{s} muet"); }).count(); assert!(n > 0, "aucun jeu {p}"); }
+    let (tx, rx) = channel(); let mut sc = SoundScape::new(Some(tx)); sc.outil = ("pioche", "fer");
+    let mut sets = |f: &dyn Fn(&SoundScape)| { f(&sc); let mut v = Vec::new(); while let Ok(c) = rx.try_recv() { if let Cmd::Play { l, .. } = c { v.push(l.set); } } v };
+    assert_eq!(sets(&|s| s.dig("stone", Some("pickaxe"))), vec!["outil_pioche_fer", "mat_pierre_hit"]);
+    assert_eq!(sets(&|s| s.touche("La morsure d'un loup")), vec!["joueur_touche_morsure"]);
+    assert_eq!(sets(&|s| s.touche("Une chute")), vec!["joueur_touche_chute"]);
+    assert_eq!(sets(&|s| s.touche("Un coup")), vec!["joueur_touche_coup"]);
+    assert_eq!(sets(&|s| s.pickup()), vec!["ui_notification"], "plus de bip");
+}

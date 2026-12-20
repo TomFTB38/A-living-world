@@ -24,8 +24,8 @@ impl Session {
                 if self.use_t > 0.0 { return true; } self.use_t = 0.5; self.anim.trigger();
                 if let Some(l) = self.line.take() {
                     let now = self.elapsed;
-                    if now >= l.bite && now <= l.bite + BITE_WINDOW { self.add_item(l.fish, 1); self.wear_slot(self.sel, 1); self.notes.push(format!("+1 {}", item(l.fish).map_or(l.fish, |i| i.label))); self.sound.splash(0.4); self.skills[2] += 1.0; }
-                    else { self.notes.push("Ligne ramenée".into()); }
+                    if now >= l.bite && now <= l.bite + BITE_WINDOW { self.add_item(l.fish, 1); self.wear_slot(self.sel, 1); self.notes.push(format!("+1 {}", item(l.fish).map_or(l.fish, |i| i.label))); self.sound.action("peche_prise"); self.skills[2] += 1.0; }
+                    else { self.notes.push("Ligne ramenée".into()); self.sound.action("peche_rate"); }
                     return true;
                 }
                 // On lance vers l'eau visée, jusqu'à quatorze blocs.
@@ -36,7 +36,7 @@ impl Session {
                             let col = self.gen.column(q[0], q[2]); let cold = self.taiga > 0.4 || self.highlands > 0.4 || self.mountains > 0.4; let running = b != B::WATER || !col.still;
                             let fish = if col.mix.sea > 0.3 && col.water == crate::gen::SEA { if col.mix.temp > 0.3 { "sea_bream" } else { "mackerel" } } else if cold { "char" } else if running { "trout" } else { "perch" }; // en mer : dorades au chaud, maquereaux au frais
                             let wait = (5.0 + 9.0 * self.rand(3)) / (1.0 + self.skills[2] * 0.01).min(1.5);
-                            self.line = Some(Line { spot: [q[0], c[1] as f64 + 0.92, q[2]], bite: self.elapsed + wait, told: false, fish }); self.sound.splash(0.15); return true;
+                            self.line = Some(Line { spot: [q[0], c[1] as f64 + 0.92, q[2]], bite: self.elapsed + wait, told: false, fish }); self.sound.action("peche_lancer"); return true;
                         }
                         Some(b) if b != 0 && is_solid(b) => break, None => break, _ => {}
                     } t += 0.25; }
@@ -75,7 +75,7 @@ impl Session {
             let far = (l.spot[0] - me[0]).hypot(l.spot[2] - me[2]) > 20.0 || self.inv[self.sel].map(|s| s.item) != Some("fishing_rod");
             if far { self.line = None; } else {
                 let now = self.elapsed;
-                if !l.told && now >= l.bite { l.told = true; self.notes.push("Ça mord ! Clic droit".into()); self.sound.splash(0.35); }
+                if !l.told && now >= l.bite { l.told = true; self.notes.push("Ça mord ! Clic droit".into()); self.sound.action("peche_ca_mord"); }
                 if now > l.bite + BITE_WINDOW { l.told = false; l.bite = now + 4.0 + 7.0 * self.rand(9); self.notes.push("Le poisson s'est échappé".into()); }
                 self.line = Some(l);
             }

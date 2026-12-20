@@ -66,7 +66,7 @@ impl Session {
         let i = f.i(); let was = self.factions.rep[i]; let now = (was + n).clamp(-100.0, 100.0); self.factions.rep[i] = now; self.dirty = true;
         if now >= FRIEND && !self.factions.friend[i] { self.factions.friend[i] = true;
             self.notes.push(format!("{} vous tient pour un ami : vous voilà « {} » (les prix y baissent)", cap(f.name()), f.title(false))); let left = self.add_item(crate::economie::COIN, 20); if left > 0 { self.notes.push("Sac plein".into()); }
-            self.notes.push("Présent : 20 pièces".into()); self.earn(crate::niveaux::XP_PLACE, "amitié d'un peuple"); self.sound.pickup(); }
+            self.notes.push("Présent : 20 pièces".into()); self.earn(crate::niveaux::XP_PLACE, "amitié d'un peuple"); self.sound.action("ui_pieces"); }
         if now >= HERO && !self.factions.hero[i] { self.factions.hero[i] = true; let p = self.player.p;
             let mut shown = 0; for v in self.gen.villages_near(p[0], p[2], 3000.0) { if Faction::of_kind(v.kind) == f { if !self.town.known.contains(&v.id) { shown += 1; } self.discover(&v); } }
             self.notes.push(format!("Vous êtes « {} » ! Ses villages vous sont tous indiqués ({} de plus sur la carte)", f.title(true), shown)); let left = self.add_item(crate::economie::COIN, 60); if left > 0 { self.notes.push("Sac plein".into()); }

@@ -24,18 +24,18 @@ impl Session {
         let done = |s: &mut Session, note: String| { s.notes.push(note); s.use_t = 0.4; s.anim.trigger(); true };
         match (kind, held) {
             (Kind::Cow, Some("bucket")) => { if farm.milk > 0.0 { return done(self, "La vache n'a plus de lait pour l'instant".into()); }
-                self.wild.all[i].farm.milk = 180.0; self.consume_held(); if self.add_item("milk_bucket", 1) > 0 { self.spill("milk_bucket", 1, at); } done(self, "Un seau de lait frais".into()) }
+                self.wild.all[i].farm.milk = 180.0; self.consume_held(); if self.add_item("milk_bucket", 1) > 0 { self.spill("milk_bucket", 1, at); } { self.sound.action("elv_traire"); done(self, "Un seau de lait frais".into()) } }
             (Kind::Sheep, Some("shears")) => { if farm.shorn > 0.0 { return done(self, "Le mouton est déjà tondu : sa laine repousse".into()); }
-                self.wild.all[i].farm.shorn = 480.0; let n = 1 + (crate::noise::hash_float(i as i32, (self.elapsed * 13.0) as i32, self.seed, 41) * 3.0) as u32; self.spill("wool_white", n, [at[0], at[1] + 0.8, at[2]]); self.wear_slot(self.sel, 1); done(self, format!("{n} toison(s) de laine")) }
+                self.wild.all[i].farm.shorn = 480.0; let n = 1 + (crate::noise::hash_float(i as i32, (self.elapsed * 13.0) as i32, self.seed, 41) * 3.0) as u32; self.spill("wool_white", n, [at[0], at[1] + 0.8, at[2]]); self.wear_slot(self.sel, 1); { self.sound.action("elv_tondre"); done(self, format!("{n} toison(s) de laine")) } }
             // Apprivoiser : le loup aime l'os et la viande, le cheval le blé, la carotte et la pomme de terre.
             (Kind::Wolf, Some(f @ ("bone" | "raw_meat" | "cooked_meat"))) | (Kind::Horse, Some(f @ ("wheat" | "carrot" | "potato" | "seeds"))) | (Kind::Camel, Some(f @ ("wheat" | "cactus" | "carrot" | "seeds"))) if !farm.tame => {
                 self.consume_held(); let odds = match f { "bone" | "cooked_meat" | "wheat" | "carrot" | "cactus" => 0.4, _ => 0.25 };
-                if crate::noise::hash_float(i as i32 * 31, (self.elapsed * 97.0) as i32, self.seed, 43) < odds || self.creative { let c = &mut self.wild.all[i]; c.farm.tame = true; c.hp = c.hp.max(16.0); done(self, format!("{name} vous a adopté : il vous suit désormais")) }
-                else { done(self, format!("{name} accepte, mais se méfie encore : recommencez")) } }
-            (_, Some("saddle")) if mount(kind) && farm.tame && !farm.saddle => { self.wild.all[i].farm.saddle = true; self.consume_held(); done(self, format!("{name} est sellé : clic droit pour monter, accroupi pour descendre")) }
+                if crate::noise::hash_float(i as i32 * 31, (self.elapsed * 97.0) as i32, self.seed, 43) < odds || self.creative { let c = &mut self.wild.all[i]; c.farm.tame = true; c.hp = c.hp.max(16.0); { self.sound.action("elv_apprivoiser"); done(self, format!("{name} vous a adopté : il vous suit désormais")) } }
+                else { { self.sound.action("elv_apprivoiser"); done(self, format!("{name} accepte, mais se méfie encore : recommencez")) } } }
+            (_, Some("saddle")) if mount(kind) && farm.tame && !farm.saddle => { self.wild.all[i].farm.saddle = true; self.consume_held(); { self.sound.action("elv_seller"); done(self, format!("{name} est sellé : clic droit pour monter, accroupi pour descendre")) } }
             (_, Some("saddle")) if mount(kind) && !farm.tame => done(self, format!("{name} n'est pas encore apprivoisé")),
             // Monter une bête sellée, ou faire asseoir (et relever) un loup sans selle.
-            _ if mount(kind) && farm.tame && farm.saddle && held.is_none_or(|h| crate::blocks::by_name(h).is_none()) => { self.ride = Some(farm.id); self.wild.all[i].farm.sit = false; done(self, format!("En selle ! Accroupi pour descendre")) }
+            _ if mount(kind) && farm.tame && farm.saddle && held.is_none_or(|h| crate::blocks::by_name(h).is_none()) => { self.ride = Some(farm.id); self.wild.all[i].farm.sit = false; { self.sound.action("elv_seller"); done(self, format!("En selle ! Accroupi pour descendre")) } }
             (Kind::Wolf, None) if farm.tame => { let s = !farm.sit; self.wild.all[i].farm.sit = s; done(self, if s { "Le loup s'assoit et vous attend".into() } else { "Le loup se relève et vous suit".into() }) }
             (Kind::Camel, None) if farm.tame => { let s = !farm.sit; self.wild.all[i].farm.sit = s; done(self, if s { "Le dromadaire baraque et vous attend".into() } else { "Le dromadaire se relève et vous suit".into() }) }
             (Kind::Horse, None) if farm.tame => { let s = !farm.sit; self.wild.all[i].farm.sit = s; done(self, if s { "Le cheval reste là".into() } else { "Le cheval vous suit de loin".into() }) }

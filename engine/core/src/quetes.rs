@@ -91,7 +91,7 @@ impl Session {
         let left = self.add_item(crate::economie::COIN, q.coins); if left > 0 { self.notes.push("Sac plein".into()); }
         self.earn(crate::niveaux::XP_PLACE, "tâche d'un villageois"); self.gain_rep(at, REP); self.quests_done.insert((q.v, q.house, q.week));
         if let Some(v) = self.town.village(q.v).cloned().or_else(|| self.town.atlas.get(&q.v).cloned()) { let x = (self.fortune(&v) + FORTUNE).min(100.0); self.town.fortune.insert(q.v, x); }
-        self.notes.push(format!("Tâche accomplie : {} (+{} pièces)", q.task.title(), q.coins)); self.sound.pickup(); self.dirty = true;
+        self.notes.push(format!("Tâche accomplie : {} (+{} pièces)", q.task.title(), q.coins)); self.sound.action("ui_quete"); self.sound.action("ui_pieces"); self.dirty = true;
     }
     /// Une créature abattue : elle compte pour les chasses en cours.
     pub(crate) fn quest_kill(&mut self, species: &str) {

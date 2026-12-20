@@ -57,6 +57,19 @@ pub fn son(nom: &str) -> Option<&'static str> { let t = &crate::banque_sets::SON
 /// La classe d'une arme pour son souffle : légère (couteau, faucille), moyenne (épée), lourde (hache, marteau, pioche, pelle, houe), lance ; à mains nues sinon.
 pub fn classe_arme(kind: &str) -> &'static str { match kind { "couteau" | "faucille" => "leger", "epee" => "moyen", "lance" => "lance", "hache" | "marteau" | "pioche" | "pelle" | "houe" => "lourd", _ => "main" } }
 /// Une arme qui tranche ou perce (sinon elle assomme).
+/// Ce qu'un habit ou une armure fait comme bruit : plaques, mailles, chitine, cuir, fourrure, tissu, éther.
+pub fn armure_classe(item: &str) -> &'static str {
+    let metal = ["iron_", "steel_", "copper_", "bronze_"].iter().any(|p| item.starts_with(p));
+    if metal { if item.ends_with("chestplate") || item.ends_with("leggings") { "plaques" } else { "mailles" } }
+    else if item.starts_with("chitin") { "chitine" } else if item.starts_with("leather") || item == "backpack" { "cuir" }
+    else if item.contains("fur") { "fourrure" } else if item.starts_with("ether") { "ether" } else { "tissu" }
+}
+/// La couche d'outil : la tête de l'outil au contact (pioche, hache, pelle, marteau ; pierre, bronze, fer, éther), sans la matière frappée.
+pub fn couche_outil(kind: &str, mat: &str) -> Option<&'static str> {
+    let k = match kind { "pioche" | "hache" | "pelle" | "marteau" => kind, "houe" => "pelle", _ => return None };
+    let m = match mat { "pierre" | "silex" => "pierre", "cuivre" | "bronze" => "bronze", "fer" | "acier" | "maitre" => "fer", "ether" => "ether", _ => return None };
+    son(&format!("outil_{k}_{m}"))
+}
 pub fn tranchant(kind: &str) -> bool { matches!(kind, "couteau" | "faucille" | "epee" | "hache" | "lance") }
 pub fn jeu(m: &str, e: usize) -> Option<&'static str> {
     let key = format!("mat_{m}_{}", GESTES.get(e)?); let t = &crate::banque_sets::JEUX;
@@ -279,9 +292,9 @@ fn h01(p: [f64; 3]) -> f32 { let h = (p[0].floor() as i64).wrapping_mul(73_856_0
 #[inline] fn blep(t: f32, d: f32) -> f32 { if t < d { let x = t / d; x + x - x * x - 1.0 } else if t > 1.0 - d { let x = (t - 1.0) / d; x * x + x + x + 1.0 } else { 0.0 } }
 
 /// Ce que le jeu demande : mêmes règles que le prototype, réglées à l'oreille.
-pub struct SoundScape { tx: Option<Sender<Cmd>>, pub ear: [f64; 3], pub yaw: f64, rnd: Rnd, pub breeze: f32 }
+pub struct SoundScape { tx: Option<Sender<Cmd>>, pub ear: [f64; 3], pub yaw: f64, rnd: Rnd, pub breeze: f32, /** l'outil tenu (forme, matière) : sa couche au contact */ pub outil: (&'static str, &'static str) }
 impl SoundScape {
-    pub fn new(tx: Option<Sender<Cmd>>) -> Self { SoundScape { tx, ear: [0.0; 3], yaw: 0.0, rnd: Rnd(0x51ed270b), breeze: 0.0 } }
+    pub fn new(tx: Option<Sender<Cmd>>) -> Self { SoundScape { tx, ear: [0.0; 3], yaw: 0.0, rnd: Rnd(0x51ed270b), breeze: 0.0, outil: ("", "") } }
     fn send(&self, c: Cmd) { if let Some(t) = &self.tx { let _ = t.send(c); } }
     fn at(&self, pos: [f64; 3], r: f64) -> Option<(f32, f32)> {
         let (dx, dy, dz) = (pos[0] - self.ear[0], pos[1] - self.ear[1], pos[2] - self.ear[2]); let d = (dx * dx + dy * dy + dz * dz).sqrt(); if d >= r { return None; }
@@ -307,8 +320,10 @@ impl SoundScape {
         if let Some(l) = TOOLS.iter().find(|x| x.0 == t && x.1 == b.m).and_then(|x| x.2) { self.send(Cmd::Play { l, k: 1.0, pan: 0.0, delay: 0.0 }); }
         if tool == Some("sword") { self.swing(tool, 0.45); } b
     }
-    pub fn dig(&self, name: &str, tool: Option<&str>) { let b = self.strike(name, tool); match jeu(matiere(name), 4) { Some(s) => self.un(s, 0.85), None => self.lay(b.hit, 0.85) } }
-    pub fn break_block(&self, name: &str, tool: Option<&str>) { let b = self.strike(name, tool); match jeu(matiere(name), 5) { Some(s) => self.un(s, 1.0), None => self.lay(b.brk, 1.0) } }
+    pub fn dig(&self, name: &str, tool: Option<&str>) { match jeu(matiere(name), 4) { Some(s) => { self.couche(tool); self.un(s, 0.85) } None => { let b = self.strike(name, tool); self.lay(b.hit, 0.85) } } }
+    /// La tête de l'outil tenu au contact (la matière frappée est un autre son) ; l'épée garde son souffle.
+    fn couche(&self, tool: Option<&str>) { match couche_outil(self.outil.0, self.outil.1) { Some(s) => self.un(s, 0.8), None => { if tool == Some("sword") { self.swing(tool, 0.45); } } } }
+    pub fn break_block(&self, name: &str, tool: Option<&str>) { match jeu(matiere(name), 5) { Some(s) => { self.couche(tool); self.un(s, 1.0) } None => { let b = self.strike(name, tool); self.lay(b.brk, 1.0) } } }
     pub fn place(&self, name: &str) { match jeu(matiere(name), 6) { Some(s) => self.un(s, 0.9), None => self.lay(sound_of(name).put, 0.9) } }
     /// Le coup du joueur : le souffle selon la classe de l'arme (plus long et plus grave pour un coup appuyé ; l'arme d'Éther chante).
     pub fn souffle_arme(&self, kind: &str, fort: bool, ether: bool) {
@@ -361,7 +376,8 @@ impl SoundScape {
         if apparition { self.send(Cmd::Play { l: l("clunk", 0.75, 0.8), k: v, pan, delay: 0.0 }); self.send(Cmd::Play { l: l("knock", 0.6, 0.4), k: v, pan, delay: 0.0 }); }
     }
     /// Un objet ramassé : petit claquement clair.
-    pub fn pickup(&self) { self.send(Cmd::Tone { f: 820.0, to: 1240.0, dur: 0.06, vol: 0.1, pan: 0.0, delay: 0.0, saw: false, lp: 0.0 }); self.send(Cmd::Play { l: l("leaf", 1.7, 0.18), k: 1.0, pan: 0.0, delay: 0.0 }); }
+    /// Une petite réussite (une étape franchie, un objet donné) : deux notes de cristal discrètes, plus de bip.
+    pub fn pickup(&self) { if let Some(s) = son("ui_notification") { self.un(s, 1.0); return; } self.send(Cmd::Tone { f: 820.0, to: 1240.0, dur: 0.06, vol: 0.1, pan: 0.0, delay: 0.0, saw: false, lp: 0.0 }); self.send(Cmd::Play { l: l("leaf", 1.7, 0.18), k: 1.0, pan: 0.0, delay: 0.0 }); }
     /// Un temps de l'ouvrage, selon l'atelier (dans l'ordre de `Station`) : scie et marteau à l'établi, feu qui crépite,
     /// soufflet et ronflement du four, marteau sur l'enclume qui sonne, ciseau sur la pierre.
     pub fn work(&self, at: u8, beat: u32) {
@@ -374,6 +390,19 @@ impl SoundScape {
             5 => { p(self, l("metal", 1.8, 0.3), 1.0, 0.0); p(self, l("crumble", 1.7, 0.35), 1.0, 0.02); }
             _ => p(self, l("puff", 1.0, 0.3), 1.0, 0.0),
         }
+    }
+    /// Un son de l'interface ou d'une action du joueur (manger, boire, pêcher…), sur le joueur ; rien s'il manque.
+    pub fn action(&self, nom: &str) { if let Some(s) = son(nom) { self.un(s, 1.0); } }
+    /// Le joueur est touché : le choc selon la cause (coup, lame, morsure, chute, brûlure, noyade), et son souffle coupé.
+    pub fn touche(&self, cause: &str) {
+        let c = cause.to_lowercase();
+        let k = if c.contains("morsure") || c.contains("croc") || c.contains("griff") || c.contains("dard") || c.contains("piq") { "morsure" }
+            else if c.contains("chute") || c.contains("tomb") || c.contains("éboul") { "chute" }
+            else if c.contains("feu") || c.contains("brûl") || c.contains("brul") || c.contains("lave") || c.contains("braise") || c.contains("magma") || c.contains("foudre") { "brulure" }
+            else if c.contains("noy") || c.contains("eau") && c.contains("souffle") || c.contains("asphyx") { "noyade" }
+            else if c.contains("lame") || c.contains("épée") || c.contains("flèche") || c.contains("fleche") || c.contains("hache") || c.contains("lance") || c.contains("fléchette") || c.contains("pic") { "lame" }
+            else { "coup" };
+        match son(&format!("joueur_touche_{k}")) { Some(s) => self.un(s, 1.0), None => self.hurt() }
     }
     pub fn hurt(&self) { self.send(Cmd::Play { l: l("hurt", 1.0, 0.6), k: 1.0, pan: 0.0, delay: 0.0 }); }
     pub fn bird(&mut self, pos: [f64; 3], voice: usize) {

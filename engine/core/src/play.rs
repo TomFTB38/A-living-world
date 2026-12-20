@@ -40,6 +40,7 @@ impl Session {
     /// Combien de cases de coffre sont ouvertes : aucune, un coffre, ou deux côte à côte.
     pub fn chest_cells(&self) -> usize { if self.chest.is_none() { 0 } else if self.chest2.is_some() { CHEST_VIEW } else { CHEST_SIZE } }
     fn set_slot(&mut self, i: usize, v: Option<Stack>) {
+        if i >= EQUIP0 && i - EQUIP0 < self.equip.len() && self.equip[i - EQUIP0].map(|x| x.item) != v.map(|x| x.item) { if let Some(st) = v.or(self.equip[i - EQUIP0]) { self.sound.action(&format!("arm_equiper_{}", crate::audio::armure_classe(st.item))); } }
         if i == CUT0 { self.cut_in = v; self.dirty = true; return; } if i == COOK0 { if v.map(|x| x.item) != self.cook_in.map(|x| x.item) { self.cook_t = 0.0; self.cook_sel = None; } self.cook_in = v; self.dirty = true; return; } if i == FUEL0 { self.cook_fuel = v; self.dirty = true; return; }
         if i < INV_SIZE { self.inv[i] = v; } else if i < EQUIP0 { if let Some((c, k)) = self.chest_cell(i) { if let Some(s) = self.chests.get_mut(&c).and_then(|x| x.get_mut(k)) { *s = v; } } } else if let Some(s) = self.equip.get_mut(i - EQUIP0) { *s = v; }
         if let Some(s) = v { self.seen.insert(s.item); } self.dirty = true;
@@ -227,7 +228,7 @@ impl Session {
     // ------------------------------------------------------------------ outils et récolte
     /// L'objet tenu s'il ne se pose pas : c'est lui qui donne sa voix au coup.
     pub(crate) fn tool_id(&self) -> Option<&'static str> { self.held().filter(|i| i.block.is_none()).map(|i| i.id) }
-    fn tool(&self) -> Option<crate::data::Tool> { self.tool_id().and_then(def).and_then(|d| d.tool) }
+    pub(crate) fn tool(&self) -> Option<crate::data::Tool> { self.tool_id().and_then(def).and_then(|d| d.tool) }
     /// L'outil tenu s'use ; à bout, il se brise.
     fn wear_tool(&mut self, n: u32) { self.wear_slot(self.sel, n); }
     /// Combien d'usages tient un objet : un outil selon sa matière, un arc, une aiguille ou une gourde selon « usages ».
@@ -455,23 +456,23 @@ impl Session {
             let k = skill_bonus(self.skills[4]); self.vit[1] = (self.vit[1] + f.hunger * k).min(100.0); self.vit[2] = (self.vit[2] + f.thirst).clamp(0.0, 100.0);
             let risk = hd.map_or(0.0, |d| d.risk); if f.health < 0.0 || (risk > 0.0 && hash_float((self.elapsed * 331.0) as i32, 5, self.seed, 17) < risk) { self.harm(f.health.abs().max(3.0), "Une nourriture avariée", false); self.notes.push(format!("{} ne vous réussit pas", item(st.item).map_or("Ce repas", |i| i.label))); } else { self.vit[0] = (self.vit[0] + f.health).min(100.0); }
             self.consume_held(); if st.item == "milk_bucket" { self.add_item("bucket", 1); } // le seau vidé revient
-            self.use_t = 0.7; self.anim.trigger(); self.sound.place("mushroom"); self.gain(1); return true;
+            self.use_t = 0.7; self.anim.trigger(); self.sound.action(if st.item == "milk_bucket" { "surv_boire" } else if ["stew", "soup", "cooked", "meat", "fish", "cheese", "mushroom", "honey", "porridge", "egg"].iter().any(|k| st.item.contains(k)) { "surv_manger_mou" } else { "surv_manger_croquant" }); self.gain(1); return true;
         }
         // Boire à la gourde : l'eau brute peut rendre malade ; la gourde se vide.
         if let (Some(_), Some((q, safe))) = (held, hd.and_then(|d| d.drink)) {
             self.vit[2] = (self.vit[2] + q).min(100.0); if !safe && hash_float((self.elapsed * 211.0) as i32, 9, self.seed, 19) < 0.3 { self.harm(5.0, "Une eau non bouillie", false); self.notes.push("Cette eau n'était pas saine : faites-la bouillir au feu".into()); }
-            self.wear_slot(self.sel, 1); self.use_t = 0.7; self.sound.splash(0.2); self.anim.trigger(); self.gain(2); self.dirty = true; return true;
+            self.wear_slot(self.sel, 1); self.use_t = 0.7; self.sound.action("surv_boire"); self.anim.trigger(); self.gain(2); self.dirty = true; return true;
         }
-        if let Some(d) = hd.filter(|d| d.heal > 0.0) { if self.vit[0] >= 100.0 { return true; } self.vit[0] = (self.vit[0] + d.heal).min(100.0); self.consume_held(); self.use_t = 1.0; self.gain(0); self.notes.push("Blessure pansée".into()); return true; }
+        if let Some(d) = hd.filter(|d| d.heal > 0.0) { if self.vit[0] >= 100.0 { return true; } self.vit[0] = (self.vit[0] + d.heal).min(100.0); self.consume_held(); self.sound.action("surv_bandage"); self.use_t = 1.0; self.gain(0); self.notes.push("Blessure pansée".into()); return true; }
         if hd.is_some_and(|d| d.block.is_some()) || self.creative { return false; }
         // Les mains libres ou un outil : on boit dans la mare ou le ruisseau visés ; la gourde vide s'y remplit.
         let (e, f) = (self.player.eye(), self.look); let mut t = 0.0;
         while t < 3.5 { let q = [e[0] + f[0] * t, e[1] + f[1] * t, e[2] + f[2] * t]; match self.world.get(q[0].floor() as i32, q[1].floor() as i32, q[2].floor() as i32) {
             Some(b) if is_water(b) => {
-                if held.is_some_and(|s| s.item == "waterskin") { self.inv[self.sel] = Some(Stack::new("waterskin_raw", None)); self.sound.splash(0.3); self.use_t = 0.6; self.notes.push("Gourde remplie : faites-la bouillir au feu de camp pour boire sans risque".into()); self.dirty = true; return true; }
+                if held.is_some_and(|s| s.item == "waterskin") { self.inv[self.sel] = Some(Stack::new("waterskin_raw", None)); self.sound.action("surv_remplir"); self.use_t = 0.6; self.notes.push("Gourde remplie : faites-la bouillir au feu de camp pour boire sans risque".into()); self.dirty = true; return true; }
                 // Une eau dormante peut rendre malade ; celle qui court est sûre.
                 let still = b == B::WATER && self.gen.column(q[0], q[2]).still;
-                self.vit[2] = (self.vit[2] + 15.0).min(100.0); self.use_t = 0.6; self.sound.splash(0.25); self.anim.trigger(); self.gain(2);
+                self.vit[2] = (self.vit[2] + 15.0).min(100.0); self.use_t = 0.6; self.sound.splash(0.12); self.sound.action("surv_boire"); self.anim.trigger(); self.gain(2);
                 if still && hash_float((self.elapsed * 97.0) as i32, 3, self.seed, 23) < 0.12 { self.harm(4.0, "Une eau stagnante", false); self.notes.push("Cette eau dormante n'était pas saine".into()); }
                 return true; }
             Some(b) if is_solid(b) => return false, None => return false, _ => {} } t += 0.1; }
@@ -621,7 +622,7 @@ impl Session {
         if self.exposure.abs() > 12.0 { self.notes.push(if self.exposure < 0.0 { "Il fait trop froid pour dormir : un feu, un abri ou des vêtements" } else { "Il fait trop chaud pour dormir" }.into()); return; }
         let wake = 7.0; let h = (wake - self.hour).rem_euclid(24.0).clamp(1.0, 10.0); let mut q = if crate::shapes::is_bed(id) { 1.0 } else { 0.7 };
         if self.covered(self.player.eye()) { q += 0.15; } if self.exposure.abs() > 4.0 { q -= 0.25; }
-        self.pass_hours(h); self.fatigue = (self.fatigue - h * 14.0 * q).max(0.0); self.vit[0] = (self.vit[0] + h * 4.0 * q).min(100.0);
+        self.sound.action("surv_coucher"); self.pass_hours(h); self.fatigue = (self.fatigue - h * 14.0 * q).max(0.0); self.vit[0] = (self.vit[0] + h * 4.0 * q).min(100.0);
         self.vit[1] = (self.vit[1] - h * 1.2 * PROFILES[self.profile].needs).max(0.0); self.vit[2] = (self.vit[2] - h * 1.6 * PROFILES[self.profile].needs).max(0.0); self.stamina = 100.0;
         self.bed = Some(p); self.spawn = [p[0] as f64 + 0.5, p[1] as f64 + 0.6, p[2] as f64 + 0.5]; self.gain(5);
         self.notes.push(format!("Vous avez dormi {} h{}", h.round(), if q >= 1.0 { " : bien reposé" } else if q < 0.6 { ", mal" } else { "" })); self.dirty = true;
@@ -636,7 +637,7 @@ impl Session {
         // la Barrière énergétique arrête les coups (pas la faim, le froid ni la chute)
         if dodge && self.aeth.pouvoirs.barriere > 0.0 { self.sound.thump(self.player.p); return; }
         let n = n * PROFILES[self.profile].harm * if dodge { armor_cut(self.worn().2) * self.prog.hide() } else { 1.0 };
-        self.vit[0] = (self.vit[0] - n).max(0.0); self.hurt_at = self.elapsed; self.gain(0); self.sound.hurt(); self.cause = cause;
+        self.vit[0] = (self.vit[0] - n).max(0.0); self.hurt_at = self.elapsed; self.gain(0); self.sound.touche(cause); self.cause = cause;
         if self.vit[0] <= 0.0 { self.die(cause); }
     }
     /// Rougeur de l'écran juste après une blessure, de 1 à 0.

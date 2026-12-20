@@ -72,7 +72,7 @@ impl Atlas {
 
 impl Session {
     /// Ouvre ou ferme la grande carte.
-    pub fn toggle_map(&mut self) { self.map.open = !self.map.open; if self.map.open { self.inv_open = false; self.map.pan = [0.0; 2]; } }
+    pub fn toggle_map(&mut self) { self.map.open = !self.map.open; self.sound.action("ui_page"); if self.map.open { self.inv_open = false; self.map.pan = [0.0; 2]; } }
     /// Faire glisser la grande carte : `d` en pixels à l'écran, `px` la taille d'une case à l'écran. La carte suit la souris.
     pub fn pan_map(&mut self, d: [f64; 2], px: f64) { let cell = ZOOMS[self.map.zoom] as f64; let k = cell / px.max(0.1); self.map.pan[0] -= d[0] * k; self.map.pan[1] -= d[1] * k;
         let lim = 4000.0; self.map.pan = self.map.pan.map(|v| v.clamp(-lim, lim)); }

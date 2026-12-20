@@ -67,7 +67,7 @@ impl Session {
             if a.item == b.item && a.wear == b.wear && a.rest && b.rest && (a.p[0] - b.p[0]).hypot(a.p[2] - b.p[2]) < 0.7 && (a.p[1] - b.p[1]).abs() < 0.3 && a.n + b.n <= max && max > 1 { list[i].n += b.n; list[i].age = a.age.min(b.age); list.swap_remove(j); } else { j += 1; }
         } i += 1; }
         self.loose = list;
-        if !got.is_empty() { self.sound.pickup(); for (id, n) in got { self.notes.push(format!("+{n} {}", item(id).map_or(id, |i| i.label))); } self.dirty = true; }
+        if !got.is_empty() { self.sound.action("ui_ramasser"); for (id, n) in got { self.notes.push(format!("+{n} {}", item(id).map_or(id, |i| i.label))); } self.dirty = true; }
     }
     pub(crate) fn loose_save(&self) -> String { self.loose.iter().map(|l| format!("sol {} {} {} {:.2} {:.2} {:.2} {:.1}\n", l.item, l.n, l.wear, l.p[0], l.p[1], l.p[2], l.age)).collect() }
     pub(crate) fn loose_load(&mut self, a: &[&str]) {
