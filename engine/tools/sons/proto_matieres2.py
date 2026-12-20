@@ -97,7 +97,7 @@ R={
 'laine':dict(c=[L(SOFT,(0.75,0.85),800,None,0.8),G(LEAF,6,None,0.12,(0.45,0.55),lpf=2500)],casse='tissu',ref=-17),
 'toile':dict(c=[G(LEAF,8,800,0.3,(0.5,0.7),(0.03,0.08)),TH(400,0.3)],casse='tissu',ref=-15),
 'corde':dict(c=[CR(300,0.2),G(LEAF,5,None,0.15,(0.45,0.6),lpf=2500)],casse='tissu',ref=-16),
-'verre':dict(c=[L(GLASS,(0.95,1.05),None,None,0.6),RG([1800,2050,2300],0.4,0.2)],casse='verre',ref=-12),
+'verre':dict(c=[L(GLASS,(1.05,1.15),None,None,1.0)],pas=[L(STONE,(1.2,1.3),None,None,1.0)],pose=[L(GLASS,(1.25,1.35),None,None,1.0)],casse='verre_orig',ref=-12),   # au plus près des prises d'origine
 'ceramique':dict(c=[L(KNOCK,(1.05,1.15),None,None,0.5),B((500,650),[1,1.6,2.2,3.1],0.12,0.3)],casse='ceramique',ref=-13),
 'torche':dict(c=[L(PUFF,(0.9,1.1),2000,None,0.5),L(WOOD,(1.2,1.3),None,None,0.3)],casse='bois',ref=-17),
 'lanterne':dict(c=[L(METAL,(1.25,1.35),6000,None,0.3),L(GLASS,(1.4,1.6),None,None,0.2),TH(400,0.2)],casse='verre',ref=-14),
@@ -135,6 +135,8 @@ def casse(code,rec):
         m=int(0.25*SR); eclat=hp(rng.standard_normal(m),2200)*np.exp(-np.linspace(0,7,m))*0.5   # l'éclatement : un bruit clair et bref
         rup=mix(n,(resample(pick(GLASS),rng.uniform(0.95,1.1)),0,1.0),(eclat,0.003,1)); frag=grains(pick(GLASS),n,14,(0.01,0.05),0.35,t0=0.05,spread=0.6,pitch=(1.0,1.7))
         frag=frag+sum(mix(n,(modal([f,f*2.3],[0.3,0.2],[1,0.4],0.5),rng.uniform(0.05,0.5),0.05)) for f in rng.uniform(2000,4500,6))
+    elif st=='verre_orig':   # comme le son d'origine : la prise de verre, une seconde plus aiguë juste après, un peu de miettes
+        imp=np.zeros(n); rup=mix(n,(resample(pick(GLASS),rng.uniform(0.92,0.98)),0,0.72),(resample(pick(GLASS),rng.uniform(1.24,1.32)),rng.uniform(0.04,0.06),0.4),(resample(pick(CRUMB),rng.uniform(1.5,1.7)),0.03,0.16)); frag=np.zeros(n)
     elif st=='ceramique':
         rup=mix(n,(resample(pick(KNOCK),rng.uniform(1.0,1.2)),0,0.8),(resample(pick(CRACK),1.1),0.01,0.4)); frag=grains(hp(pick(KNOCK),500),n,14,(0.015,0.05),1.0,t0=0.05,spread=0.5,pitch=(1.3,2.0))+lp(grains(pick(GRAV),n,8,(0.02,0.05),0.3,t0=0.08,spread=0.4,pitch=(1.2,1.6)),6000)   # les tessons qui retombent
     elif st=='metal':
@@ -179,7 +181,7 @@ def main(seulement=None):
         if seulement and code not in seulement: continue
         rng.bit_generator.state=np.random.default_rng(7000+sum(map(ord,code))).bit_generator.state
         g=gestes(code); ref=rec['ref']
-        P.F[code]=lambda k,n,rec=rec: contact(rec,k,n)
+        P.F[code]=(lambda k,n,rec=rec: contact(dict(c=rec['pas']),k,n)) if 'pas' in rec else (lambda k,n,rec=rec: contact(rec,k,n))
         if 'pas' in g:
             for mode in ['walk','run','crouch','land']:
                 for j in range(NB[mode]): files.append(save(f'mat_{code}_step_{mode}_{j+1:02d}' if mode!='land' else f'mat_{code}_land_{j+1:02d}',P.pas(code,mode,j),ref-(8 if mode=='crouch' else 0)+(2 if mode in('run','land') else 0)))
@@ -189,7 +191,7 @@ def main(seulement=None):
         if 'break' in g:
             for j in range(NB['break']): files.append(save(f'mat_{code}_break_{j+1:02d}',casse(code,rec),ref+4))
         if 'place' in g:
-            for j in range(NB['place']): files.append(save(f'mat_{code}_place_{j+1:02d}',mix(n,(contact(rec,0.8,n),0,1),(grains(bp(pick(SAND),600,4000),n,4,(0.01,0.03),0.08,spread=0.03),0,1)),ref))
+            for j in range(NB['place']): files.append(save(f'mat_{code}_place_{j+1:02d}',contact(dict(c=rec['pose']),0.8,n) if 'pose' in rec else mix(n,(contact(rec,0.8,n),0,1),(grains(bp(pick(SAND),600,4000),n,4,(0.01,0.03),0.08,spread=0.03),0,1)),ref))
         if 'through' in g:
             for j in range(NB['through']): files.append(save(f'mat_{code}_through_{j+1:02d}',traverse(rec),ref-2))
     print(len(files))
