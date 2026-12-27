@@ -1,3 +1,1 @@
-# Captures prises par la compilation Windows : contrôle (spawn, jeu) + ce qui vient de changer, et rien d'autre (chaque
-# capture de la ville d'Aethéria coûte cinq à sept minutes sur la carte logicielle de la machine de compilation).
-spawn jeu eau horizon taiga_matin materiaux plat_serre_canopee
+spawn jeu particules eau eau_ultra

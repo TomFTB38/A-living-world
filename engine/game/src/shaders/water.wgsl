@@ -1,5 +1,6 @@
 @group(1) @binding(0) var t_scene: texture_2d<f32>;
 @group(1) @binding(1) var t_d: texture_depth_2d;
+@group(1) @binding(2) var t_refl: texture_2d<f32>; // vrais reflets (Ultra) : le monde retourné sous la surface
 struct VIn { @location(0) pos: vec4i, @location(1) nrm: vec4f, @location(2) lit: vec4f, @location(3) tint: vec4f, @location(4) org: vec4f };
 struct VOut { @builtin(position) clip: vec4f, @location(0) w: vec3f, @location(1) n: vec3f, @location(2) lit: vec3f, @location(3) foam: f32, @location(4) glass: f32 };
 @vertex fn vs_water(v: VIn) -> VOut {
@@ -51,6 +52,12 @@ fn fs_glass(i: VOut) -> vec4f {
       q += r * st; st *= 1.09;
     }
     if (hit.x >= 0.0) { let ed = smoothstep(0.0, 0.08, min(min(hit.x, hit.y), min(1.0 - hit.x, 1.0 - hit.y))); refl = mix(refl, textureSampleLevel(t_scene, s_clamp, hit, 0.0).rgb, ed * 0.95); }
+  }
+  // Vrais reflets : l'image du monde retournée, lue là où l'on regarde, un peu troublée par les vagues ; ce qu'elle
+  // n'a pas (le ciel) garde le reflet calculé plus haut.
+  if (u.refl_p.y > 0.5 && fall < 0.5 && abs(i.w.y - u.refl_p.x) < 0.35) {
+    let ruv2 = clamp(i.clip.xy / u.jit.zw + n.xz * vec2f(0.03, -0.03) * min(8.0 / max(dist, 1.0), 1.0), vec2f(0.001), vec2f(0.999));
+    let pr = textureSampleLevel(t_refl, s_clamp, ruv2, 0.0); refl = mix(refl, pr.rgb, pr.a * 0.97);
   }
   var c = mix(water, refl, fr * select(1.0, 0.3, fall > 0.5)); // une chute ne se comporte pas comme un miroir
   let hv = normalize(u.sun.xyz - v); c += u.sun_col.rgb * pow(sat(dot(n, hv)), 900.0) * sh * 1.6;

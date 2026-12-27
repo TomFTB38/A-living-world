@@ -3,12 +3,14 @@ struct F {
   vp: mat4x4f, ivp: mat4x4f, prev_vp: mat4x4f, view: mat4x4f, proj: mat4x4f, iproj: mat4x4f, shadow_vp: array<mat4x4f, 3>,
   cascade: vec4f, cam: vec4f, sun: vec4f, sun_col: vec4f, top: vec4f, hor: vec4f, ground: vec4f, jit: vec4f, misc: vec4f, aim: vec4f, ghost: vec4f, weather: vec4f, extra: vec4f, extra2: vec4f, lights: array<vec4f, 96>, gbox: array<vec4f, 6>,
   mask: array<vec4f, 21>,
+  refl: mat4x4f, refl_p: vec4f,
 };
 // cascade.w Aethéria (0 à 1) · cam.w temps · sun.w exposition · sun_col.w couverture nuageuse · top.w texel d'ombre · hor.w nuit · ground.w brume
 // jit.xy gigue · jit.zw taille · misc : image, voile, palier des effets (0 Minimale … 3 Haute, 4 Ultra), remise à zéro du TAA
 // mask[0].xy : premier chunk de la grille des chunks chargés (40 × 40) ; puis 20 bits par nombre, un par chunk
 // weather : densification de la brume, pluie, luminosité choisie par le joueur, sous l'eau
 // extra.x : lucioles · extra.y : nombre de lumières colorées (position, couleur) · extra.z : neige · extra.w : phase de la lune
+// refl : vp × miroir du plan d'eau (vrais reflets, Ultra) · refl_p.x : hauteur de l'eau, refl_p.y : miroir actif
 // extra2.x : brume de vallée · extra2.y : aurores boréales · extra2.z : sous terre (0 à l'air libre, 1 au fond d'une grotte) · extra2.w : arc-en-ciel
 @group(0) @binding(0) var<uniform> u: F;
 @group(0) @binding(1) var t_noise: texture_3d<f32>;

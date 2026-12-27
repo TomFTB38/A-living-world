@@ -44,7 +44,7 @@ fn draw(gpu: &mut gpu::Gpu, md: &Models, s: &Session, time: f64, w: f32, h: f32,
     let (proj, vm) = (view::perspective(menu.fov() * (1.0 - 0.12 * s.anim.bow), w as f64 / h as f64, 0.08), view::look_dir(s.eye, s.look)); let vp = view::mul(&proj, &vm);
     let ui = hud::Ui::build(s, w, h, msg, mouse, menu, info); let mut draws = s.draws(md, &vm); if menu.title.is_some() { draws.retain(|d| !d.view); } /* pas de main tendue derrière l'écran titre */ let mut sky = view::sky_at(s.hour); if let Some(f) = &s.falling { gpu.set_fall(s.fall_serial, &f.data); }
     gpu.lights = s.lights(s.eye, gpu.light_cap);
-    let moon = view::moon_phase(s.hours + s.hour); if sky.night > 0.5 { let k = 0.35 + 0.65 * view::moon_lit(moon); for c in &mut sky.col { *c *= k; } } /* la clarté de la nuit suit la lune */ let mut env = weather::apply(&mut sky, s.weather.state, s.covered(s.eye)); env.moon = moon; env.bright = hud::bright(menu.vol[3]); env.under = s.under(); env.cave = s.cave as f32; let night = sky.night.clamp(0.0, 1.0); env.flies = s.deep as f32 * (0.55 + 0.9 * night); /* des lucioles aussi dans les grottes vertes, lumineuses et à champignons */ if matches!(s.under_kind, Some(alw_core::karst::Under::Glow | alw_core::karst::Under::Verdant | alw_core::karst::Under::Fungal)) { env.flies = env.flies.max(0.9 * s.cave as f32); } // la nuit, la direction est celle de la lune : elle ne dit pas l'heure
+    let moon = view::moon_phase(s.hours + s.hour); if sky.night > 0.5 { let k = 0.35 + 0.65 * view::moon_lit(moon); for c in &mut sky.col { *c *= k; } } /* la clarté de la nuit suit la lune */ let mut env = weather::apply(&mut sky, s.weather.state, s.covered(s.eye)); env.mirror = alw_core::reflet::plan_d_eau(&s.world, s.eye, s.look).map_or(-1e6, |y| y as f32); /* le plan d'eau des vrais reflets (Ultra) */ env.moon = moon; env.bright = hud::bright(menu.vol[3]); env.under = s.under(); env.cave = s.cave as f32; let night = sky.night.clamp(0.0, 1.0); env.flies = s.deep as f32 * (0.55 + 0.9 * night); /* des lucioles aussi dans les grottes vertes, lumineuses et à champignons */ if matches!(s.under_kind, Some(alw_core::karst::Under::Glow | alw_core::karst::Under::Verdant | alw_core::karst::Under::Fungal)) { env.flies = env.flies.max(0.9 * s.cave as f32); } // la nuit, la direction est celle de la lune : elle ne dit pas l'heure
     // Taïga : ciel froid, soleil pâle, neige qui tombe à la place de la pluie.
     let tg = s.taiga as f32; if tg > 0.01 { for k in 0..3 { sky.top[k] += ([0.5, 0.64, 0.82][k] * (0.3 + 0.7 * (1.0 - night)) - sky.top[k]) * 0.35 * tg; sky.hor[k] += ([0.82, 0.88, 0.95][k] * (0.3 + 0.7 * (1.0 - night)) - sky.hor[k]) * 0.4 * tg; sky.col[k] *= 1.0 + ([0.12, 0.02, -0.16][k]) * tg * (1.0 - night); }
         // Soleil d'hiver : bas sur l'horizon, doré, aux ombres longues ; brume au fond des vallées le matin ; aurores la nuit.
@@ -78,7 +78,7 @@ fn draw(gpu: &mut gpu::Gpu, md: &Models, s: &Session, time: f64, w: f32, h: f32,
         for k in 0..3 { sky.top[k] += ([0.24, 0.13, 0.1][k] * (0.3 + 0.7 * (1.0 - night)) - sky.top[k]) * 0.85 * fw; sky.hor[k] += ([0.62, 0.34, 0.2][k] * (0.25 + 0.75 * (1.0 - night)) - sky.hor[k]) * 0.8 * fw; sky.ground[k] += ([0.4, 0.2, 0.12][k] - sky.ground[k]) * 0.7 * fw; }
         let lum = sky.col[0] * 0.3 + sky.col[1] * 0.59 + sky.col[2] * 0.11; for k in 0..3 { sky.col[k] += (lum * [1.25, 0.82, 0.55][k] - sky.col[k]) * fw; }
         env.fog_k = env.fog_k * (1.0 - fw) + 0.55 * fw; env.cloud = env.cloud * (1.0 - fw) + 0.5 * fw; env.flies = 1.0 + fw; /* des braises (voir `fireflies`) */ env.bright *= 1.0 - 0.12 * fw; }
-    gpu.render(&vp, &vm, &proj, s.eye, time, &sky, env, s.target.map(|t| ([t.x, t.y, t.z], if alw_core::blocks::is_deco(t.id) { 0.0 } else { s.progress() as f32 })) /* fissures sur les blocs pleins seulement */, s.ghost(), &s.ghost_boxes(), s.target.map_or([0.0, 0.0, 0.0, 1.0, 1.0, 1.0], |t| t.bx), &draws, &ui)
+    gpu.render(&vp, &vm, &proj, s.eye, time, &sky, env, s.target.map(|t| ([t.x, t.y, t.z], if alw_core::blocks::is_deco(t.id) { 0.0 } else { s.progress() as f32 })) /* fissures sur les blocs pleins seulement */, s.ghost(), &s.ghost_boxes(), s.target.map_or([0.0, 0.0, 0.0, 1.0, 1.0, 1.0], |t| t.bx), &draws, &s.particules.donnees(s.eye, 64.0), &ui)
 }
 /// Le nom d'une touche telle qu'elle est écrite dessus (disposition du clavier respectée, sans Maj) : c'est ce qu'on attribue aux actions.
 fn key_name(e: &winit::event::KeyEvent) -> String {
@@ -486,7 +486,7 @@ fn capture(a: &[String]) {
     let (eye, look) = ([n(1, -38.5), n(2, 51.4), n(3, 0.5)], [n(4, -20.0), n(5, 52.0), n(6, -30.0)]);
     let (radius, w, h, shadow) = (n(8, 6.0) as i32, n(9, 1280.0) as u32, n(10, 720.0) as u32, n(11, 2048.0) as u32);
     let md = Models::build(); let scene = a.get(12).cloned().unwrap_or_default();
-    let mut g = pollster::block_on(gpu::Gpu::new(None, w, h, gpu::Options { shadow, fallback: true, hole: (radius as f32 - 0.6) * 32.0, cascades: if scene == "ultra" || scene.starts_with("aeth_") { gpu::CASCADES_ULTRA } else { gpu::CASCADES }, q: match scene.as_str() { "minimale" => quality(0).2, "basse" => quality(1).2, _ => gpu::FULL } }, &md));
+    let mut g = pollster::block_on(gpu::Gpu::new(None, w, h, gpu::Options { shadow, fallback: true, hole: (radius as f32 - 0.6) * 32.0, cascades: if scene == "ultra" || scene.starts_with("aeth_") { gpu::CASCADES_ULTRA } else { gpu::CASCADES }, q: match scene.as_str() { "minimale" => quality(0).2, "basse" => quality(1).2, "eau_ultra" => quality(4).2, _ => gpu::FULL } }, &md));
     let seed = if scene.starts_with("plat") { alw_core::gen::FLAT | 1 } else { SEED }; let mut s = Session::new(seed, &(if scene == "ultra" || scene.starts_with("aeth_") { Preset { radius, ..ULTRA } } else { Preset { radius, lod1: 2.3, lod2: 4.6 } }), 4, [eye[0], eye[1] - 1.62, eye[2]]); s.hour = n(7, 16.4); s.player.fly = true; s.give_kit(); // les captures gardent l'ancien équipement
     let pump = |s: &mut Session, g: &mut gpu::Gpu| loop { let (b, f) = s.sync(); for c in b { g.upload(c); } for k in f { g.forget(k); } if s.world.waiting() == 0 { break; } std::thread::sleep(std::time::Duration::from_millis(5)); };
     let t0 = Instant::now(); pump(&mut s, &mut g); println!("{} chunks chargés en {:.1} s", s.world.loaded(), t0.elapsed().as_secs_f64());
@@ -1015,6 +1015,17 @@ fn capture(a: &[String]) {
     }
     if scene == "creatif" || scene == "roches" { s.set_creative(true); s.inv_open = true; s.tab = if scene == "roches" { 2 } else { 5 } /* Mobilier */; s.tick(0.0, none, Actions::default()); }
     if scene == "pluie" { s.weather.snap(Kind::Pluie); s.sel = 8; println!("pluie : couvert {}", s.covered(s.eye)); } if scene == "brume" { s.weather.snap(Kind::Brouillard); s.sel = 8; }
+    if scene == "particules" {
+        // Un feu de camp qui fume et crache ses braises, et un bloc de pierre qui vient de céder : ses éclats en l'air.
+        let id = |n: &str| alw_core::blocks::by_name(n).unwrap_or(0); s.wild.all.clear(); s.horde.foes.clear(); s.third = false; s.sel = 8; s.hour = 17.5; s.player.fly = true;
+        let (x, z) = (eye[0].floor() as i32 + 3, eye[2].floor() as i32 + 4); let wg = WorldGen::new(SEED); let y = wg.column(x as f64, z as f64).h as i32 + 1; let y2 = wg.column(x as f64 - 2.0, z as f64).h as i32 + 1;
+        s.world.edit_many(&[(x, y, z, id("campfire")), (x - 2, y2, z, id("stone"))]); pump(&mut s, &mut g);
+        let e = [x as f64 - 1.0, y as f64 + 1.7, z as f64 - 3.6]; s.player.p = [e[0], e[1] - 1.62, e[2]]; let d = view::norm([x as f64 - 0.5 - e[0], y as f64 + 1.2 - e[1], z as f64 + 0.5 - e[2]]);
+        for _ in 0..240 { s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.player.p = [e[0], e[1] - 1.62, e[2]]; s.tick(1.0 / 60.0, none, Actions::default()); }
+        s.world.edit(x - 2, y2, z, 0); s.particules.eclats([x - 2, y2, z], id("stone"), 16); s.particules.poussiere([x as f64 - 1.5, y2 as f64, z as f64 + 0.5], id("dirt"), 10);
+        for _ in 0..9 { s.tick(1.0 / 60.0, none, Actions::default()); s.player.p = [e[0], e[1] - 1.62, e[2]]; } pump(&mut s, &mut g); s.tick(0.0, none, Actions::default());
+        println!("particules : {}", s.particules.toutes.len());
+    }
     if scene == "abattage" {
         // Un vrai arbre près de la caméra : la hache pendant dix secondes, puis on regarde tomber le tronc.
         let (bx, by, bz) = (eye[0].floor() as i32, eye[1].floor() as i32, eye[2].floor() as i32); let mut spot = None; let n = 34i32;

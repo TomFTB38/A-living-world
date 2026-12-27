@@ -7,7 +7,7 @@ use wgpu::util::{BufferInitDescriptor, DeviceExt};
 use winit::window::Window;
 use crate::{font_data as fd, hud};
 
-const MAX_QUADS: u32 = 1_000_000; const MAX_SLOTS: u64 = 2048; pub const LIGHTS: usize = 48; const FLOATS: usize = 200 + LIGHTS * 8 + 24 /* + les boîtes de l'aperçu de pose */ + 4 + MASK_FLOATS; /* + les chunks chargés, que le relief lointain laisse voir */
+const MAX_QUADS: u32 = 1_000_000; const MAX_SLOTS: u64 = 2048; pub const LIGHTS: usize = 48; const FLOATS: usize = 200 + LIGHTS * 8 + 24 /* + les boîtes de l'aperçu de pose */ + 4 + MASK_FLOATS + 20; /* + le miroir des vrais reflets */ /* + les chunks chargés, que le relief lointain laisse voir */
 /// Les chunks chargés autour de la caméra, un bit chacun, pour que le relief lointain s'efface là où le vrai terrain est arrivé :
 /// une grille de MASK × MASK chunks, 20 bits par nombre (un f32 tient ses entiers exacts).
 const MASK: i32 = 40; const MASK_FLOATS: usize = (MASK * MASK / 20) as usize; const MAX_ACTORS: u64 = 4096; const FALL_BYTES: u64 = 1500 * 24 * VSIZE as u64; const UI_VERTS: u64 = 400_000; pub const CASCADES: [f64; 3] = [26.0, 90.0, 300.0]; pub const CASCADES_ULTRA: [f64; 3] = [30.0, 120.0, 440.0]; const DECO_SHADOW: f32 = 72.0;
@@ -27,10 +27,10 @@ struct Far { part: Part, slot: u64 }
 struct Grove { part: Part, slot: u64, min: [f32; 3], max: [f32; 3] }
 /// Passe plein écran : son pipeline et le groupe de textures à lier.
 struct Full { pipe: wgpu::RenderPipeline, layout: wgpu::BindGroupLayout }
-struct Pipes { ghost: wgpu::RenderPipeline, rain: wgpu::RenderPipeline, actor: wgpu::RenderPipeline, actor_shadow: wgpu::RenderPipeline, line: wgpu::RenderPipeline, ui: wgpu::RenderPipeline, geom_o: wgpu::RenderPipeline, geom_d: wgpu::RenderPipeline, shadow_o: wgpu::RenderPipeline, shadow_d: wgpu::RenderPipeline, water: wgpu::RenderPipeline, water_layout: wgpu::BindGroupLayout, ssao: Full, blur_h: Full, blur_v: Full, light: Full, clouds: wgpu::RenderPipeline, volume: Full, compose: Full, taa: Full, first: Full, down: Full, up: Full, last: Full }
+struct Pipes { part: wgpu::RenderPipeline, reflet: wgpu::RenderPipeline, ghost: wgpu::RenderPipeline, rain: wgpu::RenderPipeline, actor: wgpu::RenderPipeline, actor_shadow: wgpu::RenderPipeline, line: wgpu::RenderPipeline, ui: wgpu::RenderPipeline, geom_o: wgpu::RenderPipeline, geom_d: wgpu::RenderPipeline, shadow_o: wgpu::RenderPipeline, shadow_d: wgpu::RenderPipeline, water: wgpu::RenderPipeline, water_layout: wgpu::BindGroupLayout, ssao: Full, blur_h: Full, blur_v: Full, light: Full, clouds: wgpu::RenderPipeline, volume: Full, compose: Full, taa: Full, first: Full, down: Full, up: Full, last: Full }
 struct Rt { tex: wgpu::Texture, view: wgpu::TextureView }
 struct Targets {
-    a: Rt, n: Rt, l: Rt, d: Rt, d2: Rt, hdr: Rt, scene: Rt, ao: Rt, ao2: Rt, vol: Rt, cl: Rt, comp: Rt, hist: [Rt; 2], bloom: Vec<Rt>,
+    /** vrais reflets */ refl: Rt, refl_d: Rt, a: Rt, n: Rt, l: Rt, d: Rt, d2: Rt, hdr: Rt, scene: Rt, ao: Rt, ao2: Rt, vol: Rt, cl: Rt, comp: Rt, hist: [Rt; 2], bloom: Vec<Rt>,
     b_ssao: wgpu::BindGroup, b_blur_h: wgpu::BindGroup, b_blur_v: wgpu::BindGroup, b_light: wgpu::BindGroup, b_vol: wgpu::BindGroup, b_water: wgpu::BindGroup, b_comp: wgpu::BindGroup, b_taa: [wgpu::BindGroup; 2], b_first: [wgpu::BindGroup; 2], b_down: Vec<wgpu::BindGroup>, b_up: Vec<wgpu::BindGroup>, b_last: [wgpu::BindGroup; 2],
 }
 pub struct Gpu {
@@ -38,7 +38,7 @@ pub struct Gpu {
     /// Combien de lumières on éclaire au plus : toutes, sauf sur une carte logicielle (le rendu par le processeur s'y noie)
     pub light_cap: usize,
     surface: Option<wgpu::Surface<'static>>, device: wgpu::Device, queue: wgpu::Queue, config: wgpu::SurfaceConfiguration, format: wgpu::TextureFormat,
-    p: Pipes, t: Targets, fall_vb: wgpu::Buffer, fall_serial: u64, actor_vb: wgpu::Buffer, actor_inst: wgpu::Buffer, ui_buf: wgpu::Buffer, ui_u: wgpu::Buffer, ui_bind: wgpu::BindGroup, frame0: wgpu::BindGroup, geom1: wgpu::BindGroup, ubuf: wgpu::Buffer, ibuf: wgpu::Buffer, inst: wgpu::Buffer,
+    p: Pipes, t: Targets, fall_vb: wgpu::Buffer, fall_serial: u64, actor_vb: wgpu::Buffer, actor_inst: wgpu::Buffer, ui_buf: wgpu::Buffer, ui_u: wgpu::Buffer, ui_bind: wgpu::BindGroup, frame0: wgpu::BindGroup, geom1: wgpu::BindGroup, ubuf: wgpu::Buffer, ibuf: wgpu::Buffer, inst: wgpu::Buffer, /** les particules de l'image */ pbuf: wgpu::Buffer,
     shadow_views: Vec<wgpu::TextureView>, shadow_bind: Vec<wgpu::BindGroup>, shadow_buf: Vec<wgpu::Buffer>, shadow_vp: [M4; 3], shadow_size: u32, hole: f32, cascades: [f64; 3],
     chunks: HashMap<(i32, i32), ChunkGpu>, far: Option<Far>, groves: HashMap<(i32, i32), Grove>, free: Vec<u64>, frame: u64, prev_vp: M4, reset: bool, capture: Option<Rt>,
     /// la qualité, et la taille de l'image rendue (avant l'agrandissement final)
@@ -84,13 +84,13 @@ fn targets(d: &wgpu::Device, p: &Pipes, w: u32, h: u32) -> Targets {
     let hist = [rt(d, w, h, HDR, false), rt(d, w, h, HDR, false)];
     let (mut bw, mut bh, mut bloom) = (hw, hh, Vec::new()); for _ in 0..5 { bloom.push(rt(d, bw.max(2), bh.max(2), HDR, false)); bw = (bw / 2).max(2); bh = (bh / 2).max(2); }
     let b_ssao = tex_bind(d, &p.ssao.layout, &[&dp.view, &n.view]); let b_blur_h = tex_bind(d, &p.blur_h.layout, &[&ao.view, &dp.view]); let b_blur_v = tex_bind(d, &p.blur_v.layout, &[&ao2.view, &dp.view]);
-    let b_light = tex_bind(d, &p.light.layout, &[&a.view, &n.view, &l.view, &dp.view, &ao.view]); let b_vol = tex_bind(d, &p.volume.layout, &[&dp.view]); let b_water = tex_bind(d, &p.water_layout, &[&scene.view, &d2.view]);
+    let b_light = tex_bind(d, &p.light.layout, &[&a.view, &n.view, &l.view, &dp.view, &ao.view]); let b_vol = tex_bind(d, &p.volume.layout, &[&dp.view]); let refl = rt(d, hw, hh, HDR, false); let refl_d = rt(d, hw, hh, DEPTH, false); let b_water = tex_bind(d, &p.water_layout, &[&scene.view, &d2.view, &refl.view]);
     let b_comp = tex_bind(d, &p.compose.layout, &[&hdr.view, &vol.view, &cl.view, &dp.view]);
     let b_taa = [tex_bind(d, &p.taa.layout, &[&comp.view, &hist[1].view, &dp.view, &l.view]), tex_bind(d, &p.taa.layout, &[&comp.view, &hist[0].view, &dp.view, &l.view])];
     let b_first = [tex_bind(d, &p.first.layout, &[&hist[0].view]), tex_bind(d, &p.first.layout, &[&hist[1].view])];
     let b_down = (1..5).map(|i| tex_bind(d, &p.down.layout, &[&bloom[i - 1].view])).collect(); let b_up = (1..5).map(|i| tex_bind(d, &p.up.layout, &[&bloom[i].view])).collect();
     let b_last = [tex_bind(d, &p.last.layout, &[&hist[0].view, &bloom[0].view, &dp.view]), tex_bind(d, &p.last.layout, &[&hist[1].view, &bloom[0].view, &dp.view])];
-    Targets { a, n, l, d: dp, d2, hdr, scene, ao, ao2, vol, cl, comp, hist, bloom, b_ssao, b_blur_h, b_blur_v, b_light, b_vol, b_water, b_comp, b_taa, b_first, b_down, b_up, b_last }
+    Targets { refl, refl_d, a, n, l, d: dp, d2, hdr, scene, ao, ao2, vol, cl, comp, hist, bloom, b_ssao, b_blur_h, b_blur_v, b_light, b_vol, b_water, b_comp, b_taa, b_first, b_down, b_up, b_last }
 }
 fn clear_color(v: &wgpu::TextureView, load: wgpu::LoadOp<wgpu::Color>) -> Option<wgpu::RenderPassColorAttachment<'_>> { Some(wgpu::RenderPassColorAttachment { view: v, resolve_target: None, ops: wgpu::Operations { load, store: wgpu::StoreOp::Store } }) }
 const BLACK: wgpu::LoadOp<wgpu::Color> = wgpu::LoadOp::Clear(wgpu::Color::BLACK);
@@ -172,6 +172,8 @@ impl Gpu {
         let geom_pl = d.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: None, bind_group_layouts: &[&g0, &geom_l], push_constant_ranges: &[] });
         let m_geom = module(include_str!("shaders/geom.wgsl"));
         let gtargets = [Some(LDR.into()), Some(LDR.into()), Some(LDR.into())];
+        // Vrais reflets (Ultra) : le monde retourné sous l'eau, à mi-résolution, éclairé directement.
+        let reflet = d.create_render_pipeline(&wgpu::RenderPipelineDescriptor { label: Some("reflet"), layout: Some(&geom_pl), vertex: wgpu::VertexState { module: &m_geom, entry_point: Some("vs_reflet"), compilation_options: Default::default(), buffers: &buffers }, fragment: Some(wgpu::FragmentState { module: &m_geom, entry_point: Some("fs_reflet"), compilation_options: Default::default(), targets: &[Some(HDR.into())] }), primitive: prim(None), depth_stencil: ds(true, wgpu::CompareFunction::Greater), multisample: Default::default(), multiview: None, cache: None });
         let geom = |cull| d.create_render_pipeline(&wgpu::RenderPipelineDescriptor { label: Some("géométrie"), layout: Some(&geom_pl), vertex: wgpu::VertexState { module: &m_geom, entry_point: Some("vs_geom"), compilation_options: Default::default(), buffers: &buffers }, fragment: Some(wgpu::FragmentState { module: &m_geom, entry_point: Some("fs_geom"), compilation_options: Default::default(), targets: &gtargets }), primitive: prim(cull), depth_stencil: ds(true, wgpu::CompareFunction::Greater), multisample: Default::default(), multiview: None, cache: None });
         let (geom_o, geom_d) = (geom(Some(wgpu::Face::Back)), geom(None));
         let aattrs = [wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x4, offset: 0, shader_location: 5 }, wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x4, offset: 16, shader_location: 6 }, wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x4, offset: 32, shader_location: 7 }, wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x4, offset: 48, shader_location: 8 }, wgpu::VertexAttribute { format: wgpu::VertexFormat::Float32x4, offset: 64, shader_location: 9 }];
@@ -196,10 +198,17 @@ impl Gpu {
         };
         let add = Some(wgpu::BlendState { color: wgpu::BlendComponent { src_factor: wgpu::BlendFactor::One, dst_factor: wgpu::BlendFactor::One, operation: wgpu::BlendOperation::Add }, alpha: wgpu::BlendComponent::OVER });
         let bloom = include_str!("shaders/bloom.wgsl"); let blur = include_str!("shaders/blur.wgsl");
-        let water_layout = tex_layout(d, "TD");
+        let water_layout = tex_layout(d, "TDT");
         let w_pl = d.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: None, bind_group_layouts: &[&g0, &water_layout], push_constant_ranges: &[] });
         let m_w = module(include_str!("shaders/water.wgsl"));
         let water = d.create_render_pipeline(&wgpu::RenderPipelineDescriptor { label: Some("eau"), layout: Some(&w_pl), vertex: wgpu::VertexState { module: &m_w, entry_point: Some("vs_water"), compilation_options: Default::default(), buffers: &buffers }, fragment: Some(wgpu::FragmentState { module: &m_w, entry_point: Some("fs_water"), compilation_options: Default::default(), targets: &[Some(HDR.into())] }), primitive: prim(None), depth_stencil: ds(false, wgpu::CompareFunction::Greater), multisample: Default::default(), multiview: None, cache: None });
+        // Particules : un carré par particule (6 sommets), ses données en instance ; mélangées par transparence par-dessus
+        // la scène et l'eau, cachées par ce qui est devant elles, sans écrire la profondeur. Elles lisent la profondeur
+        // (comme l'eau) pour que la fumée s'efface contre les murs.
+        let pattrs = wgpu::vertex_attr_array![0 => Float32x4, 1 => Float32x4, 2 => Float32x4];
+        let m_p = module(include_str!("shaders/particles.wgsl"));
+        let part = d.create_render_pipeline(&wgpu::RenderPipelineDescriptor { label: Some("particules"), layout: Some(&w_pl), vertex: wgpu::VertexState { module: &m_p, entry_point: Some("vs_part"), compilation_options: Default::default(), buffers: &[wgpu::VertexBufferLayout { array_stride: (alw_core::particules::FLOATS * 4) as u64, step_mode: wgpu::VertexStepMode::Instance, attributes: &pattrs }] }, fragment: Some(wgpu::FragmentState { module: &m_p, entry_point: Some("fs_part"), compilation_options: Default::default(), targets: &[Some(wgpu::ColorTargetState { format: HDR, blend: Some(wgpu::BlendState::ALPHA_BLENDING), write_mask: wgpu::ColorWrites::ALL })] }), primitive: prim(None), depth_stencil: ds(false, wgpu::CompareFunction::Greater), multisample: Default::default(), multiview: None, cache: None });
+        let pbuf = d.create_buffer(&wgpu::BufferDescriptor { label: Some("particules"), size: (alw_core::particules::MAX * alw_core::particules::FLOATS * 4) as u64, usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
         let m_l = module(include_str!("shaders/line.wgsl"));
         let line_pl = d.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor { label: None, bind_group_layouts: &[&g0], push_constant_ranges: &[] });
         let line = d.create_render_pipeline(&wgpu::RenderPipelineDescriptor { label: Some("contour"), layout: Some(&line_pl), vertex: wgpu::VertexState { module: &m_l, entry_point: Some("vs_line"), compilation_options: Default::default(), buffers: &[] }, fragment: Some(wgpu::FragmentState { module: &m_l, entry_point: Some("fs_line"), compilation_options: Default::default(), targets: &[Some(HDR.into())] }), primitive: wgpu::PrimitiveState { topology: wgpu::PrimitiveTopology::LineList, ..Default::default() }, depth_stencil: ds(false, wgpu::CompareFunction::Greater), multisample: Default::default(), multiview: None, cache: None });
@@ -231,7 +240,7 @@ impl Gpu {
         let m_rain = module(include_str!("shaders/rain.wgsl"));
         let rain = d.create_render_pipeline(&wgpu::RenderPipelineDescriptor { label: Some("pluie"), layout: Some(&line_pl), vertex: wgpu::VertexState { module: &m_rain, entry_point: Some("vs_rain"), compilation_options: Default::default(), buffers: &[] }, fragment: Some(wgpu::FragmentState { module: &m_rain, entry_point: Some("fs_rain"), compilation_options: Default::default(), targets: &[Some(wgpu::ColorTargetState { format, blend: Some(wgpu::BlendState { color: wgpu::BlendComponent { src_factor: wgpu::BlendFactor::SrcAlpha, dst_factor: wgpu::BlendFactor::One, operation: wgpu::BlendOperation::Add }, alpha: wgpu::BlendComponent::OVER }), write_mask: wgpu::ColorWrites::ALL })] }), primitive: wgpu::PrimitiveState { topology: wgpu::PrimitiveTopology::LineList, ..Default::default() }, depth_stencil: None, multisample: Default::default(), multiview: None, cache: None });
         let clouds = full(include_str!("shaders/clouds.wgsl"), "", "fs_clouds", HDR, None).pipe;
-        let p = Pipes { ghost, rain, actor, actor_shadow, line, ui, geom_o, geom_d, shadow_o, shadow_d, water, water_layout,
+        let p = Pipes { part, reflet, ghost, rain, actor, actor_shadow, line, ui, geom_o, geom_d, shadow_o, shadow_d, water, water_layout,
             ssao: full(include_str!("shaders/ssao.wgsl"), "DT", "fs_ssao", LDR, None), blur_h: full(blur, "TD", "fs_h", LDR, None), blur_v: full(blur, "TD", "fs_v", LDR, None),
             light: full(include_str!("shaders/light.wgsl"), "TTTDT", "fs_light", HDR, None), clouds, volume: full(include_str!("shaders/volume.wgsl"), "D", "fs_volume", HDR, None),
             compose: full(include_str!("shaders/compose.wgsl"), "TTTD", "fs_compose", HDR, None), taa: full(include_str!("shaders/taa.wgsl"), "TTDT", "fs_taa", HDR, None),
@@ -266,7 +275,7 @@ impl Gpu {
         let fall_vb = d.create_buffer(&wgpu::BufferDescriptor { label: Some("arbre qui tombe"), size: FALL_BYTES, usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
         let capture = if surface.is_none() { Some(rt(d, config.width, config.height, LDR, true)) } else { None };
         let free = (1..MAX_SLOTS).rev().collect();
-        Gpu { lights: Vec::new(), light_cap, surface, p, t, fall_vb, fall_serial: 0, actor_vb, actor_inst, ui_buf, ui_u, ui_bind, frame0, geom1, ubuf, ibuf, inst, shadow_views, shadow_bind, shadow_buf, shadow_vp: [[0.0; 16]; 3], shadow_size: o.shadow, hole: o.hole, cascades: o.cascades, q: o.q, iw, ih, chunks: HashMap::new(), far: None, groves: HashMap::new(), free, frame: 0, prev_vp: [0.0; 16], reset: true, capture, device, queue, config, format }
+        Gpu { lights: Vec::new(), light_cap, surface, p, t, fall_vb, fall_serial: 0, actor_vb, actor_inst, ui_buf, ui_u, ui_bind, frame0, geom1, ubuf, ibuf, inst, pbuf, shadow_views, shadow_bind, shadow_buf, shadow_vp: [[0.0; 16]; 3], shadow_size: o.shadow, hole: o.hole, cascades: o.cascades, q: o.q, iw, ih, chunks: HashMap::new(), far: None, groves: HashMap::new(), free, frame: 0, prev_vp: [0.0; 16], reset: true, capture, device, queue, config, format }
     }
     pub fn resize(&mut self, w: u32, h: u32) {
         if w == 0 || h == 0 { return; }
@@ -298,7 +307,7 @@ impl Gpu {
     /// Oublie tous les chunks : on change de monde.
     pub fn forget_all(&mut self) { let keys: Vec<(i32, i32)> = self.chunks.keys().copied().collect(); for k in keys { self.forget(k); } self.far = None; for (_, g) in self.groves.drain() { self.free.push(g.slot); } self.reset = true; }
     /// Une image complète. Rend le nombre de triangles envoyés.
-    pub fn render(&mut self, vp: &M4, view_m: &M4, proj: &M4, eye: [f64; 3], time: f64, s: &Sky, env: Env, aim: Option<([i32; 3], f32)>, ghost: Option<([i32; 3], bool)>, gbox: &[[f64; 6]], abox: [f64; 6], draws: &[Draw], ui: &hud::Ui) -> usize {
+    pub fn render(&mut self, vp: &M4, view_m: &M4, proj: &M4, eye: [f64; 3], time: f64, s: &Sky, env: Env, aim: Option<([i32; 3], f32)>, ghost: Option<([i32; 3], bool)>, gbox: &[[f64; 6]], abox: [f64; 6], draws: &[Draw], parts: &[f32], ui: &hud::Ui) -> usize {
         let frame = match &self.surface { Some(sf) => match sf.get_current_texture() { Ok(f) => Some(f), Err(_) => { sf.configure(&self.device, &self.config); return 0; } }, None => None };
         let out_view = frame.as_ref().map(|f| f.texture.create_view(&Default::default()));
         let (w, h) = (self.iw as f32, self.ih as f32); let (ow, oh) = (self.config.width as f32, self.config.height as f32); self.frame += 1; let fr = self.frame; let mut tris = 0usize;
@@ -342,6 +351,10 @@ impl Gpu {
         let (mx, mz) = ((eye[0] / 32.0).floor() as i32 - MASK / 2, (eye[2] / 32.0).floor() as i32 - MASK / 2); let mut bits = [0u32; MASK_FLOATS];
         for k in self.chunks.keys() { let (i, j) = (k.0 - mx, k.1 - mz); if (0..MASK).contains(&i) && (0..MASK).contains(&j) { let b = (i + j * MASK) as usize; bits[b / 20] |= 1 << (b % 20); } }
         u.extend_from_slice(&[mx as f32, mz as f32, 1.0, 0.0]); u.extend(bits.iter().map(|&b| b as f32));
+        // Le miroir du plan d'eau (Ultra) : vp × la symétrie par rapport à la surface y = h.
+        let miroir = self.q.tier >= 4 && env.mirror > -1e5 && !env.under; let hm = env.mirror;
+        let refl = if miroir { view::mul(vp, &[1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 2.0 * hm, 0.0, 1.0]) } else { *vp };
+        u.extend_from_slice(&refl); u.extend_from_slice(&[hm, if miroir { 1.0 } else { 0.0 }, 0.0, 0.0]);
         self.queue.write_buffer(&self.ubuf, 0, &bytes_f32(&u));
         let list: Vec<&ChunkGpu> = list_all.iter().copied().filter(|c| view::visible(vp, c.min, c.max)).collect();
         let t = &self.t; let g0 = &self.frame0;
@@ -367,6 +380,13 @@ impl Gpu {
         fullscreen(&mut enc, &self.p.light.pipe, g0, Some(&t.b_light), &t.hdr.view, BLACK);
         fullscreen(&mut enc, &self.p.clouds, g0, None, &t.cl.view, BLACK);
         if self.q.volume { fullscreen(&mut enc, &self.p.volume.pipe, g0, Some(&t.b_vol), &t.vol.view, BLACK); } else { clear(&mut enc, &t.vol.view, BLACK); }
+        if miroir {
+            let mut p = enc.begin_render_pass(&wgpu::RenderPassDescriptor { label: Some("reflet"), color_attachments: &[clear_color(&t.refl.view, wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT))],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment { view: &t.refl_d.view, depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Clear(0.0), store: wgpu::StoreOp::Store }), stencil_ops: None }), timestamp_writes: None, occlusion_query_set: None });
+            p.set_bind_group(0, g0, &[]); p.set_bind_group(1, &self.geom1, &[]); p.set_index_buffer(self.ibuf.slice(..), wgpu::IndexFormat::Uint32); p.set_pipeline(&self.p.reflet);
+            for c in &list { for q in [&c.opaque, &c.deco].into_iter().flatten() { p.set_vertex_buffer(0, q.buf.slice(..)); p.set_vertex_buffer(1, self.inst.slice(c.slot * 16..c.slot * 16 + 16)); p.draw_indexed(0..q.indices, 0, 0..1); tris += q.indices as usize / 3; } }
+            if let Some(f) = &self.far { p.set_vertex_buffer(0, f.part.buf.slice(..)); p.set_vertex_buffer(1, self.inst.slice(f.slot * 16..f.slot * 16 + 16)); p.draw_indexed(0..f.part.indices, 0, 0..1); }
+        } else { clear(&mut enc, &t.refl.view, wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT)); }
         // Eau : elle lit une copie de la scène et de la profondeur.
         let sz = wgpu::Extent3d { width: self.iw, height: self.ih, depth_or_array_layers: 1 };
         enc.copy_texture_to_texture(t.hdr.tex.as_image_copy(), t.scene.tex.as_image_copy(), sz);
@@ -376,6 +396,13 @@ impl Gpu {
                 depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment { view: &t.d.view, depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Load, store: wgpu::StoreOp::Store }), stencil_ops: None }), timestamp_writes: None, occlusion_query_set: None });
             p.set_bind_group(0, g0, &[]); p.set_bind_group(1, &t.b_water, &[]); p.set_index_buffer(self.ibuf.slice(..), wgpu::IndexFormat::Uint32); p.set_pipeline(&self.p.water);
             for c in &list { if let Some(q) = &c.water { p.set_vertex_buffer(0, q.buf.slice(..)); p.set_vertex_buffer(1, self.inst.slice(c.slot * 16..c.slot * 16 + 16)); p.draw_indexed(0..q.indices, 0, 0..1); tris += q.indices as usize / 3; } }
+        }
+        let np = (parts.len() / alw_core::particules::FLOATS).min(alw_core::particules::MAX);
+        if np > 0 {
+            self.queue.write_buffer(&self.pbuf, 0, &bytes_f32(&parts[..np * alw_core::particules::FLOATS]));
+            let mut p = enc.begin_render_pass(&wgpu::RenderPassDescriptor { label: Some("particules"), color_attachments: &[clear_color(&t.hdr.view, wgpu::LoadOp::Load)],
+                depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment { view: &t.d.view, depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Load, store: wgpu::StoreOp::Store }), stencil_ops: None }), timestamp_writes: None, occlusion_query_set: None });
+            p.set_pipeline(&self.p.part); p.set_bind_group(0, g0, &[]); p.set_bind_group(1, &t.b_water, &[]); p.set_vertex_buffer(0, self.pbuf.slice(..)); p.draw(0..6, 0..np as u32);
         }
         if aim.is_some() {
             let mut p = enc.begin_render_pass(&wgpu::RenderPassDescriptor { label: Some("contour"), color_attachments: &[clear_color(&t.hdr.view, wgpu::LoadOp::Load)], depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment { view: &t.d.view, depth_ops: Some(wgpu::Operations { load: wgpu::LoadOp::Load, store: wgpu::StoreOp::Store }), stencil_ops: None }), timestamp_writes: None, occlusion_query_set: None });

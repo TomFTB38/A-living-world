@@ -11,7 +11,7 @@ fn wind(p: vec3f, w: f32) -> vec3f {
   let d = vec3f(sin(t + p.x * 0.45 + p.z * 0.2 + p.y * 0.3), sin(t * 1.3 + p.x * 0.3) * 0.3, cos(t * 0.9 + p.z * 0.4 + p.y * 0.2));
   return d * w * (0.035 + 0.085 * g);
 }
-@vertex fn vs_geom(v: VIn) -> VOut {
+fn geom_v(v: VIn) -> VOut {
   var o: VOut;
   var world = vec3f(v.pos.xyz) * v.org.w + v.org.xyz;
   world += wind(world, v.nrm.w * 2.0);
@@ -26,6 +26,9 @@ fn wind(p: vec3f, w: f32) -> vec3f {
   o.clip = u.vp * vec4f(world, 1.0); let w = o.clip.w; o.clip = vec4f(o.clip.xy + u.jit.xy * w, o.clip.z, w);
   return o;
 }
+@vertex fn vs_geom(v: VIn) -> VOut { return geom_v(v); }
+// Vrais reflets (Ultra) : le monde retourné sous le plan d'eau (u.refl = vp × miroir), sans gigue.
+@vertex fn vs_reflet(v: VIn) -> VOut { var o = geom_v(v); o.clip = u.refl * vec4f(o.w, 1.0); return o; }
 // Personnage et objets : une matrice par morceau. flags : première personne, texture liée à l'objet, héros.
 struct AIn { @location(0) pos: vec4i, @location(1) nrm: vec4f, @location(2) lit: vec4f, @location(3) tint: vec4f, @location(5) m0: vec4f, @location(6) m1: vec4f, @location(7) m2: vec4f, @location(8) m3: vec4f, @location(9) flags: vec4f };
 @vertex fn vs_actor(v: AIn) -> VOut {
@@ -44,7 +47,7 @@ fn loaded_at(p: vec3f) -> bool {
   let b = c.x + c.y * 40; let w = b / 20; let f = u.mask[1 + w / 4][w % 4];
   return ((u32(f) >> u32(b % 20)) & 1u) == 1u;
 }
-@fragment fn fs_geom(i: VOut, @builtin(front_facing) ff: bool) -> GOut {
+fn material(i: VOut, ff: bool) -> GOut {
   let hide = i.far > 0.5 && u.cascade.w < 0.01 && loaded_at(i.w - normalize(i.n) * 0.05); // (dans Aethéria, le relief lointain n'est que la pointe sous les îles, sous le fond du monde : elle reste) // (écarté à la fin : les dérivées veulent tout le monde)
   var n = normalize(i.n); let kind = i.data.y; let layer0 = i.data.x; let rot = i.data.z;
   if (!ff && kind >= 2) { n = vec3f(n.x, abs(n.y), n.z); }
@@ -142,4 +145,20 @@ fn loaded_at(p: vec3f) -> bool {
   }
   if (hide) { discard; }
   var o: GOut; o.a = vec4f(alb, i.lit.x); o.n = vec4f(nn * 0.5 + vec3f(0.5), rough); o.l = vec4f(i.lit.y, i.lit.z, trans, max(emis, i.flags.z * 0.4)); return o;
+}
+@fragment fn fs_geom(i: VOut, @builtin(front_facing) ff: bool) -> GOut { return material(i, ff); }
+// Le reflet est éclairé directement (pas de G-buffer) : soleil et ombres, ciel selon la lumière du ciel reçue, torches,
+// matières lumineuses ; puis la brume de la distance. Ce qui est sous l'eau n'a pas de reflet. Alpha 1 : l'eau sait où le
+// miroir a quelque chose (ailleurs, le ciel qu'elle calcule déjà).
+@fragment fn fs_reflet(i: VOut, @builtin(front_facing) ff: bool) -> @location(0) vec4f {
+  let g = material(i, !ff); if (i.w.y < u.refl_p.x - 0.02) { discard; } let alb = g.a.rgb; let n = normalize(g.n.xyz * 2.0 - vec3f(1.0)); let sky_l = g.l.x; let blk = g.l.y; let emis = g.l.w;
+  let vv = i.w - u.cam.xyz; let dist = length(vv); let dir = vv / max(dist, 1e-4);
+  if (emis > 0.5) { return vec4f(alb * 5.0 * (emis * 1.6 - 0.6), 1.0); }
+  let sh = shadow_at(i.w, n, dist, i.clip.xy, 4) * cloud_shade(i.w);
+  let sun = u.sun_col.rgb * sat(dot(n, u.sun.xyz)) * sh * 1.08;
+  let amb = mix(u.ground.rgb * 0.9, mix(u.hor.rgb, u.top.rgb, 0.4) * 0.78, n.y * 0.5 + 0.5) * sky_l * sky_l * (1.0 - u.extra2.z * 0.8);
+  let torch = vec3f(1.0, 0.62, 0.28) * pow(blk, 2.1) * 1.6;
+  var c = alb * (sun + amb * g.a.a + torch + vec3f(0.012));
+  let fog = (1.0 - exp(-max(dist - 70.0, 0.0) * 0.00044)) * (1.0 - u.extra2.z); c = mix(c, sky_color(vec3f(dir.x, abs(dir.y) * 0.3, dir.z)), sat(fog));
+  return vec4f(c, 1.0);
 }
