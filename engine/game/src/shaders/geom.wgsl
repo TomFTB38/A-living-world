@@ -48,7 +48,11 @@ fn loaded_at(p: vec3f) -> bool {
   return ((u32(f) >> u32(b % 20)) & 1u) == 1u;
 }
 fn material(i: VOut, ff: bool) -> GOut {
-  let hide = i.far > 0.5 && u.cascade.w < 0.01 && loaded_at(i.w - normalize(i.n) * 0.05); // (dans Aethéria, le relief lointain n'est que la pointe sous les îles, sous le fond du monde : elle reste) // (écarté à la fin : les dérivées veulent tout le monde)
+  // Le relief lointain s'efface là où le vrai terrain est chargé. Dans Aethéria aussi, sauf la pointe sous les îles (sous le
+  // fond du monde, que les vrais chunks n'ont pas) : son lointain a aussi le sol, les bâtiments, les ponts, et ses volumes
+  // restaient par-dessus les vrais (les mêmes murs, les mêmes sols, au même endroit : deux textures qui se disputaient la
+  // surface et scintillaient, des volumes « flottants » là où le vrai bâtiment n'a pas leur forme).
+  let hide = i.far > 0.5 && (u.cascade.w < 0.01 || i.w.y > 2.5) && loaded_at(i.w - normalize(i.n) * 0.05); // (écarté à la fin : les dérivées veulent tout le monde)
   var n = normalize(i.n); let kind = i.data.y; let layer0 = i.data.x; let rot = i.data.z;
   if (!ff && kind >= 2) { n = vec3f(n.x, abs(n.y), n.z); }
   let held = i.flags.y > 0.5; let pp = select(i.w, i.local, held); let ln = select(n, normalize(i.nl), held); let ax = abs(ln);
@@ -84,7 +88,7 @@ fn material(i: VOut, ff: bool) -> GOut {
       // Bruit procédural à grande échelle : chaque pan de terrain a sa nuance (la répétition des textures ne se voit plus de
       // loin), et la rugosité varie d'un endroit à l'autre (pierre polie par endroits, plus râpeuse ailleurs).
       let big = noise(i.w * 0.021) * 0.65 + noise(i.w * 0.083 + vec3f(2.7)) * 0.35;
-      alb *= 0.9 + 0.2 * big; rough = clamp(rough * (0.82 + 0.36 * noise(i.w * 0.31 + vec3f(9.1))), 0.05, 1.0);
+      alb *= 0.9 + 0.2 * big; rough = clamp(rough * (0.9 + 0.2 * noise(i.w * 0.05 + vec3f(9.1))), 0.05, 1.0); /* à grande échelle et doucement : plus fin, le marbre poli d'Aethéria prenait des taches de reflets qui changeaient au moindre mouvement */
       // Sous la pluie, ce qui est à ciel ouvert se mouille : plus sombre et plus lisse (il prend les reflets du ciel).
       let wet = u.weather.y * smoothstep(0.75, 0.95, i.lit.y) * select(0.55, 1.0, n.y > 0.5) * (0.7 + 0.3 * big);
       alb *= 1.0 - 0.28 * wet; rough = mix(rough, 0.12, wet * 0.85);

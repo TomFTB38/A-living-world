@@ -37,6 +37,7 @@ fn shadow_at(wp: vec3f, n: vec3f, dist: f32, fc: vec2f, samples: i32) -> f32 {
   if (s.x < 0.002 || s.y < 0.002 || s.x > 0.998 || s.y > 0.998) { return 1.0; }
   let a = ign(fc) * 6.283; let ca = cos(a); let sa = sin(a); var sum = 0.0;
   var rad = u.top.w * 1.2; if (c == 0) { rad = u.top.w * 2.6; } else if (c == 1) { rad = u.top.w * 1.8; }
+  var zref = s.z;
   var vogel = array<vec2f, 8>(vec2f(0.177, 0.0), vec2f(-0.25, 0.228), vec2f(0.04, -0.446), vec2f(0.336, 0.391), vec2f(-0.578, -0.137), vec2f(0.569, -0.285), vec2f(-0.232, 0.649), vec2f(-0.301, -0.667));
   // Ombres douces à pénombre variable (Haute, Ultra) : on cherche d'abord ce qui fait ombre autour du point ; plus il est loin
   // au-dessus, plus le bord s'élargit (le pied d'un arbre a une ombre nette, sa cime une ombre floue), comme sous un vrai soleil.
@@ -45,16 +46,19 @@ fn shadow_at(wp: vec3f, n: vec3f, dist: f32, fc: vec2f, samples: i32) -> f32 {
     for (var i = 0; i < 8; i++) {
       let v = vogel[i]; let o = vec2f(v.x * ca - v.y * sa, v.x * sa + v.y * ca) * rad * 5.0;
       let q = clamp(vec2i((s.xy + o) * size), vec2i(0), vec2i(size) - vec2i(1)); let z = textureLoad(t_shadow, q, c, 0);
-      if (z < s.z - 0.00004) { bz += z; bn += 1.0; }
+      if (z < s.z - 0.00036) { bz += z; bn += 1.0; } // (au moins un tiers de bloc au-dessus : une surface en pente n'est pas son propre bloqueur)
     }
     if (bn > 0.0) {
       let gap = (s.z - bz / bn) * 840.0; let extent = 2.0 * max(u.cascade[c], 1.0);
-      rad = clamp(gap * 0.022 / extent, rad, rad * 7.0);
+      let r0 = rad; rad = clamp(gap * 0.022 / extent, rad, rad * 7.0);
+      // plus on élargit, plus on lit loin sur une surface inclinée face au soleil : on recule d'autant la comparaison (sans
+      // quoi le sol et les murs s'ombraient eux-mêmes par taches, qui scintillaient d'une image à l'autre)
+      let ndl = max(dot(n, u.sun.xyz), 0.2); let tanv = min(sqrt(1.0 - ndl * ndl) / ndl, 4.0); zref = s.z - (rad - r0) * extent * tanv / 840.0;
     }
   }
   for (var i = 0; i < samples; i++) {
     let v = vogel[i]; let o = vec2f(v.x * ca - v.y * sa, v.x * sa + v.y * ca) * rad;
-    sum += textureSampleCompareLevel(t_shadow, s_cmp, s.xy + o, c, s.z);
+    sum += textureSampleCompareLevel(t_shadow, s_cmp, s.xy + o, c, zref);
   }
   let sh = sum / f32(samples);
   if (c == 2) { return mix(1.0, sh, sat((u.cascade.z - dist) / (u.cascade.z * 0.15))); }
