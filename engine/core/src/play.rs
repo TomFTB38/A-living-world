@@ -880,7 +880,9 @@ impl Session {
         }
         if stash_v1 { for s in &mut stashes { if s.born.is_nan() { s.born = self.hours; } } }
         for s in inv.iter().chain(self.equip.iter()).flatten() { self.seen.insert(s.item); }
-        self.inv = inv; self.stashes = stashes; self.world.set_edits(edits);
+        self.inv = inv; self.stashes = stashes; let mut edits = edits; /* Aethéria : les coulées que son eau bâtie avait faites en débordant (avant qu'elle ne coule plus d'elle-même) sont ôtées */
+        for (k, e) in edits.iter_mut() { if crate::aetheria::inside(k.0 as f64 * CX as f64 + 16.0, k.1 as f64 * CX as f64 + 16.0) { e.retain(|_, b| !(crate::blocks::is_water(*b) && *b != crate::blocks::B::WATER)); } }
+        self.world.set_edits(edits);
         // Une partie sauvée au moment de la mort reprend vivante, au point de départ.
         if self.vit[0] <= 0.0 { self.dead = Some(Death { cause: "", at: self.player.p }); self.respawn(); }
         Ok(())

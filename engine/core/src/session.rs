@@ -263,6 +263,11 @@ impl Session {
         for c in &built { if crate::stream::is_far(c.lod) { continue; } let n = CX as i32; let l: Vec<[i32; 4]> = c.voxels.iter().enumerate().filter(|(_, b)| emit(**b) > 0).map(|(i, b)| { let i = i as i32; [c.key.0 * n + i % n, i / (n * n), c.key.1 * n + (i / n) % n, emit(*b) as i32] }).collect();
             if l.is_empty() { self.lamps.remove(&c.key); } else { self.lamps.insert(c.key, l); } }
         for c in &built { if c.lod != 0 || !self.scanned.insert(c.key) { continue; } let n = CX as i32; let (ox, oz) = (c.key.0 * n, c.key.1 * n); let v = c.voxels.clone();
+            // Aethéria : l'eau des canaux, des bassins et des cascades est bâtie (elle descend les terrasses en petites chutes,
+            // tombe de la falaise) ; elle ne coule pas d'elle-même, sinon elle débordait des canaux à chaque marche et noyait
+            // les avenues (les coulées déjà sauvegardées sont ôtées au chargement de la partie). Une brèche que fait le joueur
+            // la réveille, comme partout.
+            if crate::aetheria::inside(ox as f64 + 16.0, oz as f64 + 16.0) { continue; }
             for y in 2..CH as i32 - 1 { for z in 0..n { for x in 0..n { if v[idx(x as usize, y as usize, z as usize)] != B::WATER { continue; } let (wx, wz) = (ox + x, oz + z);
                 let open = [(1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0)].iter().any(|d| self.world.get(wx + d.0, y + d.1, wz + d.2) == Some(0));
                 if open { self.flow.touch(wx, y, wz); }

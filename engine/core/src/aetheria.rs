@@ -851,15 +851,19 @@ fn bridge(b: &mut B, k: usize) -> Gate {
     let d = BRIDGE_DIR[k]; let start = bridge_start(k);
     let end = bridge_end(k);
     let p = |s: i32, q: i32| -> [i32; 2] { bridge_pt(k, s, q) }; // s le long du pont, q en travers
-    let face = rot_to(d[0] as f64, d[1] as f64); let y = L0;
-    for s in start..=end { let arc = (s - start).rem_euclid(36); let depth = 2 + (8.0 * (1.0 - (std::f64::consts::PI * arc as f64 / 36.0).sin())) as i32;
+    let face = rot_to(d[0] as f64, d[1] as f64);
+    for s in start..=end { let y = bridge_y(k, s); let arc = (s - start).rem_euclid(36); let depth = 2 + (8.0 * (1.0 - (std::f64::consts::PI * arc as f64 / 36.0).sin())) as i32;
         for q in -8..=8 { let c = p(s, q); b.put([c[0], y - depth, c[1]], [c[0], y - 1, c[1]], "marble"); b.n(c[0], y, c[1], if q.abs() == 8 { "chiseled_stone" } else if q.abs() == 4 && s % 4 == 0 { "marble_black" } else { "polished_stone" }); }
         for q in [-8, 8] { let c = p(s, q); b.put_id([c[0], y + 1, c[1]], [c[0], y + 1, c[1]], crate::shapes::variant(id("balustrade_stone"), (face + 1) % 4, false, false, false)); if s % 12 == 0 { b.put([c[0], y + 1, c[1]], [c[0], y + 3, c[1]], "stone_pillar"); b.n(c[0], y + 4, c[1], "brass"); b.n(c[0], y + 5, c[1], "crystal_blue"); } }
         if arc == 0 { for q in [-5, 5] { let c = p(s, q); b.put([c[0] - 1, y - 34, c[1] - 1], [c[0] + 1, y - 3, c[1] + 1], "marble"); b.put([c[0], y - 40, c[1]], [c[0], y - 35, c[1]], "marble"); b.n(c[0], y - 41, c[1], "crystal_blue_point_down_2"); } }
         if (s - start) % 72 == 60 && s < end - 20 { for q in [-10, 10] { let c = p(s, q); b.put([c[0] - 1, y - 6, c[1] - 1], [c[0] + 1, y + 8, c[1] + 1], "marble"); b.put([c[0] - 2, y + 9, c[1] - 2], [c[0] + 2, y + 9, c[1] + 2], "brass"); b.n(c[0], y + 10, c[1], "crystal_blue"); b.n(c[0], y + 11, c[1], "crystal_blue_point_up_2"); for v in [y + 5, y + 6] { b.put_id([c[0] - d[0] * 2, v, c[1] - d[1] * 2], [c[0] - d[0] * 2, v, c[1] - d[1] * 2], crate::shapes::variant(id("banner_blue"), (face + 2) % 4, false, false, false)); } } }
     }
+    // l'arrivée : le passage dégagé au-dessus du tablier sur ses derniers blocs et un peu au-delà (le bord du territoire, ses
+    // crêtes de roche, recouvrait le bout du pont), et le tablier prolongé à plat jusqu'au sol du territoire
+    for s in end - 12..=end + 12 { let y = bridge_y(k, s.min(end)); for q in -7..=7 { let c = p(s, q); b.air([c[0], y + 1, c[1]], [c[0], y + 12, c[1]]);
+        if s > end && !(land_top(k, c[0] as f64 + 0.5, c[1] as f64 + 0.5).is_some_and(|h| h as i32 >= y)) { b.n(c[0], y, c[1], "polished_stone"); } } }
     // la porte monumentale, tournée vers le territoire, à quatorze blocs du bord de la capitale
-    let m = model("porte monumentale"); let gs = start + 14; let c = p(gs, 0); let (_, o) = place_of(m, c[0], c[1], face); put_model(b, m, o, y, face, 50 + k as i32);
+    let m = model("porte monumentale"); let gs = start + 14; let y = bridge_y(k, gs); let c = p(gs, 0); let (_, o) = place_of(m, c[0], c[1], face); put_model(b, m, o, y, face, 50 + k as i32);
     let f = F { b, o: [o[0], y + 1, o[1]], rot: face, seed: 0, st: 0, flip: None }; let (wd, dd, ht) = m.size; let (u0, u1) = (-wd / 2, -wd / 2 + wd - 1); let r = 5; let mid = (dd - 1) / 2;
     let mut barrier = Vec::new(); for u in u0 + 2 * r + 1..u1 - 2 * r { let x = u as f64 / (u1 - 2 * r) as f64; let top = 12 + ((1.0 - x * x) * 5.0) as i32; for v in 0..top { barrier.push(f.at(u, v, mid)); } }
     let _ = ht; let b = f.b; for c in &barrier { b.n(c[0], c[1], c[2], "aether_glass"); }
@@ -1051,6 +1055,19 @@ fn bridge_start(k: usize) -> i32 { static S: OnceLock<[i32; 4]> = OnceLock::new(
 /// Où le pont `k` touche son territoire (six pas dans la terre).
 pub fn bridge_end(k: usize) -> i32 { let d = BRIDGE_DIR[k]; let land_c = LANDS[k].1; let along = land_c[0] * d[0] + land_c[1] * d[1]; along - (0..400).find(|t| { let c = bridge_pt(k, along - t, 0); land_top(k, c[0] as f64, c[1] as f64).is_none() }).unwrap_or(0) + 6 }
 pub fn bridge_begin(k: usize) -> i32 { bridge_start(k) }
+/// La hauteur du tablier d'un pont à `s` blocs le long de son cap : au niveau de la ville à son départ (la terrasse ou
+/// l'avenue qui y mène), à plat jusqu'au-delà de sa porte monumentale, puis il descend en marches douces (un bloc à la fois,
+/// que l'on franchit sans sauter) jusqu'au niveau du sol du territoire, où il se pose à plat. (Avant, tout le tablier était
+/// au niveau de la terrasse basse : il sortait de la falaise de la ville seize à trente blocs sous la terrasse, et s'enfonçait
+/// dans le sol du territoire.)
+pub fn bridge_y(k: usize, s: i32) -> i32 {
+    static Y: OnceLock<[(i32, i32); 4]> = OnceLock::new();
+    let (ys, ye) = Y.get_or_init(|| [0, 1, 2, 3].map(|k| {
+        let a = bridge_pt(k, bridge_start(k) - 2, 0); let ys = capital_top(a[0] as f64 + 0.5, a[1] as f64 + 0.5).map_or(L0, |t| t.0.floor() as i32);
+        let e = bridge_pt(k, bridge_end(k) + 3, 0); let ye = land_top(k, e[0] as f64 + 0.5, e[1] as f64 + 0.5).map_or(L0, |h| h as i32); (ys, ye) }))[k];
+    let (a, b) = (bridge_start(k) + 36, bridge_end(k) - 6); if s <= a { return ys; } if s >= b { return ye; }
+    let t = (s - a) as f64 / (b - a).max(1) as f64; (ys as f64 + (ye - ys) as f64 * t).round() as i32
+}
 fn bridge_start_of(k: usize) -> i32 { let mut s = 0; while s < 600 { let c = bridge_pt(k, s, 0); if capital_top(c[0] as f64 + 0.5, c[1] as f64 + 0.5).is_none() { break; } s += 1; } s - 6 }
 /// (Aussi pour le relief lointain et la carte : `None` au-dessus du vide.)
 /// Le sol où l'on se tient en (x, z) : le relief de la ville et des territoires ; dans les cachots de la Prison des
@@ -1167,8 +1184,10 @@ impl Session {
             if self.player.ground { self.aeth.safe = Some(self.player.p); }
             // l'abîme : qui y tombe meurt ; son sac l'attend au dernier endroit sûr
             if self.player.p[1] < -16.0 && !self.creative { if let Some(s) = self.aeth.safe { self.player.p = s; } self.die("Tombé dans l'abîme d'Aethéria"); return; }
-            let pad = world(RETURN_PAD); let on = self.ride.is_none() && (feet[0] - pad[0]).abs() <= 2 && feet[2] == pad[2] && (feet[1] - pad[1]).abs() <= 1;
-            if on { self.aeth.pad_t += dt; if self.aeth.pad_t > 0.8 { self.aeth.pad_t = 0.0; self.aeth_leave(); } } else { self.aeth.pad_t = 0.0; }
+            // le portail de retour : toute sa nappe de lumière (21 blocs de large, 5 de haut), qu'on traverse en marchant (avant, seuls
+            // ses 5 blocs du milieu ramenaient, et il fallait rester 0,8 s dans une nappe d'un bloc d'épaisseur : en passant, rien)
+            let pad = world(RETURN_PAD); let on = self.ride.is_none() && (feet[0] - pad[0]).abs() <= 10 && (feet[2] - pad[2]).abs() <= 1 && feet[1] >= pad[1] - 1 && feet[1] <= pad[1] + 4;
+            if on { self.aeth.pad_t += dt; if self.aeth.pad_t > 0.2 { self.aeth.pad_t = 0.0; self.aeth_leave(); } } else { self.aeth.pad_t = 0.0; }
             // les portes des ponts que la campagne a ouvertes s'effacent peu à peu, du centre vers les bords
             for k in 0..4 { if self.flag(&format!("aeth_pont{}", k + 1)) && !self.aeth_gate_open(k) {
                 let g = &gates()[k]; let n = (self.aeth.opened[k] + 18).min(g.barrier.len()); let cells: Vec<[i32; 3]> = g.barrier[self.aeth.opened[k]..n].to_vec();

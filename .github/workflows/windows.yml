@@ -65,6 +65,7 @@ jobs:
           shot plat_reflet -38.5 53 0.5 -20 52 -30 16.4 3 1280 720 2048 plat_reflet
           shot jeu -38.5 52.5 0.5 -36 50 3 16.4 4 1280 720 2048 jeu
           for sc in tiers bras inv creatif roches menu brume faune; do shot $sc -38.5 53 0.5 -20 52 -30 16.4 4 1280 720 2048 $sc; done
+          for sc in rue haut ponts pont puits cour; do shot aeth_$sc -38.5 53 0.5 -20 52 -30 16.5 6 1280 720 2048 aeth_$sc; done
           shot particules -38.5 53 0.5 -20 52 -30 16.4 4 1280 720 2048 particules
           shot abattage -38.5 53 0.5 -20 52 -30 16.4 5 1280 720 2048 abattage
           shot coule -38.5 53 0.5 -20 52 -30 16.4 4 1280 720 2048 coule

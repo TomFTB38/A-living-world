@@ -1205,8 +1205,10 @@ fn aeth_dessus(o: &mut VBuf, cx0: f64, cz0: f64) {
         boite(o, [b.r[0] as f64, b.r[1] as f64, b.r[2] as f64 + 1.0, b.r[3] as f64 + 1.0], b.y as f64 + 1.0, b.y as f64 + 1.0 + (b.h as f64 * 0.8).max(4.0), mur, toit); }
     if let Some((r, y, h)) = crate::aetheria::placed_near("palais de l'Éternité", crate::aetheria::PALACE) { boite(o, [r[0] as f64, r[1] as f64, r[2] as f64 + 1.0, r[3] as f64 + 1.0], y as f64 + 1.0, (y + h) as f64 * 0.9 + 4.0, marbre_mur, id("gold_patina")); }
     // les ponts : le tablier (dix-sept blocs) et ses balustrades, sur toute leur longueur
-    for k in 0..4 { let (s0, s1) = (crate::aetheria::bridge_begin(k), crate::aetheria::bridge_end(k)); let a = crate::aetheria::bridge_pt(k, s0, -8); let b = crate::aetheria::bridge_pt(k, s1, 8);
-        let r = [a[0].min(b[0]) as f64, a[1].min(b[1]) as f64, a[0].max(b[0]) as f64 + 1.0, a[1].max(b[1]) as f64 + 1.0]; let y = crate::aetheria::L0 as f64; boite(o, r, y - 3.0, y + 1.0, marbre, marbre); }
+    // (par tronçons de huit blocs : le tablier descend de la ville vers le territoire, voir `bridge_y`)
+    for k in 0..4 { let (s0, s1) = (crate::aetheria::bridge_begin(k), crate::aetheria::bridge_end(k)); let mut s = s0; while s <= s1 { let t = (s + 7).min(s1);
+        let a = crate::aetheria::bridge_pt(k, s, -8); let b = crate::aetheria::bridge_pt(k, t, 8);
+        let r = [a[0].min(b[0]) as f64, a[1].min(b[1]) as f64, a[0].max(b[0]) as f64 + 1.0, a[1].max(b[1]) as f64 + 1.0]; let y = crate::aetheria::bridge_y(k, (s + t) / 2) as f64; boite(o, r, y - 3.0, y + 1.0, marbre, marbre); s = t + 1; } }
 }
 
 /// Le relief lointain, centré sur un chunk : ce qui se voit au-delà des chunks chargés, et à la place de ceux qui ne le

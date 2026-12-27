@@ -1,1 +1,1 @@
-spawn jeu
+spawn jeu aeth_rue aeth_haut aeth_ponts aeth_pont aeth_puits aeth_cour

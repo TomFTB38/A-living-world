@@ -8,6 +8,8 @@ fn ready(s: &mut Session) { for _ in 0..8000 { let p = s.player.p; s.world.updat
 fn run(s: &mut Session, secs: f64) { for _ in 0..(secs / DT).ceil() as usize { s.vit = [100.0; 3]; s.tick(DT, Input::default(), Actions::default()); } }
 fn skip(s: &mut Session) { for _ in 0..400 { if s.camp_view().is_none() { return; } s.camp_next(); for _ in 0..3 { s.tick(DT, Input::default(), Actions::default()); } } }
 fn name(s: &Session, p: [i32; 3]) -> &'static str { BLOCKS[s.world.get(p[0], p[1], p[2]).unwrap_or(0) as usize].name }
+/// Comme `ready`, mais par `sync` seulement, comme le jeu (l'eau des chunks reçus s'y réveille).
+fn prets(s: &mut Session) { for _ in 0..8000 { let _ = s.sync(); if s.world.waiting() == 0 && s.world.loaded() > 0 { return; } std::thread::sleep(std::time::Duration::from_millis(3)); } }
 fn session() -> Session { let mut s = Session::new(SEED, &Preset { radius: 2, lod1: 1.5, lod2: 2.5 }, 4, [0.5, 90.0, 0.5]); ready(&mut s); s.set_creative(false); s }
 
 #[test]
@@ -38,6 +40,11 @@ fn aller_et_retour_par_les_portails() {
     // le portail de retour, sur la place : s'y tenir un instant ramène là d'où l'on venait, l'inventaire intact
     let pad = ae::world(ae::RETURN_PAD); s.player.p = [pad[0] as f64 + 0.5, pad[1] as f64, pad[2] as f64 + 0.5]; ready(&mut s); run(&mut s, 1.5);
     assert!(!s.in_aetheria() && (s.player.p[0] - home[0]).hypot(s.player.p[2] - home[2]) < 1.0, "de retour : {:?}", s.player.p); assert_eq!(s.count("iron_ingot"), 3);
+    // en marchant à travers la nappe de lumière, sur son côté (à huit blocs du milieu), sans s'y arrêter : on rentre aussi
+    s.command("/aetheria"); ready(&mut s); run(&mut s, 0.5); assert!(s.in_aetheria());
+    s.player.p = [pad[0] as f64 + 8.5, pad[1] as f64, pad[2] as f64 - 2.5]; s.player.yaw = 0.0; ready(&mut s);
+    for _ in 0..90 { if !s.in_aetheria() { break; } s.vit = [100.0; 3]; s.tick(DT, Input { z: 1.0, ..Default::default() }, Actions::default()); }
+    assert!(!s.in_aetheria(), "en traversant le portail sur son côté : {:?} (portail en {:?})", s.player.p, pad);
     // la seconde fois, pas de cinématique
     s.command("/aetheria"); assert!(s.camp_view().is_none());
 }
@@ -49,7 +56,7 @@ fn les_frontieres_ne_se_contournent_pas() {
     assert!(s.aeth_refuse(over).is_some(), "pas de pont improvisé au-dessus de l'abîme"); assert!(s.aeth_refuse(on).is_none(), "sur l'île, on bâtit");
     // au-dessus du vide, on ne bâtit pas ; sur l'île, si
     let a = ae::world([0, ae::L0 + 1, 0]); let edge = ae::world([(ae::capital_r(0.0) + 6.0) as i32, ae::L0, 0]);
-    let g = ae::gates(); let z = g[0].zone; let c = [(z.0[0] + z.1[0]) / 2, ae::L0 + 3, (z.0[2] + z.1[2]) / 2];
+    let g = ae::gates(); let z = g[0].zone; let c = [(z.0[0] + z.1[0]) / 2, ae::bridge_y(0, ae::bridge_begin(0) + 14) + 3, (z.0[2] + z.1[2]) / 2]; /* au-dessus du tablier, à la porte (le pont part au niveau de la ville) */
     s.player.p = [c[0] as f64 + 0.5, 100.0, c[2] as f64 + 0.5]; s.player.fly = true; ready(&mut s);
     let pg = ae::world([ae::PLATFORM[0], ae::PLATFORM[1], ae::PLATFORM[2]]); let _ = pg;
     assert!(s.aeth_refuse([c[0], c[1], c[2]]).is_none(), "sur le tablier, on peut poser (la porte, elle, le refuse)"); let sidev = [c[0], ae::L0 + 1, c[2]]; let _ = sidev;
@@ -1270,4 +1277,42 @@ fn les_quetes_secondaires_se_jouent() {
     parler(&mut t, "intendant", &["Je m'en occupe"]); aller(&mut t, "marche"); run(&mut t, 0.5); aller(&mut t, "entrepot"); run(&mut t, 0.5); let r = t.relation("seraphis");
     parler(&mut t, "intendant", &["Elles sont praticables"]); assert_eq!(t.quest_state("fc1"), St::Terminee, "{:?}", t.camp.done); assert!(t.relation("seraphis") > r, "la réputation du Conseil monte");
     assert_eq!(t.quest_state("fc2"), St::Disponible, "la suivante");
+}
+
+#[test]
+fn l_eau_batie_ne_deborde_pas_des_canaux() {
+    // Au pied de la grande avenue, où ses canaux descendent les terrasses en petites chutes : rien ne coule ni ne déborde.
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); s.player.fly = true;
+    let c = ae::world([0, 0, 0]); s.player.p = [c[0] as f64 + 9.5, 60.0, c[2] as f64 - 74.5]; prets(&mut s); run(&mut s, 25.0);
+    let p = s.player.p; let mut coulee = 0; let mut eau = 0;
+    for x in -48..48 { for z in -48..48 { for y in 2..80 { let b = s.world.get(p[0] as i32 + x, y, p[2] as i32 + z).unwrap_or(0); if is_water(b) { eau += 1; if b != B::WATER { coulee += 1; } } } } }
+    println!("eau {eau}, coulées {coulee}"); assert_eq!(coulee, 0, "de l'eau a débordé ({coulee} cases)");
+}
+#[test]
+fn les_coulees_deja_sauvegardees_s_en_vont() {
+    // Une partie où l'eau avait déjà débordé : ses coulées (gardées comme modifications du monde) disparaissent au
+    // chargement ; les autres modifications (un bloc posé) restent.
+    let mut s = session(); s.command("/aetheria"); ready(&mut s); skip(&mut s); s.player.fly = true;
+    let c = ae::world([0, 0, 0]); let here = [c[0] as f64 + 9.5, 60.0, c[2] as f64 - 74.5]; s.player.p = here; prets(&mut s);
+    let flots: Vec<(i32, i32, i32, Id)> = (0..6).map(|k| (c[0] + 4 + k, 47, c[2] - 70, B::WATER_1 + 2)).collect(); s.world.edit_many(&flots);
+    let pose = (c[0] + 4, 48, c[2] - 70); s.world.edit(pose.0, pose.1, pose.2, by_name("stone").unwrap());
+    let garde = |e: &std::collections::HashMap<(i32, i32), std::collections::HashMap<u32, Id>>, p: (i32, i32, i32)| { let k = (p.0.div_euclid(32), p.2.div_euclid(32)); let i = idx(p.0.rem_euclid(32) as usize, p.1 as usize, p.2.rem_euclid(32) as usize) as u32; e.get(&k).and_then(|m| m.get(&i)).copied() };
+    let e0 = s.world.edits(); assert!(flots.iter().all(|f| garde(&e0, (f.0, f.1, f.2)).is_some_and(is_water)), "les coulées sont dans la partie");
+    let t = s.save_text(); let mut l = Session::new(SEED, &Preset { radius: 2, lod1: 1.5, lod2: 2.5 }, 4, [0.5, 90.0, 0.5]); l.load_text(&t).unwrap(); let e = l.world.edits();
+    assert!(flots.iter().all(|f| garde(&e, (f.0, f.1, f.2)).is_none_or(|b| !is_water(b))), "les coulées d'Aethéria sont ôtées"); assert_eq!(garde(&e, pose), by_name("stone"), "le bloc posé reste");
+}
+
+#[test]
+fn chaque_pont_relie_la_ville_et_son_territoire_de_plain_pied() {
+    // On marche de la ville jusqu'au territoire par le milieu du pont : jamais plus d'un bloc à franchir d'un pas à l'autre
+    // (avant, le pont sortait de la falaise de la ville seize à trente-deux blocs sous la terrasse).
+    let g = WorldGen::new(SEED); let c = DIMS[0].center; let mut cache = std::collections::HashMap::new();
+    let mut at = |x: i32, y: i32, z: i32| -> Id { let (wx, wz) = (c[0] + x, c[1] + z); let v = cache.entry((wx.div_euclid(32), wz.div_euclid(32))).or_insert_with(|| g.gen_world(wx.div_euclid(32), wz.div_euclid(32))); v[idx(wx.rem_euclid(32) as usize, y as usize, wz.rem_euclid(32) as usize)] };
+    for k in 0..4 {
+        let (s0, s1) = (ae::bridge_begin(k), ae::bridge_end(k)); let a = ae::bridge_pt(k, s0 - 10, 0); let mut y = ae::capital_top(a[0] as f64 + 0.5, a[1] as f64 + 0.5).unwrap().0.floor() as i32 + 1;
+        for s in s0 - 10..=s1 + 10 { let p = ae::bridge_pt(k, s, 0);
+            let verre = by_name("aether_glass").unwrap(); /* la barrière de la porte, que la campagne ouvre */ let ok = |yy: i32, at: &mut dyn FnMut(i32, i32, i32) -> Id| { let b = at(p[0], yy - 1, p[1]); let libre = |q: Id| !is_solid(q) || q == verre; b != 0 && is_solid(b) && b != verre && libre(at(p[0], yy, p[1])) && libre(at(p[0], yy + 1, p[1])) };
+            let n = [y, y + 1, y - 1].into_iter().find(|yy| ok(*yy, &mut at));
+            assert!(n.is_some(), "pont {k} ({}) : pas de passage à {s} (de {s0} à {s1}) depuis la hauteur {y}", ae::LANDS[k].0); y = n.unwrap(); }
+    }
 }
