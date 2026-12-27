@@ -486,7 +486,7 @@ fn capture(a: &[String]) {
     let (eye, look) = ([n(1, -38.5), n(2, 51.4), n(3, 0.5)], [n(4, -20.0), n(5, 52.0), n(6, -30.0)]);
     let (radius, w, h, shadow) = (n(8, 6.0) as i32, n(9, 1280.0) as u32, n(10, 720.0) as u32, n(11, 2048.0) as u32);
     let md = Models::build(); let scene = a.get(12).cloned().unwrap_or_default();
-    let mut g = pollster::block_on(gpu::Gpu::new(None, w, h, gpu::Options { shadow, fallback: true, hole: (radius as f32 - 0.6) * 32.0, cascades: if scene == "ultra" || scene.starts_with("aeth_") { gpu::CASCADES_ULTRA } else { gpu::CASCADES }, q: match scene.as_str() { "minimale" => quality(0).2, "basse" => quality(1).2, "eau_ultra" => quality(4).2, _ => gpu::FULL } }, &md));
+    let mut g = pollster::block_on(gpu::Gpu::new(None, w, h, gpu::Options { shadow, fallback: true, hole: (radius as f32 - 0.6) * 32.0, cascades: if scene == "ultra" || scene.starts_with("aeth_") { gpu::CASCADES_ULTRA } else { gpu::CASCADES }, q: match scene.as_str() { "minimale" => quality(0).2, "basse" => quality(1).2, "eau_ultra" | "plat_reflet" => quality(4).2, _ => gpu::FULL } }, &md));
     let seed = if scene.starts_with("plat") { alw_core::gen::FLAT | 1 } else { SEED }; let mut s = Session::new(seed, &(if scene == "ultra" || scene.starts_with("aeth_") { Preset { radius, ..ULTRA } } else { Preset { radius, lod1: 2.3, lod2: 4.6 } }), 4, [eye[0], eye[1] - 1.62, eye[2]]); s.hour = n(7, 16.4); s.player.fly = true; s.give_kit(); // les captures gardent l'ancien équipement
     let pump = |s: &mut Session, g: &mut gpu::Gpu| loop { let (b, f) = s.sync(); for c in b { g.upload(c); } for k in f { g.forget(k); } if s.world.waiting() == 0 { break; } std::thread::sleep(std::time::Duration::from_millis(5)); };
     let t0 = Instant::now(); pump(&mut s, &mut g); println!("{} chunks chargés en {:.1} s", s.world.loaded(), t0.elapsed().as_secs_f64());
@@ -1015,6 +1015,20 @@ fn capture(a: &[String]) {
     }
     if scene == "creatif" || scene == "roches" { s.set_creative(true); s.inv_open = true; s.tab = if scene == "roches" { 2 } else { 5 } /* Mobilier */; s.tick(0.0, none, Actions::default()); }
     if scene == "pluie" { s.weather.snap(Kind::Pluie); s.sel = 8; println!("pluie : couvert {}", s.covered(s.eye)); } if scene == "brume" { s.weather.snap(Kind::Brouillard); s.sel = 8; }
+    if scene == "plat_reflet" {
+        // Un bassin et, de l'autre côté, un mur de briques à bandeau rouge et des piliers de chêne : ils doivent se
+        // refléter dans l'eau (vrais reflets, Ultra).
+        let id = |n: &str| alw_core::blocks::by_name(n).unwrap_or(0); s.wild.all.clear(); s.horde.foes.clear(); s.third = false; s.sel = 8; s.hour = 10.0; s.player.fly = true;
+        let fy = alw_core::gen::FLAT_Y; let (x0, z0) = (-48, -36); let mut e = Vec::new();
+        for x in x0..x0 + 16 { for z in z0..z0 + 14 { for y in fy - 1..=fy { e.push((x, y, z, alw_core::blocks::B::WATER)); } } }
+        for x in x0..x0 + 16 { for y in fy + 1..fy + 4 { e.push((x, y, z0 + 14, id(if y == fy + 2 { "wool_red" } else { "stone_bricks" }))); } }
+        for x in [x0 + 2, x0 + 7, x0 + 12] { for y in fy + 1..fy + 7 { e.push((x, y, z0 + 13, id("oak_log"))); } }
+        s.world.edit_many(&e); pump(&mut s, &mut g);
+        let ey = fy as f64 + 3.2; let e = [x0 as f64 + 8.0, ey, z0 as f64 - 1.5]; let d = view::norm([0.0, -0.32, 1.0]);
+        for _ in 0..30 { s.player.p = [e[0], e[1] - 1.62, e[2]]; s.player.yaw = d[0].atan2(d[2]); s.player.pitch = d[1].asin(); s.tick(1.0 / 60.0, none, Actions::default()); }
+        pump(&mut s, &mut g); g.settle(); pump(&mut s, &mut g); s.player.p = [e[0], e[1] - 1.62, e[2]]; s.tick(0.0, none, Actions::default());
+        println!("plat_reflet : plan d'eau {:?}", alw_core::reflet::plan_d_eau(&s.world, s.eye, s.look));
+    }
     if scene == "particules" {
         // Un feu de camp qui fume et crache ses braises, et un bloc de pierre qui vient de céder : ses éclats en l'air.
         let id = |n: &str| alw_core::blocks::by_name(n).unwrap_or(0); s.wild.all.clear(); s.horde.foes.clear(); s.third = false; s.sel = 8; s.hour = 17.5; s.player.fly = true;

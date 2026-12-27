@@ -82,9 +82,9 @@ impl Particules {
         }
         for k in 0..self.feux.len() {
             let (c, cheminee) = self.feux[k]; let haut = c[1] as f64 + if cheminee { 1.05 } else { 0.6 };
-            if self.rng.next() < dt * 9.0 { let p = [c[0] as f64 + self.r(0.3, 0.7), haut, c[2] as f64 + self.r(0.3, 0.7)];
-                let (vie, t, tour) = (self.r(3.5, 6.5), self.r(0.22, 0.38) as f32, self.r(0.0, 6.28) as f32); let g = self.r(0.32, 0.45) as f32;
-                let v = [vent * 0.3 + self.r(-0.1, 0.1), self.r(0.6, 1.0), self.r(-0.1, 0.1)]; self.pousse(Particule { p, v, age: 0.0, vie, taille: t, couleur: [g, g, g * 1.03, 0.35], sorte: Sorte::Fumee, tour }); }
+            if self.rng.next() < dt * 14.0 { let p = [c[0] as f64 + self.r(0.3, 0.7), haut, c[2] as f64 + self.r(0.3, 0.7)];
+                let (vie, t, tour) = (self.r(3.5, 6.5), self.r(0.3, 0.5) as f32, self.r(0.0, 6.28) as f32); let g = self.r(0.36, 0.5) as f32;
+                let v = [vent * 0.3 + self.r(-0.1, 0.1), self.r(0.6, 1.0), self.r(-0.1, 0.1)]; self.pousse(Particule { p, v, age: 0.0, vie, taille: t, couleur: [g, g, g * 1.03, 0.6], sorte: Sorte::Fumee, tour }); }
             if !cheminee && self.rng.next() < dt * (2.5 + 2.5 * nuit) { let p = [c[0] as f64 + self.r(0.35, 0.65), haut, c[2] as f64 + self.r(0.35, 0.65)];
                 let vie = self.r(1.0, 2.2); let v = [self.r(-0.3, 0.3), self.r(1.2, 2.4), self.r(-0.3, 0.3)];
                 self.pousse(Particule { p, v, age: 0.0, vie, taille: 0.035, couleur: [1.0, 0.45, 0.1, 1.0], sorte: Sorte::Braise, tour: 0.0 }); }

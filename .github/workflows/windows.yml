@@ -62,6 +62,7 @@ jobs:
           shot spawn -38.5 53 0.5 -20 52 -30 16.4 6 1280 720 2048
           shot eau -62 47 -55 -54 42 -51 16.4 5 1280 720 2048
           shot eau_ultra -62 47 -55 -54 42 -51 16.4 5 1280 720 2048 eau_ultra
+          shot plat_reflet -38.5 53 0.5 -20 52 -30 16.4 3 1280 720 2048 plat_reflet
           shot jeu -38.5 52.5 0.5 -36 50 3 16.4 4 1280 720 2048 jeu
           for sc in tiers bras inv creatif roches menu brume faune; do shot $sc -38.5 53 0.5 -20 52 -30 16.4 4 1280 720 2048 $sc; done
           shot particules -38.5 53 0.5 -20 52 -30 16.4 4 1280 720 2048 particules

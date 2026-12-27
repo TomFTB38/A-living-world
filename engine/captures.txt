@@ -1,1 +1,1 @@
-spawn jeu particules eau eau_ultra
+spawn particules plat_reflet
