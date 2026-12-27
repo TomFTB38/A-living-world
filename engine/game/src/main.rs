@@ -146,11 +146,11 @@ fn seed_of(t: &str) -> i32 {
 /// coûteux. Basse et Moyenne font tourner le jeu sur un portable ordinaire ; Haute et Ultra sont l'image complète.
 fn quality(q: usize) -> (Preset, u32, gpu::Quality, [f64; 3]) {
     match q {
-        0 => (MINIMAL, 1024, gpu::Quality { scale: 0.6, max_h: 600, ssao: false, volume: false, deco_shadow: false, steps: [1, 6, 12], tex: 128 }, gpu::CASCADES),
-        1 => (LOW, 1536, gpu::Quality { scale: 0.67, max_h: 720, ssao: false, volume: false, deco_shadow: false, steps: [1, 4, 8], tex: 128 }, gpu::CASCADES),
-        2 => (MEDIUM, 2048, gpu::Quality { scale: 0.85, max_h: 1080, ssao: true, volume: false, deco_shadow: true, steps: [1, 3, 6], tex: 256 }, gpu::CASCADES),
+        0 => (MINIMAL, 1024, gpu::Quality { scale: 0.6, max_h: 600, ssao: false, volume: false, deco_shadow: false, steps: [1, 6, 12], tex: 128, tier: 0 }, gpu::CASCADES),
+        1 => (LOW, 1536, gpu::Quality { scale: 0.67, max_h: 720, ssao: false, volume: false, deco_shadow: false, steps: [1, 4, 8], tex: 128, tier: 1 }, gpu::CASCADES),
+        2 => (MEDIUM, 2048, gpu::Quality { scale: 0.85, max_h: 1080, ssao: true, volume: false, deco_shadow: true, steps: [1, 3, 6], tex: 256, tier: 2 }, gpu::CASCADES),
         3 => (HIGH, 4096, gpu::FULL, gpu::CASCADES),
-        _ => (ULTRA, 6144, gpu::FULL, gpu::CASCADES_ULTRA),
+        _ => (ULTRA, 6144, gpu::Quality { tier: 4, ..gpu::FULL }, gpu::CASCADES_ULTRA),
     }
 }
 /// Au tout premier lancement (pas encore de réglages) : la qualité selon la carte graphique. Une carte dédiée a la

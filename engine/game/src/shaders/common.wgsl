@@ -5,7 +5,7 @@ struct F {
   mask: array<vec4f, 21>,
 };
 // cascade.w Aethéria (0 à 1) · cam.w temps · sun.w exposition · sun_col.w couverture nuageuse · top.w texel d'ombre · hor.w nuit · ground.w brume
-// jit.xy gigue · jit.zw taille · misc : image, voile, (plus lu), remise à zéro du TAA
+// jit.xy gigue · jit.zw taille · misc : image, voile, palier des effets (0 Minimale … 3 Haute, 4 Ultra), remise à zéro du TAA
 // mask[0].xy : premier chunk de la grille des chunks chargés (40 × 40) ; puis 20 bits par nombre, un par chunk
 // weather : densification de la brume, pluie, luminosité choisie par le joueur, sous l'eau
 // extra.x : lucioles · extra.y : nombre de lumières colorées (position, couleur) · extra.z : neige · extra.w : phase de la lune
@@ -18,6 +18,7 @@ struct F {
 @group(0) @binding(5) var s_clamp: sampler;
 
 fn sat(x: f32) -> f32 { return clamp(x, 0.0, 1.0); }
+fn tier() -> i32 { return i32(u.misc.z + 0.5); }
 fn ign(p: vec2f) -> f32 { return fract(52.9829189 * fract(dot(p, vec2f(0.06711056, 0.00583715)))); }
 fn hash13(q: vec3f) -> f32 { var p = fract(q * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 fn noise(p: vec3f) -> f32 { return textureSampleLevel(t_noise, s_rep, p, 0.0).r; }
@@ -35,6 +36,20 @@ fn shadow_at(wp: vec3f, n: vec3f, dist: f32, fc: vec2f, samples: i32) -> f32 {
   let a = ign(fc) * 6.283; let ca = cos(a); let sa = sin(a); var sum = 0.0;
   var rad = u.top.w * 1.2; if (c == 0) { rad = u.top.w * 2.6; } else if (c == 1) { rad = u.top.w * 1.8; }
   var vogel = array<vec2f, 8>(vec2f(0.177, 0.0), vec2f(-0.25, 0.228), vec2f(0.04, -0.446), vec2f(0.336, 0.391), vec2f(-0.578, -0.137), vec2f(0.569, -0.285), vec2f(-0.232, 0.649), vec2f(-0.301, -0.667));
+  // Ombres douces à pénombre variable (Haute, Ultra) : on cherche d'abord ce qui fait ombre autour du point ; plus il est loin
+  // au-dessus, plus le bord s'élargit (le pied d'un arbre a une ombre nette, sa cime une ombre floue), comme sous un vrai soleil.
+  if (samples >= 8 && tier() >= 3) {
+    let size = vec2f(textureDimensions(t_shadow)); var bz = 0.0; var bn = 0.0;
+    for (var i = 0; i < 8; i++) {
+      let v = vogel[i]; let o = vec2f(v.x * ca - v.y * sa, v.x * sa + v.y * ca) * rad * 5.0;
+      let q = clamp(vec2i((s.xy + o) * size), vec2i(0), vec2i(size) - vec2i(1)); let z = textureLoad(t_shadow, q, c, 0);
+      if (z < s.z - 0.00004) { bz += z; bn += 1.0; }
+    }
+    if (bn > 0.0) {
+      let gap = (s.z - bz / bn) * 840.0; let extent = 2.0 * max(u.cascade[c], 1.0);
+      rad = clamp(gap * 0.022 / extent, rad, rad * 7.0);
+    }
+  }
   for (var i = 0; i < samples; i++) {
     let v = vogel[i]; let o = vec2f(v.x * ca - v.y * sa, v.x * sa + v.y * ca) * rad;
     sum += textureSampleCompareLevel(t_shadow, s_cmp, s.xy + o, c, s.z);
@@ -42,6 +57,34 @@ fn shadow_at(wp: vec3f, n: vec3f, dist: f32, fc: vec2f, samples: i32) -> f32 {
   let sh = sum / f32(samples);
   if (c == 2) { return mix(1.0, sh, sat((u.cascade.z - dist) / (u.cascade.z * 0.15))); }
   return sh;
+}
+fn light_thickness(wp: vec3f, dist: f32) -> f32 {
+  let c = cascade_of(dist); if (c > 2) { return 0.5; }
+  let s = shadow_coord(u.shadow_vp[c] * vec4f(wp, 1.0)); if (s.x < 0.002 || s.y < 0.002 || s.x > 0.998 || s.y > 0.998) { return 0.5; }
+  let size = vec2f(textureDimensions(t_shadow)); let z = textureLoad(t_shadow, clamp(vec2i(s.xy * size), vec2i(0), vec2i(size) - vec2i(1)), c, 0);
+  return max(s.z - z, 0.0) * 840.0;
+}
+/// Le ciel en grande gamme dynamique sert d'environnement (comme une image HDRI, mais calculée à chaque image : il suit
+/// l'heure, la météo, Aethéria). La lumière diffuse : le ciel moyenné sur l'hémisphère tourné vers la normale.
+fn sky_irradiance(n: vec3f) -> vec3f {
+  let t = normalize(select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(n.y) > 0.9) - n * dot(n, select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(n.y) > 0.9)));
+  let b = cross(n, t); var acc = sky_color(n) * 0.36;
+  acc += (sky_color(normalize(n + t * 0.9)) + sky_color(normalize(n - t * 0.9)) + sky_color(normalize(n + b * 0.9)) + sky_color(normalize(n - b * 0.9))) * 0.16;
+  return acc;
+}
+/// Le reflet de l'environnement, flou selon la rugosité : quelques directions autour du rayon réfléchi.
+fn sky_reflect(r: vec3f, rough: f32, fc: vec2f) -> vec3f {
+  let a = ign(fc) * 6.283; let up = select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(r.y) > 0.9); let t = normalize(cross(up, r)); let b = cross(r, t);
+  let s = rough * rough * 0.9; var acc = sky_color(r) * 0.4;
+  for (var k = 0; k < 3; k++) { let ang = a + f32(k) * 2.094; acc += sky_color(normalize(r + (t * cos(ang) + b * sin(ang)) * s)) * 0.2; }
+  return acc;
+}
+/// GGX : la tache de lumière du soleil selon la rugosité (distribution de Trowbridge-Reitz, visibilité de Smith, Fresnel de Schlick).
+fn ggx(n: vec3f, v: vec3f, l: vec3f, rough: f32, f0: f32) -> f32 {
+  let h = normalize(l + v); let nh = sat(dot(n, h)); let nv = max(dot(n, v), 1e-3); let nl = sat(dot(n, l)); let vh = sat(dot(v, h));
+  let a = max(rough * rough, 0.02); let a2 = a * a; let dd = nh * nh * (a2 - 1.0) + 1.0; let D = a2 / (3.14159 * dd * dd);
+  let k = a * 0.5; let vis = 1.0 / ((nv * (1.0 - k) + k) * (nl * (1.0 - k) + k)) * 0.25; let F = f0 + (1.0 - f0) * pow(1.0 - vh, 5.0);
+  return min(D * vis * F * nl, 40.0);
 }
 fn cloud_shade(wp: vec3f) -> f32 {
   let k = u.sun_col.w; if (k <= 0.0) { return 1.0; }

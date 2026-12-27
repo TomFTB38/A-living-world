@@ -77,6 +77,15 @@ fn loaded_at(p: vec3f) -> bool {
       alb = mix(alb, vec3f(0.82, 0.86, 0.92), m2);
     }
     let d = m.xy * 2.0 - 1.0; if (!held) { nn = normalize(n + (tt * d.x + bb * d.y) * 0.9); } rough = m.b;
+    if (!held && tier() >= 2) {
+      // Bruit procédural à grande échelle : chaque pan de terrain a sa nuance (la répétition des textures ne se voit plus de
+      // loin), et la rugosité varie d'un endroit à l'autre (pierre polie par endroits, plus râpeuse ailleurs).
+      let big = noise(i.w * 0.021) * 0.65 + noise(i.w * 0.083 + vec3f(2.7)) * 0.35;
+      alb *= 0.9 + 0.2 * big; rough = clamp(rough * (0.82 + 0.36 * noise(i.w * 0.31 + vec3f(9.1))), 0.05, 1.0);
+      // Sous la pluie, ce qui est à ciel ouvert se mouille : plus sombre et plus lisse (il prend les reflets du ciel).
+      let wet = u.weather.y * smoothstep(0.75, 0.95, i.lit.y) * select(0.55, 1.0, n.y > 0.5) * (0.7 + 0.3 * big);
+      alb *= 1.0 - 0.28 * wet; rough = mix(rough, 0.12, wet * 0.85);
+    }
     if (kind == 1) { trans = 1.0; rough = 0.5; alb = mix(vec3f(dot(alb, vec3f(0.3, 0.6, 0.1))), alb, 0.8) * vec3f(0.74, 0.8, 0.74); } // feuillage au soleil : vert profond, pas jaune fluo
     if ((layer0 < 4 || kind == 1 || (layer0 < 8 && n.y < 0.5)) && !held) { /* herbe et feuillage : grandes taches de teinte, comme une vraie prairie, et un vert olive plutôt que citron */
       let mv = noise(i.w * 0.043) * 0.62 + noise(i.w * 0.16 + vec3f(5.3)) * 0.38;

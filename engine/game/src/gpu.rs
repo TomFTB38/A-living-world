@@ -17,9 +17,9 @@ pub struct Options { pub shadow: u32, pub fallback: bool, pub hole: f32, pub cas
 /// Ce que coûte une image : la résolution de rendu (le reste de l'image est agrandi et affiné à la fin), l'occlusion
 /// ambiante, la brume éclairée, les ombres des petites plantes, le rythme des cascades d'ombre lointaines.
 #[derive(Clone, Copy, Debug)]
-pub struct Quality { pub scale: f32, /** hauteur de rendu maximale (0 : aucune) : un écran Retina ou 4K n'écrase pas une petite puce */ pub max_h: u32, pub ssao: bool, pub volume: bool, pub deco_shadow: bool, pub steps: [u64; 3], /** pixels par bloc des matières (256 : 320 Mo ; 128 : 80 Mo) */ pub tex: usize }
+pub struct Quality { pub scale: f32, /** hauteur de rendu maximale (0 : aucune) : un écran Retina ou 4K n'écrase pas une petite puce */ pub max_h: u32, pub ssao: bool, pub volume: bool, pub deco_shadow: bool, pub steps: [u64; 3], /** pixels par bloc des matières (256 : 320 Mo ; 128 : 80 Mo) */ pub tex: usize , /** le palier des effets (0 Minimale … 3 Haute, 4 Ultra) : les shaders s'en servent */ pub tier: u8 }
 /// Tout, à pleine résolution (les captures, le Haut, l'Ultra).
-pub const FULL: Quality = Quality { scale: 1.0, max_h: 0, ssao: true, volume: true, deco_shadow: true, steps: [1, 2, 4], tex: 256 };
+pub const FULL: Quality = Quality { scale: 1.0, max_h: 0, ssao: true, volume: true, deco_shadow: true, steps: [1, 2, 4], tex: 256, tier: 3 };
 struct Part { buf: wgpu::Buffer, indices: u32 }
 struct ChunkGpu { opaque: Option<Part>, deco: Option<Part>, water: Option<Part>, slot: u64, min: [f32; 3], max: [f32; 3], c: [f32; 2] }
 struct Far { part: Part, slot: u64 }
@@ -89,7 +89,7 @@ fn targets(d: &wgpu::Device, p: &Pipes, w: u32, h: u32) -> Targets {
     let b_taa = [tex_bind(d, &p.taa.layout, &[&comp.view, &hist[1].view, &dp.view, &l.view]), tex_bind(d, &p.taa.layout, &[&comp.view, &hist[0].view, &dp.view, &l.view])];
     let b_first = [tex_bind(d, &p.first.layout, &[&hist[0].view]), tex_bind(d, &p.first.layout, &[&hist[1].view])];
     let b_down = (1..5).map(|i| tex_bind(d, &p.down.layout, &[&bloom[i - 1].view])).collect(); let b_up = (1..5).map(|i| tex_bind(d, &p.up.layout, &[&bloom[i].view])).collect();
-    let b_last = [tex_bind(d, &p.last.layout, &[&hist[0].view, &bloom[0].view]), tex_bind(d, &p.last.layout, &[&hist[1].view, &bloom[0].view])];
+    let b_last = [tex_bind(d, &p.last.layout, &[&hist[0].view, &bloom[0].view, &dp.view]), tex_bind(d, &p.last.layout, &[&hist[1].view, &bloom[0].view, &dp.view])];
     Targets { a, n, l, d: dp, d2, hdr, scene, ao, ao2, vol, cl, comp, hist, bloom, b_ssao, b_blur_h, b_blur_v, b_light, b_vol, b_water, b_comp, b_taa, b_first, b_down, b_up, b_last }
 }
 fn clear_color(v: &wgpu::TextureView, load: wgpu::LoadOp<wgpu::Color>) -> Option<wgpu::RenderPassColorAttachment<'_>> { Some(wgpu::RenderPassColorAttachment { view: v, resolve_target: None, ops: wgpu::Operations { load, store: wgpu::StoreOp::Store } }) }
@@ -236,7 +236,7 @@ impl Gpu {
             light: full(include_str!("shaders/light.wgsl"), "TTTDT", "fs_light", HDR, None), clouds, volume: full(include_str!("shaders/volume.wgsl"), "D", "fs_volume", HDR, None),
             compose: full(include_str!("shaders/compose.wgsl"), "TTTD", "fs_compose", HDR, None), taa: full(include_str!("shaders/taa.wgsl"), "TTDT", "fs_taa", HDR, None),
             first: full(bloom, "T", "fs_first", HDR, None), down: full(bloom, "T", "fs_down", HDR, None), up: full(bloom, "T", "fs_up", HDR, add),
-            last: full(include_str!("shaders/final.wgsl"), "TT", "fs_final", format, None) };
+            last: full(include_str!("shaders/final.wgsl"), "TTD", "fs_final", format, None) };
         let (iw, ih) = inner(config.width, config.height, &o.q); let t = targets(d, &p, iw, ih);
         let actor_vb = d.create_buffer_init(&BufferInitDescriptor { label: Some("modèles"), contents: &models.data, usage: wgpu::BufferUsages::VERTEX });
         let actor_inst = d.create_buffer(&wgpu::BufferDescriptor { label: Some("morceaux"), size: MAX_ACTORS * 80, usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
@@ -332,7 +332,7 @@ impl Gpu {
         // Constantes de l'image
         let ivp = view::invert(vp); let ip = view::invert(proj); let mut u: Vec<f32> = Vec::with_capacity(FLOATS);
         for m in [vp, &ivp, &self.prev_vp, view_m, proj, &ip, &self.shadow_vp[0], &self.shadow_vp[1], &self.shadow_vp[2]] { u.extend_from_slice(m); }
-        u.extend_from_slice(&[self.cascades[0] as f32, self.cascades[1] as f32, self.cascades[2] as f32, env.aeth, eye[0] as f32, eye[1] as f32, eye[2] as f32, time as f32, s.dir[0], s.dir[1], s.dir[2], s.exposure, s.col[0], s.col[1], s.col[2], env.cloud, s.top[0], s.top[1], s.top[2], 1.0 / self.shadow_size as f32, s.hor[0], s.hor[1], s.hor[2], s.night, s.ground[0], s.ground[1], s.ground[2], 0.0048, jit[0], jit[1], w, h, (fr % 64) as f32, env.mist, self.hole, if self.reset { 1.0 } else { 0.0 }, aim.map_or(0.0, |a| a.0[0] as f32), aim.map_or(0.0, |a| a.0[1] as f32), aim.map_or(0.0, |a| a.0[2] as f32), aim.map_or(0.0, |a| a.1), ghost.map_or(0.0, |g| g.0[0] as f32), ghost.map_or(0.0, |g| g.0[1] as f32), ghost.map_or(0.0, |g| g.0[2] as f32), ghost.map_or(0.0, |g| g.1 as u8 as f32), env.fog_k, env.rain, env.bright, env.under as u8 as f32, env.flies, self.lights.len().min(LIGHTS) as f32, env.snow, env.moon, env.valley, env.aurora, env.cave, env.rainbow]);
+        u.extend_from_slice(&[self.cascades[0] as f32, self.cascades[1] as f32, self.cascades[2] as f32, env.aeth, eye[0] as f32, eye[1] as f32, eye[2] as f32, time as f32, s.dir[0], s.dir[1], s.dir[2], s.exposure, s.col[0], s.col[1], s.col[2], env.cloud, s.top[0], s.top[1], s.top[2], 1.0 / self.shadow_size as f32, s.hor[0], s.hor[1], s.hor[2], s.night, s.ground[0], s.ground[1], s.ground[2], 0.0048, jit[0], jit[1], w, h, (fr % 64) as f32, env.mist, self.q.tier as f32, if self.reset { 1.0 } else { 0.0 }, aim.map_or(0.0, |a| a.0[0] as f32), aim.map_or(0.0, |a| a.0[1] as f32), aim.map_or(0.0, |a| a.0[2] as f32), aim.map_or(0.0, |a| a.1), ghost.map_or(0.0, |g| g.0[0] as f32), ghost.map_or(0.0, |g| g.0[1] as f32), ghost.map_or(0.0, |g| g.0[2] as f32), ghost.map_or(0.0, |g| g.1 as u8 as f32), env.fog_k, env.rain, env.bright, env.under as u8 as f32, env.flies, self.lights.len().min(LIGHTS) as f32, env.snow, env.moon, env.valley, env.aurora, env.cave, env.rainbow]);
         for k in 0..LIGHTS { let (p, c) = self.lights.get(k).copied().unwrap_or(([0.0; 4], [0.0; 3])); u.extend_from_slice(&[p[0], p[1], p[2], p[3], c[0], c[1], c[2], 0.0]); }
         // Forme de l'aperçu de pose : deux boîtes au plus, relatives à sa case (un cube plein par défaut).
         for k in 0..2 { let b = gbox.get(k).copied().unwrap_or(if k == 0 { [0.0, 0.0, 0.0, 1.0, 1.0, 1.0] } else { [0.0; 6] }); u.extend_from_slice(&[b[0] as f32, b[1] as f32, b[2] as f32, 0.0, b[3] as f32, b[4] as f32, b[5] as f32, 0.0]); }

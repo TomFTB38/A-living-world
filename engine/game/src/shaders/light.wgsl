@@ -19,9 +19,19 @@
   let nol = dot(n, u.sun.xyz); let wrp = select(sat(nol), sat((nol + 0.45) / 1.45), trans > 0.0);
   let direct = u.sun_col.rgb * wrp * sh * 1.08;
   let back = pow(sat(dot(vv, u.sun.xyz)), 5.0) * trans;
-  let bl = u.sun_col.rgb * alb * vec3f(1.1, 1.3, 0.7) * back * sh * 0.55;
+  var bl = u.sun_col.rgb * alb * vec3f(1.1, 1.3, 0.7) * back * sh * 0.55;
+  // Diffusion sous la surface (Haute, Ultra) : le soleil traverse les feuilles, d'autant mieux qu'elles sont minces de ce côté ;
+  // vues à contre-jour, elles s'allument d'un vert-jaune chaud au lieu de rester sombres.
+  if (trans > 0.0 && tier() >= 3) {
+    let thick = light_thickness(wp - n * 0.05, dist); let through = exp(-thick * 0.9);
+    let phase = 0.25 + 1.2 * pow(sat(dot(vv, u.sun.xyz)), 4.0);
+    bl = u.sun_col.rgb * alb * vec3f(1.1, 1.3, 0.7) * through * phase * cloud_shade(wp) * 0.5 * trans + bl * 0.4;
+  }
   let sky2 = sky_l * sky_l * (3.0 - 2.0 * sky_l); let vis = vao * ss * mix(0.85, 1.0, vao);
-  let ae = u.cascade.w; let sky_amb = mix(u.ground.rgb * 0.9, mix(u.hor.rgb, u.top.rgb, 0.4) * mix(vec3f(1.0, 0.95, 0.82), vec3f(1.0, 0.97, 0.9), ae) * 0.78, n.y * 0.5 + 0.5) * (1.0 + 0.15 * ae); /* Aethéria : le ciel d'Éther éclaire davantage les ombres, d'une lueur moins dorée */
+  let ae = u.cascade.w; var sky_amb = mix(u.ground.rgb * 0.9, mix(u.hor.rgb, u.top.rgb, 0.4) * mix(vec3f(1.0, 0.95, 0.82), vec3f(1.0, 0.97, 0.9), ae) * 0.78, n.y * 0.5 + 0.5) * (1.0 + 0.15 * ae);
+  // Le ciel comme environnement (Moyenne et au-delà) : la lumière diffuse vient de tout le ciel tel qu'il est (plus chaude du
+  // côté du couchant, bleue du côté opposé), pas d'une moyenne de deux couleurs.
+  if (tier() >= 2) { let irr = sky_irradiance(n) * mix(vec3f(1.0, 0.95, 0.82), vec3f(1.0, 0.97, 0.9), ae) * 0.78 * (1.0 + 0.15 * ae); sky_amb = mix(sky_amb, mix(u.ground.rgb * 0.9, irr, sat(n.y * 0.6 + 0.6)), 0.75); } /* Aethéria : le ciel d'Éther éclaire davantage les ombres, d'une lueur moins dorée */
   let canopy = vec3f(0.27, 0.36, 0.13) * mix(1.0, 0.5, n.y * 0.5 + 0.5);
   let amb = mix(canopy * 1.75, sky_amb, sky2 * 0.8 + 0.2) * (0.6 + 0.4 * sky_l) * vis * 0.82; /* moins d'ambiance : les ombres ont du corps */
   // Sous terre : l'ambiance du ciel s'éteint là où il ne parvient pas ; reste une pénombre froide qui garde la roche lisible,
@@ -45,7 +55,15 @@
   var c = alb * (direct + amb_c + bounce + blkc + glow * 3.2 * vao) + bl;
   let hv = normalize(u.sun.xyz - vv); let nh = sat(dot(n, hv));
   let fres = 0.04 + 0.96 * pow(1.0 - sat(dot(n, -vv)), 5.0);
-  c += u.sun_col.rgb * pow(nh, mix(140.0, 10.0, rough)) * (1.0 - rough) * (1.0 - rough) * 1.6 * sh * sat(nol) * (0.4 + fres);
-  c += sky_amb * fres * (1.0 - rough) * 0.35 * vis * sky2; /* reflet du ciel sur ce qui est lisse, aux angles rasants */
+  if (tier() >= 2) {
+    // Matière selon sa rugosité : la tache du soleil (GGX) et le reflet flou du ciel, d'autant plus net que la surface est lisse.
+    c += u.sun_col.rgb * ggx(n, -vv, u.sun.xyz, max(rough, 0.08), 0.04) * sh * 0.9;
+    let fr = 0.04 + 0.96 * pow(1.0 - sat(dot(n, -vv)), 5.0) * (1.0 - rough * 0.7);
+    var r = reflect(vv, n); r.y = max(r.y, -0.2);
+    c += sky_reflect(r, rough, i.pos.xy) * fr * (1.0 - rough * 0.75) * 0.55 * vis * sky2 * (1.0 - cave);
+  } else {
+    c += u.sun_col.rgb * pow(nh, mix(140.0, 10.0, rough)) * (1.0 - rough) * (1.0 - rough) * 1.6 * sh * sat(nol) * (0.4 + fres);
+    c += sky_amb * fres * (1.0 - rough) * 0.35 * vis * sky2; /* reflet du ciel sur ce qui est lisse, aux angles rasants */
+  }
   return vec4f(c, 1.0);
 }
