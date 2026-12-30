@@ -26,13 +26,15 @@ fn coup_lourd() {
     // La bête est tenue en place devant soi : on mesure les coups, pas la poursuite.
     let aim = move |s: &mut Session| { if let Some(b) = s.wild.all.iter_mut().find(|c| c.kind == Kind::Boar) { b.p = [0.5, y as f64, 2.4]; } look_at(s, [0.5, y as f64 + 0.4, 2.4]); };
     aim(&mut s); s.tick(0.0, none(), Actions::default()); assert!(s.prey.is_some(), "le sanglier est visé"); let h0 = hp(&s); let st0 = s.stamina;
-    s.tick(DT, none(), Actions { mine: true, ..Default::default() }); let light = h0 - hp(&s); assert!(light > 0.5, "un coup tout de suite au clic : {light}"); let cost_light = st0 - s.stamina;
-    // On garde le bouton : rien de plus jusqu'à la charge pleine, puis un coup bien plus fort.
+    // un clic : le coup part après sa courte préparation (pas au clic), l'arme balaie, la bête est touchée
+    s.tick(DT, none(), Actions { mine: true, ..Default::default() }); assert_eq!(hp(&s), h0, "rien au clic : la préparation d'abord");
+    for _ in 0..30 { aim(&mut s); s.tick(DT, none(), Actions::default()); } let light = h0 - hp(&s); assert!(light > 0.5, "le coup léger a porté : {light}"); let cost_light = st0 - s.stamina;
+    // On garde le bouton : la préparation devient une charge, rien ne part avant qu'elle soit pleine, puis un coup bien plus fort.
     let (h1, st1) = (hp(&s), s.stamina); let mut t = 0.0;
     while t < HEAVY_T - 0.1 { aim(&mut s); s.tick(DT, none(), Actions { mine: true, ..Default::default() }); t += DT; } assert_eq!(hp(&s), h1, "pas de coup pendant la charge"); assert!(s.charge > 0.5);
-    while t < HEAVY_T + 0.1 { aim(&mut s); s.tick(DT, none(), Actions { mine: true, ..Default::default() }); t += DT; }
+    while t < HEAVY_T + 0.45 { aim(&mut s); s.tick(DT, none(), Actions { mine: true, ..Default::default() }); t += DT; }
     let heavy = h1 - hp(&s); assert!(heavy > light * 1.8, "coup lourd {heavy} contre {light}"); assert!(st1 - s.stamina > cost_light * 1.8, "le coup lourd coûte plus d'endurance");
-    s.tick(DT, none(), Actions::default()); assert!(s.charge < 0.0, "relâcher annule la charge");
+    for _ in 0..40 { s.tick(DT, none(), Actions::default()); } assert!(s.charge < 0.0, "relâché, plus de charge");
 }
 
 #[test]

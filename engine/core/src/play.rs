@@ -340,7 +340,7 @@ impl Session {
         if (dx * self.look[0] + dz * self.look[2]) / d / self.look[0].hypot(self.look[2]).max(0.01) < 0.05 { return n; } // de côté ou de dos : la garde ne couvre pas
         if sh.item == "ether_shield" { return self.ether_block(from, n); }
         let armor = def(sh.item).and_then(|d| d.wear).map_or(0.0, |w| w.armor); self.wear_equip(SLOTS.iter().position(|s| s.0 == crate::data::Slot::Hand).unwrap_or(5), 1);
-        if self.guard_t <= self.parry_t() { if let Some(k) = self.wild.nearest(from) { self.wild.stagger(k, self.player.p, 2.0); } if let Some(k) = self.horde.nearest(from) { self.horde.stagger(k, self.player.p, 2.2); } self.notes.push("Parade !".into()); self.sound.cbt("cbt_parade_parfaite"); self.skills[2] += 0.5; return 0.0; }
+        if self.guard_t <= self.parry_t() { if let Some(k) = self.wild.nearest(from) { self.wild.stagger(k, self.player.p, 2.0); } if let Some(k) = self.horde.nearest(from) { self.horde.stagger(k, self.player.p, 2.2); } self.notes.push("Parade parfaite ! Ripostez !".into()); self.sound.cbt("cbt_parade_parfaite"); self.combat.parade_parfaite(); self.skills[2] += 0.5; return 0.0; }
         let stop = block_share(armor); let cost = n * stop * 0.8; let ok = self.creative || self.stamina >= cost; if !self.creative { self.spend(cost); }
         self.sound.cbt(match sh.item { "wooden_shield" => "cbt_bloc_bois", "steel_shield" => "cbt_bloc_acier", _ => "cbt_bloc_fer" }); n * (1.0 - if ok { stop } else { stop * 0.4 })
     }
@@ -353,29 +353,38 @@ impl Session {
         if self.guard_t <= 0.25 + self.prog.parry() {
             if let Some(k) = self.wild.nearest(from) { self.wild.stagger(k, self.player.p, 3.0); } if let Some(k) = self.horde.nearest(from) { self.horde.stagger(k, self.player.p, 3.0); }
             self.aeth.ether = (self.aeth.ether + 6.0).min(crate::infiltration::ETHER_MAX); self.aeth.riposte = self.elapsed + 1.5; self.camp.flags.insert("aeth_parade".into());
-            self.notes.push("Parade parfaite ! Le halo renvoie le coup ; l'Éther vous revient. Contre-attaquez !".into()); self.sound.cbt("cbt_parade_ether"); self.skills[2] += 0.6; return 0.0; }
+            self.notes.push("Parade parfaite ! Le halo renvoie le coup ; l'Éther vous revient. Contre-attaquez !".into()); self.combat.parade_parfaite(); self.sound.cbt("cbt_parade_ether"); self.skills[2] += 0.6; return 0.0; }
         let cost = n * 0.9; self.sound.cbt("cbt_bloc_ether");
         if self.creative || self.aeth.ether >= cost { if !self.creative { self.aeth.ether -= cost; } return n * 0.1; }
         self.aeth.ether = 0.0; self.aeth.ether_rompu = self.elapsed + 5.0; self.sound.cbt("cbt_surcharge_ether"); self.notes.push("Surcharge ! Le Bouclier d'Éther se rompt : cinq secondes sans protection.".into()); n
     }
-    pub(crate) fn attack(&mut self, heavy: bool) {
-        use crate::session::Prey;
-        let Some(prey) = self.prey.take() else { return }; let tool = self.tool_id(); let (mut dmg, wait) = weapon(tool); self.hit_t = wait;
-        dmg *= skill_bonus(self.skills[2]) * self.prog.melee(); if self.elapsed < self.aeth.riposte { dmg *= 1.5; self.aeth.riposte = 0.0; self.notes.push("Contre-attaque !".into()); self.sound.cbt("cbt_riposte"); } let cost = if heavy { STAMINA_HIT * HEAVY_COST } else { STAMINA_HIT }; if heavy { dmg *= HEAVY_MUL * self.prog.heavy(); }
-        if !self.creative { if self.stamina < cost { dmg *= 0.5; } self.spend(cost); }
-        let (k_arme, ether) = self.tool().map_or(("", false), |t| (t.kind, t.mat.name == "ether")); self.sound.souffle_arme(k_arme, heavy, ether); let tranche = crate::audio::tranchant(k_arme);
+    /// Le coup `coup` arrive sur `prey` (au moment où l'arme la traverse, voir `combat`) : dégâts selon l'arme, le coup, la
+    /// compétence, la riposte ouverte ; le coup de grâce sur une créature sonnée ; son, butin, usure.
+    pub(crate) fn attack_on(&mut self, prey: crate::session::Prey, coup: &crate::combat::Coup) {
+        use crate::session::Prey; let heavy = self.combat.lourd;
+        let tool = self.tool_id(); let (mut dmg, _) = weapon(tool);
+        dmg *= skill_bonus(self.skills[2]) * self.prog.melee() * coup.degats * if heavy { self.prog.heavy() } else { 1.0 };
+        // la riposte : après une esquive ou une parade parfaite (ou la parade du Bouclier d'Éther), le premier coup porte moitié plus
+        let riposte = self.elapsed < self.aeth.riposte || self.combat.riposte > 0.0;
+        if riposte { dmg *= 1.5; self.aeth.riposte = 0.0; self.combat.riposte = 0.0; self.notes.push("Contre-attaque !".into()); self.sound.cbt("cbt_riposte"); }
+        if self.combat.faible { dmg *= 0.5; }
+        let k_arme = self.tool().map_or("", |t| t.kind); let tranche = crate::audio::tranchant(k_arme);
         let me = self.player.p; let knife = self.tool().is_some_and(|t| t.kind == "couteau");
         let spot = match prey { Prey::Deer(k) => self.fauna.deer[k].p, Prey::Wild(k) => self.wild.all[k].p, Prey::Foe(k) => self.horde.foes[k].p };
         // Une créature hostile : son butin tombe par la session quand elle meurt.
         if let Prey::Foe(k) = prey { self.sound.impact(spot, crate::hostile::cible_sonore(&crate::hostile::bestiary().species[self.horde.foes[k].sp]), tranche); let kind = self.tool().map_or("", |t| t.kind);
             // Frapper par surprise une créature qui ne vous a pas repéré : le coup porte triple (double sur un boss) ; accroupi, on
             // l'abat net si ce n'est pas un boss (l'assassinat, après s'être approché à pas de loup).
-            let mut dmg = dmg; if let Some(boss) = self.horde.unaware(k) { if self.player.crouch && !boss { dmg = 1.0e4; self.notes.push("Assassinat !".into()); } else { dmg *= if boss { SNEAK_BOSS } else { SNEAK_MUL }; self.notes.push(format!("Coup en traître ! ×{}", if boss { SNEAK_BOSS } else { SNEAK_MUL })); } }
-            if heavy { self.horde.stagger(k, me, 1.0); } self.horde.strike(k, dmg, me, kind, heavy); self.wear_tool(1); self.skills[2] += 0.5; return; }
+            let mut dmg = dmg; if let Some(boss) = self.horde.unaware(k).or(self.combat.surprise.iter().find(|x| x.0 == k).map(|x| x.1)) { if self.player.crouch && !boss { dmg = 1.0e4; self.notes.push("Assassinat !".into()); } else { dmg *= if boss { SNEAK_BOSS } else { SNEAK_MUL }; self.notes.push(format!("Coup en traître ! ×{}", if boss { SNEAK_BOSS } else { SNEAK_MUL })); } }
+            // le coup de grâce : une créature sonnée (son équilibre rompu, ou la garde d'un boss brisée) reçoit un coup terrible
+            let grace = self.horde.sonnee(k) && dmg < 1.0e4; if grace { dmg *= if crate::hostile::bestiary().species[self.horde.foes[k].sp].boss { 1.6 } else { 3.0 }; self.horde.grace(k); self.notes.push("Coup de grâce !".into()); self.combat.grace(spot); self.sound.cbt("cbt_riposte"); }
+            if heavy { self.horde.stagger(k, me, 1.0); } let mort = self.horde.strike(k, dmg, me, kind, heavy);
+            if !mort && (self.horde.ebranler(k, coup.equilibre * if riposte { 1.8 } else { 1.0 }, me) || riposte) { if riposte { self.horde.stagger(k, me, 1.2); } self.notes.push("Il vacille !".into()); }
+            self.wear_tool(1); self.skills[2] += 0.5; return; }
         let (loot, extra): (&[(&str, u32)], &[(&str, u32)]) = match prey {
             Prey::Deer(k) => { let at = self.fauna.deer[k].p; self.sound.impact(at, "chair", tranche); let close = (at[0] - me[0]).hypot(at[2] - me[2]) < 2.4;
                 if self.fauna.strike(k, dmg, me) { (DEER_LOOT, DEER_KNIFE) } else { if close && hash_float((self.elapsed * 977.0) as i32, k as i32, self.seed, 13) < 0.3 { self.harm(6.0, "La ruade d'un cerf", true); } (&[], &[]) } }
-            Prey::Wild(k) => { let at = self.wild.all[k].p; if self.wild.all[k].kind != crate::wild::Kind::Wolf { self.sound.impact(at, "chair", tranche); } /* le loup a son propre son de coup */ if heavy { self.wild.stagger(k, me, 1.2); } match self.wild.strike(k, dmg, me) { Some(crate::wild::Kind::Fox) => (FOX_LOOT, FOX_KNIFE), Some(crate::wild::Kind::Hare) => (HARE_LOOT, HARE_KNIFE), Some(crate::wild::Kind::Wolf) => (WOLF_LOOT, &[("fur", 1)]), Some(crate::wild::Kind::Boar) => (BOAR_LOOT, &[("raw_meat", 1), ("leather", 1)]), Some(crate::wild::Kind::Bear) => (BEAR_LOOT, &[("raw_hide", 1)]), Some(crate::wild::Kind::Ibex) => (IBEX_LOOT, &[("raw_meat", 1)]), Some(crate::wild::Kind::Lizard) => (LIZARD_LOOT, &[]), Some(crate::wild::Kind::Fish) => (&[("mackerel", 1)], &[]), Some(crate::wild::Kind::Reef) => (&[("sea_bream", 1)], &[]), Some(crate::wild::Kind::Crab) => (&[("raw_meat", 1), ("shell", 1)], &[]), Some(crate::wild::Kind::Shark) => (&[("raw_meat", 3), ("shark_tooth", 2)], &[("raw_hide", 1)]), Some(k @ (crate::wild::Kind::Cow | crate::wild::Kind::Sheep | crate::wild::Kind::Pig | crate::wild::Kind::Horse | crate::wild::Kind::Chicken)) => (crate::outdoors::wild_loot(k), &[("raw_meat", 1)]), _ => (&[], &[]) } }
+            Prey::Wild(k) => { let at = self.wild.all[k].p; if self.wild.all[k].kind != crate::wild::Kind::Wolf { self.sound.impact(at, "chair", tranche); } /* le loup a son propre son de coup */ if heavy || riposte { self.wild.stagger(k, me, 1.2); } match self.wild.strike(k, dmg, me) { Some(crate::wild::Kind::Fox) => (FOX_LOOT, FOX_KNIFE), Some(crate::wild::Kind::Hare) => (HARE_LOOT, HARE_KNIFE), Some(crate::wild::Kind::Wolf) => (WOLF_LOOT, &[("fur", 1)]), Some(crate::wild::Kind::Boar) => (BOAR_LOOT, &[("raw_meat", 1), ("leather", 1)]), Some(crate::wild::Kind::Bear) => (BEAR_LOOT, &[("raw_hide", 1)]), Some(crate::wild::Kind::Ibex) => (IBEX_LOOT, &[("raw_meat", 1)]), Some(crate::wild::Kind::Lizard) => (LIZARD_LOOT, &[]), Some(crate::wild::Kind::Fish) => (&[("mackerel", 1)], &[]), Some(crate::wild::Kind::Reef) => (&[("sea_bream", 1)], &[]), Some(crate::wild::Kind::Crab) => (&[("raw_meat", 1), ("shell", 1)], &[]), Some(crate::wild::Kind::Shark) => (&[("raw_meat", 3), ("shark_tooth", 2)], &[("raw_hide", 1)]), Some(k @ (crate::wild::Kind::Cow | crate::wild::Kind::Sheep | crate::wild::Kind::Pig | crate::wild::Kind::Horse | crate::wild::Kind::Chicken)) => (crate::outdoors::wild_loot(k), &[("raw_meat", 1)]), _ => (&[], &[]) } }
             Prey::Foe(_) => (&[], &[]),
         };
         self.wear_tool(1);
@@ -633,7 +642,10 @@ impl Session {
     pub fn hurt(&mut self, n: f64) { self.harm(n, "Un coup", true); }
     /// Tout ce qui blesse passe par ici : la musique de danger en dépend. `dodge` : un coup qu'une roulade évite et que l'armure amortit.
     pub fn harm(&mut self, n: f64, cause: &'static str, dodge: bool) {
-        if self.creative || self.dead.is_some() || (dodge && self.player.rolling()) { return; }
+        if self.creative || self.dead.is_some() { return; }
+        // esquivé d'une roulade ; prise au tout début (le coup arrivait), c'est une esquive parfaite : ralenti, riposte ouverte
+        if dodge && self.player.rolling() { if self.player.roll_t < 0.32 && self.combat.esquive_parfaite() { self.notes.push("Esquive parfaite ! Ripostez !".into()); self.sound.cbt("cbt_swing_moyen_fort"); } return; }
+        if dodge && self.combat.interrompre() { self.notes.push("Coup interrompu".into()); } // touché en pleine préparation : le geste s'arrête
         // la Barrière énergétique arrête les coups (pas la faim, le froid ni la chute)
         if dodge && self.aeth.pouvoirs.barriere > 0.0 { self.sound.thump(self.player.p); return; }
         let n = n * PROFILES[self.profile].harm * if dodge { armor_cut(self.worn().2) * self.prog.hide() } else { 1.0 };

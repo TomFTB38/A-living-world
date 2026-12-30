@@ -369,6 +369,7 @@ jobs:
           shot minimale -38.5 53 0.5 -20 52 -30 16.4 5 1280 720 1024 minimale
           shot haute -38.5 53 0.5 -20 52 -30 16.4 8 1280 720 4096 haute
           shot pluie -62 47 -55 -54 42 -51 16.4 4 1280 720 2048 pluie
+          for sc in combat_prep combat_coup combat_lourd combat_groupe; do shot $sc -38.5 53 0.5 -20 52 -30 16.4 4 1280 720 2048 $sc; done
           for sc in survie craft mort ramassage fissure construction combat creatures tenue; do shot $sc -38.5 53 0.5 -20 52 -30 16.4 4 1280 720 2048 $sc; done
           shot menagerie -38.5 53 0.5 -20 52 -30 14.5 4 1280 720 2048 menagerie
           shot campement -38.5 53 0.5 -20 52 -30 20.6 4 1280 720 2048 campement

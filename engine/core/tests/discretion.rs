@@ -15,7 +15,9 @@ fn behind(id: &str, st: Ai) -> (Session, usize) {
 /// Un coup, debout ou accroupi : ce qu'il a retiré.
 fn hit(s: &mut Session, i: usize, crouch: bool) -> f64 {
     let hp0 = s.horde.foes[i].hp; let p = s.horde.foes[i].p; let i0 = Input { crouch, ..Input::default() };
-    for _ in 0..10 { s.tick(DT, i0, Actions::default()); } s.horde.foes[i].p = p; look_at(s, [p[0], p[1] + 1.0, p[2]]); s.tick(DT, i0, Actions { mine: true, ..Default::default() }); hp0 - s.horde.foes[i].hp
+    for _ in 0..10 { s.tick(DT, i0, Actions::default()); } s.horde.foes[i].p = p; look_at(s, [p[0], p[1] + 1.0, p[2]]); s.tick(DT, i0, Actions { mine: true, ..Default::default() });
+    // le coup part après sa courte préparation : l'arme balaie son arc et touche à ce moment-là
+    for _ in 0..24 { if s.horde.foes[i].dead == 0.0 { s.horde.foes[i].p = p; } s.tick(DT, i0, Actions::default()); } hp0 - s.horde.foes[i].hp
 }
 
 #[test]

@@ -130,6 +130,11 @@ pub struct Foe {
     /** combat de boss : sa garde entamée (0 à `POSTURE`), le temps qu'il chancelle, l'attaque en cours, les coups qui restent à son
     enchaînement, sa rage (seconde phase), sa ruée (s), le temps depuis la dernière atteinte à sa garde */
     pub posture: f64, pub broken: f64, pub mv: u8, combo: u8, pub enraged: bool, pub lunge: f64, calm: f64,
+    /** son équilibre entamé (créatures ordinaires) : chaque coup l'entame selon son poids ; au-delà de `seuil_equilibre`,
+    elle vacille, sonnée (on peut alors l'achever d'un coup de grâce) ; il se refait vite si on la laisse */ pub desequilibre: f64,
+    /** d'où venait le dernier coup reçu (cap, rad) : elle se cabre dans ce sens */ pub coup_dir: f64,
+    /** jeton d'attaque du directeur de combat : elle a le droit de frapper (les autres tournent autour) */ pub jeton: bool,
+    /** côté où elle tourne autour du joueur en attendant son tour (+1 ou −1) ; elle vient d'y faire un pas */ pub cote: f64, strafe: bool,
 }
 /// Ce que font les créatures, pour la session (coups, sons, butin).
 #[derive(Clone, Debug)] pub enum FoeEv { Hit { from: [f64; 3], dmg: f64, cause: &'static str, push: f64 }, Growl([f64; 3], Body), /** touché sans mourir (sa voix de douleur) */ Hurt([f64; 3], Body), Swing([f64; 3]), Blocked([f64; 3]), Die([f64; 3], usize, bool, Option<(i32, i32)>, bool), /** une morsure qui englue : ralenti pendant tant de secondes */ Snare(f64), /** un pillard est arrivé à la réserve du village (sa bande) */ Loot([f64; 3], u32),
@@ -159,7 +164,7 @@ impl Horde {
     pub fn put(&mut self, sp: usize, p: [f64; 3], yaw: f64, vet: bool) -> usize {
         let s = &bestiary().species[sp]; let max = s.hp * if vet { 1.25 } else { 1.0 }; self.groups += 1; let variant = (self.rng.next() * 3.0) as u8;
         self.foes.push(Foe { sp, p, yaw, hp: max, max, state: if s.ambush { Ai::Embuscade } else { Ai::Repos }, t: self.rng.range(1.0, 4.0), cd: 0.5, wind: 0.0, hit: 0.0, phase: 0.0, speed: 0.0, v: [0.0; 3], gy: p[1],
-            seen: None, lost: 0.0, alert: 0.0, home: p, guard: 0.0, dead: 0.0, variant, vet, air: false, burst: 0.0, climbing: false, group: self.groups, up: 0.0, kept: false, assault: false, raid: Vec::new(), camp: None, best: f64::MAX, stuck: 0.0, want: None, posture: 0.0, broken: 0.0, mv: 0, combo: 0, enraged: false, lunge: 0.0, calm: 0.0 });
+            seen: None, lost: 0.0, alert: 0.0, home: p, guard: 0.0, dead: 0.0, variant, vet, air: false, burst: 0.0, climbing: false, group: self.groups, up: 0.0, kept: false, assault: false, raid: Vec::new(), camp: None, best: f64::MAX, stuck: 0.0, want: None, posture: 0.0, broken: 0.0, mv: 0, combo: 0, enraged: false, lunge: 0.0, calm: 0.0, desequilibre: 0.0, coup_dir: 0.0, jeton: false, cote: if variant % 2 == 0 { 1.0 } else { -1.0 }, strafe: false });
         self.spawned += 1; self.foes.len() - 1
     }
     /// Un coup porté : moins fort sur une armure, plus fort avec l'arme qui la blesse le mieux ; rend vrai si elle meurt.
@@ -183,6 +188,20 @@ impl Horde {
         if s.flee > 0.0 && f.hp < f.max * s.flee { f.state = Ai::Fuite; f.t = 7.0; }
         false
     }
+    /// Le seuil de déséquilibre d'une créature ordinaire : plus elle est grande et cuirassée, plus il faut la frapper fort.
+    pub fn seuil_equilibre(s: &Species) -> f64 { 28.0 + 30.0 * s.size + 60.0 * s.armor + if s.leader { 40.0 } else { 0.0 } }
+    /// Un coup entame son équilibre ; trop entamé, une créature ordinaire vacille (sonnée `secs`) : vrai si elle vacille. Le
+    /// boss, lui, a sa garde (`posture`), que les coups entament déjà.
+    pub fn ebranler(&mut self, i: usize, poids: f64, from: [f64; 3]) -> bool {
+        let Some(f) = self.foes.get_mut(i) else { return false }; let s = &bestiary().species[f.sp]; f.coup_dir = (f.p[0] - from[0]).atan2(f.p[2] - from[2]);
+        if s.boss || f.dead > 0.0 || f.broken > 0.0 { return false; }
+        f.desequilibre += poids; if f.desequilibre < Self::seuil_equilibre(s) { return false; }
+        f.desequilibre = 0.0; f.broken = 1.3; f.wind = 0.0; f.mv = 0; f.cd = f.cd.max(1.0); self.ev.push(FoeEv::Hurt(f.p, s.body)); true
+    }
+    /// Est-elle sonnée (vacille, ou garde de boss brisée) : le moment du coup de grâce.
+    pub fn sonnee(&self, i: usize) -> bool { self.foes.get(i).is_some_and(|f| f.dead == 0.0 && f.broken > 0.0) }
+    /// Le coup de grâce porté : elle cesse de vaciller (un seul par ouverture).
+    pub fn grace(&mut self, i: usize) { if let Some(f) = self.foes.get_mut(i) { if !bestiary().species[f.sp].boss { f.broken = 0.0; } } }
     /// Repoussée (parade, coup lourd) : elle recule et perd son attaque.
     /// La créature `i` ignore-t-elle le joueur (au repos, en ronde, intriguée, de retour) ? Rend alors si c'est un boss.
     pub fn unaware(&self, i: usize) -> Option<bool> { let f = self.foes.get(i)?; (f.dead == 0.0 && matches!(f.state, Ai::Repos | Ai::Patrouille | Ai::Soupcon | Ai::Retour)).then(|| bestiary().species[f.sp].boss) }
@@ -243,6 +262,12 @@ impl Horde {
         let cry: Vec<[f64; 3]> = all.iter().filter(|f| f.dead == 0.0 && bestiary().species[f.sp].leader && matches!(f.state, Ai::Poursuite | Ai::Combat)).map(|f| f.p).collect();
         if !cry.is_empty() && c.alive { for f in all.iter_mut() { let s = &bestiary().species[f.sp];
             if f.dead == 0.0 && matches!(s.body, Body::Brigand | Body::Cavalier) && matches!(f.state, Ai::Repos | Ai::Patrouille | Ai::Soupcon | Ai::Retour | Ai::Recherche) && cry.iter().any(|q| hypot2(q[0] - f.p[0], q[2] - f.p[2]) < 22.0) { f.alert = 1.0; f.seen = Some(me); f.lost = 0.0; f.state = Ai::Detection; f.t = 0.3; } } }
+        // Le directeur de combat : au corps à corps, deux créatures au plus frappent à la fois (celles qui ont déjà lancé leur
+        // geste le gardent, puis les plus proches) ; les autres tournent autour du joueur en attendant leur tour, chacune de son
+        // côté. Le boss et les archers ne sont pas comptés. Personne n'est frappé par cinq lames à la fois.
+        { let mut file: Vec<(f64, usize)> = all.iter().enumerate().filter(|(_, f)| { let s = &bestiary().species[f.sp]; f.dead == 0.0 && !s.boss && !s.bow && matches!(f.state, Ai::Combat | Ai::Poursuite) && hypot2(f.p[0] - me[0], f.p[2] - me[2]) < 8.0 })
+              .map(|(i, f)| (if f.wind > 0.0 { -1.0 } else { hypot2(f.p[0] - me[0], f.p[2] - me[2]) + if f.jeton { -0.6 } else { 0.0 } }, i)).collect();
+          file.sort_by(|a, b| a.0.total_cmp(&b.0)); for f in all.iter_mut() { f.jeton = true; } for (k, (_, i)) in file.iter().enumerate() { all[*i].jeton = k < JETONS; } }
         for i in 0..n { let f = &mut all[i]; self.think(f, dt, w, c, &groups, &leaders); }
         // Les flèches des archers : elles volent, retombent, se plantent ; celle qui atteint le joueur le blesse (le bouclier l'arrête de face).
         let mut shots = std::mem::take(&mut self.shots);
@@ -266,6 +291,7 @@ impl Horde {
     }
 
     fn think(&mut self, f: &mut Foe, dt: f64, w: &impl Voxels, c: &Ctx, groups: &[(u32, [f64; 3])], leaders: &[[f64; 3]]) {
+        { let s = &bestiary().species[f.sp]; if f.hit <= 0.0 { f.desequilibre = (f.desequilibre - Self::seuil_equilibre(s) * 0.22 * dt).max(0.0); } } // l'équilibre se refait si on la laisse
         let s = &bestiary().species[f.sp]; let r = &mut self.rng; f.hit = (f.hit - dt).max(0.0);
         if f.dead > 0.0 { f.dead += dt; f.speed = 0.0; settle(f, dt, w); return; }
         if s.fly { self.fly_think(f, dt, w, c); return; } if s.burrow { self.worm_think(f, dt, w, c); return; }
@@ -324,8 +350,15 @@ impl Horde {
             }
             Combat => {
                 f.speed = 0.0; f.yaw = turn(f.yaw, (me[0] - f.p[0]).atan2(me[2] - f.p[2]), dt * if f.wind > 0.0 { 2.0 } else { 7.0 });
+                // Sans jeton d'attaque : elle tourne autour du joueur, face à lui, à bonne distance (un pas hors de portée), et
+                // s'écarte des autres ; bloquée, elle change de côté. Elle attend son tour, prête.
+                if !f.jeton && f.wind <= 0.0 && !s.bow { let r0 = s.reach + 1.3; let a = (f.p[0] - me[0]).atan2(f.p[2] - me[2]); let radial = if dist < r0 - 0.4 { 1.0 } else if dist > r0 + 0.8 { -1.0 } else { 0.0 };
+                    let (mut mx, mut mz) = (cos(a) * f.cote + sin(a) * radial * 0.8, -sin(a) * f.cote + cos(a) * radial * 0.8);
+                    for g in groups { let (gx, gz) = (f.p[0] - g.1[0], f.p[2] - g.1[2]); let gd = hypot2(gx, gz); if gd > 0.05 && gd < 1.6 { mx += gx / gd * (1.6 - gd); mz += gz / gd * (1.6 - gd); } }
+                    let face = f.yaw; f.yaw = mx.atan2(mz); f.speed = s.walk * 0.6; let step = f.speed * dt; let ok = walk(f, w, step, false, s.body, false); f.yaw = face; f.strafe = true;
+                    if !ok { f.cote = -f.cote; } if r.next() < dt * 0.15 { f.cote = -f.cote; } }
                 // L'attaque s'annonce (bras levé, gueule ouverte, corps ramassé), puis tombe : esquivable, parable.
-                if f.wind <= 0.0 && f.cd <= 0.0 { f.wind = s.windup; f.mv = 0; self.ev.push(FoeEv::Swing(f.p));
+                if f.wind <= 0.0 && f.cd <= 0.0 && (f.jeton || s.bow) { f.wind = s.windup; f.mv = 0; self.ev.push(FoeEv::Swing(f.p));
                     // les vétérans ont leur botte : l'épéiste feinte (un geste à moitié, puis le vrai coup, vite) ; l'archer bande longuement son arc
                     if f.vet && s.guard_up && r.next() < 0.35 { f.mv = MV_FEINTE; } if f.vet && s.bow && r.next() < 0.4 { f.mv = MV_TIR; f.wind = s.windup + WIND_TIR; } }
                 // Le brigand au bouclier se couvre entre deux coups.
@@ -384,7 +417,7 @@ impl Horde {
         knock(f, dt, w);
         // Le pas barré : un seul virage vers le passage libre le plus proche (et non un grand angle à chaque image : la
         // toupie) ; qui flâne adopte l'endroit pour nouveau domicile ; enfermée, la créature s'arrête et attend.
-        if f.speed > 0.0 { let step = f.speed * dt; if !walk(f, w, step, s.climb, s.body, !f.raid.is_empty()) && matches!(f.state, Patrouille | Retour | Recherche) {
+        if f.strafe { f.strafe = false; } else if f.speed > 0.0 { let step = f.speed * dt; if !walk(f, w, step, s.climb, s.body, !f.raid.is_empty()) && matches!(f.state, Patrouille | Retour | Recherche) {
             let tall = match s.body { Body::Rampant | Body::Bete | Body::Araignee => 1, _ => 2 };
             match way_out(w, f.p, f.gy, f.yaw, tall, if r.next() < 0.5 { 1.0 } else { -1.0 }) {
                 Some((y, q)) => { f.yaw = y; f.want = None; if !walk(f, w, step, s.climb, s.body, !f.raid.is_empty()) { f.p = q; f.gy = q[1]; } /* coincée dans un recoin : elle s'en dégage d'un pas */ if f.state == Patrouille || f.state == Retour && r.next() < dt * 0.5 { f.state = Patrouille; f.home = f.p; } }
@@ -613,6 +646,8 @@ pub const MOUNTED_MUL: f64 = 0.5;
 /// le serre de trop près) : il se pare. La feinte (l'épéiste vétéran) : un geste à moitié, puis le vrai coup, vite.
 pub const MV_TIR: u8 = 8; pub const MV_COUP: u8 = 9; pub const MV_SALVE: u8 = 10; pub const MV_FEINTE: u8 = 11;
 pub const WIND_TIR: f64 = 1.5; pub const WIND_COUP: f64 = 0.5; pub const WIND_SALVE: f64 = 0.7;
+/// Combien de créatures frappent à la fois au corps à corps (voir le directeur de combat dans `Horde::update`).
+pub const JETONS: usize = 2;
 pub fn unblockable(mv: u8) -> bool { matches!(mv, MV_ECRASE | MV_CHARGE | MV_LANCE | MV_CABRE | MV_TIR) }
 /// Une flèche tirée de `from` vers `aim`, à `sp` pas par seconde (un peu au-dessus, pour la chute).
 fn arrow(from: [f64; 3], aim: [f64; 3], sp: f64, dmg: f64, cause: &'static str) -> ([f64; 3], [f64; 3], f64, f64, &'static str) {
@@ -1004,6 +1039,9 @@ impl Horde {
             let wind = if f.wind > 0.0 { (1.0 - f.wind / total.max(0.05)).clamp(0.0, 1.0) } else { 0.0 }; let strike = if s.boss { if f.wind == 0.0 && f.mv == 0 && f.cd > 0.9 && f.state == Ai::Combat && f.broken <= 0.0 { 1.0 } else { 0.0 } } else if f.wind == 0.0 && f.cd > s.cd - 0.25 && f.state == Ai::Combat { 1.0 } else { 0.0 };
             let run = (f.speed / s.run.max(0.1)).clamp(0.0, 1.0); let sw = if f.speed > 0.0 { sin(f.phase) } else { 0.0 };
             let base = mul(&trs(f.p[0], f.p[1], f.p[2], f.yaw, 0.0, s.size * if f.vet { 1.08 } else { 1.0 }), &roll_z(fall * 1.45 * if f.variant % 2 == 0 { 1.0 } else { -1.0 }));
+            // touchée, elle se cabre dans le sens du coup (de face, elle part en arrière ; de côté, elle penche) ; sonnée, elle vacille
+            let base = if f.dead == 0.0 && (flinch > 0.0 || f.broken > 0.0) { let rel = f.coup_dir - f.yaw; let k = 0.24 * flinch + if f.broken > 0.0 && !s.boss { 0.1 * (f.phase * 7.0).sin() } else { 0.0 };
+                mul(&mul(&base, &trs(0.0, 0.0, 0.0, 0.0, -k * rel.cos(), 1.0)), &roll_z(k * rel.sin())) } else { base };
             match s.body {
                 Body::Rodeur => {
                     // Posture voûtée, genoux pliés, tête en avant. Repos : il respire et dodeline ; marche : pas traînants ;
@@ -1340,11 +1378,14 @@ impl Session {
                 FoeEv::Growl(p, b) => match b { Body::Bete => self.sound.fox_scream(p), Body::Rampant => self.sound.rustle(p), Body::Cavalier => self.sound.hoof(p, true), Body::Golem => self.sound.voix(p, "creature_golem_alert", 40.0, 1.0), _ => self.sound.thump(p) },
                 FoeEv::Hurt(p, b) => { if b == Body::Golem { self.sound.voix(p, "creature_golem_pain", 30.0, 1.0); } }
                 // le golem lève le bras : on l'entend venir (la préparation fait partie du son)
-                FoeEv::Swing(p) => { if self.horde.foes.iter().any(|f| f.p == p && bestiary().species[f.sp].body == Body::Golem) { self.sound.voix(p, "creature_golem_attack", 30.0, 1.0); } else { self.sound.swing(None, 0.8); } }
+                FoeEv::Swing(p) => { // l'annonce se voit aussi : un éclat bref sur l'arme levée, du côté du joueur (on sait d'où le coup viendra)
+                    let me = self.player.p; let (dx, dz) = (me[0] - p[0], me[2] - p[2]); let d = dx.hypot(dz).max(0.1); if d < 14.0 { let h = self.horde.foes.iter().find(|f| f.p == p).map_or(1.6, |f| { let s = &bestiary().species[f.sp]; foe_box(s.body, s.size).1 });
+                        for k in 0..3 { self.particules.trainee([p[0] + dx / d * 0.45, p[1] + h * 0.92 + k as f64 * 0.04, p[2] + dz / d * 0.45], [1.0, 0.96, 0.8], true); } }
+                    if self.horde.foes.iter().any(|f| f.p == p && bestiary().species[f.sp].body == Body::Golem) { self.sound.voix(p, "creature_golem_attack", 30.0, 1.0); } else { self.sound.swing(None, 0.8); } }
                 // un coup qu'aucun bouclier n'arrête : seule la roulade l'évite
                 FoeEv::Crush { from, dmg, cause, push } => { self.sound.thump(from);
                     // esquivé d'une roulade : l'attaque a porté dans le vide, et il reste à découvert
-                    if self.player.rolling() { if let Some(k) = self.horde.nearest(from) { let f = &mut self.horde.foes[k]; if bestiary().species[f.sp].body == Body::Cavalier { f.burst = OPENING; } else { f.cd = f.cd.max(OPENING); } } self.notes.push("Esquivé !".into()); continue; } self.harm(dmg.round().max(1.0), cause, true);
+                    if self.player.rolling() { if let Some(k) = self.horde.nearest(from) { let f = &mut self.horde.foes[k]; if bestiary().species[f.sp].body == Body::Cavalier { f.burst = OPENING; } else { f.cd = f.cd.max(OPENING); } } if self.player.roll_t < 0.32 && self.combat.esquive_parfaite() { self.notes.push("Esquive parfaite ! Ripostez !".into()); self.sound.cbt("cbt_swing_moyen_fort"); } else { self.notes.push("Esquivé !".into()); } continue; } self.harm(dmg.round().max(1.0), cause, true);
                     if !self.creative && self.dead.is_none() { let (dx, dz) = (self.player.p[0] - from[0], self.player.p[2] - from[2]); let d = dx.hypot(dz).max(0.1); self.player.v[0] += dx / d * push; self.player.v[2] += dz / d * push; self.player.v[1] = self.player.v[1].max(3.0); } }
                 FoeEv::Unhorse(p, yaw) => { self.sound.thump(p); self.sound.hoof(p, true); self.notes.push("Le cavalier vide les étriers : il est à terre, frappez !".into());
                     self.wild.put(crate::wild::Kind::Horse, [p[0] + yaw.cos() * 1.5, p[1], p[2] - yaw.sin() * 1.5], yaw, false); let k = self.wild.all.len() - 1; self.wild.strike(k, 0.0, [p[0] - yaw.sin() * 3.0, p[1], p[2] - yaw.cos() * 3.0]); }

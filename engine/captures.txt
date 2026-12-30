@@ -1,1 +1,1 @@
-spawn jeu
+spawn jeu combat_prep combat_coup combat_lourd combat_groupe

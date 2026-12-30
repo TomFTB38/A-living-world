@@ -104,12 +104,12 @@ fn chasser() {
     let mut s = session(); s.third = false; s.player.yaw = 0.0; s.player.pitch = 0.0; s.inv[0] = Some(Stack::new("sword", None)); s.sel = 0;
     let p = s.player.p; let q = [p[0], ground_y(&s, p[0], p[2] + 2.0), p[2] + 2.0]; s.player.pitch = ((q[1] + 0.25 - s.player.eye()[1]) / 2.0).atan();
     s.wild.put(alw_core::wild::Kind::Hare, q, 0.0, false); s.tick(0.0, none(), Actions::default()); assert_eq!(s.prey, Some(Prey::Wild(s.wild.all.len() - 1)), "le lièvre est visé");
-    let meat = s.count("raw_meat"); s.tick(DT, none(), Actions { mine: true, place: false, ..Default::default() });
+    let meat = s.count("raw_meat"); s.tick(DT, none(), Actions { mine: true, place: false, ..Default::default() }); for _ in 0..20 { s.tick(DT, none(), Actions::default()); }
     assert!(s.wild.all.iter().all(|c| c.kind != alw_core::wild::Kind::Hare || (c.p[0] - q[0]).abs() > 0.01), "un coup d'épée abat le lièvre"); s.collect_loose(); assert_eq!(s.count("raw_meat"), meat + 2);
     // le cerf encaisse un coup et s'enfuit ; le poing ne l'abat pas
     idle(&mut s, 0.5); s.sel = 8; let q = [p[0], ground_y(&s, p[0], p[2] + 2.5), p[2] + 2.5]; s.fauna.put(q, 0.0); s.player.pitch = ((q[1] + 0.9 - s.player.eye()[1]) / 2.5).atan();
     s.tick(0.0, none(), Actions::default()); assert!(matches!(s.prey, Some(Prey::Deer(_))), "le cerf est visé"); let st = s.stamina;
-    s.tick(DT, none(), Actions { mine: true, place: false, ..Default::default() }); let d = s.fauna.deer.last().unwrap(); assert!((d.hp - (DEER_HP - 2.0)).abs() < 0.05, "{}", d.hp); assert_eq!(d.state, alw_core::fauna::DeerState::Flee); assert!(s.stamina < st, "frapper fatigue");
+    s.tick(DT, none(), Actions { mine: true, place: false, ..Default::default() }); for _ in 0..20 { s.tick(DT, none(), Actions::default()); } let d = s.fauna.deer.last().unwrap(); assert!((d.hp - (DEER_HP - 2.0)).abs() < 0.05, "{}", d.hp); assert_eq!(d.state, alw_core::fauna::DeerState::Flee); assert!(s.stamina < st, "frapper fatigue");
     assert_eq!(ray_box([0.0, 1.0, -5.0], [0.0, 0.0, 1.0], [0.0, 0.0, 0.0], 0.5, 2.0), Some(4.5)); assert_eq!(ray_box([3.0, 1.0, -5.0], [0.0, 0.0, 1.0], [0.0, 0.0, 0.0], 0.5, 2.0), None);
 }
 

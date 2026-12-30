@@ -29,6 +29,8 @@ const Q = array<vec2f, 6>(vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(1.0, 1.0), 
   } else { a *= sat(1.0 - rr * rr); } // gouttes, braises : rondes
   if (a < 0.01) { discard; }
   if (s == 5) { return vec4f(vec3f(1.0, 0.42, 0.1) * (5.0 + 4.0 * (1.0 - i.age)), a); } // une braise brille d'elle-même
+  if (s == 6) { return vec4f(i.col.rgb * 2.2, a * 0.85); } // la traînée d'une arme : un trait de lumière bref
+  if (s == 7) { return vec4f(i.col.rgb * (7.0 * (1.0 - i.age) + 1.0), a); } // une étincelle
   // Éclairage : le soleil (avec ses ombres), le ciel (moins sous terre), les lumières colorées à portée.
   let n = normalize(-vv); let sh = shadow_at(i.w, vec3f(0.0, 1.0, 0.0), dist, i.clip.xy, 4);
   let cave = u.extra2.z; let sun = u.sun_col.rgb * sh * (0.55 + 0.45 * sat(dot(n, u.sun.xyz) * 0.5 + 0.5)) * (1.0 - cave);

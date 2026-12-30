@@ -41,7 +41,10 @@ fn spawn_point(seed: i32) -> [f64; 3] {
     best
 }
 fn draw(gpu: &mut gpu::Gpu, md: &Models, s: &Session, time: f64, w: f32, h: f32, msg: Option<&str>, mouse: [f32; 2], menu: &hud::Menu, info: &[String]) -> usize {
-    let (proj, vm) = (view::perspective(menu.fov() * (1.0 - 0.12 * s.anim.bow), w as f64 / h as f64, 0.08), view::look_dir(s.eye, s.look)); let vp = view::mul(&proj, &vm);
+    // le combat : le champ de vision s'ouvre un peu sur un coup lourd, se resserre au ralenti ; la caméra tremble brièvement à
+    // l'impact (rien de tout cela avec « Animations réduites »)
+    let (sy, sp) = s.combat.secousse(s.elapsed, menu.reduce); let look = { let l = s.look; let (yw, pt) = (l[0].atan2(l[2]) + sy, l[1].clamp(-1.0, 1.0).asin() + sp); [yw.sin() * pt.cos(), pt.sin(), yw.cos() * pt.cos()] };
+    let (proj, vm) = (view::perspective(menu.fov() * (1.0 - 0.12 * s.anim.bow) * s.combat.champ(menu.reduce), w as f64 / h as f64, 0.08), view::look_dir(s.eye, look)); let vp = view::mul(&proj, &vm);
     let ui = hud::Ui::build(s, w, h, msg, mouse, menu, info); let mut draws = s.draws(md, &vm); if menu.title.is_some() { draws.retain(|d| !d.view); } /* pas de main tendue derrière l'écran titre */ let mut sky = view::sky_at(s.hour); if let Some(f) = &s.falling { gpu.set_fall(s.fall_serial, &f.data); }
     gpu.lights = s.lights(s.eye, gpu.light_cap);
     let moon = view::moon_phase(s.hours + s.hour); if sky.night > 0.5 { let k = 0.35 + 0.65 * view::moon_lit(moon); for c in &mut sky.col { *c *= k; } } /* la clarté de la nuit suit la lune */ let mut env = weather::apply(&mut sky, s.weather.state, s.covered(s.eye)); env.mirror = alw_core::reflet::plan_d_eau(&s.world, s.eye, s.look).map_or(-1e6, |y| y as f32); /* le plan d'eau des vrais reflets (Ultra) */ env.moon = moon; env.bright = hud::bright(menu.vol[3]); env.under = s.under(); env.cave = s.cave as f32; let night = sky.night.clamp(0.0, 1.0); env.flies = s.deep as f32 * (0.55 + 0.9 * night); /* des lucioles aussi dans les grottes vertes, lumineuses et à champignons */ if matches!(s.under_kind, Some(alw_core::karst::Under::Glow | alw_core::karst::Under::Verdant | alw_core::karst::Under::Fungal)) { env.flies = env.flies.max(0.9 * s.cave as f32); } // la nuit, la direction est celle de la lune : elle ne dit pas l'heure
@@ -453,6 +456,7 @@ impl ApplicationHandler for App {
                     _ if g.menu.is(hud::A_POWER_NEXT, &name) && !g.s.inv_open => { let m = g.s.pouvoir_suivant(); g.say(m); }
                     _ if g.menu.is(hud::A_DROP, &name) && !g.s.inv_open => { let all = g.keys.contains(&KeyCode::ShiftLeft) || g.keys.contains(&KeyCode::ShiftRight); g.s.throw_held(all); }
                     _ if g.menu.is(hud::A_INV, &name) => { let on = !g.s.inv_open; g.s.inv_open = on; if !on { g.s.drop_slot(None); g.s.close_chest(); } g.grab(!on); }
+                    _ if g.menu.is(hud::A_LOCK, &name) && !g.s.inv_open => { let m = g.s.verrouiller(); g.say(m.into()); }
                     _ if g.menu.is(hud::A_VIEW, &name) => { g.s.third = !g.s.third; let m = if g.s.third { "Troisième personne" } else { "Première personne" }; g.say(m.into()); }
                     _ if g.menu.is(hud::A_TURN, &name) => { let m = g.s.rotate(); g.say(m); }
                     // T (ou /) ouvre le chat des commandes : /jour, /nuit, /vitesse, /survie, /creatif, /vol… (/aide)
@@ -2090,6 +2094,26 @@ fn capture(a: &[String]) {
             // Le personnage vu de dos, en troisième personne : casque, plastron, jambières, bottes et bouclier de fer, le sac au dos.
             for (i, id) in [(0, "iron_helmet"), (1, "iron_chestplate"), (2, "leather_pants"), (3, "leather_boots"), (4, "backpack"), (5, "iron_shield")] { if alw_core::data::def(id).is_some() { s.equip[i] = Some(alw_core::session::Stack::new(id, None)); } }
             s.third = true; s.player.yaw += 2.6; s.player.pitch = -0.2; s.tick(0.0, none, Actions::default());
+        }
+        if scene.starts_with("combat_") {
+            // La refonte du combat, figée à un instant du geste : brigands devant soi, de jour. « combat_prep » : la préparation
+            // (le bras recule et se lève) ; « combat_coup » : en pleine phase active (la traînée de l'épée, un brigand touché) ;
+            // « combat_lourd » : la masse qui vient de s'abattre (l'onde de poussière) ; « combat_groupe » : cinq brigands qui
+            // tournent autour du joueur, vu de dos, la cible verrouillée.
+            s.hour = 15.0; s.wild.all.clear(); s.horde.foes.clear(); s.guide = 99; s.player.pitch = -0.1; s.stamina = 100.0;
+            let arme = if scene == "combat_lourd" { "iron_hammer" } else { "sword" }; s.inv[0] = Some(alw_core::session::Stack::new(arme, None)); s.sel = 0;
+            let sp = alw_core::hostile::species("brigand").unwrap_or(0); let mut ids = Vec::new();
+            let places: &[(f64, f64)] = if scene == "combat_groupe" { &[(2.6, 0.0), (1.8, 1.9), (1.8, -1.9), (-0.4, 2.6), (-0.4, -2.6)] } else { &[(2.3, 0.5), (2.9, -1.3), (3.4, 1.6)] };
+            for &(k, l) in places { let (x, z) = at(k, l); let i = s.horde.put(sp, [x, gy(&s, x, z) as f64, z], (s.player.p[0] - x).atan2(s.player.p[2] - z), false); s.horde.foes[i].state = alw_core::hostile::Ai::Combat; s.horde.foes[i].alert = 1.0; s.horde.foes[i].seen = Some(s.player.p); s.horde.foes[i].cd = 2.0; ids.push(i); }
+            let tenir = |s: &mut Session, ids: &[usize]| for &i in ids { if s.horde.foes[i].dead == 0.0 { s.horde.foes[i].cd = s.horde.foes[i].cd.max(1.0); s.horde.foes[i].wind = 0.0; } };
+            let dt = 1.0 / 60.0; let clic = Actions { mine: true, ..Default::default() };
+            match scene {
+                "combat_groupe" => { s.third = true; for k in 0..240 { s.vit[0] = 100.0; s.tick(dt, none, Actions::default()); if k == 10 { s.verrouiller(); } } }
+                "combat_prep" => { tenir(&mut s, &ids); s.tick(dt, none, clic); while s.combat.phase == alw_core::combat::Phase::Prep && s.combat.t < s.combat.duree() * 0.85 { tenir(&mut s, &ids); s.tick(dt * 0.25, none, Actions::default()); } }
+                "combat_coup" => { tenir(&mut s, &ids); s.tick(dt, none, clic); for _ in 0..200 { tenir(&mut s, &ids); s.tick(dt * 0.25, none, Actions::default()); if s.combat.phase == alw_core::combat::Phase::Actif && s.combat.t >= s.combat.duree() * 0.55 { break; } } }
+                _ => { tenir(&mut s, &ids); for _ in 0..400 { tenir(&mut s, &ids); s.tick(dt * 0.5, none, clic); if s.combat.phase == alw_core::combat::Phase::Suite { break; } } for _ in 0..4 { s.tick(dt * 0.5, none, Actions::default()); } }
+            }
+            println!("{scene} : phase {:?} ({:.2}), coup « {} », geste {:.2}, {} particules, verrou {:?}, trace {:?}", s.combat.phase, s.combat.t, s.combat.coup.nom, s.combat.geste(), s.particules.toutes.len(), s.combat.verrou, s.combat.trace);
         }
         if scene == "combat" {
             // Un loup qui arrive de face, bouclier de fer au bras et garde levée, épée en main et coup lourd en charge.

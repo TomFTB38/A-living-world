@@ -7,7 +7,7 @@ use crate::player::Voxels;
 
 /// Ce que fait une particule : comment elle tombe et à quoi elle ressemble (le shader lit ce numéro).
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Sorte { Eclat = 0, Poussiere = 1, Goutte = 2, Feuille = 3, Fumee = 4, Braise = 5 }
+pub enum Sorte { Eclat = 0, Poussiere = 1, Goutte = 2, Feuille = 3, Fumee = 4, Braise = 5, /** la traînée d'une arme qui fend l'air */ Trainee = 6, /** étincelle d'un choc sur le métal ou la pierre */ Etincelle = 7 }
 #[derive(Clone, Copy, Debug)]
 pub struct Particule { pub p: [f64; 3], pub v: [f64; 3], pub age: f64, pub vie: f64, pub taille: f32, pub couleur: [f32; 4], pub sorte: Sorte, pub tour: f32 }
 /// Au plus autant de particules à la fois : au-delà, les plus vieilles laissent la place.
@@ -55,6 +55,28 @@ impl Particules {
             let (vie, t) = (self.r(0.5, 1.0), self.r(0.05, 0.1) as f32);
             self.pousse(Particule { p: [p[0], p[1] + 0.1, p[2]], v, age: 0.0, vie, taille: t, couleur: [0.75, 0.88, 0.95, 0.8], sorte: Sorte::Goutte, tour: 0.0 }); }
     }
+    /// La traînée d'une arme : un point lumineux bref là où passe la lame (une suite de points dessine l'arc).
+    pub fn trainee(&mut self, p: [f64; 3], couleur: [f32; 3], lourd: bool) {
+        let vie = if lourd { 0.2 } else { 0.14 }; let t = if lourd { 0.11 } else { 0.08 };
+        self.pousse(Particule { p, v: [0.0; 3], age: 0.0, vie, taille: t, couleur: [couleur[0], couleur[1], couleur[2], 0.55], sorte: Sorte::Trainee, tour: 0.0 });
+    }
+    /// Un choc sur le métal, la pierre, une armure : des étincelles qui jaillissent à l'opposé du coup et retombent.
+    pub fn etincelles(&mut self, p: [f64; 3], dir: [f64; 3], n: usize) {
+        for _ in 0..n { let v = [dir[0] * self.r(1.5, 4.0) + self.r(-2.5, 2.5), self.r(0.8, 4.0), dir[2] * self.r(1.5, 4.0) + self.r(-2.5, 2.5)];
+            let (vie, t) = (self.r(0.18, 0.42), self.r(0.025, 0.045) as f32); self.pousse(Particule { p, v, age: 0.0, vie, taille: t, couleur: [1.0, 0.7, 0.3, 1.0], sorte: Sorte::Etincelle, tour: 0.0 }); }
+    }
+    /// Un coup qui porte sur la chair, le bois, l'os : une petite bouffée de poussière et quelques éclats, sans plus.
+    pub fn bouffee(&mut self, p: [f64; 3], dir: [f64; 3], couleur: [f32; 3], n: usize) {
+        for _ in 0..n { let v = [dir[0] * self.r(0.4, 1.6) + self.r(-0.6, 0.6), self.r(0.2, 1.2), dir[2] * self.r(0.4, 1.6) + self.r(-0.6, 0.6)]; let (vie, t, tour) = (self.r(0.25, 0.5), self.r(0.08, 0.15) as f32, self.r(0.0, 6.28) as f32);
+            let q = [p[0] + self.r(-0.1, 0.1), p[1] + self.r(-0.15, 0.15), p[2] + self.r(-0.1, 0.1)]; self.pousse(Particule { p: q, v, age: 0.0, vie, taille: t, couleur: [couleur[0], couleur[1], couleur[2], 0.5], sorte: Sorte::Poussiere, tour }); }
+    }
+    /// Un coup abattu au sol : une onde de poussière qui s'étale en anneau, et des éclats du sol.
+    pub fn onde(&mut self, p: [f64; 3], sol: Id, force: f64) {
+        let col = crate::mesher::far_albedo(sol, 0); let n = (14.0 + 10.0 * force) as usize;
+        for k in 0..n { let a = k as f64 / n as f64 * 6.283 + self.r(-0.1, 0.1); let s = self.r(2.5, 4.5) * force.sqrt(); let (vie, t, tour) = (self.r(0.4, 0.8), self.r(0.16, 0.3) as f32, self.r(0.0, 6.28) as f32);
+            let vy = self.r(0.2, 0.7); self.pousse(Particule { p: [p[0] + a.sin() * 0.3, p[1] + 0.08, p[2] + a.cos() * 0.3], v: [a.sin() * s, vy, a.cos() * s], age: 0.0, vie, taille: t, couleur: [col[0] as f32 * 1.1, col[1] as f32 * 1.1, col[2] as f32 * 1.1, 0.55], sorte: Sorte::Poussiere, tour }); }
+        if sol != 0 && !is_water(sol) { let c = [p[0].floor() as i32, p[1].floor() as i32 - 1, p[2].floor() as i32]; self.eclats(c, sol, 8); for q in self.toutes.iter_mut().rev().take(8) { q.p[1] = p[1] + 0.1; } }
+    }
     /// Le monde autour du joueur : des feuilles se détachent des arbres et tombent en tournoyant ; les feux fument, les braises
     /// montent. On tire quelques cases au hasard à chaque image plutôt que de tout parcourir.
     pub fn ambiance(&mut self, w: &impl Voxels, autour: [f64; 3], dt: f64, vent: f64, nuit: f64) {
@@ -97,6 +119,8 @@ impl Particules {
         for q in self.toutes.iter_mut() {
             q.age += dt;
             match q.sorte {
+                Sorte::Trainee => {}
+                Sorte::Etincelle => { q.v[1] -= 14.0 * dt; let k = 1.0 - 1.5 * dt; q.v[0] *= k; q.v[2] *= k; }
                 Sorte::Eclat | Sorte::Goutte => { q.v[1] -= 18.0 * dt; let k = 1.0 - 0.8 * dt; q.v[0] *= k; q.v[2] *= k; }
                 Sorte::Poussiere => { q.v[1] -= 0.6 * dt; let k = 1.0 - 2.5 * dt; for v in q.v.iter_mut() { *v *= k; } q.taille *= 1.0 + 0.8 * dt as f32; }
                 Sorte::Feuille => { let t = q.age * 2.3 + q.tour as f64; q.v = [vent * 0.6 + t.sin() * 0.55, -0.55 + (t * 1.7).cos() * 0.15, vent * 0.25 + (t * 0.8).cos() * 0.4]; q.tour += (dt * 2.4) as f32; }
@@ -105,7 +129,8 @@ impl Particules {
             }
             let n = [q.p[0] + q.v[0] * dt, q.p[1] + q.v[1] * dt, q.p[2] + q.v[2] * dt];
             let plein = w.get(n[0].floor() as i32, (n[1] - q.taille as f64 * 0.5).floor() as i32, n[2].floor() as i32).is_some_and(|b| b != 0 && is_solid(b) || is_water(b) && q.sorte == Sorte::Goutte);
-            if plein && q.v[1] < 0.0 && !matches!(q.sorte, Sorte::Fumee | Sorte::Braise) {
+            if plein && q.v[1] < 0.0 && !matches!(q.sorte, Sorte::Fumee | Sorte::Braise | Sorte::Trainee) {
+                if q.sorte == Sorte::Etincelle { q.age = q.vie; continue; }
                 if q.sorte == Sorte::Goutte { q.age = q.vie; continue; }
                 q.v = [q.v[0] * 0.45, -q.v[1] * 0.3, q.v[2] * 0.45]; if q.v[1].abs() < 0.6 { q.v = [0.0; 3]; } // posé
                 q.tour += 0.7;
@@ -118,7 +143,7 @@ impl Particules {
         let mut o = Vec::with_capacity(self.toutes.len() * FLOATS);
         for q in &self.toutes {
             let d = [q.p[0] - oeil[0], q.p[1] - oeil[1], q.p[2] - oeil[2]]; if d[0] * d[0] + d[1] * d[1] + d[2] * d[2] > portee * portee { continue; }
-            let f = (q.age / q.vie) as f32; let a = q.couleur[3] * match q.sorte { Sorte::Fumee => (f * 6.0).min(1.0) * (1.0 - f), Sorte::Feuille => 1.0 - ((f - 0.9) * 10.0).max(0.0), _ => 1.0 - (f - 0.75).max(0.0) * 4.0 };
+            let f = (q.age / q.vie) as f32; let a = q.couleur[3] * match q.sorte { Sorte::Fumee => (f * 6.0).min(1.0) * (1.0 - f), Sorte::Feuille => 1.0 - ((f - 0.9) * 10.0).max(0.0), Sorte::Trainee => (1.0 - f) * (1.0 - f), _ => 1.0 - (f - 0.75).max(0.0) * 4.0 };
             o.extend_from_slice(&[q.p[0] as f32, q.p[1] as f32, q.p[2] as f32, q.taille, q.couleur[0], q.couleur[1], q.couleur[2], a.max(0.0), q.sorte as u8 as f32, q.tour, f, 0.0]);
         }
         o

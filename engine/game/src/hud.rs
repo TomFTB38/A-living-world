@@ -97,12 +97,12 @@ pub struct Menu { pub open: bool, pub credits: bool, pub weather: usize, pub moo
     /// Page des commandes, conseils de départ, touches (deux par action, par leur nom), touche attendue pour une action, écran titre.
     pub controls: bool, pub tips: bool, pub binds: Vec<[String; 2]>, pub listen: Option<(usize, usize)>, pub title: Option<Title> }
 /// Les actions qu'on peut attribuer à une touche, dans l'ordre de `Menu::binds`.
-pub const ACTIONS: [&str; 18] = ["Avancer", "Reculer", "Aller à gauche", "Aller à droite", "Sauter", "Courir", "S'accroupir", "Roulade", "Inventaire et recettes", "Carte", "Journal des villages", "Vue à la troisième personne", "Tourner le bloc", "Jeter (Maj : toute la pile)", "Carnet de quête", "Lame d'Éther", "Pouvoir d'Éther", "Changer de pouvoir"];
+pub const ACTIONS: [&str; 19] = ["Avancer", "Reculer", "Aller à gauche", "Aller à droite", "Sauter", "Courir", "S'accroupir", "Roulade", "Inventaire et recettes", "Carte", "Journal des villages", "Vue à la troisième personne", "Tourner le bloc", "Jeter (Maj : toute la pile)", "Carnet de quête", "Lame d'Éther", "Pouvoir d'Éther", "Changer de pouvoir", "Verrouiller la cible"];
 pub const A_FWD: usize = 0; pub const A_BACK: usize = 1; pub const A_LEFT: usize = 2; pub const A_RIGHT: usize = 3; pub const A_JUMP: usize = 4; pub const A_SPRINT: usize = 5; pub const A_CROUCH: usize = 6; pub const A_ROLL: usize = 7;
-pub const A_INV: usize = 8; pub const A_MAP: usize = 9; pub const A_JOURNAL: usize = 10; pub const A_VIEW: usize = 11; pub const A_TURN: usize = 12; pub const A_DROP: usize = 13; pub const A_QUEST: usize = 14; pub const A_BLADE: usize = 15; pub const A_POWER: usize = 16; pub const A_POWER_NEXT: usize = 17;
+pub const A_INV: usize = 8; pub const A_MAP: usize = 9; pub const A_JOURNAL: usize = 10; pub const A_VIEW: usize = 11; pub const A_TURN: usize = 12; pub const A_DROP: usize = 13; pub const A_QUEST: usize = 14; pub const A_BLADE: usize = 15; pub const A_POWER: usize = 16; pub const A_POWER_NEXT: usize = 17; pub const A_LOCK: usize = 18;
 /// Touches par défaut, par leur nom affiché : ZQSD et WASD marchent toutes deux.
 pub fn default_binds() -> Vec<[String; 2]> {
-    [["Z", "W"], ["S", ""], ["Q", "A"], ["D", ""], ["Espace", ""], ["Maj", ""], ["Ctrl", ""], ["V", ""], ["E", ""], ["M", ""], ["J", ""], ["C", ""], ["R", ""], ["G", ""], ["L", ""], ["F", ""], ["X", ""], ["B", ""]].iter().map(|b| [b[0].to_string(), b[1].to_string()]).collect()
+    [["Z", "W"], ["S", ""], ["Q", "A"], ["D", ""], ["Espace", ""], ["Maj", ""], ["Ctrl", ""], ["V", ""], ["E", ""], ["M", ""], ["J", ""], ["C", ""], ["R", ""], ["G", ""], ["L", ""], ["F", ""], ["X", ""], ["B", ""], ["Tab", ""]].iter().map(|b| [b[0].to_string(), b[1].to_string()]).collect()
 }
 impl Menu {
     pub fn new() -> Menu { Menu { open: false, credits: false, weather: 0, mood: 0, vol: [0.7, 0.7, 0.5, 0.5, 0.5, 0.5], quality: 0, confirm: false, profile: 1, hud: 1, reduce: false, marker: true, alt: false, autostep: true, controls: false, tips: true, binds: default_binds(), listen: None, title: None } }
@@ -947,6 +947,16 @@ impl Ui {
         let x = w * 0.5 - (rel / std::f64::consts::FRAC_PI_2).clamp(-1.0, 1.0) as f32 * w * 0.3; let y = 26.0 * k; // regarder vers +z place +x à gauche
         self.diamond(x, y, 7.0 * k, [0.95, 0.78, 0.36, 0.9]); let t = format!("{:.0} m", dist); self.text(&t, x - Ui::text_width(&t, 14.0 * k) * 0.5, y + 10.0 * k, 14.0 * k, [0.95, 0.9, 0.8, 0.85]);
     }
+    /// Le repère de la cible verrouillée : quatre coins dorés autour d'elle, qui se resserrent en battant doucement.
+    fn verrou(&mut self, s: &Session, p: [f64; 3], w: f32, h: f32, k: f32, fov: f64) {
+        let e = s.eye; let (dx, dy, dz) = (p[0] - e[0], p[1] - e[1], p[2] - e[2]); let l = s.look;
+        let mut ry = dx.atan2(dz) - l[0].atan2(l[2]); while ry > std::f64::consts::PI { ry -= std::f64::consts::TAU; } while ry < -std::f64::consts::PI { ry += std::f64::consts::TAU; } if ry.abs() > 1.3 { return; }
+        let rp = (dy / dx.hypot(dz).max(0.3)).atan() - l[1].clamp(-1.0, 1.0).asin(); let t = (fov * 0.5).tan(); let asp = w as f64 / h as f64;
+        let x = w * 0.5 - (ry.tan() / (t * asp)) as f32 * w * 0.5; let y = h * 0.5 - (rp.tan() / t) as f32 * h * 0.5; // regarder vers +z place +x à gauche
+        let r = (26.0 + 3.0 * (s.elapsed as f32 * 5.0).sin()) * k; let (a, b) = (9.0 * k, 2.5 * k); let c = [1.0, 0.78, 0.32, 0.92];
+        for (sx, sy) in [(-1.0f32, -1.0f32), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] { let (cx, cy) = (x + sx * r, y + sy * r); self.rect(cx - if sx > 0.0 { a } else { 0.0 }, cy - if sy > 0.0 { b } else { 0.0 }, a, b, c); self.rect(cx - if sx > 0.0 { b } else { 0.0 }, cy - if sy > 0.0 { a } else { 0.0 }, b, a, c); }
+        self.diamond(x, y, 3.0 * k, c);
+    }
     /// Un message au centre de l'écran, coupé en lignes s'il est plus large que les trois quarts de l'écran.
     fn notice(&mut self, m: &str, w: f32, y: f32, z: f32, col: [f32; 4]) {
         let mut lines: Vec<String> = Vec::new(); let mut cur = String::new();
@@ -1012,6 +1022,7 @@ impl Ui {
             let (lv, into, need) = s.prog.level(); let pts = s.prog.points(); let (bx, by) = (x0, y0 - 9.0 * k); u.rect(bx, by, total, 4.0 * k, [0.0, 0.0, 0.0, 0.45]); u.rect(bx, by, total * (into / need) as f32, 4.0 * k, GOLD);
             let lab = if pts > 0 { format!("Niv. {lv} · {pts} point{} (K)", if pts > 1 { "s" } else { "" }) } else { format!("Niv. {lv}") }; let z = 15.0 * k; u.text(&lab, x0 - Ui::text_width(&lab, z) - 12.0 * k, y0 + cell * 0.5 - z * 0.65, z, if pts > 0 { GOLD } else { DIM });
             if menu.marker && s.dead.is_none() && !s.stashes.is_empty() { u.marker(s, w, k); }
+            if let Some(p) = s.verrou_pos() { u.verrou(s, p, w, h, k, menu.fov()); }
         } else { let z = 18.0 * k; u.text("Mode créatif", 18.0 * k, h - 34.0 * k, z, w1); }
         if !info.is_empty() { let z = 16.0 * k; let bw = info.iter().fold(0.0f32, |a, l| a.max(Ui::text_width(l, z))); u.rect(10.0 * k, 10.0 * k, bw + 24.0 * k, info.len() as f32 * 22.0 * k + 14.0 * k, [0.0, 0.0, 0.0, 0.5]); for (i, l) in info.iter().enumerate() { u.text(l, 22.0 * k, 16.0 * k + i as f32 * 22.0 * k, z, INK); } }
         if s.dead.is_none() && !menu.open && !s.inv_open && s.town.talk.is_none() && s.map.anim <= 0.0 { u.minimap(s, w, k); }
