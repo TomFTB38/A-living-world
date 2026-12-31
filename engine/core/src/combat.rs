@@ -288,8 +288,10 @@ impl Session {
         let c = self.combat.coup; let ether = self.tool().is_some_and(|t| t.mat.name == "ether"); let lourd = self.combat.lourd;
         let col = if ether { [0.45, 0.9, 1.0] } else if lourd { [1.0, 0.86, 0.62] } else { [0.88, 0.92, 1.0] };
         let d = self.combat.duree().max(1e-6); let k1 = (self.combat.t / d).clamp(0.0, 1.0); let k0 = (k1 - 1.0 / 60.0 / d).max(0.0);
-        let n = if c.estoc || c.haut { 4 } else { (((a1 - a0).abs() / 2.5).ceil() as usize).clamp(1, 24) };
-        for j in 0..=n { let f = j as f64 / n as f64; let p = self.point_lame(a0 + (a1 - a0) * f, k0 + (k1 - k0) * f); self.particules.trainee(p, col, lourd); }
+        // une bande, pas un chapelet : des points serrés, sur la longueur de la lame (trois rayons)
+        let n = if c.estoc || c.haut { 6 } else { (((a1 - a0).abs() / 1.4).ceil() as usize).clamp(2, 40) }; let e = self.player.eye();
+        for j in 0..=n { let f = j as f64 / n as f64; let p = self.point_lame(a0 + (a1 - a0) * f, k0 + (k1 - k0) * f);
+            for (r, t) in [(1.0, 1.0), (0.85, 0.8), (0.7, 0.6)] { let q = [e[0] + (p[0] - e[0]) * r, p[1] + (1.0 - r) * 0.05, e[2] + (p[2] - e[2]) * r]; self.particules.trainee(q, [col[0] * t, col[1] * t, col[2] * t], lourd); } }
     }
     /// L'arc balayé pendant cette image (de `a0` à `a1`, degrés autour du cap du coup) : ce qu'il traverse est touché, une fois
     /// par coup, jusqu'au nombre de cibles du coup ; un mur entre l'arme et la cible l'arrête.

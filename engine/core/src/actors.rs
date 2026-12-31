@@ -378,23 +378,50 @@ impl Models {
 pub(crate) fn hold_m(h: Hold) -> M4 { match h { Hold::Tool => mul(&trs(0.0, -0.58, 0.02, -std::f64::consts::FRAC_PI_2, 0.0, 1.0), &roll_z(-std::f64::consts::FRAC_PI_4)), Hold::Block => trs(-0.14, -0.76, -0.14, 0.0, 0.0, 0.28), Hold::Deco => trs(-0.28, -0.72, -0.1, 0.0, 0.0, 0.55) } }
 #[derive(Default, Clone, Copy)] pub struct AnimIn { pub speed: f64, pub ground: bool, pub vy: f64, pub crouch: bool, /** en selle : assis, jambes de part et d'autre */ pub seated: bool, pub fly: bool, pub mining: bool, pub guard: bool }
 #[derive(Default)] pub struct Anim { /** le coup en cours (voir `combat`) : avancée du geste (0 à 1), début et fin de l'arc (deg), de haut en bas (0/1), estoc (0/1), charge (0 à 1), lourd (0/1) */ pub coup: Option<[f64; 7]>, /** à la rame : coup de rame (gauche, droite) et engagement (gauche, droite), voir `bateaux::oar_pose` */ pub row: Option<[f64; 4]>, /** ouvrage à l'atelier : (atelier, temps du geste de 0 à 1) */ pub work: Option<(u8, f64)>, /** arc bandé, de 0 à 1 */ pub bow: f64, phase: f64, walk: f64, run: f64, low: f64, sit: f64, air: f64, rise: f64, pub swing: f64, punch: f64, landed: f64, /** garde levée, de 0 à 1 */ pub guard: f64, /** le Bouclier d'Éther est rompu (surcharge) : pas de halo */ pub ether_broken: bool }
-/// Le bras pendant un coup (vue subjective) : écarts par rapport à la garde (position, lacet, tangage, roulis). Préparation :
-/// le bras recule vers le côté d'où part le coup et se lève (on voit venir le geste) ; phase active : il balaie vite l'arc,
-/// tendu ; prolongement : il dépasse un peu, sur sa lancée ; récupération : il revient en garde en douceur. Un coup abattu
-/// monte haut puis s'abat ; un estoc recule puis pique droit devant. `c` : voir `Anim::coup`.
-pub fn pose_coup(c: [f64; 7]) -> [f64; 6] {
+/// La lame pendant un coup (vue subjective), dans le repère de la vue (x vers la gauche, y vers le haut, z devant) : où est
+/// la poignée, où pointe la lame, de quel côté regarde son plat. Préparation : l'arme se lève et recule du côté d'où part
+/// le coup (on voit venir le geste) ; phase active : elle balaie vite son arc devant soi ; prolongement : elle dépasse un
+/// peu sur sa lancée ; récupération : elle revient en garde en douceur. Un coup abattu monte haut puis s'abat ; un estoc
+/// recule puis pique droit devant. `c` : voir `Anim::coup` ; `repos` : la garde (poignée, lame, plat).
+pub fn pose_lame(c: [f64; 7], repos: ([f64; 3], [f64; 3], [f64; 3])) -> ([f64; 3], [f64; 3], [f64; 3]) {
     let (g, de, a, haut, estoc, charge) = (c[0], c[1], c[2], c[3] > 0.5, c[4] > 0.5, c[5]); let lisse = |k: f64| { let k = k.clamp(0.0, 1.0); k * k * (3.0 - 2.0 * k) };
-    // l'angle de la lame, la levée (préparation), l'extension (phase active), le retour (récupération)
-    let (th, leve, ext, retour) = if g < 0.25 { let e = lisse(g / 0.25); (de * (0.35 + 0.65 * e), e.max(charge), 0.0, 0.0) }
-        else if g < 0.6 { let k = (g - 0.25) / 0.35; let e = 1.0 - (1.0 - k).powi(3); (de + (a - de) * e, 1.0 - e, (k * std::f64::consts::PI).sin(), 0.0) }
-        else if g < 0.75 { let k = (g - 0.6) / 0.15; (a + (a - de) * 0.12 * (k * std::f64::consts::FRAC_PI_2).sin(), 0.0, 0.25 * (1.0 - k), 0.0) }
-        else { let k = lisse((g - 0.75) / 0.25); (a * 1.12 * (1.0 - k), 0.0, 0.0, k) };
-    let w = 1.0 - retour; let tr = (charge * 60.0).sin() * 0.004 * charge; // la charge pleine fait trembler le bras
-    if estoc { return [0.13 * w + tr, 0.03 * leve * w, (-0.1 * leve + 0.34 * ext) * w, -0.17 * w, (0.1 - 0.2 * leve) * w, 0.0]; }
-    if haut && (de - a).abs() < 70.0 { let bas = if g >= 0.25 && g < 0.6 { lisse((g - 0.25) / 0.35) } else if g >= 0.6 { 1.0 } else { 0.0 };
-        return [0.1 * w + tr, (0.12 * leve - 0.1 * bas) * w, (-0.06 * leve + 0.16 * bas) * w, -0.1 * w, (-0.8 * leve + 1.1 * bas) * w, 0.0]; }
-    let r = th.to_radians(); let x = -0.12 - 0.27 * r.sin(); let sens = if de >= a { 1.0 } else { -1.0 };
-    [(x + 0.25) * w + tr, (0.06 * leve - 0.03 * ext) * w, (-0.05 * leve + 0.2 * ext) * w, -r * 0.9 * w, (-0.35 * leve + 0.25 * ext) * w, -0.95 * sens * (leve + ext).min(1.0) * w]
+    let nrm = |v: [f64; 3]| { let l = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt().max(1e-9); [v[0] / l, v[1] / l, v[2] / l] };
+    let mix = |a: [f64; 3], b: [f64; 3], k: f64| [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    let tr = (charge * 55.0).sin() * 0.006 * charge; // la charge pleine fait trembler l'arme
+    // une pose à l'angle `th` de l'arc (deg, positif à droite), levée `l` (0 : à hauteur de taille, 1 : armée)
+    let sens = if de >= a { 1.0 } else { -1.0 }; // +1 : de droite à gauche
+    let taille = |th: f64, l: f64| { let r = th.to_radians(); let p = [-0.24 * r.sin() + tr, -0.21 + 0.2 * l, 0.36 + 0.06 * r.cos() - 0.08 * l];
+        // la pointe mène le geste, la lame bien de profil (en travers de la vue) ; armée, elle se dresse vers l'arrière
+        let b = nrm([(sens * 0.9 - r.sin() * 0.3) * (1.0 - 0.5 * l) - sens * 0.45 * l, 0.22 + 0.78 * l, 0.32 * (1.0 - l) - 0.15 * l]); (p, b, nrm([0.0, 1.0, -0.5])) };
+    let abattu = |k: f64| { let p = mix([-0.16 + tr, 0.0, 0.38], [-0.08, -0.06, 0.42], k); let b = nrm(mix([-0.2, 0.8, -0.45], [0.62, -0.42, 0.66], k)); (p, b, nrm([0.95, 0.0, -0.3])) };
+    let pique = |k: f64| { let p = mix([-0.26 + tr, -0.32, 0.18], [-0.15, -0.25, 0.42], k); (p, nrm([0.7, 0.25, 0.75]), nrm([0.0, 1.0, -0.4])) };
+    let pose = |g: f64| -> ([f64; 3], [f64; 3], [f64; 3]) {
+        if estoc { return if g < 0.25 { pique(0.0) } else if g < 0.6 { pique(1.0 - (1.0 - (g - 0.25) / 0.35).powi(3)) } else { pique(1.0 - 0.15 * (g - 0.6) / 0.15) }; }
+        if haut && (de - a).abs() < 70.0 { return if g < 0.25 { abattu(0.0) } else if g < 0.6 { abattu(lisse((g - 0.25) / 0.35)) } else { abattu(1.05) }; }
+        if g < 0.25 { taille(de * 1.1, 1.0) } else if g < 0.6 { let k = (g - 0.25) / 0.35; let e = 1.0 - (1.0 - k).powi(3); taille(de + (a - de) * e, (1.0 - e * 1.6).max(0.0)) } else { taille(a + (a - de) * 0.1, 0.0) }
+    };
+    // l'entrée dans le geste (depuis la garde) et le retour en garde : un fondu entre les deux poses
+    let (k_in, k_out) = (lisse(g / 0.2), if g > 0.75 { lisse((g - 0.75) / 0.25) } else { 0.0 });
+    let (p, b, n) = pose(g.min(0.75)); let w = if charge > 0.0 { 1.0 } else { k_in } * (1.0 - k_out);
+    (mix(repos.0, p, w), nrm(mix(repos.1, b, w)), nrm(mix(repos.2, n, w)))
+}
+/// `n` tourné de `phi` autour de l'axe unitaire `b`.
+fn tourne(n: [f64; 3], b: [f64; 3], phi: f64) -> [f64; 3] { let (c, s) = (phi.cos(), phi.sin()); let d = b[0] * n[0] + b[1] * n[1] + b[2] * n[2]; let x = [b[1] * n[2] - b[2] * n[1], b[2] * n[0] - b[0] * n[2], b[0] * n[1] - b[1] * n[0]];
+    [n[0] * c + x[0] * s + b[0] * d * (1.0 - c), n[1] * c + x[1] * s + b[1] * d * (1.0 - c), n[2] * c + x[2] * s + b[2] * d * (1.0 - c)] }
+/// Le repère d'un outil tenu : poignée en `p`, lame vers `b`, plat tourné vers `n`, à l'échelle `s` (les objets tenus sont des
+/// silhouettes plates : leur lame suit la diagonale (1, 1, 0) de leur plan, la poignée à l'origine).
+pub fn cadre(p: [f64; 3], b: [f64; 3], n: [f64; 3], s: f64) -> M4 {
+    let dot = |a: [f64; 3], c: [f64; 3]| a[0] * c[0] + a[1] * c[1] + a[2] * c[2]; let k = dot(n, b); let n = { let v = [n[0] - b[0] * k, n[1] - b[1] * k, n[2] - b[2] * k]; let l = dot(v, v).sqrt().max(1e-9); [v[0] / l, v[1] / l, v[2] / l] };
+    let c = [b[1] * n[2] - b[2] * n[1], b[2] * n[0] - b[0] * n[2], b[0] * n[1] - b[1] * n[0]]; let r2 = std::f64::consts::FRAC_1_SQRT_2;
+    // colonnes : image des axes locaux x = (b0 + c0)/√2·…, avec b0 = (1,1,0)/√2, n0 = (0,0,1), c0 = (1,−1,0)/√2
+    let ex = [(b[0] + c[0]) * r2, (b[1] + c[1]) * r2, (b[2] + c[2]) * r2]; let ey = [(b[0] - c[0]) * r2, (b[1] - c[1]) * r2, (b[2] - c[2]) * r2];
+    let f = |v: f64| (v * s) as f32; [f(ex[0]), f(ex[1]), f(ex[2]), 0.0, f(ey[0]), f(ey[1]), f(ey[2]), 0.0, f(n[0]), f(n[1]), f(n[2]), 0.0, p[0] as f32, p[1] as f32, p[2] as f32, 1.0]
+}
+/// Ce qu'un repère d'outil donne : poignée, lame, plat, échelle (l'inverse de `cadre`).
+pub fn decadre(m: &M4) -> ([f64; 3], [f64; 3], [f64; 3], f64) {
+    let ex = [m[0] as f64, m[1] as f64, m[2] as f64]; let ey = [m[4] as f64, m[5] as f64, m[6] as f64]; let ez = [m[8] as f64, m[9] as f64, m[10] as f64];
+    let s = (ez[0] * ez[0] + ez[1] * ez[1] + ez[2] * ez[2]).sqrt().max(1e-9); let r2 = std::f64::consts::FRAC_1_SQRT_2;
+    let b = [(ex[0] + ey[0]) * r2 / s, (ex[1] + ey[1]) * r2 / s, (ex[2] + ey[2]) * r2 / s]; ([m[12] as f64, m[13] as f64, m[14] as f64], b, [ez[0] / s, ez[1] / s, ez[2] / s], s)
 }
 impl Anim {
     pub fn update(&mut self, dt: f64, s: AnimIn) {
@@ -475,8 +502,9 @@ impl Anim {
         let bx_ = c * 0.022 * w - 0.05 * self.run; let by = -s.abs() * 0.022 * w - 0.05 * self.low + 0.07 * self.air * (self.rise - 0.5);
         let hand = |m: M4| Draw { m, r, view: true, local: false, hero: true, dynamic: false, hurt: 0.0 };
         match held {
-            None if self.coup.is_some() => { let q = pose_coup(self.coup.unwrap()); let mut court = trs(0.0, 0.0, 0.0, 0.0, 0.0, 1.0); court[5] = 0.85; // le poing suit le coup
-                out.push(hand(mul(&mul(&mul(&v, &trs(-0.27 + bx_ * 0.3 + q[0] * 0.8, -0.33 + by * 0.3 + q[1], 0.2 + q[2] * 1.2, 0.34 + q[3] * 0.6, -2.06 + q[4] * 0.6, 0.40)), &roll_z(q[5] * 0.4)), &court))); }
+            None if self.coup.is_some() => { let cp = self.coup.unwrap(); let mut court = trs(0.0, 0.0, 0.0, 0.0, 0.0, 1.0); court[5] = 0.85; // le poing suit le coup : il part en avant, puis revient
+                let g = cp[0]; let ext = if g < 0.25 { -0.4 * (g / 0.25) } else if g < 0.6 { -0.4 + 1.4 * ((g - 0.25) / 0.35).min(1.0).sqrt() } else { 1.0 - (g - 0.6) / 0.4 }; let lat = (cp[1].to_radians().sin() * (1.0 - ext.max(0.0)) * 0.12) as f64;
+                out.push(hand(mul(&mul(&v, &trs(-0.27 + bx_ * 0.3 - lat + 0.12 * ext.max(0.0), -0.33 + by * 0.3 + 0.06 * ext, 0.2 + 0.28 * ext, 0.34 - 0.2 * ext.max(0.0), -2.06 - 0.35 * ext, 0.40)), &court))); }
             None => { let hit = strike.max(push); let mut court = trs(0.0, 0.0, 0.0, 0.0, 0.0, 1.0); court[5] = 0.85; out.push(hand(mul(&mul(&v, &trs(-0.27 + bx_ + 0.08 * hit, -0.33 + by + 0.05 * hit, 0.2 + 0.2 * hit, 0.34 - 0.16 * hit, -2.06 - 0.3 * hit, 0.40)), &court))); } // le bras plus court, comme quand il tient un outil
             // L'arc, tenu comme un archer : dans la main gauche, presque vertical et le haut un peu penché vers la droite, la
             // flèche encochée sur le côté gauche de la poignée ; bandé, il remonte au milieu de la vue, la corde recule en V
@@ -515,9 +543,16 @@ impl Anim {
                 // Le bras plus court (un peu moins épais, et raccourci d'un quart dans sa longueur) ; l'outil garde presque sa taille
                 // d'avant (0,64 × 0,46 du bras d'alors : ici 0,28 au lieu de 0,29), tenu au poing, qui finit plus haut sur le bras.
                 const BRAS: f64 = 0.40; const COURT: f32 = 0.85; const OUTIL: f64 = 0.6 * 0.46 / BRAS;
-                let arm = match self.coup.map(pose_coup) { // en plein coup, le bras suit le geste (voir `pose_coup`)
-                    Some(q) => mul(&mul(&v, &trs(-0.25 + bx_ * 0.3 + q[0], -0.27 + by * 0.3 + q[1], 0.1 + q[2], 0.22 + q[3], -1.72 + q[4], BRAS)), &roll_z(q[5])),
-                    None => mul(&v, &trs(-0.25 + bx_, -0.27 + by - 0.06 * strike, 0.1 + 0.2 * push + 0.12 * strike, 0.22 + 0.3 * strike, -1.72 + 0.22 * self.run + 0.85 * strike - 0.3 * push, BRAS)) };
+                let tenue = mul(&trs(0.0, 0.58 * (1.0 - COURT as f64), 0.0, 0.0, 0.0, 1.0), &mul(&hold_m(Hold::Tool), &trs(0.0, 0.0, 0.0, 0.0, 0.0, OUTIL))); // de l'avant-bras à l'outil
+                let garde = trs(-0.25 + bx_, -0.27 + by - 0.06 * strike, 0.1 + 0.2 * push + 0.12 * strike, 0.22 + 0.3 * strike, -1.72 + 0.22 * self.run + 0.85 * strike - 0.3 * push, BRAS);
+                // en plein coup, c'est l'arme qui mène (voir `pose_lame`) : le bras suit la poignée
+                let arm = match self.coup { Some(cp) => { let (p0, b0, n0, sc) = decadre(&mul(&garde, &tenue)); let (p, b, n) = pose_lame(cp, (p0, b0, n0)); let it = invert(&tenue);
+                    // le plat tourne autour de la lame pour que l'avant-bras remonte vers l'épaule droite (en bas à droite de la vue)
+                    let epaule = [-0.32, -0.5, -0.12]; let w = if cp[0] < 0.2 { cp[0] / 0.2 } else if cp[0] > 0.75 { 1.0 - (cp[0] - 0.75) / 0.25 } else { 1.0 };
+                    let mut best = (f64::MAX, n); for k in 0..24 { let phi = k as f64 * std::f64::consts::TAU / 24.0; let nk = tourne(n, b, phi); let a = mul(&cadre(p, b, nk, sc), &it); let d = (a[12] as f64 - epaule[0]).powi(2) + (a[13] as f64 - epaule[1]).powi(2) + (a[14] as f64 - epaule[2]).powi(2) + 0.02 * phi.sin().abs(); if d < best.0 { best = (d, nk); } }
+                    let n = if w >= 0.999 { best.1 } else { let m = [n[0] + (best.1[0] - n[0]) * w, n[1] + (best.1[1] - n[1]) * w, n[2] + (best.1[2] - n[2]) * w]; m };
+                    mul(&v, &mul(&cadre(p, b, n, sc), &it)) }
+                    None => mul(&v, &garde) };
                 let mut court = trs(0.0, 0.0, 0.0, 0.0, 0.0, 1.0); court[5] = COURT; // le long du bras seulement
                 out.push(hand(mul(&arm, &court))); out.push(Draw { m: mul(&arm, &mul(&trs(0.0, 0.58 * (1.0 - COURT as f64), 0.0, 0.0, 0.0, 1.0), &mul(&hold_m(Hold::Tool), &trs(0.0, 0.0, 0.0, 0.0, 0.0, OUTIL)))), r: h.r, view: true, local: h.local, hero: true, dynamic: false, hurt: 0.0 });
             }

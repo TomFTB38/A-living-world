@@ -57,8 +57,8 @@ impl Particules {
     }
     /// La traînée d'une arme : un point lumineux bref là où passe la lame (une suite de points dessine l'arc).
     pub fn trainee(&mut self, p: [f64; 3], couleur: [f32; 3], lourd: bool) {
-        let vie = if lourd { 0.2 } else { 0.14 }; let t = if lourd { 0.11 } else { 0.08 };
-        self.pousse(Particule { p, v: [0.0; 3], age: 0.0, vie, taille: t, couleur: [couleur[0], couleur[1], couleur[2], 0.55], sorte: Sorte::Trainee, tour: 0.0 });
+        let vie = if lourd { 0.18 } else { 0.12 }; let t = if lourd { 0.06 } else { 0.045 };
+        self.pousse(Particule { p, v: [0.0; 3], age: 0.0, vie, taille: t, couleur: [couleur[0], couleur[1], couleur[2], 0.4], sorte: Sorte::Trainee, tour: 0.0 });
     }
     /// Un choc sur le métal, la pierre, une armure : des étincelles qui jaillissent à l'opposé du coup et retombent.
     pub fn etincelles(&mut self, p: [f64; 3], dir: [f64; 3], n: usize) {
