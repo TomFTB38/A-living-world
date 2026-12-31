@@ -2108,7 +2108,7 @@ fn capture(a: &[String]) {
             let tenir = |s: &mut Session, ids: &[usize]| for &i in ids { if s.horde.foes[i].dead == 0.0 { s.horde.foes[i].cd = s.horde.foes[i].cd.max(1.0); s.horde.foes[i].wind = 0.0; } };
             let dt = 1.0 / 60.0; let clic = Actions { mine: true, ..Default::default() };
             match scene.as_str() {
-                "video_combat" | "plat_video_combat" => { for &i in &ids { s.horde.foes[i].hp = 30.0; s.horde.foes[i].cd = 1.5 + i as f64 * 0.7; } }
+                "video_combat" | "plat_video_combat" => { let p = s.player.p; s.player.p[1] = gy(&s, p[0], p[2]) as f64; s.player.fly = false; s.player.pitch = -0.08; for _ in 0..30 { s.tick(1.0 / 60.0, none, Actions::default()); } /* sur le sol plat, d'aplomb */ for &i in &ids { s.horde.foes[i].hp = 30.0; s.horde.foes[i].cd = 1.5 + i as f64 * 0.7; } }
                 "combat_groupe" => { s.third = true; for k in 0..240 { s.vit[0] = 100.0; s.tick(dt, none, Actions::default()); if k == 10 { s.verrouiller(); } } }
                 "combat_prep" => { tenir(&mut s, &ids); s.tick(dt, none, clic); while s.combat.phase == alw_core::combat::Phase::Prep && s.combat.t < s.combat.duree() * 0.85 { tenir(&mut s, &ids); s.tick(dt * 0.25, none, Actions::default()); } }
                 "combat_coup" => { tenir(&mut s, &ids); s.tick(dt, none, clic); for _ in 0..200 { tenir(&mut s, &ids); s.tick(dt * 0.25, none, Actions::default()); if s.combat.phase == alw_core::combat::Phase::Actif && s.combat.t >= s.combat.duree() * 0.55 { break; } } }
