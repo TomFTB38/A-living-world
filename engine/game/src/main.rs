@@ -2107,7 +2107,7 @@ fn capture(a: &[String]) {
             for &(k, l) in places { let (x, z) = at(k, l); let i = s.horde.put(sp, [x, gy(&s, x, z) as f64, z], (s.player.p[0] - x).atan2(s.player.p[2] - z), false); s.horde.foes[i].state = alw_core::hostile::Ai::Combat; s.horde.foes[i].alert = 1.0; s.horde.foes[i].seen = Some(s.player.p); s.horde.foes[i].cd = 2.0; ids.push(i); }
             let tenir = |s: &mut Session, ids: &[usize]| for &i in ids { if s.horde.foes[i].dead == 0.0 { s.horde.foes[i].cd = s.horde.foes[i].cd.max(1.0); s.horde.foes[i].wind = 0.0; } };
             let dt = 1.0 / 60.0; let clic = Actions { mine: true, ..Default::default() };
-            match scene {
+            match scene.as_str() {
                 "combat_groupe" => { s.third = true; for k in 0..240 { s.vit[0] = 100.0; s.tick(dt, none, Actions::default()); if k == 10 { s.verrouiller(); } } }
                 "combat_prep" => { tenir(&mut s, &ids); s.tick(dt, none, clic); while s.combat.phase == alw_core::combat::Phase::Prep && s.combat.t < s.combat.duree() * 0.85 { tenir(&mut s, &ids); s.tick(dt * 0.25, none, Actions::default()); } }
                 "combat_coup" => { tenir(&mut s, &ids); s.tick(dt, none, clic); for _ in 0..200 { tenir(&mut s, &ids); s.tick(dt * 0.25, none, Actions::default()); if s.combat.phase == alw_core::combat::Phase::Actif && s.combat.t >= s.combat.duree() * 0.55 { break; } } }
