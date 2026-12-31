@@ -2045,7 +2045,7 @@ fn capture(a: &[String]) {
         println!("casse : {} -> {:?}, objets {} -> {}", alw_core::blocks::BLOCKS[t.id as usize].name, alw_core::player::Voxels::get(&s.world, t.x, t.y, t.z), before, s.inv.iter().flatten().count());
         s.sel = 5; s.tick(0.0, none, Actions::default()); s.tick(0.0, none, Actions { mine: false, place: true, ..Default::default() }); pump(&mut s, &mut g); s.tick(0.0, none, Actions::default()); println!("pose : cible {:?}", s.target.map(|t| alw_core::blocks::BLOCKS[t.id as usize].name));
     }
-    if ["survie", "craft", "campement", "mort", "ramassage", "fissure", "construction", "faune", "combat", "tenue", "creatures", "titre", "menagerie", "chat", "oeufs"].contains(&scene.as_str()) || scene.starts_with("combat_") {
+    if ["survie", "craft", "campement", "mort", "ramassage", "fissure", "construction", "faune", "combat", "tenue", "creatures", "titre", "menagerie", "chat", "oeufs"].contains(&scene.as_str()) || scene.starts_with("combat_") || scene == "video_combat" {
         // Survie : on retombe au sol, un établi et un feu de camp devant soi, des jauges entamées.
         use alw_core::blocks::{is_solid, B}; use alw_core::player::Voxels;
         s.player.fly = false; s.third = false; s.sel = 2; for _ in 0..240 { s.tick(1.0 / 60.0, none, Actions::default()); } if s.dead.is_some() { s.respawn(); } s.vit = [100.0; 3];
@@ -2095,7 +2095,7 @@ fn capture(a: &[String]) {
             for (i, id) in [(0, "iron_helmet"), (1, "iron_chestplate"), (2, "leather_pants"), (3, "leather_boots"), (4, "backpack"), (5, "iron_shield")] { if alw_core::data::def(id).is_some() { s.equip[i] = Some(alw_core::session::Stack::new(id, None)); } }
             s.third = true; s.player.yaw += 2.6; s.player.pitch = -0.2; s.tick(0.0, none, Actions::default());
         }
-        if scene.starts_with("combat_") {
+        if scene.starts_with("combat_") || scene == "video_combat" {
             // La refonte du combat, figée à un instant du geste : brigands devant soi, de jour. « combat_prep » : la préparation
             // (le bras recule et se lève) ; « combat_coup » : en pleine phase active (la traînée de l'épée, un brigand touché) ;
             // « combat_lourd » : la masse qui vient de s'abattre (l'onde de poussière) ; « combat_groupe » : cinq brigands qui
@@ -2108,6 +2108,7 @@ fn capture(a: &[String]) {
             let tenir = |s: &mut Session, ids: &[usize]| for &i in ids { if s.horde.foes[i].dead == 0.0 { s.horde.foes[i].cd = s.horde.foes[i].cd.max(1.0); s.horde.foes[i].wind = 0.0; } };
             let dt = 1.0 / 60.0; let clic = Actions { mine: true, ..Default::default() };
             match scene.as_str() {
+                "video_combat" => { for &i in &ids { s.horde.foes[i].hp = 30.0; s.horde.foes[i].cd = 1.5 + i as f64 * 0.7; } }
                 "combat_groupe" => { s.third = true; for k in 0..240 { s.vit[0] = 100.0; s.tick(dt, none, Actions::default()); if k == 10 { s.verrouiller(); } } }
                 "combat_prep" => { tenir(&mut s, &ids); s.tick(dt, none, clic); while s.combat.phase == alw_core::combat::Phase::Prep && s.combat.t < s.combat.duree() * 0.85 { tenir(&mut s, &ids); s.tick(dt * 0.25, none, Actions::default()); } }
                 "combat_coup" => { tenir(&mut s, &ids); s.tick(dt, none, clic); for _ in 0..200 { tenir(&mut s, &ids); s.tick(dt * 0.25, none, Actions::default()); if s.combat.phase == alw_core::combat::Phase::Actif && s.combat.t >= s.combat.duree() * 0.55 { break; } } }
@@ -2158,6 +2159,18 @@ fn capture(a: &[String]) {
     // dix images ; quatre seulement si la carte est si lente que la première a pris plus de trois secondes, deux au-delà de
     // quinze (la carte logicielle de test met jusqu'à une minute par image dans la ville dense d'Aethéria)
     s.woods_settle(); // la brume des bois, sans attendre qu'elle s'installe
+    // Vidéo d'essai (ALW_VIDEO = nombre d'images) : le jeu avance d'un trentième de seconde par image, la scène jouée par
+    // `video_pas` ; chaque image est ajoutée, brute (BGR, de bas en haut), au fichier .rgb à côté de la capture, que le
+    // CI assemble en MP4. Ce n'est pas du temps réel : la carte logicielle est lente, mais la vidéo est fluide.
+    if let Some(nb) = std::env::var("ALW_VIDEO").ok().and_then(|v| v.parse::<usize>().ok()) {
+        let out = a[0].replace(".bmp", ".rgb"); let mut fich = std::fs::File::create(&out).expect("fichier vidéo"); let t = Instant::now();
+        for f in 0..nb { for k in 0..2 { let (i, act) = video_pas(&mut s, &scene, f * 2 + k); s.tick(1.0 / 60.0, i, act); }
+            let (b, fo) = s.sync(); for c in b { g.upload(c); } for k in fo { g.forget(k); }
+            draw(&mut g, &md, &s, 3.0 + f as f64 / 30.0, w as f32, h as f32, None, [w as f32 * 0.62, h as f32 * 0.4], &menu, &info); g.settle();
+            let (_, _, px) = g.read_bgr(); use std::io::Write; fich.write_all(&px).expect("écriture vidéo");
+            if f % 30 == 0 { println!("vidéo : image {f}/{nb} ({:.1} s), {} notes, phase {:?}", t.elapsed().as_secs_f64(), s.notes.len(), s.combat.phase); } }
+        println!("VIDEO {w} {h} {nb} images en {:.0} s", t.elapsed().as_secs_f64()); std::process::exit(0);
+    }
     let mut n = 10; let mut k = 0; while k < n { tris = draw(&mut g, &md, &s, 3.0 + k as f64 / 60.0, w as f32, h as f32, None, [w as f32 * 0.62, h as f32 * 0.4], &menu, &info); g.settle(); if k == 0 && t1.elapsed().as_secs_f64() > 3.0 { n = if t1.elapsed().as_secs_f64() > 15.0 { 2 } else { 4 }; } k += 1; }
     println!("{n} images, {:.1} M triangles, {:.0} ms par image sur cette carte", tris as f64 / 1e6, t1.elapsed().as_secs_f64() * 1000.0 / n as f64);
     let (w, h, px) = g.read_bgr();
@@ -2167,6 +2180,27 @@ fn capture(a: &[String]) {
     b.extend_from_slice(&w.to_le_bytes()); b.extend_from_slice(&h.to_le_bytes()); b.extend_from_slice(&1u16.to_le_bytes()); b.extend_from_slice(&24u16.to_le_bytes()); b.extend_from_slice(&[0; 24]); b.extend_from_slice(&px);
     std::fs::write(&a[0], b).expect("écriture de la capture");
     std::process::exit(0); // la carte logicielle peut caler en se fermant : rien à attendre, l'image est écrite
+}
+/// Ce que fait le joueur dans une vidéo d'essai, à la demi-image `t` (60 par seconde) : la scène « video_combat » enchaîne
+/// un combo et sa finition, attend l'attaque d'un brigand pour l'esquiver au dernier moment, riposte, puis frappe un
+/// brigand qui vacille (coup de grâce). Les brigands agissent d'eux-mêmes (le directeur de combat les fait tourner).
+fn video_pas(s: &mut Session, scene: &str, t: usize) -> (Input, Actions) {
+    let clic = Actions { mine: true, ..Default::default() }; let rien = Actions::default(); s.vit[0] = s.vit[0].max(60.0); s.stamina = s.stamina.max(60.0);
+    if scene != "video_combat" { return (Input::default(), rien); }
+    if t == 10 { s.verrouiller(); }
+    let me = s.player.p; let menace = s.horde.foes.iter().any(|f| f.dead == 0.0 && f.wind > 0.0 && f.wind < 0.12 && (f.p[0] - me[0]).hypot(f.p[2] - me[2]) < 3.2);
+    let presse = |a: usize| t == a; // un clic (une demi-image)
+    match t {
+        // un combo : taille, revers, puis le bouton tenu : la finition circulaire
+        _ if presse(40) || presse(66) => (Input::default(), clic),
+        92..=150 => (Input::default(), clic),
+        // l'esquive au dernier moment, quand un brigand frappe (entre 3 et 7 s), puis la riposte
+        180..=420 if menace && s.combat.esquive_cd <= 0.0 && !s.player.rolling() => (Input { roll: true, x: 1.0, ..Default::default() }, rien),
+        _ if t > 180 && t < 440 && s.combat.riposte > 0.0 && !s.player.rolling() && !s.combat.occupe() => (Input::default(), clic),
+        // la suite : des coups réguliers, et le coup de grâce sur celui qui vacille
+        440..=600 if t % 24 == 0 => (Input::default(), clic),
+        _ => (Input::default(), rien),
+    }
 }
 /// Les structures exportées des parties précédentes (dossier « structures » à côté du jeu) remplacent leurs patrons.
 fn load_structures() {
