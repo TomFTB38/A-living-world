@@ -1,1 +1,1 @@
-spawn jeu plat_video_combat
+spawn jeu
