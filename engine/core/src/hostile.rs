@@ -17,6 +17,19 @@ pub const DATA: &str = include_str!("../data/creatures.txt");
 // ------------------------------------------------------------------------------------------------------------- données
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Body { Rodeur, Brigand, Bete, Rampant, /** araignée des cavernes : huit pattes */ Araignee, /** golem de cristal : un colosse de roche */ Golem, /** charpente d'homme sculptée, selon la peau : noyé, archer, fantôme, sylvain */ Humain, /** ver des sables */ Ver, /** harpie */ Harpie, /** un brigand monté sur son cheval */ Cavalier }
 /// Ce que le coup touche, pour le son : la peau d'abord (automates, colosses, spectres, sylvains, squelettes), puis le corps, puis l'armure.
+/// La voix d'une espèce dans les jeux `creature_<voix>_<événement>` (de vraies prises) ; vide : elle garde ses anciens bruits.
+/// Les colosses de métal et de pierre, les sylvains et la plupart des patrons n'ont pas de voix enregistrée.
+pub fn voix_espece(s: &Species) -> &'static str {
+    match s.skin {
+        "automate" | "chronos" | "titan" | "sentinelle" | "forgeron" | "colosse" | "colosse_gres" | "golem_minerai" | "gardien_givre" | "magma" => return if s.body == Body::Golem { "golem" } else { "" },
+        "fantome" | "ombre" => return "fantome",
+        "sylvain" | "sylvain_ancestral" | "racine" => return "",
+        "capitaine" | "premroi" => return "squelette",
+        "archer" if s.body == Body::Humain => return "squelette",
+        _ => {}
+    }
+    match s.body { Body::Rodeur => "rodeur", Body::Brigand | Body::Cavalier => "brigand", Body::Bete => "bete", Body::Rampant => "rampant", Body::Araignee => "araignee", Body::Golem => "golem", Body::Ver => "ver", Body::Humain if s.skin == "noye" => "rodeur", _ => "" }
+}
 pub fn cible_sonore(s: &Species) -> &'static str {
     match s.skin {
         "automate" | "chronos" | "titan" | "sentinelle" | "forgeron" => return "metal",
@@ -137,7 +150,7 @@ pub struct Foe {
     /** côté où elle tourne autour du joueur en attendant son tour (+1 ou −1) ; elle vient d'y faire un pas */ pub cote: f64, strafe: bool,
 }
 /// Ce que font les créatures, pour la session (coups, sons, butin).
-#[derive(Clone, Debug)] pub enum FoeEv { Hit { from: [f64; 3], dmg: f64, cause: &'static str, push: f64 }, Growl([f64; 3], Body), /** touché sans mourir (sa voix de douleur) */ Hurt([f64; 3], Body), Swing([f64; 3]), Blocked([f64; 3]), Die([f64; 3], usize, bool, Option<(i32, i32)>, bool), /** une morsure qui englue : ralenti pendant tant de secondes */ Snare(f64), /** un pillard est arrivé à la réserve du village (sa bande) */ Loot([f64; 3], u32),
+#[derive(Clone, Debug)] pub enum FoeEv { Hit { from: [f64; 3], dmg: f64, cause: &'static str, push: f64 }, /** il vous a repéré ou s'élance (n° d'espèce) */ Growl([f64; 3], usize), /** touché sans mourir (sa voix de douleur) */ Hurt([f64; 3], usize), Swing([f64; 3]), Blocked([f64; 3]), Die([f64; 3], usize, bool, Option<(i32, i32)>, bool), /** une morsure qui englue : ralenti pendant tant de secondes */ Snare(f64), /** un pillard est arrivé à la réserve du village (sa bande) */ Loot([f64; 3], u32),
     /** un coup qu'aucun bouclier n'arrête (seule la roulade l'évite) */ Crush { from: [f64; 3], dmg: f64, cause: &'static str, push: f64 },
     /** sa garde brisée : il chancelle */ Reel([f64; 3]), /** il entre dans sa seconde phase, et appelle ses hommes */ Rage([f64; 3], &'static str), /** le cavalier vide les étriers : son cheval s'enfuit */ Unhorse([f64; 3], f64) }
 
@@ -184,7 +197,7 @@ impl Horde {
         if !s.boss && (heavy || f.wind > s.windup * 0.5) { f.wind = 0.0; f.cd = f.cd.max(0.6); }
         f.seen = Some(from); f.alert = 1.0; f.lost = 0.0; if matches!(f.state, Ai::Repos | Ai::Patrouille | Ai::Soupcon | Ai::Embuscade | Ai::Retour | Ai::Recherche) { f.state = Ai::Poursuite; }
         if f.hp <= 0.0 { f.dead = 1e-3; f.wind = 0.0; self.ev.push(FoeEv::Die(f.p, f.sp, f.vet, f.camp, f.assault)); return true; }
-        if !blocked { self.ev.push(FoeEv::Hurt(f.p, s.body)); }
+        if !blocked { self.ev.push(FoeEv::Hurt(f.p, f.sp)); }
         if s.flee > 0.0 && f.hp < f.max * s.flee { f.state = Ai::Fuite; f.t = 7.0; }
         false
     }
@@ -196,7 +209,7 @@ impl Horde {
         let Some(f) = self.foes.get_mut(i) else { return false }; let s = &bestiary().species[f.sp]; f.coup_dir = (f.p[0] - from[0]).atan2(f.p[2] - from[2]);
         if s.boss || f.dead > 0.0 || f.broken > 0.0 { return false; }
         f.desequilibre += poids; if f.desequilibre < Self::seuil_equilibre(s) { return false; }
-        f.desequilibre = 0.0; f.broken = 1.3; f.wind = 0.0; f.mv = 0; f.cd = f.cd.max(1.0); self.ev.push(FoeEv::Hurt(f.p, s.body)); true
+        f.desequilibre = 0.0; f.broken = 1.3; f.wind = 0.0; f.mv = 0; f.cd = f.cd.max(1.0); self.ev.push(FoeEv::Hurt(f.p, f.sp)); true
     }
     /// Est-elle sonnée (vacille, ou garde de boss brisée) : le moment du coup de grâce.
     pub fn sonnee(&self, i: usize) -> bool { self.foes.get(i).is_some_and(|f| f.dead == 0.0 && f.broken > 0.0) }
@@ -322,9 +335,9 @@ impl Horde {
                 if hypot2(f.p[0] - f.home[0], f.p[2] - f.home[2]) > 14.0 { f.want = Some((f.home[0] - f.p[0]).atan2(f.home[2] - f.p[2])); }
                 // la flânerie tourne peu à peu vers son nouveau cap (environ un demi-tour en deux secondes), sans virage sec
                 if let Some(a) = f.want { f.yaw = turn(f.yaw, a, dt * 1.6); if ((a - f.yaw + std::f64::consts::PI).rem_euclid(std::f64::consts::TAU) - std::f64::consts::PI).abs() < 0.02 { f.want = None; } } }
-            Embuscade => { f.speed = 0.0; if see && dist < 9.0 || f.alert > 0.8 || f.hit > 0.0 { f.state = Detection; f.t = 0.25; self.ev.push(FoeEv::Growl(f.p, s.body)); } }
+            Embuscade => { f.speed = 0.0; if see && dist < 9.0 || f.alert > 0.8 || f.hit > 0.0 { f.state = Detection; f.t = 0.25; self.ev.push(FoeEv::Growl(f.p, f.sp)); } }
             Soupcon => { if let Some(q) = f.seen { f.yaw = turn(f.yaw, (q[0] - f.p[0]).atan2(q[2] - f.p[2]), dt * 3.0); f.speed = if hypot2(q[0] - f.p[0], q[2] - f.p[2]) > 2.0 { s.walk } else { 0.0 }; }
-                if f.alert >= 1.0 { f.state = Detection; f.t = 0.55; self.ev.push(FoeEv::Growl(f.p, s.body)); } else if f.t <= 0.0 && f.alert < 0.2 { f.state = Retour; } }
+                if f.alert >= 1.0 { f.state = Detection; f.t = 0.55; self.ev.push(FoeEv::Growl(f.p, f.sp)); } else if f.t <= 0.0 && f.alert < 0.2 { f.state = Retour; } }
             Detection => { f.speed = 0.0; if let Some(q) = f.seen { f.yaw = turn(f.yaw, (q[0] - f.p[0]).atan2(q[2] - f.p[2]), dt * 8.0); } if f.t <= 0.0 { f.state = Poursuite; f.t = 20.0; } }
             Poursuite => {
                 let goal = f.seen.unwrap_or(me); let mut want = (goal[0] - f.p[0]).atan2(goal[2] - f.p[2]);
@@ -341,10 +354,10 @@ impl Horde {
                     if charging { f.speed = s.run * 1.3;
                         let face = sin(f.yaw) * to[0] + cos(f.yaw) * to[1];
                         if c.alive && f.cd <= 0.0 && dist < s.reach + 0.7 && dy.abs() < 2.2 && face > 0.2 { self.ev.push(FoeEv::Hit { from: f.p, dmg: s.dmg * 1.6 * r.range(0.9, 1.2) * if f.vet { 1.15 } else { 1.0 }, cause: "La charge d'un cavalier brigand", push: 7.0 }); f.cd = s.cd + 1.2; f.burst = f.burst.min(0.6); }
-                    } else if see && f.cd <= 0.0 && (6.0..22.0).contains(&dist) && dy.abs() < 2.5 && r.next() < dt * 2.5 { f.burst = (dist / (s.run * 1.3) + 0.9).min(3.0); self.ev.push(FoeEv::Growl(f.p, s.body)); }
+                    } else if see && f.cd <= 0.0 && (6.0..22.0).contains(&dist) && dy.abs() < 2.5 && r.next() < dt * 2.5 { f.burst = (dist / (s.run * 1.3) + 0.9).min(3.0); self.ev.push(FoeEv::Growl(f.p, f.sp)); }
                 }
                 if !charging && see && dist < s.reach + 0.05 && dy.abs() < 2.2 { f.state = Combat; f.speed = 0.0; }
-                if s.leap && see && f.cd <= 0.0 && !f.air && (3.0..6.5).contains(&dist) && dy.abs() < 1.5 && r.next() < dt * 3.0 { f.air = true; f.v = [to[0] * 9.5, 5.5, to[1] * 9.5]; f.wind = 0.6; f.cd = s.cd + 1.0; self.ev.push(FoeEv::Growl(f.p, s.body)); }
+                if s.leap && see && f.cd <= 0.0 && !f.air && (3.0..6.5).contains(&dist) && dy.abs() < 1.5 && r.next() < dt * 3.0 { f.air = true; f.v = [to[0] * 9.5, 5.5, to[1] * 9.5]; f.wind = 0.6; f.cd = s.cd + 1.0; self.ev.push(FoeEv::Growl(f.p, f.sp)); }
                 if !see && f.lost > 4.0 { f.state = Recherche; f.t = 8.0; }
                 if !c.alive { f.state = Retour; }
             }
@@ -435,7 +448,7 @@ impl Horde {
         let see = c.alive && d3 < s.sight * if c.lit { 1.3 } else { 1.0 } && (s.ghost || sees(w, [f.p[0], f.p[1] + 0.3, f.p[2]], c.eye));
         if see { f.seen = Some(me); f.lost = 0.0; f.alert = 1.0; } else { f.lost += dt; f.alert = (f.alert - dt * 0.1).max(0.0); }
         use Ai::*;
-        if f.state != Poursuite && f.state != Combat && (see || f.hit > 0.0) { f.state = Poursuite; self.ev.push(FoeEv::Growl(f.p, s.body)); }
+        if f.state != Poursuite && f.state != Combat && (see || f.hit > 0.0) { f.state = Poursuite; self.ev.push(FoeEv::Growl(f.p, f.sp)); }
         if matches!(f.state, Poursuite | Combat) && (f.lost > 6.0 || !c.alive) { f.state = Retour; f.air = false; f.wind = 0.0; }
         // où aller : la cible, et l'allure
         let (goal, speed) = match f.state {
@@ -473,7 +486,7 @@ impl Horde {
         if f.up > 0.0 { f.up -= dt; f.speed = 0.0; f.yaw = turn(f.yaw, (me[0] - f.p[0]).atan2(me[2] - f.p[2]), dt * 3.0); return; }
         // il sent les pas : pas besoin de voir, il suffit qu'on marche (accroupi, de bien plus près)
         let feel = c.alive && dist < s.hear * if c.crouch { 0.35 } else { 1.0 } && dy.abs() < 6.0;
-        if feel { f.seen = Some(me); f.lost = 0.0; if f.state != Ai::Poursuite { f.state = Ai::Poursuite; self.ev.push(FoeEv::Growl(f.p, s.body)); } } else { f.lost += dt; if f.lost > 5.0 && f.state == Ai::Poursuite { f.state = Ai::Retour; } }
+        if feel { f.seen = Some(me); f.lost = 0.0; if f.state != Ai::Poursuite { f.state = Ai::Poursuite; self.ev.push(FoeEv::Growl(f.p, f.sp)); } } else { f.lost += dt; if f.lost > 5.0 && f.state == Ai::Poursuite { f.state = Ai::Retour; } }
         let (want, speed) = match f.state { Ai::Poursuite => { let q = f.seen.unwrap_or(me); ((q[0] - f.p[0]).atan2(q[2] - f.p[2]), s.run) }
             Ai::Retour => { if hypot2(f.p[0] - f.home[0], f.p[2] - f.home[2]) < 2.0 { f.state = Ai::Repos; } ((f.home[0] - f.p[0]).atan2(f.home[2] - f.p[2]), s.walk) }
             _ => { if f.t <= 0.0 { f.t = r.range(3.0, 8.0); f.yaw += r.range(-1.6, 1.6); } (f.yaw, s.walk * 0.6) } };
@@ -527,7 +540,7 @@ impl Horde {
         // il choisit : de loin, il approche ou se rue ; de près, il taille, enchaîne ou écrase
         f.yaw = turn(f.yaw, (me[0] - f.p[0]).atan2(me[2] - f.p[2]), dt * 5.0);
         if dist > s.reach + 0.4 { f.state = Ai::Poursuite; f.speed = s.run * if f.enraged { 1.15 } else { 1.0 };
-            if f.cd <= 0.0 && see && (4.5..12.0).contains(&dist) && dy.abs() < 1.5 && rng.next() < dt * 1.6 { f.mv = MV_CHARGE; f.wind = WIND_CHARGE * pace.max(0.85); f.speed = 0.0; ev.push(FoeEv::Growl(f.p, s.body)); }
+            if f.cd <= 0.0 && see && (4.5..12.0).contains(&dist) && dy.abs() < 1.5 && rng.next() < dt * 1.6 { f.mv = MV_CHARGE; f.wind = WIND_CHARGE * pace.max(0.85); f.speed = 0.0; ev.push(FoeEv::Growl(f.p, f.sp)); }
             return true; }
         f.state = Ai::Combat; f.speed = 0.0;
         if f.cd <= 0.0 { let r = rng.next();
@@ -569,9 +582,9 @@ impl Horde {
         if f.combo == 3 { if dist > 13.0 { f.combo = 0; } else { f.speed = s.run; f.yaw = turn(f.yaw, toward + std::f64::consts::PI, dt * 2.0); return true; } }
         // il choisit son attaque
         if f.cd <= 0.0 && see && dy.abs() < 2.0 {
-            if dist < 3.0 { f.mv = MV_CABRE; f.wind = WIND_CABRE; f.speed = 0.0; ev.push(FoeEv::Growl(f.p, s.body)); return true; }
+            if dist < 3.0 { f.mv = MV_CABRE; f.wind = WIND_CABRE; f.speed = 0.0; ev.push(FoeEv::Growl(f.p, f.sp)); return true; }
             if (3.5..9.0).contains(&dist) && rng.next() < dt * 1.2 { f.mv = MV_PASSE; f.wind = WIND_PASSE + 0.25; return true; } // il fond sur vous au trot, lance levée
-            if (10.0..24.0).contains(&dist) && rng.next() < dt * 1.5 { f.mv = MV_LANCE; f.wind = WIND_LANCE; f.speed = 0.0; ev.push(FoeEv::Growl(f.p, s.body)); return true; }
+            if (10.0..24.0).contains(&dist) && rng.next() < dt * 1.5 { f.mv = MV_LANCE; f.wind = WIND_LANCE; f.speed = 0.0; ev.push(FoeEv::Growl(f.p, f.sp)); return true; }
         }
         // sinon, il tourne autour au trot, à sept pas, s'éloigne pour prendre son élan, ou vient au galop s'il est loin
         if dist > 16.0 { f.speed = s.run; f.yaw = turn(f.yaw, toward, dt * 3.0); }
@@ -1378,13 +1391,15 @@ impl Session {
             match e {
                 FoeEv::Hit { from, dmg, cause, push } => { if self.horde.nearest(from).is_some_and(|k| bestiary().species[self.horde.foes[k].sp].body == Body::Golem && (self.horde.foes[k].p[0] - from[0]).hypot(self.horde.foes[k].p[2] - from[2]) < 0.5) { self.sound.voix(from, "creature_golem_attack_impact", 30.0, 1.0); } else { self.sound.thump(from); } let n = self.block(from, dmg); if n > 0.0 { self.harm(n.round().max(1.0), cause, true);
                     let (dx, dz) = (self.player.p[0] - from[0], self.player.p[2] - from[2]); let d = dx.hypot(dz).max(0.1); self.player.v[0] += dx / d * push; self.player.v[2] += dz / d * push; self.player.v[1] = self.player.v[1].max(2.5); } }
-                FoeEv::Growl(p, b) => match b { Body::Bete => self.sound.fox_scream(p), Body::Rampant => self.sound.rustle(p), Body::Cavalier => self.sound.hoof(p, true), Body::Golem => self.sound.voix(p, "creature_golem_alert", 40.0, 1.0), _ => self.sound.thump(p) },
-                FoeEv::Hurt(p, b) => { if b == Body::Golem { self.sound.voix(p, "creature_golem_pain", 30.0, 1.0); } }
+                FoeEv::Growl(p, sp) => { let s = &bestiary().species[sp]; let b = s.body; if b == Body::Cavalier { self.sound.hoof(p, true); } // de vraies voix d'abord ; les anciens bruits pour qui n'en a pas
+                    if !self.sound.cri(p, voix_espece(s), "alert", 40.0, 1.0) && !self.sound.cri(p, voix_espece(s), "idle", 40.0, 1.0) { match b { Body::Bete => self.sound.fox_scream(p), Body::Rampant => self.sound.rustle(p), Body::Cavalier => {}, _ => self.sound.thump(p) } } }
+                FoeEv::Hurt(p, sp) => { self.sound.cri(p, voix_espece(&bestiary().species[sp]), "pain", 30.0, 1.0); }
                 // le golem lève le bras : on l'entend venir (la préparation fait partie du son)
                 FoeEv::Swing(p) => { // l'annonce se voit aussi : un éclat bref sur l'arme levée, du côté du joueur (on sait d'où le coup viendra)
                     let me = self.player.p; let (dx, dz) = (me[0] - p[0], me[2] - p[2]); let d = dx.hypot(dz).max(0.1); if d < 14.0 { let h = self.horde.foes.iter().find(|f| f.p == p).map_or(1.6, |f| { let s = &bestiary().species[f.sp]; foe_box(s.body, s.size).1 });
                         for k in 0..3 { self.particules.trainee([p[0] + dx / d * 0.45, p[1] + h * 0.92 + k as f64 * 0.04, p[2] + dz / d * 0.45], [1.0, 0.96, 0.8], true); } }
-                    if self.horde.foes.iter().any(|f| f.p == p && bestiary().species[f.sp].body == Body::Golem) { self.sound.voix(p, "creature_golem_attack", 30.0, 1.0); } else { self.sound.swing(None, 0.8); } }
+                    let v = self.horde.foes.iter().find(|f| f.p == p).map_or("", |f| voix_espece(&bestiary().species[f.sp])); // son cri d'attaque, s'il en a un ; le souffle de l'arme sinon (le golem garde le sien)
+                    if v != "golem" { self.sound.swing(None, 0.8); } self.sound.cri(p, v, "attack", 30.0, 1.0); }
                 // un coup qu'aucun bouclier n'arrête : seule la roulade l'évite
                 FoeEv::Crush { from, dmg, cause, push } => { self.sound.thump(from);
                     // esquivé d'une roulade : l'attaque a porté dans le vide, et il reste à découvert
@@ -1401,7 +1416,7 @@ impl Session {
                 FoeEv::Loot(_, g) => self.raid_loot(g),
                 FoeEv::Snare(t) => { if self.snare <= 0.0 { self.notes.push("Englué dans la soie : vous êtes ralenti".into()); } self.snare = self.snare.max(t); }
                 FoeEv::Blocked(p) => { self.sound.cbt_at(p, "cbt_bloque", 26.0); if (p[0] - self.player.p[0]).hypot(p[2] - self.player.p[2]) < 8.0 { self.notes.push("Bloqué par son bouclier".into()); } }
-                FoeEv::Die(p, sp, vet, camp, assault) => { let s = &bestiary().species[sp]; if s.body == Body::Golem { self.sound.voix(p, "creature_golem_death", 40.0, 1.0); } else { self.sound.thump(p); } self.skills[2] += 2.0; if (p[0] - self.player.p[0]).hypot(p[2] - self.player.p[2]) < 32.0 { self.earn(Self::kill_xp(sp, vet), &format!("{} vaincu", s.name)); } /* près de soi : on y a pris part */ if let Some(c) = camp { self.camp_kill(c); } if assault { self.raid_kill(p); } if s.id.starts_with("brigand") { self.brigand_down(p); } self.quest_kill(s.id); if self.creative { continue; }
+                FoeEv::Die(p, sp, vet, camp, assault) => { let s = &bestiary().species[sp]; if !self.sound.cri(p, voix_espece(s), "death", 40.0, 1.0) { self.sound.thump(p); } self.skills[2] += 2.0; if (p[0] - self.player.p[0]).hypot(p[2] - self.player.p[2]) < 32.0 { self.earn(Self::kill_xp(sp, vet), &format!("{} vaincu", s.name)); } /* près de soi : on y a pris part */ if let Some(c) = camp { self.camp_kill(c); } if assault { self.raid_kill(p); } if s.id.starts_with("brigand") { self.brigand_down(p); } self.quest_kill(s.id); if self.creative { continue; }
                     let mut butin = Vec::new();
                     for &(id, lo, hi, pr) in &s.loot { let roll = self.horde.roll(); let pr = if vet { (pr * 1.3).min(1.0) } else { pr }; if roll < pr { let n = lo + (self.horde.roll() * (hi - lo + 1) as f64) as u32; butin.push((id, n.min(hi).max(lo))); } }
                     // un boss laisse son butin dans un coffre légendaire ; les autres le laissent tomber

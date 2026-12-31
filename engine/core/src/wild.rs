@@ -35,9 +35,13 @@ impl Critter {
     pub fn allure(&self) -> f64 { if matches!(self.state, State::Idle) { 0.0 } else { self.speed.max(self.v[0].hypot(self.v[2])) } }
 }
 /// Ce que cette faune fait entendre.
-#[derive(Clone, Copy, Debug)] pub enum Ev { /** cri de goéland */ Cry([f64; 3]), /** un dauphin replonge */ Splash([f64; 3]), /** la baleine souffle en surface */ Blow([f64; 3]), /** chant de baleine, grave et lointain */ Song([f64; 3]), Caw([f64; 3]), Bark([f64; 3]), Scream([f64; 3]), Thump([f64; 3]), Rustle([f64; 3]), Bite([f64; 3], f64, &'static str), Howl([f64; 3]), Grunt([f64; 3]), /** une poule pond */ Lay([f64; 3]), /** meuglement, bêlement, grognement, hennissement, caquet */ Moo([f64; 3], Kind), /** un loup apprivoisé mord le monstre n° i */ Defend(usize, f64), /** une voix propre à l'espèce (refonte des sons) */ Voix([f64; 3], Kind, Voix) }
+#[derive(Clone, Copy, Debug)] pub enum Ev { /** cri de goéland */ Cry([f64; 3]), /** un dauphin replonge */ Splash([f64; 3]), /** la baleine souffle en surface */ Blow([f64; 3]), /** chant de baleine, grave et lointain */ Song([f64; 3]), Caw([f64; 3]), Bark([f64; 3]), Scream([f64; 3]), Thump([f64; 3]), Rustle([f64; 3]), Bite([f64; 3], f64, &'static str), Howl([f64; 3]), Grunt([f64; 3]), /** une poule pond */ Lay([f64; 3]), /** meuglement, bêlement, grognement, hennissement, caquet */ Moo([f64; 3], Kind), /** un loup apprivoisé mord le monstre n° i */ Defend(usize, f64), /** une voix propre à l'espèce, de vraies prises (refonte des sons) */ Voix([f64; 3], Kind, Voix) }
 /// Les voix propres à une espèce : touchée, tuée, l'appel au loin.
-#[derive(Clone, Copy, Debug, PartialEq)] pub enum Voix { Douleur, Mort, Appel }
+/// Le nom de l'espèce dans les jeux de sons `creature_<nom>_<événement>` (vide : pas de voix enregistrée, l'ancien bruit reste).
+pub fn nom_voix(k: Kind) -> &'static str { match k { Kind::Wolf => "wolf", Kind::Bear => "bear", Kind::Boar => "boar", Kind::Pig => "pig", Kind::Cow => "cow", Kind::Sheep => "sheep", Kind::Horse => "horse", Kind::Chicken => "chicken", Kind::Camel => "camel", Kind::Ibex => "ibex", Kind::Hare => "hare", Kind::Bat => "bat", _ => "" } }
+/// L'événement sonore d'une voix.
+pub fn evenement(v: Voix) -> &'static str { match v { Voix::Douleur => "pain", Voix::Mort => "death", Voix::Appel => "idle", Voix::Alerte => "alert", Voix::Attaque => "attack" } }
+#[derive(Clone, Copy, Debug, PartialEq)] pub enum Voix { Douleur, Mort, Appel, /** il vous a vu, il va charger */ Alerte, /** le coup part */ Attaque }
 /// Une empreinte posée sur la neige.
 #[derive(Clone, Copy, Debug)] pub struct Print { pub p: [f64; 3], pub yaw: f64, pub age: f64, pub small: bool }
 pub struct Wild { /** le village le plus proche est un village du désert : ses bêtes sont des dromadaires */ pub dry_town: bool, next_id: u32, /** monstres proches : un loup apprivoisé les attaque */ pub threats: Vec<(usize, [f64; 3])>, cold: f64, dry: f64, pub night: bool, rng: Rng, /** tirages des bêtes de ferme, à part : la faune sauvage garde les siens */ farm_rng: Rng, pub all: Vec<Critter>, pub prints: Vec<Print>, pub ev: Vec<Ev>, pub wind: f64, t: f64, last_print: Option<[f64; 3]>, left: bool }
@@ -95,11 +99,11 @@ impl Wild {
     /// Un coup porté à l'animal `i` : il détale, ou tombe. Renvoie son espèce s'il est mort (il disparaît alors).
     pub fn strike(&mut self, i: usize, dmg: f64, from: [f64; 3]) -> Option<Kind> {
         let c = self.all.get_mut(i)?; c.hp -= dmg; c.hit = 0.3; let k = c.kind; { let (dx, dz) = (c.p[0] - from[0], c.p[2] - from[2]); let d = dx.hypot(dz).max(0.1); c.v = [dx / d * 3.0, 0.0, dz / d * 3.0]; }
-        if c.hp <= 0.0 { if k == Kind::Wolf { self.ev.push(Ev::Voix(c.p, k, Voix::Mort)); } self.all.remove(i); return Some(k); }
-        if k == Kind::Wolf { self.ev.push(Ev::Voix(c.p, k, Voix::Douleur)); }
+        if c.hp <= 0.0 { self.ev.push(Ev::Voix(c.p, k, Voix::Mort)); self.all.remove(i); return Some(k); }
+        self.ev.push(Ev::Voix(c.p, k, Voix::Douleur)); // chaque espèce a sa voix de douleur (le son retombe sur l'ancien bruit si elle n'en a pas)
         // Frappés, le loup et le sanglier se retournent contre vous (sauf à bout de forces) ; les autres fuient.
         if c.farm.tame { c.state = State::Idle; c.t = 1.0; return None; } // un compagnon encaisse sans se retourner contre vous
-        if matches!(k, Kind::Wolf | Kind::Boar | Kind::Bear) && c.hp > hp_of(k) * 0.35 { c.state = State::Chase; c.t = 12.0; if k == Kind::Boar { self.ev.push(Ev::Grunt(c.p)); } return None; }
+        if matches!(k, Kind::Wolf | Kind::Boar | Kind::Bear) && c.hp > hp_of(k) * 0.35 { c.state = State::Chase; c.t = 12.0; if k == Kind::Boar { self.ev.push(Ev::Voix(c.p, k, Voix::Alerte)); } return None; }
         c.state = State::Flee; c.t = self.rng.range(4.0, 6.0); c.yaw = (c.p[0] - from[0]).atan2(c.p[2] - from[2]);
         if k == Kind::Hare { self.ev.push(Ev::Thump(c.p)); } else if k != Kind::Wolf { self.ev.push(Ev::Bark(c.p)); } None
     }
@@ -155,6 +159,7 @@ impl Wild {
         for c in all.iter_mut() { c.hit = (c.hit - dt).max(0.0);
             // une bête de terre perchée dans un arbre (une ancienne partie, une poussée) : reposée au pied de l'arbre
             if !c.farm.tame && c.state != State::Fly && !matches!(c.kind, Kind::Fish | Kind::Reef | Kind::Dolphin | Kind::Shark | Kind::Whale | Kind::Crow | Kind::Gull | Kind::Glowbug | Kind::Bat | Kind::Tumble) { if let Some(q) = rescue(w, c.p, 1) { c.p = q; c.gy = q[1]; } }
+            if matches!(c.kind, Kind::Ibex | Kind::Bat) && c.state != State::Gone && self.rng.next() < dt * if c.kind == Kind::Bat { 0.05 } else { 0.025 } { self.ev.push(Ev::Voix(c.p, c.kind, Voix::Appel)); } // le bouquetin bêle, la chauve-souris piaille
             match c.kind { Kind::Fish | Kind::Reef | Kind::Dolphin | Kind::Shark | Kind::Whale => { let sc = schools.iter().find(|s| s.0 == c.school).map(|s| (s.1, s.2)); self.swim(c, dt, w, p, sc) } Kind::Fox | Kind::Hare | Kind::Ibex | Kind::Lizard | Kind::Crab | Kind::Glowbug => self.walker(c, dt, w, p), Kind::Crow | Kind::Gull => self.crow(c, dt, w, p), Kind::Tumble => self.tumble(c, dt, w), Kind::Wolf if c.farm.tame => if !c.farm.ridden { self.pet(c, dt, w, p) }, Kind::Wolf | Kind::Boar | Kind::Bear => self.beast(c, dt, w, p), Kind::Cow | Kind::Sheep | Kind::Pig | Kind::Horse | Kind::Chicken | Kind::Camel => if !c.farm.ridden { self.grazer(c, dt, w, p) }, Kind::Bat => self.bat(c, dt, w, p) } c.farm.ridden = false; }
         all.retain(|c| c.farm.tame || (c.state != State::Gone && hypot2(c.p[0] - p[0], c.p[2] - p[2]) < 90.0 && w.get(c.p[0].floor() as i32, c.p[1].floor() as i32, c.p[2].floor() as i32).is_some())); self.all = all; // un compagnon ne se perd jamais
         // Les pas du joueur s'impriment dans la neige, en alternant pied gauche et pied droit.
@@ -293,7 +298,7 @@ impl Wild {
         knock(c, dt, w); let wolf = c.kind == Kind::Wolf; let bear = c.kind == Kind::Bear; let dist = hypot2(c.p[0] - p[0], c.p[2] - p[2]); let r = &mut self.rng; c.cd -= dt; c.t -= dt;
         let weak = c.hp < hp_of(c.kind) * 0.35;
         // L'ours défend son coin : il charge qui s'approche trop, de jour comme de nuit.
-        if bear && !weak && c.state != State::Chase && c.state != State::Flee && dist < 6.0 { c.state = State::Chase; c.t = 10.0; self.ev.push(Ev::Grunt(c.p)); }
+        if bear && !weak && c.state != State::Chase && c.state != State::Flee && dist < 6.0 { c.state = State::Chase; c.t = 10.0; self.ev.push(Ev::Voix(c.p, Kind::Bear, Voix::Alerte)); }
         if wolf && c.state == State::Idle && self.night && r.next() < dt * 0.008 { self.ev.push(Ev::Voix(c.p, Kind::Wolf, Voix::Appel)); } // la nuit, le loup hurle de loin en loin
         if wolf && !weak && c.state != State::Chase && c.state != State::Flee && dist < if self.night { 16.0 } else { 8.0 } { c.state = State::Chase; c.t = 20.0; if r.next() < 0.5 { self.ev.push(Ev::Howl(c.p)); } }
         if weak && c.state == State::Chase { c.state = State::Flee; c.t = 12.0; }
@@ -302,11 +307,11 @@ impl Wild {
         if c.state == State::Chase {
             c.yaw = (p[0] - c.p[0]).atan2(p[2] - c.p[2]);
             if dist < if bear { 2.0 } else { 1.7 } && c.cd <= 0.0 { c.cd = if wolf { 1.3 } else if bear { 2.2 } else { 1.8 }; self.ev.push(Ev::Bite(c.p, if wolf { 6.0 } else if bear { 14.0 } else { 8.0 }, if wolf { "La morsure d'un loup" } else if bear { "Le coup de patte d'un ours" } else { "La charge d'un sanglier" }));
+                if !wolf { self.ev.push(Ev::Voix(c.p, c.kind, Voix::Attaque)); }
                 if c.kind == Kind::Boar { c.state = State::Flee; c.t = 4.0; c.yaw += std::f64::consts::PI; } } // le sanglier charge une fois, puis s'éloigne
         }
         if c.state == State::Flee { if dist < 20.0 { c.yaw = (c.p[0] - p[0]).atan2(c.p[2] - p[2]); } if !wolf && c.t <= 0.0 { c.state = State::Idle; } }
-        if bear && c.state == State::Idle && r.next() < dt * 0.03 { self.ev.push(Ev::Grunt(c.p)); }
-        if !wolf && c.state == State::Idle && r.next() < dt * 0.05 { self.ev.push(Ev::Grunt(c.p)); }
+        if !wolf && c.state == State::Idle && r.next() < dt * if bear { 0.04 } else { 0.05 } { self.ev.push(Ev::Voix(c.p, c.kind, Voix::Appel)); } // l'ours et le sanglier grognent au repos
         let sp = match c.state { State::Chase => if dist < if bear { 1.6 } else { 1.2 } { 0.0 } else if wolf { 6.6 } else if bear { 5.4 } else { 6.2 }, State::Flee => if bear { 4.5 } else { 6.0 }, State::Walk => if wolf { 1.9 } else if bear { 1.0 } else { 1.1 }, _ => 0.0 }; c.speed = sp;
         if sp == 0.0 { c.phase = 0.0; c.p[1] += (c.gy - c.p[1]) * (dt * 9.0).min(1.0); return; }
         c.phase += dt * (4.0 + sp * 2.0);

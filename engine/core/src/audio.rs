@@ -311,6 +311,8 @@ impl SoundScape {
     /// Un son de la refonte, joué sur le joueur.
     fn un(&self, set: &'static str, k: f32) { self.send(Cmd::Play { l: l(set, 1.0, 1.0), k, pan: 0.0, delay: 0.0 }); }
     /// Un son de la refonte, placé dans le monde : rien au-delà du rayon.
+    /// Le cri `creature_<espece>_<ev>` s'il existe dans la banque (de vraies prises) ; faux sinon, pour garder l'ancien bruit.
+    pub fn cri(&self, pos: [f64; 3], espece: &str, ev: &str, r: f64, k: f32) -> bool { if espece.is_empty() { return false; } match son(&format!("creature_{espece}_{ev}")) { Some(set) => { self.voix(pos, set, r, k); true } None => false } }
     pub fn voix(&self, pos: [f64; 3], set: &'static str, r: f64, k: f32) { if let Some((v, pan)) = self.at(pos, r) { self.send(Cmd::Play { l: l(set, 1.0, 1.0), k: k * v, pan, delay: 0.0 }); } }
     /// La boucle de la télékinésie qui tient un bloc.
     pub fn tk_tenu(&self, on: bool) { self.send(Cmd::Bed { i: 4, want: if on { 0.3 } else { 0.0 }, tau: if on { 0.4 } else { 0.25 } }); }

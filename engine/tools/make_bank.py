@@ -6,8 +6,20 @@ import numpy as np
 SR = 32000; D = '../assets/sounds'; LOOPS = {'wind': 12, 'rain': 12, 'brook': 10.962, 'fall': 16.567}; PAD = 0.25
 def dec(f, ch):
     return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', str(ch), '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout, dtype=np.int16)
-out = [b'ALWB']; n = 0
-for f in sorted(glob.glob(D + '/*.mp3')):
+import sys
+def entrees(b):
+    """Les entrées d'une banque déjà faite, telles quelles (pour y ajouter des sons sans refaire les autres)."""
+    assert b[:4] == b'ALWB'; p = 4; r = []
+    while p < len(b):
+        q = p; k = b[p]; p += 1 + k; ch, fl = b[p], b[p + 1]; ln = struct.unpack('<I', b[p + 2:p + 6])[0]; p += 6
+        p += sum(4 + (min(2048, ln - i) + 1) // 2 for i in range(0, ln, 2048)) if fl & 2 else ln * 2 * (1 if fl & 1 else 1)
+        r.append(b[q:p])
+    return r
+# --ajoute : garde la banque actuelle et n'y ajoute (ou n'y remplace) que les sons des dossiers donnés
+AJOUTE = len(sys.argv) > 1 and sys.argv[1] == '--ajoute'
+if AJOUTE: sys.argv.pop(1)
+out = [b'ALWB'] + (entrees(open('game/assets/bank.bin', 'rb').read()) if AJOUTE else []); n = len(out) - 1
+for f in ([] if AJOUTE else sorted(glob.glob(D + '/*.mp3'))):
     name = os.path.basename(f)[:-4]; loop = name.startswith('loop_')
     ch = 2 if name in ('loop_wind', 'loop_rain') else 1; x = dec(f, ch)
     if loop:
@@ -31,7 +43,7 @@ for d in sys.argv[1:]:
             k, ch = BOUCLES[name]; x = dec(f, ch); name = 'loop_' + k; loop = True
         else:
             x = dec(f, 1); on = np.nonzero(np.abs(x) > 64)[0]; x = x[max(on[0] - 16, 0):]; loop = False; ch = 1
-        b = name.encode()
+        b = name.encode(); out = [e for e in out if e[:1] == b'A' or e[1:1 + e[0]] != b]
         if loop: data, fl = x.tobytes(), 1   # les boucles restent en PCM 16 bits : leur raccord doit être exact
         else: data, fl = subprocess.run([ADPCM], input=x.astype('<i2').tobytes(), capture_output=True, check=True).stdout, 2
         out.append(struct.pack('<B', len(b)) + b + struct.pack('<BBI', ch, fl, len(x)) + data); n += 1
@@ -42,4 +54,4 @@ with open('core/src/banque_sets.rs', 'w') as f:
     f.write('pub static JEUX: [&str; %d] = [\n%s];\n' % (len(_jeux), ''.join('    "%s",\n' % j for j in _jeux)))
     _tous = sorted({e[1:1 + e[0]].decode().rsplit('_', 1)[0] for e in out[1:] if not e[1:1 + e[0]].decode().startswith(('mat_', 'loop_'))}, key=lambda s: s.encode())
     f.write('/// Tous les autres jeux de sons brefs (créatures, combat, pouvoirs…).\npub static SONS: [&str; %d] = [\n%s];\n' % (len(_tous), ''.join('    "%s",\n' % j for j in _tous)))
-open('game/assets/bank.bin', 'wb').write(b''.join(out)); print(n, 'sons,', os.path.getsize('game/assets/bank.bin') // 1024, 'Ko')
+open('game/assets/bank.bin', 'wb').write(b''.join(out)); print(len(out) - 1, 'sons,', os.path.getsize('game/assets/bank.bin') // 1024, 'Ko')

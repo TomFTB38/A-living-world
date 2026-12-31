@@ -1,1 +1,1 @@
-spawn jeu
+spawn jeu credits
