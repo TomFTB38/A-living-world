@@ -86,7 +86,7 @@ fn parse(t: &'static str) -> Bestiary {
             match k {
                 "niveau" => s.tier = x as u8, "corps" => s.body = match v { "brigand" => Body::Brigand, "bete" => Body::Bete, "rampant" => Body::Rampant, "araignee" => Body::Araignee, "golem" => Body::Golem, "humain" => Body::Humain, "ver" => Body::Ver, "harpie" => Body::Harpie, "cavalier" => Body::Cavalier, _ => Body::Rodeur },
                 "taille" => s.size = x, "pv" => s.hp = x, "degats" => s.dmg = x, "marche" => s.walk = x, "course" => s.run = x, "portee" => s.reach = x, "vue" => s.sight = x, "ouie" => s.hear = x,
-                "recharge" => s.cd = x, "armement" => s.windup = x, "armure" => s.armor = x.clamp(0.0, 0.8), "faible" => s.weak = v, "poids" => s.weight = x, "fuite" => s.flee = x, "siege" => s.siege = x,
+                "recharge" => s.cd = x, "armement" => s.windup = x * ARMEMENT, "armure" => s.armor = x.clamp(0.0, 0.8), "faible" => s.weak = v, "poids" => s.weight = x, "fuite" => s.flee = x, "siege" => s.siege = x,
                 "groupe" => { let (a, b) = v.split_once('-').unwrap_or((v, v)); s.group = (a.parse().unwrap_or(1), b.parse().unwrap_or(1)); }
                 "biomes" => if v != "tous" { s.biomes = v.split(',').filter_map(|n| crate::biome::NAMES.iter().position(|b| b.replace(' ', "_").eq_ignore_ascii_case(n) || *b == n)).collect(); },
                 "grottes" => s.caves = v.split(',').collect(), "peau" => s.skin = v, "nuit" => s.night = x > 0.5, "eau" => s.water = x > 0.5, "surface" => s.surface = x > 0.5,
@@ -625,7 +625,10 @@ fn cause_of(s: &Species) -> &'static str { match s.skin { "epeiste" => "L'épée
 /// Les attaques du boss (`Foe::mv`) : taille (à parer), enchaînement de trois coups, frappe écrasante et ruée (à esquiver).
 pub const MV_TAILLE: u8 = 1; pub const MV_COMBO: u8 = 3; pub const MV_ECRASE: u8 = 2; pub const MV_CHARGE: u8 = 4;
 /// Le temps de chaque annonce (s) : la frappe écrasante est longue et lisible ; l'enchaînement part vite.
-pub const WIND_TAILLE: f64 = 0.75; pub const WIND_COMBO: f64 = 0.6; pub const WIND_ECRASE: f64 = 1.15; pub const WIND_CHARGE: f64 = 0.8;
+/// Le temps d'annonce des attaques des créatures (multiplie l'« armement » du bestiaire) : un peu plus vif qu'à l'origine,
+/// toujours lisible (demande du propriétaire, décembre 2026).
+pub const ARMEMENT: f64 = 0.8;
+pub const WIND_TAILLE: f64 = 0.637; /* (était 0.75) */ pub const WIND_COMBO: f64 = 0.51; /* (était 0.6) */ pub const WIND_ECRASE: f64 = 0.977; /* (était 1.15) */ pub const WIND_CHARGE: f64 = 0.68; /* (était 0.8) */
 /// Le rythme de l'enchaînement : le deuxième coup suit vite, le troisième se fait attendre.
 pub const COMBO_BEATS: [f64; 3] = [0.3, 0.85, 0.6];
 /// Sa garde : ce qu'elle encaisse avant de se briser, ce qu'une parade lui retire, ce qu'elle reprend par seconde au repos.
@@ -638,14 +641,14 @@ pub const OPENING: f64 = 2.2; pub const REEL_T: f64 = 3.0;
 /// Les attaques du cavalier : la charge lance couchée (à esquiver de côté), le coup de lance au passage (à parer), le cabrage
 /// (les sabots qui retombent sur qui s'est collé au cheval : à fuir d'une roulade).
 pub const MV_LANCE: u8 = 5; pub const MV_PASSE: u8 = 6; pub const MV_CABRE: u8 = 7;
-pub const WIND_LANCE: f64 = 0.9; pub const WIND_PASSE: f64 = 0.45; pub const WIND_CABRE: f64 = 1.0;
+pub const WIND_LANCE: f64 = 0.765; /* (était 0.9) */ pub const WIND_PASSE: f64 = 0.383; /* (était 0.45) */ pub const WIND_CABRE: f64 = 0.85; /* (était 1.0) */
 /// À cheval, il encaisse moins (on l'atteint mal) ; sa garde brisée, il est désarçonné.
 pub const MOUNTED_MUL: f64 = 0.5;
 /// Le tir chargé (l'archer vétéran, le capitaine) : la corde longuement tendue, l'archer rougeoie, la flèche lourde traverse le
 /// bouclier ; la salve (le capitaine) : trois flèches coup sur coup, que le bouclier arrête ; le coup de pied (le capitaine, à qui
 /// le serre de trop près) : il se pare. La feinte (l'épéiste vétéran) : un geste à moitié, puis le vrai coup, vite.
 pub const MV_TIR: u8 = 8; pub const MV_COUP: u8 = 9; pub const MV_SALVE: u8 = 10; pub const MV_FEINTE: u8 = 11;
-pub const WIND_TIR: f64 = 1.5; pub const WIND_COUP: f64 = 0.5; pub const WIND_SALVE: f64 = 0.7;
+pub const WIND_TIR: f64 = 1.5; pub const WIND_COUP: f64 = 0.425; /* (était 0.5) */ pub const WIND_SALVE: f64 = 0.595; /* (était 0.7) */
 /// Combien de créatures frappent à la fois au corps à corps (voir le directeur de combat dans `Horde::update`).
 pub const JETONS: usize = 2;
 pub fn unblockable(mv: u8) -> bool { matches!(mv, MV_ECRASE | MV_CHARGE | MV_LANCE | MV_CABRE | MV_TIR) }
