@@ -2045,7 +2045,7 @@ fn capture(a: &[String]) {
         println!("casse : {} -> {:?}, objets {} -> {}", alw_core::blocks::BLOCKS[t.id as usize].name, alw_core::player::Voxels::get(&s.world, t.x, t.y, t.z), before, s.inv.iter().flatten().count());
         s.sel = 5; s.tick(0.0, none, Actions::default()); s.tick(0.0, none, Actions { mine: false, place: true, ..Default::default() }); pump(&mut s, &mut g); s.tick(0.0, none, Actions::default()); println!("pose : cible {:?}", s.target.map(|t| alw_core::blocks::BLOCKS[t.id as usize].name));
     }
-    if ["survie", "craft", "campement", "mort", "ramassage", "fissure", "construction", "faune", "combat", "tenue", "creatures", "titre", "menagerie", "chat", "oeufs"].contains(&scene.as_str()) || scene.starts_with("combat_") || scene == "video_combat" {
+    if ["survie", "craft", "campement", "mort", "ramassage", "fissure", "construction", "faune", "combat", "tenue", "creatures", "titre", "menagerie", "chat", "oeufs"].contains(&scene.as_str()) || scene.starts_with("combat_") || scene.ends_with("video_combat") {
         // Survie : on retombe au sol, un établi et un feu de camp devant soi, des jauges entamées.
         use alw_core::blocks::{is_solid, B}; use alw_core::player::Voxels;
         s.player.fly = false; s.third = false; s.sel = 2; for _ in 0..240 { s.tick(1.0 / 60.0, none, Actions::default()); } if s.dead.is_some() { s.respawn(); } s.vit = [100.0; 3];
@@ -2095,7 +2095,7 @@ fn capture(a: &[String]) {
             for (i, id) in [(0, "iron_helmet"), (1, "iron_chestplate"), (2, "leather_pants"), (3, "leather_boots"), (4, "backpack"), (5, "iron_shield")] { if alw_core::data::def(id).is_some() { s.equip[i] = Some(alw_core::session::Stack::new(id, None)); } }
             s.third = true; s.player.yaw += 2.6; s.player.pitch = -0.2; s.tick(0.0, none, Actions::default());
         }
-        if scene.starts_with("combat_") || scene == "video_combat" {
+        if scene.starts_with("combat_") || scene.ends_with("video_combat") {
             // La refonte du combat, figée à un instant du geste : brigands devant soi, de jour. « combat_prep » : la préparation
             // (le bras recule et se lève) ; « combat_coup » : en pleine phase active (la traînée de l'épée, un brigand touché) ;
             // « combat_lourd » : la masse qui vient de s'abattre (l'onde de poussière) ; « combat_groupe » : cinq brigands qui
@@ -2108,7 +2108,7 @@ fn capture(a: &[String]) {
             let tenir = |s: &mut Session, ids: &[usize]| for &i in ids { if s.horde.foes[i].dead == 0.0 { s.horde.foes[i].cd = s.horde.foes[i].cd.max(1.0); s.horde.foes[i].wind = 0.0; } };
             let dt = 1.0 / 60.0; let clic = Actions { mine: true, ..Default::default() };
             match scene.as_str() {
-                "video_combat" => { for &i in &ids { s.horde.foes[i].hp = 30.0; s.horde.foes[i].cd = 1.5 + i as f64 * 0.7; } }
+                "video_combat" | "plat_video_combat" => { for &i in &ids { s.horde.foes[i].hp = 30.0; s.horde.foes[i].cd = 1.5 + i as f64 * 0.7; } }
                 "combat_groupe" => { s.third = true; for k in 0..240 { s.vit[0] = 100.0; s.tick(dt, none, Actions::default()); if k == 10 { s.verrouiller(); } } }
                 "combat_prep" => { tenir(&mut s, &ids); s.tick(dt, none, clic); while s.combat.phase == alw_core::combat::Phase::Prep && s.combat.t < s.combat.duree() * 0.85 { tenir(&mut s, &ids); s.tick(dt * 0.25, none, Actions::default()); } }
                 "combat_coup" => { tenir(&mut s, &ids); s.tick(dt, none, clic); for _ in 0..200 { tenir(&mut s, &ids); s.tick(dt * 0.25, none, Actions::default()); if s.combat.phase == alw_core::combat::Phase::Actif && s.combat.t >= s.combat.duree() * 0.55 { break; } } }
@@ -2186,7 +2186,7 @@ fn capture(a: &[String]) {
 /// brigand qui vacille (coup de grâce). Les brigands agissent d'eux-mêmes (le directeur de combat les fait tourner).
 fn video_pas(s: &mut Session, scene: &str, t: usize) -> (Input, Actions) {
     let clic = Actions { mine: true, ..Default::default() }; let rien = Actions::default(); s.vit[0] = s.vit[0].max(60.0); s.stamina = s.stamina.max(60.0);
-    if scene != "video_combat" { return (Input::default(), rien); }
+    if !scene.ends_with("video_combat") { return (Input::default(), rien); }
     if t == 10 { s.verrouiller(); }
     let me = s.player.p; let menace = s.horde.foes.iter().any(|f| f.dead == 0.0 && f.wind > 0.0 && f.wind < 0.12 && (f.p[0] - me[0]).hypot(f.p[2] - me[2]) < 3.2);
     let presse = |a: usize| t == a; // un clic (une demi-image)

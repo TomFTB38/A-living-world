@@ -65,7 +65,7 @@ jobs:
             echo "== $n : code ${PIPESTATUS[0]}" | tee -a capture/journal.txt; [ -f capture/$n.rgb ] || return 0
             python -m pip install -q imageio-ffmpeg; FF=$(python -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
             "$FF" -y -loglevel error -f rawvideo -pix_fmt bgr24 -s ${9}x${10} -r 30 -i capture/$n.rgb -vf vflip -c:v libx264 -preset veryfast -crf 21 -pix_fmt yuv420p -movflags +faststart capture/$n.mp4 && rm -f capture/$n.rgb; ls -la capture/$n.* | tee -a capture/journal.txt; }
-          video video_combat 300 -38.5 53 0.5 -20 52 -30 16.4 4 960 540 2048 video_combat
+          video plat_video_combat 300 -38.5 53 0.5 -20 52 -30 16.4 4 960 540 2048 plat_video_combat
           shot eau -62 47 -55 -54 42 -51 16.4 5 1280 720 2048
           shot eau_ultra -62 47 -55 -54 42 -51 16.4 5 1280 720 2048 eau_ultra
           shot plat_reflet -38.5 53 0.5 -20 52 -30 16.4 3 1280 720 2048 plat_reflet
