@@ -35,6 +35,9 @@ ADPCM = '/tmp/alw_adpcm'
 if not os.path.exists(ADPCM): subprocess.run(['cc', '-O2', '-o', ADPCM, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sons', 'adpcm.c')], check=True)
 BOUCLES = {'power_ether_telekinesis_loop_01': ('tk', 1)}
 ECARTES = ('amb_foret_temperee_jour',)  # annulée : chaque élément du décor fera son propre son
+if AJOUTE:   # un jeu refait remplace tout l'ancien jeu (pas de vieilles variantes mêlées aux nouvelles)
+    _nouveaux = {os.path.basename(f)[:-4].rsplit('_', 1)[0] for d in sys.argv[1:] for f in glob.glob(d + '/**/*.wav', recursive=True)}
+    out = out[:1] + [e for e in out[1:] if e[1:1 + e[0]].decode().rsplit('_', 1)[0] not in _nouveaux]
 for d in sys.argv[1:]:
     for f in sorted(glob.glob(d + '/**/*.wav', recursive=True)):
         name = os.path.basename(f)[:-4]

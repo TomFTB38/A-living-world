@@ -48,3 +48,12 @@ fn la_banque_range_les_jeux_de_creatures() {
     let n = alw_core::banque_sets::SONS.iter().filter(|j| j.starts_with("creature_")).count();
     assert!(n >= 60, "{n} jeux de créatures seulement");
 }
+
+#[test]
+fn le_combat_a_tous_ses_jeux() {
+    // phase 5 : les vraies prises ont remplacé la synthèse sous les mêmes noms ; aucun jeu ne doit manquer
+    for c in ["leger", "moyen", "lourd", "lance"] { for f in ["", "_fort"] { assert!(son(&format!("cbt_swing_{c}{f}")).is_some(), "cbt_swing_{c}{f}"); } }
+    for cible in ["chair", "armure", "bois", "pierre", "os", "metal", "ether"] { for a in ["tranchant", "contondant"] { assert!(son(&format!("cbt_hit_{cible}_{a}")).is_some(), "{cible} {a}"); } }
+    for j in ["cbt_swing_main", "cbt_riposte", "cbt_bloc_bois", "cbt_bloc_fer", "cbt_bloc_acier", "cbt_bloque", "cbt_garde_brisee", "cbt_parade_parfaite", "cbt_arc_tendre", "cbt_arc_decoche",
+              "cbt_fleche_bois", "cbt_fleche_pierre", "cbt_fleche_terre", "cbt_fleche_chair", "cbt_arme_casse", "joueur_touche_coup", "joueur_touche_lame"] { assert!(son(j).is_some(), "{j}"); }
+}

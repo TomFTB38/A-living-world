@@ -51,6 +51,14 @@ De vraies prises, nettoyées, égalisées, parfois transposées ou filtrées, et
 | rampant, ver (pain) | mobs_mc_endermite_* | rubberduck | CC0 |
 | brigand, horse (pain), sheep (idle, pain) | mobs_mc_pillager_*, mobs_mc_horse_hurt, mobs_mc_sheep_* | VoxeLibre (sons non attribués : CC0) | CC0 |
 
+## Combat (refonte des sons, phase 5)
+
+Souffles des armes, impacts selon la cible, parades et boucliers, garde brisée, arc et flèches, coups reçus : de vraies
+prises de 0 A.D. (© Wildfire Games, wildfiregames.com, CC BY-SA 3.0 : sword_attack, spear_attack, pike_attack,
+jav_attack, swordhit, bow_attack, arrow_*, flesh*, shield_*, sling_*), retravaillées par `engine/tools/sons/reels.py`
+(transposées, filtrées, parfois deux prises mêlées ; la parade parfaite garde un tintement pur ajouté). Les sons d'éther
+et l'arme qui casse restent de synthèse.
+
 Les prises VoxeLibre viennent de `mods/ENTITIES/mobs_mc/sounds` (notice : `bruts/voxelibre/LICENCES-VoxeLibre-mobs_mc.md`).
 Les prises 0 A.D. viennent de `binaries/data/mods/public/audio` ; leur licence (CC BY-SA 3.0,
 creativecommons.org/licenses/by-sa/3.0) s'applique aux sons modifiés qui en sont tirés, distribués sous la même licence,

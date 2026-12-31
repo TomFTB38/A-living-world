@@ -4,7 +4,7 @@
 Chaque jeu de sons (creature_<espèce>_<événement>) est fait de prises choisies, nettoyées (silence ôté, niveau égalisé,
 fondu de fin), parfois transposées (un sanglier, c'est un cochon plus grave ; une bête corrompue, un lion très grave),
 et déclinées en variantes de hauteur pour ne jamais entendre deux fois exactement le même cri.
-Usage : reels.py [sortie]  (par défaut $SONS_OUT/reels, ou /tmp/sons/reels) ; puis tools/make_bank.py <sortie>.
+Usage : reels.py [sortie [préfixes de jeux…]]  (par défaut $SONS_OUT/reels, ou /tmp/sons/reels) ; puis tools/make_bank.py <sortie>.
 """
 import os, subprocess, sys, glob, wave
 import numpy as np
@@ -15,17 +15,19 @@ VL, AD = 'voxelibre/', '0ad/'
 
 def charge(f, hauteur=1.0, filtre=''):
     """Décode en mono 48 kHz ; `hauteur` transpose (et change la durée, comme une bande accélérée) ; `filtre` : ffmpeg."""
+    seg = []
+    if '@' in f: f, t = f.split('@'); t0, t1 = t.split('-'); seg = ['-ss', t0, '-to', t1]   # « fichier@t0-t1 » : un passage seulement
     af = f'asetrate={int(SR * hauteur)},aresample={SR}' + (',' + filtre if filtre else '')
-    x = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(B, f), '-ac', '1', '-ar', str(SR), '-af', af, '-f', 's16le', '-'], capture_output=True, check=True).stdout
+    x = subprocess.run(['ffmpeg', '-v', 'error'] + seg + ['-i', os.path.join(B, f), '-ac', '1', '-ar', str(SR), '-af', af, '-f', 's16le', '-'], capture_output=True, check=True).stdout
     return np.frombuffer(x, dtype=np.int16).astype(np.float64) / 32768.0
 
-def nettoie(x, niveau):
+def nettoie(x, niveau, maxi=4.0):
     """Silence ôté au début et à la fin (sous −40 dB), un fondu de fin, le niveau ramené à `niveau` (valeur efficace de la
     partie forte), la crête bornée à −1 dB."""
     a = np.abs(x); seuil = max(a.max() * 0.01, 1e-4); on = np.nonzero(a > seuil)[0]
     if len(on) == 0: return None
-    x = x[max(on[0] - 96, 0): min(on[-1] + 2400, len(x))].copy()
-    f = min(len(x) // 4, int(0.06 * SR)); x[-f:] *= np.linspace(1, 0, f) ** 2; x[:48] *= np.linspace(0, 1, 48)
+    x = x[max(on[0] - 96, 0): min(on[-1] + 2400, len(x), max(on[0] - 96, 0) + int(maxi * SR))].copy()   # au plus `maxi` secondes
+    coupe = on[-1] + 2400 - max(on[0] - 96, 0) > int(maxi * SR); f = min(len(x) // 4, int((0.25 if coupe else 0.06) * SR));   # coupé avant la fin : fondu plus long x[-f:] *= np.linspace(1, 0, f) ** 2; x[:96] *= np.linspace(0, 1, 96)
     fort = np.sort(np.abs(x))[int(len(x) * 0.7):]; rms = np.sqrt((fort ** 2).mean()) if len(fort) else 1.0
     x *= niveau / max(rms, 1e-6); c = np.abs(x).max()
     if c > 0.89: x *= 0.89 / c
@@ -122,16 +124,89 @@ JEUX = {
     'creature_bete_death':    (p('mobs_mc_bear_death.1.ogg'), [0.76], 0.22, ''),
 }
 
+# ——— Le combat (0 A.D., © Wildfire Games, CC BY-SA 3.0) : mêmes noms de jeux que la synthèse de la phase 3, qu'ils remplacent.
+# Un 5e terme mêle une seconde couche sous la prise : (prises, hauteur, gain, filtre) ; « ting » ajoute le tintement pur de la
+# parade parfaite (toujours la même famille de hauteur, pour qu'on la reconnaisse).
+C = '0ad/combat/'
+def c(*n): return [C + x for x in n]
+def k(base, *nums):
+    """Les prises n° (de 1 à n, dans l'ordre des fichiers ; au-delà, on reboucle) d'une famille de 0 A.D."""
+    L = sorted(os.path.basename(f) for f in glob.glob(os.path.join(B, C, base + '_[0-9]*.ogg')))
+    return c(*[L[(i - 1) % len(L)] for i in nums])
+EPEE = k('sword_attack', *range(1, 16)); LANCE = k('spear_attack', *range(1, 16)) + k('pike_attack', 1, 2, 3, 4, 5, 6)
+CHOC = c(*['swordhit_%s.ogg' % i for i in ('10', '10a', '11', '11a', '11b', '12', '12a', '12b', '13a', '13b', '14a', '14b', '15', '15a', '15b')])
+ARC = k('bow_attack', *range(1, 13))
+COMBAT = {
+    # les souffles : l'air fendu par la lame, plus grave et plus long pour les armes lourdes
+    'cbt_swing_leger':      (EPEE, [1.18, 1.1], 0.1, 'highpass=f=300'),
+    'cbt_swing_leger_fort': (EPEE[::-1], [1.08, 1.0], 0.13, 'highpass=f=250'),
+    'cbt_swing_moyen':      (EPEE, [1.0, 0.94], 0.11, ''),
+    'cbt_swing_moyen_fort': (EPEE[::-1], [0.9, 0.86], 0.14, ''),
+    'cbt_swing_lourd':      (k('pike_attack', *range(1, 16)), [0.78, 0.72], 0.13, 'lowpass=f=5000'),
+    'cbt_swing_lourd_fort': (k('pike_attack', *range(15, 0, -1)), [0.7, 0.64], 0.16, 'lowpass=f=4500'),
+    'cbt_swing_lance':      (LANCE, [1.0, 1.06], 0.11, ''),
+    'cbt_swing_lance_fort': (LANCE[::-1], [0.9, 0.84], 0.14, ''),
+    'cbt_swing_main':       (k('jav_attack', 1, 2, 3, 4, 5, 6), [0.85, 0.78], 0.09, 'lowpass=f=3500'),
+    'cbt_riposte':          (EPEE, [1.3], 0.13, 'highpass=f=600'),
+    # les impacts selon la cible et le tranchant
+    'cbt_hit_chair_tranchant':   (k('fleshstab', 1, 2, 3) + k('fleshimp', 1, 2), [1.0, 0.92], 0.2, ''),
+    'cbt_hit_chair_contondant':  (k('fleshimp', 1, 2, 3), [0.82, 0.74, 0.9], 0.22, 'lowpass=f=3500', (k('shield_wood', 1, 2, 3), 0.55, 0.3, 'lowpass=f=700')),
+    'cbt_hit_armure_tranchant':  (k('shield_metal', *range(1, 9)), [1.0], 0.2, '', (k('fleshimp', 1, 2, 3), 0.9, 0.35, 'lowpass=f=1500')),
+    'cbt_hit_armure_contondant': (k('sling_metal', *range(1, 9)), [0.85], 0.22, '', (k('shield_wood', 4, 5, 6), 0.6, 0.4, 'lowpass=f=900')),
+    'cbt_hit_metal_tranchant':   (CHOC, [0.86], 0.2, 'lowpass=f=6000'),
+    'cbt_hit_metal_contondant':  (k('sling_metal', *range(5, 13)), [0.7], 0.22, 'lowpass=f=4500', (k('shield_metal', 9, 10, 11), 0.6, 0.35, 'lowpass=f=3000')),
+    'cbt_hit_bois_tranchant':    (k('arrow_wood', *range(1, 9)), [0.85], 0.2, '', (k('shield_wood', 7, 8, 9), 0.8, 0.5, '')),
+    'cbt_hit_bois_contondant':   (k('shield_wood', *range(1, 9)), [0.8], 0.22, ''),
+    'cbt_hit_pierre_tranchant':  (k('sling_stone', *range(1, 9)), [0.9], 0.2, ''),
+    'cbt_hit_pierre_contondant': (k('sling_stone', *range(5, 13)), [0.7], 0.22, 'lowpass=f=5000', (k('shield_wood', 10, 11, 12), 0.6, 0.4, 'lowpass=f=800')),
+    'cbt_hit_os_tranchant':      (k('sling_wood', *range(1, 9)), [1.3], 0.18, 'highpass=f=300', (k('arrow_stone', 1, 2, 3), 1.2, 0.3, '')),
+    'cbt_hit_os_contondant':     (k('shield_wood', *range(9, 17)), [1.25], 0.2, 'highpass=f=250'),
+    # parades, boucliers
+    'cbt_bloc_bois':      (k('shield_wood', *range(1, 9)), [0.72], 0.22, '', (k('fleshimp', 1, 2, 3), 0.7, 0.3, 'lowpass=f=800')),
+    'cbt_bloc_fer':       (k('shield_metal', *range(1, 9)), [0.78], 0.22, 'lowpass=f=6000', (k('shield_wood', 1, 2, 3), 0.75, 0.5, '')),
+    'cbt_bloc_acier':     (CHOC, [0.95], 0.22, ''),
+    'cbt_bloque':         (k('shield_metal', *range(8, 16)), [0.82], 0.2, 'lowpass=f=5000', (k('shield_wood', 4, 5, 6), 0.8, 0.5, '')),
+    'cbt_garde_brisee':   (CHOC, [0.72, 0.66], 0.26, 'lowpass=f=5000', (k('shield_metal', 1, 2, 3, 4), 0.62, 0.7, 'lowpass=f=3500')),
+    'cbt_parade_parfaite': (CHOC, [1.05], 0.22, '', 'ting'),
+    # l'arc : la corde qui se tend (le début de la prise), puis le départ et le vol (la suite)
+    'cbt_arc_tendre':     ([a + '@0.25-1.08' for a in ARC], [1.0], 0.07, 'highpass=f=120'),
+    'cbt_arc_decoche':    ([a + '@1.05-2.6' for a in ARC], [1.0], 0.13, ''),
+    'cbt_fleche_bois':    (k('arrow_wood', *range(9, 22)), [1.0], 0.18, ''),
+    'cbt_fleche_pierre':  (k('arrow_stone', 1, 2, 4, 5, 6, 7, 8, 9, 10), [1.0], 0.17, ''),
+    'cbt_fleche_terre':   (k('arrow_dirt', *range(1, 19)), [1.0], 0.13, ''),
+    'cbt_fleche_chair':   (k('fleshstab', 1, 2, 3), [1.1, 1.2], 0.18, ''),
+    # le joueur touché
+    'joueur_touche_coup': (k('fleshimp', 1, 2, 3), [0.88, 0.8], 0.2, 'lowpass=f=4000'),
+    'joueur_touche_lame': (k('fleshstab', 1, 2, 3), [0.95, 0.88], 0.2, ''),
+}
+JEUX.update(COMBAT)
+
+def ting():
+    """Le tintement de la parade parfaite : un la (880 Hz) clair et ses partiels, bref."""
+    t = np.arange(int(0.9 * SR)) / SR; f = 880.0 * np.random.uniform(0.985, 1.015)
+    return sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t / d) for m, a, d in ((1, 1, 0.35), (2.0, 0.4, 0.22), (2.76, 0.25, 0.15), (4.07, 0.1, 0.08))) * np.minimum(t / 0.004, 1)   # 4 ms d'attaque, pas de clic
+
+def fabrique(f, h, filtre, niveau, sous, i, maxi=4.0):
+    x = charge(f, h, filtre)
+    if sous == 'ting': y = ting() * 0.3 * np.abs(x).max()
+    elif sous: L, hs, g, fs = sous; y = charge(L[i % len(L)], hs, fs); y = y / max(np.abs(y).max(), 1e-6) * np.abs(x).max() * g
+    else: y = None
+    if y is not None: n = max(len(x), len(y)); x = np.pad(x, (0, n - len(x))) + np.pad(y, (0, n - len(y)))
+    return nettoie(x, niveau, maxi)
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(os.path.join(OUT, '*.wav')): os.remove(f)
     n = 0
-    for jeu, (prises, hauteurs, niveau, filtre) in JEUX.items():
+    np.random.seed(5)
+    seuls = sys.argv[2:]   # reels.py <sortie> [préfixes…] : ne refaire que ces jeux
+    for jeu, (prises, hauteurs, niveau, filtre, *sous) in JEUX.items():
+        if seuls and not any(jeu.startswith(p) for p in seuls): continue
         k = 0
         for h in hauteurs:
             for f in prises:
                 if k >= 8: break
-                x = nettoie(charge(f, h, filtre), niveau)
+                x = fabrique(f, h, filtre, niveau, sous[0] if sous else None, k, 1.4 if 'garde' in jeu else 0.9 if jeu in COMBAT else 4.0)   # un impact ne traîne pas
                 if x is None or len(x) < SR * 0.05: continue
                 k += 1; ecrit('%s_%02d' % (jeu, k), x); n += 1
     print(n, 'sons dans', OUT)
