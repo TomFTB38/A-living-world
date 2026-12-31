@@ -440,7 +440,13 @@ pub static JEUX: [&str; 438] = [
     "mat_verre_step_walk",
 ];
 /// Tous les autres jeux de sons brefs (créatures, combat, pouvoirs…).
-pub static SONS: [&str; 208] = [
+pub static SONS: [&str; 220] = [
+    "amb_goutte",
+    "amb_grenouille",
+    "amb_hibou",
+    "amb_oiseau",
+    "amb_rafale",
+    "amb_tonnerre",
     "arm_bouge_chitine",
     "arm_bouge_cuir",
     "arm_bouge_fourrure",
@@ -532,8 +538,14 @@ pub static SONS: [&str; 208] = [
     "creature_cow_death",
     "creature_cow_idle",
     "creature_cow_pain",
+    "creature_crow_idle",
+    "creature_dolphin_attack",
+    "creature_dolphin_death",
+    "creature_dolphin_idle",
+    "creature_dolphin_pain",
     "creature_fantome_death",
     "creature_fantome_pain",
+    "creature_fox_idle",
     "creature_golem_alert",
     "creature_golem_attack",
     "creature_golem_attack_impact",

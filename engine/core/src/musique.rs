@@ -25,7 +25,10 @@ pub enum Inst { Harpe, Guitare, Piano, Celesta, Flute, Cordes, Bourdon, Violon, 
 /// Une note à jouer : quand (secondes, horloge du mélangeur), quel instrument, une à trois fréquences (une nappe joue un
 /// accord), combien de temps, quel volume, où (−1 à gauche, 1 à droite).
 #[derive(Clone, Copy, Debug)]
-pub struct Ev { pub t: f64, pub inst: Inst, pub f: [f32; 3], pub n: u8, pub dur: f32, pub vol: f32, pub pan: f32 }
+pub struct Ev { pub t: f64, pub inst: Inst, pub f: [f32; 3], pub n: u8, pub dur: f32, pub vol: f32, pub pan: f32,
+    /// La couche de la musique de combat : 0 joue toujours, 1 (l'accompagnement qui presse) quand le combat s'intensifie, 2 (les
+    /// timbales, les violons à l'octave) au plus fort. Le mélangeur choisit au moment de jouer chaque note (`audio::Mixer`).
+    pub couche: u8 }
 
 pub fn hz(m: f32) -> f32 { 440.0 * 2f32.powf((m - 69.0) / 12.0) }
 
@@ -281,7 +284,7 @@ impl Compositeur {
         let doublure = if self.u() < 0.4 && !matches!(m, Mood::Suspense) { Some(if self.u() < 0.6 { (Inst::Violoncelle, -12.0) } else { (Inst::Violon, 12.0) }) } else { None };
         // une hauteur en degrés de la gamme → en demi-tons (MIDI)
         let midi = |deg: i32, base: f32| base + 12.0 * deg.div_euclid(7) as f32 + mode[deg.rem_euclid(7) as usize];
-        let v = s.vol;
+        let v = s.vol; let adaptatif = matches!(m, Mood::Danger | Mood::Ombre);
         // la tessiture et le volume de chaque instrument qui chante
         let reg = |c: Inst| match c { Inst::Violoncelle => tonique - 12.0, Inst::Cor => if tonique < 55.0 { tonique + 12.0 } else { tonique }, Inst::Celesta => if tonique < 60.0 { tonique + 12.0 } else { tonique }, Inst::Flute | Inst::Violon => if tonique < 60.0 { tonique + 12.0 } else { tonique }, Inst::Piano => if tonique < 55.0 { tonique + 12.0 } else { tonique }, _ => tonique };
         let vol_de = |c: Inst| v * match c { Inst::Piano => 0.2, Inst::Celesta => 0.13, Inst::Flute => 0.085, Inst::Cor => 0.07, Inst::Violon => 0.075, Inst::Violoncelle => 0.085, Inst::Harpe | Inst::Guitare => 0.18, _ => 0.08 };
@@ -301,27 +304,29 @@ impl Compositeur {
                 c.sort_by(|a, b| a.partial_cmp(b).unwrap()); voix_prec = c.iter().sum::<f32>() / 3.0; c };
             let fond = midi(d, tonique - 24.0);
             if let Some(n) = s.nappe { if i % 2 == 0 || der { let f = [hz(accord[0]), hz(accord[1]), hz(accord[2])]; let lo = if n == Inst::Bourdon { [hz(fond), hz(fond + 7.0), hz(fond + 12.0)] } else { f };
-                ev.push(Ev { t, inst: n, f: lo, n: 3, dur: if der { bar * 1.5 } else { bar * 2.0 * 1.02 }, vol: v * if n == Inst::Choeur { 0.05 } else if n == Inst::Bourdon { 0.045 } else { 0.03 }, pan: 0.0 }); } }
-            if let Some(bs) = basse { if *sec != '-' || i > 0 { let f = if bs == Inst::Contrebasse && fond > 45.0 { fond - 12.0 } else { fond }; ev.push(Ev { t, inst: bs, f: [hz(f), 0.0, 0.0], n: 1, dur: if bs == Inst::Guitare { bar * 0.9 } else { bar * 0.98 }, vol: v * match bs { Inst::Guitare => 0.16, Inst::Contrebasse => 0.11, _ => 0.07 }, pan: -0.1 }); } }
+                ev.push(Ev { couche: 0, t, inst: n, f: lo, n: 3, dur: if der { bar * 1.5 } else { bar * 2.0 * 1.02 }, vol: v * if n == Inst::Choeur { 0.05 } else if n == Inst::Bourdon { 0.045 } else { 0.03 }, pan: 0.0 }); } }
+            if let Some(bs) = basse { if *sec != '-' || i > 0 { let f = if bs == Inst::Contrebasse && fond > 45.0 { fond - 12.0 } else { fond }; ev.push(Ev { couche: 0, t, inst: bs, f: [hz(f), 0.0, 0.0], n: 1, dur: if bs == Inst::Guitare { bar * 0.9 } else { bar * 0.98 }, vol: v * match bs { Inst::Guitare => 0.16, Inst::Contrebasse => 0.11, _ => 0.07 }, pan: -0.1 }); } }
             if der { break; }
+            let avant_acc = ev.len();
             match acc {
                 Acc::Piano(motif) => {
                     // main gauche : la basse dans le grave, son octave au milieu de la mesure ; main droite : l'accord égrené
-                    let gauche = if fond > 43.0 { fond - 12.0 } else { fond }; ev.push(Ev { t, inst: Inst::Piano, f: [hz(gauche), 0.0, 0.0], n: 1, dur: bar * 0.95, vol: v * 0.14, pan: -0.2 });
-                    ev.push(Ev { t: t + (b * (mes / 2.0).floor()) as f64, inst: Inst::Piano, f: [hz(gauche + 12.0), 0.0, 0.0], n: 1, dur: bar * 0.5, vol: v * 0.08, pan: -0.2 });
+                    let gauche = if fond > 43.0 { fond - 12.0 } else { fond }; ev.push(Ev { couche: 0, t, inst: Inst::Piano, f: [hz(gauche), 0.0, 0.0], n: 1, dur: bar * 0.95, vol: v * 0.14, pan: -0.2 });
+                    ev.push(Ev { couche: 0, t: t + (b * (mes / 2.0).floor()) as f64, inst: Inst::Piano, f: [hz(gauche + 12.0), 0.0, 0.0], n: 1, dur: bar * 0.5, vol: v * 0.08, pan: -0.2 });
                     let tons = [accord[0], accord[1], accord[2], accord[0] + 12.0, accord[1] + 12.0]; let n = (mes * 2.0) as usize;
-                    for j in 1..n { let k = motif[j % motif.len()] as usize % tons.len(); ev.push(Ev { t: t + (j as f32 * b * 0.5) as f64, inst: Inst::Piano, f: [hz(tons[k]), 0.0, 0.0], n: 1, dur: b * 1.4, vol: v * 0.06, pan: -0.3 }); } }
+                    for j in 1..n { let k = motif[j % motif.len()] as usize % tons.len(); ev.push(Ev { couche: 0, t: t + (j as f32 * b * 0.5) as f64, inst: Inst::Piano, f: [hz(tons[k]), 0.0, 0.0], n: 1, dur: b * 1.4, vol: v * 0.06, pan: -0.3 }); } }
                 Acc::Arpege(ins, motif) => { let tons = [accord[0], accord[1], accord[2], accord[0] + 12.0, accord[1] + 12.0]; let n = (mes * 2.0) as usize;
-                    for j in 0..n { let k = motif[j % motif.len()] as usize % tons.len(); ev.push(Ev { t: t + (j as f32 * b * 0.5) as f64, inst: ins, f: [hz(tons[k]), 0.0, 0.0], n: 1, dur: b * 1.6, vol: v * if ins == Inst::Piano { 0.075 } else { 0.1 } * if j == 0 { 1.2 } else { 1.0 }, pan: -0.35 }); } }
+                    for j in 0..n { let k = motif[j % motif.len()] as usize % tons.len(); ev.push(Ev { couche: 0, t: t + (j as f32 * b * 0.5) as f64, inst: ins, f: [hz(tons[k]), 0.0, 0.0], n: 1, dur: b * 1.6, vol: v * if ins == Inst::Piano { 0.075 } else { 0.1 } * if j == 0 { 1.2 } else { 1.0 }, pan: -0.35 }); } }
                 Acc::Accords(ins) => { for (j, at) in [0.0f32, if mes == 4.0 { 2.0 } else { 99.0 }].iter().enumerate() { if *at >= mes { continue; } for (q, x) in accord.iter().enumerate() {
-                    ev.push(Ev { t: t + (at * b + q as f32 * 0.012) as f64, inst: ins, f: [hz(*x), 0.0, 0.0], n: 1, dur: b * 1.8, vol: v * 0.055 * if j == 0 { 1.0 } else { 0.8 }, pan: -0.25 }); } } }
-                Acc::Valse(ins) => { ev.push(Ev { t, inst: ins, f: [hz(fond + 12.0), 0.0, 0.0], n: 1, dur: b * 1.4, vol: v * 0.09, pan: -0.15 });
-                    for at in 1..s.mesure { for (q, x) in accord.iter().enumerate() { ev.push(Ev { t: t + (at as f32 * b + q as f32 * 0.01) as f64, inst: ins, f: [hz(*x), 0.0, 0.0], n: 1, dur: b * 0.8, vol: v * 0.045, pan: -0.3 }); } } }
+                    ev.push(Ev { couche: 0, t: t + (at * b + q as f32 * 0.012) as f64, inst: ins, f: [hz(*x), 0.0, 0.0], n: 1, dur: b * 1.8, vol: v * 0.055 * if j == 0 { 1.0 } else { 0.8 }, pan: -0.25 }); } } }
+                Acc::Valse(ins) => { ev.push(Ev { couche: 0, t, inst: ins, f: [hz(fond + 12.0), 0.0, 0.0], n: 1, dur: b * 1.4, vol: v * 0.09, pan: -0.15 });
+                    for at in 1..s.mesure { for (q, x) in accord.iter().enumerate() { ev.push(Ev { couche: 0, t: t + (at as f32 * b + q as f32 * 0.01) as f64, inst: ins, f: [hz(*x), 0.0, 0.0], n: 1, dur: b * 0.8, vol: v * 0.045, pan: -0.3 }); } } }
                 Acc::Ostinato(ins) => { let n = (mes * 2.0) as usize; for j in 0..n { let x = if j % 4 == 3 { fond + 19.0 } else { fond + 12.0 };
-                    ev.push(Ev { t: t + (j as f32 * b * 0.5) as f64, inst: ins, f: [hz(x), 0.0, 0.0], n: 1, dur: b * 0.42, vol: v * if ins == Inst::Guitare { 0.12 } else { 0.06 } * if j % 2 == 0 { 1.0 } else { 0.7 }, pan: -0.2 }); } }
+                    ev.push(Ev { couche: 0, t: t + (j as f32 * b * 0.5) as f64, inst: ins, f: [hz(x), 0.0, 0.0], n: 1, dur: b * 0.42, vol: v * if ins == Inst::Guitare { 0.12 } else { 0.06 } * if j % 2 == 0 { 1.0 } else { 0.7 }, pan: -0.2 }); } }
                 Acc::Rien => {}
             }
-            for at in s.timbales { if *at < mes && *sec != '-' { ev.push(Ev { t: t + (at * b) as f64, inst: Inst::Timbale, f: [hz(fond + 12.0).max(55.0), 0.0, 0.0], n: 1, dur: 1.2, vol: v * if *at == 0.0 { 0.32 } else { 0.22 }, pan: 0.05 }); } }
+            if adaptatif { for e in &mut ev[avant_acc..] { e.couche = 1; } }
+            for at in s.timbales { if *at < mes && *sec != '-' { ev.push(Ev { couche: if adaptatif { 2 } else { 0 }, t: t + (at * b) as f64, inst: Inst::Timbale, f: [hz(fond + 12.0).max(55.0), 0.0, 0.0], n: 1, dur: 1.2, vol: v * if *at == 0.0 { 0.32 } else { 0.22 }, pan: 0.05 }); } }
         }
         // la mélodie, section par section
         let mut deg: i32 = 4 + self.pick(3) as i32; let mut dir: i32 = if self.u() < 0.5 { 1 } else { -1 };
@@ -357,8 +362,8 @@ impl Compositeur {
                     let tais = !fort && !cadence && self.u() < s.silences;
                     if !tais { let crescendo = 0.85 + 0.15 * (i as f32 / 7.0); let long = if cadence { bar * 0.95 } else { dur * b * 0.98 };
                         let tn = t + (pos * b) as f64 + self.entre(0.0, 0.012) as f64; let h = midi(deg, reg_chant);
-                        ev.push(Ev { t: tn, inst: chant, f: [hz(h), 0.0, 0.0], n: 1, dur: long, vol: vol_chant * crescendo * if fort { 1.0 } else { 0.85 }, pan: 0.15 });
-                        if let Some((di, oct)) = double { ev.push(Ev { t: tn + 0.008, inst: di, f: [hz(h + oct), 0.0, 0.0], n: 1, dur: long, vol: vol_de(di) * 0.55 * crescendo, pan: -0.15 }); } }
+                        ev.push(Ev { couche: 0, t: tn, inst: chant, f: [hz(h), 0.0, 0.0], n: 1, dur: long, vol: vol_chant * crescendo * if fort { 1.0 } else { 0.85 }, pan: 0.15 });
+                        if let Some((di, oct)) = double { ev.push(Ev { couche: u8::from(adaptatif), t: tn + 0.008, inst: di, f: [hz(h + oct), 0.0, 0.0], n: 1, dur: long, vol: vol_de(di) * 0.55 * crescendo, pan: -0.15 }); } }
                     pos += dur;
                 }
                 if nouveau && i == 1 { // le contour du motif : les écarts d'une note à l'autre
@@ -366,6 +371,8 @@ impl Compositeur {
             }
             motifs.insert(sec, (r1, r2, contour));
         }
+        // au plus fort du combat, les violons doublent le chant à l'octave
+        if adaptatif { let hauts: Vec<Ev> = ev.iter().filter(|e| e.pan == 0.15 && e.couche == 0 && e.inst != Inst::Violon).map(|e| Ev { inst: Inst::Violon, f: [e.f[0] * 2.0, 0.0, 0.0], vol: vol_de(Inst::Violon) * 0.5, pan: 0.3, couche: 2, ..*e }).collect(); ev.extend(hauts); }
         // le dernier accord : la tonique, longue, au chant
         ev.sort_by(|a, b| a.t.partial_cmp(&b.t).unwrap());
         (ev, fin)

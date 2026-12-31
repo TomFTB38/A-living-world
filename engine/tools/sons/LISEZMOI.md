@@ -8,7 +8,7 @@ Tout se refait d'une commande, à l'identique (graine fixe), sans rien télécha
 | `inventaire.py`, `registre.py` (+ `registre2.py`, `params.py`), `couverture.py` | l'inventaire, le registre des événements (fiches FR, prompts EN) et le rapport de couverture du classeur « A Living World — inventaire des sons ». |
 | `synth.py` | la boîte à outils : modes amortis, voix à formants, granulaire sur les prises de `assets/sounds`, écriture WAV 48 kHz 24 bits. |
 | `proto_materiaux.py`, `proto_vivant.py`, `proto_amb_pouvoir.py` | le prototype de la phase 1 (fichiers maîtres dans `$SONS_OUT`, par défaut `/tmp/sons/proto`). |
-| `reels.py [sortie]` | les voix des créatures tirées de vraies prises libres (`bruts/` : VoxeLibre, 0 A.D., avec leurs notices) : silence ôté, niveau égalisé, fondus, transpositions, variantes. Crédits : `assets/sounds/CREDITS.md` et l'écran « Crédits » du jeu. |
+| `reels.py [sortie [préfixes…]]` | les voix des créatures, le combat (phase 5), le décor et les nappes en boucle (phase 6 : `boucle_*`, rangées en ADPCM par make_bank) ; les voix des créatures tirées de vraies prises libres (`bruts/` : VoxeLibre, 0 A.D., avec leurs notices) : silence ôté, niveau égalisé, fondus, transpositions, variantes. Crédits : `assets/sounds/CREDITS.md` et l'écran « Crédits » du jeu. |
 | `qa.py <dossier>` | contrôle : silence, saturation, attaque ou fin coupée, composante continue, doublons, raccord des boucles. |
 | `demos.py` | les extraits d'écoute. |
 

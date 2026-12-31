@@ -181,6 +181,48 @@ COMBAT = {
 }
 JEUX.update(COMBAT)
 
+# ——— Phase 6 : les animaux qui manquaient et les éléments du décor (chacun son bruit, à sa place)
+AM, AN, MC, OM, AA = 'ambience/', 'animalia/', 'mineclonia/', 'omarchy/', '0ad/ambiant/'
+DECOR = {
+    # les oiseaux chanteurs dans les arbres, le jour (Animalia, MIT ; PsychoBird, reinsamba : CC BY 3.0 ; UncleSigmund : CC0)
+    'amb_oiseau':     ([AN + f'animalia_{o}.{i}.ogg' for o in ('bluebird', 'cardinal', 'goldfinch') for i in (1, 2, 3)] + [AM + 'cardinal.ogg', AM + 'robin.ogg', AM + 'bluejay.ogg@0-3.2', AM + 'bluejay.ogg@3.2-6.5'], [1.0], 0.06, 'highpass=f=900'),
+    'amb_hibou':      ([AM + 'hornedowl.ogg'], [1.0, 0.94, 1.05], 0.08, 'highpass=f=150'),   # Mike Koenig, CC BY 3.0
+    'amb_grenouille': ([AN + f'animalia_frog_{i}.ogg' for i in (1, 2, 3)], [1.0, 0.9, 1.1], 0.07, ''),
+    'amb_goutte':     ([AM + 'drippingwater1.ogg', AM + 'drippingwater2.ogg'], [1.0, 1.15, 0.88, 1.3], 0.07, ''),   # kddekadenz, CC0
+    'amb_tonnerre':   ([OM + f'tonnerre_{i}.ogg' for i in (1, 2, 3, 4, 5)] + [AA + 'thunder_10.ogg', AA + 'thunder_11.ogg'], [1.0], 0.2, 'highpass=f=30'),
+    'amb_rafale':     ([AA + 'windgust_11.ogg'], [1.0, 0.9, 1.1], 0.1, ''),
+    # le corbeau (inchadney, CC BY 3.0), le renard (un coyote, plus aigu : rogerforeman, CC BY 3.0), le dauphin (Mineclonia, CC0)
+    'creature_crow_idle':     ([AM + 'craw.ogg'], [1.0, 0.94, 1.06], 0.12, 'highpass=f=200'),
+    'creature_fox_idle':      ([AM + 'coyote.ogg'], [1.22, 1.3, 1.15], 0.11, 'highpass=f=300'),
+    'creature_dolphin_idle':  ([MC + 'mobs_mc_dolphin_whistle.1.ogg', MC + 'mobs_mc_dolphin_whistle.2.ogg'], [1.0, 1.07, 0.94], 0.1, ''),
+    'creature_dolphin_attack': ([MC + 'mobs_mc_dolphin_attack.1.ogg', MC + 'mobs_mc_dolphin_attack.2.ogg'], [1.0, 0.94], 0.12, ''),
+    'creature_dolphin_pain':  ([MC + 'mobs_mc_dolphin_hurt.ogg'], [1.0, 1.08, 0.93], 0.13, ''),
+    'creature_dolphin_death': ([MC + 'mobs_mc_dolphin_dying.ogg'], [1.0, 0.94], 0.13, ''),
+}
+JEUX.update(DECOR)
+# Les nappes en boucle : (prise, début, durée, niveau efficace). Le niveau reprend celui des anciennes boucles, pour que les
+# volumes réglés dans le moteur restent justes. Mono, 32 kHz ; le moteur les élargit en lisant la boucle en deux points.
+NAPPES = {
+    'wind':  (OM + 'wind.ogg', 5.0, 40.0, 0.125),     # felix.blume, CC0
+    'rain':  (OM + 'rain.ogg', 5.0, 40.0, 0.058),     # richwise, CC0
+    'rain_toit': (OM + 'window.ogg', 5.0, 40.0, 0.058),   # la pluie entendue d'un abri (RutgerMuller, CC0)
+    'brook': (OM + 'stream.ogg', 5.0, 30.0, 0.043),   # IceVFX, CC0
+    'fall':  (AA + 'waterfall_31.ogg', 1.0, 22.0, 0.11),
+    'waves': (OM + 'waves.ogg', 5.0, 45.0, 0.11),     # SecureSubset, CC0
+    'crickets': (OM + 'crickets.ogg', 5.0, 40.0, 0.05),   # felix.blume, CC0
+}
+FONDU = 3.0
+def nappe(f, t0, d, niveau):
+    """Une boucle sans couture : la fin se fond dans le début (fondu de puissance constante de FONDU secondes)."""
+    x = charge(f'{f}@{t0}-{t0 + d + FONDU}'); L, X = int(d * SR), int(FONDU * SR)
+    x = x[:L + X] if len(x) >= L + X else np.pad(x, (0, L + X - len(x)))
+    x = x - x.mean(); a = np.sin(np.linspace(0, np.pi / 2, X)); y = x[:L].copy(); y[:X] = x[:X] * a + x[L:L + X] * np.cos(np.linspace(0, np.pi / 2, X))
+    y *= niveau / max(np.sqrt((y ** 2).mean()), 1e-6); c = np.abs(y).max()
+    if c > 0.95: y *= 0.95 / c
+    # rééchantillonnée ici à 32 kHz (le format de la banque) pour que la couture reste exacte
+    n = int(len(y) * 32000 / SR); y = np.interp(np.arange(n) * SR / 32000, np.arange(len(y)), np.concatenate([y, y[:1]])[:len(y)])
+    return y
+
 def ting():
     """Le tintement de la parade parfaite : un la (880 Hz) clair et ses partiels, bref."""
     t = np.arange(int(0.9 * SR)) / SR; f = 880.0 * np.random.uniform(0.985, 1.015)
@@ -209,4 +251,9 @@ if __name__ == '__main__':
                 x = fabrique(f, h, filtre, niveau, sous[0] if sous else None, k, 1.4 if 'garde' in jeu else 0.9 if jeu in COMBAT else 4.0)   # un impact ne traîne pas
                 if x is None or len(x) < SR * 0.05: continue
                 k += 1; ecrit('%s_%02d' % (jeu, k), x); n += 1
+    for nom, (f, t0, d, niveau) in NAPPES.items():
+        if seuls and not any(('boucle_' + nom).startswith(p) for p in seuls): continue
+        y = nappe(f, t0, d, niveau)
+        with wave.open(os.path.join(OUT, f'boucle_{nom}_01.wav'), 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(32000); w.writeframes((np.clip(y, -1, 1) * 32767).astype('<i2').tobytes())
+        n += 1
     print(n, 'sons dans', OUT)

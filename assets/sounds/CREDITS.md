@@ -59,6 +59,41 @@ jav_attack, swordhit, bow_attack, arrow_*, flesh*, shield_*, sling_*), retravail
 (transposées, filtrées, parfois deux prises mêlées ; la parade parfaite garde un tintement pur ajouté). Les sons d'éther
 et l'arme qui casse restent de synthèse.
 
+## Ambiances, décor, dernières voix, musique de combat (refonte des sons, phase 6)
+
+Nappes en boucle (remplacent les anciennes `loop_*`), coupées et bouclées par `engine/tools/sons/reels.py` :
+
+| Nappe | Prise | Auteur | Licence |
+| --- | --- | --- | --- |
+| vent | Wind on bushes… (freesound.org/s/711106) | felix.blume | CC0 |
+| pluie | Soft rain on a tile roof (freesound.org/s/466241) | richwise | CC0 |
+| pluie entendue d'un abri | Rain from Half Open Window 2 (freesound.org/s/158689) | RutgerMuller | CC0 |
+| ruisseau | Relaxing River Sound (freesound.org/s/722875) | IceVFX | CC0 |
+| vagues | Crashing Waves - Pacific Ocean (freesound.org/s/817075) | SecureSubset | CC0 |
+| grillons | Crickets (close recording) (freesound.org/s/476672) | felix.blume | CC0 |
+| chute d'eau | waterfall_31 | 0 A.D., © Wildfire Games | CC BY-SA 3.0 |
+
+Ces boucles CC0 viennent du dépôt omarchy-ambient (github.com/funcoder/omarchy-ambient) ; seuls des extraits sont gardés
+dans `bruts/omarchy/`.
+
+| Jeux | Prises | Auteur | Licence |
+| --- | --- | --- | --- |
+| amb_tonnerre | roulements coupés dans Rain and Thunder Ambience Tübingen (freesound.org/s/369547) ; thunder_10, _11 | Sheyvan ; 0 A.D. | CC0 ; CC BY-SA 3.0 |
+| amb_rafale | windgust_11 | 0 A.D., © Wildfire Games | CC BY-SA 3.0 |
+| amb_oiseau | animalia_bluebird, _cardinal, _goldfinch | ElCeejo (Animalia, github.com/ElCeejo/animalia) | MIT |
+| amb_oiseau | best cardinal bird (soundbible.com/1515) | PsychoBird | CC BY 3.0 |
+| amb_oiseau | robin2 (freesound.org/people/reinsamba/sounds/32479) | reinsamba | CC BY 3.0 |
+| amb_oiseau | bluejay (freesound.org/people/UncleSigmund/sounds/42382) | UncleSigmund | CC0 |
+| amb_hibou | Horned Owl (soundbible.com/1851) | Mike Koenig | CC BY 3.0 |
+| amb_grenouille | animalia_frog_* | ElCeejo (Animalia) | MIT |
+| amb_goutte | drippingwater (Dripping Water Mod) | kddekadenz | CC0 |
+| creature_crow_idle | Craw (freesound.org/people/inchadney/sounds/52450) | inchadney | CC BY 3.0 |
+| creature_fox_idle | coyote2 (freesound.org/people/rogerforeman/sounds/68068), transposé plus aigu | rogerforeman | CC BY 3.0 |
+| creature_dolphin_* | mobs_mc_dolphin_* | Mineclonia (sons non attribués : CC0, notice `bruts/mineclonia/`) | CC0 |
+
+Les prises soundbible et freesound ci-dessus ont été réunies par le mod Ambience de TenPlus1 (notice :
+`bruts/ambience/SoundLicenses.txt`). La musique, y compris la musique de combat adaptative, reste composée par le jeu.
+
 Les prises VoxeLibre viennent de `mods/ENTITIES/mobs_mc/sounds` (notice : `bruts/voxelibre/LICENCES-VoxeLibre-mobs_mc.md`).
 Les prises 0 A.D. viennent de `binaries/data/mods/public/audio` ; leur licence (CC BY-SA 3.0,
 creativecommons.org/licenses/by-sa/3.0) s'applique aux sons modifiés qui en sont tirés, distribués sous la même licence,

@@ -12,7 +12,7 @@ def entrees(b):
     assert b[:4] == b'ALWB'; p = 4; r = []
     while p < len(b):
         q = p; k = b[p]; p += 1 + k; ch, fl = b[p], b[p + 1]; ln = struct.unpack('<I', b[p + 2:p + 6])[0]; p += 6
-        p += sum(4 + (min(2048, ln - i) + 1) // 2 for i in range(0, ln, 2048)) if fl & 2 else ln * 2 * (1 if fl & 1 else 1)
+        p += sum(4 + (min(2048, ln - i) + 1) // 2 for i in range(0, ln, 2048)) if fl & 2 else ln * 2
         r.append(b[q:p])
     return r
 # --ajoute : garde la banque actuelle et n'y ajoute (ou n'y remplace) que les sons des dossiers donnés
@@ -42,13 +42,16 @@ for d in sys.argv[1:]:
     for f in sorted(glob.glob(d + '/**/*.wav', recursive=True)):
         name = os.path.basename(f)[:-4]
         if name.startswith(ECARTES): continue
+        adp = True
         if name in BOUCLES:
-            k, ch = BOUCLES[name]; x = dec(f, ch); name = 'loop_' + k; loop = True
+            k, ch = BOUCLES[name]; x = dec(f, ch); name = 'loop_' + k; loop = True; adp = False
+        elif name.startswith('boucle_'):   # les nappes réelles (reels.py) : mono, déjà à 32 kHz et sans couture ; rangées en ADPCM
+            x = dec(f, 1); name = 'loop_' + name[7:].rsplit('_', 1)[0]; loop = True; ch = 1
         else:
             x = dec(f, 1); on = np.nonzero(np.abs(x) > 64)[0]; x = x[max(on[0] - 16, 0):]; loop = False; ch = 1
         b = name.encode(); out = [e for e in out if e[:1] == b'A' or e[1:1 + e[0]] != b]
-        if loop: data, fl = x.tobytes(), 1   # les boucles restent en PCM 16 bits : leur raccord doit être exact
-        else: data, fl = subprocess.run([ADPCM], input=x.astype('<i2').tobytes(), capture_output=True, check=True).stdout, 2
+        if loop and not adp: data, fl = x.tobytes(), 1   # la boucle de la télékinésie reste en PCM 16 bits
+        else: data, fl = subprocess.run([ADPCM], input=x.astype('<i2').tobytes(), capture_output=True, check=True).stdout, 2 | int(loop)
         out.append(struct.pack('<B', len(b)) + b + struct.pack('<BBI', ch, fl, len(x)) + data); n += 1
 # la liste des jeux de matières présents, pour le moteur (core/src/banque_sets.rs)
 _jeux = sorted({e[1:1 + e[0]].decode().rsplit('_', 1)[0] for e in out[1:] if e[1:1 + e[0]].decode().startswith('mat_')}, key=lambda s: s.encode())

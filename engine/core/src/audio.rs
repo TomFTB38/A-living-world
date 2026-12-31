@@ -133,7 +133,8 @@ enum Voice {
     /** un instrument de la musique (`musique::Synth`) */ Synth(Box<crate::musique::Synth>),
 }
 /// Bandes en boucle : vent, pluie, ruisseau, chute.
-struct Bed { c: Option<Arc<Clip>>, pos: f32, gain: f32, want: f32, pan: f32, tau: f32, lp: Lp }
+/// Une boucle mono « large » est lue en deux points éloignés (gauche, droite) : un champ stéréo sans fichier stéréo.
+struct Bed { c: Option<Arc<Clip>>, pos: f32, gain: f32, want: f32, pan: f32, tau: f32, lp: Lp, large: bool }
 struct Comb { b: Vec<f32>, i: usize, fb: f32, z: f32, d: f32 }
 impl Comb { fn new(n: usize, fb: f32, d: f32) -> Self { Comb { b: vec![0.0; n], i: 0, fb, z: 0.0, d } } #[inline] fn run(&mut self, x: f32) -> f32 { let o = self.b[self.i]; self.z = o * (1.0 - self.d) + self.z * self.d; self.b[self.i] = x + self.z * self.fb; self.i = (self.i + 1) % self.b.len(); o } }
 struct All { b: Vec<f32>, i: usize } impl All { fn new(n: usize) -> Self { All { b: vec![0.0; n], i: 0 } } #[inline] fn run(&mut self, x: f32) -> f32 { let o = self.b[self.i]; let y = o - 0.5 * x; self.b[self.i] = x + 0.5 * o; self.i = (self.i + 1) % self.b.len(); y } }
@@ -147,6 +148,12 @@ impl Reverb {
 /// La situation du joueur décide de l'humeur. Le danger est réservé aux vraies menaces (des coups reçus) ; la faim et la
 /// soif ne changent pas la musique.
 #[derive(Clone, Copy, Default)] pub struct Situation { pub hurt: bool, pub enemy: bool, pub food: f64, pub water: f64, pub underground: bool, pub submerged: bool, pub building: bool, pub night: bool, pub rain: bool, pub aetheria: bool }
+/// L'intensité du combat, de 0 à 1 : un ennemi seul et la vie pleine, c'est la tension ; à trois, ou devant un patron, ou la
+/// vie basse, la musique donne tout. Un coup reçu à l'instant la relance.
+pub fn intensite_combat(assaillants: usize, patron: bool, vie: f64, depuis_coup: f64) -> f32 {
+    let n = (assaillants as f32 * 0.28).min(0.85); let p = if patron { 0.75 } else { 0.0 }; let v = (((0.5 - vie) / 0.35).clamp(0.0, 1.0) * 0.45) as f32; let c = if depuis_coup < 4.0 { 0.25 } else { 0.0 };
+    (n.max(p) + v + c).min(1.0)
+}
 pub fn pick_mood(s: Situation) -> Mood {
     if s.hurt || s.enemy { Mood::Danger } else if s.underground || s.submerged { Mood::Suspense } else if s.building { Mood::Construction } else if s.aetheria { Mood::Celeste } else if s.night || s.rain { Mood::Nuit } else { Mood::Calme }
 }
@@ -155,24 +162,31 @@ fn urgente(m: Mood) -> bool { matches!(m, Mood::Danger | Mood::Legende | Mood::O
 /// Le silence après un morceau d'ambiance (secondes) : la musique ne joue pas tout le temps.
 fn repos(m: Mood) -> (f32, f32) { match m { Mood::Suspense => (150.0, 330.0), Mood::Construction => (100.0, 240.0), _ => (120.0, 300.0) } }
 fn fade_of(m: Mood) -> f32 { match m { Mood::Danger | Mood::Ombre => 2.5, Mood::Construction | Mood::Suspense | Mood::Legende => 3.0, _ => 4.0 } }
+/// Le poids d'une couche de la musique de combat à cette intensité : 0 toujours ; 1 (l'accompagnement qui presse) entre en
+/// fondu de 0,25 à 0,45 ; 2 (timbales, violons à l'octave) de 0,6 à 0,8.
+pub fn poids_couche(couche: u8, i: f32) -> f32 { let s = |a: f32, b: f32| { let x = ((i - a) / (b - a)).clamp(0.0, 1.0); x * x * (3.0 - 2.0 * x) }; match couche { 0 => 1.0, 1 => s(0.25, 0.45), _ => s(0.6, 0.8) } }
 pub enum Cmd {
     Play { l: L, k: f32, pan: f32, delay: f32 }, Tone { f: f32, to: f32, dur: f32, vol: f32, pan: f32, delay: f32, saw: bool, lp: f32 },
     Env { wind: f32, rain: f32, brook: (f32, f32), fall: (f32, f32), under: bool }, Volumes { master: f32, sfx: f32, music: f32 }, Mood(Mood), Force(Option<Mood>),
     /** une boucle de la refonte : son volume voulu, la vitesse pour y aller */ Bed { i: usize, want: f32, tau: f32 },
+    /** l'intensité du combat, de 0 à 1 : quelles couches de la musique de combat jouent */ Intensite(f32),
 }
 pub struct Mixer {
-    sr: f32, bank: Bank, rx: Receiver<Cmd>, v: Vec<Voice>, beds: [Bed; 5], rnd: Rnd, last: HashMap<&'static str, usize>,
+    sr: f32, bank: Bank, rx: Receiver<Cmd>, v: Vec<Voice>, beds: [Bed; 8], rnd: Rnd, last: HashMap<&'static str, usize>,
     master: f32, sfx: f32, music: f32, want: Mood, forced: Option<Mood>, mood: Option<Mood>, seen: f32, now: f64, group: u32, groups: Vec<(u32, f32, f32)>,
     /** le compositeur, les notes du morceau en cours, l'heure où il finit, l'heure du prochain */ compo: crate::musique::Compositeur, file: std::collections::VecDeque<crate::musique::Ev>, fin: f64, prochain: f64, notes: u32,
     rev_m: [Reverb; 2], rev_s: [Reverb; 2], mute: [Lp; 2], mute_f: f32, block: Vec<f32>,
+    /** l'intensité du combat, lissée (monte vite, redescend lentement), et celle qu'on vise */ intensite: f32, intensite_voulue: f32,
 }
 impl Mixer {
     pub fn new(sr: f32, mut bank: Bank) -> (Self, Sender<Cmd>) {
         let (tx, rx) = channel();
-        let bed = |n: &str, lp: f32, b: &mut Bank| Bed { c: b.loops.remove(n), pos: 0.0, gain: 0.0, want: 0.0, pan: 0.0, tau: 0.6, lp: Lp::new(lp, sr) };
-        let beds = [bed("wind", 0.0, &mut bank), bed("rain", 0.0, &mut bank), bed("brook", 5200.0, &mut bank), bed("fall", 0.0, &mut bank), bed("tk", 0.0, &mut bank)];
+        let bed = |n: &str, lp: f32, large: bool, b: &mut Bank| Bed { c: b.loops.remove(n), pos: 0.0, gain: 0.0, want: 0.0, pan: 0.0, tau: 0.6, lp: Lp::new(lp, sr), large };
+        // 0 vent, 1 pluie, 2 ruisseau, 3 chute d'eau, 4 télékinésie, 5 vagues, 6 grillons, 7 pluie entendue d'un abri
+        let beds = [bed("wind", 0.0, true, &mut bank), bed("rain", 0.0, true, &mut bank), bed("brook", 5200.0, false, &mut bank), bed("fall", 0.0, false, &mut bank), bed("tk", 0.0, false, &mut bank),
+            bed("waves", 0.0, true, &mut bank), bed("crickets", 0.0, true, &mut bank), bed("rain_toit", 0.0, true, &mut bank)];
         (Mixer { sr, bank, rx, v: Vec::with_capacity(128), beds, rnd: Rnd(0x9e3779b1), last: HashMap::new(), master: 0.7, sfx: 0.7, music: 0.5, want: Mood::Calme, forced: None, mood: None, seen: 0.0, now: 0.0, group: 1, groups: vec![(1, 1.0, 0.0)], compo: crate::musique::Compositeur::new(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0x2545f491, |d| d.subsec_nanos() ^ d.as_secs() as u32)), /* chaque partie, d'autres morceaux */ file: Default::default(), fin: 0.0, prochain: 30.0, notes: 0,
-            rev_m: [Reverb::new(sr, 1.6, 0.86, 0), Reverb::new(sr, 1.6, 0.86, 23)], rev_s: [Reverb::new(sr, 0.5, 0.62, 0), Reverb::new(sr, 0.5, 0.62, 17)], mute: [Lp::new(0.0, sr); 2], mute_f: 20000.0, block: vec![0.0; 512] }, tx)
+            rev_m: [Reverb::new(sr, 1.6, 0.86, 0), Reverb::new(sr, 1.6, 0.86, 23)], rev_s: [Reverb::new(sr, 0.5, 0.62, 0), Reverb::new(sr, 0.5, 0.62, 17)], mute: [Lp::new(0.0, sr); 2], mute_f: 20000.0, block: vec![0.0; 512], intensite: 0.0, intensite_voulue: 0.0 }, tx)
     }
     fn secs(&self, s: f32) -> u32 { (s * self.sr) as u32 }
     fn pans(p: f32) -> [f32; 2] { let a = (p.clamp(-1.0, 1.0) + 1.0) * 0.25 * std::f32::consts::PI; [a.cos() * std::f32::consts::SQRT_2, a.sin() * std::f32::consts::SQRT_2] }
@@ -210,19 +224,22 @@ impl Mixer {
         }
         // les notes qui approchent deviennent des voix
         while self.file.front().is_some_and(|e| e.t < self.now + 0.25) {
-            let e = self.file.pop_front().unwrap(); if self.v.len() > 120 { continue; } self.notes = self.notes.wrapping_add(1);
+            let mut e = self.file.pop_front().unwrap(); if self.v.len() > 120 { continue; }
+            let w = poids_couche(e.couche, self.intensite); if w < 0.05 { continue; } e.vol *= w; self.notes = self.notes.wrapping_add(1);   // la musique de combat suit l'intensité
             let wait = self.secs((e.t - self.now).max(0.0) as f32); let g = self.group; let graine = self.notes.wrapping_mul(2246822519) ^ 0x9e37;
             self.v.push(Voice::Synth(Box::new(crate::musique::Synth::new(e, self.sr, wait, g, graine))));
         }
     }
     fn compo_entre(&mut self, a: f32, b: f32) -> f64 { (a + (b - a) * self.rnd.next()) as f64 }
     fn control(&mut self, dt: f32) {
+        { let (v, i) = (self.intensite_voulue, self.intensite); self.intensite += (v - i) * (1.0 - (-dt / if v > i { 1.5 } else { 8.0 }).exp()); } // monte en 1,5 s, retombe en 8 s
         while let Ok(c) = self.rx.try_recv() { match c {
             Cmd::Play { l, k, pan, delay } => self.play(l, k, pan, delay),
             Cmd::Tone { f, to, dur, vol, pan, delay, saw, lp } => { let p = Self::pans(pan); let wait = self.secs(delay); let a = 0.012f32.min(dur * 0.3); let cut = Lp::new(lp, self.sr); if self.v.len() < 110 { self.v.push(Voice::Tone { ph: 0.0, f0: f, k: if to > 0.0 { (to / f).ln() / dur } else { 0.0 }, t: 0.0, dur, a, vol, g: p, wait, saw, lp: cut, music: false, group: 0 }); } }
             Cmd::Env { wind, rain, brook, fall, under } => { self.beds[0].want = wind; self.beds[0].tau = 1.2; self.beds[1].want = rain; self.beds[1].tau = 1.0; self.beds[2].want = brook.0; self.beds[2].pan = brook.1; self.beds[3].want = fall.0; self.beds[3].pan = fall.1; self.mute_f = if under { 620.0 } else { 20000.0 }; }
             Cmd::Volumes { master, sfx, music } => { self.master = master; self.sfx = sfx; self.music = music; }
             Cmd::Mood(m) => self.want = m, Cmd::Force(m) => self.forced = m,
+            Cmd::Intensite(v) => { self.intensite_voulue = v.clamp(0.0, 1.0); }
             Cmd::Bed { i, want, tau } => { if let Some(b) = self.beds.get_mut(i) { b.want = want; b.tau = tau.max(0.05); } }
         } }
         let want = self.forced.unwrap_or(self.want);
@@ -269,7 +286,7 @@ impl Mixer {
                 let p = Self::pans(bd.pan); let n = c.pcm.len() / c.ch; let inc = BANK_RATE / sr;
                 for f in 0..frames {
                     let g = start + (end - start) * f as f32 / frames as f32; let i = bd.pos as usize % n; let j = (i + 1) % n; let fr = bd.pos.fract();
-                    let (a, b) = if c.ch == 2 { (c.pcm[i * 2] + (c.pcm[j * 2] - c.pcm[i * 2]) * fr, c.pcm[i * 2 + 1] + (c.pcm[j * 2 + 1] - c.pcm[i * 2 + 1]) * fr) } else { let x = c.pcm[i] + (c.pcm[j] - c.pcm[i]) * fr; let y = bd.lp.run(x); (y, y) };
+                    let (a, b) = if c.ch == 2 { (c.pcm[i * 2] + (c.pcm[j * 2] - c.pcm[i * 2]) * fr, c.pcm[i * 2 + 1] + (c.pcm[j * 2 + 1] - c.pcm[i * 2 + 1]) * fr) } else if bd.large { let (k, l) = ((i + n / 2) % n, (j + n / 2) % n); (c.pcm[i] + (c.pcm[j] - c.pcm[i]) * fr, c.pcm[k] + (c.pcm[l] - c.pcm[k]) * fr) } else { let x = c.pcm[i] + (c.pcm[j] - c.pcm[i]) * fr; let y = bd.lp.run(x); (y, y) };
                     block[f * 2] += a * g * p[0]; block[f * 2 + 1] += b * g * p[1]; bd.pos += inc; if bd.pos >= n as f32 { bd.pos -= n as f32; }
                 }
             }
@@ -421,8 +438,16 @@ impl SoundScape {
     pub fn env(&self, cloud: f64, rain: f64, covered: bool, submerged: bool, brook: Option<[f64; 3]>, fall: Option<[f64; 3]>, surf: f64) {
         let storm = rain.max((cloud - 0.72).max(0.0) / 0.28 * 0.4) as f32; let q = if covered { 0.3 } else { 1.0 }; let soft = |v: f32| v.sqrt() * v.sqrt().sqrt();
         let fl = brook.and_then(|b| self.at(b, 22.0)); let dr = fall.and_then(|b| self.at(b, 38.0));
-        self.send(Cmd::Env { wind: (if storm > 0.02 { 0.3 * storm * q } else { 0.0 }).max(self.breeze * q), rain: 0.24 * rain as f32 * q, brook: (if submerged { 0.16 } else { fl.map_or(0.0, |a| 0.22 * soft(a.0)) }, fl.map_or(0.0, |a| a.1)), fall: (dr.map_or(0.0, |a| 0.36 * soft(a.0)).max(0.3 * surf as f32 * q), /* le ressac de la mer, quand on est au bord ou au large */ dr.map_or(0.0, |a| a.1)), under: submerged });
+        self.send(Cmd::Env { wind: (if storm > 0.02 { 0.3 * storm * q } else { 0.0 }).max(self.breeze * q), rain: 0.24 * rain as f32 * if covered { 0.15 } else { 1.0 }, brook: (if submerged { 0.16 } else { fl.map_or(0.0, |a| 0.22 * soft(a.0)) }, fl.map_or(0.0, |a| a.1)), fall: (dr.map_or(0.0, |a| 0.36 * soft(a.0)), dr.map_or(0.0, |a| a.1)), under: submerged });
+        // sous un toit, la pluie tambourine sur l'abri ; le ressac de la mer a sa propre nappe (vraies vagues)
+        self.send(Cmd::Bed { i: 7, want: if covered && !submerged { 0.26 * rain as f32 } else { 0.0 }, tau: 0.8 }); self.send(Cmd::Bed { i: 5, want: 0.3 * surf as f32 * q, tau: 1.2 });
     }
+    /// Les grillons de la nuit dans l'herbe (0 : aucun) ; ils se taisent sous la pluie, sous terre, sous l'eau.
+    pub fn grillons(&self, v: f32) { self.send(Cmd::Bed { i: 6, want: 0.22 * v.clamp(0.0, 1.0), tau: 2.5 }); }
+    /// Un bruit du décor à sa place (`amb_oiseau`, `amb_hibou`, `amb_goutte`…), s'il est dans la banque.
+    pub fn decor(&self, pos: [f64; 3], set: &str, r: f64, k: f32) { if let Some(s) = son(set) { self.voix(pos, s, r, k); } }
+    /// Le tonnerre : plus il est loin, plus il arrive tard, grave et sourd.
+    pub fn tonnerre(&self, loin: f32) { if let Some(s) = son("amb_tonnerre") { self.send(Cmd::Play { l: L { lp: 4000.0 - 3200.0 * loin.clamp(0.0, 1.0), ..l(s, 1.0 - 0.12 * loin, 0.75 * (1.0 - 0.6 * loin)) }, k: 1.0, pan: 0.0, delay: 0.3 + 2.5 * loin }); } }
     /// Goéland : des cris aigus qui retombent, « kia-kia-kia », en série irrégulière.
     pub fn gull(&mut self, pos: [f64; 3]) {
         let Some((v, pan)) = self.at(pos, 70.0) else { return }; let r = &mut self.rnd; let n = 2 + r.pick(4); let f = r.range(1150.0, 1450.0); let mut o = Vec::new();
@@ -471,6 +496,8 @@ impl SoundScape {
     /// Branche qui casse au loin, puis la neige qui tombe des aiguilles.
     pub fn branch(&self, pos: [f64; 3]) { if let Some((v, pan)) = self.at(pos, 40.0) { self.send(Cmd::Play { l: l("crack", 1.25, 0.32 * v), k: 1.0, pan, delay: 0.0 }); self.send(Cmd::Play { l: L { lp: 2500.0, ..l("sand", 0.7, 0.22 * v) }, k: 1.0, pan, delay: 0.25 }); } }
     pub fn mood(&self, m: Mood) { self.send(Cmd::Mood(m)); }
+    /// L'intensité du combat (0 : aucun, 1 : au plus fort) : les couches de la musique de combat qui jouent.
+    pub fn intensite(&self, v: f32) { self.send(Cmd::Intensite(v)); }
     pub fn force(&self, m: Option<Mood>) { self.send(Cmd::Force(m)); }
     pub fn volumes(&self, master: f32, sfx: f32, music: f32) { self.send(Cmd::Volumes { master, sfx, music }); }
 }

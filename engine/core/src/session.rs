@@ -2,7 +2,7 @@
 //! et la sauvegarde sont dans play.rs. Aucun lien avec la fenêtre ou le rendu.
 use crate::actors::{Anim, AnimIn, Draw, Models};
 use crate::audio::Allure;
-use crate::audio::{pick_mood, Situation, SoundScape};
+use crate::audio::{intensite_combat, pick_mood, Situation, SoundScape};
 use crate::blocks::*;
 use crate::data::def;
 use crate::fauna::{Ev, Fauna};
@@ -247,7 +247,7 @@ impl Session {
             self.loup_t -= dt; if self.loup_t <= 0.0 { self.loup_t = 0.45; let me = self.player.p; let near = self.wild.all.iter().filter(|c| c.kind == crate::wild::Kind::Wolf && !c.farm.tame).map(|c| (c.p, c.allure(), (c.p[0] - me[0]).hypot(c.p[2] - me[2]))).filter(|x| x.2 < 16.0).min_by(|a, b| a.2.total_cmp(&b.2));
                 if let Some((q, v, d)) = near { if v > 0.5 { self.sound.voix(q, "creature_wolf_move", 16.0, 1.0); if v > 3.0 { self.loup_t = 0.25; } } else if d < 7.0 && crate::noise::hash_float(self.elapsed as i32, 11, self.seed, 5) < 0.25 { self.sound.voix(q, "creature_wolf_idle", 8.0, 1.0); self.loup_t = 2.5; } } }
             for e in std::mem::take(&mut self.wild.ev) { match e { crate::wild::Ev::Bite(p, n, cause) => { if cause.contains("loup") { self.sound.voix(p, "creature_wolf_attack", 24.0, 1.0); } else { self.sound.fox_bark(p); } let k = 1.0 - (self.worn().2 / 40.0).min(0.6); let n = self.block(p, n); if n > 0.0 { self.harm((n * k * crate::survival::PROFILES[self.profile].harm).round().max(1.0), cause, true); } }
-                crate::wild::Ev::Lay(p) => self.spill("chicken_egg", 1, [p[0], p[1] + 0.2, p[2]]), crate::wild::Ev::Moo(p, k) => { if !self.sound.cri(p, crate::wild::nom_voix(k), "idle", 28.0, 0.9) && k == crate::wild::Kind::Horse { self.sound.hoof(p, false); } }, crate::wild::Ev::Defend(f, d) => { let me = self.player.p; if f < self.horde.foes.len() { self.horde.strike(f, d, me, "loup", false); } }, crate::wild::Ev::Howl(p) => self.sound.voix(p, "creature_wolf_alert", 40.0, 1.0), crate::wild::Ev::Voix(p, crate::wild::Kind::Wolf, v) => self.sound.voix(p, match v { crate::wild::Voix::Douleur => "creature_wolf_pain", crate::wild::Voix::Mort => "creature_wolf_death", crate::wild::Voix::Appel => "creature_wolf_special", _ => "creature_wolf_alert" }, if v == crate::wild::Voix::Appel { 140.0 } else { 30.0 }, 1.0), crate::wild::Ev::Voix(p, k, v) => { let porte = match v { crate::wild::Voix::Appel => 26.0, crate::wild::Voix::Alerte | crate::wild::Voix::Attaque => 36.0, _ => 30.0 }; if !self.sound.cri(p, crate::wild::nom_voix(k), crate::wild::evenement(v), porte, 1.0) && matches!(v, crate::wild::Voix::Appel | crate::wild::Voix::Alerte) && matches!(k, crate::wild::Kind::Boar | crate::wild::Kind::Bear) { self.sound.thump(p); } }, crate::wild::Ev::Grunt(p) => self.sound.thump(p), crate::wild::Ev::Caw(p) => self.sound.caw(p), crate::wild::Ev::Cry(p) => self.sound.gull(p), crate::wild::Ev::Splash(p) => self.sound.splash_at(p), crate::wild::Ev::Blow(p) => self.sound.blow(p), crate::wild::Ev::Song(p) => self.sound.whale_song(p), crate::wild::Ev::Bark(p) => self.sound.fox_bark(p), crate::wild::Ev::Scream(p) => self.sound.fox_scream(p), crate::wild::Ev::Thump(p) => self.sound.thump(p), crate::wild::Ev::Rustle(p) => self.sound.rustle(p) } }
+                crate::wild::Ev::Lay(p) => self.spill("chicken_egg", 1, [p[0], p[1] + 0.2, p[2]]), crate::wild::Ev::Moo(p, k) => { if !self.sound.cri(p, crate::wild::nom_voix(k), "idle", 28.0, 0.9) && k == crate::wild::Kind::Horse { self.sound.hoof(p, false); } }, crate::wild::Ev::Defend(f, d) => { let me = self.player.p; if f < self.horde.foes.len() { self.horde.strike(f, d, me, "loup", false); } }, crate::wild::Ev::Howl(p) => self.sound.voix(p, "creature_wolf_alert", 40.0, 1.0), crate::wild::Ev::Voix(p, crate::wild::Kind::Wolf, v) => self.sound.voix(p, match v { crate::wild::Voix::Douleur => "creature_wolf_pain", crate::wild::Voix::Mort => "creature_wolf_death", crate::wild::Voix::Appel => "creature_wolf_special", _ => "creature_wolf_alert" }, if v == crate::wild::Voix::Appel { 140.0 } else { 30.0 }, 1.0), crate::wild::Ev::Voix(p, k, v) => { let porte = match v { crate::wild::Voix::Appel => 26.0, crate::wild::Voix::Alerte | crate::wild::Voix::Attaque => 36.0, _ => 30.0 }; if !self.sound.cri(p, crate::wild::nom_voix(k), crate::wild::evenement(v), porte, 1.0) && matches!(v, crate::wild::Voix::Appel | crate::wild::Voix::Alerte) && matches!(k, crate::wild::Kind::Boar | crate::wild::Kind::Bear) { self.sound.thump(p); } }, crate::wild::Ev::Grunt(p) => self.sound.thump(p), crate::wild::Ev::Caw(p) => { if !self.sound.cri(p, "crow", "idle", 45.0, 1.0) { self.sound.caw(p); } }, crate::wild::Ev::Cry(p) => self.sound.gull(p), crate::wild::Ev::Splash(p) => self.sound.splash_at(p), crate::wild::Ev::Blow(p) => self.sound.blow(p), crate::wild::Ev::Song(p) => self.sound.whale_song(p), crate::wild::Ev::Bark(p) => { if !self.sound.cri(p, "fox", "idle", 40.0, 1.0) { self.sound.fox_bark(p); } }, crate::wild::Ev::Scream(p) => self.sound.fox_scream(p), crate::wild::Ev::Thump(p) => self.sound.thump(p), crate::wild::Ev::Rustle(p) => self.sound.rustle(p) } }
         }
         if self.world.loaded() > 0 { self.hostile_step(dt); }
         self.audio_step(dt); self.smooth_gauges(dt);
@@ -352,8 +352,42 @@ impl Session {
             self.env_t = 0.2; let covered = self.covered(eye); let sub = at(self, eye).is_some_and(is_wet); let brook = if self.flow.quiet < 2.0 { self.flow.last.or(self.brook) } else { self.brook }; let surf = (self.sea * 2.5).min(1.0) * (0.55 + 0.45 * (self.elapsed * 0.75).sin().abs()) * if sub { 0.25 } else { 1.0 }; /* les vagues : un souffle qui enfle et retombe */ self.sound.env(w.cloud, w.rain * (1.0 - self.taiga), covered, sub, brook, self.fall, surf);
             self.sound.tk_tenu(self.aeth.pouvoirs.tenu.is_some()); /* le bloc tenu par la télékinésie : la boucle de maintien */
             let now = self.elapsed; self.built.retain(|t| now - t < 25.0);
-            self.sound.mood(pick_mood(Situation { hurt: now - self.hurt_at < 12.0, enemy: false, food: self.vit[1], water: self.vit[2], submerged: sub, underground: p[1] < self.gen.column(p[0], p[2]).h - 4.0 && covered, building: self.built.len() >= 3, night: self.sun_height() < 0.0, rain: w.rain > 0.5, aetheria: crate::aetheria::inside(p[0], p[2]) }));
+            self.decor_sonore(p, covered, sub, w.cloud, w.rain);
+            // l'intensité du combat : combien d'ennemis vous attaquent de près, un patron, votre vie, un coup reçu à l'instant
+            let (mut assaillants, mut patron) = (0usize, false);
+            for f in self.horde.foes.iter().filter(|f| f.dead == 0.0 && matches!(f.state, crate::hostile::Ai::Combat | crate::hostile::Ai::Poursuite)) {
+                let d2 = (f.p[0] - p[0]).powi(2) + (f.p[1] - p[1]).powi(2) + (f.p[2] - p[2]).powi(2); if d2 < 18.0 * 18.0 { assaillants += 1; if crate::hostile::bestiary().species[f.sp].boss { patron = true; } } }
+            let attaque = self.horde.foes.iter().any(|f| f.dead == 0.0 && f.state == crate::hostile::Ai::Combat && (f.p[0] - p[0]).powi(2) + (f.p[2] - p[2]).powi(2) < 14.0 * 14.0);
+            self.sound.intensite(intensite_combat(assaillants, patron, self.vit[0] / 100.0, now - self.hurt_at));
+            self.sound.mood(pick_mood(Situation { hurt: now - self.hurt_at < 12.0, enemy: attaque, food: self.vit[1], water: self.vit[2], submerged: sub, underground: p[1] < self.gen.column(p[0], p[2]).h - 4.0 && covered, building: self.built.len() >= 3, night: self.sun_height() < 0.0, rain: w.rain > 0.5, aetheria: crate::aetheria::inside(p[0], p[2]) }));
         }
+    }
+    /// Les éléments du décor qui font chacun leur bruit, à leur place (appelé tous les 0,2 s) : les oiseaux dans les arbres
+    /// le jour, le hibou la nuit, les grillons dans l'herbe, les grenouilles près de l'eau, les gouttes dans les grottes, les
+    /// rafales, le tonnerre de l'orage (de vraies prises : voir tools/sons/reels.py).
+    fn decor_sonore(&mut self, p: [f64; 3], covered: bool, sub: bool, cloud: f64, rain: f64) {
+        let t = (self.elapsed * 5.0) as i32; let seed = self.seed; let alea = |k: i32| crate::noise::hash_float(t, k, seed, 911);
+        let sol = self.gen.column(p[0], p[2]).h; let sous_terre = p[1] < sol - 4.0 && covered; let soleil = self.sun_height();
+        let dehors = !covered && !sub && !sous_terre && !crate::aetheria::inside(p[0], p[2]);
+        let autour = |d0: f64, d1: f64, k: i32| { let a = alea(k) * std::f64::consts::TAU; let d = d0 + (d1 - d0) * alea(k + 1); [p[0] + a.cos() * d, p[1], p[2] + a.sin() * d] };
+        let dt = 0.2;
+        // les grillons : la nuit, dehors, au sec, là où pousse l'herbe (ni désert, ni taïga enneigée, ni plein bois)
+        let herbe = (1.0 - self.desert - 0.7 * self.taiga - 0.5 * self.woods - self.sea).clamp(0.0, 1.0);
+        let nuit = ((-soleil - 0.02) / 0.15).clamp(0.0, 1.0);
+        self.sound.grillons(if dehors && rain < 0.15 { (nuit * herbe) as f32 } else { 0.0 });
+        if !dehors && !sous_terre { return; }
+        if sous_terre { // une goutte qui tombe quelque part dans la grotte
+            if alea(1) < dt * 0.35 { let mut q = autour(3.0, 12.0, 2); q[1] = p[1] + 1.0 + 3.0 * alea(4); self.sound.decor(q, "amb_goutte", 18.0, 0.9); }
+            return;
+        }
+        let bois = self.woods.clamp(0.0, 1.0);
+        let dans_un_arbre = |q: [f64; 3], s: &Self| [q[0], s.gen.column(q[0], q[2]).h + 4.0 + 4.0 * alea(9), q[2]];
+        if soleil > 0.05 && rain < 0.3 && bois > 0.12 && alea(5) < dt * 0.45 * bois { let q = dans_un_arbre(autour(6.0, 26.0, 6), self); self.sound.decor(q, "amb_oiseau", 34.0, 1.0); }
+        if nuit > 0.5 && rain < 0.3 && bois > 0.25 && alea(10) < dt / 40.0 { let q = dans_un_arbre(autour(12.0, 35.0, 11), self); self.sound.decor(q, "amb_hibou", 55.0, 1.0); }
+        if let Some(b) = self.brook { if (nuit > 0.3 || soleil < 0.12) && rain < 0.6 && alea(13) < dt * 0.25 { let q = [b[0] + 4.0 * (alea(14) - 0.5), b[1], b[2] + 4.0 * (alea(15) - 0.5)]; self.sound.decor(q, "amb_grenouille", 24.0, 1.0); } }
+        let tempete = rain.max((cloud - 0.72).max(0.0) / 0.28 * 0.4);
+        if (self.sound.breeze > 0.12 || tempete > 0.35) && alea(16) < dt / 18.0 { let mut q = autour(15.0, 30.0, 17); q[1] += 6.0; self.sound.decor(q, "amb_rafale", 50.0, 1.0); }
+        if rain > 0.65 && cloud > 0.85 && alea(18) < dt / 22.0 { self.sound.tonnerre(alea(19) as f32); }
     }
     /// Caméra : tête du joueur, ou épaule retenue par le terrain pour garder le héros au tiers gauche.
     pub fn camera(&mut self, dt: f64) -> ([f64; 3], [f64; 3]) {
