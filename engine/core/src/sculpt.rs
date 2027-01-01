@@ -64,7 +64,7 @@ impl<'a> Pen<'a> {
         }
     }
     /// Une colonne verticale (torse, crâne, jupe) : des tranches (y, demi-largeur, demi-profondeur), section adoucie.
-    pub fn column(&mut self, prof: &[(f64, f64, f64)], dz: f64, c: C, round: f64) { let m = self.m; self.column_m(prof, dz, c, c, round, m) }
+    #[allow(dead_code)] pub fn column(&mut self, prof: &[(f64, f64, f64)], dz: f64, c: C, round: f64) { let m = self.m; self.column_m(prof, dz, c, c, round, m) }
     #[allow(clippy::too_many_arguments)]
     pub fn column_m(&mut self, prof: &[(f64, f64, f64)], dz: f64, bot_c: C, top_c: C, round: f64, m: Mat) {
         let (ylo, yhi) = (prof[0].0, prof[prof.len() - 1].0);

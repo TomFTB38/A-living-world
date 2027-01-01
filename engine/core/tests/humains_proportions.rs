@@ -28,3 +28,16 @@ fn les_modeles_tiennent_dans_un_tampon_de_256_mo() {
     // peut s'en tenir là) : dépassée, le jeu ne démarre plus
     let md = Models::build(); assert!(md.data.len() < 268_435_456, "{} octets de modèles", md.data.len());
 }
+
+#[test]
+fn les_villageois_ont_des_proportions_d_adultes_et_le_maire_se_voit_de_loin() {
+    let md = Models::build();
+    for r in ["", "r1", "r2", "r3"] {
+        for k in 0..6 { let t = boite(&md, &format!("folkHead{k}{r}")); assert!(t[3] - t[0] <= 0.42 && t[4] - t[1] <= 0.5, "folkHead{k}{r} : {:.2} × {:.2} m", t[3] - t[0], t[4] - t[1]); }
+        for i in 0..9 { let b = boite(&md, &format!("folk{i}{r}")); assert!(b[3] - b[0] <= 0.5, "folk{i}{r} : {:.2} m d'une épaule à l'autre", b[3] - b[0]); let a = boite(&md, &format!("folkArm{i}{r}")); assert!(a[3] - a[0] <= 0.16, "folkArm{i}{r} trop épais"); }
+        // le maire : une robe qui descend jusqu'aux chevilles, un chapeau qui dépasse nettement la tête de tous les autres
+        let robe = boite(&md, &format!("folkMaire{r}")); assert!(robe[1] < 0.3, "la robe du maire{r} descend à {:.2} m", robe[1]);
+        let chapeau = boite(&md, &format!("folkChapeauMaire{r}")); let plus_haut = (0..6).map(|k| boite(&md, &format!("folkHead{k}{r}"))[4]).fold(f32::MIN, f32::max);
+        assert!(chapeau[4] > plus_haut + 0.08 || r == "r3", "le chapeau du maire{r} ({:.2}) ne dépasse pas les coiffes ({plus_haut:.2})", chapeau[4]);
+    }
+}

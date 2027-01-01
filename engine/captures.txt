@@ -1,1 +1,1 @@
-spawn jeu plat_brigands plat_boss plat_surface
+spawn jeu village_place village_desert village_nord plat_civ_port
