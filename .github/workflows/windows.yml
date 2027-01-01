@@ -111,6 +111,8 @@ jobs:
           for k in 1 4 5 8 9 10; do shot onglet$k -38.5 53 0.5 -20 52 -30 16.4 4 1280 720 2048 onglet$k; done
           shot arc -38.5 53 0.5 -20 52 -30 16.4 4 1280 720 2048 arc
           shot arc_tiers -38.5 53 0.5 -20 52 -30 16.4 4 1280 720 2048 arc_tiers
+          shot heros_habit -38.5 53 0.5 -20 52 -30 10.4 4 1280 720 2048 heros_habit
+          shot heros_armure -38.5 53 0.5 -20 52 -30 10.4 4 1280 720 2048 heros_armure
           shot plat_galerie 30 90 -30 95 55 30 11 7 1280 720 2048 plat
           shot plat_pres 70 63 -4 82 58 18 11 6 1280 720 2048 plat
           shot plat_ferme -40 57.4 -31 -40.5 55.6 -23 10 4 1280 720 2048 plat_ferme

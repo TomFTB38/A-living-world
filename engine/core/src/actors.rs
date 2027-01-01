@@ -2,7 +2,6 @@
 use crate::blocks::*;
 use crate::det::{cos, round, sin};
 use crate::mesher::{bx, kind, Mesher, VBuf, VSIZE};
-use crate::noise::hash_float;
 use crate::session::{item, order};
 use crate::view::{invert, mul, roll_z, trs, M4};
 use std::collections::HashMap;
@@ -31,26 +30,28 @@ fn torso() -> VBuf {
     for i in 0..6 { let a = (i as f64 / 6.0) * 6.283; let (y, z) = (0.6 + cos(a) * 0.085, -0.22 + sin(a) * 0.085); b(o2, [-0.25, y - 0.05, z - 0.05, 0.25, y + 0.05, z + 0.05], if i % 2 != 0 { ROLL } else { [0.6, 0.53, 0.38] }); }
     o
 }
+/// La tête du héros (refonte des personnages, janvier 2027) : un visage sculpté comme ceux des villageois, à sa taille
+/// d'homme (il avait une tête cubique de 35 cm de large sur 44 de haut, d'un quart de sa taille) : petits yeux, sourcils,
+/// nez, oreilles, des cheveux en bataille qui dégagent le front. `TETE` : l'échelle à laquelle les couvre-chefs, dessinés
+/// pour l'ancienne tête, s'y ajustent.
+pub const TETE: f64 = 0.7;
 fn head() -> VBuf {
-    let mut o = VBuf::new(1500); let o2 = &mut o;
-    b(o2, [-0.175, 0.03, -0.185, 0.175, 0.38, 0.185], SKIN); b(o2, [-0.14, -0.01, -0.13, 0.14, 0.05, 0.16], SKIN2); // crâne, mâchoire plus étroite
-    for sx in [-1.0f64, 1.0] {
-        let box_ = |o: &mut VBuf, a: f64, y0: f64, z0: f64, c: f64, y1: f64, z1: f64, col: C| b(o, [f64::min(sx * a, sx * c), y0, z0, f64::max(sx * a, sx * c), y1, z1], col);
-        // Les sommets sont arrondis au 1/128 : chaque couche de l'œil tient exactement sur un cran, sinon elles se confondent.
-        let g = |n: f64| n / 128.0;
-        box_(o2, g(5.0), g(25.0), g(24.0), g(16.0), g(32.0), g(25.0), WHITE); box_(o2, g(8.0), g(25.0), g(24.0), g(14.0), g(32.0), g(26.0), IRIS); box_(o2, g(10.0), g(27.0), g(24.0), g(13.0), g(31.0), g(27.0), PUPIL); // œil
-        box_(o2, 0.032, 0.262, 0.185, 0.135, 0.288, 0.2, HAIR); box_(o2, 0.04, 0.175, 0.185, 0.125, 0.19, 0.19, SKIN2); // sourcil, paupière basse
-        box_(o2, 0.175, 0.14, -0.03, 0.195, 0.245, 0.05, SKIN2); // oreille
-    }
-    b(o2, [-0.028, 0.125, 0.185, 0.028, 0.235, 0.232], SKIN); b(o2, [-0.034, 0.125, 0.205, 0.034, 0.155, 0.238], SKIN2); // nez
-    b(o2, [-0.068, 0.075, 0.185, 0.068, 0.092, 0.195], LIP); b(o2, [-0.045, 0.092, 0.185, 0.045, 0.1, 0.192], SKIN2); // bouche
-    // Cheveux : une calotte, puis des mèches de longueurs inégales qui cassent la forme du bloc.
-    b(o2, [-0.19, 0.33, -0.2, 0.19, 0.43, 0.2], HAIR); b(o2, [-0.19, 0.1, -0.2, 0.19, 0.36, -0.1], HAIR); b(o2, [-0.19, 0.23, -0.12, -0.165, 0.36, 0.13], HAIR); b(o2, [0.165, 0.23, -0.12, 0.19, 0.36, 0.13], HAIR);
-    for x in -3i32..=3 { for z in -3i32..=3 {
-        let h = hash_float(x, 3, z, 5); let (xf, zf) = (x as f64 * 0.058, z as f64 * 0.058); let s = 0.03 + 0.012 * h; b(o2, [xf - s, 0.415, zf - s, xf + s, 0.44 + 0.055 * h, zf + s], if h > 0.5 { HAIR2 } else { HAIR });
-    } }
-    for x in -3i32..=3 { let h = hash_float(x, 8, 2, 5); let xf = x as f64 * 0.056; b(o2, [xf - 0.03, 0.3 - 0.05 * h, 0.178, xf + 0.03, 0.37, 0.215], if h > 0.5 { HAIR2 } else { HAIR }); } // frange
-    for x in -3i32..=3 { let h = hash_float(x, 2, 9, 5); let xf = x as f64 * 0.056; b(o2, [xf - 0.03, 0.05 - 0.05 * h, -0.215, xf + 0.03, 0.2, -0.185], if h > 0.5 { HAIR2 } else { HAIR }); } // nuque
+    use crate::hostile::Mat; use crate::sculpt::{dk, Pen};
+    let mut o = VBuf::new(3000);
+    { let mut p = Pen::new(&mut o, Mat::Human, 0.026); let p = &mut p;
+      crate::humains::tete(p, SKIN2, SKIN);
+      for sx in [-1.0f64, 1.0] { let x = 0.04 * sx;
+          p.bm([x - 0.022, 0.148, 0.086, x + 0.022, 0.176, 0.096], dk(SKIN, 0.82), Mat::Human);
+          p.bm([x - 0.015, 0.153, 0.093, x + 0.015, 0.169, 0.099], WHITE, Mat::Plain); p.bm([x - 0.007 + 0.002 * sx, 0.153, 0.097, x + 0.007 + 0.002 * sx, 0.169, 0.102], IRIS, Mat::Plain); p.bm([x - 0.003 + 0.002 * sx, 0.157, 0.1, x + 0.003 + 0.002 * sx, 0.165, 0.104], PUPIL, Mat::Plain);
+          p.bm([x - 0.028, 0.18, 0.092, x + 0.026, 0.19, 0.104], HAIR, Mat::Hair); }
+      p.bm([-0.026, 0.066, 0.086, 0.026, 0.078, 0.097], LIP, Mat::Human);
+      // les cheveux : la calotte, la nuque, les tempes, quelques mèches qui tombent sur le front
+      p.column_m(&[(0.21, 0.087, 0.101), (0.26, 0.086, 0.101), (0.3, 0.07, 0.086), (0.34, 0.036, 0.046)], -0.004, HAIR, HAIR2, 0.66, Mat::Hair);
+      p.bm([-0.086, 0.06, -0.102, 0.086, 0.25, -0.02], HAIR, Mat::Hair);
+      for sx in [-1.0f64, 1.0] { p.bm([sx * 0.084 - 0.01, 0.13, -0.08, sx * 0.084 + 0.01, 0.24, 0.05], HAIR, Mat::Hair); }
+      for (x, l) in [(-0.06, 0.03), (-0.025, 0.05), (0.015, 0.035), (0.05, 0.045)] { p.bm([x - 0.018, 0.225 - l, 0.08, x + 0.018, 0.24, 0.1], if x < 0.0 { HAIR2 } else { HAIR }, Mat::Hair); }
+      for (x, h) in [(-0.05, 0.0), (0.0, 0.006), (0.045, 0.0)] { p.bm([x - 0.02, 0.31, -0.03, x + 0.02, 0.33 + h, 0.02], HAIR2, Mat::Hair); } } // des épis bas : les couvre-chefs doivent couvrir le crâne
+    crate::sculpt::deformer(&mut o, |v| [v[0] * 1.12, v[1] * 1.04, v[2] * 1.1]); // le héros, un peu plus solide que les villageois
     o
 }
 const THIGH: f64 = 0.38; const UPPER: f64 = 0.29;
@@ -475,13 +476,16 @@ impl Anim {
         let t = mul(&base, &trs(0.0, hip_y, 0.0, 0.0, lean, 1.0)); let mut out = Vec::with_capacity(12); let up_y = 0.56;
         let part = |n: &str| md.parts[n]; let mut put = |n: &str, m: M4| out.push(Draw { m, r: part(n), view: false, local: false, hero: true, dynamic: false, hurt: 0.0 });
         let wear = |slot: usize, n: &str| outfit[slot].map(|f| format!("wear_{n}_{f}"));
-        let hd = mul(&t, &trs(0.0, 0.66, 0.0, 0.0, -lean * 0.75 - pitch * 0.5, 1.0)); put("torso", t); put("head", hd);
-        if let Some(n) = wear(0, "head") { put(&n, hd); } if let Some(n) = wear(1, "torso") { put(&n, t); } if let Some(n) = wear(4, "back") { put(&n, t); }
+        // des carrures d'homme (refonte des personnages) : buste, bras et jambes un peu affinés au dessin, armures comprises ;
+        // les articulations, elles, ne bougent pas (outils, bouclier, arc restent en main)
+        let ech = |x: f32, z: f32| { let mut e = trs(0.0, 0.0, 0.0, 0.0, 0.0, 1.0); e[0] = x; e[10] = z; e }; let (eb, ea, ej) = (ech(0.87, 0.92), ech(0.84, 0.86), ech(0.9, 0.92));
+        let ts = mul(&t, &eb); let hd = mul(&t, &trs(0.0, 0.66, 0.0, 0.0, -lean * 0.75 - pitch * 0.5, 1.0)); put("torso", ts); put("head", hd);
+        if let Some(n) = wear(0, "head") { put(&n, mul(&hd, &trs(0.0, 0.0, 0.0, 0.0, 0.0, TETE))); } // le couvre-chef, ajusté à la nouvelle tête if let Some(n) = wear(1, "torso") { put(&n, ts); } if let Some(n) = wear(4, "back") { put(&n, ts); }
         for (x, h, k) in [(0.105f64, hip_l, knee_l), (-0.105, hip_r, knee_r)] { let splay = crate::view::rot_axis([0.0; 3], [0.0, 0.0, 1.0], x.signum() * 0.62 * sit, 1.0);
-            let m = mul(&mul(&base, &mul(&trs(x * (1.0 + 0.6 * sit), hip_y, 0.0, 0.0, 0.0, 1.0), &splay)), &trs(0.0, 0.0, 0.0, 0.0, h, 1.0)); put("thigh", m); let sh = mul(&m, &trs(0.0, -THIGH, 0.0, 0.0, k, 1.0)); put("shin", sh);
-            if let Some(n) = wear(2, "thigh") { put(&n, m); } if let Some(n) = wear(3, "shin") { put(&n, sh); } }
-        let ul = mul(&t, &trs(0.3, up_y, 0.0, 0.0, arm_l, 1.0)); put("upper", ul); if let Some(n) = wear(1, "arm") { put(&n, ul); } let fl = mul(&ul, &trs(0.0, -UPPER, 0.0, 0.0, elbow_l, 1.0)); put("fore", fl); if let Some(n) = wear(1, "fore") { put(&n, fl); } if let Some(n) = wear(5, "shield") { put(&n, fl); }
-        let ur = mul(&t, &trs(-0.3, up_y, 0.02, 0.0, arm_r, 1.0)); put("upper", ur); if let Some(n) = wear(1, "arm") { put(&n, ur); } let fr = mul(&ur, &trs(0.0, -UPPER, 0.0, 0.0, elbow_r, 1.0)); put("fore", fr); if let Some(n) = wear(1, "fore") { put(&n, fr); }
+            let m = mul(&mul(&base, &mul(&trs(x * (1.0 + 0.6 * sit), hip_y, 0.0, 0.0, 0.0, 1.0), &splay)), &trs(0.0, 0.0, 0.0, 0.0, h, 1.0)); put("thigh", mul(&m, &ej)); let sh = mul(&m, &trs(0.0, -THIGH, 0.0, 0.0, k, 1.0)); put("shin", mul(&sh, &ej));
+            if let Some(n) = wear(2, "thigh") { put(&n, mul(&m, &ej)); } if let Some(n) = wear(3, "shin") { put(&n, mul(&sh, &ej)); } }
+        let ul = mul(&t, &trs(0.265, up_y, 0.0, 0.0, arm_l, 1.0)); put("upper", mul(&ul, &ea)); if let Some(n) = wear(1, "arm") { put(&n, mul(&ul, &ea)); } let fl = mul(&ul, &trs(0.0, -UPPER, 0.0, 0.0, elbow_l, 1.0)); put("fore", mul(&fl, &ea)); if let Some(n) = wear(1, "fore") { put(&n, mul(&fl, &ea)); } if let Some(n) = wear(5, "shield") { put(&n, fl); }
+        let ur = mul(&t, &trs(-0.265, up_y, 0.02, 0.0, arm_r, 1.0)); put("upper", mul(&ur, &ea)); if let Some(n) = wear(1, "arm") { put(&n, mul(&ur, &ea)); } let fr = mul(&ur, &trs(0.0, -UPPER, 0.0, 0.0, elbow_r, 1.0)); put("fore", mul(&fr, &ea)); if let Some(n) = wear(1, "fore") { put(&n, mul(&fr, &ea)); }
         if archer {
             // l'arc dans le poing gauche : le long de l'avant-bras au repos, debout et perpendiculaire au bras tendu quand on bande
             let stage = ((self.bow * 4.0).round() as usize).min(4); let m = mul(&mul(&mul(&fl, &trs(0.06 * (1.0 - bb), -UPPER + 0.06, 0.04, 0.0, -std::f64::consts::FRAC_PI_2 * bb + 0.12 * (1.0 - bb), 1.0)), &roll_z(REST_ROLL * (1.0 - bb))), &trs(0.0, 0.0, 0.0, std::f64::consts::PI, 0.0, 0.95));

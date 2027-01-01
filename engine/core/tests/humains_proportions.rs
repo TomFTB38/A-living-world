@@ -42,3 +42,13 @@ fn les_villageois_ont_des_proportions_d_adultes_et_le_maire_se_voit_de_loin() {
         assert!(chapeau[4] > plus_haut + 0.08 || r == "r3", "le chapeau du maire{r} ({:.2}) ne dépasse pas les coiffes ({plus_haut:.2})", chapeau[4]);
     }
 }
+
+#[test]
+fn le_heros_a_une_tete_d_homme_et_ses_casques_la_coiffent() {
+    let md = Models::build(); let t = boite(&md, "head");
+    assert!(t[3] - t[0] <= 0.24 && t[4] - t[1] <= 0.42, "la tête du héros : {:.2} × {:.2} m", t[3] - t[0], t[4] - t[1]);
+    // chaque couvre-chef, à l'échelle où il est porté, enveloppe la tête (il dépasse de chaque côté, sans flotter loin d'elle)
+    let k = alw_core::actors::TETE as f32;
+    for f in alw_core::actors::FAMILIES { let Some(_) = md.parts.get(format!("wear_head_{f}").as_str()) else { continue }; let c = boite(&md, &format!("wear_head_{f}"));
+        let (l, h) = ((c[3] - c[0]) * k, c[4] * k); assert!(l >= t[3] - t[0] && l < 0.5, "wear_head_{f} : {l:.2} m de large pour une tête de {:.2}", t[3] - t[0]); assert!(h >= t[4] - 0.03, "wear_head_{f} ne couvre pas le haut du crâne ({h:.2} < {:.2})", t[4]); }
+}

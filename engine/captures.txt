@@ -1,1 +1,1 @@
-spawn jeu village_place plat_brigands
+spawn jeu heros_habit heros_armure

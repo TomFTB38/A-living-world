@@ -506,6 +506,8 @@ fn capture(a: &[String]) {
     // Un onglet du catalogue créatif, par son numéro : « onglet8 » pour les outils.
     if let Some(k) = scene.strip_prefix("onglet").and_then(|k| k.parse::<usize>().ok()) { s.set_creative(true); s.inv_open = true; s.tab = k; s.tick(0.0, none, Actions::default()); }
     // L'arc en main, une flèche encochée : vu par l'archer, ou de l'extérieur.
+    // le héros vu de dos et de trois quarts (troisième personne), en armure d'acier : la nouvelle tête et ses casques
+    if scene.starts_with("heros_") { s.third = true; if scene == "heros_armure" { for (k, id) in [(0usize, "steel_helmet"), (1, "steel_chestplate"), (2, "steel_leggings"), (3, "steel_boots")] { s.equip[k] = Some(alw_core::session::Stack::new(id, None)); } } s.hour = 10.0; s.tick(0.0, none, Actions::default()); }
     if scene == "arc" || scene == "arc_tiers" { s.inv[0] = Some(alw_core::session::Stack::new("bow", None)); s.sel = 0; s.add_item("arrow", 12); s.third = scene == "arc_tiers"; s.tick(0.0, none, Actions::default()); }
     // La ferme : une bête de chaque, un cheval sellé, un loup apprivoisé assis ; puis le joueur en selle (3e personne).
     if scene == "plat_ferme" || scene == "plat_monte" {
