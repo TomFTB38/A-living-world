@@ -1136,7 +1136,7 @@ impl Horde {
                     // flotte sans jambes, le sylvain à l'affût lève ses bras comme des branches.
                     let (pt, ph, pa, pl) = match s.skin { "archer" => ("arcTorso", "arcHead", "arcArm", "arcLeg"), "fantome" => ("fanTorso", "fanHead", "fanArm", "fanLeg"), "sylvain" => ("sylTorso", "sylHead", "sylArm", "sylLeg"), _ => ("noyTorso", "noyHead", "noyArm", "noyLeg") };
                     let syl = s.skin == "sylvain"; let t = f.phase; let hide = if f.state == Ai::Embuscade { 1.0 } else { 0.0 };
-                    let (hips, sh_x, sh_y, head_y, head_z, leg_x) = if syl { (0.75, 0.68, 0.98, 0.98, 0.3, 0.3) } else if s.ghost { (0.86, 0.33, 0.56, 0.6, 0.0, 0.1) } else { (0.86, 0.28, 0.54, 0.6, 0.02, 0.1) };
+                    let (hips, sh_x, sh_y, head_y, head_z, leg_x) = if syl { (0.75, 0.68, 0.98, 0.98, 0.3, 0.3) } else if s.ghost { (0.86, 0.2, 0.54, 0.62, 0.02, 0.1) } else { (0.86, 0.205, 0.54, 0.62, 0.02, 0.09) };
                     let stride = sw * (0.35 + 0.3 * run); let float = if s.ghost { 0.1 * sin(t * 0.9) + 0.25 } else { -(f.phase * 2.0).sin().abs() * 0.02 * run };
                     let lean = (if s.ghost { 0.2 + 0.2 * run } else if s.drag { 0.22 } else if syl { 0.2 * (1.0 - hide) + 0.1 * run } else { 0.05 + 0.15 * run }) - wind * if s.bow { 0.0 } else { 0.2 } + strike * 0.35 - flinch * 0.5;
                     let root = mul(&base, &trs(0.0, hips + float, 0.0, 0.0, 0.0, 1.0)); let torso = mul(&root, &trs(0.0, 0.0, 0.0, 0.0, lean, 1.0));

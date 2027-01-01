@@ -10,7 +10,8 @@ use crate::hostile::Mat;
 use crate::mesher::VBuf;
 use crate::sculpt::{dk, mix, Pen, C};
 
-const PX: f64 = 0.022;
+/// La taille du pixel peint : fine sur les visages, plus large sur le corps (le tampon des modèles a une limite de 256 Mo).
+const PX: f64 = 0.034; const PX_TETE: f64 = 0.027;
 // le rôdeur : chair grise et creusée, haillons d'un rouge éteint, cuir noirci, fer rouillé
 const FL: C = [0.5, 0.45, 0.42]; const FL2: C = [0.37, 0.32, 0.3]; const FLB: C = [0.62, 0.57, 0.5];
 const RAG: C = [0.34, 0.13, 0.12]; const RAG2: C = [0.23, 0.09, 0.08];
@@ -32,7 +33,7 @@ const CHEF: Tenue = Tenue { t1: [0.14, 0.12, 0.12], t2: [0.09, 0.08, 0.08], c1: 
 
 pub fn parts() -> Vec<(&'static str, VBuf)> {
     let mut out: Vec<(&'static str, VBuf)> = Vec::new();
-    let mut m = |n: &'static str, mat: Mat, f: &dyn Fn(&mut Pen)| { let mut v = VBuf::new(6000); { let mut p = Pen::new(&mut v, mat, PX); f(&mut p); } out.push((n, v)); };
+    let mut m = |n: &'static str, mat: Mat, f: &dyn Fn(&mut Pen)| { let mut v = VBuf::new(6000); { let mut p = Pen::new(&mut v, mat, if n.ends_with("Head") { PX_TETE } else { PX }); f(&mut p); } out.push((n, v)); };
 
     // ================================================================================================ le rôdeur décharné
     // Un homme que la faim et la nuit ont creusé : buste étroit aux côtes saillantes, sangles croisées, une seule épaulière
@@ -153,11 +154,40 @@ pub fn parts() -> Vec<(&'static str, VBuf)> {
             p.tube_m([sx * 0.19, 0.33, 0.01], [sx * 0.2, 0.46, 0.04], [0.022, 0.022], [0.006, 0.006], [0.72, 0.66, 0.54], [0.62, 0.56, 0.44], Mat::Bone); }
         for (z, h) in [(0.06, 0.48), (0.0, 0.52), (-0.06, 0.5), (-0.12, 0.45), (-0.17, 0.38)] { p.bm([-0.018, 0.34, z - 0.03, 0.018, h, z + 0.03], [0.5, 0.07, 0.07], Mat::Fur); }
     });
+    // ====================================================================================================== le fantôme
+    // Un spectre, plus un drap de dessin animé : un linceul gris-bleu en lambeaux qui s'effiloche sous la taille, une capuche
+    // où se devine un visage de mort aux yeux qui luisent, de longues manches d'où sortent des mains décharnées.
+    let (sh, sh2, sh3, os, lueur) = ([0.6, 0.66, 0.7], [0.42, 0.49, 0.55], [0.27, 0.32, 0.38], [0.76, 0.79, 0.78], [0.55, 0.95, 1.0]);
+    m("fanTorso", Mat::Cloth, &|p| {
+        p.column_m(&[(-0.62, 0.07, 0.05), (-0.4, 0.12, 0.085), (-0.18, 0.15, 0.1), (0.05, 0.14, 0.095), (0.3, 0.155, 0.1), (0.5, 0.175, 0.102), (0.6, 0.14, 0.085)], 0.0, sh3, sh, 0.7, Mat::Cloth);
+        // les lambeaux qui pendent tout autour et s'effilochent vers le bas
+        for k in 0..14 { let a = k as f64 / 14.0 * std::f64::consts::TAU; let (x, z) = (a.sin() * 0.14, a.cos() * 0.095); let low = -0.55 - 0.35 * ((k * 7 % 5) as f64 / 4.0); let top = -0.1 + 0.08 * ((k * 3 % 4) as f64 / 3.0);
+            p.bm([x - 0.024, low, z - 0.012, x + 0.024, top, z + 0.012], if k % 3 == 0 { sh2 } else { sh3 }, Mat::Cloth); }
+        p.column_m(&[(0.48, 0.2, 0.125), (0.56, 0.18, 0.115), (0.62, 0.12, 0.085)], -0.004, sh2, sh, 0.62, Mat::Cloth); // le capuchon rabattu sur les épaules
+        p.bm([-0.1, 0.1, 0.096, 0.1, 0.13, 0.108], sh3, Mat::Cloth); // une corde nouée à la taille
+        for y in [0.3, 0.36, 0.42] { p.bm([-0.07, y, 0.098, 0.07, y + 0.014, 0.104], dk(sh2, 0.8), Mat::Cloth); } // des côtes sous le linceul
+        for (x, y, z, r) in [(-0.1, -0.98, 0.06, 0.016), (0.07, -1.06, -0.05, 0.013), (0.0, -1.16, 0.04, 0.011), (-0.05, -1.26, -0.03, 0.008)] { p.bm([x - r, y - r, z - r, x + r, y + r, z + r], lueur, Mat::Plain); } // des volutes
+    });
+    m("fanHead", Mat::Bone, &|p| {
+        tete(p, dk(os, 0.8), os);
+        for sx in [-1.0f64, 1.0] { let x = 0.04 * sx; p.bm([x - 0.024, 0.142, 0.08, x + 0.024, 0.18, 0.1], HOLLOW, Mat::Plain); p.bm([x - 0.01, 0.153, 0.097, x + 0.01, 0.167, 0.104], lueur, Mat::Plain);
+            p.bm([sx * 0.058 - 0.016, 0.06, 0.07, sx * 0.058 + 0.016, 0.11, 0.09], dk(os, 0.6), Mat::Bone); }
+        p.bm([-0.03, 0.04, 0.086, 0.03, 0.065, 0.098], HOLLOW, Mat::Plain);
+        capuche(p, sh2, sh3, true);
+    });
+    // Une manche longue qui s'évase, d'où sort un avant-bras décharné et une main aux doigts crochus.
+    m("fanArm", Mat::Cloth, &|p| {
+        p.tube([0.0, 0.0, 0.0], [0.0, -0.42, 0.0], [0.045, 0.045], [0.075, 0.072], sh, sh2);
+        for (x, l) in [(-0.05, 0.1), (0.0, 0.16), (0.05, 0.08)] { p.bm([x - 0.022, -0.42 - l, 0.04, x + 0.022, -0.38, 0.068], sh3, Mat::Cloth); p.bm([x - 0.022, -0.42 - l * 0.7, -0.068, x + 0.022, -0.38, -0.04], sh3, Mat::Cloth); }
+        p.tube_m([0.0, -0.34, 0.0], [0.0, -0.58, 0.02], [0.022, 0.022], [0.018, 0.018], os, dk(os, 0.85), Mat::Bone);
+        p.rbox_m([-0.026, -0.64, -0.01, 0.026, -0.57, 0.04], os, Mat::Bone);
+        for i in 0..4 { let x = -0.024 + i as f64 * 0.016; p.tube_m([x, -0.63, 0.02], [x * 1.3, -0.72 + (i % 2) as f64 * 0.02, 0.05], [0.006, 0.006], [0.004, 0.004], os, dk(os, 0.8), Mat::Bone); }
+    });
     out
 }
 
 /// Un crâne d'homme (origine : la base du cou) : mâchoire, pommettes, front, arcade sourcilière, nez. Face vers +z.
-fn tete(p: &mut Pen, c2: C, c: C) {
+pub(crate) fn tete(p: &mut Pen, c2: C, c: C) {
     p.column_m(&[(0.0, 0.05, 0.06), (0.04, 0.066, 0.082), (0.1, 0.076, 0.092), (0.16, 0.08, 0.096), (0.22, 0.078, 0.094), (0.27, 0.062, 0.078), (0.3, 0.034, 0.046)], 0.004, c2, c, 0.66, Mat::Flesh);
     p.bm([-0.036, 0.0, 0.05, 0.036, 0.04, 0.086], c2, Mat::Flesh); // le menton
     p.bm([-0.07, 0.176, 0.084, 0.07, 0.196, 0.101], c2, Mat::Flesh); // l'arcade
@@ -167,7 +197,7 @@ fn tete(p: &mut Pen, c2: C, c: C) {
 
 /// Une capuche ajustée sur la tête (origine : la base du cou) : calotte, joues, nuque, un bord épais qui tombe sur le front
 /// et jette l'ombre sur les yeux ; `pointe` : la pointe qui retombe dans le dos.
-fn capuche(p: &mut Pen, c: C, c2: C, pointe: bool) {
+pub(crate) fn capuche(p: &mut Pen, c: C, c2: C, pointe: bool) {
     // une enveloppe ronde décalée vers l'arrière : le visage en sort par-devant, la capuche l'encadre sur les côtés et dessus
     p.column_m(&[(-0.03, 0.098, 0.112), (0.06, 0.102, 0.122), (0.16, 0.104, 0.126), (0.24, 0.1, 0.122), (0.29, 0.086, 0.106), (0.325, 0.056, 0.074), (0.34, 0.024, 0.036)], -0.034, c2, c, 0.62, Mat::Cloth);
     p.column_m(&[(0.2, 0.086, 0.11), (0.26, 0.08, 0.104), (0.31, 0.06, 0.08)], 0.0, c, c, 0.62, Mat::Cloth); // le dessus, qui couvre le front

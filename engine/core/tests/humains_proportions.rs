@@ -21,3 +21,10 @@ fn des_tetes_et_des_carrures_d_adultes() {
     let h = 0.9 + 0.64 + 0.3; assert!((0.3 / h) < 0.18);
     for n in ["rodUpper", "briUpper", "rodThigh", "briThigh"] { let b = boite(&md, n); assert!(b[3] - b[0] < 0.16, "{n} : un membre trop épais ({:.2} m)", b[3] - b[0]); }
 }
+
+#[test]
+fn les_modeles_tiennent_dans_un_tampon_de_256_mo() {
+    // la limite par défaut d'un tampon de carte graphique (le jeu demande plus si la carte le permet, mais une petite carte
+    // peut s'en tenir là) : dépassée, le jeu ne démarre plus
+    let md = Models::build(); assert!(md.data.len() < 268_435_456, "{} octets de modèles", md.data.len());
+}

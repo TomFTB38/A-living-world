@@ -185,14 +185,14 @@ fn surface(out: &mut Vec<(&'static str, VBuf)>) {
         // la pèlerine du capuchon sur les épaules, déchirée dans le dos
         p.bm([-0.27, 0.5, -0.13, 0.27, 0.61, 0.09], hood, Mat::Cloth); for (x, l) in [(-0.26, 0.12), (-0.16, 0.22), (-0.06, 0.14), (0.04, 0.24), (0.15, 0.13)] { p.bm([x, 0.5 - l, -0.135, x + 0.1, 0.52, -0.11], hood2, Mat::Cloth); }
     });
-    m("arcHead", Mat::Bone, 0.02, &|p| {
-        p.column_m(&[(0.0, 0.075, 0.085), (0.07, 0.115, 0.115), (0.17, 0.125, 0.125), (0.27, 0.105, 0.11)], 0.0, bone2, bone, 0.7, Mat::Bone); // le crâne
-        p.bx([-0.075, -0.045, -0.01, 0.075, 0.01, 0.105], bone); p.bm([-0.07, 0.005, 0.1, 0.07, 0.022, 0.118], hollow, PLAIN); for x in [-0.06, -0.03, 0.0, 0.03] { p.bm([x, -0.012, 0.1, x + 0.022, 0.012, 0.117], bone, PLAIN); } // la mâchoire, les dents
-        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.055 - 0.036, 0.1, 0.105, sx * 0.055 + 0.036, 0.17, 0.128], hollow, PLAIN); p.bm([sx * 0.055 - 0.022, 0.115, 0.122, sx * 0.055 + 0.022, 0.155, 0.134], pale, PLAIN); p.bm([sx * 0.055 - 0.01, 0.127, 0.13, sx * 0.055 + 0.01, 0.145, 0.138], [1.0, 1.0, 1.0], PLAIN); }
-        p.bm([-0.014, 0.055, 0.108, 0.014, 0.095, 0.126], hollow, PLAIN); // le nez
-        // le capuchon : dos, dessus, joues, une visière qui met les orbites dans l'ombre
-        p.bm([-0.155, -0.04, -0.16, 0.155, 0.31, -0.1], hood, Mat::Cloth); p.bm([-0.155, 0.27, -0.16, 0.155, 0.32, 0.13], hood, Mat::Cloth); p.bm([-0.13, 0.31, -0.14, 0.13, 0.335, 0.09], hood, Mat::Cloth); for sx in [-1.0f64, 1.0] { p.bm([sx * 0.14 - 0.02, -0.02, -0.12, sx * 0.14 + 0.02, 0.3, 0.1], hood2, Mat::Cloth); }
-        p.bm([-0.155, 0.235, 0.1, 0.155, 0.3, 0.16], hood2, Mat::Cloth); p.bm([-0.1, 0.1, -0.2, 0.1, 0.3, -0.15], hood2, Mat::Cloth); // la visière, et la pointe du capuchon qui retombe derrière
+    // le crâne, à taille d'homme (il était deux fois trop large) : mâchoire, orbites profondes où brille un point pâle, le nez
+    // creusé ; le capuchon ajusté met les orbites dans l'ombre
+    m("arcHead", Mat::Bone, 0.027, &|p| {
+        p.column_m(&[(0.0, 0.05, 0.06), (0.05, 0.07, 0.085), (0.12, 0.082, 0.098), (0.2, 0.086, 0.1), (0.27, 0.072, 0.086), (0.31, 0.04, 0.05)], 0.0, bone2, bone, 0.68, Mat::Bone);
+        p.bx([-0.05, -0.02, 0.0, 0.05, 0.03, 0.084], bone); p.bm([-0.046, 0.03, 0.078, 0.046, 0.042, 0.092], hollow, PLAIN); for x in [-0.04, -0.02, 0.0, 0.02] { p.bm([x, 0.022, 0.08, x + 0.014, 0.036, 0.09], bone, PLAIN); } // la mâchoire, les dents
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.04 - 0.024, 0.13, 0.082, sx * 0.04 + 0.024, 0.172, 0.104], hollow, PLAIN); p.bm([sx * 0.04 - 0.006, 0.146, 0.098, sx * 0.04 + 0.006, 0.158, 0.106], pale, PLAIN); }
+        p.bm([-0.01, 0.08, 0.088, 0.01, 0.115, 0.102], hollow, PLAIN); // le nez
+        crate::humains::capuche(p, hood, hood2, true);
     });
     m("arcArm", Mat::Bone, 0.02, &|p| {
         p.tube([0.0, 0.0, 0.0], [0.0, -0.28, 0.0], [0.028, 0.028], [0.024, 0.024], bone, bone2); p.blob([0.0, -0.3, 0.0], [0.04, 0.035, 0.04], bone, bone2); // l'humérus, le coude
@@ -206,36 +206,9 @@ fn surface(out: &mut Vec<(&'static str, VBuf)>) {
         p.rbox([-0.045, -0.86, -0.05, 0.045, -0.79, 0.13], bone); for x in [-0.04, -0.012, 0.016] { p.bx([x, -0.86, 0.13, x + 0.024, -0.83, 0.16], bone2); }
     });
 
-    // Fantôme (d'après la planche du joueur) : un drap de glace d'un seul tenant. Une tête cubique sans cou, deux yeux carrés et
-    // une bouche sombre ; le drap tombe droit, s'élargit aux épaules en deux pans courts qui pendent sur les côtés, et finit en
-    // longues franges déchiquetées, de plus en plus bleues, puis en éclats qui flottent dessous.
-    let (ice, ice2, ice3, cyan) = ([0.74, 0.9, 1.0], [0.46, 0.74, 1.0], [0.2, 0.46, 0.92], [0.4, 1.0, 1.0]); let dark = [0.04, 0.1, 0.26];
-    // des carreaux plus clairs ou plus sombres semés sur le drap, comme des facettes de glace
-    let facets = |p: &mut Pen, spots: &[(f64, f64, f64, f64)], z: f64| { for (i, &(x, y, w, h)) in spots.iter().enumerate() { p.bm([x, y, z, x + w, y + h, z + 0.012], if i % 2 == 0 { [0.83, 0.95, 1.0] } else { mix(ice, ice2, 0.4) }, PLAIN); } };
-    // une frange : trois tronçons de plus en plus étroits et de plus en plus bleus
-    let fringe = |p: &mut Pen, x: f64, w: f64, top: f64, l: f64, z0: f64, z1: f64| {
-        p.bm([x, top - l * 0.45, z0, x + w, top + 0.02, z1], ice2, PLAIN); p.bm([x + w * 0.15, top - l * 0.8, z0 + 0.01, x + w * 0.85, top - l * 0.4, z1 - 0.01], mix(ice2, ice3, 0.6), PLAIN); p.bm([x + w * 0.3, top - l, z0 + 0.02, x + w * 0.7, top - l * 0.75, z1 - 0.02], ice3, PLAIN); };
-    m("fanTorso", PLAIN, 0.03, &|p| {
-        p.rbox_m([-0.24, -0.3, -0.17, 0.24, 0.62, 0.17], ice, PLAIN); p.bm([-0.25, -0.3, -0.18, 0.25, 0.0, 0.18], mix(ice, ice2, 0.5), PLAIN); // le drap, plus bleu vers le bas
-        p.bm([-0.3, 0.46, -0.15, 0.3, 0.62, 0.15], ice, PLAIN); // la carrure, d'où tombent les pans
-        facets(p, &[(-0.2, 0.44, 0.08, 0.08), (0.08, 0.3, 0.1, 0.07), (-0.1, 0.14, 0.07, 0.09), (0.12, 0.02, 0.08, 0.08), (-0.22, -0.08, 0.09, 0.07), (0.0, -0.2, 0.07, 0.07), (0.14, 0.5, 0.07, 0.06), (-0.05, 0.34, 0.06, 0.06)], 0.17);
-        // l'ourlet : des franges inégales, devant, derrière et sur les flancs
-        for (x, w, l) in [(-0.25, 0.07, 0.3), (-0.18, 0.08, 0.62), (-0.1, 0.07, 0.4), (-0.03, 0.08, 0.78), (0.05, 0.07, 0.5), (0.12, 0.07, 0.68), (0.19, 0.06, 0.34)] { fringe(p, x, w, -0.3, l, 0.09, 0.18); fringe(p, x + 0.02, w, -0.3, l * 0.8, -0.18, -0.09); }
-        for (z, l) in [(-0.08, 0.46), (0.0, 0.6), (0.06, 0.36)] { for x in [-0.25, 0.19] { fringe(p, x, 0.06, -0.3, l, z, z + 0.07); } }
-        for (x, y, z, r) in [(-0.16, -1.0, 0.12, 0.032), (0.1, -1.1, -0.1, 0.028), (0.0, -1.22, 0.1, 0.024), (-0.07, -1.32, -0.06, 0.018), (0.17, -0.94, 0.06, 0.022), (-0.2, -1.16, -0.02, 0.016), (0.06, -1.4, 0.02, 0.014)] { p.bm([x - r, y - r, z - r, x + r, y + r, z + r], cyan, PLAIN); }
-    });
-    m("fanHead", PLAIN, 0.03, &|p| {
-        p.rbox_m([-0.25, -0.02, -0.2, 0.25, 0.42, 0.2], ice, PLAIN); p.bm([-0.2, 0.4, -0.16, 0.2, 0.44, 0.16], [0.9, 0.97, 1.0], PLAIN);
-        facets(p, &[(-0.2, 0.3, 0.07, 0.07), (0.13, 0.32, 0.07, 0.06), (-0.04, 0.33, 0.07, 0.05), (0.16, 0.06, 0.06, 0.07), (-0.22, 0.04, 0.07, 0.06)], 0.2);
-        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.105 - 0.055, 0.17, 0.195, sx * 0.105 + 0.055, 0.28, 0.215], cyan, PLAIN); p.bm([sx * 0.105 - 0.02, 0.21, 0.21, sx * 0.105 + 0.02, 0.245, 0.219], [0.75, 1.0, 1.0], PLAIN); p.bm([sx * 0.105 - 0.07, 0.155, 0.19, sx * 0.105 + 0.07, 0.295, 0.2], mix(ice, cyan, 0.45), PLAIN); } // deux yeux carrés et leur halo
-        p.bm([-0.07, 0.01, 0.195, 0.07, 0.13, 0.213], dark, PLAIN); // la bouche
-    });
-    // Un pan du drap : une manche large et plate qui tombe de l'épaule, frangée au bout.
-    m("fanArm", PLAIN, 0.03, &|p| {
-        p.bm([-0.11, -0.34, -0.11, 0.11, 0.05, 0.11], ice, PLAIN); p.bm([-0.115, -0.34, -0.115, 0.115, -0.16, 0.115], mix(ice, ice2, 0.55), PLAIN);
-        for (x, w, l) in [(-0.11, 0.07, 0.2), (-0.04, 0.07, 0.36), (0.03, 0.08, 0.26)] { for (z0, z1) in [(0.03, 0.11), (-0.11, -0.03)] { fringe(p, x, w, -0.34, l, z0, z1); } }
-        p.bm([-0.02, -0.82, -0.02, 0.02, -0.78, 0.02], cyan, PLAIN);
-    });
+    // Le fantôme (d'abord un drap de glace à tête cubique, d'après la planche du joueur) est refait en spectre dans humains.rs
+    // (janvier 2027, personnages moins enfantins) ; il ne reste ici que son attache sans jambes.
+    let (ice3, cyan) = ([0.2, 0.46, 0.92], [0.4, 1.0, 1.0]);
     m("fanLeg", PLAIN, 0.05, &|p| { p.bx([-0.01, -0.02, -0.01, 0.01, 0.0, 0.01], ice3); }); // (pas de jambes)
 
     // ---- La Reine des glaces : une figure élancée, aux proportions de statue — longue taille, épaules étroites, long cou, petite
@@ -1069,25 +1042,26 @@ fn surface(out: &mut Vec<(&'static str, VBuf)>) {
 
     // Noyé : la peau turquoise des fonds, des yeux qui luisent, la tête et les épaules coiffées d'algues qui dégoulinent,
     // une tunique brune trouée et effilochée, des bernacles ; il tient un trident.
-    let (teal, teal2, teal3) = ([0.3, 0.68, 0.68], [0.16, 0.44, 0.48], [0.42, 0.82, 0.8]); let (alg, alg2, rag, rag2) = ([0.36, 0.5, 0.14], [0.2, 0.34, 0.12], [0.44, 0.25, 0.14], [0.28, 0.16, 0.1]);
+    let (teal, teal2, teal3) = ([0.36, 0.52, 0.52], [0.22, 0.36, 0.38], [0.5, 0.64, 0.62]); /* la peau bleuie d'un noyé, ternie */ let (alg, alg2, rag, rag2) = ([0.36, 0.5, 0.14], [0.2, 0.34, 0.12], [0.44, 0.25, 0.14], [0.28, 0.16, 0.1]);
     let weed = |p: &mut Pen, c: [f64; 3], r: [f64; 3], drips: &[(f64, f64, f64)]| { p.blob_m(c, r, alg, alg2, Mat::Wool); for &(dx, dz, l) in drips { p.bm([c[0] + dx - 0.02, c[1] - l, c[2] + dz - 0.015, c[0] + dx + 0.02, c[1], c[2] + dz + 0.015], if l > 0.15 { alg2 } else { alg }, Mat::Wool); } };
     m("noyTorso", Mat::Flesh, 0.026, &|p| {
-        p.column_m(&[(0.0, 0.18, 0.12), (0.25, 0.2, 0.13), (0.5, 0.25, 0.14), (0.6, 0.18, 0.11)], 0.0, teal2, teal, 0.7, Mat::Flesh);
+        p.column_m(&[(0.0, 0.145, 0.095), (0.25, 0.15, 0.1), (0.48, 0.175, 0.105), (0.6, 0.135, 0.085)], 0.0, teal2, teal, 0.7, Mat::Flesh); // un buste d'homme (il était d'une carrure de géant)
         // la tunique : devant et dos, trouée (la peau paraît au travers), l'ourlet en lambeaux
-        for z in [0.115, -0.135] { p.bm([-0.2, 0.04, z, 0.2, 0.52, z + 0.02], rag, Mat::Cloth); }
-        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.2 - 0.015, 0.06, -0.12, sx * 0.2 + 0.015, 0.4, 0.12], rag2, Mat::Cloth); p.bm([sx * 0.15 - 0.045, 0.5, -0.12, sx * 0.15 + 0.045, 0.6, 0.13], rag, Mat::Cloth); }
-        for (x, y, w, h) in [(-0.14, 0.34, 0.09, 0.08), (0.04, 0.2, 0.1, 0.07), (-0.05, 0.42, 0.07, 0.05), (0.09, 0.4, 0.06, 0.07), (-0.16, 0.12, 0.07, 0.06)] { p.bm([x, y, 0.13, x + w, y + h, 0.14], teal, Mat::Flesh); }
-        for (x, l) in [(-0.2, 0.14), (-0.13, 0.3), (-0.06, 0.18), (0.01, 0.34), (0.08, 0.2), (0.14, 0.28)] { for z in [0.115, -0.135] { p.bm([x, 0.04 - l * if z > 0.0 { 1.0 } else { 0.8 }, z, x + 0.06, 0.06, z + 0.018], if (x * 40.0) as i32 % 2 == 0 { rag } else { rag2 }, Mat::Cloth); } }
-        p.tube_m([-0.2, 0.54, 0.12], [0.16, 0.14, 0.13], [0.03, 0.012], [0.03, 0.012], rag2, rag2, Mat::Leather); // une sangle
-        weed(p, [-0.2, 0.6, 0.0], [0.12, 0.05, 0.14], &[(-0.04, 0.12, 0.22), (0.05, 0.13, 0.12), (-0.06, -0.12, 0.26)]); weed(p, [0.21, 0.6, 0.0], [0.11, 0.05, 0.14], &[(0.03, 0.12, 0.16), (-0.03, -0.12, 0.2)]);
-        for (x, y) in [(0.12, 0.3), (-0.1, 0.24), (0.15, 0.1)] { p.bm([x, y, 0.136, x + 0.03, y + 0.03, 0.15], [0.82, 0.86, 0.8], PLAIN); } // des bernacles
+        for z in [0.092, -0.11] { p.bm([-0.15, 0.04, z, 0.15, 0.52, z + 0.02], rag, Mat::Cloth); }
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.152 - 0.012, 0.06, -0.1, sx * 0.152 + 0.012, 0.4, 0.1], rag2, Mat::Cloth); p.bm([sx * 0.12 - 0.04, 0.5, -0.095, sx * 0.12 + 0.04, 0.6, 0.105], rag, Mat::Cloth); }
+        for (x, y, w, h) in [(-0.11, 0.34, 0.07, 0.07), (0.03, 0.2, 0.08, 0.06), (-0.04, 0.42, 0.06, 0.05), (0.07, 0.4, 0.05, 0.06), (-0.12, 0.12, 0.06, 0.05)] { p.bm([x, y, 0.108, x + w, y + h, 0.116], teal, Mat::Flesh); }
+        for (x, l) in [(-0.15, 0.14), (-0.1, 0.3), (-0.05, 0.18), (0.0, 0.3), (0.05, 0.2), (0.1, 0.26)] { for z in [0.092, -0.11] { p.bm([x, 0.04 - l * if z > 0.0 { 1.0 } else { 0.8 }, z, x + 0.045, 0.06, z + 0.018], if (x * 40.0) as i32 % 2 == 0 { rag } else { rag2 }, Mat::Cloth); } }
+        p.tube_m([-0.15, 0.54, 0.1], [0.13, 0.14, 0.108], [0.03, 0.012], [0.03, 0.012], rag2, rag2, Mat::Leather); // une sangle
+        weed(p, [-0.15, 0.6, 0.0], [0.07, 0.03, 0.09], &[(-0.03, 0.08, 0.18), (0.03, 0.09, 0.1), (-0.04, -0.08, 0.2)]); weed(p, [0.16, 0.6, 0.0], [0.06, 0.03, 0.08], &[(0.02, 0.08, 0.14), (-0.02, -0.08, 0.16)]); // des algues sur les épaules
+        for (x, y) in [(0.09, 0.3), (-0.08, 0.24), (0.11, 0.1)] { p.bm([x, y, 0.11, x + 0.022, y + 0.022, 0.12], [0.82, 0.86, 0.8], PLAIN); } // des bernacles
     });
-    m("noyHead", Mat::Flesh, 0.024, &|p| {
-        p.column_m(&[(0.0, 0.12, 0.12), (0.08, 0.14, 0.14), (0.24, 0.14, 0.14), (0.3, 0.11, 0.11)], 0.0, teal2, teal, 0.74, Mat::Flesh);
-        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.06 - 0.036, 0.13, 0.13, sx * 0.06 + 0.036, 0.19, 0.148], dk(teal2, 0.5), PLAIN); p.bm([sx * 0.06 - 0.024, 0.14, 0.142, sx * 0.06 + 0.024, 0.18, 0.154], cyan, PLAIN); } // les yeux
-        p.bm([-0.05, 0.04, 0.13, 0.05, 0.075, 0.146], dk(teal2, 0.4), PLAIN); p.bm([-0.012, 0.085, 0.135, 0.012, 0.125, 0.152], teal3, PLAIN); // la bouche, le nez
-        for (x, y) in [(-0.12, 0.08), (0.09, 0.2), (0.1, 0.06)] { p.bm([x, y, 0.132, x + 0.03, y + 0.035, 0.146], teal3, Mat::Flesh); } // des plaques plus pâles
-        weed(p, [0.0, 0.3, 0.0], [0.16, 0.06, 0.16], &[(-0.13, 0.12, 0.2), (-0.05, 0.14, 0.1), (0.07, 0.14, 0.16), (0.14, 0.1, 0.24), (-0.15, -0.04, 0.26), (0.15, -0.06, 0.18), (0.0, -0.15, 0.3), (-0.1, -0.13, 0.2)]);
+    // une tête d'homme noyé, à sa taille : la peau bleuie et gonflée, les yeux laiteux qui luisent faiblement, des algues
+    m("noyHead", Mat::Flesh, 0.027, &|p| {
+        crate::humains::tete(p, teal2, teal);
+        for sx in [-1.0f64, 1.0] { p.bm([sx * 0.04 - 0.022, 0.146, 0.084, sx * 0.04 + 0.022, 0.176, 0.1], dk(teal2, 0.5), PLAIN); p.bm([sx * 0.04 - 0.01, 0.154, 0.096, sx * 0.04 + 0.01, 0.168, 0.103], mix(cyan, [0.9, 0.95, 0.95], 0.5), PLAIN); } // les yeux
+        p.bm([-0.03, 0.05, 0.086, 0.03, 0.066, 0.098], dk(teal2, 0.4), PLAIN); // la bouche entrouverte
+        for (x, y) in [(-0.07, 0.08), (0.05, 0.2), (0.06, 0.06)] { p.bm([x, y, 0.082, x + 0.02, y + 0.025, 0.094], teal3, Mat::Flesh); } // des plaques plus pâles
+        weed(p, [0.0, 0.29, 0.0], [0.1, 0.04, 0.11], &[(-0.08, 0.08, 0.16), (-0.03, 0.09, 0.08), (0.05, 0.09, 0.12), (0.09, 0.06, 0.18), (-0.1, -0.03, 0.2), (0.1, -0.04, 0.14), (0.0, -0.1, 0.22), (-0.06, -0.09, 0.16)]);
     });
     m("noyArm", Mat::Flesh, 0.024, &|p| {
         p.tube([0.0, 0.0, 0.0], [0.0, -0.3, 0.0], [0.06, 0.06], [0.05, 0.05], teal, teal2); p.tube([0.0, -0.3, 0.0], [0.0, -0.58, 0.02], [0.05, 0.05], [0.04, 0.04], teal2, teal); p.blob([0.0, -0.63, 0.03], [0.05, 0.065, 0.055], teal, teal2);
