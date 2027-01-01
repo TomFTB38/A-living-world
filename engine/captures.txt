@@ -1,1 +1,1 @@
-spawn jeu village_place
+spawn jeu village_place plat_brigands

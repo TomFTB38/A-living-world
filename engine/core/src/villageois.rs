@@ -13,7 +13,17 @@ use crate::humains::tete;
 use crate::mesher::VBuf;
 use crate::sculpt::{dk, mix, Pen, C};
 
-pub const HANCHE: f64 = 0.9; pub const COU: f64 = 1.56; pub const EPAULE_X: f64 = 0.205; pub const EPAULE_Y: f64 = 1.44; pub const JAMBE_X: f64 = 0.092;
+pub const HANCHE: f64 = 0.78; pub const COU: f64 = 1.405; pub const EPAULE_X: f64 = 0.246; pub const EPAULE_Y: f64 = 1.29; pub const JAMBE_X: f64 = 0.11;
+/// Plus trapus (le joueur les trouvait trop fins et trop longs) : les pièces sont modelées à la silhouette élancée puis
+/// remodelées — buste et membres 20 % plus larges, buste un peu tassé et abaissé sur des jambes 13 % plus courtes.
+/// La tête ne change pas. Les constantes ci-dessus suivent.
+fn trapu(nom: &str, v: &mut VBuf) {
+    let f: Box<dyn Fn([f64; 3]) -> [f64; 3]> = if nom.starts_with("folkArm") { Box::new(|p| [p[0] * 1.2, p[1], p[2] * 1.18]) }
+        else if nom.starts_with("folkLeg") { Box::new(|p| [p[0] * 1.2, p[1] * 0.867, p[2] * 1.15]) }
+        else if nom.starts_with("folkHead") || nom.starts_with("folkChapeau") { return }
+        else { Box::new(|p| [p[0] * 1.2, (p[1] - 0.86) * 0.95 + 0.74, p[2] * 1.15]) };
+    crate::sculpt::deformer(v, f);
+}
 /// La taille des pixels peints : les corps plus larges, les visages plus fins (le tampon des modèles est compté).
 const PXC: f64 = 0.056; const PXT: f64 = 0.032;
 
@@ -38,7 +48,7 @@ fn suffixe(region: u8) -> String { if region == 0 { String::new() } else { forma
 
 pub fn parts() -> Vec<(&'static str, VBuf)> {
     let mut out: Vec<(&'static str, VBuf)> = Vec::new();
-    let mut m = |n: &'static str, px: f64, f: &dyn Fn(&mut Pen)| { let mut v = VBuf::new(3000); { let mut p = Pen::new(&mut v, Mat::Cloth, px); f(&mut p); } out.push((n, v)); };
+    let mut m = |n: &'static str, px: f64, f: &dyn Fn(&mut Pen)| { let mut v = VBuf::new(3000); { let mut p = Pen::new(&mut v, Mat::Cloth, px); f(&mut p); } trapu(n, &mut v); out.push((n, v)); };
     for region in 0..4u8 {
         let rs = suffixe(region);
         for i in 0..9usize {

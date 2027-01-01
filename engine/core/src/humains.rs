@@ -31,9 +31,18 @@ const EPEISTE: Tenue = Tenue { t1: [0.42, 0.43, 0.46], t2: [0.31, 0.32, 0.35], c
 const CAVALIER: Tenue = Tenue { t1: [0.39, 0.27, 0.17], t2: [0.28, 0.19, 0.12], c1: [0.4, 0.14, 0.13], c2: [0.28, 0.1, 0.09], sy: [0.76, 0.72, 0.64], fer: false, bande: true, capuche: true };
 const CHEF: Tenue = Tenue { t1: [0.14, 0.12, 0.12], t2: [0.09, 0.08, 0.08], c1: [0.42, 0.06, 0.08], c2: [0.29, 0.04, 0.06], sy: GOLD, fer: true, bande: true, capuche: false };
 
+/// Plus trapus (retour du joueur : trop fins, trop longs) : bustes et membres élargis, bustes un peu tassés, jambes 10 %
+/// plus courtes ; la tête ne change pas. Le gréement (`hostile::Horde::draws`) suit : hanches, genoux, épaules.
+pub const TASSE: f64 = 0.95; pub const JAMBE: f64 = 0.9;
+fn trapu(nom: &str, v: &mut VBuf) {
+    if nom.ends_with("Head") || nom.starts_with("briHelm") { return; }
+    let (l, y) = if nom.ends_with("Thigh") || nom.ends_with("Shin") { (1.15, JAMBE) } else if nom.ends_with("Upper") || nom.ends_with("Fore") || nom == "fanArm" { (1.15, 1.0) } else { (1.15, TASSE) };
+    crate::sculpt::deformer(v, |p| [p[0] * l, p[1] * y, p[2] * (l - 0.03)]);
+}
+
 pub fn parts() -> Vec<(&'static str, VBuf)> {
     let mut out: Vec<(&'static str, VBuf)> = Vec::new();
-    let mut m = |n: &'static str, mat: Mat, f: &dyn Fn(&mut Pen)| { let mut v = VBuf::new(6000); { let mut p = Pen::new(&mut v, mat, if n.ends_with("Head") { PX_TETE } else { PX }); f(&mut p); } out.push((n, v)); };
+    let mut m = |n: &'static str, mat: Mat, f: &dyn Fn(&mut Pen)| { let mut v = VBuf::new(6000); { let mut p = Pen::new(&mut v, mat, if n.ends_with("Head") { PX_TETE } else { PX }); f(&mut p); } trapu(n, &mut v); out.push((n, v)); };
 
     // ================================================================================================ le rôdeur décharné
     // Un homme que la faim et la nuit ont creusé : buste étroit aux côtes saillantes, sangles croisées, une seule épaulière

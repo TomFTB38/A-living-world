@@ -89,3 +89,12 @@ pub(crate) fn rbox(q: &mut VBuf, a: [f64; 6], c: C, m: Mat, pix: f64) {
     paint(q, [a[0], a[1] + e, a[2] + e + f, a[3], a[4] - e, a[5] - e - f], c, m, pix);
     paint(q, [a[0] + e + f, a[1] + e + f, a[2], a[3] - e - f, a[4] - e - f, a[5]], c, m, pix);
 }
+
+/// Remodèle une pièce déjà maillée : chaque sommet passe par `f` (élargir un buste, raccourcir une jambe). Les pièces sont
+/// faites de boîtes alignées sur les axes : une mise à l'échelle par axe garde leurs normales justes.
+pub(crate) fn deformer(v: &mut VBuf, f: impl Fn([f64; 3]) -> [f64; 3]) {
+    let s = v.scale; let n = v.data.len() / crate::mesher::VSIZE;
+    for q in 0..n { let o = q * crate::mesher::VSIZE; let rd = |d: &Vec<u8>, k: usize| i16::from_le_bytes([d[o + k], d[o + k + 1]]) as f64 / s;
+        let p = f([rd(&v.data, 0), rd(&v.data, 2), rd(&v.data, 4)]);
+        for (k, x) in p.iter().enumerate() { let b = ((x * s).round().clamp(i16::MIN as f64, i16::MAX as f64) as i16).to_le_bytes(); v.data[o + 2 * k] = b[0]; v.data[o + 2 * k + 1] = b[1]; } }
+}

@@ -947,22 +947,22 @@ impl Horde {
                     let t = f.phase; let det = if f.state == Ai::Detection || f.state == Ai::Soupcon { 1.0 } else { 0.0 }; let die = fall;
                     let breathe = if f.speed == 0.0 { 0.02 * (t * 1.3).sin() } else { 0.0 };
                     let stride = (0.32 + 0.38 * run) * sw; let knee0 = 0.34 - 0.2 * det + 0.9 * die; let thigh0 = -0.2 + 0.15 * det - 0.9 * die;
-                    let hip = 0.87 + 0.03 * det - 0.62 * die + breathe * 0.5 - (f.phase * 2.0).sin().abs() * 0.03 * run;
+                    let hip = 0.78 + 0.03 * det - 0.56 * die + breathe * 0.5 - (f.phase * 2.0).sin().abs() * 0.03 * run;
                     let lean = 0.24 + 0.28 * run - 0.2 * det + wind * 0.1 - strike * 0.05 - flinch * 0.9 + 1.0 * die;
                     let root = mul(&base, &trs(0.0, 0.0, 0.0, 0.0, 0.0, 1.0)); let _ = roll_z;
                     let body = mul(&trs(f.p[0], f.p[1] + hip * s.size, f.p[2], f.yaw, 0.0, s.size), &trs(0.0, 0.0, 0.0, 0.08 * (t * 0.45).sin() * (1.0 - run), lean, 1.0)); let _ = root;
                     put("rodTorso", body);
                     let head_pitch = 0.12 - lean * 0.4 - 0.3 * det + 0.06 * (t * 0.8).sin() * (1.0 - run) + 0.4 * die; let head_yaw = if f.state == Ai::Soupcon { 0.45 * (t * 0.7).sin() } else { 0.06 * (t * 0.31).sin() };
-                    put("rodHead", mul(&body, &trs(0.0, 0.64, 0.08, head_yaw, head_pitch, 1.0)));
+                    put("rodHead", mul(&body, &trs(0.0, 0.64 * crate::humains::TASSE, 0.08, head_yaw, head_pitch, 1.0)));
                     let legs = trs(f.p[0], f.p[1] + hip * s.size, f.p[2], f.yaw, 0.0, s.size);
-                    for (x, st) in [(-0.085, stride), (0.085, -stride)] { let th = mul(&legs, &trs(x, 0.0, 0.0, 0.0, thigh0 + st, 1.0)); put("rodThigh", th);
-                        put("rodShin", mul(&th, &trs(0.0, -0.44, 0.0, 0.0, knee0 + (if st > 0.0 { 0.0 } else { -st * 1.1 }), 1.0))); }
+                    for (x, st) in [(-0.098, stride), (0.098, -stride)] { let th = mul(&legs, &trs(x, 0.0, 0.0, 0.0, thigh0 + st, 1.0)); put("rodThigh", th);
+                        put("rodShin", mul(&th, &trs(0.0, -0.44 * crate::humains::JAMBE, 0.0, 0.0, knee0 + (if st > 0.0 { 0.0 } else { -st * 1.1 }), 1.0))); }
                     // Bras : ballants et longs, en avant à cause du dos voûté ; le droit tient le couteau.
                     let dang = -lean * 0.6 - 0.08; let swing_l = -sw * (0.25 + 0.5 * run); let swing_r = sw * (0.25 + 0.5 * run);
                     let (ul, fl) = (dang + swing_l - 0.35 * det - 0.6 * flinch + 1.2 * die, -0.35 - 0.3 * det - 0.4 * run);
                     let (ur, fr) = if wind > 0.0 || strike > 0.0 { (dang - 0.6 - 2.3 * wind + strike * 1.1, -0.9 * wind - 0.2 - strike * 0.3) } else { (dang + swing_r - 0.35 * det - 0.6 * flinch + 1.2 * die, -0.45 - 0.3 * det - 0.4 * run) };
-                    let ua = mul(&body, &trs(0.215, 0.54, 0.0, -0.15 * det, ul, 1.0)); put("rodUpper", ua); put("rodFore", mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, fl, 1.0)));
-                    let ub = mul(&body, &trs(-0.215, 0.54, 0.0, 0.15 * det + strike * 0.5, ur, 1.0)); put("rodUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("rodFore", fb);
+                    let ua = mul(&body, &trs(0.245, 0.515, 0.0, -0.15 * det, ul, 1.0)); put("rodUpper", ua); put("rodFore", mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, fl, 1.0)));
+                    let ub = mul(&body, &trs(-0.245, 0.515, 0.0, 0.15 * det + strike * 0.5, ur, 1.0)); put("rodUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("rodFore", fb);
                     put("rodKnife", mul(&fb, &trs(0.0, -0.4, 0.04, 0.0, 1.45, 1.0)));
                 }
                 Body::Brigand => {
@@ -971,7 +971,7 @@ impl Horde {
                     let t = f.phase; let det = if f.state == Ai::Detection || f.state == Ai::Soupcon { 1.0 } else { 0.0 }; let die = fall; let guard = f.guard;
                     let flee = if f.state == Ai::Fuite { 1.0 } else { 0.0 };
                     let stride = (0.34 + 0.4 * run) * sw; let knee0 = 0.12 + 0.18 * run + 0.15 * guard + 0.9 * die; let thigh0 = -0.06 - 0.1 * run - 0.1 * guard - 0.9 * die;
-                    let hip = 0.92 - 0.04 * guard - 0.6 * die + if f.speed == 0.0 { 0.012 * (t * 1.2).sin() } else { 0.0 } - (t * 2.0).sin().abs() * 0.03 * run;
+                    let hip = 0.83 - 0.04 * guard - 0.54 * die + if f.speed == 0.0 { 0.012 * (t * 1.2).sin() } else { 0.0 } - (t * 2.0).sin().abs() * 0.03 * run;
                     let lean = 0.06 + 0.26 * run - 0.08 * det + 0.14 * guard + wind * 0.08 - strike * 0.05 - flinch * 0.8 - 1.2 * die;
                     // Le boss : chaque attaque a son geste. La taille : le buste vrillé, la hache rejetée de côté ; la frappe écrasante : la
                     // hache dressée très haut, le corps cambré ; la ruée : l'épaule en avant, tête baissée ; garde brisée : il titube.
@@ -984,19 +984,19 @@ impl Horde {
                     put(match s.skin { "archer" => "briTorsoArc", "epeiste" => "briTorsoEpe", "chef" => "briTorsoChef", _ => "briTorso" }, body);
                     if s.skin == "archer" { put("briQuiver", body); }
                     let hy = if f.state == Ai::Soupcon || (f.speed == 0.0 && f.state == Ai::Repos) { 0.5 * (t * 0.35).sin() } else { 0.0 };
-                    let head = mul(&body, &trs(0.0, 0.66, 0.02, hy, -lean * 0.5 - 0.25 * det + 0.3 * die, 1.0)); put("briHead", head);
+                    let head = mul(&body, &trs(0.0, 0.66 * crate::humains::TASSE, 0.02, hy, -lean * 0.5 - 0.25 * det + 0.3 * die, 1.0)); put("briHead", head);
                     match s.skin { "epeiste" => put("briHelm", head), "chef" if !f.enraged => put("briHelmChef", head), _ => {} }
                     let legs = trs(f.p[0], f.p[1] + hip * s.size, f.p[2], f.yaw, 0.0, s.size);
-                    for (x, st) in [(-0.095, stride), (0.095, -stride)] { let th = mul(&legs, &trs(x, 0.0, 0.0, 0.0, thigh0 + st, 1.0)); put("briThigh", th); put("briShin", mul(&th, &trs(0.0, -0.44, 0.0, 0.0, knee0 + if st > 0.0 { 0.0 } else { -st * 1.1 }, 1.0))); }
+                    for (x, st) in [(-0.108, stride), (0.108, -stride)] { let th = mul(&legs, &trs(x, 0.0, 0.0, 0.0, thigh0 + st, 1.0)); put("briThigh", th); put("briShin", mul(&th, &trs(0.0, -0.44 * crate::humains::JAMBE, 0.0, 0.0, knee0 + if st > 0.0 { 0.0 } else { -st * 1.1 }, 1.0))); }
                     let shield = shielded(s, f.variant); let aiming = s.bow && f.dead == 0.0 && (f.wind > 0.0 || f.state == Ai::Combat); let chef = s.skin == "chef";
                     // Bras gauche : bouclier au repos le long du corps, levé devant soi en garde ; l'arc tendu à bout de bras ; ou la hampe de
                     // la grande hache, à deux mains. Bras droit : l'arme, ou la corde tirée jusqu'à la joue.
                     let (ur, fr) = if aiming { (-1.4 + 0.1 * wind, -1.2 - 0.5 * wind) } else if reel > 0.0 { (0.25, -0.2) } else if bmv == MV_TAILLE && wind > 0.0 { (-1.45, -0.15) } else if bmv == MV_ECRASE && wind > 0.0 { (-0.4 - 3.1 * wind, -0.3 * wind) } else if bmv == MV_CHARGE { (0.15, -0.7) } else if wind > 0.0 || strike > 0.0 { (-0.4 - 2.4 * wind + strike * 1.3, -0.7 * wind - 0.15) } else { (sw * (0.3 + 0.5 * run) - 0.25 - 0.3 * det + 1.2 * die, -0.4 - 0.4 * run) };
                     let (ul, fl, yl) = if aiming { (-1.5, -0.05, -0.15) } else if chef { (ur - 0.1, fr - 0.3, 0.45) } else if guard > 0.0 { (-1.1 * guard - 0.2, -0.9 * guard, 0.6 * guard) } else { (-sw * (0.3 + 0.5 * run) - 0.15 - 0.3 * det + 1.2 * die - 0.3 * flee, -0.35 - 0.4 * run, 0.0) };
-                    let ua = mul(&body, &trs(0.225, 0.54, 0.0, -yl, ul, 1.0)); put("briUpper", ua); let fa = mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, fl, 1.0)); put("briFore", fa);
+                    let ua = mul(&body, &trs(0.255, 0.515, 0.0, -yl, ul, 1.0)); put("briUpper", ua); let fa = mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, fl, 1.0)); put("briFore", fa);
                     if shield { put("briShield", mul(&fa, &trs(0.13, -0.2, 0.0, 0.0, 0.0, 1.0))); }
                     if s.bow { put("arcBow", mul(&fa, &trs(0.0, -0.4, 0.04, 0.0, if aiming { 1.5 } else { 0.3 }, 1.0))); }
-                    let ub = mul(&body, &trs(-0.225, 0.54, 0.0, if aiming { 0.3 } else { 0.0 }, ur, 1.0)); put("briUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("briFore", fb);
+                    let ub = mul(&body, &trs(-0.255, 0.515, 0.0, if aiming { 0.3 } else { 0.0 }, ur, 1.0)); put("briUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("briFore", fb);
                     let weapon = match s.skin { "archer" => None, "epeiste" => Some("briSword"), "chef" => Some("briGreatAxe"), _ => Some(["briAxe", "briSword", "briClub"][f.variant as usize % 3]) };
                     if let Some(wpn) = weapon { put(wpn, mul(&fb, &trs(0.0, -0.38, if chef { 0.0 } else { 0.05 }, 0.0, if reel > 0.0 { 0.4 } else { std::f64::consts::FRAC_PI_2 * 0.92 }, 1.0))); }
                 }
@@ -1018,13 +1018,13 @@ impl Horde {
                     let seat = mul(&hb, &trs(0.0, hip + 0.35, 0.0, 0.0, 0.0, s.size / 2.5));
                     let lean = 0.08 + 0.18 * run + if charging { 0.3 } else { 0.0 } - 0.1 * wind + 0.3 * strike - flinch * 0.6;
                     let body = mul(&seat, &trs(0.0, 0.0, 0.0, 0.0, lean, 1.0)); put("briTorsoCav", body);
-                    put("briHead", mul(&body, &trs(0.0, 0.66, 0.02, 0.0, -lean * 0.7 - 0.2 * det, 1.0)));
+                    put("briHead", mul(&body, &trs(0.0, 0.66 * crate::humains::TASSE, 0.02, 0.0, -lean * 0.7 - 0.2 * det, 1.0)));
                     for sx in [-1.0f64, 1.0] { let th = mul(&seat, &mul(&trs(0.11 * sx, 0.02, 0.02, 0.0, -1.3, 1.0), &roll_z(0.55 * sx))); put("briThigh", th);
-                        put("briShin", mul(&th, &mul(&trs(0.0, -0.44, 0.0, 0.0, 1.45, 1.0), &roll_z(-0.45 * sx)))); }
+                        put("briShin", mul(&th, &mul(&trs(0.0, -0.44 * crate::humains::JAMBE, 0.0, 0.0, 1.45, 1.0), &roll_z(-0.45 * sx)))); }
                     // la bride, à gauche ; la lance, à droite
-                    let ua = mul(&body, &trs(0.225, 0.54, 0.0, -0.2, -0.75 + 0.1 * (t * 0.5).sin(), 1.0)); put("briUpper", ua); put("briFore", mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, -0.7, 1.0)));
+                    let ua = mul(&body, &trs(0.255, 0.515, 0.0, -0.2, -0.75 + 0.1 * (t * 0.5).sin(), 1.0)); put("briUpper", ua); put("briFore", mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, -0.7, 1.0)));
                     let (ur, fr, lance) = if charging { (-0.35, -0.15, std::f64::consts::FRAC_PI_2 * 0.97) } else if wind > 0.0 || strike > 0.0 { (-0.4 - 2.4 * wind + strike * 1.3, -0.7 * wind - 0.15, std::f64::consts::FRAC_PI_2 * 0.92) } else { (-0.2, -0.55, 0.45) };
-                    let ub = mul(&body, &trs(-0.225, 0.54, 0.0, 0.0, ur, 1.0)); put("briUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("briFore", fb);
+                    let ub = mul(&body, &trs(-0.255, 0.515, 0.0, 0.0, ur, 1.0)); put("briUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("briFore", fb);
                     put("briSpear", mul(&fb, &trs(0.0, -0.38, 0.05, 0.0, lance, 1.0)));
                 }
                 Body::Bete => {
@@ -1136,7 +1136,7 @@ impl Horde {
                     // flotte sans jambes, le sylvain à l'affût lève ses bras comme des branches.
                     let (pt, ph, pa, pl) = match s.skin { "archer" => ("arcTorso", "arcHead", "arcArm", "arcLeg"), "fantome" => ("fanTorso", "fanHead", "fanArm", "fanLeg"), "sylvain" => ("sylTorso", "sylHead", "sylArm", "sylLeg"), _ => ("noyTorso", "noyHead", "noyArm", "noyLeg") };
                     let syl = s.skin == "sylvain"; let t = f.phase; let hide = if f.state == Ai::Embuscade { 1.0 } else { 0.0 };
-                    let (hips, sh_x, sh_y, head_y, head_z, leg_x) = if syl { (0.75, 0.68, 0.98, 0.98, 0.3, 0.3) } else if s.ghost { (0.86, 0.2, 0.54, 0.62, 0.02, 0.1) } else { (0.86, 0.205, 0.54, 0.62, 0.02, 0.09) };
+                    let (hips, sh_x, sh_y, head_y, head_z, leg_x) = if syl { (0.75, 0.68, 0.98, 0.98, 0.3, 0.3) } else if s.ghost { (0.86, 0.23, 0.52, 0.59, 0.02, 0.1) } else { (0.86, 0.205, 0.54, 0.62, 0.02, 0.09) };
                     let stride = sw * (0.35 + 0.3 * run); let float = if s.ghost { 0.1 * sin(t * 0.9) + 0.25 } else { -(f.phase * 2.0).sin().abs() * 0.02 * run };
                     let lean = (if s.ghost { 0.2 + 0.2 * run } else if s.drag { 0.22 } else if syl { 0.2 * (1.0 - hide) + 0.1 * run } else { 0.05 + 0.15 * run }) - wind * if s.bow { 0.0 } else { 0.2 } + strike * 0.35 - flinch * 0.5;
                     let root = mul(&base, &trs(0.0, hips + float, 0.0, 0.0, 0.0, 1.0)); let torso = mul(&root, &trs(0.0, 0.0, 0.0, 0.0, lean, 1.0));
