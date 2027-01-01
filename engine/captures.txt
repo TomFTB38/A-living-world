@@ -1,1 +1,1 @@
-spawn jeu heros_armure
+spawn jeu village_place heros_habit

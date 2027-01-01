@@ -11,7 +11,7 @@ use crate::mesher::VBuf;
 use crate::sculpt::{dk, mix, Pen, C};
 
 /// La taille du pixel peint : fine sur les visages, plus large sur le corps (le tampon des modèles a une limite de 256 Mo).
-const PX: f64 = 0.034; const PX_TETE: f64 = 0.027;
+const PX: f64 = 0.042; const PX_TETE: f64 = 0.03;
 // le rôdeur : chair grise et creusée, haillons d'un rouge éteint, cuir noirci, fer rouillé
 const FL: C = [0.5, 0.45, 0.42]; const FL2: C = [0.37, 0.32, 0.3]; const FLB: C = [0.62, 0.57, 0.5];
 const RAG: C = [0.34, 0.13, 0.12]; const RAG2: C = [0.23, 0.09, 0.08];

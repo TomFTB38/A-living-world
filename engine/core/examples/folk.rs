@@ -23,15 +23,13 @@ fn draw(img: &mut [[u8; 3]], zb: &mut [f32], w: usize, h: usize, md: &Models, li
 }
 fn main() {
     let md = Models::build(); let (w, h) = (1500usize, 330usize); let mut img = vec![[60u8, 70, 62]; w * h]; let mut zb = vec![f32::MAX; w * h];
-    use alw_core::villageois::{COU, EPAULE_X, EPAULE_Y, HANCHE, JAMBE_X};
-    let rs = std::env::var("REGION").map(|r| if r == "0" { String::new() } else { format!("r{r}") }).unwrap_or_default();
-    for (k, (look, face, yaw)) in [("0", 0usize, 0.5), ("3", 1, -0.4), ("5", 4, 0.3), ("6", 2, 2.6), ("Maire", 5, 0.0), ("8", 3, -0.8)].iter().enumerate() {
+    let rs = std::env::var("REGION").map(|r| if r == "0" { String::new() } else { format!("r{r}") }).unwrap_or_default(); // REGION : 1 désert, 2 Nord, 3 port
+    for (k, (look, face, yaw)) in [("0", 0usize, 0.5), ("3", 1, -0.4), ("5", 4, 0.3), ("6", 2, 0.0), ("Maire", 5, 0.0), ("8", 3, -0.8)].iter().enumerate() {
         let base = trs(0.0, 0.0, 0.0, 0.0, 0.0, 1.0); let mut l = Vec::new(); let p = |n: &str| md.part(n);
-        l.push((base, p(&format!("folk{look}{rs}")))); let tete = mul(&base, &trs(0.0, COU, 0.0, 0.0, 0.0, 1.0)); l.push((tete, p(&format!("folkHead{face}{rs}"))));
-        if *look == "Maire" { l.push((tete, p(&format!("folkChapeauMaire{rs}")))); }
-        for x in [-JAMBE_X, JAMBE_X] { l.push((mul(&base, &trs(x, HANCHE, 0.0, 0.0, 0.0, 1.0)), p(&format!("folkLeg{look}{rs}")))); }
-        for x in [-EPAULE_X, EPAULE_X] { l.push((mul(&base, &trs(x, EPAULE_Y, 0.0, 0.0, 0.0, 1.0)), p(&format!("folkArm{look}{rs}")))); }
-        let z: f64 = std::env::var("ZOOM").ok().and_then(|v| v.parse().ok()).unwrap_or(1.0); let l: Vec<(M4, Range)> = l.into_iter().map(|(m, r)| (mul(&trs(0.0, if z > 1.0 { 1.2 - 1.72 * z } else { 0.0 }, 0.0, 0.0, 0.0, z), &m), r)).collect(); draw(&mut img, &mut zb, w, h, &md, &l, *yaw, -630.0 + k as f64 * 180.0 * z.min(1.0));
+        l.push((base, p(&format!("folk{look}{rs}")))); let tete = mul(&base, &trs(0.0, 1.4, 0.0, 0.0, 0.0, 1.0)); l.push((tete, p(&format!("folkHead{face}{rs}")))); if *look == "Maire" { l.push((tete, p(&format!("folkChapeauMaire{rs}")))); }
+        for x in [-0.125, 0.125] { l.push((mul(&base, &trs(x, 0.76, 0.0, 0.0, 0.0, 1.0)), p(&format!("folkLeg{look}{rs}")))); }
+        for x in [-0.35, 0.35] { l.push((mul(&base, &trs(x, 1.34, 0.0, 0.0, 0.0, 1.0)), p(&format!("folkArm{look}{rs}")))); }
+        draw(&mut img, &mut zb, w, h, &md, &l, *yaw, -630.0 + k as f64 * 180.0);
     }
     // le joueur, à droite
     let anim = alw_core::actors::Anim::default(); let d = anim.third(&md, [0.0; 3], 0.4, 0.0, None, None, [None; 6]);

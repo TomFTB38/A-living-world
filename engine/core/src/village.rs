@@ -583,14 +583,13 @@ impl Town {
             if let Some(c) = f.carry.first().filter(|_| !f.working) { arm_l = -1.05; arm_r = -1.05; yaw_l = 0.28; yaw_r = -0.28; tool = Some(c.0); }
             // le garde : la lance droite à la main en ronde ; au guet de nuit, sa lanterne levée
             if f.job == 8 && talking != Some(i) { if f.work_t > 0.5 { tool = Some("bow"); arm_r = -1.45; arm_l = -1.3; yaw_r = -0.2; yaw_l = 0.5; } else if f.post == Some(crate::remparts::AT_LOOKOUT) { tool = Some("lantern"); arm_r = -0.9; yaw_r = -0.2; } else { tool = Some("stone_spear"); arm_r = -0.35; yaw_r = 0.0; upright = true; } }
-            use crate::villageois::{COU, EPAULE_X, EPAULE_Y, HANCHE, JAMBE_X}; let hip = HANCHE; let body = mul(&base, &mul(&trs(0.0, hip + bob, 0.0, 0.0, lean, 1.0), &trs(0.0, -hip, 0.0, 0.0, 0.0, 1.0)));
+            let hip = 0.76; let body = mul(&base, &mul(&trs(0.0, hip + bob, 0.0, 0.0, lean, 1.0), &trs(0.0, -hip, 0.0, 0.0, 0.0, 1.0)));
             let rs = if f.region == 0 { String::new() } else { format!("r{}", f.region) };
-            // le maire se reconnaît de loin : sa robe, sa chaîne d'office, son haut chapeau (voir `villageois`)
+            // le maire se reconnaît de loin : sa robe, sa chaîne d'office, son haut chapeau (voir `maire`)
             let maire = f.job == 9; let l = if maire { "Maire".to_string() } else { l.to_string() };
-            put(&format!("folk{l}{rs}"), body); let tete = mul(&body, &trs(0.0, COU, 0.0, head_yaw, head_pitch, 1.0)); put(&format!("folkHead{face}{rs}"), tete);
-            if maire { put(&format!("folkChapeauMaire{rs}"), tete); }
-            put(&format!("folkLeg{l}{rs}"), mul(&base, &trs(-JAMBE_X, HANCHE + bob * 0.3, 0.0, 0.0, leg_l, 1.0))); put(&format!("folkLeg{l}{rs}"), mul(&base, &trs(JAMBE_X, HANCHE + bob * 0.3, 0.0, 0.0, leg_r, 1.0)));
-            let al = mul(&body, &trs(-EPAULE_X, EPAULE_Y, 0.0, yaw_l, arm_l, 1.0)); let ar = mul(&body, &trs(EPAULE_X, EPAULE_Y, 0.0, yaw_r, arm_r, 1.0));
+            let tete = mul(&body, &trs(0.0, 1.4, 0.0, head_yaw, head_pitch, 1.0)); put(&format!("folk{l}{rs}"), body); put(&format!("folkHead{face}{rs}"), tete); if maire { put(&format!("folkChapeauMaire{rs}"), tete); }
+            put(&format!("folkLeg{l}{rs}"), mul(&base, &trs(-0.125, 0.76 + bob * 0.3, 0.0, 0.0, leg_l, 1.0))); put(&format!("folkLeg{l}{rs}"), mul(&base, &trs(0.125, 0.76 + bob * 0.3, 0.0, 0.0, leg_r, 1.0)));
+            let al = mul(&body, &trs(-0.35, 1.34, 0.0, yaw_l, arm_l, 1.0)); let ar = mul(&body, &trs(0.35, 1.34, 0.0, yaw_r, arm_r, 1.0));
             put(&format!("folkArm{l}{rs}"), al); put(&format!("folkArm{l}{rs}"), ar);
             // la lance du garde se tient droite, longue, la pointe au-dessus de la tête (les outils, eux, se tiennent en travers)
             let hold = |h: crate::actors::Held| if upright { mul(&trs(0.0, -0.2, 0.02, -std::f64::consts::FRAC_PI_2, 0.0, 1.5), &crate::view::roll_z(std::f64::consts::FRAC_PI_4)) } else { crate::actors::hold_m(h.hold) };
@@ -599,9 +598,232 @@ impl Town {
         out
     }
 }
-/// Les pièces des villageois, des quatre régions, et celles du maire : voir `villageois` (refonte de janvier 2027 : les
-/// anciennes, à tête cubique et buste carré, sont remplacées).
-pub fn parts() -> Vec<(&'static str, VBuf)> { crate::villageois::parts() }
+/// La matière d'une pièce de villageois, d'après sa couleur : peau, cheveux, cuir, fer, fourrure, paille ou étoffe.
+fn vmat(c: [f64; 3]) -> crate::hostile::Mat {
+    use crate::hostile::Mat;
+    const SKIN: [[f64; 3]; 8] = [[0.87, 0.69, 0.56], [0.78, 0.6, 0.48], [0.76, 0.58, 0.44], [0.66, 0.47, 0.32], [0.5, 0.35, 0.23], [0.74, 0.56, 0.41], [0.92, 0.76, 0.66], [0.84, 0.64, 0.5]];
+    const SKIN2: [[f64; 3]; 4] = [[0.86, 0.68, 0.58], [0.9, 0.72, 0.6], [0.72, 0.52, 0.38], [0.8, 0.6, 0.46]];
+    const HAIR: [[f64; 3]; 12] = [[0.32, 0.2, 0.11], [0.13, 0.1, 0.08], [0.72, 0.58, 0.32], [0.08, 0.07, 0.06], [0.14, 0.1, 0.08], [0.1, 0.08, 0.07], [0.82, 0.68, 0.36], [0.62, 0.28, 0.12], [0.48, 0.34, 0.2], [0.3, 0.2, 0.12], [0.15, 0.12, 0.1], [0.6, 0.45, 0.25]];
+    const LEATHER: [[f64; 3]; 6] = [[0.22, 0.15, 0.1], [0.4, 0.27, 0.16], [0.2, 0.14, 0.1], [0.16, 0.12, 0.1], [0.5, 0.36, 0.2], [0.66, 0.56, 0.38]];
+    const METAL: [[f64; 3]; 6] = [[0.52, 0.53, 0.56], [0.75, 0.66, 0.4], [0.6, 0.6, 0.62], [0.62, 0.58, 0.52], [0.8, 0.66, 0.3], [0.7, 0.7, 0.68]];
+    const FUR: [[f64; 3]; 5] = [[0.42, 0.32, 0.22], [0.55, 0.52, 0.48], [0.3, 0.22, 0.15], [0.45, 0.35, 0.25], [0.4, 0.3, 0.2]];
+    let near = |l: &[[f64; 3]], ks: &[f64]| l.iter().any(|x| ks.iter().any(|k| (0..3).all(|i| (x[i] * k - c[i]).abs() < 0.004)));
+    if near(&SKIN, &[1.0, 0.9]) || near(&SKIN2, &[1.0, 0.9]) { Mat::Human } else if near(&HAIR, &[1.0, 0.8]) { Mat::Hair } else if near(&FUR, &[1.0, 1.2]) { Mat::Fur }
+    else if near(&LEATHER, &[1.0]) { Mat::Leather } else if near(&METAL, &[1.0, 0.8]) { Mat::Metal } else if near(&[[0.82, 0.7, 0.42]], &[1.0]) { Mat::Grain }
+    else if near(&[[0.95, 0.94, 0.9], [0.14, 0.1, 0.08], [0.55, 0.3, 0.28], [0.5, 0.28, 0.26]], &[1.0]) { Mat::Plain } else { Mat::Cloth }
+}
+/// Une pièce de villageois : arêtes abattues, matière peinte en pixels.
+fn soft(q: &mut VBuf, a: [f64; 6], c: [f64; 3]) { crate::sculpt::rbox(q, a, c, vmat(c), if a[4] - a[1] < 0.2 && a[3] - a[0] < 0.45 { 0.045 } else { 0.06 }) }
+/// Le visage (refonte des personnages, janvier 2027 : les mêmes proportions, moins enfantin). Plus de gros yeux blancs
+/// carrés : des yeux en amande dans l'ombre de l'arcade, l'iris sombre, la paupière ; des sourcils fins ; un nez avec son
+/// arête, sa pointe et ses narines ; des lèvres ; les joues un peu rosées, l'ombre sous le menton, les oreilles ; des
+/// rides pour les plus âgés.
+fn visage(q: &mut VBuf, sk: [f64; 3], hair: [f64; 3], age: bool) {
+    use crate::hostile::Mat; let b = |q: &mut VBuf, a: [f64; 6], c: [f64; 3]| { let m = if c[0] < 0.25 || (c[0] > 0.8 && c[2] > 0.7) { Mat::Plain } else { Mat::Human }; crate::sculpt::rbox(q, a, c, m, 0.03) };
+    let dk = |c: [f64; 3], k: f64| [c[0] * k, c[1] * k, c[2] * k]; let z = 0.19;
+    for sx in [-1.0f64, 1.0] { let c = sx * 0.072;
+        b(q, [c - 0.04, 0.162, z - 0.004, c + 0.04, 0.214, z + 0.002], dk(sk, 0.86)); // l'orbite dans l'ombre de l'arcade
+        b(q, [c - 0.026, 0.174, z, c + 0.026, 0.198, z + 0.006], [0.84, 0.81, 0.75]); // le blanc de l'œil, en amande
+        b(q, [c - 0.011 - 0.004 * sx, 0.174, z + 0.004, c + 0.011 - 0.004 * sx, 0.198, z + 0.009], [0.22, 0.15, 0.09]); b(q, [c - 0.005 - 0.004 * sx, 0.18, z + 0.007, c + 0.005 - 0.004 * sx, 0.192, z + 0.011], [0.06, 0.05, 0.05]); // l'iris, la pupille
+        b(q, [c - 0.029, 0.197, z, c + 0.029, 0.206, z + 0.008], dk(sk, 0.66)); // la paupière
+        b(q, [c - 0.036 + 0.006 * sx, 0.226, z, c + 0.034 + 0.006 * sx, 0.24, z + 0.01], dk(hair, 0.85)); b(q, [c + 0.02 * sx - 0.012, 0.222, z, c + 0.02 * sx + 0.012, 0.228, z + 0.009], dk(hair, 0.85)); // le sourcil, fin et un peu tombant
+        b(q, [sx * 0.12 - 0.028, 0.1, z - 0.004, sx * 0.12 + 0.028, 0.145, z + 0.002], [sk[0] * 1.02, sk[1] * 0.9, sk[2] * 0.88]); // la joue rosée
+        b(q, [sx * 0.19 - 0.004, 0.12, -0.03, sx * 0.19 + 0.016 * sx.signum() * 0.0 + 0.012, 0.21, 0.04], dk(sk, 0.92)); // l'oreille
+        if age { b(q, [sx * 0.055 - 0.006, 0.07, z, sx * 0.055 + 0.006, 0.12, z + 0.005], dk(sk, 0.82)); b(q, [c + 0.03 * sx - 0.01, 0.17, z, c + 0.03 * sx + 0.01, 0.176, z + 0.004], dk(sk, 0.8)); } } // rides
+    b(q, [-0.02, 0.12, z, 0.02, 0.205, z + 0.022], sk); b(q, [-0.03, 0.1, z + 0.006, 0.03, 0.13, z + 0.032], dk(sk, 0.96)); // l'arête du nez, la pointe
+    for sx in [-1.0f64, 1.0] { b(q, [sx * 0.016 - 0.007, 0.1, z + 0.022, sx * 0.016 + 0.007, 0.108, z + 0.033], dk(sk, 0.6)); } // les narines
+    b(q, [-0.046, 0.07, z, 0.046, 0.079, z + 0.006], [0.52, 0.3, 0.27]); b(q, [-0.036, 0.059, z, 0.036, 0.07, z + 0.005], [0.62, 0.38, 0.34]); // les lèvres
+    b(q, [-0.06, 0.068, z - 0.002, -0.046, 0.078, z + 0.004], dk(sk, 0.78)); b(q, [0.046, 0.068, z - 0.002, 0.06, 0.078, z + 0.004], dk(sk, 0.78)); // les commissures
+    b(q, [-0.11, -0.004, z - 0.03, 0.11, 0.016, z - 0.004], dk(sk, 0.85)); // l'ombre sous le menton
+}
+/// Les finitions d'une tunique (mêmes volumes, plus de détail) : coutures sur les flancs et l'empiècement, l'ourlet plus
+/// sombre, les plis des pans sous la ceinture, une pièce recousue sur certaines.
+fn finitions(q: &mut VBuf, t2: [f64; 3], i: usize) {
+    use crate::hostile::Mat; let b = |q: &mut VBuf, a: [f64; 6], c: [f64; 3]| crate::sculpt::rbox(q, a, c, Mat::Cloth, 0.05); let dk = |c: [f64; 3], k: f64| [c[0] * k, c[1] * k, c[2] * k];
+    for sx in [-1.0f64, 1.0] { b(q, [sx * 0.263 - 0.004, 0.72, -0.012, sx * 0.263 + 0.004, 1.36, 0.012], dk(t2, 0.8)); } // les coutures des flancs
+    b(q, [-0.2, 1.27, 0.16, 0.2, 1.282, 0.166], dk(t2, 0.85)); // l'empiècement
+    b(q, [-0.272, 0.68, -0.172, 0.272, 0.71, 0.172], dk(t2, 0.82)); // l'ourlet
+    for x in [-0.15, -0.02, 0.11, 0.2] { b(q, [x - 0.008, 0.7, 0.169, x + 0.008, 0.85, 0.176], dk(t2, 0.78)); } // les plis
+    if i % 3 == 1 { b(q, [0.06, 1.0, 0.159, 0.16, 1.09, 0.166], dk(t2, 1.18)); for x in [0.066, 0.152] { b(q, [x, 1.0, 0.164, x + 0.008, 1.09, 0.169], dk(t2, 0.7)); } } // une pièce recousue
+}
+/// La manche : un pli au coude, une couture le long du bras, un revers cousu au poignet.
+fn manche(q: &mut VBuf, t2: [f64; 3], _sk: [f64; 3], i: usize) {
+    use crate::hostile::Mat; let b = |q: &mut VBuf, a: [f64; 6], c: [f64; 3]| crate::sculpt::rbox(q, a, c, Mat::Cloth, 0.05); let dk = |c: [f64; 3], k: f64| [c[0] * k, c[1] * k, c[2] * k];
+    b(q, [-0.092, -0.24, -0.092, 0.092, -0.228, 0.092], dk(t2, 0.85)); b(q, [0.088, -0.38, -0.01, 0.094, 0.0, 0.01], dk(t2, 0.8));
+    b(q, [-0.097, -0.41, -0.097, 0.097, -0.404, 0.097], dk(t2, 0.7));
+    if i % 3 == 2 { b(q, [-0.05, -0.3, -0.094, 0.05, -0.2, -0.088], dk(t2, 1.2)); } // le coude rapiécé
+}
+/// La jambe : la couture du pantalon, un genou usé ou rapiécé, la lanière et les lacets de la chaussure.
+fn jambiere(q: &mut VBuf, pants: [f64; 3], shoe: [f64; 3], i: usize) {
+    use crate::hostile::Mat; let b = |q: &mut VBuf, a: [f64; 6], c: [f64; 3], m: Mat| crate::sculpt::rbox(q, a, c, m, 0.05); let dk = |c: [f64; 3], k: f64| [c[0] * k, c[1] * k, c[2] * k];
+    b(q, [0.108, -0.58, -0.01, 0.114, 0.0, 0.01], dk(pants, 0.78), Mat::Cloth);
+    b(q, [-0.07, -0.36, 0.108, 0.07, -0.24, 0.115], dk(pants, if i % 2 == 0 { 1.18 } else { 0.85 }), Mat::Cloth);
+    b(q, [-0.118, -0.68, -0.124, 0.118, -0.66, 0.174], dk(shoe, 0.7), Mat::Leather); for z in [0.11, 0.14] { b(q, [-0.04, -0.62, z, 0.04, -0.61, z + 0.012], [0.5, 0.4, 0.28], Mat::Leather); }
+}
+/// Le maire, dans les quatre régions, aux mêmes proportions que les autres villageois, mais qu'on reconnaît de loin : une
+/// longue robe de couleur vive bordée (hermine, galon d'or, fourrure), la chaîne d'office en or et son grand médaillon sur
+/// la poitrine, et un haut chapeau (feutre noir à bande rouge ; turban blanc à joyau et plume ; toque de fourrure cerclée
+/// d'or ; tricorne noir galonné).
+fn maire() -> Vec<(&'static str, VBuf)> {
+    use crate::hostile::Mat; let b = |q: &mut VBuf, a: [f64; 6], c: [f64; 3], m: Mat| crate::sculpt::rbox(q, a, c, m, if a[4] - a[1] < 0.2 && a[3] - a[0] < 0.45 { 0.04 } else { 0.055 });
+    let dk = |c: [f64; 3], k: f64| [c[0] * k, c[1] * k, c[2] * k]; let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
+    let (gold, gold2, noir, hermine) = ([0.86, 0.68, 0.26], [0.62, 0.46, 0.16], [0.09, 0.08, 0.08], [0.92, 0.9, 0.84]);
+    let mut o = Vec::new();
+    for region in 0..4u8 { let rs = if region == 0 { String::new() } else { format!("r{region}") };
+        let (robe, bord, sk) = match region { 1 => ([0.9, 0.88, 0.82], gold, [0.66, 0.47, 0.32]), 2 => ([0.24, 0.3, 0.48], [0.38, 0.28, 0.18], [0.92, 0.76, 0.66]), 3 => ([0.12, 0.16, 0.34], gold, [0.84, 0.64, 0.5]), _ => ([0.44, 0.07, 0.13], gold, [0.87, 0.69, 0.56]) }; let _ = hermine;
+        let mb = if bord == gold { Mat::Metal } else { Mat::Fur }; let r2 = dk(robe, 0.78);
+        let mut body = VBuf::new(600); let q = &mut body;
+        b(q, [-0.27, 0.1, -0.18, 0.27, 1.4, 0.18], robe, Mat::Cloth); // la robe jusqu'aux chevilles
+        b(q, [-0.28, 0.08, -0.19, 0.28, 0.17, 0.19], bord, mb); b(q, [-0.045, 0.1, 0.175, 0.045, 1.36, 0.195], bord, mb); // l'ourlet et la bande du devant
+        for x in [-0.2, -0.11, 0.11, 0.2] { b(q, [x - 0.008, 0.17, 0.176, x + 0.008, 0.82, 0.183], r2, Mat::Cloth); } // les plis
+        for sx in [-1.0f64, 1.0] { b(q, [sx * 0.274 - 0.005, 0.2, -0.012, sx * 0.274 + 0.005, 1.36, 0.012], r2, Mat::Cloth); }
+        b(q, [-0.3, 1.28, -0.2, 0.3, 1.44, 0.2], bord, mb); // le grand col
+        b(q, [-0.28, 0.84, -0.19, 0.28, 0.93, 0.19], if region == 1 { [0.2, 0.26, 0.5] } else { noir }, Mat::Leather); b(q, [-0.05, 0.83, 0.188, 0.05, 0.94, 0.2], gold, Mat::Metal);
+        for k in 0..15 { let t = k as f64 / 14.0; let x = -0.22 + 0.44 * t; let y = 1.43 - 0.24 * (1.0 - (2.0 * t - 1.0).abs()); let z = 0.205 - 0.01 * (2.0 * t - 1.0).abs(); // la chaîne d'office
+            b(q, [x - 0.022, y - 0.018, z, x + 0.022, y + 0.018, z + 0.02], if k % 2 == 0 { gold } else { gold2 }, Mat::Metal); }
+        b(q, [-0.07, 1.06, 0.2, 0.07, 1.2, 0.24], gold, Mat::Metal); b(q, [-0.032, 1.1, 0.236, 0.032, 1.16, 0.248], [0.62, 0.1, 0.12], Mat::Plain); // le médaillon, sa pierre
+        shoulders(q, robe); o.push((leak(format!("folkMaire{rs}")), body));
+        let mut arm = VBuf::new(120); let a = &mut arm;
+        b(a, [-0.09, -0.42, -0.09, 0.09, 0.04, 0.09], robe, Mat::Cloth); b(a, [-0.105, -0.46, -0.105, 0.105, -0.36, 0.105], bord, mb); b(a, [-0.075, -0.62, -0.08, 0.075, -0.46, 0.08], sk, Mat::Human);
+        b(a, [-0.092, -0.24, -0.092, 0.092, -0.228, 0.092], r2, Mat::Cloth); if region != 1 { b(a, [-0.03, -0.56, 0.07, 0.03, -0.5, 0.085], gold, Mat::Metal); } // la chevalière
+        o.push((leak(format!("folkArmMaire{rs}")), arm));
+        let mut leg = VBuf::new(80); b(&mut leg, [-0.11, -0.6, -0.11, 0.11, 0.0, 0.11], [0.16, 0.13, 0.12], Mat::Cloth); b(&mut leg, [-0.115, -0.76, -0.12, 0.115, -0.6, 0.17], noir, Mat::Leather); b(&mut leg, [-0.05, -0.66, 0.165, 0.05, -0.62, 0.178], gold, Mat::Metal); // bas sombres, souliers noirs à boucle d'or
+        o.push((leak(format!("folkLegMaire{rs}")), leg));
+        let mut hat = VBuf::new(300); let h = &mut hat;
+        match region {
+            1 => { let (w, bleu) = ([0.95, 0.93, 0.87], [0.2, 0.26, 0.52]); b(h, [-0.23, 0.28, -0.23, 0.23, 0.46, 0.23], w, Mat::Cloth); b(h, [-0.21, 0.46, -0.21, 0.21, 0.58, 0.21], dk(w, 0.92), Mat::Cloth); b(h, [-0.15, 0.58, -0.15, 0.15, 0.64, 0.15], w, Mat::Cloth);
+                b(h, [-0.235, 0.4, 0.2, 0.235, 0.43, 0.235], bleu, Mat::Cloth); b(h, [-0.05, 0.38, 0.22, 0.05, 0.5, 0.255], gold, Mat::Metal); b(h, [-0.022, 0.41, 0.25, 0.022, 0.46, 0.262], [0.2, 0.5, 0.75], Mat::Plain);
+                for (k, y) in [(0.0, 0.5), (0.02, 0.6), (0.045, 0.7)] { b(h, [k - 0.02, y, 0.18, k + 0.02, y + 0.1, 0.21], [0.3, 0.55, 0.8], Mat::Fur); } } // grand turban, joyau, plume
+            2 => { let (fur, fur2) = ([0.36, 0.26, 0.17], [0.27, 0.19, 0.12]); b(h, [-0.23, 0.3, -0.23, 0.23, 0.7, 0.23], fur, Mat::Fur); b(h, [-0.18, 0.7, -0.18, 0.18, 0.76, 0.18], fur2, Mat::Fur); b(h, [-0.235, 0.32, -0.235, 0.235, 0.38, 0.235], gold, Mat::Metal); } // haute toque cerclée d'or
+            3 => { b(h, [-0.21, 0.38, -0.21, 0.21, 0.56, 0.21], noir, Mat::Cloth); for (x0, z0, x1, z1) in [(-0.3, 0.12, 0.3, 0.26), (-0.32, -0.3, -0.14, 0.2), (0.14, -0.3, 0.32, 0.2)] { b(h, [x0, 0.4, z0, x1, 0.56, z1], noir, Mat::Cloth); b(h, [x0, 0.54, z0, x1, 0.57, z1], gold, Mat::Metal); }
+                b(h, [0.08, 0.56, -0.2, 0.14, 0.72, -0.1], hermine, Mat::Fur); } // tricorne galonné, plume blanche
+            _ => { b(h, [-0.32, 0.38, -0.32, 0.32, 0.42, 0.32], noir, Mat::Cloth); b(h, [-0.2, 0.42, -0.2, 0.2, 0.78, 0.2], noir, Mat::Cloth); b(h, [-0.205, 0.44, -0.205, 0.205, 0.52, 0.205], [0.58, 0.08, 0.1], Mat::Cloth); b(h, [-0.05, 0.445, 0.2, 0.05, 0.515, 0.222], gold, Mat::Metal); } // haut chapeau de feutre à bande rouge
+        }
+        o.push((leak(format!("folkChapeauMaire{rs}")), hat));
+    }
+    o
+}
+/// Le crâne, arrondi : plus étroit au menton et au sommet.
+fn skull(q: &mut VBuf, sk: [f64; 3]) { let mut p = crate::sculpt::Pen::new(q, crate::hostile::Mat::Human, 0.055); p.column(&[(0.0, 0.14, 0.15), (0.06, 0.18, 0.18), (0.3, 0.19, 0.19), (0.38, 0.165, 0.17)], 0.0, sk, 0.8); }
+/// Les épaules arrondies et le haut des bras, de la couleur du vêtement.
+fn shoulders(q: &mut VBuf, c: [f64; 3]) { let mut p = crate::sculpt::Pen::new(q, crate::hostile::Mat::Cloth, 0.05); for sx in [-1.0f64, 1.0] { p.blob([sx * 0.24, 1.33, 0.0], [0.08, 0.075, 0.15], c, c); } }
+/// Corps des villageois, un peu plus étoffés que le joueur d'origine. Une tenue par métier (dans l'ordre d'artisans.txt), trois pour les autres :
+/// tunique ombrée, col, ceinture et boucle, et l'attribut du métier (tablier de forge, gilet de cuir, ceinture à outils, poussière de pierre).
+/// Six têtes : trois chevelures, cheveux courts ou longs, barbe ; yeux avec pupille, sourcils, nez, bouche.
+pub fn parts() -> Vec<(&'static str, VBuf)> {
+    let b = soft;
+    // (tunique, ombre de la tunique, pantalon)
+    const OUTFIT: [([f64; 3], [f64; 3], [f64; 3]); 9] = [
+        ([0.42, 0.33, 0.25], [0.32, 0.25, 0.19], [0.24, 0.21, 0.19]), ([0.26, 0.22, 0.22], [0.19, 0.16, 0.16], [0.18, 0.16, 0.15]), ([0.36, 0.42, 0.5], [0.27, 0.32, 0.39], [0.22, 0.22, 0.24]),
+        ([0.33, 0.46, 0.27], [0.25, 0.35, 0.2], [0.36, 0.3, 0.22]), ([0.56, 0.55, 0.52], [0.44, 0.43, 0.41], [0.3, 0.29, 0.28]), ([0.6, 0.45, 0.27], [0.48, 0.35, 0.2], [0.3, 0.24, 0.18]),
+        ([0.3, 0.4, 0.58], [0.22, 0.3, 0.45], [0.34, 0.29, 0.22]), ([0.64, 0.3, 0.24], [0.5, 0.22, 0.18], [0.26, 0.24, 0.22]), ([0.76, 0.7, 0.55], [0.62, 0.56, 0.43], [0.36, 0.32, 0.26])];
+    const NAMES: [&str; 9] = ["folk0", "folk1", "folk2", "folk3", "folk4", "folk5", "folk6", "folk7", "folk8"];
+    const ARMS: [&str; 9] = ["folkArm0", "folkArm1", "folkArm2", "folkArm3", "folkArm4", "folkArm5", "folkArm6", "folkArm7", "folkArm8"];
+    const LEGS: [&str; 9] = ["folkLeg0", "folkLeg1", "folkLeg2", "folkLeg3", "folkLeg4", "folkLeg5", "folkLeg6", "folkLeg7", "folkLeg8"];
+    let (skin, skin2, belt, buckle, apron, shoe, linen) = ([0.87, 0.69, 0.56], [0.78, 0.6, 0.48], [0.22, 0.15, 0.1], [0.75, 0.66, 0.4], [0.4, 0.27, 0.16], [0.2, 0.14, 0.1], [0.86, 0.82, 0.72]);
+    let mut o = Vec::new();
+    for (i, (t, t2, pants)) in OUTFIT.iter().enumerate() {
+        let mut body = VBuf::new(200); let q = &mut body;
+        b(q, [-0.26, 0.86, -0.16, 0.26, 1.4, 0.16], *t); b(q, [-0.27, 0.68, -0.17, 0.27, 0.88, 0.17], *t2); // buste, puis pans de la tunique
+        b(q, [-0.13, 1.33, -0.165, 0.13, 1.41, 0.165], linen); b(q, [-0.035, 1.12, 0.16, 0.035, 1.34, 0.168], *t2); // col, fente
+        b(q, [-0.275, 0.86, -0.175, 0.275, 0.93, 0.175], belt); b(q, [-0.05, 0.855, 0.172, 0.05, 0.935, 0.185], buckle);
+        match i {
+            0..=2 => { b(q, [-0.21, 0.6, 0.17, 0.21, 1.26, 0.2], apron); b(q, [-0.2, 1.26, 0.16, -0.14, 1.4, 0.18], apron); b(q, [0.14, 1.26, 0.16, 0.2, 1.4, 0.18], apron); } // tablier de cuir
+            5 => { b(q, [-0.27, 0.92, -0.175, -0.08, 1.38, 0.175], apron); b(q, [0.08, 0.92, -0.175, 0.27, 1.38, 0.175], apron); } // gilet de cuir du tanneur
+            3 => { b(q, [0.12, 0.74, 0.16, 0.24, 0.86, 0.22], [0.5, 0.36, 0.2]); b(q, [-0.24, 0.76, 0.17, -0.16, 0.86, 0.2], [0.6, 0.6, 0.62]); } // bourse et outils du menuisier
+            4 => { b(q, [-0.2, 1.2, 0.165, 0.2, 1.3, 0.17], [0.7, 0.7, 0.68]); } // poussière de pierre
+            _ => { for y in [1.0, 1.1, 1.2] { b(q, [-0.02, y, 0.165, 0.02, y + 0.04, 0.175], *t2); } } // boutons
+        }
+        finitions(q, *t2, i); shoulders(q, *t); o.push((NAMES[i], body));
+        let mut arm = VBuf::new(80); b(&mut arm, [-0.09, -0.42, -0.09, 0.09, 0.04, 0.09], *t); b(&mut arm, [-0.095, -0.44, -0.095, 0.095, -0.38, 0.095], *t2); b(&mut arm, [-0.075, -0.62, -0.08, 0.075, -0.44, 0.08], skin); manche(&mut arm, *t2, skin, i); o.push((ARMS[i], arm));
+        let mut leg = VBuf::new(80); b(&mut leg, [-0.11, -0.6, -0.11, 0.11, 0.0, 0.11], *pants); b(&mut leg, [-0.115, -0.76, -0.12, 0.115, -0.6, 0.17], shoe); b(&mut leg, [-0.117, -0.62, -0.122, 0.117, -0.58, 0.122], belt); jambiere(&mut leg, *pants, shoe, i); o.push((LEGS[i], leg));
+    }
+    const HEADS: [&str; 6] = ["folkHead0", "folkHead1", "folkHead2", "folkHead3", "folkHead4", "folkHead5"];
+    let hairs = [[0.32, 0.2, 0.11], [0.13, 0.1, 0.08], [0.72, 0.58, 0.32]];
+    for (k, n) in HEADS.iter().enumerate() {
+        let hair = hairs[k % 3]; let style = k / 3; let sk = if k % 2 == 0 { skin } else { [0.76, 0.58, 0.44] };
+        let mut h = VBuf::new(400); let q = &mut h;
+        skull(q, sk); b(q, [-0.2, 0.3, -0.2, 0.2, 0.42, 0.2], hair); b(q, [-0.2, 0.12, -0.2, 0.2, 0.32, -0.1], hair); // crâne, chevelure, nuque
+        b(q, [-0.2, 0.2, -0.1, -0.17, 0.33, 0.06], hair); b(q, [0.17, 0.2, -0.1, 0.2, 0.33, 0.06], hair); // tempes
+        if style == 1 { b(q, [-0.21, -0.12, -0.21, 0.21, 0.3, -0.12], hair); } // cheveux longs
+        visage(q, sk, hair, k == 4); let _ = skin2;
+        if k == 1 || k == 4 { b(q, [-0.16, -0.06, 0.1, 0.16, 0.045, 0.205], hair); b(q, [-0.2, -0.02, -0.02, -0.15, 0.2, 0.18], hair); b(q, [0.15, -0.02, -0.02, 0.2, 0.2, 0.18], hair); b(q, [-0.08, 0.08, 0.19, 0.08, 0.1, 0.205], hair); } // barbe, favoris, moustache
+        o.push((n, h));
+    }
+    o.extend(regional()); o.extend(maire());
+    o
+}
+/// Les tenues des régions : le désert (djellaba, chèche, ceinture de laine, sandales, peaux hâlées), le Nord (laine,
+/// manteau de fourrure, jambières croisées, bottes fourrées, tresses, barbes, bonnet ou casque à nasal), le port
+/// (marinière rayée, foulard, toile bleue, bonnet de laine ou chapeau de paille). Mêmes pièces, mêmes articulations.
+fn regional() -> Vec<(&'static str, VBuf)> {
+    let b = soft;
+    let leak = |s: String| -> &'static str { Box::leak(s.into_boxed_str()) };
+    let dk = |c: [f64; 3], k: f64| [c[0] * k, c[1] * k, c[2] * k];
+    let mut o = Vec::new(); let belt = [0.22, 0.15, 0.1]; let leather = [0.4, 0.27, 0.16];
+    for region in 1..=3u8 {
+        let tones: [[f64; 3]; 3] = match region { 1 => [[0.66, 0.47, 0.32], [0.5, 0.35, 0.23], [0.74, 0.56, 0.41]], 2 => [[0.92, 0.76, 0.66], [0.86, 0.68, 0.58], [0.9, 0.72, 0.6]], _ => [[0.84, 0.64, 0.5], [0.72, 0.52, 0.38], [0.8, 0.6, 0.46]] };
+        let cloth: [[f64; 3]; 9] = match region {
+            1 => [[0.86, 0.8, 0.66], [0.2, 0.24, 0.45], [0.72, 0.52, 0.28], [0.62, 0.3, 0.2], [0.9, 0.88, 0.82], [0.76, 0.66, 0.48], [0.3, 0.45, 0.62], [0.55, 0.28, 0.18], [0.32, 0.42, 0.3]],
+            2 => [[0.42, 0.45, 0.5], [0.3, 0.38, 0.26], [0.55, 0.24, 0.17], [0.42, 0.3, 0.2], [0.78, 0.74, 0.62], [0.36, 0.3, 0.4], [0.24, 0.32, 0.46], [0.5, 0.42, 0.28], [0.6, 0.56, 0.48]],
+            _ => [[0.2, 0.25, 0.42], [0.62, 0.2, 0.16], [0.2, 0.25, 0.42], [0.18, 0.3, 0.36], [0.22, 0.24, 0.36], [0.62, 0.2, 0.16], [0.2, 0.25, 0.42], [0.18, 0.3, 0.36], [0.62, 0.2, 0.16]] };
+        for (i, t) in cloth.iter().enumerate() { let t2 = dk(*t, 0.78); let sk = tones[i % 3];
+            let mut body = VBuf::new(400); let q = &mut body;
+            match region {
+                1 => { // djellaba : longue robe, capuche dans le dos, ceinture de laine colorée, galon à l'encolure
+                    b(q, [-0.27, 0.62, -0.17, 0.27, 1.4, 0.17], *t); b(q, [-0.15, 1.18, -0.23, 0.15, 1.42, -0.16], t2); b(q, [-0.06, 1.0, 0.17, 0.06, 1.38, 0.18], dk(*t, 0.65));
+                    let sash = [[0.7, 0.2, 0.16], [0.86, 0.66, 0.2], [0.2, 0.4, 0.5]][i % 3]; b(q, [-0.28, 0.84, -0.18, 0.28, 0.96, 0.18], sash); b(q, [0.14, 0.62, 0.17, 0.2, 0.86, 0.19], sash);
+                    if i <= 2 { b(q, [-0.21, 0.6, 0.17, 0.21, 1.26, 0.2], leather); } }
+                2 => { // laine et fourrure : tunique, manteau de fourrure sur les épaules, broche, ceinture à grosse boucle
+                    b(q, [-0.26, 0.7, -0.16, 0.26, 1.4, 0.16], *t); let fur = [[0.42, 0.32, 0.22], [0.55, 0.52, 0.48], [0.3, 0.22, 0.15]][i % 3];
+                    b(q, [-0.31, 1.24, -0.21, 0.31, 1.46, 0.21], fur); b(q, [-0.29, 0.86, -0.21, 0.29, 1.3, -0.17], fur); b(q, [0.12, 1.28, 0.2, 0.2, 1.36, 0.23], [0.8, 0.66, 0.3]);
+                    b(q, [-0.275, 0.86, -0.175, 0.275, 0.94, 0.175], belt); b(q, [-0.06, 0.85, 0.172, 0.06, 0.95, 0.19], [0.62, 0.58, 0.52]);
+                    for y in [0.74, 0.8] { b(q, [-0.265, y, 0.16, 0.265, y + 0.02, 0.165], t2); } }
+                _ => { // marinière : rayures, foulard noué, ceinture de corde
+                    for k in 0..7 { let y = 0.72 + k as f64 * 0.1; b(q, [-0.26, y, -0.16, 0.26, y + 0.05, 0.16], [0.9, 0.88, 0.82]); b(q, [-0.262, y + 0.05, -0.162, 0.262, y + 0.1, 0.162], *t); }
+                    b(q, [-0.14, 1.3, -0.17, 0.14, 1.42, 0.17], [0.75, 0.16, 0.14]); b(q, [-0.04, 1.14, 0.16, 0.04, 1.3, 0.2], [0.75, 0.16, 0.14]); b(q, [-0.275, 0.84, -0.175, 0.275, 0.9, 0.175], [0.66, 0.56, 0.38]); }
+            }
+            if region != 2 { shoulders(q, *t); } o.push((leak(format!("folk{i}r{region}")), body));
+            let mut arm = VBuf::new(120); let a = &mut arm;
+            match region { 1 => { b(a, [-0.11, -0.5, -0.11, 0.11, 0.04, 0.11], *t); b(a, [-0.115, -0.52, -0.115, 0.115, -0.46, 0.115], t2); b(a, [-0.07, -0.64, -0.075, 0.07, -0.5, 0.075], sk); }
+                2 => { b(a, [-0.09, -0.42, -0.09, 0.09, 0.04, 0.09], *t); b(a, [-0.1, -0.46, -0.1, 0.1, -0.3, 0.1], leather); b(a, [-0.075, -0.62, -0.08, 0.075, -0.46, 0.08], sk); }
+                _ => { for k in 0..4 { let y = -0.3 + k as f64 * 0.08; b(a, [-0.09, y, -0.09, 0.09, y + 0.04, 0.09], [0.9, 0.88, 0.82]); b(a, [-0.091, y + 0.04, -0.091, 0.091, y + 0.08, 0.091], *t); } b(a, [-0.075, -0.62, -0.08, 0.075, -0.3, 0.08], sk); } }
+            o.push((leak(format!("folkArm{i}r{region}")), arm));
+            let mut leg = VBuf::new(120); let l = &mut leg;
+            match region { 1 => { b(l, [-0.13, -0.58, -0.13, 0.13, 0.0, 0.13], *t); b(l, [-0.06, -0.72, -0.07, 0.06, -0.58, 0.07], sk); b(l, [-0.09, -0.76, -0.1, 0.09, -0.72, 0.17], leather); b(l, [-0.09, -0.7, 0.05, 0.09, -0.68, 0.08], leather); } // robe, chevilles nues, sandales
+                2 => { let pants = [[0.32, 0.28, 0.24], [0.4, 0.36, 0.3], [0.26, 0.26, 0.28]][i % 3]; b(l, [-0.11, -0.5, -0.11, 0.11, 0.0, 0.11], pants); for y in [-0.46, -0.36, -0.26] { b(l, [-0.115, y, -0.115, 0.115, y + 0.03, 0.115], leather); }
+                    let fur = [0.45, 0.35, 0.25]; b(l, [-0.125, -0.76, -0.13, 0.125, -0.5, 0.18], fur); b(l, [-0.13, -0.56, -0.135, 0.13, -0.5, 0.135], dk(fur, 1.2)); } // jambières croisées, bottes fourrées
+                _ => { let pants = if i % 2 == 0 { [0.18, 0.22, 0.36] } else { [0.6, 0.48, 0.3] }; b(l, [-0.11, -0.52, -0.11, 0.11, 0.0, 0.11], pants); b(l, [-0.115, -0.58, -0.115, 0.115, -0.5, 0.115], dk(pants, 1.25)); // toile retroussée
+                    if i % 3 == 0 { b(l, [-0.08, -0.72, -0.08, 0.08, -0.58, 0.08], sk); b(l, [-0.09, -0.76, -0.1, 0.09, -0.72, 0.16], sk); } else { b(l, [-0.115, -0.76, -0.12, 0.115, -0.58, 0.17], [0.16, 0.12, 0.1]); } } }
+            o.push((leak(format!("folkLeg{i}r{region}")), leg));
+        }
+        // Six têtes par région.
+        let hairs: [[f64; 3]; 3] = match region { 1 => [[0.08, 0.07, 0.06], [0.14, 0.1, 0.08], [0.1, 0.08, 0.07]], 2 => [[0.82, 0.68, 0.36], [0.62, 0.28, 0.12], [0.48, 0.34, 0.2]], _ => [[0.3, 0.2, 0.12], [0.15, 0.12, 0.1], [0.6, 0.45, 0.25]] };
+        for k in 0..6 { let hair = hairs[k % 3]; let sk = tones[k % 3]; let bearded = k == 1 || k == 4 || (region == 2 && k != 3);
+            let mut h = VBuf::new(600); let q = &mut h;
+            skull(q, sk);
+            visage(q, sk, hair, k == 4);
+            if bearded { let long = region == 2; b(q, [-0.17, if long { -0.16 } else { -0.06 }, 0.08, 0.17, 0.045, if long { 0.235 } else { 0.21 }], hair); b(q, [-0.2, -0.02, -0.02, -0.15, 0.2, 0.18], hair); b(q, [0.15, -0.02, -0.02, 0.2, 0.2, 0.18], hair); b(q, [-0.08, 0.08, 0.19, 0.08, 0.1, 0.208], hair);
+                if long { b(q, [-0.05, -0.24, 0.14, 0.05, -0.15, 0.24], hair); b(q, [-0.04, -0.25, 0.145, 0.04, -0.22, 0.245], [0.6, 0.55, 0.45]); } } // barbe tressée, bague
+            match region {
+                1 => { // chèche enroulé, ou foulard qui couvre la nuque
+                    let tc = [[0.92, 0.9, 0.84], [0.2, 0.26, 0.5], [0.66, 0.24, 0.18]][k % 3];
+                    if k < 3 { b(q, [-0.21, 0.3, -0.21, 0.21, 0.42, 0.21], tc); b(q, [-0.2, 0.42, -0.2, 0.2, 0.5, 0.2], dk(tc, 0.92)); b(q, [-0.16, 0.5, -0.16, 0.16, 0.56, 0.16], tc); b(q, [-0.215, 0.36, 0.2, 0.215, 0.39, 0.215], dk(tc, 0.8)); b(q, [0.12, 0.2, -0.22, 0.2, 0.36, -0.14], tc); }
+                    else { b(q, [-0.21, 0.28, -0.21, 0.21, 0.44, 0.21], tc); b(q, [-0.21, -0.12, -0.21, 0.21, 0.32, -0.12], tc); b(q, [-0.215, -0.06, -0.12, -0.19, 0.32, 0.12], tc); b(q, [0.19, -0.06, -0.12, 0.215, 0.32, 0.12], tc); } }
+                2 => { // longs cheveux, tresses ; un bonnet de fourrure ou un casque de fer à nasal
+                    b(q, [-0.2, 0.28, -0.2, 0.2, 0.42, 0.2], hair); b(q, [-0.21, -0.14, -0.21, 0.21, 0.32, -0.12], hair);
+                    for sx in [-1.0f64, 1.0] { let x = sx * 0.17; b(q, [x - 0.035, -0.22, 0.0, x + 0.035, 0.2, 0.07], hair); b(q, [x - 0.04, -0.2, 0.0, x + 0.04, -0.17, 0.07], leather); }
+                    if k % 3 == 0 { let iron = [0.52, 0.53, 0.56]; b(q, [-0.21, 0.3, -0.21, 0.21, 0.46, 0.21], iron); b(q, [-0.15, 0.46, -0.15, 0.15, 0.52, 0.15], iron); b(q, [-0.215, 0.3, -0.215, 0.215, 0.34, 0.215], dk(iron, 0.8)); b(q, [-0.02, 0.12, 0.2, 0.02, 0.32, 0.225], iron); }
+                    else if k % 3 == 1 { let fur = [0.4, 0.3, 0.2]; b(q, [-0.22, 0.32, -0.22, 0.22, 0.5, 0.22], fur); b(q, [-0.23, 0.3, -0.23, 0.23, 0.36, 0.23], dk(fur, 1.2)); } }
+                _ => { // bonnet de laine à revers, ou chapeau de paille
+                    if k % 2 == 0 { let cap = if k < 3 { [0.7, 0.16, 0.14] } else { [0.2, 0.26, 0.45] }; b(q, [-0.2, 0.3, -0.2, 0.2, 0.48, 0.2], cap); b(q, [-0.21, 0.28, -0.21, 0.21, 0.36, 0.21], dk(cap, 0.8)); b(q, [-0.12, 0.48, -0.12, 0.12, 0.54, 0.12], cap); }
+                    else { let straw = [0.82, 0.7, 0.42]; b(q, [-0.2, 0.28, -0.2, 0.2, 0.42, 0.2], hair); b(q, [-0.34, 0.36, -0.34, 0.34, 0.39, 0.34], straw); b(q, [-0.18, 0.39, -0.18, 0.18, 0.5, 0.18], straw); b(q, [-0.185, 0.4, -0.185, 0.185, 0.43, 0.185], [0.5, 0.2, 0.16]); } }
+            }
+            o.push((leak(format!("folkHead{k}r{region}")), h));
+        }
+    }
+    o
+}
 
 // ---------------------------------------------------------------------------------------------- la partie
 impl Session {

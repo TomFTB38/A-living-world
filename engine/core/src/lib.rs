@@ -4,7 +4,6 @@ pub mod matieres_data;
 pub mod particules;
 pub mod combat;
 pub mod humains;
-pub mod villageois;
 pub mod reflet;
 pub mod banque_sets;
 pub mod aeth_patrons;
