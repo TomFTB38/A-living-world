@@ -480,7 +480,7 @@ impl Anim {
         // les articulations, elles, ne bougent pas (outils, bouclier, arc restent en main)
         let ech = |x: f32, z: f32| { let mut e = trs(0.0, 0.0, 0.0, 0.0, 0.0, 1.0); e[0] = x; e[10] = z; e }; let (eb, ea, ej) = (ech(0.87, 0.92), ech(0.84, 0.86), ech(0.9, 0.92));
         let ts = mul(&t, &eb); let hd = mul(&t, &trs(0.0, 0.66, 0.0, 0.0, -lean * 0.75 - pitch * 0.5, 1.0)); put("torso", ts); put("head", hd);
-        if let Some(n) = wear(0, "head") { put(&n, mul(&hd, &trs(0.0, 0.0, 0.0, 0.0, 0.0, TETE))); } // le couvre-chef, ajusté à la nouvelle tête if let Some(n) = wear(1, "torso") { put(&n, ts); } if let Some(n) = wear(4, "back") { put(&n, ts); }
+        if let Some(n) = wear(0, "head") { put(&n, mul(&hd, &trs(0.0, 0.0, 0.0, 0.0, 0.0, TETE))); } /* le couvre-chef, ajusté à la nouvelle tête */ if let Some(n) = wear(1, "torso") { put(&n, ts); } if let Some(n) = wear(4, "back") { put(&n, ts); }
         for (x, h, k) in [(0.105f64, hip_l, knee_l), (-0.105, hip_r, knee_r)] { let splay = crate::view::rot_axis([0.0; 3], [0.0, 0.0, 1.0], x.signum() * 0.62 * sit, 1.0);
             let m = mul(&mul(&base, &mul(&trs(x * (1.0 + 0.6 * sit), hip_y, 0.0, 0.0, 0.0, 1.0), &splay)), &trs(0.0, 0.0, 0.0, 0.0, h, 1.0)); put("thigh", mul(&m, &ej)); let sh = mul(&m, &trs(0.0, -THIGH, 0.0, 0.0, k, 1.0)); put("shin", mul(&sh, &ej));
             if let Some(n) = wear(2, "thigh") { put(&n, mul(&m, &ej)); } if let Some(n) = wear(3, "shin") { put(&n, mul(&sh, &ej)); } }
