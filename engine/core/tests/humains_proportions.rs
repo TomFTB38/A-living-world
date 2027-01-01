@@ -1,5 +1,6 @@
 //! Refonte des personnages : les ennemis humains ont des proportions d'adultes (plus de grosse tête, de buste élargi, de bras
-//! attachés loin du corps). On mesure les pièces telles qu'elles sont maillées.
+//! attachés loin du corps) ; trapus sans être épais (retour du joueur : « trop fins et longs »). On mesure les pièces telles
+//! qu'elles sont maillées.
 use alw_core::{actors::Models, mesher::VSIZE};
 
 fn boite(md: &Models, n: &str) -> [f32; 6] {
@@ -15,11 +16,11 @@ fn des_tetes_et_des_carrures_d_adultes() {
         let t = boite(&md, tete); let b = boite(&md, buste);
         let (tl, th) = (t[3] - t[0], t[4] - t[1]); let bl = b[3] - b[0];
         assert!(tl <= 0.26, "{tete} : {tl:.2} m de large (une capuche énorme)"); assert!(th <= 0.52, "{tete} : {th:.2} m de haut");
-        assert!(bl <= 0.56, "{buste} : {bl:.2} m d'une épaule à l'autre"); assert!(tl / bl < 0.5, "{tete}/{buste} : la tête trop grosse pour le corps");
+        assert!(bl <= 0.64, "{buste} : {bl:.2} m d'une épaule à l'autre"); assert!(tl / bl < 0.5, "{tete}/{buste} : la tête trop grosse pour le corps");
     }
     // un homme : environ 1,85 m (hanches à 0,9, buste 0,62, la tête au-dessus) ; la tête ≈ un septième
     let h = 0.9 + 0.64 + 0.3; assert!((0.3 / h) < 0.18);
-    for n in ["rodUpper", "briUpper", "rodThigh", "briThigh"] { let b = boite(&md, n); assert!(b[3] - b[0] < 0.16, "{n} : un membre trop épais ({:.2} m)", b[3] - b[0]); }
+    for n in ["rodUpper", "briUpper", "rodThigh", "briThigh"] { let b = boite(&md, n); assert!(b[3] - b[0] < 0.19, "{n} : un membre trop épais ({:.2} m)", b[3] - b[0]); }
 }
 
 #[test]
@@ -34,7 +35,7 @@ fn les_villageois_ont_des_proportions_d_adultes_et_le_maire_se_voit_de_loin() {
     let md = Models::build();
     for r in ["", "r1", "r2", "r3"] {
         for k in 0..6 { let t = boite(&md, &format!("folkHead{k}{r}")); assert!(t[3] - t[0] <= 0.42 && t[4] - t[1] <= 0.5, "folkHead{k}{r} : {:.2} × {:.2} m", t[3] - t[0], t[4] - t[1]); }
-        for i in 0..9 { let b = boite(&md, &format!("folk{i}{r}")); assert!(b[3] - b[0] <= 0.5, "folk{i}{r} : {:.2} m d'une épaule à l'autre", b[3] - b[0]); let a = boite(&md, &format!("folkArm{i}{r}")); assert!(a[3] - a[0] <= 0.16, "folkArm{i}{r} trop épais"); }
+        for i in 0..9 { let b = boite(&md, &format!("folk{i}{r}")); assert!(b[3] - b[0] <= 0.62, "folk{i}{r} : {:.2} m d'une épaule à l'autre", b[3] - b[0]); let a = boite(&md, &format!("folkArm{i}{r}")); assert!(a[3] - a[0] <= 0.19, "folkArm{i}{r} trop épais"); }
         // le maire : une robe qui descend jusqu'aux chevilles, un chapeau qui dépasse nettement la tête de tous les autres
         let robe = boite(&md, &format!("folkMaire{r}")); assert!(robe[1] < 0.3, "la robe du maire{r} descend à {:.2} m", robe[1]);
         let chapeau = boite(&md, &format!("folkChapeauMaire{r}")); let plus_haut = (0..6).map(|k| boite(&md, &format!("folkHead{k}{r}"))[4]).fold(f32::MIN, f32::max);
