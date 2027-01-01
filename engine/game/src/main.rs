@@ -1626,9 +1626,10 @@ fn capture(a: &[String]) {
             // la place du village : le maire au milieu de quatre villageois, face à nous, pour juger les nouveaux personnages (on doit
             // reconnaître le maire au premier coup d'œil)
             if scene == "village_place" { s.set_creative(false); s.hour = 10.0; for _ in 0..10 { s.tick(0.1, none, Actions::default()); }
-                if let Some(k) = s.town.folk.iter().position(|f| f.job == 9) { let m = s.town.folk[k].p; let cam = [m[0], m[1] + 0.1, m[2] + 5.5];
+                if let (Some(k), Some(c)) = (s.town.folk.iter().position(|f| f.job == 9), s.pilot_center()) { let (mx, mz) = (c[0] as f64 + 0.5, c[2] as f64 + 0.5); let m = [mx, s.ground_at(mx, mz, c[1] as f64).unwrap_or(c[1] as f64 + 1.0), mz]; let cam = [m[0], m[1] + 0.1, m[2] + 5.5]; // dehors, au centre du village
                     let autres: Vec<usize> = (0..s.town.folk.len()).filter(|&i| i != k && s.town.folk[i].v == s.town.folk[k].v).take(4).collect();
-                    for (n, i) in std::iter::once(k).chain(autres).enumerate() { let dx = [0.0, -1.2, 1.2, -2.4, 2.4][n]; let f = &mut s.town.folk[i]; f.p = [m[0] + dx, m[1], m[2] + if n == 0 { 0.0 } else { 0.5 }]; f.yaw = (cam[0] - f.p[0]).atan2(cam[2] - f.p[2]); f.moving = false; f.working = false; }
+                    let s_ground: Vec<f64> = (0..5).map(|n| { let dx = [0.0, -1.2, 1.2, -2.4, 2.4][n]; s.ground_at(m[0] + dx, m[2] + if n == 0 { 0.0 } else { 0.5 }, m[1]).unwrap_or(m[1]) }).collect();
+                    for (n, i) in std::iter::once(k).chain(autres).enumerate() { let dx = [0.0, -1.2, 1.2, -2.4, 2.4][n]; let f = &mut s.town.folk[i]; f.p = [m[0] + dx, m[1], m[2] + if n == 0 { 0.0 } else { 0.5 }]; let y = s_ground[n]; f.p[1] = y; f.yaw = (cam[0] - f.p[0]).atan2(cam[2] - f.p[2]); f.moving = false; f.working = false; }
                     s.player.p = cam; let e = s.player.eye(); let d = [m[0] - e[0], m[1] + 1.0 - e[1], m[2] - e[2]]; s.player.yaw = d[0].atan2(d[2]); s.player.pitch = (d[1] / d[0].hypot(d[2])).atan(); s.tick(0.0, none, Actions::default()); } }
             if scene == "village_maire" { s.hour = 10.0; for _ in 0..10 { s.tick(0.1, none, Actions::default()); }
                 if let Some(k) = s.town.folk.iter().position(|f| f.job == 9) { let f = s.town.folk[k].clone(); s.player.p = [f.p[0] + 1.8, f.p[1] + 0.1, f.p[2] + 1.0]; let e = s.player.eye(); let d = [f.p[0] - e[0], f.p[1] + 1.5 - e[1], f.p[2] - e[2]]; s.player.yaw = d[0].atan2(d[2]); s.player.pitch = (d[1] / d[0].hypot(d[2])).atan();

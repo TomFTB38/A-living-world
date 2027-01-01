@@ -1,1 +1,1 @@
-spawn jeu village_place village_desert village_nord plat_civ_port
+spawn jeu village_place
