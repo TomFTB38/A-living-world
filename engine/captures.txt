@@ -1,1 +1,1 @@
-spawn jeu credits
+spawn jeu plat_brigands plat_boss

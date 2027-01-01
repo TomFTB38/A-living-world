@@ -3,6 +3,7 @@ pub mod aetheria;
 pub mod matieres_data;
 pub mod particules;
 pub mod combat;
+pub mod humains;
 pub mod reflet;
 pub mod banque_sets;
 pub mod aeth_patrons;

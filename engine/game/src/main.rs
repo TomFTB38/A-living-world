@@ -596,12 +596,12 @@ fn capture(a: &[String]) {
         s.horde.shots.push(([p[0] + 0.6, y + 1.3, p[2] + 4.0], [0.0, 0.5, -18.0], 0.0, 0.0, ""));
         pump(&mut s, &mut g);
     }
-    // Le bestiaire des brigands aligné sur le monde plat, de nuit tombante : l'errant au repos, l'archer qui vise, l'épéiste bouclier levé,
+    // Le bestiaire des brigands aligné sur le monde plat, de nuit tombante : un rôdeur, l'errant au repos, l'archer qui vise, l'épéiste bouclier levé,
     // le chef de guerre qui lève sa grande hache, et le cavalier au galop, vu de profil.
     if scene == "plat_brigands" {
         use alw_core::hostile as h; let y = alw_core::gen::FLAT_Y as f64 + 1.0; s.wild.all.clear(); s.horde.foes.clear(); s.third = false; s.sel = 8; s.player.yaw = 0.0; s.player.pitch = -0.08; s.set_creative(true);
         let p = s.player.p;
-        for (id, dx, dz, turn, pose) in [("brigand", -3.4, 6.0, 2.8, 0), ("brigand_archer", -1.7, 7.0, 3.0, 1), ("brigand_epeiste", 0.0, 5.6, 3.1, 2), ("brigand_chef", 1.9, 6.6, -3.0, 3), ("brigand_cavalier", 0.6, 10.5, 1.57, 4)] {
+        for (id, dx, dz, turn, pose) in [("rodeur", -5.2, 7.2, 2.7, 0), ("brigand", -3.4, 6.0, 2.8, 0), ("brigand_archer", -1.7, 7.0, 3.0, 1), ("brigand_epeiste", 0.0, 5.6, 3.1, 2), ("brigand_chef", 1.9, 6.6, -3.0, 3), ("brigand_cavalier", 0.6, 10.5, 1.57, 4)] {
             let k = s.horde.put(h::species(id).unwrap(), [p[0] + dx, y, p[2] + dz], turn, false); let f = &mut s.horde.foes[k]; f.kept = true;
             match pose { 0 => f.state = h::Ai::Repos, 1 => { f.state = h::Ai::Combat; f.wind = 0.5; } 2 => { f.state = h::Ai::Combat; f.guard = 1.0; } 3 => { f.state = h::Ai::Combat; f.wind = 0.45; } _ => { f.state = h::Ai::Patrouille; f.speed = 9.0; f.phase = 1.2; } } }
         pump(&mut s, &mut g);

@@ -832,93 +832,18 @@ const SKINB: [f64; 3] = [0.74, 0.56, 0.44]; const CAPE: [f64; 3] = [0.44, 0.13, 
 const FURD: [f64; 3] = [0.25, 0.22, 0.28]; const FURM: [f64; 3] = [0.4, 0.36, 0.43]; const FURL: [f64; 3] = [0.8, 0.7, 0.57];
 const ABDO: [f64; 3] = [0.58, 0.15, 0.14]; const ABDO2: [f64; 3] = [0.4, 0.1, 0.11]; const CHITD: [f64; 3] = [0.17, 0.12, 0.2]; const EYEO: [f64; 3] = [1.0, 0.68, 0.12]; const LEGC: [f64; 3] = [0.86, 0.72, 0.5]; const LEGD: [f64; 3] = [0.58, 0.44, 0.3];
 const CHIT: [f64; 3] = [0.38, 0.27, 0.42]; const CHIT2: [f64; 3] = [0.5, 0.38, 0.54]; const SPOT: [f64; 3] = [0.6, 0.62, 0.48]; const GEYE: [f64; 3] = [0.72, 1.0, 0.6]; const LEATHER: [f64; 3] = [0.36, 0.24, 0.14];
-/// La tenue d'un brigand des camps : ses teintes (veste, cape, symbole du clan), ses épaulières (une de fer, ou deux), sa bandoulière.
-struct BriPal { t1: [f64; 3], t2: [f64; 3], c1: [f64; 3], c2: [f64; 3], sy: [f64; 3], steel: bool, belt: bool }
-const BRI_ERRANT: BriPal = BriPal { t1: TUNIC, t2: TUNIC2, c1: CAPE, c2: CAPE2, sy: SYMBOL, steel: false, belt: true };
-/// L'archer : veste et cape vert de sous-bois, pour se fondre dans les fourrés.
-const BRI_ARCHER: BriPal = BriPal { t1: [0.3, 0.31, 0.2], t2: [0.22, 0.23, 0.15], c1: [0.24, 0.32, 0.18], c2: [0.16, 0.22, 0.12], sy: [0.78, 0.74, 0.6], steel: false, belt: true };
-/// L'épéiste : une cotte de mailles grise sous un tabard rouge, deux épaulières de fer.
-const BRI_EPEISTE: BriPal = BriPal { t1: [0.45, 0.46, 0.49], t2: [0.34, 0.35, 0.38], c1: [0.5, 0.12, 0.12], c2: [0.36, 0.09, 0.09], sy: SYMBOL, steel: true, belt: false };
-/// Le cavalier : un cuir fauve de chevaucheur, la cape rouge du clan.
-const BRI_CAVALIER: BriPal = BriPal { t1: [0.42, 0.29, 0.18], t2: [0.31, 0.21, 0.13], c1: CAPE, c2: CAPE2, sy: SYMBOL, steel: false, belt: true };
-/// Le chef de guerre : cuir noir, grande cape pourpre au symbole d'or, deux lourdes épaulières de fer.
-const BRI_CHEF: BriPal = BriPal { t1: [0.15, 0.13, 0.13], t2: [0.1, 0.09, 0.09], c1: [0.5, 0.06, 0.08], c2: [0.34, 0.04, 0.06], sy: [0.9, 0.72, 0.26], steel: true, belt: true };
-fn bri_torso(q: &mut VBuf, pal: &BriPal) {
-        b(q, [-0.22, 0.06, -0.13, 0.22, 0.62, 0.13], pal.t1); b(q, [-0.2, 0.3, 0.13, -0.04, 0.6, 0.145], pal.t2); b(q, [0.04, 0.3, 0.13, 0.2, 0.6, 0.145], pal.t2);
-        b(q, [-0.05, 0.08, 0.13, 0.05, 0.56, 0.14], [0.12, 0.11, 0.1]); for y in [0.2, 0.32, 0.44] { b(q, [-0.06, y, 0.135, 0.06, y + 0.025, 0.15], LEATH2); }
-        // Bandoulière de l'épaule droite à la hanche gauche, et sangle du dos.
-        if pal.belt { for k in 0..8 { let t = k as f64 / 7.0; let (x, y) = (-0.19 + 0.38 * t, 0.6 - 0.5 * t); b(q, [x - 0.035, y - 0.035, 0.135, x + 0.035, y + 0.035, 0.155], LEATH); b(q, [x - 0.035, y - 0.035, -0.155, x + 0.035, y + 0.035, -0.13], LEATH); } }
-        b(q, [0.02, 0.3, 0.15, 0.08, 0.36, 0.165], RUSTM);
-        // Ceinture large, boucle, sacoche à gauche, bourse à droite.
-        b(q, [-0.235, -0.02, -0.14, 0.235, 0.09, 0.145], LEATH); b(q, [-0.05, -0.01, 0.145, 0.05, 0.08, 0.165], STEEL2); b(q, [-0.03, 0.01, 0.16, 0.03, 0.06, 0.17], LEATH2);
-        b(q, [0.13, -0.17, 0.04, 0.26, 0.06, 0.16], LEATH2); b(q, [0.12, -0.0, 0.03, 0.27, 0.07, 0.17], LEATH); b(q, [0.18, -0.06, 0.16, 0.21, -0.02, 0.172], STEEL2); b(q, [-0.22, -0.12, 0.05, -0.14, 0.0, 0.13], LEATH2);
-        // Pans de veste effrangés, rouges et bruns, de longueurs inégales.
-        for (i, x) in [-0.19, -0.11, -0.03, 0.05, 0.13, 0.2].iter().enumerate() { let low = [-0.3, -0.24, -0.34, -0.26, -0.32, -0.22][i]; let c = if i % 3 == 1 { pal.c2 } else { pal.t2 }; b(q, [*x - 0.04, low, 0.04, *x + 0.04, 0.0, 0.14], c); }
-        for z in [-0.1, 0.0] { b(q, [-0.235, -0.26, z, -0.2, 0.0, z + 0.09], pal.t2); b(q, [0.2, -0.24, z, 0.235, 0.0, z + 0.09], pal.c2); }
-        // Cape dans le dos, bas en lambeaux, croix du clan.
-        b(q, [-0.21, 0.0, -0.17, 0.21, 0.62, -0.14], pal.c1); for (x, low) in [(-0.17, -0.34), (-0.09, -0.24), (0.0, -0.38), (0.09, -0.26), (0.17, -0.32)] { b(q, [x - 0.045, low, -0.172, x + 0.045, 0.02, -0.142], if low < -0.3 { pal.c2 } else { pal.c1 }); }
-        for k in 0..7 { let t = k as f64 / 6.0; let (x, y) = (-0.12 + 0.24 * t, 0.5 - 0.3 * t); b(q, [x - 0.03, y - 0.03, -0.185, x + 0.03, y + 0.03, -0.168], pal.sy); b(q, [-x - 0.03, y - 0.03, -0.185, -x + 0.03, y + 0.03, -0.168], pal.sy); }
-        // Épaules : fer cabossé à gauche (deux plaques, rivets), cuir épais à droite.
-        b(q, [0.14, 0.5, -0.16, 0.34, 0.66, 0.16], STEEL); b(q, [0.15, 0.43, -0.165, 0.35, 0.52, 0.165], STEEL2); b(q, [0.3, 0.58, 0.14, 0.33, 0.62, 0.17], [0.2, 0.2, 0.22]); b(q, [0.2, 0.62, -0.05, 0.28, 0.665, 0.08], RUSTM);
-        if pal.steel { b(q, [-0.34, 0.5, -0.16, -0.14, 0.66, 0.16], STEEL); b(q, [-0.35, 0.43, -0.165, -0.15, 0.52, 0.165], STEEL2); b(q, [-0.33, 0.58, 0.14, -0.3, 0.62, 0.17], [0.2, 0.2, 0.22]); }
-        else { b(q, [-0.33, 0.5, -0.15, -0.14, 0.64, 0.15], LEATH); b(q, [-0.335, 0.46, -0.155, -0.15, 0.52, 0.155], LEATH2); }
-        // Col de foulard rouge.
-        b(q, [-0.13, 0.6, -0.11, 0.13, 0.68, 0.12], pal.c2);
-}
 pub fn parts() -> Vec<(&'static str, VBuf)> {
-    let mut o: Vec<(&'static str, VBuf)> = crate::monstres::parts(); o.extend(crate::personnages::parts()); let mut m = |n: &'static str, f: &dyn Fn(&mut VBuf)| { let mut v = VBuf::new(600); f(&mut v); o.push((n, v)); };
+    let mut o: Vec<(&'static str, VBuf)> = crate::monstres::parts(); o.extend(crate::personnages::parts()); o.extend(crate::humains::parts()); let mut m = |n: &'static str, f: &dyn Fn(&mut VBuf)| { let mut v = VBuf::new(600); f(&mut v); o.push((n, v)); };
     // Rôdeur décharné (planche du bestiaire) : chair décharnée gris-rose, côtes saillantes, sangles de cuir croisées, ceinture
     // à boucle et sacoche, haillons rouge sombre en lanières, deux épaulières de fer rouillé, capuche rouge et visage de crâne
     // aux yeux jaunes, avant-bras bandés de cuir, doigts osseux, bottes de cuir sanglées, couteau rouillé. Membres en deux
     // segments (genoux, coudes) pour la posture voûtée et les gestes.
-    m("rodTorso", &|q| {
-        b(q, [-0.19, 0.06, -0.1, 0.19, 0.6, 0.11], FLESH); b(q, [-0.15, 0.62, -0.08, 0.15, 0.66, 0.08], FLESH2);
-        for y in [0.26, 0.33, 0.4, 0.47] { b(q, [-0.17, y, 0.105, -0.03, y + 0.035, 0.125], BONE2); b(q, [0.03, y, 0.105, 0.17, y + 0.035, 0.125], BONE2); }
-        b(q, [-0.02, 0.24, 0.105, 0.02, 0.56, 0.12], FLESH2); for y in [0.14, 0.2] { b(q, [-0.15, y, 0.1, 0.15, y + 0.03, 0.115], FLESH2); }
-        // Sangles croisées sur la poitrine et le dos.
-        for k in 0..7 { let t = k as f64 / 6.0; let (x, y) = (-0.17 + 0.34 * t, 0.58 - 0.46 * t); b(q, [x - 0.035, y - 0.03, -0.125, x + 0.035, y + 0.035, 0.135], LEATH); let x2 = 0.17 - 0.34 * t; b(q, [x2 - 0.03, y - 0.03, 0.118, x2 + 0.03, y + 0.03, 0.137], LEATH2); }
-        b(q, [-0.02, 0.36, 0.13, 0.02, 0.4, 0.145], RUSTM);
-        // Ceinture, boucle de fer, sacoche sur la hanche droite, petite bourse à gauche.
-        b(q, [-0.21, -0.02, -0.125, 0.21, 0.08, 0.13], LEATH); b(q, [-0.05, -0.015, 0.13, 0.05, 0.075, 0.15], RUSTM); b(q, [-0.03, 0.005, 0.145, 0.03, 0.055, 0.155], LEATH2);
-        b(q, [-0.25, -0.16, -0.06, -0.15, 0.05, 0.1], LEATH2); b(q, [-0.26, -0.02, -0.07, -0.14, 0.04, 0.11], LEATH); b(q, [0.15, -0.1, 0.03, 0.22, 0.0, 0.11], LEATH2);
-        // Haillons rouges en lanières de longueurs inégales, devant, derrière et sur les flancs ; un pan de cape dans le dos.
-        for (i, x) in [-0.18, -0.11, -0.04, 0.03, 0.1, 0.17].iter().enumerate() { let low = [-0.34, -0.46, -0.3, -0.42, -0.36, -0.28][i]; let c = if i % 2 == 0 { CLOTH } else { CLOTH2 };
-            b(q, [*x - 0.035, low, 0.06, *x + 0.035, 0.0, 0.135], c); b(q, [*x - 0.035, low + 0.06, -0.135, *x + 0.035, 0.0, -0.06], if i % 2 == 0 { CLOTH2 } else { CLOTH }); }
-        for z in [-0.07, 0.02] { b(q, [-0.215, -0.3, z, -0.19, 0.0, z + 0.07], CLOTH2); b(q, [0.19, -0.26, z, 0.215, 0.0, z + 0.07], CLOTH); }
-        b(q, [-0.16, 0.38, -0.14, 0.16, 0.62, -0.11], CLOTH2); for (x, low) in [(-0.13, 0.16), (-0.065, 0.22), (0.0, 0.12), (0.065, 0.24), (0.13, 0.18)] { b(q, [x - 0.03, low, -0.145, x + 0.03, 0.4, -0.115], if low < 0.2 { CLOTH } else { CLOTH2 }); }
-        // Épaulières de fer rouillé, deux plaques superposées de chaque côté, rivets et taches de rouille.
-        for sx in [-1.0f64, 1.0] { let (x0, x1) = if sx < 0.0 { (-0.34, -0.13) } else { (0.13, 0.34) };
-            b(q, [x0, 0.5, -0.15, x1, 0.66, 0.15], STEEL); b(q, [x0 - 0.01 * sx, 0.44, -0.155, x1 + 0.01 * sx, 0.52, 0.155], STEEL2);
-            let rx = if sx < 0.0 { x0 + 0.04 } else { x1 - 0.07 }; b(q, [rx, 0.58, 0.15, rx + 0.04, 0.62, 0.162], RUSTM); b(q, [x0 + 0.05, 0.62, -0.1, x0 + 0.13, 0.665, 0.02], RUSTM);
-            b(q, [(x0 + x1) * 0.5 - 0.015, 0.6, 0.15, (x0 + x1) * 0.5 + 0.015, 0.63, 0.165], [0.22, 0.22, 0.24]); }
-    });
     // La tête : un visage de crâne émacié, deux yeux jaunes qui luisent au fond des orbites, des dents, sous une capuche
     // rouge profonde dont la pointe retombe vers l'avant et dont le pan couvre la nuque.
-    m("rodHead", &|q| {
-        b(q, [-0.1, 0.0, -0.08, 0.1, 0.25, 0.1], FLESH); b(q, [-0.09, -0.06, 0.0, 0.09, 0.03, 0.11], FLESH2);
-        b(q, [-0.085, 0.12, 0.095, -0.015, 0.18, 0.11], [0.08, 0.06, 0.05]); b(q, [0.015, 0.12, 0.095, 0.085, 0.18, 0.11], [0.08, 0.06, 0.05]);
-        b(q, [-0.07, 0.135, 0.105, -0.03, 0.165, 0.118], EYE); b(q, [0.03, 0.135, 0.105, 0.07, 0.165, 0.118], EYE);
-        b(q, [-0.015, 0.08, 0.1, 0.015, 0.11, 0.115], [0.1, 0.07, 0.06]); for x in [-0.06, -0.03, 0.0, 0.03] { b(q, [x, 0.03, 0.105, x + 0.022, 0.06, 0.116], BONE); }
-        b(q, [-0.07, -0.03, 0.1, 0.07, 0.0, 0.115], [0.4, 0.3, 0.27]);
-        // Capuche ample : dessus, joues, arrière, bord avant épais retombant sur le front, ombre intérieure, pointe dressée vers
-        // l'arrière, pan qui couvre la nuque en lanières.
-        b(q, [-0.18, 0.26, -0.17, 0.18, 0.37, 0.16], CLOTH); b(q, [-0.185, -0.02, -0.17, -0.115, 0.32, 0.15], CLOTH); b(q, [0.115, -0.02, -0.17, 0.185, 0.32, 0.15], CLOTH);
-        b(q, [-0.18, -0.1, -0.2, 0.18, 0.34, -0.1], CLOTH2); b(q, [-0.13, 0.22, 0.12, 0.13, 0.29, 0.19], CLOTH2); b(q, [-0.1, 0.19, 0.105, 0.1, 0.22, 0.125], [0.12, 0.05, 0.05]);
-        b(q, [-0.125, -0.02, 0.12, -0.105, 0.24, 0.16], CLOTH2); b(q, [0.105, -0.02, 0.12, 0.125, 0.24, 0.16], CLOTH2);
-        b(q, [-0.14, 0.36, -0.14, 0.14, 0.43, 0.1], CLOTH); b(q, [-0.1, 0.42, -0.18, 0.1, 0.5, 0.02], CLOTH2); b(q, [-0.06, 0.48, -0.24, 0.06, 0.56, -0.08], CLOTH); b(q, [-0.035, 0.54, -0.3, 0.035, 0.6, -0.18], CLOTH2);
-        for (x, low) in [(-0.15, -0.2), (-0.06, -0.26), (0.04, -0.19), (0.13, -0.23)] { b(q, [x - 0.045, low, -0.21, x + 0.045, -0.08, -0.13], CLOTH); }
-        b(q, [-0.17, -0.06, -0.06, -0.12, 0.08, 0.12], CLOTH2); b(q, [0.12, -0.06, -0.06, 0.17, 0.08, 0.12], CLOTH2);
-    });
     // Haut du bras : décharné, une bande de cuir sous l'épaulière.
-    m("rodUpper", &|q| { b(q, [-0.05, -0.34, -0.05, 0.05, 0.02, 0.05], FLESH); b(q, [-0.055, -0.12, -0.055, 0.055, -0.07, 0.055], LEATH2); b(q, [-0.045, -0.36, -0.045, 0.045, -0.31, 0.045], BONE2); });
     // Avant-bras bandé de cuir sanglé, main osseuse aux longs doigts.
-    m("rodFore", &|q| { b(q, [-0.045, -0.32, -0.045, 0.045, 0.0, 0.045], FLESH2); b(q, [-0.058, -0.27, -0.058, 0.058, -0.05, 0.058], LEATH); for y in [-0.24, -0.16, -0.09] { b(q, [-0.062, y, -0.062, 0.062, y + 0.025, 0.062], LEATH2); }
-        b(q, [-0.05, -0.38, -0.04, 0.05, -0.31, 0.05], FLESH); for (i, x) in [-0.045, -0.015, 0.015].iter().enumerate() { b(q, [*x, -0.48 + i as f64 * 0.01, -0.01, *x + 0.022, -0.37, 0.045], BONE); } b(q, [0.035, -0.42, 0.02, 0.06, -0.35, 0.06], BONE); });
     // Cuisse maigre, chiffon noué au genou.
-    m("rodThigh", &|q| { b(q, [-0.055, -0.44, -0.055, 0.055, 0.0, 0.055], FLESH); b(q, [-0.07, -0.08, -0.07, 0.07, 0.02, 0.07], CLOTH2); b(q, [-0.065, -0.47, -0.065, 0.065, -0.38, 0.068], CLOTH); b(q, [-0.02, -0.46, 0.06, 0.02, -0.4, 0.075], BONE2); });
     // Jambe et botte de cuir, sangles, bout relevé.
-    m("rodShin", &|q| { b(q, [-0.05, -0.2, -0.05, 0.05, 0.0, 0.05], FLESH2); b(q, [-0.07, -0.44, -0.07, 0.07, -0.16, 0.07], LEATH); for y in [-0.36, -0.25] { b(q, [-0.075, y, -0.075, 0.075, y + 0.03, 0.075], LEATH2); }
-        b(q, [-0.075, -0.18, -0.08, 0.075, -0.13, 0.08], LEATH2); b(q, [-0.065, -0.47, -0.06, 0.065, -0.4, 0.17], LEATH); b(q, [-0.07, -0.49, -0.065, 0.07, -0.46, 0.18], [0.16, 0.11, 0.08]); });
     // Couteau rouillé : manche bandé, garde, lame large et ébréchée.
     m("rodKnife", &|q| { b(q, [-0.022, -0.1, -0.022, 0.022, 0.06, 0.022], LEATH2); for y in [-0.07, -0.02, 0.03] { b(q, [-0.025, y, -0.025, 0.025, y + 0.012, 0.025], LEATH); }
         b(q, [-0.07, 0.06, -0.022, 0.07, 0.09, 0.022], RUSTM); b(q, [-0.04, 0.09, -0.01, 0.04, 0.38, 0.01], STEEL); b(q, [-0.025, 0.38, -0.009, 0.025, 0.44, 0.009], STEEL); b(q, [0.0, 0.44, -0.008, 0.015, 0.47, 0.008], STEEL2);
@@ -927,37 +852,8 @@ pub fn parts() -> Vec<(&'static str, VBuf)> {
     // sur le bas du visage, veste épaisse, bandoulières, ceinture à boucle et sacoche, pans de veste effrangés, cape rouge
     // au symbole de clan (une croix claire) dans le dos, épaulière de fer à gauche et de cuir à droite, brassards et bottes
     // sanglées ; hache rudimentaire (ou épée, ou gourdin) et souvent un bouclier de planches cerclé à la croix.
-    m("briTorso", &|q| bri_torso(q, &BRI_ERRANT));
-    m("briTorsoArc", &|q| { bri_torso(q, &BRI_ARCHER); b(q, [-0.22, 0.1, 0.145, 0.22, 0.16, 0.16], [0.24, 0.23, 0.15]); });
     // L'épéiste : les mailles (des rangs sombres), le tabard rouge par-dessus, ceint d'un baudrier, la croix du clan sur la poitrine.
-    m("briTorsoEpe", &|q| { bri_torso(q, &BRI_EPEISTE); let p = &BRI_EPEISTE;
-        for y in [0.12, 0.2, 0.28, 0.36, 0.44, 0.52] { b(q, [-0.225, y, -0.135, -0.13, y + 0.018, 0.135], [0.27, 0.28, 0.3]); b(q, [0.13, y, -0.135, 0.225, y + 0.018, 0.135], [0.27, 0.28, 0.3]); }
-        b(q, [-0.13, -0.3, 0.14, 0.13, 0.58, 0.162], p.c1); b(q, [-0.13, -0.3, 0.155, -0.1, 0.58, 0.165], p.c2); b(q, [0.1, -0.3, 0.155, 0.13, 0.58, 0.165], p.c2);
-        b(q, [-0.025, 0.2, 0.162, 0.025, 0.5, 0.17], p.sy); b(q, [-0.09, 0.37, 0.162, 0.09, 0.42, 0.17], p.sy); b(q, [-0.15, 0.02, 0.16, 0.15, 0.09, 0.175], LEATH); });
-    m("briTorsoCav", &|q| { bri_torso(q, &BRI_CAVALIER); b(q, [-0.25, 0.56, -0.17, 0.25, 0.7, 0.15], [0.46, 0.38, 0.28]); for x in [-0.2, -0.08, 0.04, 0.16] { b(q, [x, 0.5, -0.18, x + 0.07, 0.58, 0.16], [0.4, 0.32, 0.23]); } });
     // Le chef : col de fourrure, pointes de fer sur les épaulières, chaînes et trophées à la ceinture.
-    m("briTorsoChef", &|q| { bri_torso(q, &BRI_CHEF);
-        b(q, [-0.27, 0.58, -0.18, 0.27, 0.74, 0.17], [0.36, 0.3, 0.24]); for x in [-0.24, -0.12, 0.0, 0.12, 0.2] { b(q, [x, 0.54, -0.19, x + 0.07, 0.62, 0.18], [0.28, 0.23, 0.18]); }
-        for sx in [-1.0f64, 1.0] { for z in [-0.08, 0.06] { let x = 0.25 * sx; b(q, [x - 0.025, 0.66, z - 0.025, x + 0.025, 0.76, z + 0.025], [0.6, 0.6, 0.62]); b(q, [x - 0.012, 0.76, z - 0.012, x + 0.012, 0.81, z + 0.012], [0.75, 0.75, 0.77]); } }
-        for k in 0..6 { let x = -0.2 + k as f64 * 0.08; b(q, [x, 0.05 - (k % 2) as f64 * 0.03, 0.15, x + 0.04, 0.08, 0.17], [0.55, 0.55, 0.58]); }
-        b(q, [-0.2, -0.16, 0.15, -0.12, -0.04, 0.2], BONE); b(q, [-0.185, -0.1, 0.2, -0.165, -0.07, 0.205], [0.1, 0.08, 0.08]); b(q, [-0.15, -0.1, 0.2, -0.13, -0.07, 0.205], [0.1, 0.08, 0.08]); });
-    m("briHead", &|q| {
-        b(q, [-0.12, 0.0, -0.1, 0.12, 0.27, 0.11], SKINB); b(q, [-0.1, 0.17, 0.105, -0.03, 0.2, 0.115], [0.95, 0.93, 0.88]); b(q, [0.03, 0.17, 0.105, 0.1, 0.2, 0.115], [0.95, 0.93, 0.88]);
-        b(q, [-0.075, 0.172, 0.11, -0.045, 0.198, 0.12], [0.18, 0.12, 0.08]); b(q, [0.045, 0.172, 0.11, 0.075, 0.198, 0.12], [0.18, 0.12, 0.08]); b(q, [-0.11, 0.205, 0.105, -0.02, 0.225, 0.118], [0.2, 0.13, 0.09]); b(q, [0.02, 0.205, 0.105, 0.11, 0.225, 0.118], [0.2, 0.13, 0.09]);
-        // Foulard sombre sur le nez et la bouche, noué derrière.
-        b(q, [-0.125, -0.02, -0.105, 0.125, 0.15, 0.135], MASK); b(q, [-0.1, 0.0, 0.135, 0.1, 0.13, 0.145], [0.2, 0.19, 0.18]); b(q, [-0.05, -0.02, -0.14, 0.05, 0.06, -0.1], MASK);
-        // Capuche de cuir : dessus, joues, nuque, bord avant, pointe, et pèlerine sur les épaules.
-        b(q, [-0.165, 0.25, -0.15, 0.165, 0.35, 0.15], HOOD); b(q, [-0.17, -0.04, -0.15, -0.115, 0.3, 0.14], HOOD); b(q, [0.115, -0.04, -0.15, 0.17, 0.3, 0.14], HOOD); b(q, [-0.165, -0.06, -0.17, 0.165, 0.32, -0.1], HOOD2);
-        b(q, [-0.13, 0.24, 0.12, 0.13, 0.3, 0.17], HOOD2); b(q, [-0.125, -0.04, 0.12, -0.11, 0.26, 0.155], HOOD2); b(q, [0.11, -0.04, 0.12, 0.125, 0.26, 0.155], HOOD2);
-        b(q, [-0.1, 0.34, -0.12, 0.1, 0.4, 0.06], HOOD); b(q, [-0.05, 0.38, -0.16, 0.05, 0.44, -0.04], HOOD2);
-        b(q, [-0.26, -0.12, -0.19, 0.26, -0.03, 0.17], HOOD); for (x, low) in [(-0.22, -0.2), (-0.12, -0.16), (0.0, -0.21), (0.12, -0.15), (0.22, -0.19)] { b(q, [x - 0.05, low, -0.18, x + 0.05, -0.1, 0.16], HOOD2); }
-    });
-    m("briUpper", &|q| { b(q, [-0.065, -0.34, -0.065, 0.065, 0.02, 0.065], TUNIC); b(q, [-0.07, -0.08, -0.07, 0.07, -0.03, 0.07], LEATH2); b(q, [-0.06, -0.36, -0.06, 0.06, -0.3, 0.06], TUNIC2); });
-    m("briFore", &|q| { b(q, [-0.06, -0.3, -0.06, 0.06, 0.0, 0.06], TUNIC2); b(q, [-0.07, -0.29, -0.07, 0.07, -0.08, 0.07], LEATH); for y in [-0.25, -0.17, -0.11] { b(q, [-0.075, y, -0.075, 0.075, y + 0.022, 0.075], LEATH2); }
-        b(q, [-0.06, -0.4, -0.05, 0.06, -0.3, 0.07], SKINB); b(q, [-0.06, -0.42, 0.02, 0.06, -0.36, 0.08], [0.66, 0.49, 0.38]); b(q, [0.04, -0.38, 0.04, 0.07, -0.33, 0.08], SKINB); });
-    m("briThigh", &|q| { b(q, [-0.08, -0.44, -0.08, 0.08, 0.02, 0.08], TUNIC2); b(q, [0.0, -0.3, 0.075, 0.07, -0.2, 0.09], TUNIC); b(q, [-0.085, -0.46, -0.085, 0.085, -0.38, 0.09], LEATH2); });
-    m("briShin", &|q| { b(q, [-0.075, -0.2, -0.075, 0.075, 0.0, 0.075], TUNIC2); b(q, [-0.085, -0.44, -0.08, 0.085, -0.12, 0.085], LEATH); b(q, [-0.095, -0.16, -0.09, 0.095, -0.1, 0.095], LEATH2);
-        for y in [-0.36, -0.26] { b(q, [-0.09, y, -0.085, 0.09, y + 0.03, 0.09], LEATH2); b(q, [0.05, y, 0.085, 0.08, y + 0.03, 0.095], STEEL2); } b(q, [-0.085, -0.47, -0.07, 0.085, -0.4, 0.2], LEATH); b(q, [-0.09, -0.49, -0.075, 0.09, -0.46, 0.21], [0.16, 0.11, 0.08]); });
     // Armes, tenues dans le poing droit, le long de l'avant-bras ; bouclier au bras gauche.
     m("briAxe", &|q| { b(q, [-0.026, -0.12, -0.026, 0.026, 0.55, 0.026], WOODH); for y in [-0.08, 0.0] { b(q, [-0.03, y, -0.03, 0.03, y + 0.04, 0.03], LEATH2); }
         b(q, [-0.035, 0.4, -0.06, 0.035, 0.56, 0.05], STEEL2); b(q, [-0.022, 0.36, 0.04, 0.022, 0.6, 0.2], STEEL); b(q, [-0.018, 0.33, 0.18, 0.018, 0.63, 0.23], [0.72, 0.72, 0.74]); b(q, [-0.02, 0.45, -0.12, 0.02, 0.5, -0.05], STEEL2); });
@@ -969,17 +865,7 @@ pub fn parts() -> Vec<(&'static str, VBuf)> {
         for k in 0..7 { let t = k as f64 / 6.0 - 0.5; b(q, [-0.06, t * 0.5 - 0.035, t * 0.4 - 0.035, -0.035, t * 0.5 + 0.035, t * 0.4 + 0.035], SYMBOL); b(q, [-0.06, t * 0.5 - 0.035, -t * 0.4 - 0.035, -0.035, t * 0.5 + 0.035, -t * 0.4 + 0.035], SYMBOL); }
         b(q, [-0.075, -0.04, -0.04, -0.045, 0.04, 0.04], STEEL); b(q, [0.0, -0.1, -0.03, 0.04, 0.1, 0.03], LEATH2); });
     // Le chapel de fer de l'épéiste : calotte ronde, large bord rabattu, nasal sur le nez, par-dessus la capuche.
-    m("briHelm", &|q| { b(q, [-0.18, 0.25, -0.18, 0.18, 0.42, 0.18], STEEL); b(q, [-0.14, 0.42, -0.14, 0.14, 0.47, 0.14], STEEL2); b(q, [-0.02, 0.3, -0.16, 0.02, 0.49, 0.16], STEEL2);
-        b(q, [-0.25, 0.24, -0.25, 0.25, 0.28, 0.25], STEEL2); b(q, [-0.26, 0.22, -0.26, 0.26, 0.245, 0.26], [0.3, 0.3, 0.33]); b(q, [-0.022, 0.1, 0.17, 0.022, 0.26, 0.2], STEEL);
-        for (x, z) in [(-0.17, 0.0), (0.17, 0.0), (0.0, 0.17), (0.0, -0.17)] { b(q, [x - 0.015, 0.33, z - 0.015, x + 0.015, 0.36, z + 0.015], [0.22, 0.22, 0.24]); } });
     // Le heaume du chef : fermé, une fente noire pour les yeux, des trous de souffle, deux cornes recourbées, un panache rouge.
-    m("briHelmChef", &|q| { let (k, k2) = ([0.3, 0.29, 0.31], [0.22, 0.21, 0.23]);
-        b(q, [-0.19, -0.04, -0.19, 0.19, 0.42, 0.19], k); b(q, [-0.15, 0.42, -0.15, 0.15, 0.48, 0.15], k2); b(q, [-0.2, 0.2, -0.2, 0.2, 0.24, 0.2], k2);
-        b(q, [-0.15, 0.15, 0.19, 0.15, 0.2, 0.2], [0.04, 0.03, 0.03]); b(q, [-0.02, 0.0, 0.19, 0.02, 0.15, 0.205], k2); for (x, y) in [(-0.1, 0.05), (-0.1, 0.09), (0.07, 0.05), (0.07, 0.09)] { b(q, [x, y, 0.19, x + 0.03, y + 0.02, 0.2], [0.04, 0.03, 0.03]); }
-        b(q, [-0.2, -0.06, -0.2, 0.2, -0.02, 0.2], [0.9, 0.72, 0.26]);
-        for sx in [-1.0f64, 1.0] { for (i, (x, y, w)) in [(0.2, 0.3, 0.05), (0.27, 0.35, 0.045), (0.32, 0.43, 0.04), (0.34, 0.52, 0.032), (0.33, 0.6, 0.024)].iter().enumerate() {
-            b(q, [sx * x - *w, *y - *w, -*w, sx * x + *w, *y + *w, *w], if i < 2 { [0.86, 0.8, 0.66] } else { [0.78, 0.71, 0.56] }); } }
-        for (z, h) in [(0.08, 0.6), (0.0, 0.66), (-0.08, 0.64), (-0.16, 0.58), (-0.22, 0.5)] { b(q, [-0.03, 0.46, z - 0.045, 0.03, h, z + 0.045], [0.6, 0.08, 0.08]); } });
     // Le carquois de l'archer, en travers du dos, les empennages qui dépassent par-dessus l'épaule.
     m("briQuiver", &|q| { b(q, [0.02, 0.1, -0.29, 0.16, 0.72, -0.18], LEATH); b(q, [0.01, 0.62, -0.3, 0.17, 0.68, -0.17], LEATH2); b(q, [0.01, 0.2, -0.3, 0.17, 0.25, -0.17], LEATH2);
         for (i, (x, z)) in [(0.05, -0.27), (0.1, -0.24), (0.13, -0.21), (0.07, -0.21)].iter().enumerate() { b(q, [*x - 0.012, 0.72, *z - 0.012, *x + 0.012, 0.82, *z + 0.012], WOODH); b(q, [*x - 0.025, 0.8, *z - 0.006, *x + 0.025, 0.9, *z + 0.006], if i % 2 == 0 { [0.88, 0.86, 0.8] } else { [0.6, 0.12, 0.1] }); } });
@@ -1036,11 +922,6 @@ pub fn parts() -> Vec<(&'static str, VBuf)> {
     o
 }
 
-/// Les humanoïdes plus épais : buste élargi, membres plus forts (largeur et profondeur), tête un peu plus grosse.
-fn thick(n: &str, m: M4) -> M4 {
-    let (sx, sz) = match n { "rodTorso" => (1.22, 1.25), "briTorso" | "briTorsoArc" | "briTorsoEpe" | "briTorsoCav" | "briTorsoChef" | "briQuiver" => (1.18, 1.22), "rodHead" | "briHead" | "briHelm" | "briHelmChef" => (1.1, 1.08), "rodUpper" | "rodFore" | "rodThigh" | "rodShin" => (1.4, 1.35), "briUpper" | "briFore" | "briThigh" | "briShin" => (1.3, 1.28), _ => return m };
-    let mut k = m; for r in 0..3 { k[r] *= sx as f32; k[8 + r] *= sz as f32; } k
-}
 impl Horde {
     /// Corps articulés, gestes de chaque état : marche, course, détection (tête dressée), attaque annoncée puis coup, blessure, mort.
     pub fn draws(&self, md: &Models) -> Vec<Draw> {
@@ -1048,7 +929,7 @@ impl Horde {
         for f in &self.foes {
             let s = &bestiary().species[f.sp]; let hurt = (f.hit / 0.3).clamp(0.0, 1.0) as f32;
             // le boss rougeoie quand vient une attaque qu'aucun bouclier n'arrête : il faut rouler
-            let hurt = if f.dead == 0.0 && ((f.wind > 0.0 && unblockable(f.mv)) || (s.boss && f.lunge > 0.0)) { hurt.max(0.5 + 0.3 * (f.phase * 12.0).sin() as f32) } else { hurt }; let mut put = |n: &str, m: M4| { let m = thick(n, m); out.push(Draw { m, r: md.part(n), view: false, local: false, hero: false, dynamic: false, hurt }) };
+            let hurt = if f.dead == 0.0 && ((f.wind > 0.0 && unblockable(f.mv)) || (s.boss && f.lunge > 0.0)) { hurt.max(0.5 + 0.3 * (f.phase * 12.0).sin() as f32) } else { hurt }; let mut put = |n: &str, m: M4| { out.push(Draw { m, r: md.part(n), view: false, local: false, hero: false, dynamic: false, hurt }) };
             let fall = (f.dead / 0.9).min(1.0); let flinch = crate::wild::flinch(f.hit) as f64;
             // L'annonce : de 0 (rien) à 1 (au sommet du geste) ; puis le coup part d'un coup.
             let total = if s.boss { (match f.mv { MV_TAILLE => WIND_TAILLE, MV_COMBO => WIND_COMBO, MV_ECRASE => WIND_ECRASE, MV_CHARGE => WIND_CHARGE, MV_LANCE => WIND_LANCE, MV_PASSE => WIND_PASSE, MV_CABRE => WIND_CABRE, MV_TIR => WIND_TIR, MV_COUP => WIND_COUP, MV_SALVE => WIND_SALVE, _ => s.windup }) * if f.enraged { 0.7 } else { 1.0 } } else if f.mv == MV_TIR { s.windup + WIND_TIR } else { s.windup };
@@ -1074,14 +955,14 @@ impl Horde {
                     let head_pitch = 0.12 - lean * 0.4 - 0.3 * det + 0.06 * (t * 0.8).sin() * (1.0 - run) + 0.4 * die; let head_yaw = if f.state == Ai::Soupcon { 0.45 * (t * 0.7).sin() } else { 0.06 * (t * 0.31).sin() };
                     put("rodHead", mul(&body, &trs(0.0, 0.64, 0.08, head_yaw, head_pitch, 1.0)));
                     let legs = trs(f.p[0], f.p[1] + hip * s.size, f.p[2], f.yaw, 0.0, s.size);
-                    for (x, st) in [(-0.12, stride), (0.12, -stride)] { let th = mul(&legs, &trs(x, 0.0, 0.0, 0.0, thigh0 + st, 1.0)); put("rodThigh", th);
+                    for (x, st) in [(-0.085, stride), (0.085, -stride)] { let th = mul(&legs, &trs(x, 0.0, 0.0, 0.0, thigh0 + st, 1.0)); put("rodThigh", th);
                         put("rodShin", mul(&th, &trs(0.0, -0.44, 0.0, 0.0, knee0 + (if st > 0.0 { 0.0 } else { -st * 1.1 }), 1.0))); }
                     // Bras : ballants et longs, en avant à cause du dos voûté ; le droit tient le couteau.
                     let dang = -lean * 0.6 - 0.08; let swing_l = -sw * (0.25 + 0.5 * run); let swing_r = sw * (0.25 + 0.5 * run);
                     let (ul, fl) = (dang + swing_l - 0.35 * det - 0.6 * flinch + 1.2 * die, -0.35 - 0.3 * det - 0.4 * run);
                     let (ur, fr) = if wind > 0.0 || strike > 0.0 { (dang - 0.6 - 2.3 * wind + strike * 1.1, -0.9 * wind - 0.2 - strike * 0.3) } else { (dang + swing_r - 0.35 * det - 0.6 * flinch + 1.2 * die, -0.45 - 0.3 * det - 0.4 * run) };
-                    let ua = mul(&body, &trs(0.33, 0.56, 0.0, -0.15 * det, ul, 1.0)); put("rodUpper", ua); put("rodFore", mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, fl, 1.0)));
-                    let ub = mul(&body, &trs(-0.33, 0.56, 0.0, 0.15 * det + strike * 0.5, ur, 1.0)); put("rodUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("rodFore", fb);
+                    let ua = mul(&body, &trs(0.215, 0.54, 0.0, -0.15 * det, ul, 1.0)); put("rodUpper", ua); put("rodFore", mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, fl, 1.0)));
+                    let ub = mul(&body, &trs(-0.215, 0.54, 0.0, 0.15 * det + strike * 0.5, ur, 1.0)); put("rodUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("rodFore", fb);
                     put("rodKnife", mul(&fb, &trs(0.0, -0.4, 0.04, 0.0, 1.45, 1.0)));
                 }
                 Body::Brigand => {
@@ -1106,16 +987,16 @@ impl Horde {
                     let head = mul(&body, &trs(0.0, 0.66, 0.02, hy, -lean * 0.5 - 0.25 * det + 0.3 * die, 1.0)); put("briHead", head);
                     match s.skin { "epeiste" => put("briHelm", head), "chef" if !f.enraged => put("briHelmChef", head), _ => {} }
                     let legs = trs(f.p[0], f.p[1] + hip * s.size, f.p[2], f.yaw, 0.0, s.size);
-                    for (x, st) in [(-0.135, stride), (0.135, -stride)] { let th = mul(&legs, &trs(x, 0.0, 0.0, 0.0, thigh0 + st, 1.0)); put("briThigh", th); put("briShin", mul(&th, &trs(0.0, -0.44, 0.0, 0.0, knee0 + if st > 0.0 { 0.0 } else { -st * 1.1 }, 1.0))); }
+                    for (x, st) in [(-0.095, stride), (0.095, -stride)] { let th = mul(&legs, &trs(x, 0.0, 0.0, 0.0, thigh0 + st, 1.0)); put("briThigh", th); put("briShin", mul(&th, &trs(0.0, -0.44, 0.0, 0.0, knee0 + if st > 0.0 { 0.0 } else { -st * 1.1 }, 1.0))); }
                     let shield = shielded(s, f.variant); let aiming = s.bow && f.dead == 0.0 && (f.wind > 0.0 || f.state == Ai::Combat); let chef = s.skin == "chef";
                     // Bras gauche : bouclier au repos le long du corps, levé devant soi en garde ; l'arc tendu à bout de bras ; ou la hampe de
                     // la grande hache, à deux mains. Bras droit : l'arme, ou la corde tirée jusqu'à la joue.
                     let (ur, fr) = if aiming { (-1.4 + 0.1 * wind, -1.2 - 0.5 * wind) } else if reel > 0.0 { (0.25, -0.2) } else if bmv == MV_TAILLE && wind > 0.0 { (-1.45, -0.15) } else if bmv == MV_ECRASE && wind > 0.0 { (-0.4 - 3.1 * wind, -0.3 * wind) } else if bmv == MV_CHARGE { (0.15, -0.7) } else if wind > 0.0 || strike > 0.0 { (-0.4 - 2.4 * wind + strike * 1.3, -0.7 * wind - 0.15) } else { (sw * (0.3 + 0.5 * run) - 0.25 - 0.3 * det + 1.2 * die, -0.4 - 0.4 * run) };
                     let (ul, fl, yl) = if aiming { (-1.5, -0.05, -0.15) } else if chef { (ur - 0.1, fr - 0.3, 0.45) } else if guard > 0.0 { (-1.1 * guard - 0.2, -0.9 * guard, 0.6 * guard) } else { (-sw * (0.3 + 0.5 * run) - 0.15 - 0.3 * det + 1.2 * die - 0.3 * flee, -0.35 - 0.4 * run, 0.0) };
-                    let ua = mul(&body, &trs(0.36, 0.56, 0.0, -yl, ul, 1.0)); put("briUpper", ua); let fa = mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, fl, 1.0)); put("briFore", fa);
+                    let ua = mul(&body, &trs(0.225, 0.54, 0.0, -yl, ul, 1.0)); put("briUpper", ua); let fa = mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, fl, 1.0)); put("briFore", fa);
                     if shield { put("briShield", mul(&fa, &trs(0.13, -0.2, 0.0, 0.0, 0.0, 1.0))); }
                     if s.bow { put("arcBow", mul(&fa, &trs(0.0, -0.4, 0.04, 0.0, if aiming { 1.5 } else { 0.3 }, 1.0))); }
-                    let ub = mul(&body, &trs(-0.36, 0.56, 0.0, if aiming { 0.3 } else { 0.0 }, ur, 1.0)); put("briUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("briFore", fb);
+                    let ub = mul(&body, &trs(-0.225, 0.54, 0.0, if aiming { 0.3 } else { 0.0 }, ur, 1.0)); put("briUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("briFore", fb);
                     let weapon = match s.skin { "archer" => None, "epeiste" => Some("briSword"), "chef" => Some("briGreatAxe"), _ => Some(["briAxe", "briSword", "briClub"][f.variant as usize % 3]) };
                     if let Some(wpn) = weapon { put(wpn, mul(&fb, &trs(0.0, -0.38, if chef { 0.0 } else { 0.05 }, 0.0, if reel > 0.0 { 0.4 } else { std::f64::consts::FRAC_PI_2 * 0.92 }, 1.0))); }
                 }
@@ -1138,12 +1019,12 @@ impl Horde {
                     let lean = 0.08 + 0.18 * run + if charging { 0.3 } else { 0.0 } - 0.1 * wind + 0.3 * strike - flinch * 0.6;
                     let body = mul(&seat, &trs(0.0, 0.0, 0.0, 0.0, lean, 1.0)); put("briTorsoCav", body);
                     put("briHead", mul(&body, &trs(0.0, 0.66, 0.02, 0.0, -lean * 0.7 - 0.2 * det, 1.0)));
-                    for sx in [-1.0f64, 1.0] { let th = mul(&seat, &mul(&trs(0.2 * sx, 0.02, 0.02, 0.0, -1.3, 1.0), &roll_z(0.55 * sx))); put("briThigh", th);
+                    for sx in [-1.0f64, 1.0] { let th = mul(&seat, &mul(&trs(0.11 * sx, 0.02, 0.02, 0.0, -1.3, 1.0), &roll_z(0.55 * sx))); put("briThigh", th);
                         put("briShin", mul(&th, &mul(&trs(0.0, -0.44, 0.0, 0.0, 1.45, 1.0), &roll_z(-0.45 * sx)))); }
                     // la bride, à gauche ; la lance, à droite
-                    let ua = mul(&body, &trs(0.36, 0.56, 0.0, -0.2, -0.75 + 0.1 * (t * 0.5).sin(), 1.0)); put("briUpper", ua); put("briFore", mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, -0.7, 1.0)));
+                    let ua = mul(&body, &trs(0.225, 0.54, 0.0, -0.2, -0.75 + 0.1 * (t * 0.5).sin(), 1.0)); put("briUpper", ua); put("briFore", mul(&ua, &trs(0.0, -0.34, 0.0, 0.0, -0.7, 1.0)));
                     let (ur, fr, lance) = if charging { (-0.35, -0.15, std::f64::consts::FRAC_PI_2 * 0.97) } else if wind > 0.0 || strike > 0.0 { (-0.4 - 2.4 * wind + strike * 1.3, -0.7 * wind - 0.15, std::f64::consts::FRAC_PI_2 * 0.92) } else { (-0.2, -0.55, 0.45) };
-                    let ub = mul(&body, &trs(-0.36, 0.56, 0.0, 0.0, ur, 1.0)); put("briUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("briFore", fb);
+                    let ub = mul(&body, &trs(-0.225, 0.54, 0.0, 0.0, ur, 1.0)); put("briUpper", ub); let fb = mul(&ub, &trs(0.0, -0.34, 0.0, 0.0, fr, 1.0)); put("briFore", fb);
                     put("briSpear", mul(&fb, &trs(0.0, -0.38, 0.05, 0.0, lance, 1.0)));
                 }
                 Body::Bete => {

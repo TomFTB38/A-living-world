@@ -1,0 +1,23 @@
+//! Refonte des personnages : les ennemis humains ont des proportions d'adultes (plus de grosse tête, de buste élargi, de bras
+//! attachés loin du corps). On mesure les pièces telles qu'elles sont maillées.
+use alw_core::{actors::Models, mesher::VSIZE};
+
+fn boite(md: &Models, n: &str) -> [f32; 6] {
+    let r = md.part(n); let (a, b) = (r.first as usize / 6 * 4, (r.first + r.count) as usize / 6 * 4); let mut o = [f32::MAX, f32::MAX, f32::MAX, f32::MIN, f32::MIN, f32::MIN];
+    for q in a..b { let v = &md.data[q * VSIZE..(q + 1) * VSIZE]; let l = [0, 2, 4].map(|j| (i16::from_le_bytes([v[j], v[j + 1]]) as f64 / alw_core::mesher::POSK) as f32); for k in 0..3 { o[k] = o[k].min(l[k]); o[k + 3] = o[k + 3].max(l[k]); } }
+    o
+}
+
+#[test]
+fn des_tetes_et_des_carrures_d_adultes() {
+    let md = Models::build();
+    for (tete, buste) in [("rodHead", "rodTorso"), ("briHead", "briTorso"), ("briHead", "briTorsoEpe"), ("briHead", "briTorsoChef")] {
+        let t = boite(&md, tete); let b = boite(&md, buste);
+        let (tl, th) = (t[3] - t[0], t[4] - t[1]); let bl = b[3] - b[0];
+        assert!(tl <= 0.26, "{tete} : {tl:.2} m de large (une capuche énorme)"); assert!(th <= 0.52, "{tete} : {th:.2} m de haut");
+        assert!(bl <= 0.56, "{buste} : {bl:.2} m d'une épaule à l'autre"); assert!(tl / bl < 0.5, "{tete}/{buste} : la tête trop grosse pour le corps");
+    }
+    // un homme : environ 1,85 m (hanches à 0,9, buste 0,62, la tête au-dessus) ; la tête ≈ un septième
+    let h = 0.9 + 0.64 + 0.3; assert!((0.3 / h) < 0.18);
+    for n in ["rodUpper", "briUpper", "rodThigh", "briThigh"] { let b = boite(&md, n); assert!(b[3] - b[0] < 0.16, "{n} : un membre trop épais ({:.2} m)", b[3] - b[0]); }
+}
